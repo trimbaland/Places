@@ -1,0 +1,5 @@
+dist/
+shots/
+shots_before/
+__pycache__/
+*.pyc

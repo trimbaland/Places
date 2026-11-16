@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bar da Praia · Paraty</title>
+<style>
+:root{--turq:#2E9E98;--turq-d:#1f7a75;--lime:#A6CE39;--amber:#F2A541;--sea:#0B3C49;--ink:#12343B;--sub:#40656b;--panel:rgba(240,248,246,.92);--line:rgba(18,52,59,.14);--chip:rgba(240,248,246,.86);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#E3F1EE;--sub:#9ec0c1;--panel:rgba(8,33,40,.9);--line:rgba(227,241,238,.14);--chip:rgba(8,33,40,.82);color-scheme:dark}}
+:root[data-theme="dark"]{--ink:#E3F1EE;--sub:#9ec0c1;--panel:rgba(8,33,40,.9);--line:rgba(227,241,238,.14);--chip:rgba(8,33,40,.82);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--sea)}
+*,*::before,*::after{box-sizing:border-box}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;color:var(--ink);-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel);backdrop-filter:blur(10px)}
+#view{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#topbar{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;display:flex;gap:8px;align-items:center;z-index:6;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.brand{font:700 16px/1 "Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;color:#c8402a;background:#ece0c0;border:3px solid #2a8f8a;padding:7px 10px 6px;border-radius:2px;white-space:nowrap;transform:rotate(-1.2deg)}
+.chip,.icon{height:40px;min-width:44px;border:1px solid var(--line);background:var(--chip);border-radius:20px;backdrop-filter:blur(10px);display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px}
+.chip{font-weight:650;font-variant-numeric:tabular-nums}.chip small{font-weight:500;color:var(--sub)}
+.spacer{flex:1}
+#modes{position:fixed;left:0;right:0;bottom:0;padding:6px 8px calc(env(safe-area-inset-bottom,0px) + 8px);z-index:6;display:flex;justify-content:center}
+.seg{display:flex;gap:2px;padding:4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(12px);width:min(540px,100%)}
+.seg button{flex:1;height:46px;border:0;border-radius:10px;background:transparent;font-weight:650;font-size:14px}
+.seg button.on{background:var(--turq);color:#fff}
+#panel{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);z-index:6;max-width:540px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;backdrop-filter:blur(12px)}
+#panel:empty{display:none}
+#panel .row{display:flex;gap:10px;align-items:center}
+#panel .row+.row{margin-top:8px}
+#panel .cap{flex:1;display:flex;flex-direction:column;gap:2px;font-size:14px}
+#panel .cap span{color:var(--sub)}
+#panel .ctl{justify-content:space-between}
+.dots{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+.btn{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;font-weight:650}
+.btn.accent{background:var(--turq);color:#fff;border-color:transparent}
+.btn.on,.chips button.on{background:var(--lime);color:#14301a;border-color:transparent}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:7;display:none}#scrim.open{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;max-width:560px;margin:0 auto;background:var(--panel);backdrop-filter:blur(16px);border-radius:18px 18px 0 0;border:1px solid var(--line);padding:14px 16px calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateY(105%);transition:transform .25s ease;max-height:78vh;overflow:auto}
+.sheet.open{transform:none}
+.sheet h2{font-size:17px;margin:2px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.sheet h3{font-size:13px;font-weight:650;color:var(--sub);margin:14px 0 6px}
+.close{border:0;background:transparent;font-size:15px;color:var(--sub);min-height:40px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{min-height:42px;padding:0 14px;border-radius:21px;border:1px solid var(--line);background:transparent;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--turq);height:36px}
+.sunsetBtn{width:100%;min-height:48px;margin-top:10px;border-radius:12px;border:0;background:var(--amber);color:#3a2306;font-weight:700}
+.sunsetBtn.on{outline:3px solid var(--turq)}
+#spotList{list-style:none;margin:0;padding:0}#spotList li{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line)}
+#spotList .spot{flex:1;text-align:left;min-height:46px;border:0;background:transparent;font-weight:600}
+#spotList .link{min-height:40px;border:0;background:transparent;color:var(--turq-d);font-size:13px}
+:root[data-theme="dark"] #spotList .link{color:#7fd3cc}
+.rowline{display:flex;gap:8px;flex-wrap:wrap}
+label.tog{display:flex;align-items:center;gap:8px;min-height:44px}
+#resInfo{font-size:12px;color:var(--sub);margin-top:10px}
+#fpsHud{display:none;position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 58px);z-index:6;font:600 12px/1.2 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:rgba(0,0,0,.5);padding:4px 7px;border-radius:7px;pointer-events:none}
+#minimap{position:fixed;right:10px;top:calc(env(safe-area-inset-top,0px) + 58px);width:120px;height:120px;border-radius:12px;border:2px solid rgba(255,255,255,.8);z-index:5;display:none;pointer-events:none}
+#stick{position:fixed;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.55);z-index:6;display:none;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.75)}
+#plan{position:fixed;inset:0;width:100vw;height:100vh;z-index:4;display:none;touch-action:none}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 102px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:8px 14px;border-radius:20px;z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;font-weight:600;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#loading{position:fixed;inset:0;z-index:20;background:#0B3C49;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;color:#E3F1EE;transition:opacity .8s}
+#loading.gone{opacity:0;pointer-events:none}
+#loading .board{font:700 clamp(30px,9vw,52px)/1 "Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;color:#c8402a;background:#ece0c0;border:6px solid #2a8f8a;padding:18px 26px 14px;transform:rotate(-1.5deg)}
+#loading .where{font-size:14px;color:#9ec0c1;margin-top:-8px}
+#lTrack{width:min(320px,70vw);height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}#lBar{height:100%;width:0;background:var(--lime);transition:width .2s}
+#lText{font-size:14px;min-height:20px;text-align:center;padding:0 20px}
+.overlay{position:fixed;inset:0;z-index:12;background:rgba(5,25,30,.92);color:#E3F1EE;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;text-align:left}
+.overlay .card{max-width:440px}.overlay h2{margin:0 0 8px;font-size:20px}.overlay ol{padding-left:20px;margin:0 0 12px}.overlay li{margin:6px 0}
+.overlay img{max-width:92vw;max-height:70vh;border-radius:8px;-webkit-touch-callout:default;user-select:auto}
+#vrExit{position:fixed;left:calc(env(safe-area-inset-left,0px) + 12px);top:12px;z-index:13;width:44px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;display:none}
+#vrMsg{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:13;background:rgba(0,0,0,.6);color:#fff;padding:8px 12px;border-radius:10px;display:none;font-size:13px}
+body.vr #topbar,body.vr #modes,body.vr #panel,body.vr #minimap,body.vr #stick{display:none!important}
+body.vr #vrExit{display:block}
+#err{display:none}
+body[data-place="orient"] [data-w="rain"],body[data-place="orient"] [data-w="shower"]{display:none}body:not([data-place="orient"]) [data-w="snow"]{display:none}
+body[data-place="bangkok"] #loading{background:linear-gradient(180deg,#07040e 0%,#2a0a3a 55%,#a01a7a 100%)}body[data-place="bangkok"] #loading::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42vh;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='xMidYMax slice'><path fill='%23140a1e' d='M0 160V60h40V30h50v40h30V20h60v50h20V40h50v30h40V10h50v60h60v90z'/><g fill='%23ff3ab0'><rect x='52' y='52' width='10' height='6'/><rect x='70' y='52' width='10' height='6'/><rect x='134' y='40' width='12' height='6'/><rect x='300' y='30' width='12' height='6'/></g><g fill='%233a8aff'><rect x='210' y='56' width='10' height='6'/><rect x='320' y='54' width='14' height='6'/></g><g fill='%23ffd890'><rect x='150' y='70' width='8' height='5'/><rect x='250' y='60' width='8' height='5'/><rect x='358' y='80' width='8' height='5'/></g></svg>") center bottom/cover no-repeat;pointer-events:none}body[data-place="bangkok"] #topbar .brand{background:#14061e;color:#ff6ac8;border-color:#ff3ab0;font-family:"Arial Black","Helvetica Neue",Arial,sans-serif;font-style:normal;letter-spacing:.06em;text-shadow:0 0 6px #ff3ab0,0 0 14px #ff3ab0}
+body[data-place="orient"] #loading{background:linear-gradient(180deg,#141a33 0%,#4a3a62 52%,#e8a070 100%)}body[data-place="orient"] #loading::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40vh;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='xMidYMax slice'><path fill='%23cfd8e6' d='M0 160V96l40-38 30 22 46-56 42 40 30-18 52 50 40-30 46 36 34-26 40 32v48z'/><path fill='%23eef2f8' d='M116 24l-14 17 9-3 5 9 6-8 8 4zM238 44l-16 14 8-2 4 6 6-6 8 2zM324 66l-12 10 6 0 4 5 5-5 6 1z'/><path fill='%231a2a3a' d='M0 160v-36l20-8 24 10 30-14 26 12 34-10 30 14 36-12 30 10 40-14 34 12 40-10 40 12 36-8v42z'/><g fill='%23f2b45a'><rect x='70' y='138' width='260' height='3'/></g><path fill='%233a0f16' d='M60 132h280v14H60z'/><g fill='%23f6c46a'><rect x='76' y='135' width='14' height='6'/><rect x='104' y='135' width='14' height='6'/><rect x='132' y='135' width='14' height='6'/><rect x='160' y='135' width='14' height='6'/><rect x='188' y='135' width='14' height='6'/><rect x='216' y='135' width='14' height='6'/><rect x='244' y='135' width='14' height='6'/><rect x='272' y='135' width='14' height='6'/><rect x='300' y='135' width='14' height='6'/></g></svg>") center bottom/cover no-repeat;pointer-events:none}body[data-place="orient"] #topbar .brand{background:#3a0f16;color:#e8c878;border-color:#c8a04a;font-family:"Futura","Century Gothic","Avenir Next",Arial,sans-serif;font-style:normal;font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
+body[data-place="paris"] #loading{background:linear-gradient(180deg,#141a33 0%,#3a2f52 50%,#c9805a 100%)}body[data-place="paris"] #loading::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40vh;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='xMidYMax slice'><path fill='%23121a30' d='M309 160l7-46 3-36 2-30 1-22 1 22 2 30 3 36 7 46h-7l-6-24h-10l-6 24z'/><path fill='%230d1324' d='M0 160V98h16v-9h5v9h20V80l11-9 11 9v18h12V86h4v-7h4v7h18v12h16V72l13-10 13 10v26h14V88h5v-7h5v7h18V76h8v22h18V84l10-8 10 8v14h20v-6h5v-6h5v12h16V90l11-9 11 9v8h20V82h6v16h22v62z'/><g fill='%23f0b25a'><rect x='28' y='108' width='4' height='6'/><rect x='58' y='100' width='4' height='6'/><rect x='104' y='92' width='4' height='6'/><rect x='118' y='110' width='4' height='6'/><rect x='170' y='104' width='4' height='6'/><rect x='236' y='106' width='4' height='6'/><rect x='352' y='100' width='4' height='6'/><rect x='374' y='112' width='4' height='6'/></g></svg>") center bottom/cover no-repeat;pointer-events:none}body[data-place="paraty"] #loading{background:linear-gradient(180deg,#1b2a4a 0%,#7a4a6a 52%,#f0a060 100%)}body[data-place="paraty"] #loading::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40vh;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 160' preserveAspectRatio='xMidYMax slice'><path fill='%23132233' d='M0 122q50-8 100 0t100 0 100 0 100 0V160H0z'/><g fill='%230c1622'><path d='M70 160q8-42-4-84l4-1q14 42 6 85z'/><path d='M67 77q-30-6-48 6q24-14 48-2zM67 77q-18-26-42-28q26 6 42 30zM67 77q20-24 46-22q-28 2-46 24zM67 77q32 0 48 16q-24-14-48-12z'/><path d='M332 160q-6-36 6-72l4 1q-10 36-4 71z'/><path d='M339 88q-28-8-46 2q24-12 46 0zM339 88q22-22 44-20q-26 2-44 22zM339 88q28 4 42 20q-22-14-42-16z'/><path d='M206 128l36-22 36 22z'/><rect x='212' y='127' width='3' height='14'/><rect x='268' y='127' width='3' height='14'/></g><g fill='%23f2b45a'><circle cx='222' cy='131' r='1.6'/><circle cx='236' cy='131' r='1.6'/><circle cx='250' cy='131' r='1.6'/><circle cx='262' cy='131' r='1.6'/></g></svg>") center bottom/cover no-repeat;pointer-events:none}#loading>*{position:relative;z-index:1}
+#topbar .brand{flex:0 1 auto;min-width:0;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+#topbar .chip,#topbar .icon{flex:0 0 auto;white-space:nowrap}
+@media (max-width:470px){#wxTxt{display:none}#topbar .brand{max-width:40vw}}
+body[data-place="paris"] #topbar .brand{font-size:15px;padding:7px 9px 6px}
+#places{z-index:30;background:#0B3C49;gap:12px}#places h2{font-size:20px;margin:0 0 6px;color:#E3F1EE}
+.placeCard{width:min(420px,90vw);text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#E3F1EE;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}.placeCard b{font-size:18px}.placeCard span{color:#9ec0c1}
+.plist{list-style:none;margin:0;padding:0}.plist li{border-bottom:1px solid var(--line)}.plist small{color:var(--sub);font-weight:500}
+body[data-place="paris"] .brand,body[data-place="paris"] #loading .board{font-family:"Didot","Bodoni MT","Playfair Display",Georgia,serif;font-style:italic;color:#e8c872;background:#5e1726;border-color:#c9a24a}
+body[data-place="paris"] #loading{background:#2a2622}
+.seg button.sun{background:var(--amber);color:#3a2306;margin-left:4px}
+#sunChip{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 56px);z-index:6;display:none;align-items:center;gap:4px;padding:0 4px 0 14px;height:38px;border-radius:19px;background:rgba(242,165,65,.94);color:#3a2306;font-weight:700;white-space:nowrap}
+#sunChip button{border:0;background:transparent;font-size:20px;width:34px;height:34px;color:#3a2306}
+.lede,.note{color:var(--sub);margin:4px 0 10px}.lede b{color:var(--ink)}
+.btn.wide{width:100%;margin-top:4px}
+body.vr #sunChip{display:none!important}
+@media (min-width:900px){#panel{left:auto;right:16px;bottom:16px;margin:0;width:400px}#modes{left:16px;right:auto;justify-content:flex-start}.seg{width:auto}.seg button{padding:0 18px}}
+@media (prefers-reduced-motion:reduce){.sheet,#toast,#loading{transition:none}}
+/* clean view (Capri): only the scene; press and hold, or U, brings the controls back for a few seconds */
+#topbar, #sunChip, #minimap, #stick, #panel, #modes { transition: opacity .35s ease; }
+body.xrBlocked #vrGo, body.xrBlocked #vrSunset { display: none; }
+/* clean view: one small, faint button to bring the controls back */
+#uiBtn{display:none;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:calc(env(safe-area-inset-right,0px) + 10px);z-index:14;width:38px;height:38px;border-radius:19px;border:0;background:rgba(0,0,0,.28);color:#fff;opacity:.55;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;backdrop-filter:blur(4px)}
+body.clean #uiBtn{display:flex}
+body.vr #uiBtn, body.xrOn #uiBtn{display:none}
+body.xrok.clean #panel { opacity: 1 !important; pointer-events: auto !important; } /* on a headset the flat page is just the way in, so keep the VR button */
+body.clean #topbar, body.clean #sunChip, body.clean #minimap, body.clean #stick, body.clean #panel, body.clean #modes { opacity: 0 !important; pointer-events: none !important; }
+</style>
+</head>
+<body>
+<canvas id="view" aria-label="3D view of the beach bar"></canvas>
+<canvas id="plan" aria-label="Site plan"></canvas>
+<header id="topbar">
+  <div class="brand" id="brandTxt" aria-hidden="true">Bar da Praia</div>
+  <button class="chip" id="clockBtn" aria-label="Time and weather"><span id="clockTxt">16:00</span><small id="wxTxt">Clear</small></button>
+  <div class="spacer"></div>
+  <button class="icon" id="soundBtn" aria-label="Sound" aria-pressed="false"></button>
+  <button class="icon" id="menuBtn" aria-label="More"><svg viewBox="0 0 24 24" width="22" height="22"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button>
+</header>
+<div id="sunChip"><span id="sunTxt"></span><button id="sunStop" aria-label="Stop the sunset">×</button></div>
+<canvas id="minimap"></canvas>
+<div id="stick"><div id="knob"></div></div>
+<div id="panel"></div>
+<nav id="modes"><div class="seg"><button data-mode="walk">Walk</button><button data-mode="tour">Tour</button><button id="sunBtn" class="sun">Sit</button></div></nav>
+<div id="scrim"></div>
+<section class="sheet" id="sheetTime" aria-label="Time and weather">
+  <h2>Time and weather <button class="close">Done</button></h2>
+  <input type="range" id="tSlider" min="5" max="23.5" step="0.0833" value="16" aria-label="Time of day">
+  <h3>Weather</h3>
+  <div class="chips"><button data-w="clear">Clear</button><button data-w="partly">Cloudy</button><button data-w="rain">Rain</button><button data-w="snow">Snowstorm</button><button data-w="shower">Passing shower</button></div>
+</section>
+<section class="sheet" id="sheetSunset" aria-label="Take a seat">
+  <h2>Take a seat <button class="close">Done</button></h2>
+  <p class="lede" id="sunLede"></p>
+  <h3>Where</h3><div class="chips" id="seatChips"></div>
+  <h3>When</h3><div class="chips" id="timeChips"></div>
+  <h3>Weather</h3><div class="chips"><button data-w="clear">Clear</button><button data-w="partly">Cloudy</button><button data-w="rain">Rain</button><button data-w="snow">Snowstorm</button><button data-w="shower">Passing shower</button></div>
+  <button class="sunsetBtn" id="sitNow">Sit down</button>
+  <h3>Or watch the sunset from your seat</h3>
+  <div class="rowline"><button class="btn" id="sun20">Over 20 minutes</button><button class="btn" id="sun10">Over 10 minutes</button></div>
+</section>
+<section class="sheet" id="sheetMenu" aria-label="More">
+  <h2>More <button class="close">Done</button></h2>
+  <h3>Places</h3>
+  <ul id="placeList" class="plist"></ul>
+  <h3>Go to a spot</h3>
+  <ul id="spotList"></ul>
+  <h3>Quality</h3>
+  <div class="chips"><button data-q="standard">Standard</button><button data-q="high">High</button></div>
+  <h3>Theme</h3>
+  <div class="chips"><button data-th="auto" class="on">Auto</button><button data-th="light">Light</button><button data-th="dark">Dark</button></div>
+  <h3>Screen</h3>
+  <div class="rowline"><button class="btn" id="fsBtn">Full screen</button><button class="btn" id="photoBtn">Take a photo</button></div>
+  <label class="tog"><input type="checkbox" id="wakeChk" checked> Keep the screen awake</label>
+  <label class="tog"><input type="checkbox" id="fpsChk"> Show the frame rate</label>
+  <div id="resInfo"></div>
+</section>
+<div id="fpsHud"></div>
+<div class="overlay" id="vrIntro"><div class="card">
+  <h2 id="vrTitle">Phone VR</h2>
+  <ol id="vrSteps"><li>Turn on your controller and pair it with this phone.</li><li>Tap Start VR, then put the phone in the headset with the screen facing the lenses.</li><li>Look around to explore. Press A to walk to the dot or switch what it points at. B turns you round. The right stick turns in steps.</li><li>No controller? Look at the ground for two seconds to walk there.</li><li>Press X or Y to face the water again.</li><li>To leave, tap × or use your phone’s back gesture.</li></ol>
+  <div class="rowline"><button class="btn accent" id="vrGo">Start VR</button><button class="btn" id="vrSunset">Start VR at the sunset</button><button class="btn" id="vrCancel">Not now</button></div></div></div>
+<button id="uiBtn" aria-label="Show controls"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg></button><button id="vrExit" aria-label="Exit VR">×</button><div id="vrMsg"></div>
+<div class="overlay" id="photoOv"><img id="photoImg" alt="Photo of the view"><p>Press and hold the picture to save it.</p><button class="btn accent" id="photoClose">Close</button></div>
+<div id="toast" role="status"></div>
+<div id="places" class="overlay"></div>
+<div id="loading"><div class="board" id="loadBoard"></div><div class="where" id="loadWhere"></div><div id="lTrack"><div id="lBar"></div></div><div id="lText">Opening…</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/*__APP__*/</script>
+</body>
+</html>

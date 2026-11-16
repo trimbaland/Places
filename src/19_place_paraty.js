@@ -1,0 +1,38 @@
+// ===================== 19 PLACE: PARATY =====================
+defineLoc({
+  id: 'paraty', name: 'Bar da Praia, Paraty', short: 'A beach bar near Paraty, Brazil', brand: 'Bar da Praia', title: 'Bar da Praia · Paraty',
+  blurb: 'A rustic beach bar among the palms, with a sunset over the bay.',
+  lat: -23.2178, lon: -44.7131, tz: -3, bearing: 250, doy: 25, startHour: 16, weather: 'clear',
+  site: { x0: -80, z0: -50, x1: 80, z1: 70 }, nav: { x0: -80, z0: -46, nx: 640, nz: 480 }, plan: { x0: -90, z0: -75, x1: 90, z1: 70 },
+  spotIds: ['veranda', 'bar', 'caipirinha', 'hammocks', 'steps', 'waters-edge', 'boats', 'beach', 'path', 'courtyard', 'sunset'],
+  surfaceY: paratySurfaceY, walkable: (x, z, y) => y > -0.2 && z < 66 && x > -78 && x < 78,
+  stages: [
+    ['Unpacking the photo textures', 5, () => ptTexLoad()],
+    ['Shaping the bay', 6, () => { buildHeightCache(); computeBarLevels(); }],
+    ['Weathering the timber', 6, () => { if (!PTT.ok) { genWood(); genDeck(); } if (!PTX.ok) genWoodFine(); }],
+    ['Painting the counter and shutters', 7, () => { if (!PTT.ok) genPaint('paintTurq', 0x2fa9a1, 11); genShutter('shutBlue', 0x2f6fb3, 1); genShutter('shutGreen', 0x2f8a4a, 2); genShutter('shutYellow', 0xe9b832, 3); genShutter('shutRed', 0xc0392b, 4); }],
+    ['Firing the roof tiles', 6, () => { if (!PTT.ok) { genTiles(); genStucco(); genRattan(); } genFabric(); }],
+    ['Raking the sand', 7, () => { if (!PTT.ok) { genSand(); genRock(); } if (!PTG.ok) genGround(); genBark(); }],
+    ['Growing leaves', 5, () => { genFrond(); genBanana(); genFoliage(); genWaterNormal(); }],
+    ['Chalking the menu', 3, () => { genChalk(); genSign(); genBoatAtlas(); genLabels(); genVillageSigns(); genRadioFace(); genNet(); makeMaterials(); ptPhotoMats(); }],
+    ['Laying out the terrain', 8, () => buildTerrain()],
+    ['Filling the bay', 6, () => { buildSea(); buildSwash(); }],
+    ['Building the bar', 4, () => buildBarStructure()],
+    ['Setting the tables', 5, () => { buildProps(); buildDetails(); }],
+    ['Planting palms', 5, () => { buildPalms(); buildStringLights(); }],
+    ['Planting the garden', 4, () => buildPlants()],
+    ['Growing the forest', 6, () => buildForest()],
+    ['Whitewashing the village', 5, () => { buildVillage(); buildFarHouses(); }],
+    ['Launching the boats', 3, () => { placeBoats(); beachDetails(); }]],
+  afterMerge: () => { buildBushInstances(); buildLife(); },
+  spots: () => spotDefs(), seats: () => [{ id: 'veranda', label: 'At the table on the veranda', spot: 'sunset' }, { id: 'beach', label: 'In a beach chair on the sand', pose: BEACH_SEAT }],
+  start: () => startOnVeranda(), walkHint: 'Tap the ground to walk. Drag to look. Thumb in the lower left to steer. Tap lights, the radio or a hammock.',
+  groupNames: { string: 'String lights', lanterns: 'Lanterns', barlamps: 'Bar lamps' }, sunsetLede: 'Pick a seat, a time and the weather, and stay as long as you like.',
+  music: 'bossa', ambience: 'beach', planImage: () => buildPlanImage(),
+  qaKeys: [['sand in front of the steps', [0, -7]], ['veranda', [0, -2.2]], ['bar aisle', [3.6, 1.6]], ['behind the counter', [3.6, 4.5]], ['back steps', [3.7, 7.4]], ['village path', [pathX(25), 25]], ['courtyard', [0.5, 50]]],
+  plights: [['hero', 5, 1, 1.0], ['post', 7, 1, 1.0], ['bar', 8, 3, 1.6], ['village', 10, 2, 1.4]],
+  rainCover: () => [-5.1, -4.8, 5.1, 6.8, FLOOR_Y + 4.6], murmurPos: () => [-0.5, FLOOR_Y + 1.2, -0.5],
+  clinkSpots: () => [[-2.6, FLOOR_Y + 0.9, -2.5], [2.6, FLOOR_Y + 0.9, -2.5], [0.5, FLOOR_Y + 0.9, 2.6], [-2.5, FLOOR_Y + 0.9, -0.15]],
+  recenterYaw: 0, barAlways: false, qaWalk: [0, -2]
+});
+
