@@ -6,7 +6,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v24 (Porto Cervo added).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v25 (Porto Cervo visual pass).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
@@ -57,7 +57,8 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
     - 50: texture loading, materials, the shared hull builder (`pcHullGeo`, `pcProfG`, `pcPlanG`), our yacht, the table, the pontoon;
     - 51: the basin and channel (`pcWaterSD`, `pcLand`), water, neighbouring yachts (`pcMotorYacht`, `pcSloop`), terrain, quays, village, trees, beacons, clouds, village materials;
     - 52: look keyframes, `envPost`, the water's own mirror capture, glints, motion, ropes, tender, sound, spots, `defineLoc`;
-    - 53 and 54: texture data (54 also carries tiles copied from Capri).
+    - 53 and 54: texture data (54 also carries tiles copied from Capri, and `varnish`, one plank cut from the deck tile);
+    - 55: the waterfront (`pcHouse`: walls with real openings via `pcWallG`, windows with shutters and balconies, hipped roofs via `pcHipRoof`), villas, the church, lamp posts.
 - **New place recipe (keep it cheap):**
   1. First reply: the texture list (sheets of nine) and nothing else. Check `LIB_TEXP` / `EX_TEXP` first, and reuse those tiles instead of asking for them again.
   2. Sheets in: write a spec and run `tools/tex/sheet.py` (modes: seamless, raw, strip, cutout, tree, round, band, skyline). Check the printed gutters and one preview, then go straight on.
@@ -114,8 +115,9 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 ## Porto Cervo notes
 - World: water at y = 0, aft deck 1.35, swim platform 0.40, pontoon 0.52. The yacht's bow points +Z; you sit facing -Z across the basin to the village (~140 m). The sun sets behind your right shoulder over a channel to the open sea (`SEA_BEARING = sunset az - 125`, set in `pcTexLoad`). Keep the sunset side low (sloops only to starboard), or the deck loses the golden light.
 - The yacht and the six nearest neighbours are in their own groups (`PC.yG`, `PC.boats`) and rock slightly; the camera does not follow, so the motion stays comfortable in VR. The mooring lines are live tubes rebuilt each frame (`pcRopeUpdate`).
-- Water reflections: `pcWaterEnv` captures the scene from the mirror point under the water (0, -2.4, 0) into the water's own `envMap`. Everything else keeps the engine's sky env. Don't switch on `sceneEnv` here: metals then reflect the underwater view and go black. Lamp glints on the water come from `PC.gList` (the 20 nearest lights) in the water shader.
-- Village façades are plain stucco with window decals cropped from the `upper` tile (`pcWindows`). Each decal gets its own integer UV offset, so windows light up individually at night (`PC.vilU.uVilN`).
+- Water reflections (v25): a true planar mirror. `pcReflect` (51) runs from the water mesh's `onBeforeRender`: it renders the scene from the camera mirrored in y = 0, with an oblique clip at the surface, into `PC.reflRT` (half-float where supported, tone mapping off). It runs once per frame; in a headset it renders once for both eyes (`PC.frame`). `PC.reflHide` keeps the table props out. The water shader samples it with ripple distortion and a small vertical blur, plus a few lamp glints (`PC.gList`). Don't switch on `sceneEnv` here.
+- The waterfront (v25) is eleven hand-placed houses in `buildPcVillage` (55). There are lit and unlit window glass materials (`pcWinOn`/`pcWinOff`), the shopfronts in each arcade are crops of the `arcade` tile, and the shutters are crops of the `upper` tile. Ollie asked for a handful of well-made buildings rather than dozens of blocks; keep it that way.
+- The aft deck (v25) has an L-banquette (you sit in its return at x -0.6, facing the stern) and a two-seat sofa opposite, round a 1.5 × 0.84 slatted teak table on a slim bronze pedestal. Cushions are `pcCush2` (crowned, navy piping). Contact shadows come from `pcShadowAt`. The overhang ends at z ≈ 7.3 so the seat sees sky. The salon behind the bronze-framed doors is furnished. The port neighbour is a navy motor yacht moored bow-out (`flip`), so its bow sweeps into the seated view.
 - Time runs from 17:30 and holds at 22:00.
 
 ## Open items

@@ -3,12 +3,12 @@
 // el: sun elevation. gain/lift/gam/sat/con grade the image; A/B/C/D steer the sky (horizon towards / away from the sun, mid sky, zenith),
 // Lb brightens the horizon under the sun; cs/ca tint the clouds' lit and shaded sides; ex scales exposure
 const PC_LOOK = [
-  { el: 35, Kn: 0.35, Ti: 0, ex: 0.86, am: 1.0, Gc: 0, Bw: 0.1, Zr: 0.5, Up: 0, gain: [1.04, 1.0, 0.95], lift: [0.008, 0.006, 0.004], gam: [1, 1, 1], sat: 1.28, con: 1.05, k: 0.6, A: '#d8e2ec', B: '#b6cde8', C: '#7ea8e0', D: '#4f84d4', Lb: 0, cs: [1.02, 1, 0.98], ca: [1, 1, 1.05] },
-  { el: 15, Kn: 0.35, Ti: 0, ex: 0.9, am: 1.05, Gc: 0.3, Bw: 0.1, Zr: 0.5, Up: 0, gain: [1.07, 1.0, 0.9], lift: [0.014, 0.006, 0], gam: [1, 1, 1], sat: 1.28, con: 1.05, k: 0.55, A: '#f0dcc4', B: '#c4d0e4', C: '#90b0e0', D: '#5a88d4', Lb: 0.05, cs: [1.04, 0.98, 0.92], ca: [1, 1, 1.04] },
-  { el: 6, Kn: 0.22, Ti: 0.12, ex: 1.1, am: 1.2, Gc: 4.0, Bw: 0.09, Zr: 0.55, Up: 0.35, gain: [1.08, 0.99, 0.88], lift: [0.02, 0.006, 0.012], gam: [1, 1, 1], sat: 1.3, con: 1.06, k: 0.8, A: '#f8a850', B: '#e0b0a8', C: '#b0b0d8', D: '#7c94d0', Lb: 0.1, cs: [1.25, 1.0, 0.86], ca: [1.15, 0.98, 1.04] },
-  { el: 1, Kn: 0.18, Ti: 0.2, ex: 1.42, am: 1.45, Gc: 7.0, Bw: 0.08, Zr: 0.58, Up: 0.7, gain: [1.07, 0.98, 0.9], lift: [0.03, 0.004, 0.03], gam: [1, 1, 1], sat: 1.24, con: 1.06, k: 0.92, A: '#f89040', B: '#e8a4a0', C: '#b4a0cc', D: '#7c88c8', Lb: 0.15, cs: [1.6, 1.08, 0.9], ca: [1.5, 1.1, 1.25] },
-  { el: -2.5, Kn: 0.26, Ti: 0.15, ex: 1.4, am: 1.35, Gc: 3.0, Bw: 0.07, Zr: 0.45, Up: 0.25, gain: [1.05, 0.99, 0.96], lift: [0.015, 0.006, 0.03], gam: [1, 1, 1], sat: 1.2, con: 1.05, k: 0.9, A: '#f4946a', B: '#c08aa8', C: '#7a78b8', D: '#3a5cb0', Lb: 0.5, cs: [1.7, 1.0, 0.9], ca: [1.3, 1.1, 1.5] },
-  { el: -6, Kn: 0.35, Ti: 0, ex: 1.3, am: 1.3, Gc: 0.6, Bw: 0.06, Zr: 0.38, Up: 0.1, gain: [1.04, 0.99, 0.97], lift: [0.01, 0.008, 0.035], gam: [1, 1, 1], sat: 1.25, con: 1.05, k: 0.9, A: '#e07a5a', B: '#9a74a8', C: '#4c62b8', D: '#2440a0', Lb: 0.6, cs: [1.5, 0.9, 0.9], ca: [1.05, 1.0, 1.5] },
+  { el: 35, Kn: 0.35, Ti: 0, ex: 0.86, am: 0.95, Gc: 0, Bw: 0.1, Zr: 0.5, Up: 0, gain: [1.05, 1.0, 0.94], lift: [0.002, 0.001, 0.0], gam: [1, 1, 1], sat: 1.26, con: 1.12, k: 0.6, A: '#d8e2ec', B: '#b6cde8', C: '#7ea8e0', D: '#4f84d4', Lb: 0, cs: [1.02, 1, 0.98], ca: [1, 1, 1.05] },
+  { el: 15, Kn: 0.35, Ti: 0, ex: 0.9, am: 1.0, Gc: 0.3, Bw: 0.1, Zr: 0.5, Up: 0, gain: [1.08, 1.0, 0.89], lift: [0.004, 0.001, 0], gam: [1, 1, 1], sat: 1.28, con: 1.05, k: 0.55, A: '#f0dcc4', B: '#c4d0e4', C: '#90b0e0', D: '#5a88d4', Lb: 0.05, cs: [1.04, 0.98, 0.92], ca: [1, 1, 1.04] },
+  { el: 6, Kn: 0.22, Ti: 0.12, ex: 1.1, am: 1.2, Gc: 4.0, Bw: 0.09, Zr: 0.55, Up: 0.35, gain: [1.09, 0.99, 0.87], lift: [0.006, 0.002, 0.006], gam: [1, 1, 1], sat: 1.28, con: 1.12, k: 0.8, A: '#f8a850', B: '#e0b0a8', C: '#b0b0d8', D: '#7c94d0', Lb: 0.1, cs: [1.25, 1.0, 0.86], ca: [1.15, 0.98, 1.04] },
+  { el: 1, Kn: 0.18, Ti: 0.2, ex: 1.42, am: 1.45, Gc: 7.0, Bw: 0.08, Zr: 0.58, Up: 0.7, gain: [1.08, 0.98, 0.9], lift: [0.012, 0.002, 0.014], gam: [1, 1, 1], sat: 1.24, con: 1.12, k: 0.92, A: '#f89040', B: '#e8a4a0', C: '#b4a0cc', D: '#7c88c8', Lb: 0.15, cs: [1.6, 1.08, 0.9], ca: [1.5, 1.1, 1.25] },
+  { el: -2.5, Kn: 0.26, Ti: 0.15, ex: 1.4, am: 1.35, Gc: 3.0, Bw: 0.07, Zr: 0.45, Up: 0.25, gain: [1.06, 0.99, 0.95], lift: [0.006, 0.003, 0.018], gam: [1, 1, 1], sat: 1.22, con: 1.1, k: 0.9, A: '#f4946a', B: '#c08aa8', C: '#7a78b8', D: '#3a5cb0', Lb: 0.5, cs: [1.7, 1.0, 0.9], ca: [1.3, 1.1, 1.5] },
+  { el: -6, Kn: 0.35, Ti: 0, ex: 1.3, am: 1.3, Gc: 0.6, Bw: 0.06, Zr: 0.38, Up: 0.1, gain: [1.05, 0.99, 0.96], lift: [0.004, 0.004, 0.02], gam: [1, 1, 1], sat: 1.25, con: 1.1, k: 0.9, A: '#e07a5a', B: '#9a74a8', C: '#4c62b8', D: '#2440a0', Lb: 0.6, cs: [1.5, 0.9, 0.9], ca: [1.05, 1.0, 1.5] },
   { el: -12, Kn: 0.35, Ti: 0, ex: 1.0, am: 1.2, Gc: 0, Bw: 0.03, Zr: 0.4, Up: 0, gain: [1.0, 0.99, 1.0], lift: [0, 0.01, 0.04], gam: [1, 1, 1], sat: 1.15, con: 1.08, k: 0.85, A: '#3a4670', B: '#1c2c56', C: '#10224c', D: '#06122e', Lb: 1.0, cs: [1, 1, 1], ca: [0.85, 1.0, 1.35] }];
 const pcLin = h => { const c = new THREE.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; };
 for (const L of PC_LOOK) for (const k of ['A', 'B', 'C', 'D']) L[k] = pcLin(L[k]);
@@ -43,24 +43,14 @@ function pcEnvPost(el, sd, dt) {
   { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(SEA_BEARING + 150 + (h - 21.5) * 6, clamp(10 + (h - 21.5) * 6, 5, 40)); U.uMoonDir.value.copy(md); if (el < -2.5) sunLight.position.copy(md).multiplyScalar(80); }
   // lamps: deck downlights and LED strips first, then the lantern, then the marina and the village
   const S = ENV.sw, strF = (S.string ? 1 : 0) * sstep(5, 1, el), lamF = (S.lanterns ? 1 : 0) * ENV.lampF, barF = (S.barlamps ? 1 : 0) * sstep(1, -2, el), vilF = ENV.villageF; PC.F = { strF, lamF, barF, vilF };
-  PC.lit.down.emissiveIntensity = 1.6 * strF; PC.lit.led.emissiveIntensity = 2.2 * strF; PC.lit.step.emissiveIntensity = 2.5 * barF; PC.lit.dock.emissiveIntensity = 2.6 * vilF; if (PC.lit.vil) PC.lit.vil.emissiveIntensity = 3.0 * vilF;
-  PC.lit.salon.emissiveIntensity = lerp(0.3, 0.85, sstep(12, -2, el)); { const k = lerp(0.12, 0.55, sstep(10, -3, el)); PC.lit.inOak.emissiveIntensity = k; PC.lit.inCarpet.emissiveIntensity = k * 0.8; PC.lit.inCeil.emissiveIntensity = k * 1.2; } if (PC.vilU) PC.vilU.uVilN.value = vilF * 1.1;
+  PC.lit.down.emissiveIntensity = 1.6 * strF; PC.lit.led.emissiveIntensity = 1.1 * strF; PC.lit.step.emissiveIntensity = 2.5 * barF; PC.lit.dock.emissiveIntensity = 2.6 * vilF; if (PC.lit.vil) PC.lit.vil.emissiveIntensity = 3.0 * vilF;
+  PC.lit.salon.emissiveIntensity = lerp(0.3, 0.85, sstep(12, -2, el)); { const k = lerp(0.12, 0.55, sstep(10, -3, el)); PC.lit.inOak.emissiveIntensity = k; PC.lit.inCarpet.emissiveIntensity = k * 0.8; PC.lit.inCeil.emissiveIntensity = k * 1.2; PC.lit.inLinen.emissiveIntensity = k * 0.9; PC.lit.shade.emissiveIntensity = 0.5 + 1.8 * sstep(8, -3, el); if (PC.lit.lant) PC.lit.lant.emissiveIntensity = 3.0 * vilF; } if (PC.vilU) PC.vilU.uVilN.value = vilF * 1.1;
 }
-// ---------- the water's reflections: a capture of the marina from the mirror point under the surface astern, refreshed as the light changes ----------
-function pcWaterEnv(force) { if (!PC.water || !MATS.pcWater) return; const now = performance.now(), sd = SHU.uSunDir.value, F = PC.F || { vilF: 0, strF: 0 };
-  const key = [sd.x.toFixed(2), sd.y.toFixed(2), F.vilF.toFixed(1), F.strF.toFixed(1), (ENV.lampF || 0).toFixed(1)].join(',');
-  if (!force && (key === PC.envKey || (!SCENV.QA && now - (PC.envT || 0) < 3000))) return; PC.envKey = key; PC.envT = now;
-  const Y = 2.4, sa = renderer.shadowMap.autoUpdate, hid = []; let rt;
-  scene.traverse(o => { if (o !== scene && o.visible && (o === skyMesh || o === PC.water || o.isPoints || o.isLine || o.isSprite || (o.material && (Array.isArray(o.material) ? o.material.some(m => m.transparent) : (o.material.transparent || o.material.blending !== THREE.NormalBlending))))) { o.visible = false; hid.push(o); } });
-  const envSky = skyScene.children[0]; envSky.renderOrder = -10; scene.add(envSky);
-  try { scene.position.set(0, Y, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = -Y; renderer.shadowMap.autoUpdate = false; rt = pmrem.fromScene(scene, 0, 0.1, 9000); }
-  finally { skyScene.add(envSky); hid.forEach(o => o.visible = true); renderer.shadowMap.autoUpdate = sa; renderer.shadowMap.needsUpdate = true; scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = 0; }
-  const m = MATS.pcWater, first = !m.envMap; m.envMap = rt.texture; if (first) m.needsUpdate = true; if (PC.envRT) PC.envRT.dispose(); PC.envRT = rt; }
 // ---------- the water glints: the nearest lamps, re-picked a few times a second ----------
 function pcGlints(dt) {
   PC.gT = (PC.gT || 0) - dt; if (PC.gT > 0 && PC.gList) { pcGlintFill(); return; } PC.gT = 0.3; const cp = camera.position, F = PC.F || { vilF: 0, strF: 0 }, L = [];
-  for (const [x, y, z, i] of PC.wl) L.push({ x, y, z, w: 260, c: [1.0, 0.68, 0.36], i: i * F.vilF });
-  for (const [x, y, z] of PC.boatWin) L.push({ x, y, z, w: 200, c: [1.0, 0.75, 0.45], i: 0.7 * F.vilF });
+  for (const [x, y, z, i] of PC.wl) L.push({ x, y, z, w: 900, c: [1.0, 0.68, 0.36], i: 0.6 * i * F.vilF });
+  for (const [x, y, z] of PC.boatWin) L.push({ x, y, z, w: 600, c: [1.0, 0.75, 0.45], i: 0.3 * F.vilF });
   for (const b of PC.beacons || []) L.push({ x: b.x, y: b.y, z: b.z, w: 220, c: b.c, i: 2.2 * b.on, b });
   for (const x of [-2.2, -0.6, 1.0]) L.push({ x, y: PC.DECK - 0.06, z: PC_Y.z0 - 0.02, w: 700, c: [1.0, 0.72, 0.42], i: 0.22 * F.strF });
   for (const L1 of L) L1.d = Math.hypot(L1.x - cp.x, L1.z - cp.z); PC.gList = L.filter(l => l.i > 0.01).sort((a, b) => a.d - b.d).slice(0, 20); pcGlintFill(); }
@@ -98,7 +88,7 @@ function pcUpdate(dt) {
   const t = ENV.time; PC.u.uGust.value = clamp(0.45 + 0.45 * Math.sin(t * 0.21) * Math.sin(t * 0.077 + 1.3) + 0.35 * Math.max(0, Math.sin(t * 0.53 + 2.0)) ** 6, 0, 1.2);
   pcMotion(t); pcTenderUpdate(dt);
   for (const b of PC.beacons || []) { const ph = (t + (b.c[0] > 0.5 ? 0 : 2)) % 4; b.on = ENV.villageF * (ph < 1.0 ? 1 : 0); b.m.emissiveIntensity = 4 * b.on; }
-  if (PC.wU) pcGlints(dt); if (ENV.time > 0.5 || SCENV.QA) pcWaterEnv(false);
+  PC.frame = (PC.frame || 0) + 1; if (PC.wU) pcGlints(dt); if (PC.tabG && PC.reflHide && !PC.reflHide.length) PC.reflHide.push(PC.tabG);
   if (PC.auto && !ENV.sunset && ENV.hour > 22.0) ENV.rate = 0;
 }
 // ---------- sound: water lapping at the hull, lines creaking, halyards tapping, a distant engine, gulls far off ----------
@@ -137,10 +127,10 @@ function pcSoundTick(t) { const N = PCS.next; if (!N) return; const T = ENV.time
   if (T > PCS.mus.next) { if (ENV.el < 1) pcChord(t + 0.1); PCS.mus.next = T + 8; } }
 // ---------- viewpoints ----------
 function pcSpots() { const D = PC.DECK; return [
-  { id: 'pc-seat', name: 'Your seat on the aft deck', cap: 'Champagne on ice, olives and the lantern on the teak table, the marina and Porto Cervo straight ahead.', p: [-1.0, 8.25], y: D + 1.17, look: [-0.4, 1.4, -150], walk: [-0.15, 7.6], seat: true },
+  { id: 'pc-seat', name: 'Your seat on the aft deck', cap: 'Champagne on ice, olives and the lantern on the teak table, the marina and Porto Cervo straight ahead.', p: [-0.6, 8.3], y: D + 1.15, look: [-5, -8, -110], walk: [0.45, 7.75], seat: true },
   { id: 'pc-stern', name: 'The stern', cap: 'Down on the swim platform, just above the water: reflections, ropes and the hulls rocking gently.', p: [-0.7, 3.25], y: PC.PLAT + 1.62, look: [-0.4, -0.6, -7] },
   { id: 'pc-pontoon', name: 'The pontoon', cap: 'On the pontoon beside the yacht, looking back at her lines in the evening light.', p: [4.45, -0.6], y: PC.PONT + 1.62, look: [0.2, 2.4, 9.5] },
-  { id: 'pc-side', name: 'By the salon doors', cap: 'At the side-deck entrance beside the open salon doors, looking back across the seating to the marina.', p: [2.5, 9.7], y: D + 1.62, look: [-2.5, 1.4, -40] }]; }
+  { id: 'pc-side', name: 'By the salon doors', cap: 'At the side-deck entrance beside the open salon doors, looking back across the seating to the marina.', p: [2.5, 9.6], y: D + 1.62, look: [-3.5, 1.2, -40] }]; }
 function pcPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm];
   g.fillStyle = '#21566e'; g.fillRect(0, 0, W, H); g.fillStyle = '#efece4'; g.beginPath(); const o = PC_Y; for (let i = 0; i <= 20; i++) { const z = o.z0 + i / 20 * (PLAN.z1 - o.z0); g.lineTo(...T(pcHB(o, z), z)); } for (let i = 20; i >= 0; i--) { const z = o.z0 + i / 20 * (PLAN.z1 - o.z0); g.lineTo(...T(-pcHB(o, z), z)); } g.fill();
   g.fillStyle = '#b98a55'; { const [a, b] = T(-2.9, 4.45); g.fillRect(a, b, 5.8 * PLAN.ppm, 5.5 * PLAN.ppm); } { const [a, b] = T(-3, 2.62); g.fillRect(a, b, 6 * PLAN.ppm, 1.83 * PLAN.ppm); } { const [a, b] = T(3.48, -2.6); g.fillStyle = '#8a6a4a'; g.fillRect(a, b, 1.8 * PLAN.ppm, (PLAN.z1 + 2.6) * PLAN.ppm); }
@@ -171,19 +161,19 @@ defineLoc({
   site: { x0: -6, z0: -4, x1: 9, z1: 16 }, nav: { x0: -3.5, z0: -3, nx: 40, nz: 72 }, plan: { x0: -6, z0: -4, x1: 8, z1: 16 },
   spotIds: ['pc-seat', 'pc-stern', 'pc-pontoon', 'pc-side'], surfaceY: (x, z) => pcSurf(x, z), walkable: (x, z) => pcWalk(x, z),
   stages: [['Unpacking the photo textures', 4, () => pcTexLoad()],
-    ['Polishing the teak', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); genRattan(); makeMaterials(); pcMats(); pcMats2(); physSkyInit(); }],
+    ['Polishing the teak', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); genRattan(); makeMaterials(); pcMats(); pcMats2(); pcVilMats(); physSkyInit(); }],
     ['Mooring the yacht', 10, () => { buildPcYacht(); buildPcTable(); buildPcPontoon(); }],
     ['Filling the marina', 8, () => { buildPcWater(); buildPcBoats(); buildPcBeacons(); pcRopes(); pcTender(); }],
     ['Building Porto Cervo', 12, () => { buildPcTerrain(); buildPcVillage(); buildPcTrees(); buildPcClouds(); }]],
   afterMerge: () => { SCENV.ok = true; SCENV.key = ''; }, update: dt => pcUpdate(dt), spots: () => pcSpots(), action: act => pcAction(act),
   seats: () => [{ id: 'main', label: 'Your seat on the aft deck', spot: 'pc-seat' }],
-  start: () => { camera.far = 50000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -0.15; WALK.z = 7.6; WALK.y = PC.DECK + 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; PC.auto = true; pcCleanUI();
+  start: () => { camera.far = 50000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 0.45; WALK.z = 7.75; WALK.y = PC.DECK + 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; PC.auto = true; pcCleanUI();
     if (!SCENV.QA) { sitAt(pcSpots()[0]); ENV.sunset = null; ENV.hour = 17.5; ENV.rate = 0.005; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: '', groupNames: { string: 'Deck lights', lanterns: 'Lantern', barlamps: 'Step lights' },
   sunsetLede: 'Sit on the aft deck with a cold glass and watch the marina turn gold, then pink, then deep blue.', music: 'none', ambience: 'portocervo', quiet: true,
   soundInit: (c, loop) => pcSoundInit(c, loop), soundUpdate: t => pcSoundUpdate(t), soundTick: t => pcSoundTick(t),
   murmurPos: () => [-24, 3, 12], clinkSpots: () => [[-24, 2, 12]],
   plights: [['pcCeilA', 5.5, 0, 0.45, 0xffd6a4], ['pcCeilB', 5.5, 0, 0.45, 0xffd6a4], ['pcLantern', 2.2, 1, 0.12], ['pcDock', 6, 2, 0.5, 0xffd7a0]],
-  envPost: (el, sd, dt) => pcEnvPost(el, sd, dt), qaKeys: [['aft deck', [0.6, 7.6]], ['stern', [-0.6, 3.3]], ['pontoon', [4.4, 2]], ['side deck', [2.55, 11]]], qaWalk: [0.6, 7.6],
-  rainCover: () => [-3, 6.5, 3, 10.2, 3.55], planImage: () => pcPlanImage(), recenterYaw: 0, shadowR: 12, lightsEl: 0
+  envPost: (el, sd, dt) => pcEnvPost(el, sd, dt), qaKeys: [['aft deck', [0.45, 7.75]], ['stern', [-0.6, 3.3]], ['pontoon', [4.4, 2]], ['side deck', [2.55, 11]]], qaWalk: [0.45, 7.75],
+  rainCover: () => [-3, 7.25, 3, 10.2, 3.55], planImage: () => pcPlanImage(), recenterYaw: 0, shadowR: 12, lightsEl: 0
 });

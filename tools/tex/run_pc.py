@@ -30,6 +30,11 @@ for n, (x0, x1) in (('wispA', (0, 417)), ('wispB', (419, 835))):
     fade = np.minimum.outer(*(np.clip(np.minimum(np.arange(s), s - 1 - np.arange(s)) / (s * 0.12), 0, 1) for s in A.shape)); A = A * fade
     save(n, rs(np.dstack([L] * 3), 512, 512), q=84, alpha=rs(np.dstack([A] * 3), 512, 512)[..., 0]); enc(n)
     Image.fromarray((np.dstack([A * L + (1 - A) * 0.25] * 3) * 255).astype(np.uint8)).save(f'chk_{n}.png'); print(n, 'alpha mean', round(float(A.mean()), 3))
+# varnished teak for caprails, table edges and joinery: one plank cut from the deck tile (between two caulking seams), grain running along v
+v = tile(A_SHEET, 0, 417, 0, 416); prof = nd.gaussian_filter1d(lum(v).mean(0), 2); seams = [i for i in range(3, len(prof) - 3) if prof[i] == prof[i - 3:i + 4].min() and prof[i] < np.median(prof) - 0.08]
+gaps = sorted(((b - a, a, b) for a, b in zip(seams, seams[1:]) if b - a > 25), reverse=True); _, sa, sb = gaps[0]; pl = v[:, sa + 5:sb - 4]; print('varnish plank', sa, sb)
+n = pl.shape[0]; k = 40; pv = pl[:n - k].copy(); t = (np.arange(k) / k)[:, None, None]; pv[:k] = pl[:k] * t + pl[n - k:] * (1 - t)
+pv = np.clip((pv - pv.mean((0, 1))) * 1.25 + pv.mean((0, 1)) * np.array([1.0, 0.9, 0.78]) * 0.92, 0, 1); save('varnish', rs(pv, 128, 512), q=86); enc('varnish')
 # borrowed from Capri (data files can't be shared between places, so the tiles are copied)
 def grab(f, k):
     s = open(SRC + f).read(); mm = re.search(r'\b' + k + r': "(data:image/[^"]+)"', s); return mm.group(1)

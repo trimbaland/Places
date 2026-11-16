@@ -1,7 +1,7 @@
 // ===================== 51 PORTO CERVO: THE MARINA (water, neighbouring yachts, quays, village, church, granite hills, trees, clouds) =====================
 // The basin is an ellipse of water round the yacht (village quay ~180 m ahead at -Z), opening to the sea through a channel to the right (+X),
 // where the sun goes down. Pontoon rows of yachts either side of ours; superyachts stern-to along the village quay.
-const PC_BASIN = { cx: -25, cz: -42, rx: 185, rz: 102 };
+const PC_BASIN = { cx: -25, cz: -30, rx: 185, rz: 80 };
 // signed distance into the water (metres, positive in the water)
 function pcWaterSD(x, z) { const B = PC_BASIN, qx = (x - B.cx) / B.rx, qz = (z - B.cz) / B.rz, e = (1 - Math.hypot(qx, qz)) * Math.min(B.rx, B.rz) * 1.05;
   // the channel out to the open sea leaves the basin behind the yacht's starboard quarter, towards the sunset, and widens into the sea
@@ -18,40 +18,73 @@ function pcLand(x, z) { const d = -pcWaterSD(x, z); if (d < -1) return -2.5; if 
 // ---------- the water: a mirror of the marina from the scene capture, rippled, with lamp glints ----------
 function buildPcWater() {
   const N = 20; PC.wLP = Array.from({ length: N }, () => new THREE.Vector4(0, -100, 0, 300)); PC.wLC = Array.from({ length: N }, () => new THREE.Vector3());
-  PC.wU = { tN: { value: TEX.waterN }, uLP: { value: PC.wLP }, uLC: { value: PC.wLC }, uNL: { value: 0 }, uWAmp: { value: 1 } };
-  const m = stdMat('pcWater', { color: 0x0b2f33, roughness: 0.05, metalness: 0, envMapIntensity: 1.0, tile: 1, cast: false }, { key: 'pcwt', noWet: true, extraUniforms: PC.wU,
-    fragPars: 'uniform sampler2D tN; uniform vec4 uLP[20]; uniform vec3 uLC[20]; uniform int uNL; uniform float uWAmp;\n',
+  const hf = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
+  PC.reflRT = new THREE.WebGLRenderTarget(1024, 1024, { type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+  PC.reflCam = new THREE.PerspectiveCamera(); PC.reflTM = new THREE.Matrix4(); PC.reflHide = [];
+  PC.wU = { tN: { value: TEX.waterN }, tRefl: { value: PC.reflRT.texture }, uTM: { value: PC.reflTM }, uLP: { value: PC.wLP }, uLC: { value: PC.wLC }, uNL: { value: 0 }, uWAmp: { value: 1 } };
+  const m = stdMat('pcWater', { color: 0x000000, roughness: 0.9, metalness: 0, envMapIntensity: 0, tile: 1, cast: false }, { key: 'pcwt2', noWet: true, extraUniforms: PC.wU,
+    fragPars: 'uniform sampler2D tN, tRefl; uniform mat4 uTM; uniform vec4 uLP[20]; uniform vec3 uLC[20]; uniform int uNL; uniform float uWAmp; uniform vec3 uAmbCol;\n',
     afterNormal: `{ vec2 p = vWPos.xz; float t = uTime; float dist = length(vWPos - cameraPosition);
-      vec3 n1 = texture2D(tN, p * 0.09 + vec2(t * 0.011, t * 0.006)).xyz * 2.0 - 1.0;
-      vec3 n2 = texture2D(tN, p * vec2(0.21, 0.29) - vec2(t * 0.008, -t * 0.013)).xyz * 2.0 - 1.0;
-      vec3 n3 = texture2D(tN, p * 0.55 + vec2(-t * 0.028, t * 0.019)).xyz * 2.0 - 1.0;
-      vec2 d = (n1.xy * 0.55 + n2.xy * 0.35 + n3.xy * 0.3 * (1.0 - smoothstep(4.0, 30.0, dist))) * uWAmp * mix(0.3, 0.06, smoothstep(10.0, 350.0, dist));
-      vec3 nW = normalize(vec3(d.x, 1.0, d.y)); normal = normalize((viewMatrix * vec4(nW, 0.0)).xyz); }`,
-    afterEmissive: `{ vec3 Vw = normalize(vWPos - cameraPosition); vec3 nW = inverseTransformDirection(normal, viewMatrix); vec3 R = reflect(Vw, nW);
-      float fr = 0.04 + 0.96 * pow(1.0 - max(dot(-Vw, nW), 0.0), 5.0); vec3 ls = vec3(0.0);
-      for (int i = 0; i < 20; i++) { if (i >= uNL) break; vec3 L = uLP[i].xyz - vWPos; float ld = length(L); L /= ld; float s = pow(max(dot(R, L), 0.0), uLP[i].w); ls += uLC[i] * s * (60.0 / (15.0 + ld)); }
-      totalEmissiveRadiance += ls * (0.2 + fr); }` });
+      vec2 n1 = texture2D(tN, p * 0.032 + vec2(t * 0.006, t * 0.004)).xy * 2.0 - 1.0;
+      vec2 n2 = texture2D(tN, p * vec2(0.085, 0.11) - vec2(t * 0.007, -t * 0.009)).xy * 2.0 - 1.0;
+      vec2 n3 = texture2D(tN, p * 0.36 + vec2(-t * 0.02, t * 0.014)).xy * 2.0 - 1.0;
+      vec2 d = (n1 * 0.6 + n2 * 0.5 + n3 * 0.35 * (1.0 - smoothstep(3.0, 25.0, dist))) * uWAmp * mix(0.2, 0.1, smoothstep(6.0, 200.0, dist));
+      normal = normalize((viewMatrix * vec4(normalize(vec3(d.x, 1.0, d.y)), 0.0)).xyz); }`,
+    afterEmissive: `{ vec3 Vw = normalize(vWPos - cameraPosition); vec3 nW = inverseTransformDirection(normal, viewMatrix); float dist = length(vWPos - cameraPosition);
+      float cosT = max(dot(-Vw, nW), 0.0), fr = 0.03 + 0.97 * pow(1.0 - cosT, 4.0);
+      vec4 pr = uTM * vec4(vWPos, 1.0); vec2 ruv = pr.xy / pr.w + vec2(nW.x * 0.5, nW.z * 1.8) * 0.17;
+      vec2 bl = vec2(0.0, 0.0035 + 0.006 * smoothstep(8.0, 120.0, dist)); vec3 refl = (texture2D(tRefl, clamp(ruv, vec2(0.001), vec2(0.999))).rgb * 2.0 + texture2D(tRefl, clamp(ruv + bl, vec2(0.001), vec2(0.999))).rgb + texture2D(tRefl, clamp(ruv - bl, vec2(0.001), vec2(0.999))).rgb) * 0.25;
+      vec3 body = uAmbCol * vec3(0.05, 0.15, 0.16) + uSunCol * vec3(0.004, 0.016, 0.018) * smoothstep(0.0, 0.25, uSunDir.y);
+      vec3 ls = vec3(0.0); vec3 R = reflect(Vw, nW);
+      for (int i = 0; i < 20; i++) { if (i >= uNL) break; vec3 L = uLP[i].xyz - vWPos; float ld = length(L); L /= ld; ls += uLC[i] * pow(max(dot(R, L), 0.0), uLP[i].w) * (30.0 / (15.0 + ld)); }
+      totalEmissiveRadiance += (refl + ls) * fr + body * (1.0 - fr); }` });
   const g = new THREE.CircleGeometry(9000, 96); g.rotateX(-PI / 2); const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.userData.noEnv = true; mesh.renderOrder = -1; scene.add(mesh); PC.water = mesh;
+  mesh.onBeforeRender = (r, sc, cam) => pcReflect(cam);
 }
+// the mirror pass: the scene seen from the camera reflected in the water plane, clipped at the surface, rendered once per frame (once for both eyes in a headset)
+function pcReflect(cam) {
+  if (PC.reflBusy || (renderer.xr.isPresenting && PC.reflF === PC.frame)) return; PC.reflF = PC.frame;
+  const C = PC.reflCam, cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld); if (cp.y < 0.05) return;
+  const rot = new THREE.Matrix4().extractRotation(cam.matrixWorld), look = new THREE.Vector3(0, 0, -1).applyMatrix4(rot).add(cp), up = new THREE.Vector3(0, 1, 0).applyMatrix4(rot);
+  C.position.set(cp.x, -cp.y, cp.z); C.up.set(up.x, -up.y, up.z); C.lookAt(look.x, -look.y, look.z); C.near = cam.near; C.far = cam.far; C.updateMatrixWorld(); C.projectionMatrix.copy(cam.projectionMatrix); C.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
+  PC.reflTM.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(C.projectionMatrix).multiply(C.matrixWorldInverse);
+  const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0).applyMatrix4(C.matrixWorldInverse), cv = new THREE.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), P = C.projectionMatrix.elements;
+  const q = new THREE.Vector4((Math.sign(cv.x) + P[8]) / P[0], (Math.sign(cv.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); cv.multiplyScalar(2 / cv.dot(q)); P[2] = cv.x; P[6] = cv.y; P[10] = cv.z + 1 - 0.003; P[14] = cv.w;
+  PC.reflBusy = true; PC.water.visible = false; for (const o of PC.reflHide) o.visible = false;
+  const rt = renderer.getRenderTarget(), xe = renderer.xr.enabled, sa = renderer.shadowMap.autoUpdate, tm = renderer.toneMapping;
+  renderer.xr.enabled = false; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NoToneMapping;
+  try { renderer.setRenderTarget(PC.reflRT); renderer.state.buffers.depth.setMask(true); renderer.clear(); renderer.render(scene, C); }
+  finally { renderer.xr.enabled = xe; renderer.shadowMap.autoUpdate = sa; renderer.toneMapping = tm; renderer.setRenderTarget(rt); if (cam.viewport) renderer.state.viewport(cam.viewport);
+    for (const o of PC.reflHide) o.visible = true; PC.water.visible = true; PC.reflBusy = false; } }
 
 // ---------- neighbouring yachts: motor yachts and sloops, each in its own group so it rocks on its own ----------
 function pcBoatWrap(B, o) { const BM = o.M || mtx(o.x, 0, 0), A = (g, m, M) => B.add(g, m, M ? BM.clone().multiply(M) : BM), W = (x, y, z) => new THREE.Vector3(x, y, z).applyMatrix4(BM).toArray(); return [A, W]; }
 function pcMotorYacht(B, o) { // o: { x or M (base matrix), z0, L, hb, hull, sup, dk (deck y), fly }; built round x = 0 in its own frame
-  const [A, W] = pcBoatWrap(B, o), H = { z0: o.z0, L: o.L, hb: o.hb, hbT: o.hb * 0.93, sh0: o.dk + 0.5, sh1: o.dk + 1.2, kd: 1.4, rake: 1.8, tr: o.dk }, gs = o.sup || MATS.pcGelS, D = o.dk;
-  A(pcHullGeo(H), o.hull); A(pcPolyG(pcDeckOutline(H, 0.09), D, 0.42, 1.6), MATS.pcDeck);
-  A(pcPlanG(pcRoundRect(-o.hb * 0.92, o.z0 - 1.8, o.hb * 0.92, o.z0 + 0.05, 0.5), 0.1, 0.32, 0.03), gs);
-  const z1 = o.z0 + o.L * 0.36, z2 = o.z0 + o.L * 0.72, y0 = D + 2.2, w = o.hb * 1.36;
-  A(pcProfG([[z1, D], [z2 + 1.6, D], [z2 + 1.6, D + 0.9], [z2, y0], [z1, y0]], w), gs);
-  A(pcProfG([[z1 + 0.4, D + 0.85], [z2, D + 0.85], [z2 + 1.3, D + 1.1], [z2 - 0.2, y0 - 0.2], [z1 + 0.4, y0 - 0.2]], w + 0.04, 0.02), MATS.pcTint);
-  A(pcPlanG(pcRoundRect(-o.hb * 0.9, o.z0 + 1.6, o.hb * 0.9, z2 + 0.4, 0.8), y0, 0.2, 0.03), gs);
-  if (o.fly !== false) { const zf = z1 + 0.6, y1 = y0 + 0.2; A(pcProfG([[zf, y1], [z2 - 0.4, y1], [z2 - 1.4, y1 + 0.95], [zf, y1 + 0.9]], w * 0.8), gs);
-    A(pcProfG([[z2 - 1.3, y1 + 0.85], [z2 - 0.5, y1 + 0.2], [z2 - 0.9, y1 + 0.2], [z2 - 1.5, y1 + 0.85]], w * 0.82, 0.02), MATS.pcTint);
-    A(pcPlanG(pcRoundRect(-o.hb * 0.75, zf - 1.5, o.hb * 0.75, zf + 4.5, 0.8), y1 + 2.0, 0.14, 0.04), gs);
-    for (const s of [-1, 1]) A(cylG(0.05, 0.05, 2.0, 8), MATS.pcChrome, mtx(s * o.hb * 0.6, y1 + 1.0, zf - 1.0));
-    A(ellG(0.38, 0.34, 0.38, 14, 10), gs, mtx(0, y1 + 2.5, zf + 2.0)); }
-  for (const s of [1, -1]) { const rp = []; for (let z = o.z0 + 0.2; z < o.z0 + o.L * 0.95; z += 2) rp.push([s * (pcHB(H, z) - 0.06), Math.max(D + 1.0, pcSH(H, z) + 0.4), z]); A(pcTubeG(rp, 0.018, 6), MATS.pcChrome); }
-  A(boxG(o.hb * 1.7, 0.012, 0.012), PC.lit.led, mtx(0, D + 0.3, o.z0 + 0.6));
-  PC.boatWin.push(W(0, D + 1.4, z1 + 1.5), W(0, D + 1.4, (z1 + z2) / 2)); const hp = W(0, D + 2.0, o.z0 + 1.3); halo(hp[0], hp[1], hp[2], 0.5, [1, 0.8, 0.55], 2); PC.wl.push([hp[0], hp[1], hp[2], 0.8]);
+  const [A, W] = pcBoatWrap(B, o), L = o.L, hb = o.hb, D = o.dk, z0 = o.z0, BM = o.M || mtx(o.x, 0, 0), gs = o.sup || MATS.pcGelS;
+  const H = { z0, L, hb, hbT: hb * 0.94, sh0: D + 0.45, sh1: D + 1.65, kd: 1.5, rake: 2.6, tr: D };
+  A(pcHullGeo(H), o.hull); if (o.hull !== MATS.pcNavyH) A(pcHullGeo(Object.assign({}, H, { cut: 0.14, tr: 0.14 })), MATS.pcNavyH, mtx(0, 0, -0.004, 0, 0, 0, 1.006, 1, 1));
+  for (const s of [1, -1]) { const pts = []; for (let i = 0; i <= 18; i++) { const z = z0 + 0.15 + i / 18 * L * 0.9, t = (z - z0) / L; pts.push([s * (pcHB(H, z) * 1.012 + 0.02), D - 0.28 + 0.9 * t * t, z]); } A(pcRibbonG(pts, 0.07, 0.06), MATS.pcChrome); }
+  pcHullWindows(B, H, 0, [0.42, 0.5, 0.58].map(k => z0 + L * k), D - 0.75, BM);
+  A(pcPolyG(pcDeckOutline(H, 0.09), D, 0.42, 1.6), MATS.pcDeck);
+  A(pcPlanG(pcRoundRect(-hb * 0.92, z0 - 1.8, hb * 0.92, z0 + 0.05, 0.5), 0.1, 0.3, 0.03), gs); A(pcPolyG(pcRoundRect(-hb * 0.9, z0 - 1.75, hb * 0.9, z0, 0.48), 0.402, 0.42, 1.6), MATS.pcDeck);
+  const z1 = z0 + L * 0.3, z2 = z0 + L * 0.67, y0 = D + 2.2, w = hb * 1.42;
+  A(pcProfG([[z1, D], [z2 + 2.4, D], [z2 + 2.4, D + 0.55], [z2 + 0.3, y0], [z1 + 0.3, y0]], w), gs);
+  A(pcProfG([[z1 + 0.7, D + 0.95], [z2 + 0.3, D + 0.95], [z2 + 2.0, D + 0.72], [z2 + 0.2, y0 - 0.22], [z1 + 0.7, y0 - 0.22]], w + 0.05, 0.02), MATS.pcTint);
+  A(pcPlanG(pcRoundRect(-hb * 0.93, z0 + 1.2, hb * 0.93, z2 + 0.6, 1.0), y0, 0.22, 0.05), gs);
+  for (const x of [-hb * 0.55, 0, hb * 0.55]) for (const zz of [z0 + 2.0, z0 + 3.6]) A(cylG(0.05, 0.05, 0.01, 10), PC.lit.down, mtx(x, y0 - 0.005, zz));
+  if (o.fly !== false) { const zf = z1 + 0.9, y1 = y0 + 0.22;
+    A(pcProfG([[zf, y1], [z2 - 0.5, y1], [z2 - 1.6, y1 + 1.0], [zf, y1 + 0.95]], w * 0.8), gs); A(pcProfG([[z2 - 1.5, y1 + 0.92], [z2 - 0.55, y1 + 0.18], [z2 - 1.0, y1 + 0.18], [z2 - 1.75, y1 + 0.92]], w * 0.82, 0.02), MATS.pcTint);
+    A(pcPlanG(pcRoundRect(-hb * 0.78, zf - 2.2, hb * 0.78, zf + 3.6, 0.9), y1 + 2.05, 0.14, 0.05), gs);
+    for (const s of [-1, 1]) A(pcProfG([[zf - 0.3, y1], [zf + 0.5, y1], [zf + 0.2, y1 + 2.06], [zf - 0.5, y1 + 2.06]], 0.2, 0.04), gs, mtx(s * hb * 0.72, 0, 0));
+    A(ellG(0.42, 0.36, 0.42, 16, 10), gs, mtx(-hb * 0.3, y1 + 2.55, zf + 1.6)); A(ellG(0.34, 0.3, 0.34, 16, 10), gs, mtx(hb * 0.3, y1 + 2.5, zf + 2.2));
+    A(cylG(0.03, 0.05, 1.6, 8), gs, mtx(0, y1 + 2.9, zf + 0.6, -0.2, 0, 0));
+    const fr = []; for (const [x, z] of [[-hb * 0.8, zf - 2.4], [-hb * 0.82, z1 - 0.2], [hb * 0.82, z1 - 0.2], [hb * 0.8, zf - 2.4]]) fr.push([x, y1 + 0.95, z]); A(pcTubeG(fr, 0.018, 6), MATS.pcChrome); }
+  for (const s of [1, -1]) { const rp = []; for (let z = z0 + 0.2; z < z0 + L * 0.95; z += 1.6) { const x = s * (pcHB(H, z) - 0.06), y1 = Math.max(D + 1.0, pcSH(H, z) + 0.42); rp.push([x, y1, z]); A(cylG(0.013, 0.013, y1 - pcSH(H, z), 6), MATS.pcChrome, mtx(x, (y1 + pcSH(H, z)) / 2, z)); } A(pcTubeG(rp, 0.02, 6), MATS.pcChrome); }
+  A(boxG(hb * 1.7, 0.012, 0.012), PC.lit.led, mtx(0, D - 0.05, z0 - 0.002));
+  if (o.fend) for (const zz of o.fend) { const x = o.fend.side * (pcHB(H, zz) + 0.16); A(pcCushG(0.26, 0.7, 0.26, 0.12), MATS.pcFender, mtx(x, D - 0.6, zz)); }
+  // lit windows after dusk
+  for (const s of [1, -1]) A(new THREE.PlaneGeometry((z2 - z1) * 0.7, 0.5), MATS.pcWinOn, mtx(s * (w / 2 + 0.035), D + 1.45, (z1 + z2) / 2, 0, s * PI / 2, 0), { color: new THREE.Color(1, rnd(0.4, 1), 1) });
+  PC.boatWin.push(W(0, D + 1.4, z1 + 1.5), W(0, D + 1.4, (z1 + z2) / 2)); const hp = W(0, y0 - 0.1, z0 + 2.4); halo(hp[0], hp[1], hp[2], 0.6, [1, 0.8, 0.55], 2); PC.wl.push([hp[0], hp[1], hp[2], 0.8]);
 }
 function pcSloop(B, o) { // o: { x or M, z0, L, hb, mast, hull }
   const [A, W] = pcBoatWrap(B, o), H = { z0: o.z0, L: o.L, hb: o.hb, hbT: o.hb * 0.75, sh0: 1.05, sh1: 1.35, kd: 1.1, rake: 0.6, tr: 1.0 }, zm = o.z0 + o.L * 0.58;
@@ -66,30 +99,29 @@ function pcSloop(B, o) { // o: { x or M, z0, L, hb, mast, hull }
 }
 function buildPcBoats() {
   PC.masts = []; PC.boatWin = [];
-  const near = [{ t: 'm', x: -8.6, z0: 3.0, L: 24, hb: 3.1, hull: MATS.pcGel, dk: 1.4 }, { t: 's', x: -15.6, z0: 2.0, L: 16, hb: 2.3, mast: 21 },
-    { t: 'm', x: -23.5, z0: 1.0, L: 29, hb: 3.5, hull: MATS.pcNavyH, dk: 1.6 }, { t: 's', x: 17.0, z0: 1.2, L: 15, hb: 2.2, mast: 19, hull: MATS.pcNavyH }, { t: 's', x: 23.6, z0: 1.8, L: 17, hb: 2.4, mast: 22 },
+  const near = [{ t: 'm', x: -9.5, z0: -8.5, L: 31, hb: 3.6, hull: MATS.pcNavyH, dk: 1.75, flip: true, fend: Object.assign([-6, -2, 2], { side: 1 }) }, { t: 's', x: -17.4, z0: 1.0, L: 16, hb: 2.3, mast: 21 },
+    { t: 'm', x: -25.0, z0: 0.5, L: 26, hb: 3.3, hull: MATS.pcGel, dk: 1.5 }, { t: 's', x: 17.0, z0: 1.2, L: 15, hb: 2.2, mast: 19, hull: MATS.pcNavyH }, { t: 's', x: 23.6, z0: 1.8, L: 17, hb: 2.4, mast: 22 },
     { t: 's', x: 31.0, z0: 0.6, L: 16, hb: 2.3, mast: 20 }];
-  for (const o of near) { const B = new Builder(), g = new THREE.Group(), zc = o.z0 + o.L / 2; (o.t === 'm' ? pcMotorYacht : pcSloop)(B, o);
+  for (const o of near) { const B = new Builder(), g = new THREE.Group(), zc = o.z0 + o.L / 2, ob = o.flip ? Object.assign({}, o, { M: mtx(o.x, 0, o.z0 + o.L, 0, PI, 0), z0: 0, fend: o.fend ? Object.assign(o.fend.map(z => o.z0 + o.L - z), { side: o.fend.side }) : null }) : o; (o.t === 'm' ? pcMotorYacht : pcSloop)(B, ob);
     const inner = new THREE.Group(); inner.position.set(-o.x, 0, -zc); g.position.set(o.x, 0, zc); g.add(inner); B.build(inner, 'boat'); scene.add(g);
     PC.boats.push({ g, ph: rnd(0, 20), roll: o.t === 's' ? 0.006 : 0.0035, f: rnd(0.35, 0.5) }); }
   // the rest of the pontoon rows, still
-  for (let x = -31; x > -95; x -= rnd(7, 8.5)) (Math.random() < 0.45 ? pcSloop : pcMotorYacht)(SB, { x, z0: rnd(0, 3), L: rnd(15, 26), hb: rnd(2.3, 3.3), mast: rnd(16, 22), hull: [MATS.pcGel, MATS.pcGel, MATS.pcNavyH, MATS.pcGreyH][rndi(0, 3)], dk: 1.4, fly: Math.random() < 0.6 });
+  for (let x = -33; x > -95; x -= rnd(7, 8.5)) (Math.random() < 0.45 ? pcSloop : pcMotorYacht)(SB, { x, z0: rnd(0, 3), L: rnd(15, 26), hb: rnd(2.3, 3.3), mast: rnd(16, 22), hull: [MATS.pcGel, MATS.pcGel, MATS.pcNavyH, MATS.pcGreyH][rndi(0, 3)], dk: 1.4, fly: Math.random() < 0.6 });
   for (let x = 38; x < 95; x += rnd(7, 8.5)) (x < 52 || Math.random() < 0.45 ? pcSloop : pcMotorYacht)(SB, { x, z0: rnd(0, 3), L: rnd(15, 26), hb: rnd(2.3, 3.3), mast: rnd(16, 22), hull: [MATS.pcGel, MATS.pcGel, MATS.pcNavyH, MATS.pcGreyH][rndi(0, 3)], dk: 1.4, fly: Math.random() < 0.6 });
   // the finger pontoon across the empty berth to starboard, and the ends of the others
-  for (const x of [-12.2, -19.5, 12.9, 20.3, 27.6]) { const P = PC.PONT; SB.add(boxG(1.7, 0.9, 30), MATS.pcFloat, mtx(x, P - 0.5, 16)); const g = pcPolyG([[x - 0.85, 1], [x + 0.85, 1], [x + 0.85, 31], [x - 0.85, 31]], P, 1, 1), p = g.attributes.position, uv = g.attributes.uv;
+  for (const x of [-21.2, 12.9, 20.3, 27.6]) { const P = PC.PONT; SB.add(boxG(1.7, 0.9, 30), MATS.pcFloat, mtx(x, P - 0.5, 16)); const g = pcPolyG([[x - 0.85, 1], [x + 0.85, 1], [x + 0.85, 31], [x - 0.85, 31]], P, 1, 1), p = g.attributes.position, uv = g.attributes.uv;
     for (let i = 0; i < p.count; i++) uv.setXY(i, (p.getX(i) - x + 0.85) / 1.7, p.getZ(i) / 0.75); SB.add(g, MATS.pcPont); SB.add(boxG(0.14, 0.62, 0.14), MATS.pcPost, mtx(x, P + 0.31, 1.6)); SB.add(boxG(0.11, 0.08, 0.11), PC.lit.dock, mtx(x, P + 0.54, 1.6));
     halo(x, P + 0.55, 1.6, 0.4, [1, 0.8, 0.55], 2); PC.wl.push([x, P + 0.55, 1.6, 0.9]); }
-  // superyachts stern-to along the village quay, bows towards us
-  for (let i = 0; i < 26; i++) { if (Math.random() < 0.3) continue; const a = -2.6 + i * 0.1 + rnd(-0.02, 0.02), B = PC_BASIN, sx = B.cx + Math.cos(a) * B.rx * 0.95, sz = B.cz + Math.sin(a) * B.rz * 0.95; if (pcWaterSD(sx, sz) < 4) continue;
-    const L = rnd(24, 46), hb = L * 0.1, nx = Math.cos(a) / B.rx, nz = Math.sin(a) / B.rz, nl = Math.hypot(nx, nz), tx = -Math.sin(a) * B.rx, tz = Math.cos(a) * B.rz, ry = Math.atan2(tx, tz) + (i % 3 ? 0 : PI), qx = B.cx + Math.cos(a) * B.rx - nx / nl * (hb + 3), qz = B.cz + Math.sin(a) * B.rz - nz / nl * (hb + 3);
-    pcMotorYacht(SB, { M: mtx(qx, 0, qz, 0, ry, 0), z0: -L / 2, L, hb, hull: [MATS.pcGel, MATS.pcNavyH, MATS.pcGel, MATS.pcGreyH][i % 4], dk: 1.8, fly: true }); i += 2; }
+  // two superyachts alongside the village quay, at either end so the arcades stay in view
+  for (const [x, L, hull, flip] of [[-120, 44, MATS.pcGel, false], [72, 38, MATS.pcNavyH, true]]) { const sp = pcShoreAt(x), hb = L * 0.1, tx = -sp.uz, tz = sp.ux, ry = Math.atan2(tx, tz) + (flip ? PI : 0);
+    pcMotorYacht(SB, { M: mtx(sp.x - sp.ux * (hb + 2.6), 0, sp.z - sp.uz * (hb + 2.6), 0, ry, 0), z0: -L / 2, L, hb, hull, dk: 1.9, fly: true }); }
 }
 
 // ---------- terrain, quays and the promenade ----------
 function buildPcTerrain() {
   const NR = 110, NA = 320, r0 = 60, r1 = 9000, pos = [], col = [], idx = [], rock = [];
   for (let i = 0; i <= NR; i++) { const r = r0 * Math.pow(r1 / r0, i / NR); for (let j = 0; j < NA; j++) { const a = j / NA * TAU, x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); pos.push(x, h, z);
-    const n = fbm(x * 0.02, z * 0.02, 3, 21), dry = sstep(0.58, 0.8, fbm(x * 0.006, z * 0.006, 3, 22)), wood = sstep(0.45, 0.65, fbm(x * 0.004 + 7, z * 0.004, 3, 23)), k = 0.62 + 0.26 * n - 0.26 * wood; col.push(k * (0.86 + 0.3 * dry), k * (0.92 + 0.1 * dry), k * (0.78 - 0.05 * dry));
+    const n = fbm(x * 0.02, z * 0.02, 3, 21), dry = sstep(0.58, 0.8, fbm(x * 0.006, z * 0.006, 3, 22)), wood = sstep(0.45, 0.65, fbm(x * 0.004 + 7, z * 0.004, 3, 23)), k = 0.5 + 0.22 * n - 0.24 * wood; col.push(k * (0.84 + 0.3 * dry), k * (0.92 + 0.1 * dry), k * (0.74 - 0.05 * dry));
     rock.push(clamp(sstep(0.62, 0.74, fbm(x * 0.012 + 3, z * 0.012, 4, 24)) * sstep(25, 80, h) * (0.55 + 0.45 * fbm(x * 0.05, z * 0.05, 2, 25)) + sstep(0.9, 1.7, Math.abs(h - pcLand(x + 6, z)) / 6 + Math.abs(h - pcLand(x, z + 6)) / 6) * 0.45, 0, 1)); } }
   for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = i * NA + j, b = i * NA + (j + 1) % NA, c = a + NA, d = b + NA; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
@@ -105,85 +137,32 @@ function buildPcTerrain() {
     const l = Math.hypot(bx - ax, bz - az), m0 = mtx((ax + bx) / 2 - ux * 0.3, 0.45, (az + bz) / 2 - uz * 0.3, 0, Math.atan2(-(bz - az), bx - ax), 0); SB.add(boxF(l + 0.05, 1.9, 0.6), MATS.pcQuay, m0);
     SB.add(pcPolyG([[ax - ux * 0.6, az - uz * 0.6], [bx - ux * 0.6, bz - uz * 0.6], [bx + ux * 15, bz + uz * 15], [ax + ux * 15, az + uz * 15]], 1.41, 3, 3), MATS.pcPave); }
 }
-// ---------- the village: Costa Smeralda stucco in peach and apricot, arcades on the quay, shuttered windows, terracotta roofs ----------
-const PC_TINTS = [[1, 1, 1], [1.04, 0.95, 0.86], [1.03, 0.86, 0.8], [1.08, 1.04, 0.97], [1.05, 0.96, 0.74], [0.98, 0.9, 0.86]];
-function pcFacadeQuad(B, mat, ax, az, bx, bz, y0, y1, uW, vH, v0, v1, tint, out) { // a wall from a to b (left to right seen from outside), UVs u along / uW, v (y - y0) / vH
-  const l = Math.hypot(bx - ax, bz - az), g = new THREE.PlaneGeometry(l, y1 - y0), uv = g.attributes.uv, p = g.attributes.position;
-  for (let i = 0; i < uv.count; i++) { const u = (p.getX(i) + l / 2) / uW, v = v1 === undefined ? (p.getY(i) + (y1 - y0) / 2) / vH : lerp(v0, v1, (p.getY(i) + (y1 - y0) / 2) / (y1 - y0)); uv.setXY(i, u + (out || 0), v); }
-  B.add(g, mat, mtx((ax + bx) / 2, (y0 + y1) / 2, (az + bz) / 2, 0, Math.atan2(-(bz - az), bx - ax), 0), { color: new THREE.Color(...tint) }); }
-function pcDecal(B, mat, x, y, z, ry, w, h, u0, u1, v0, v1, k, tint) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, k + lerp(u0, u1, uv.getX(i)), lerp(v0, v1, uv.getY(i))); B.add(g, mat, mtx(x, y, z, 0, ry, 0), { color: new THREE.Color(...tint) }); }
-// windows along one wall from a to b (seen from outside), floor by floor: shuttered singles, now and then a pair with a balcony
-function pcWindows(B, a, b, y0, floors, tint, dense) { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l, nx = uz, nz = -ux, ry = Math.atan2(-dz, dx);
-  for (let f = 0; f < floors; f++) { const yc = y0 + f * 3.3 + 1.75, n = Math.max(0, Math.floor((l - 1.0) / rnd(dense ? 2.4 : 2.9, dense ? 3.1 : 4.0))); if (!n) continue; const st = l / n;
-    for (let i = 0; i < n; i++) { if (Math.random() < 0.06) continue; const t = st * (i + 0.5) + rnd(-0.25, 0.25), x = a[0] + ux * t + nx * 0.04, z = a[1] + uz * t + nz * 0.04, k = rndi(0, 40);
-      if (dense && f > 0 && st > 4.6 && Math.random() < 0.3) pcDecal(B, MATS.pcUp, x, yc - 0.2, z, ry, 4.3, 1.95, 0.0, 1.0, 0.21, 0.85, k, tint);
-      else pcDecal(B, MATS.pcUp, x, yc, z, ry, 2.25, 1.38, 0.0, 0.48, 0.43, 0.84, k, tint); } } }
-function pcBuilding(B, cx, cz, ry, w, d, floors, arcade, tint, gy) { // centred at (cx, cz), front facing local +z rotated by ry
-  const c = Math.cos(ry), s = Math.sin(ry), W = (lx, lz) => [cx + lx * c + lz * s, cz - lx * s + lz * c], y0 = gy - 3, ya = arcade ? gy + 4.6 : gy, yt = ya + floors * 3.3;
-  const F = W(-w / 2, d / 2), G = W(w / 2, d / 2), Hh = W(w / 2, -d / 2), I = W(-w / 2, -d / 2);
-  if (arcade) pcFacadeQuad(B, MATS.pcArc, F[0], F[1], G[0], G[1], gy, ya, w / Math.max(1, Math.round(w / 3.6)), 1, 0.12, 1.0, tint, rndi(0, 30));
-  pcFacadeQuad(B, MATS.pcStucco, F[0], F[1], G[0], G[1], arcade ? ya : y0, yt, 4, 4, undefined, undefined, tint, rnd(0, 4));
-  for (const [a, b] of [[G, Hh], [Hh, I], [I, F]]) pcFacadeQuad(B, MATS.pcStucco, a[0], a[1], b[0], b[1], y0, yt, 4, 4, undefined, undefined, tint, rnd(0, 4));
-  pcWindows(B, F, G, ya, floors + (arcade ? 0 : 0), tint, true); pcWindows(B, G, Hh, arcade ? ya : gy, floors, tint, false); pcWindows(B, I, F, arcade ? ya : gy, floors, tint, false);
-  if (Math.random() < 0.22) { const K = kitP(B, cx, yt, cz, ry); K(boxF(w + 0.1, 0.7, d + 0.1), MATS.pcStucco, 0, 0.35, 0); return { F, G, ya, yt }; }
-  // a low hipped roof with a little overhang
-  const o = 0.45, rh = Math.min(w, d) * 0.2, R = [W(-w / 2 - o, d / 2 + o), W(w / 2 + o, d / 2 + o), W(w / 2 + o, -d / 2 - o), W(-w / 2 - o, -d / 2 - o)], rd = Math.max(0, (w - d) / 2), A = W(-rd, 0), Bp = W(rd, 0);
-  const pos = [...R[0], ...R[1], ...R[2], ...R[3]].reduce((acc, v, i) => (i % 2 === 0 ? acc.push(v, yt - 0.15) : acc.push(v), acc), []);
-  pos.push(A[0], yt + rh, A[1], Bp[0], yt + rh, Bp[1]); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex([0, 1, 4, 1, 5, 4, 1, 2, 5, 2, 3, 5, 3, 4, 5, 3, 0, 4]); g.computeVertexNormals();
-  const uv = new Float32Array(12); for (let i = 0; i < 6; i++) { uv[i * 2] = (pos[i * 3] * c - pos[i * 3 + 2] * s) / 2.6; uv[i * 2 + 1] = (pos[i * 3] * s + pos[i * 3 + 2] * c + pos[i * 3 + 1] * 1.2) / 2.6; } g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  B.add(g, MATS.pcRoof, null, { color: new THREE.Color(1 + rnd(-0.06, 0.06), 1 + rnd(-0.08, 0.04), 1 + rnd(-0.08, 0.04)) });
-  return { F, G, ya, yt };
-}
-function buildPcVillage() {
-  const B = PC_BASIN; PC.lamps = []; PC.boug = []; PC.treeSpots = [];
-  // waterfront rows round the south and west shores: arcades on the quay, then rows climbing behind
-  const rows = [[14, 2, 3, true, -2.95, 0.42], [33, 2, 3, false, -2.9, 0.35], [53, 1, 3, false, -2.8, 0.25], [74, 1, 2, false, -2.6, 0.1], [96, 1, 2, false, -2.5, 0.0]];
-  for (const [off, f0, f1, arc, a0, a1] of rows) { let a = a0; while (a < a1) { const w = rnd(9, 17), sx = B.cx + Math.cos(a) * B.rx, sz = B.cz + Math.sin(a) * B.rz, nx = Math.cos(a) / B.rx, nz = Math.sin(a) / B.rz, nl = Math.hypot(nx, nz), ux = nx / nl, uz = nz / nl;
-      const d = rnd(9, 13), cx = sx + ux * (off + d / 2), cz = sz + uz * (off + d / 2), gy = Math.max(1.4, pcLand(cx - ux * d / 2, cz - uz * d / 2)), ry = Math.atan2(-ux, -uz), tint = PC_TINTS[rndi(0, PC_TINTS.length - 1)];
-      if (pcWaterSD(cx, cz) > -3 || Math.random() < (arc ? 0.04 : 0.3)) { a += arc ? 0.05 : rnd(0.05, 0.14); continue; }
-      const bd = pcBuilding(SB, cx, cz, ry + (arc ? 0 : rnd(-0.12, 0.12)), w, d, rndi(f0, f1), arc, tint, gy); if (Math.random() < 0.35) PC.treeSpots.push([cx + ux * (d / 2 + rnd(2, 6)) + uz * rnd(-w / 2, w / 2), cz + uz * (d / 2 + rnd(2, 6)) - ux * rnd(-w / 2, w / 2)]);
-      if (Math.random() < (arc ? 0.45 : 0.25)) { const e = Math.random() < 0.5 ? bd.F : bd.G, t = e === bd.F ? 0.12 : 0.88; PC.boug.push([lerp(bd.F[0], bd.G[0], t), (arc && Math.random() < 0.6 ? bd.ya : bd.yt) - 1.6, lerp(bd.F[1], bd.G[1], t), ry, rnd(2.4, 3.8)]); }
-      if (arc) { const lx = sx + ux * 5, lz = sz + uz * 5; if (!PC.lamps.length || Math.hypot(lx - PC.lamps[PC.lamps.length - 1][0], lz - PC.lamps[PC.lamps.length - 1][2]) > 14) PC.lamps.push([lx, 1.4, lz]); }
-      a += (w + rnd(1.5, 4)) / (Math.hypot(B.rx * Math.sin(a), B.rz * Math.cos(a)) || 1) + (Math.random() < 0.12 ? 0.06 : 0); } }
-  // the shore behind us: lower buildings, the marina office
-  { let a = 0.35; while (a < 2.6) { const w = rnd(10, 16), sx = B.cx + Math.cos(a) * B.rx, sz = B.cz + Math.sin(a) * B.rz, nx = Math.cos(a) / B.rx, nz = Math.sin(a) / B.rz, nl = Math.hypot(nx, nz), ux = nx / nl, uz = nz / nl, d = 10;
-      const cx = sx + ux * 26, cz = sz + uz * 26; if (pcWaterSD(cx, cz) > -3) { a += 0.05; continue; } pcBuilding(SB, cx, cz, Math.atan2(-ux, -uz), w, d, rndi(1, 2), false, PC_TINTS[rndi(0, 5)], Math.max(1.4, pcLand(cx, cz))); a += (w + rnd(5, 14)) / Math.hypot(B.rx * Math.sin(a), B.rz * Math.cos(a)); } }
-  // villas scattered up the hillsides
-  for (let k = 0, n = 0; k < 8000 && n < 340; k++) { const a = rnd(-PI, PI), r = 190 + Math.pow(Math.random(), 1.8) * 900, x = Math.sin(a) * r, z = -Math.cos(a) * r; const h = pcLand(x, z); if (h < 8 || h > 160) continue;
-    const sl = Math.hypot(pcLand(x + 10, z) - h, pcLand(x, z + 10) - h) / 10; if (sl > 0.45) continue; const ry = Math.atan2(x, z) + PI + rnd(-0.6, 0.6); pcBuilding(SB, x, z, ry, rnd(9, 16), rnd(8, 11), rndi(1, 2), false, PC_TINTS[rndi(0, 5)], h); n++; }
-  // the church on the rise to the right: white nave and bell tower
-  { const x = 70, z = -330, gy = pcLand(x, z), ry = 0.15; PC.church = [x, gy, z]; const K = kitP(SB, x, gy, z, ry), W = MATS.pcWhite;
-    K(boxF(9, 9, 18), W, 0, 3.5, 0); { const g = new THREE.CylinderGeometry(0.01, 6.3, 3.2, 4, 1); g.rotateY(PI / 4); g.scale(1, 1, 18.6 / 9); K(g, MATS.pcRoof, 0, 9.6, 0, 0, 0, 0, 1, 1, 1); }
-    K(boxF(4.4, 21, 4.4), W, -6.8, 9.5, 4); for (const [lx, lz, ry2] of [[0, 2.21, 0], [0, -2.21, PI], [2.21, 0, PI / 2], [-2.21, 0, -PI / 2]]) K(boxF(1.4, 2.4, 0.06), MATS.pcTint, -6.8 + lx, 17.2, 4 + lz, 0, ry2);
-    K(cylG(0.01, 3.2, 2.6, 4), MATS.pcRoof, -6.8, 21.3, 4, 0, PI / 4); K(boxF(2.2, 3.2, 0.06), MATS.pcTint, 0, 2.6, 9.02); halo(x - 6.8, gy + 17, z + 4, 1.6, [1, 0.82, 0.55], 2); }
-  // granite tors along the crests
-  const tor = (x, z, s0, m, k) => { for (let i = 0; i < m; i++) { const s = s0 * rnd(0.45, 1) * (i ? 0.75 : 1), bx = x + rnd(-1.2, 1.2) * s0, bz = z + rnd(-1.2, 1.2) * s0, g = lumpy(ellG(s, s * rnd(0.38, 0.62), s * rnd(0.7, 1.1), 14, 10), 0.26, 0.35 / Math.sqrt(s0), k + i);
-      SB.add(g, MATS.pcRock, mtx(bx, pcLand(bx, bz) + s * rnd(0.15, 0.4) + (i > 2 ? s0 * 0.5 : 0), bz, rnd(-0.3, 0.3), rnd(TAU), rnd(-0.3, 0.3))); } };
-  for (let k = 0, n = 0; k < 6000 && n < 70; k++) { const a = rnd(-PI, PI), r = rnd(240, 1600), x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); if (h < 40) continue;
-    const hn = Math.max(pcLand(x + 40, z), pcLand(x - 40, z), pcLand(x, z + 40), pcLand(x, z - 40)); if (hn > h + 4) continue; n++; tor(x, z, rnd(6, 16) * (1 + r / 1600), rndi(4, 8), k); }
-  for (let k = 0, n = 0; k < 4000 && n < 160; k++) { const a = rnd(-PI, PI), r = rnd(200, 900), x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); if (h < 12) continue; n++; tor(x, z, rnd(2, 5), rndi(1, 3), k + 99); }
-  // promenade lamp posts with warm globes
-  for (const [x, y, z] of PC.lamps) { SB.add(cylG(0.05, 0.07, 3.4, 6), MATS.pcIron, mtx(x, y + 1.7, z)); SB.add(new THREE.SphereGeometry(0.2, 10, 8), MATS.pcLampV, mtx(x, y + 3.55, z)); halo(x, y + 3.55, z, 1.4, [1, 0.78, 0.48], 2); PC.wl.push([x, y + 3.55, z, 1.4]); }
-}
 // ---------- trees and bougainvillea: photo cut-outs on crossed cards ----------
 function buildPcTrees() {
   const mk = (k, name) => { const t = pcImgTex(k); if (!t) return null; return stdMat(name, { map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true, tile: 1 }, { key: name, noWet: true, trans: 0.5 }); };
   const pine = mk('pine', 'pcPine'), oak = mk('oak', 'pcOakT'), len = mk('lentisk', 'pcLen'), cyp = mk('cypress', 'pcCyp'), bou = mk('boug2', 'pcBoug2');
   const card = (M, x, y, z, w, h, n, tint) => { if (!M) return; for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); SB.add(g, M, mtx(x, y, z, 0, i * PI / n + rnd(-0.2, 0.2), 0), { color: new THREE.Color(...tint) }); } };
   // umbrella pines along the promenade and up the slopes; holm oak and lentisk scrub on the hills; a few cypresses
-  for (const [sx, sz] of PC.shore) { if (Math.random() > 0.16) continue; const B = PC_BASIN, a = Math.atan2((sz - B.cz) / B.rz, (sx - B.cx) / B.rx), ux = Math.cos(a), uz = Math.sin(a), d = rnd(12, 30), x = sx + ux * d, z = sz + uz * d, s = rnd(9, 14);
+  for (const [sx, sz] of PC.shore) { if (Math.random() > 0.12) continue; const B = PC_BASIN, a = Math.atan2((sz - B.cz) / B.rz, (sx - B.cx) / B.rx), ux = Math.cos(a), uz = Math.sin(a), d = rnd(26, 40), x = sx + ux * d, z = sz + uz * d, s = rnd(10, 15); if (z < -60 && sx > -145 && sx < 92) continue;
     card(pine, x, pcLand(x, z) - 0.3, z, s * 1.1, s, 2, [rnd(0.85, 1), rnd(0.9, 1.05), rnd(0.85, 1)]); }
-  for (let k = 0, n = 0; k < 12000 && n < 1500; k++) { const a = rnd(-PI, PI), r = 200 + Math.pow(Math.random(), 1.4) * 1300, x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); if (h < 6) continue; n++;
+  for (let k = 0, n = 0; k < 12000 && n < 1500; k++) { const a = rnd(-PI, PI), r = 150 + Math.pow(Math.random(), 1.4) * 1300, x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); if (h < 6 || pcWaterSD(x, z) > -30) continue; n++;
     const t = Math.random(), tint = [rnd(0.8, 1.0), rnd(0.85, 1.05), rnd(0.8, 0.95)];
     if (t < 0.35) { const s = rnd(8, 13); card(pine, x, h - 0.4, z, s * 1.1, s, 2, tint); } else if (t < 0.6) { const s = rnd(4, 7); card(oak, x, h - 0.3, z, s, s * 0.9, 2, tint); } else if (t < 0.95) { const s = rnd(2.5, 4.5); card(len, x, h - 0.3, z, s * 1.2, s * 0.8, 2, tint); } else { const s = rnd(9, 14); card(cyp, x, h - 0.3, z, s * 0.3, s, 2, tint); } }
-  for (let k = 0, n = 0; k < 20000 && n < 2600; k++) { const a = rnd(-PI, PI), r = 190 + Math.pow(Math.random(), 1.2) * 700, x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); if (h < 4) continue; n++;
+  for (let k = 0, n = 0; k < 20000 && n < 2600; k++) { const a = rnd(-PI, PI), r = 150 + Math.pow(Math.random(), 1.2) * 700, x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); if (h < 6 || pcWaterSD(x, z) > -32) continue; n++;
     const s = rnd(3, 7), tint = [rnd(0.62, 0.85), rnd(0.7, 0.92), rnd(0.6, 0.78)]; card(Math.random() < 0.6 ? len : oak, x, h - 0.4, z, s * 1.2, s * 0.8, 2, tint); }
+  for (let k = 0, n = 0; k < 6000 && n < 260; k++) { const x = rnd(-170, 120), z = -110 - rnd(30, 260), h = pcLand(x, z); if (h < 5 || pcWaterSD(x, z) > -34) continue; n++; const s = rnd(11, 17); card(pine, x, h - 0.5, z, s * 1.15, s, 2, [rnd(0.72, 0.9), rnd(0.8, 0.98), rnd(0.72, 0.88)]); }
+  pcTors();
   for (const [x, z] of PC.treeSpots) { const s = rnd(8, 13); card(pine, x, pcLand(x, z) - 0.3, z, s * 1.1, s, 2, [rnd(0.85, 1), rnd(0.9, 1.05), rnd(0.85, 1)]); }
   // bougainvillea spilling over façades, and in the planter on our pontoon
-  if (bou) { for (const [x, y, z, ry, s] of PC.boug) { const g = new THREE.PlaneGeometry(s, s); SB.add(g, bou, mtx(x + Math.sin(ry) * 0.2, y, z + Math.cos(ry) * 0.2, 0, ry, 0), { color: new THREE.Color(0.85, 0.82, 0.85) }); }
-    const [px, py, pz] = PC.planter; for (let i = 0; i < 4; i++) { const g = new THREE.PlaneGeometry(1.1, 1.1); g.translate(0, 0.45, 0); SB.add(g, bou, mtx(px, py - 0.1, pz, 0, i * PI / 4 + 0.3, (i - 1.5) * 0.15), { color: new THREE.Color(1, 1, 1) }); } }
+  if (bou) { const [px, py, pz] = PC.planter; for (let i = 0; i < 4; i++) { const g = new THREE.PlaneGeometry(1.1, 1.1); g.translate(0, 0.45, 0); SB.add(g, bou, mtx(px, py - 0.1, pz, 0, i * PI / 4 + 0.3, (i - 1.5) * 0.15), { color: new THREE.Color(1, 1, 1) }); } }
 }
+// ---------- granite tors: big weathered boulder piles on the crest behind the village, and smaller ones strewn on the slopes ----------
+function pcTors() { const tor = (x, z, s0, m, k) => { for (let i = 0; i < m; i++) { const s = s0 * rnd(0.45, 1) * (i ? 0.75 : 1), bx = x + rnd(-1.2, 1.2) * s0, bz = z + rnd(-1.2, 1.2) * s0, g = lumpy(ellG(s, s * rnd(0.38, 0.62), s * rnd(0.7, 1.1), 14, 10), 0.26, 0.35 / Math.sqrt(s0), k + i);
+      SB.add(g, MATS.pcRock, mtx(bx, pcLand(bx, bz) - s * rnd(0.05, 0.25) + (i > 3 ? s0 * 0.35 : 0), bz, rnd(-0.4, 0.4), rnd(TAU), rnd(-0.4, 0.4))); } };
+  for (let k = 0, n = 0; k < 4000 && n < 5; k++) { const x = rnd(-180, 130), z = rnd(-300, -460), h = pcLand(x, z); if (h < 45) continue; n++; tor(x, z, rnd(6, 10), rndi(5, 8), k + 500); }
+  for (let k = 0, n = 0; k < 6000 && n < 30; k++) { const a = rnd(-PI, PI), r = rnd(400, 1600), x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); if (h < 40) continue;
+    const hn = Math.max(pcLand(x + 40, z), pcLand(x - 40, z), pcLand(x, z + 40), pcLand(x, z - 40)); if (hn > h + 4) continue; n++; tor(x, z, rnd(6, 14) * (1 + r / 1600), rndi(4, 8), k); }
+  for (let k = 0, n = 0; k < 4000 && n < 120; k++) { const a = rnd(-PI, PI), r = rnd(200, 900), x = Math.sin(a) * r, z = -Math.cos(a) * r, h = pcLand(x, z); if (h < 14 || pcWaterSD(x, z) > -40) continue; n++; tor(x, z, rnd(2, 5), rndi(1, 3), k + 99); } }
 // ---------- the harbour mouth: red and green beacons on little towers either side of the channel ----------
 function buildPcBeacons() {
   PC.beacons = [];
@@ -223,7 +202,7 @@ function pcMats2() {
   TM('pcRoof', 'pcRoofT', { tile: 1, vertexColors: true, envMapIntensity: 0.4 }, { key: 'pcroof', noWet: true }, 0xb8603a);
   TM('pcQuay', 'pcQuayT', { tile: 1.6, envMapIntensity: 0.5 }, { key: 'pcqy', noWet: true }, 0xb09a90);
   TM('pcPave', 'pcQuayT', { tile: 1, color: 0xe8ddd4, envMapIntensity: 0.5 }, { key: 'pcpv', noWet: true }, 0xc8b8a8);
-  TM('pcRock', 'pcGranT', { tile: 7, color: 0xd8c8bc, envMapIntensity: 0.3 }, { key: 'pcrk', noWet: true }, 0xb89a86);
+  TM('pcRock', 'pcGranT', { tile: 2.5, color: 0xb8aca4, envMapIntensity: 0.3 }, { key: 'pcrk', noWet: true }, 0xb89a86);
   stdMat('pcWhite', { color: 0xe6dccc, roughness: 0.9, tile: 1, envMapIntensity: 0.5 }, { key: 'pcwh', noWet: true });
   stdMat('pcIron', { color: 0x1c1c1e, roughness: 0.5, metalness: 0.5, tile: 1 }, { key: 'pcir', noWet: true });
   PC.lit.vil = stdMat('pcLampV', { color: 0xfff2dc, emissive: col(0xffc888), emissiveIntensity: 0, roughness: 0.4, tile: 1, cast: false }, { key: 'pclv', noWet: true });
