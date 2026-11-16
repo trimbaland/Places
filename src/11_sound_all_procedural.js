@@ -67,7 +67,7 @@ function sndTick() {
   if (!SND.on) return; const c = SND.ctx, t = c.currentTime, p = camera.position;
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 0.7 * SND.dayF * (1 - ENV.rain) * (1 + 2.2 * sstep(14, 3, ENV.el) * sstep(-5, 0, ENV.el))) { const a = rnd(TAU), r = rnd(8, 35); birdCall(t + 0.05, p.x + Math.cos(a) * r, rnd(4, 11), Math.max(p.z + Math.sin(a) * r, -10)); }
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 1.4 * SND.night) { const a = rnd(TAU), r = rnd(6, 30); frogCroak(t + 0.05, p.x + Math.cos(a) * r, 0.3, Math.max(p.z + Math.sin(a) * r, 4)); }
-  if (Math.random() < 0.1 * 0.12) clink(t + 0.05);
+  if (!LOC.quiet && Math.random() < 0.1 * 0.12) clink(t + 0.05);
   if (LOC.soundTick) LOC.soundTick(t, p);
   for (const v of SND.voices) if (v.next < t + 0.6) speakPhrase(v);
   if (SND.music && SND.music.playing) (LOC.music === 'musette' ? musetteSchedule : musicSchedule)();
