@@ -1,55 +1,14 @@
 // ===================== 49 COUNTRY HOUSE: THE FIRE, STEAM, CLOCKS, LIGHT THROUGH THE DAY, SOUND, MUSIC AND THE PLACE DEFINITION =====================
-const DR_FLAME_FS = `uniform float uT; uniform float uSeed; uniform float uI; varying vec2 vUv;
-float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
-float fb(vec2 p){ float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * n(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return s; }
-void main(){ vec2 uv = vUv; float t = uT + uSeed * 7.0;
-  float q = fb(vec2(uv.x * 2.6 + uSeed * 3.1, uv.y * 2.0 - t * 1.9));
-  float r = fb(vec2(uv.x * 5.5 - uSeed * 1.7, uv.y * 4.2 - t * 3.3));
-  float x = (uv.x - 0.5) * 2.0 + (q - 0.5) * 1.1 * uv.y + (r - 0.5) * 0.3, y = uv.y;
-  float w = mix(0.9, 0.05, pow(y, 0.85));
-  float body = 1.0 - smoothstep(w * 0.45, w, abs(x));
-  float top = 1.0 - smoothstep(0.3, 0.98, y + (r - 0.5) * 0.6 + (q - 0.5) * 0.35);
-  float f = body * top * smoothstep(0.0, 0.1, y) * smoothstep(0.2, 0.6, q + 0.62 - y * 0.55);
-  float I = clamp(f * 1.7, 0.0, 1.0);
-  vec3 c = mix(vec3(0.5, 0.05, 0.0), vec3(1.0, 0.32, 0.03), smoothstep(0.04, 0.4, I));
-  c = mix(c, vec3(1.0, 0.62, 0.16), smoothstep(0.4, 0.8, I)); c = mix(c, vec3(1.0, 0.86, 0.55), smoothstep(0.85, 1.0, I) * (1.0 - y));
-  gl_FragColor = vec4(c * I * uI * 0.85, 1.0); }`;
-const DR_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
-function drFireInit() {
-  DR.flameU = { value: 1 }; const [fx, fy, fz] = DR.fireAt;
-  for (const [dx, dz, w, h, sd] of [[-0.22, -0.06, 0.3, 0.55, 0.1], [-0.05, -0.02, 0.36, 0.74, 0.37], [0.14, -0.05, 0.32, 0.62, 0.71], [0.28, 0.0, 0.22, 0.42, 0.93], [0.02, 0.09, 0.42, 0.36, 0.55], [-0.15, 0.1, 0.22, 0.3, 0.2], [0.1, -0.12, 0.26, 0.7, 0.82]]) {
-    const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0);
-    const m = new THREE.ShaderMaterial({ uniforms: { uT: SHU.uTime, uSeed: { value: sd }, uI: DR.flameU }, vertexShader: DR_VS, fragmentShader: DR_FLAME_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    const ms = new THREE.Mesh(g, m); ms.position.set(fx + dx, fy + 0.08, fz + dz); ms.renderOrder = 6; scene.add(ms); DR.flames.push(ms); }
-  const L = new THREE.PointLight(0xff8a3c, 1.5, 6.8, 2); L.position.set(fx, 0.55, -3.05); scene.add(L); DR.fireL = L;
-  // sparks that rise from the embers and vanish up the chimney
-  const N = 40, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(N), 1));
-  const m = new THREE.ShaderMaterial({ uniforms: { uScale: HALO_SCALE }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: 'attribute float aA; uniform float uScale; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(0.011 * uScale / max(-mv.z, 0.1), 1.0, 8.0) * step(0.001, aA); vA = aA; }',
-    fragmentShader: 'varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; gl_FragColor = vec4(vec3(1.0, 0.55, 0.15) * vA * (1.0 - r) * 1.6, 1.0); }' });
-  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 7; scene.add(pts); DR.sparks = { pts, P: [] }; for (let i = 0; i < N; i++) DR.sparks.P.push({ life: 0, max: 1 });
-}
-function drSpark(n) { if (!DR.sparks) return; const [fx, fy, fz] = DR.fireAt; for (const s of DR.sparks.P) { if (n <= 0) break; if (s.life > 0) continue; s.x = fx + rnd(-0.25, 0.25); s.y = fy + rnd(0.1, 0.25); s.z = fz + rnd(-0.1, 0.1); s.vx = rnd(-0.08, 0.08); s.vy = rnd(0.5, 1.2); s.vz = rnd(-0.06, 0.02); s.life = s.max = rnd(0.6, 1.4); n--; } }
-function drSparksUpdate(dt) { const S = DR.sparks; if (!S) return; const p = S.pts.geometry.attributes.position, a = S.pts.geometry.attributes.aA;
-  S.P.forEach((s, i) => { if (s.life > 0) { s.life -= dt; s.vy += 0.3 * dt; s.vx += Math.sin(ENV.time * 9 + i) * 0.4 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.z += s.vz * dt; if (s.y > DR.oT - 0.05) s.z = Math.min(s.z, -3.6); if (s.y > DR.oT + 0.3) s.life = 0;
-    p.setXYZ(i, s.x, s.y, s.z); a.setX(i, Math.max(0, s.life / s.max) * (0.6 + 0.4 * Math.sin(ENV.time * 40 + i))); } else a.setX(i, 0); }); p.needsUpdate = true; a.needsUpdate = true; }
-function drSteamInit() {
-  if (!DR.steamAt) return; const sm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: SHU.uTime, uL: { value: new THREE.Color(1, 0.92, 0.82) } }, vertexShader: DR_VS,
-    fragmentShader: 'uniform float uT; uniform vec3 uL; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }\nvoid main(){ float y = vUv.y; float x = vUv.x - 0.5 + 0.16 * sin(y * 5.0 + uT * 1.1) * y + 0.06 * sin(y * 12.0 - uT * 2.3) * y; float w = 0.035 + 0.17 * y; float tx = n(vec2(vUv.x * 5.0, y * 4.0 - uT * 0.8)) * 0.6 + n(vec2(vUv.x * 11.0, y * 9.0 - uT * 1.6)) * 0.4; float a = exp(-x * x / (w * w)) * smoothstep(0.0, 0.08, y) * (1.0 - smoothstep(0.35, 1.0, y)) * smoothstep(0.35, 0.8, tx); gl_FragColor = vec4(uL, a * 0.4); }' });
-  DR.steamMat = sm; const [sx, sy, sz] = DR.steamAt; for (let k = 0; k < 2; k++) { const g = new THREE.PlaneGeometry(0.12, 0.28); g.translate(0, 0.14, 0); const m = new THREE.Mesh(g, sm); m.position.set(sx + k * 0.006, sy, sz - k * 0.004); m.renderOrder = 5; scene.add(m); DR.steamM.push(m); }
-}
+function drFireInit() { const [fx, fy, fz] = DR.fireAt; DR.fire = kitFire([fx, fy + 0.08, fz], { light: { pos: [fx, 0.55, -3.05], range: 6.8, intensity: 1.5 }, sparkTop: DR.oT, sparkZ: -3.6 }); }
+function drSpark(n) { if (DR.fire) DR.fire.spark(n); }
+function drFlare(a, n) { if (DR.fire) DR.fire.kick(a, n); }
+function drSteamInit() { if (DR.steamAt) DR.steam = kitSteam(DR.steamAt); }
+function drSkyInit() { const S = kitSkyDome(); DR.sky = S.mesh; DR.skyU = S.U; }
+function drMirrorInit() { DR.mir = kitMirror(scene.getObjectByName('static:drMirror'), [4.42, 2.0, -1.3], { hide: [...(DR.snows || []).map(x => x.pts), DR.fire && DR.fire.pts] }); }
+function drMirrorUpdate(force) { if (DR.mir) DR.mir.update(force); }
 function drPendulumInit() { if (!DR.pendAt) return; const [x, y, z] = DR.pendAt, g = new THREE.Group(); g.position.set(x, y, z);
   const rod = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.6, 0.004), MATS.drBrass); rod.position.y = -0.3; g.add(rod); const bg = new THREE.CylinderGeometry(0.06, 0.06, 0.012, 24); bg.rotateX(PI / 2); const bob = new THREE.Mesh(bg, MATS.drBrass); bob.position.y = -0.6; g.add(bob); scene.add(g); DR.pend = g; }
 // a soft winter overcast over the garden (fades away if the weather turns clear)
-function drSkyInit() {
-  const U = { uHor: { value: new THREE.Color(0.6, 0.62, 0.68) }, uZen: { value: new THREE.Color(0.5, 0.55, 0.65) }, uA: { value: 1 }, uTime: SHU.uTime };
-  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN']) if (SHU[k]) U[k] = SHU[k];
-  const m = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, transparent: true, depthWrite: false,
-    vertexShader: 'varying vec3 vD; void main(){ vD = normalize((modelMatrix * vec4(position, 1.0)).xyz - cameraPosition); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }',
-    fragmentShader: 'uniform vec3 uHor; uniform vec3 uZen; uniform float uA; uniform float uTime; varying vec3 vD;\n' + GLSL_NOISE + 'void main(){ vec3 v = normalize(vD); float e = max(v.y, 0.0); vec3 c = mix(uHor, uZen, smoothstep(0.0, 0.5, e)); vec2 q = v.xz / (v.y + 0.12) * 1.6 + vec2(uTime * 0.004, 0.0); float n = fbm5(q); c *= 0.9 + 0.2 * n; c = mix(uHor, c, smoothstep(-0.02, 0.06, v.y)); gl_FragColor = vec4(c, uA);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}' });
-  const s = new THREE.Mesh(new THREE.SphereGeometry(2400, 32, 16), m); s.renderOrder = -9; s.frustumCulled = false; scene.add(s); DR.sky = s; DR.skyU = U;
-}
 function drAfterMerge() {
   DR.xg = new THREE.Group(); DR.cg = new THREE.Group(); XB.build(DR.xg, 'xmas'); CB.build(DR.cg, 'classic'); scene.add(DR.xg); scene.add(DR.cg);
   drFireInit(); drSteamInit(); drSnowInit(); drPendulumInit(); drSkyInit(); if (DR.record) scene.add(DR.record);
@@ -58,14 +17,6 @@ function drAfterMerge() {
   drSetXmas(drXmasDefault(), true); drUI(); drMirrorInit();
 }
 // the antique mirror reflects a small cube view taken from its own face, refreshed now and then
-function drMirrorInit() {
-  const mesh = scene.getObjectByName('static:drMirror'); if (!mesh) return; const rt = new THREE.WebGLCubeRenderTarget(384, { format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, encoding: THREE.sRGBEncoding });
-  const cam = new THREE.CubeCamera(0.15, 60, rt); cam.position.set(4.42, 2.0, -1.3); scene.add(cam); DR.mir = { mesh, rt, cam, t: -99 };
-  const m = mesh.material; m.envMap = rt.texture; m.envMapIntensity = 0.92; m.roughness = 0.0; m.needsUpdate = true;
-}
-function drMirrorUpdate(force) { const M = DR.mir; if (!M || !renderer) return; if (!force && ENV.time - M.t < (SCENV.QA ? 0 : 12)) return; M.t = ENV.time;
-  M.mesh.visible = false; const hid = []; for (const o of [DR.snow, DR.sparks && DR.sparks.pts]) if (o && o.visible) { o.visible = false; hid.push(o); }
-  try { M.cam.update(renderer, scene); } finally { M.mesh.visible = true; hid.forEach(o => o.visible = true); } }
 // ---------- Christmas on and off ----------
 function drXmasDefault() { if (/xmas/.test(location.hash)) return true; if (/classic/.test(location.hash)) return false; try { const v = localStorage.getItem('dr-xmas'); if (v !== null) return v === '1'; } catch (e) { } const d = new Date(), m = d.getMonth(); return m === 11 || (m === 0 && d.getDate() <= 6); }
 function drSetXmas(on, quiet) {
@@ -85,7 +36,7 @@ function drUIChips() { document.querySelectorAll('[data-deco]').forEach(b => b.c
 function drAction(act) {
   if (act === 'xmas') { drSetXmas(!DR.xmas); return true; }
   if (act === 'gramo') { DR.music = !DR.music; if (DR.music && SND.on) drMusicStart(); else drMusicStop(); toast(DR.music ? (SND.on ? 'The gramophone is playing' : 'Gramophone on. Turn sound on to hear it.') : 'Gramophone off'); return true; }
-  if (act === 'fire') { DR.flare = Math.min(1.4, (DR.flare || 0) + 0.8); drSpark(8); if (SND.on && DRS.roar) drPop(SND.ctx.currentTime + 0.02); toast('You give the fire a poke'); return true; }
+  if (act === 'fire') { drFlare(0.8, 8); if (SND.on && DRS.roar) drPop(SND.ctx.currentTime + 0.02); toast('You give the fire a poke'); return true; }
   if (act === 'window') { setWeather(ENV.weather === 'snow' ? 'partly' : 'snow'); toast(ENV.weather === 'snow' ? 'Snow falling' : 'The snow has stopped'); return true; }
   return false;
 }
@@ -127,9 +78,9 @@ function drEnvPost(el, sd, dt) {
   if (MATS.drShade) MATS.drShade.emissiveIntensity = 0.05 + lamps * 0.6; if (MATS.drShadeD) MATS.drShadeD.emissiveIntensity = 0.05 + chand * 0.9;
   if (MATS.drBulb) MATS.drBulb.emissiveIntensity = 0.2 + 2.2 * Math.max(chand, lamps * 0.6); if (MATS.drTreeBulb) MATS.drTreeBulb.emissiveIntensity = 2.6;
   if (DR.spill) for (const m of DR.spill) m.opacity = (1 - D) * 0.07 * Math.max(lamps, chand);
-  if (DR.snowU) DR.snowU.uCol.value.setRGB(0.3 + sky[0] * 0.9, 0.3 + sky[1] * 0.9, 0.34 + sky[2] * 0.85);
+  for (const sn of DR.snows || []) sn.U.uCol.value.setRGB(0.3 + sky[0] * 0.9, 0.3 + sky[1] * 0.9, 0.34 + sky[2] * 0.85);
   if (DR.park) DR.park.material.color.setRGB(O.hor[0] * 1.7, O.hor[1] * 1.65, O.hor[2] * 1.5);
-  if (DR.steamMat) DR.steamMat.uniforms.uL.value.setRGB(0.9 + 0.1 * D, 0.82 + 0.1 * D, 0.72 + 0.2 * D);
+  if (DR.steam) DR.steam.mat.uniforms.uL.value.setRGB(0.9 + 0.1 * D, 0.82 + 0.1 * D, 0.72 + 0.2 * D);
   const LK = drLookAt(el); U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
   renderer.toneMappingExposure = lerp(0.84, 0.95, D) * LK.ex * (LOC.exposure || 1);
   if (DR.skyU) { const a = sstep(0.35, 0.85, ENV.cloud); DR.skyU.uA.value = a; DR.skyU.uHor.value.setRGB(hz[0] * 1.15, hz[1] * 1.15, hz[2] * 1.15); DR.skyU.uZen.value.setRGB(...O.zen); }
@@ -137,17 +88,13 @@ function drEnvPost(el, sd, dt) {
 // ---------- per-frame life ----------
 function drUpdate(dt) {
   const t = ENV.time;
-  DR.flare = Math.max(0, (DR.flare || 0) - dt * 0.9); if (!SCENV.QA && Math.random() < dt / 8) { DR.flare = Math.min(1.2, DR.flare + rnd(0.3, 0.8)); drSpark(rndi(2, 5)); }
-  const fl = 0.86 + 0.07 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1) + 0.05 * Math.sin(t * 17 + Math.sin(t * 5.3)) + 0.12 * DR.flare; DR.fireFlick = fl;
-  DR.fireI.value = fl; if (DR.flameU) DR.flameU.value = 0.85 + 0.15 * fl + 0.25 * DR.flare;
-  if (DR.fireL) { DR.fireL.intensity = 1.5 * fl; DR.fireL.position.x = DR.fx + 0.05 * Math.sin(t * 2.3); }
-  if (!SCENV.QA && Math.random() < dt / 2.5) drSpark(1); drSparksUpdate(dt);
-  const cp = camera.position; for (const m of DR.flames) m.rotation.y = Math.atan2(cp.x - m.position.x, cp.z - m.position.z); for (const m of DR.steamM) m.rotation.y = Math.atan2(cp.x - m.position.x, cp.z - m.position.z);
+  if (DR.fire) { DR.fire.update(dt); DR.fireFlick = DR.fire.flick; DR.flare = DR.fire.flare; DR.fireI.value = DR.fire.flick; }
+  if (DR.steam) DR.steam.update();
   if (DR.pend) DR.pend.rotation.z = 0.07 * Math.sin(PI * t);
   for (const h of DR.hands) h.m.rotation.z = -(h.kind === 'h' ? (ENV.hour % 12) / 12 : ENV.hour % 1) * TAU;
   if (DR.record && DR.music) DR.record.rotation.y -= dt * 8.2;
   DR.gust = clamp(0.35 + 0.35 * Math.sin(t * 0.17) * Math.sin(t * 0.061 + 1.3) + 0.6 * Math.max(0, Math.sin(t * 0.37 + 2.0)) ** 8, 0, 1.2);
-  if (DR.snowU) { DR.snowU.uDrift.value.y += dt * (0.15 + 1.4 * DR.gust * DR.gust); DR.snowU.uDrift.value.x = Math.sin(t * 0.13) * 0.3; DR.snowU.uAmt.value = clamp(ENV.snow || 0, 0, 1); }
+  for (const sn of DR.snows || []) sn.update(dt, DR.gust, ENV.snow || 0);
   DR.draft.value = 0.2 + 0.8 * DR.gust;
   if (DR.auto && ENV.hour > 17.6) { ENV.rate = 0; DR.auto = false; }
   drMirrorUpdate(false);
@@ -184,7 +131,7 @@ function drTick(t, odd) { const c = SND.ctx, s = c.createBufferSource(); s.buffe
 function drCrackle(t, a) { const c = SND.ctx, s = c.createBufferSource(); s.buffer = SND.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(1200, 6000); bp.Q.value = rnd(0.8, 3); const g = c.createGain(), d = rnd(0.004, 0.025); env(g, t, 0.0008, 0.25 * a, d); s.connect(bp); bp.connect(g); g.connect(DRS.fireP); s.start(t, Math.random() * 3.5); s.stop(t + d + 0.02); }
 function drPop(t) { const c = SND.ctx; drCrackle(t, 1.6); for (let i = 0; i < 6; i++) drCrackle(t + rnd(0.01, 0.25), rnd(0.2, 0.6));
   const o = c.createOscillator(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.12); const g = c.createGain(); env(g, t, 0.002, 0.15, 0.15); o.connect(g); g.connect(DRS.fireP); o.start(t); o.stop(t + 0.2);
-  DR.flare = Math.min(1.2, (DR.flare || 0) + 0.5); drSpark(rndi(4, 9)); }
+  drFlare(0.5, rndi(4, 9)); }
 function drBong(t, v) { const c = SND.ctx; for (const [f, a, d] of [[196, 0.05, 4.5], [392.8, 0.025, 3.2], [543, 0.02, 2.4], [1062, 0.008, 1.2], [1530, 0.004, 0.8]]) { const o = c.createOscillator(); o.frequency.value = f; const g = c.createGain(); env(g, t, 0.004, a * v, d); o.connect(g); g.connect(DRS.clockP); o.start(t); o.stop(t + d + 0.1); } }
 function drCreak(t) { const c = SND.ctx, o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(rnd(90, 130), t); o.frequency.linearRampToValueAtTime(rnd(70, 160), t + 0.5); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(500, 900); bp.Q.value = 9; const g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
   for (let k = 0; k < 10; k++) g.gain.linearRampToValueAtTime(rnd(0.005, 0.025), t + 0.05 + k * 0.05); g.gain.linearRampToValueAtTime(0.0001, t + 0.6); o.connect(bp); bp.connect(g); g.connect(DRS.doorP); o.start(t); o.stop(t + 0.65); }

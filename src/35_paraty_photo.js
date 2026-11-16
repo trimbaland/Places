@@ -13,7 +13,7 @@ function ptTexLoad() {
     rock: ['rock', { k: 2.0, fine: 2, rough: R(0.8, 0.15) }],
     rattan: ['rattan', { k: 2.2, rough: R(0.6, 0.2) }] }, PTT);
   // the grass on the hills borrows the meadow tile from the Alps sheet
-  return (async () => { await p; if (typeof OE_TEXP !== 'undefined') await phLoad(OE_TEXP, { meadow: ['ground', { k: 1.2, gain: 1.1, rough: () => 0.95 }] }, PTG);
+  return (async () => { await p; await phLoad(LIB_TEXP, { meadow: ['ground', { k: 1.2, gain: 1.1, rough: () => 0.95 }] }, PTG);
     // palm trunks and the oiled teak tables
     if (typeof EX_TEXP !== 'undefined') await phLoad(EX_TEXP, { palm: ['phPalm', { k: 2.4, rough: R(0.85, 0.1) }], planks: ['woodFine', { k: 1.2, aspect: 1.567, rough: (i, L, h) => clamp(0.42 - h * 0.1, 0.3, 0.6) }] }, PTX); })(); }
 const PTX = { ok: false, n: 0 };

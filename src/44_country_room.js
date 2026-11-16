@@ -6,10 +6,11 @@ const DR = { fx: 0.5, FW: 2.2, FH: 1.85, oT: 1.306, img: {}, xmas: false, music:
 DR.oL = DR.fx - DR.FW / 2 + 0.236 * DR.FW; DR.oR = DR.fx - DR.FW / 2 + 0.759 * DR.FW;
 const DRT = { ok: false, n: 0 }, DRT2 = { ok: false, n: 0 }, DRT3 = { ok: false, n: 0 };
 const XB = new Builder(), CB = new Builder();   // pieces shown only at Christmas, and only without it
-const DR_WN = { ax: 'z', c: -3.5, n: 1, k: 1 }, DR_WS = { ax: 'z', c: 3.5, n: -1, k: -1 }, DR_WW = { ax: 'x', c: -4.5, n: 1, k: -1 }, DR_WE = { ax: 'x', c: 4.5, n: -1, k: 1 };
-const drCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-function drImg(url) { return new Promise(res => { if (!url) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; }); }
-function drImgTex(im, rep) { const t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(4, MAXANISO); t.wrapS = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; }
+const DR_WN = kitWall('z', -3.5, 1), DR_WS = kitWall('z', 3.5, -1), DR_WW = kitWall('x', -4.5, 1), DR_WE = kitWall('x', 4.5, -1);
+// the shared kit (18_kit.js) does the generic work; these names keep the room's code short
+const drCv = kitCv, drImg = kitImg, drImgTex = kitImgTex, drTM = kitTM, drP = kitP, drLathe = kitLathe, drStripG = kitStripG, drOnWall = kitOnWall, drWM = kitWM, drWallRect = kitWallRect, drWallBox = kitWallBox;
+const drGiltRect = (B, W, a0, a1, y0, y1, fw, off) => kitBeadRect(B, W, a0, a1, y0, y1, fw, MATS.drGilt, 2.72, off);
+const drFrame = (B, W, a, y, w, h, fw, mat, r) => kitFrame(B, W, a, y, w, h, fw, mat, r, { frame: MATS.drGilt, back: MATS.drMahogD, cord: MATS.drGold, asp: 2.72 });
 
 // ---------- textures: Ollie's four sheets, plus tiles borrowed from the other places ----------
 function drTexLoad() {
@@ -27,14 +28,14 @@ function drTexLoad() {
       photos: ['drPhotoT', { k: 0.2, clampT: true, rough: () => 0.35 }], book: ['drBookT', { k: 0.3, clampT: true, rough: () => 0.85 }], news: ['drNewsT', { k: 0.3, clampT: true, rough: () => 0.9 }],
       wrapR: ['drWrapRT', { k: 0.4, rough: () => 0.5 }], wrapH: ['drWrapHT', { k: 0.4, rough: () => 0.6 }]
     }, DRT);
-    if (typeof OE_TEXP !== 'undefined') await phLoad(OE_TEXP, {
+    await phLoad(LIB_TEXP, {
       mahog: ['drMahogT', { k: 0.6, fine: 2, rough: (i, L, h) => clamp(0.3 - h * 0.08, 0.2, 0.45) }], burl: ['drBurlT', { k: 0.5, fine: 2, rough: () => 0.28 }],
       velvet: ['drVelBT', { k: 0.9, fine: 2, gain: 1.12, con: 0.45, rough: () => 0.9 }], brass: ['drBrassT', { k: 0.6, fine: 2, rough: (i, L) => clamp(0.32 + (0.48 - L) * 0.6, 0.18, 0.55) }],
       leather: ['drLeathT', { k: 1.5, rough: R(0.5, 0.2) }], snow: ['drSnowT', { k: 1.2, rough: () => 0.9 }], bark: ['drBarkT', { k: 2.0, rough: () => 0.95 }]
     }, DRT2);
-    if (typeof PA_TEXP !== 'undefined') await phLoad(PA_TEXP, { marble: ['drMarbT', { k: 0.4, rough: () => 0.18 }] }, DRT3);
-    if (typeof CP_TEXP !== 'undefined') await phLoad(CP_TEXP, { linen: ['drLinenT', { k: 0.4, rough: () => 0.95 }] }, DRT3);
-    if (typeof PT_TEXP !== 'undefined') await phLoad(PT_TEXP, { rattan: ['drRattanT', { k: 1.6, rough: () => 0.8 }] }, DRT3);
+    await phLoad(LIB_TEXP, { marble: ['drMarbT', { k: 0.4, rough: () => 0.18 }] }, DRT3);
+    await phLoad(LIB_TEXP, { linen: ['drLinenT', { k: 0.4, rough: () => 0.95 }] }, DRT3);
+    await phLoad(LIB_TEXP, { rattan: ['drRattanT', { k: 1.6, rough: () => 0.8 }] }, DRT3);
     // the cut-outs keep their alpha, so they go straight from the image into a texture
     if (typeof DR_TEXP !== 'undefined') for (const k of ['oak', 'lime', 'cedar', 'flW', 'flR', 'holly', 'garland', 'rose', 'park']) { const im = await drImg(DR_TEXP[k]); if (im) DR.img[k] = drImgTex(im, k === 'garland' || k === 'park'); }
     if (typeof EX_TEXP !== 'undefined') { const im = await drImg(EX_TEXP.spruce); if (im) DR.img.spruce = drImgTex(im); }
@@ -68,7 +69,6 @@ function drCanvasTex() {
   { const [cv, g] = drCv(64, 64), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); TEX.drSoft = canvasTex(cv, false); }
 }
 // ---------- materials ----------
-function drTM(name, t, extra, popt, fb) { if (TEX[t]) return texMat(name, t, extra, popt); const e = Object.assign({}, extra); return stdMat(name, Object.assign({ color: fb || 0x888888, roughness: 0.8 }, e), popt); }
 const DR_VEL = s => 'totalEmissiveRadiance += diffuseColor.rgb * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.5) * ' + s + ';';
 const DR_FIREP = 'uniform float uFireI;\n' + GLSL_NOISE;
 const DR_GLOW = k => '{ vec3 tx = diffuseColor.rgb / max(diffuse, vec3(0.02)); float gl = clamp((tx.r - tx.b * 1.4 - 0.1) * 2.6, 0.0, 1.0) * smoothstep(0.2, 0.55, tx.r); float fl = 0.5 + 0.5 * vn(vWPos.xz * 23.0 + vWPos.y * 17.0 + vec2(uTime * 1.3, -uTime * 0.9)); totalEmissiveRadiance += vec3(1.0, 0.34, 0.06) * gl * gl * fl * uFireI * ' + k.toFixed(2) + '; }';
@@ -147,33 +147,8 @@ function drMats() {
 }
 // ---------- geometry helpers ----------
 // a builder that places pieces in an object's own frame (local +z is its front)
-function drP(B, x, y, z, ry) { const M = mtx(x, y, z, 0, ry || 0, 0); return (g, m, lx, ly, lz, rx, rY, rz, sx, sy, sz, o) => B.add(g, m, M.clone().multiply(mtx(lx || 0, ly || 0, lz || 0, rx, rY, rz, sx, sy, sz)), o); }
-function drLathe(pts, seg, ur, vr) { const g = latheG(pts, seg), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (ur || 1), uv.getY(i) * (vr || 1)); return g; }
 // a strip whose texture runs along its length: rep = metres per repeat
-function drStripG(len, w, rep) { const g = new THREE.PlaneGeometry(len, w), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * len / rep); return g; }
-function drUVRect(w, h, r) { return planeUV(w, h, r); }
 // position an object that faces into the room on a wall: a = coordinate along the wall, off = distance out from it
-function drOnWall(W, a, y, off) { return W.ax === 'z' ? { x: a, y, z: W.c + W.n * off, ry: W.n > 0 ? 0 : PI } : { x: W.c + W.n * off, y, z: a, ry: W.n > 0 ? PI / 2 : -PI / 2 }; }
-function drWM(W, a, y, off, rz, sx, sy, sz) { const p = drOnWall(W, a, y, off); return mtx(p.x, p.y, p.z, 0, p.ry, rz || 0, sx, sy, sz); }
 // a wall rectangle with world-aligned texture coordinates (so pieces around openings line up)
-function drWallRect(B, W, a0, a1, y0, y1, mat, off) {
-  const w = a1 - a0, h = y1 - y0; if (w <= 0.001 || h <= 0.001) return; const am = (a0 + a1) / 2, g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv, p = g.attributes.position;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) + W.k * am, p.getY(i) + (y0 + y1) / 2);
-  g.userData.metric = true; B.add(g, mat, drWM(W, am, (y0 + y1) / 2, off || 0), { uvOff: [0, 0] });
-}
-function drWallBox(B, W, a, y, w, h, d, mat, off) { const p = drOnWall(W, a, y, (off || 0) + d / 2); B.add(W.ax === 'z' ? boxG(w, h, d) : boxG(d, h, w), mat, mtx(p.x, p.y, p.z)); }
 // a rectangle of gilt beading on a wall
-function drGiltRect(B, W, a0, a1, y0, y1, fw, off) {
-  const am = (a0 + a1) / 2, ym = (y0 + y1) / 2, w = a1 - a0, h = y1 - y0, o = off || 0.006, rep = fw * 2.72, M = MATS.drGilt;
-  for (const s of [-1, 1]) { B.add(drStripG(w + fw, fw, rep), M, drWM(W, am, ym + s * h / 2, o)); B.add(drStripG(h - fw, fw, rep), M, drWM(W, am + s * W.k * w / 2, ym, o, PI / 2)); }
-}
 // a gilt picture frame with its canvas (r = texture rectangle of the painting)
-function drFrame(B, W, a, y, w, h, fw, mat, r) {
-  const p = drOnWall(W, a, y, 0.035), M0 = mtx(p.x, p.y, p.z, 0, p.ry, 0), L = (g, m, lx, ly, lz, rx, ry, rz) => B.add(g, m, M0.clone().multiply(mtx(lx, ly, lz, rx || 0, ry || 0, rz || 0)));
-  L(planeUV(w, h, r || [0, 0, 1, 1]), mat, 0, 0, 0.004);
-  L(boxG(w + fw * 2, h + fw * 2, 0.03), MATS.drMahogD, 0, 0, -0.018);
-  const rep = fw * 2.72;
-  for (const s of [-1, 1]) { L(drStripG(w + fw * 2, fw, rep), MATS.drGilt, 0, s * (h / 2 + fw / 2), 0.012, s * 0.35, 0, 0); L(drStripG(h + fw * 2, fw, rep), MATS.drGilt, s * (w / 2 + fw / 2), 0, 0.012, 0, -s * 0.35, PI / 2); }
-  // hanging cords up to the cornice
-  for (const s of [-1, 1]) { const q0 = drOnWall(W, a + s * W.k * w * 0.3, y + h / 2 + fw, 0.02), q1 = drOnWall(W, a, 3.4, 0.012); addRod(B, MATS.drGold, [q0.x, q0.y, q0.z], [q1.x, q1.y, q1.z], 0.003, 4); }
-}

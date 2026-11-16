@@ -17,10 +17,6 @@ function pRoad(x, z) { if (pPlaza(x, z)) return false; return (Math.abs(x) < PC 
 function parisSurf(x, z) { if (x > 22.6 && x < 25 && z > 2.5 && z < 5.5) return 0.14 + Math.min(4, Math.floor((x - 22.6) / 0.3) + 1) * 0.15; return pRoad(x, z) ? 0 : 0.14; }
 const PARIS = { lamps: [], trees: [], tables: [], fall: null, pig: null };
 let SIGN = {};
-function aUV(px0, py0, px1, py1) { return [px0 / 1024, 1 - py1 / 1024, px1 / 1024, 1 - py0 / 1024]; }
-function planeUV(w, h, r) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, lerp(r[0], r[2], uv.getX(i)), lerp(r[1], r[3], uv.getY(i))); return g; }
-function planeM(w, h) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * w, (uv.getY(i) - 0.5) * h); g.userData.metric = true; return g; }
-function boxF(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < uv.count; i++) { const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i)); if (nx > 0.5) uv.setXY(i, p.getZ(i), p.getY(i)); else if (ny > 0.5) uv.setXY(i, p.getX(i), p.getZ(i)); else uv.setXY(i, p.getX(i), p.getY(i)); } g.userData.metric = true; return g; }
 // ---------- textures ----------
 function genParisTex() {
   if (!PAT.ok) { const W = 512, H = 512, cl = new Uint8Array(W * H * 4), hf = new Float32Array(W * H), rf = new Float32Array(W * H);

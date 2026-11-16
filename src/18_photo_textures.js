@@ -25,7 +25,7 @@ const PH_IMG = {};
 const phRough = (base, k) => (i, L, h) => clamp(base - h * k, 0.04, 1);
 // decode every tile in spec ({ key: [texName, options] }) from data ({ key: dataURL }); resolves when done
 function phLoad(data, spec, flag) { flag.ok = false; flag.n = 0; if (!data) return null;
-  return (async () => { const keys = Object.keys(spec); for (const key of keys) { const [name, o] = spec[key], url = data[o.src || key]; if (!url) continue; const im = await phImg(url); if (!im) continue; if (o.keep) PH_IMG[key] = im; if (o.imgOnly) { flag.n++; continue; } phTile(name, im, o); if (o.aspect) TEX[name].map.repeat.set(1, o.aspect); flag.n++; await yieldFrame(); }
+  return (async () => { const keys = Object.keys(spec); for (const key of keys) { const [name, o] = spec[key], url = data[o.src || key] || (typeof LIB_TEXP !== 'undefined' ? LIB_TEXP[o.src || key] : null); if (!url) continue; const im = await phImg(url); if (!im) continue; if (o.keep) PH_IMG[key] = im; if (o.imgOnly) { flag.n++; continue; } phTile(name, im, o); if (o.aspect) TEX[name].map.repeat.set(1, o.aspect); flag.n++; await yieldFrame(); }
     flag.ok = flag.n >= Math.max(1, keys.length - 1); })(); }
 // point an existing material at a photo tile (keeps its shader options); o: tile, color, metalness, ns (normal strength)
 function phSwap(name, t, o) { const m = MATS[name], T = TEX[t]; if (!m || !T) return null; o = o || {};

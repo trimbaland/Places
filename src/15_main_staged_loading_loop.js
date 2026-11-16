@@ -31,9 +31,14 @@ function step(dt) {
   if (MODE.cur === 'plan' && PLAN.dirty) { PLAN.dirty = false; planDraw(); }
 }
 const QA_STATE = { freeze: false, paused: false };
+function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error('could not load ' + src)); document.head.appendChild(s); }); }
 async function boot() {
   const bar = document.getElementById('lBar'), txt = document.getElementById('lText');
   let pid = pickLocation(); if (!pid) pid = await showPicker();
+  if (LOCS[pid] && LOCS[pid].stub && typeof PLACE_FILES !== 'undefined' && PLACE_FILES[pid]) {
+    txt.textContent = 'Fetching ' + LOCS[pid].name + '…'; bar.style.width = '2%';
+    try { await loadScript(PLACE_FILES[pid]); } catch (e) { }
+    if (LOCS[pid].stub) { txt.textContent = 'This place could not be loaded. Check the connection and reload.'; window.__qaError = 'place file failed: ' + pid; return; } }
   LOC = LOCS[pid]; try { localStorage.setItem('vr-place', pid); } catch (e) { } applyLoc();
   const stages = [['Setting up the renderer', 2, () => initRenderer()], ...LOC.stages,
     ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); buildHalos(); }],

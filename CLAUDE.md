@@ -6,11 +6,15 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi. Always republish to this URL: Artifact tool, `url` = that link, file = `/mnt/user-data/outputs/places_vNN_<what>.html`. The latest is v22 (artifact version 52).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v23.
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
-- `tools/build.sh` concatenates `src/00_ui.html` with `src/[0-9][0-9]_*.js` in name order, producing `dist/bar-da-praia.html` and `dist/app.js`, then runs `node --check`. Module names must match `NN_name.js` or the build skips them.
+- `tools/build.sh` runs `build.py`, then `node --check` on every bundle. Module names must match `NN_name.js` or the build skips them.
+  - The page (`dist/bar-da-praia.html`) holds the engine, the kit, the shared texture library and a manifest of places (name, blurb and spot ids for the picker).
+  - Each place's modules go into `dist/places/<id>.<hash>.js`. `boot()` loads only the picked place's file. Switching place reloads the page.
+  - **`PLACES` in `build.py` maps each place to its module numbers. A new place must be added there.**
+  - Place files are separate scripts. They can use anything in the engine, but not each other's code or data. Something two places need goes in the engine, the kit or the shared library.
 - At runtime three r128 comes from a CDN. The tests serve `vendor/three.min.js` instead.
 - Engine modules:
   - 01 core: `LOCS`, `defineLoc`.
@@ -26,7 +30,10 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
   - 13 modes, tour, walking, UI sheets: `goSpot`, `sitAt`, `switchPlace`.
   - 14 phone VR, and `14_xr_headset_vr.js` (WebXR hands).
   - 15 staged loading, main loop, `window.__qa`.
-  - 18 photo textures: `phLoad`, `phTile`.
+  - 18 photo textures: `phLoad`, `phTile`. `phLoad` falls back to `LIB_TEXP` for any key a place's data lacks.
+  - 18 kit (`18_kit.js`): building blocks taken from the country house: walls with world-aligned UVs, bead rectangles, picture frames, table lamps, round tables, armchairs, live fire, cup steam, falling snow, an overcast sky dome and a cube-mapped mirror. The header lists every function.
+  - 36: shared texture data: `EX_TEXP` (the extra sheet) and `LIB_TEXP` (mahogany, burr walnut, burgundy velvet, brass, leather, snow, bark, meadow, marble, linen and rattan). They are in the page, so every place can use them.
+  - `planeUV`, `planeM`, `boxF` and `aUV` are now in 04 build helpers.
   - 37 physical sky (Rayleigh, Mie and ozone, with a JS twin).
 - Place files:
   - Paraty: 19, 34, 35.
@@ -46,7 +53,15 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
     - 47: furniture, tea table, clocks, pictures, and Christmas (`XB` builder → `DR.xg`; classic-only pieces in `CB` → `DR.cg`);
     - 48: the snowy garden, tree cards, the far park band, falling snow;
     - 49: flames, sparks, steam, mirror cube reflection, sky dome, look/outdoor keyframes, sound, gramophone tunes, `defineLoc`.
-- **New place:** add files numbered after the last one (44+), ending with `defineLoc({...})`. Use `40_capri_life.js` as the template: it shows every key, including stages, spots, seats, start, envPost, plights, sound hooks and qaKeys.
+- **New place recipe (keep it cheap):**
+  1. First reply: the texture list (sheets of nine) and nothing else. Check `LIB_TEXP` / `EX_TEXP` first, and reuse those tiles instead of asking for them again.
+  2. Sheets in: write a spec and run `tools/tex/sheet.py` (modes: seamless, raw, strip, cutout, tree, round, band, skyline). Check the printed gutters and one preview, then go straight on.
+  3. Code: files 50+, add them to `PLACES` in `build.py`, and end with `defineLoc`.
+     - Indoors: copy the shape of the country house (46 room, 47 furniture, 48 outside, 49 life) and use the kit.
+     - Outdoors: copy Capri (38–42).
+     - Don't re-read engine modules: the lists in this file and the kit's header are enough.
+  4. Check with `PLACE=x tools/sheet.sh PREFIX '{...views}'`, with 4–6 views per batch. Aim for 4–5 batches in all. Read the gotchas below before the first render: most of them cost a whole round once.
+  5. Publish (see Live app), commit and push, and add a short notes section here.
 
 ## Gotchas that cost time before
 - `patchStd(mat, {key: 'xx', ...})`: every custom-shader material needs a **unique `key`**. The program cache key is `'bp'+key`, and a collision silently reuses another shader.
@@ -83,7 +98,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 ## Textures
 - Ollie makes texture sheets: AI-generated grids of tiles, one sheet per batch. In the **first reply** of a new place, give him the full list of textures needed so he can make the sheets in one go.
 - `tools/tex/phlib.py` with `run_cp.py` / `run_cp2.py` is the pipeline: crop, make seamless, grade and encode WebP base64 into `src/NN_*_tex_data.js`. It's an example to adapt per place.
-- `split_dr.py`, `run_dr.py` and `fix_dr.py` are the country-house version: they split 3×3 sheets by their gutters, cut objects off a white backdrop, and give bare trees a darkness matte so the snow on the twigs survives. Sheets are about 1254 px with tiles of about 410 px.
+- `tools/tex/sheet.py` is the general tool: a JSON spec drives it (see its header). `split_dr.py`, `run_dr.py` and `fix_dr.py` are the country-house originals it grew from: they split 3×3 sheets by their gutters, cut objects off a white backdrop, and give bare trees a darkness matte so the snow on the twigs survives. Sheets are about 1254 px with tiles of about 410 px.
 
 ## Country house notes
 - Christmas: `drSetXmas(on)`. It's on by default from 1 Dec to 6 Jan, remembers the choice, and `#country-xmas` / `#country-classic` force it. There's a Decorations chip in the Time sheet; in VR, tap the doors. Spot 4 (`dr-corner`) switches between the tree and the desk.
@@ -93,4 +108,5 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 
 ## Open items
 - Frame rate on the Quest is unmeasured on the device. WebXR may be blocked inside the claude.ai viewer (the app's card explains this).
-- **Planned next:** lazy-load each place, so its textures and code load only when picked. The app is 6 MB and grows by about 1–2 MB per place, and everything loads up front today.
+- Each place now loads on its own (v23). The page is about 1.15 MB, and place files are 0.4–2 MB. An artifact page is capped at 16 MB but a file at 20 MB, so there is room for dozens of places.
+- In the single-file build, Paris's `lifeUpdate` overrode the engine's for every place, so Paraty's birds never moved. With the split, Paraty gets its own back.

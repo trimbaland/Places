@@ -29,13 +29,7 @@ function drParkBand() {
 }
 // falling snow outside the windows (it never falls in the room)
 function drSnowInit() {
-  const N = 4200, p = new Float32Array(N * 3), s = new Float32Array(N); for (let i = 0; i < N; i++) { const near = i < 2600; p[i * 3] = near ? rnd(-14, -5.3) : rnd(-34, -14); p[i * 3 + 1] = rnd(0, 12.4); p[i * 3 + 2] = near ? rnd(-9, 12) : rnd(-18, 20); s[i] = Math.random(); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(s, 1));
-  const U = { uT: SHU.uTime, uDrift: { value: new THREE.Vector2() }, uScale: HALO_SCALE, uCol: { value: new THREE.Color(0.8, 0.85, 0.9) }, uAmt: { value: 1 }, uG: { value: DR_G } };
-  const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false,
-    vertexShader: 'attribute float aS; uniform float uT; uniform vec2 uDrift; uniform float uScale; uniform float uAmt; uniform float uG; varying float vA;\nvoid main(){ vec3 p = position; float fall = 0.45 + aS * 0.45; p.y = mod(p.y - uT * fall, 12.4) + uG; p.x += sin(uT * (0.6 + aS) + aS * 40.0) * 0.22 + uDrift.x * (0.6 + aS * 0.8); p.z += cos(uT * (0.5 + aS * 0.7) + aS * 23.0) * 0.25 + uDrift.y * (0.6 + aS * 0.8); p.z = position.z > -9.0 && position.z < 12.0 && position.x > -14.0 ? mod(p.z + 9.0, 21.0) - 9.0 : mod(p.z + 18.0, 38.0) - 18.0; p.x = min(p.x, -5.1);\n vec4 mv = modelViewMatrix * vec4(p, 1.0); gl_Position = projectionMatrix * mv; float d = -mv.z; gl_PointSize = clamp((0.022 + aS * 0.02) * uScale / max(d, 0.1), 0.0, 18.0); vA = step(aS, uAmt) * (1.0 - smoothstep(9.0, 50.0, d)) * smoothstep(0.3, 1.2, d); }',
-    fragmentShader: 'uniform vec3 uCol; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; gl_FragColor = vec4(uCol, vA * (1.0 - r) * 0.92); }' });
-  const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 3; scene.add(pts); DR.snow = pts; DR.snowU = U;
+  DR.snows = [kitSnow({ x0: -14, x1: -5.3, z0: -9, z1: 12, G: DR_G, n: 2600 }), kitSnow({ x0: -34, x1: -14, z0: -18, z1: 20, G: DR_G, n: 1600 })];
   // the glow of the windows on the snow after dark
   DR.spill = []; for (const zc of DR.wins) { const g2 = new THREE.PlaneGeometry(4.6, 2.4); g2.rotateX(-PI / 2); const m2 = new THREE.MeshBasicMaterial({ map: TEX.drSpill, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, toneMapped: false }); const ms = new THREE.Mesh(g2, m2); ms.position.set(-7.2, DR_G + 0.025, zc); ms.renderOrder = 2; scene.add(ms); DR.spill.push(m2); }
 }

@@ -176,4 +176,8 @@ function buildSiteMaps() {
   SITE.cov = cov; SITE.ru = ru;
 }
 function siteCover(x, z) { if (!SITE.cov) return 0; const i = Math.floor((x - SITE.x0) / (SITE.x1 - SITE.x0) * SITE.w), j = Math.floor((z - SITE.z0) / (SITE.z1 - SITE.z0) * SITE.h); if (i < 0 || j < 0 || i >= SITE.w || j >= SITE.h) return 0; return SITE.cov[j * SITE.w + i]; }
-
+// ---- plane and box helpers with UVs in metres or texture rectangles (shared by every place) ----
+function aUV(px0, py0, px1, py1) { return [px0 / 1024, 1 - py1 / 1024, px1 / 1024, 1 - py0 / 1024]; }
+function planeUV(w, h, r) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, lerp(r[0], r[2], uv.getX(i)), lerp(r[1], r[3], uv.getY(i))); return g; }
+function planeM(w, h) { const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - 0.5) * w, (uv.getY(i) - 0.5) * h); g.userData.metric = true; return g; }
+function boxF(w, h, d) { const g = new THREE.BoxGeometry(w, h, d), uv = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < uv.count; i++) { const nx = Math.abs(n.getX(i)), ny = Math.abs(n.getY(i)); if (nx > 0.5) uv.setXY(i, p.getZ(i), p.getY(i)); else if (ny > 0.5) uv.setXY(i, p.getX(i), p.getZ(i)); else uv.setXY(i, p.getX(i), p.getY(i)); } g.userData.metric = true; return g; }
