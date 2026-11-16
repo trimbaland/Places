@@ -1,12 +1,12 @@
 # Places: explorable VR locations
 
-A single-file Three.js (r128) web app containing a growing set of explorable places: Paraty, Paris (Saint-Germain), the Orient Express, Bangkok (Silom Soi 4), Capri and an English country house (1925). You can view them on a phone, in phone-VR or in a WebXR headset. The owner is Ollie. He adds a new place regularly, one chat per place.
+A single-file Three.js (r128) web app containing a growing set of explorable places: Paraty, Paris (Saint-Germain), the Orient Express, Bangkok (Silom Soi 4), Capri, an English country house (1925) and a private yacht in Porto Cervo. You can view them on a phone, in phone-VR or in a WebXR headset. The owner is Ollie. He adds a new place regularly, one chat per place.
 
 ## Working with Ollie
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v23.
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v24 (Porto Cervo added).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
@@ -53,6 +53,11 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
     - 47: furniture, tea table, clocks, pictures, and Christmas (`XB` builder → `DR.xg`; classic-only pieces in `CB` → `DR.cg`);
     - 48: the snowy garden, tree cards, the far park band, falling snow;
     - 49: flames, sparks, steam, mirror cube reflection, sky dome, look/outdoor keyframes, sound, gramophone tunes, `defineLoc`.
+  - Porto Cervo (`portocervo`, prefix `pc`): 50–54:
+    - 50: texture loading, materials, the shared hull builder (`pcHullGeo`, `pcProfG`, `pcPlanG`), our yacht, the table, the pontoon;
+    - 51: the basin and channel (`pcWaterSD`, `pcLand`), water, neighbouring yachts (`pcMotorYacht`, `pcSloop`), terrain, quays, village, trees, beacons, clouds, village materials;
+    - 52: look keyframes, `envPost`, the water's own mirror capture, glints, motion, ropes, tender, sound, spots, `defineLoc`;
+    - 53 and 54: texture data (54 also carries tiles copied from Capri).
 - **New place recipe (keep it cheap):**
   1. First reply: the texture list (sheets of nine) and nothing else. Check `LIB_TEXP` / `EX_TEXP` first, and reuse those tiles instead of asking for them again.
   2. Sheets in: write a spec and run `tools/tex/sheet.py` (modes: seamless, raw, strip, cutout, tree, round, band, skyline). Check the printed gutters and one preview, then go straight on.
@@ -105,6 +110,13 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - Taps: the fire flares and throws sparks, the window toggles snow, the gramophone plays (Silent Night and Deck the Halls at Christmas, otherwise Greensleeves).
 - Time runs from 15:30 and holds at 17:36. Outdoor colour comes from `DR_OUT` keyframes; the room grade from `DR_LOOK`.
 - Render with `PRE='drSetXmas(true,true)'` for Christmas views.
+
+## Porto Cervo notes
+- World: water at y = 0, aft deck 1.35, swim platform 0.40, pontoon 0.52. The yacht's bow points +Z; you sit facing -Z across the basin to the village (~140 m). The sun sets behind your right shoulder over a channel to the open sea (`SEA_BEARING = sunset az - 125`, set in `pcTexLoad`). Keep the sunset side low (sloops only to starboard), or the deck loses the golden light.
+- The yacht and the six nearest neighbours are in their own groups (`PC.yG`, `PC.boats`) and rock slightly; the camera does not follow, so the motion stays comfortable in VR. The mooring lines are live tubes rebuilt each frame (`pcRopeUpdate`).
+- Water reflections: `pcWaterEnv` captures the scene from the mirror point under the water (0, -2.4, 0) into the water's own `envMap`. Everything else keeps the engine's sky env. Don't switch on `sceneEnv` here: metals then reflect the underwater view and go black. Lamp glints on the water come from `PC.gList` (the 20 nearest lights) in the water shader.
+- Village façades are plain stucco with window decals cropped from the `upper` tile (`pcWindows`). Each decal gets its own integer UV offset, so windows light up individually at night (`PC.vilU.uVilN`).
+- Time runs from 17:30 and holds at 22:00.
 
 ## Open items
 - Frame rate on the Quest is unmeasured on the device. WebXR may be blocked inside the claude.ai viewer (the app's card explains this).

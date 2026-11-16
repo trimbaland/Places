@@ -1,0 +1,133 @@
+{
+ "out": "/home/claude/places/src/53_pc_tex_data.js",
+ "var": "PC_TEXP",
+ "title": "53 PORTO CERVO PHOTO TILES (Ollie's two sheets)",
+ "sheets": [
+  {
+   "file": "/mnt/user-data/uploads/95e6fd27-image.png",
+   "tiles": [
+    "deck",
+    "pontoon",
+    "rope",
+    "quay",
+    "granite",
+    "stucco",
+    "roof",
+    null,
+    null
+   ]
+  },
+  {
+   "file": "/mnt/user-data/uploads/9d1b3ec5-image.png",
+   "tiles": [
+    "label",
+    null,
+    "olives",
+    "nibbles",
+    "salon",
+    "boug2",
+    null,
+    null,
+    "nibbles2"
+   ],
+   "cols": [
+    [
+     0,
+     417
+    ],
+    [
+     419,
+     835
+    ],
+    [
+     837,
+     1254
+    ]
+   ],
+   "rows": [
+    [
+     0,
+     416
+    ],
+    [
+     419,
+     835
+    ],
+    [
+     837,
+     1254
+    ]
+   ]
+  }
+ ],
+ "tiles": {
+  "deck": {
+   "mode": "seamless",
+   "px": true,
+   "plo": 30,
+   "flat": 0.4
+  },
+  "pontoon": {
+   "mode": "seamless",
+   "py": true,
+   "plo": 40,
+   "flat": 0.4
+  },
+  "rope": {
+   "mode": "strip",
+   "crop": [
+    0,
+    156,
+    410,
+    258
+   ],
+   "flat": 0.1
+  },
+  "quay": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "granite": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "stucco": {
+   "mode": "seamless",
+   "flat": 0.6
+  },
+  "roof": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "plo": 40,
+   "flat": 0.4
+  },
+  "label": {
+   "mode": "cutout",
+   "size": 384,
+   "tol": 0.03
+  },
+  "olives": {
+   "mode": "round",
+   "size": 320
+  },
+  "nibbles": {
+   "mode": "round",
+   "size": 384
+  },
+  "nibbles2": {
+   "mode": "round",
+   "size": 384
+  },
+  "salon": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512
+  },
+  "boug2": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.04
+  }
+ }
+}
