@@ -33,9 +33,9 @@ function lsOutside() {
   const FE = LSW.FE, D = LSW.STREET_W, FOUT = LSW.FOUT, H = LSW.H, M = MATS;
   const flo = 4.0 + 3 * 3.4, oppH = 4.0 + (LSW.STOREYS - 1) * 3.4 + 1.2, oppN2 = Math.max(2, LSW.STOREYS - 3), oppH2 = 4.0 + (oppN2 - 1) * 3.4 + 1.2; // heights above the street
   const street = stdMat('lsStreet', { color: 0x6d6a65, roughness: 0.95, tile: 1, cast: false }, { noWet: true }); const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), street); ground.rotation.x = -PI / 2; ground.position.set(6.5, -FE, -10); ground.receiveShadow = true; scene.add(ground);
-  const side = stdMat('lsOppSide', { color: 0xcfa18f, roughness: 0.92, tile: 1 }, { noWet: true }), top = stdMat('lsOppTop', { color: 0x8e5a46, roughness: 0.9, tile: 1 }, { noWet: true });
+  const side = stdMat('lsOppSide', { color: 0x8a6a5e, roughness: 0.92, tile: 1 }, { noWet: true }), top = stdMat('lsOppTop', { color: 0x6a4436, roughness: 0.9, tile: 1 }, { noWet: true });
   const pinkT = lsFacadeTex('pink'), yelT = lsFacadeTex('yellow'), ourT = lsFacadeTex('ours'), litT = lsFacadeTex('lit');
-  const pinkM = stdMat('lsPink', { map: pinkT, roughness: 0.9, tile: 1, cast: false }, { noWet: true }), yelM = stdMat('lsYel', { map: yelT, roughness: 0.9, tile: 1, cast: false }, { noWet: true }), ourM = stdMat('lsOurs', { map: ourT, roughness: 0.9, tile: 1, cast: false }, { noWet: true });
+  const pinkM = stdMat('lsPink', { map: pinkT, color: 0x8a8a8a, roughness: 0.95, tile: 1, cast: false }, { noWet: true }), yelM = stdMat('lsYel', { map: yelT, color: 0x8a8a8a, roughness: 0.95, tile: 1, cast: false }, { noWet: true }), ourM = stdMat('lsOurs', { map: ourT, color: 0x9a9a9a, roughness: 0.95, tile: 1, cast: false }, { noWet: true });
   const zF = -(FOUT + D), depth = 14, px0 = -22, split = 8.0, x1 = 60;
   const block = (xa, xb, hh, fm) => { const body = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, hh, depth), [side, side, top, side, side, side]); body.position.set((xa + xb) / 2, hh / 2 - FE, zF - depth / 2); body.castShadow = true; body.receiveShadow = true; scene.add(body);
     const f = lsFacePlane(xa, xb, -FE, hh - FE, zF + 0.02, fm.map, 6, 6.8, 1, fm); return f; };
@@ -79,9 +79,9 @@ function lsEnvPost(el, sd, dt) {
 // ---------- viewpoints ----------
 function lsSeatPose(c, look, walk) { return { p: c, y: 1.15, look, walk }; }
 function lsSpots() { return [
-  Object.assign({ id: 'ls-work', name: 'Your desk', cap: 'The round table by the window: laptop, 15.6" portable monitor, keyboard and mouse. The window is on your right and no direct sun reaches the screens in working hours.', seat: true }, lsSeatPose([2.07, -3.3], [1.52, 0.95, -3.3], [2.7, -3.3])),
+  Object.assign({ id: 'ls-work', name: 'Your desk', cap: 'The round table by the window: laptop, 15.6" portable monitor, keyboard and mouse. The window is on your right and no direct sun reaches the screens in working hours.', seat: true }, lsSeatPose([2.32, -3.3], [1.5, 0.9, -3.3], [2.9, -3.3])),
   { id: 'ls-balcony', name: 'The balcony', cap: 'Out onto the long balcony: Avenida Duque de Loulé twenty metres below, the pink block opposite.', p: [3.3, -5.45], look: [-6, 0.8, -30] },
-  { id: 'ls-kitchen', name: 'The kitchen', cap: 'Nespresso, kettle and toaster on the counter, an induction hob and an oven under it.', p: [1.65, -1.25], look: [1.55, 1.0, -0.3] },
+  { id: 'ls-kitchen', name: 'The kitchen', cap: 'Nespresso, kettle and toaster on the counter, an induction hob and an oven under it.', p: [1.65, -2.0], look: [1.5, 1.15, -0.3] },
   Object.assign({ id: 'ls-sofa', name: 'The sofa', cap: 'The grey linen sofa with its mustard cushions, the marble coffee table and the sisal rug.', seat: true }, lsSeatPose([6.2, -2.8], [3.2, 0.95, -3.9], [5.3, -1.6])),
   { id: 'ls-bed', name: 'The bedroom', cap: 'A double bed with an olive waffle throw, marble bedside tables, a rattan shade of light and a window onto the avenue.', p: [10.1, -1.0], look: [11.9, 0.7, -2.6] },
   { id: 'ls-bath', name: 'The bathroom', cap: 'Green zellige tiles, a limestone vanity, a walk-in shower and a small window over the avenue.', p: [7.5, -2.05], look: [6.96, 1.3, -2.8] }]; }
@@ -116,6 +116,6 @@ defineLoc({
   groupNames: { string: 'Ceiling lights', lanterns: 'Lamps', barlamps: 'Bedside lamps' }, sunsetLede: 'Sit at the table by the window and watch a late-February afternoon turn to evening over the avenue.', music: 'none', ambience: 'city', quiet: false,
   action: act => lsAction(act),
   plights: [['lsLiv', 5.5, 0, 0.55, 0xffc68c], ['lsHall', 5.0, 0, 0.5, 0xffc68c], ['lsBath', 4.5, 0, 0.5, 0xffc68c], ['lsKit', 2.6, 0, 0.3, 0xffd4a0], ['lsPend', 4.2, 1, 0.5, 0xffc080], ['lsFloor', 4.2, 1, 0.45, 0xffc080], ['lsBed1', 3.0, 3, 0.4, 0xffc888], ['lsBed2', 3.0, 3, 0.4, 0xffc888]],
-  envPost: (el, sd, dt) => lsEnvPost(el, sd, dt), qaKeys: [['desk', [2.07, -3.3]], ['kitchen', [1.65, -1.25]], ['bedroom', [10.1, -1.0]], ['balcony', [3.3, -5.45]]], qaWalk: [2.7, -3.3],
+  envPost: (el, sd, dt) => lsEnvPost(el, sd, dt), qaKeys: [['desk', [2.32, -3.3]], ['kitchen', [1.65, -1.25]], ['bedroom', [10.1, -1.0]], ['balcony', [3.3, -5.45]]], qaWalk: [2.7, -3.3],
   rainCover: () => [-0.25, -5.2, 13.15, 0.25, 3.1], planImage: () => lsPlanImage(), recenterYaw: PI / 2, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, shadowR: 9
 });

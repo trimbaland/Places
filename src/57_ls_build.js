@@ -46,7 +46,7 @@ function lsCanvasTex() {
 function lsMats() {
   const nw = { noWet: true }, S = (n, c, r, x) => stdMat(n, Object.assign({ color: c, roughness: r === undefined ? 0.85 : r, metalness: 0, tile: 1 }, x || {}), nw);
   const TM = (n, t, tile, x, fb) => kitTM(n, t, Object.assign({ tile }, x || {}), nw, fb);
-  S('lsWall', 0xefede7, 0.93); S('lsCeil', 0xf4f3ef, 0.95); S('lsSlab', 0x3b3d36, 0.9); S('lsCab', 0xf2f1ed, 0.45); S('lsFrame', 0xf6f6f3, 0.4); S('lsSkirt', 0xf1f0ec, 0.5);
+  S('lsWall', 0xefede7, 0.93); S('lsCeil', 0xffffff, 1, { envMapIntensity: 0.3, emissive: col(0x2a2926), emissiveIntensity: 0.5 }); S('lsSlab', 0x3b3d36, 0.9); S('lsCab', 0xf2f1ed, 0.45); S('lsFrame', 0xf6f6f3, 0.4); S('lsSkirt', 0xf1f0ec, 0.5);
   TM('lsPine', 'lsPineT', 2.25, { envMapIntensity: 0.7 }, 0xd4a060); TM('lsTile', 'lsFTileT', 1.2, { envMapIntensity: 0.8 }, 0x55595b); TM('lsZel', 'lsZelT', 0.5, { envMapIntensity: 0.9 }, 0xb8c4b4);
   S('lsOak', 0xc49866, 0.6); S('lsOakLight', 0xd4b182, 0.62); TM('lsCane', 'lsCaneT', 0.12, { side: THREE.DoubleSide }, 0xd8b878);
   TM('lsJute', 'lsSisalT', 0.4, {}, 0xb39c78); TM('lsMarble', 'lsMarbT', 0.6, { envMapIntensity: 0.9 }, 0xe8e8e4); TM('lsStone', 'lsStoneT', 0.6, {}, 0xd8c6a0);
