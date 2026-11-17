@@ -84,7 +84,7 @@ function lsSpots() { return [
   { id: 'ls-kitchen', name: 'The kitchen', cap: 'Nespresso, kettle and toaster on the counter, an induction hob and an oven under it.', p: [1.65, -2.0], look: [1.5, 1.15, -0.3] },
   Object.assign({ id: 'ls-sofa', name: 'The sofa', cap: 'The grey linen sofa with its mustard cushions, the marble coffee table and the sisal rug.', seat: true }, lsSeatPose([6.2, -2.8], [3.2, 0.95, -3.9], [5.3, -1.6])),
   { id: 'ls-bed', name: 'The bedroom', cap: 'A double bed with an olive waffle throw, marble bedside tables, a rattan shade of light and a window onto the avenue.', p: [10.1, -1.0], look: [11.9, 0.7, -2.6] },
-  { id: 'ls-bath', name: 'The bathroom', cap: 'Green zellige tiles, a limestone vanity, a walk-in shower and a small window over the avenue.', p: [7.5, -2.05], look: [6.96, 1.3, -2.8] }]; }
+  { id: 'ls-bath', name: 'The bathroom', cap: 'Green zellige tiles, a limestone vanity, a walk-in shower and a small window over the avenue.', p: [8.7, -2.3], look: [7.0, 1.0, -2.9] }]; }
 function lsPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, y) => [(x - PLAN.x0) * PLAN.ppm, (-y - PLAN.z0) * PLAN.ppm];
   g.fillStyle = '#e8eef2'; g.fillRect(0, 0, W, H); for (const [x0, x1, y0, y1, c] of [[0, 6.8, 0, 4.7, '#d4a060'], [6.95, 9.35, 1.75, 4.7, '#7a7e80'], [6.95, 9.35, 0.5, 1.6, '#d4a060'], [9.5, 12.9, 0.5, 4.7, '#d4a060'], [-0.25, 13.15, 5.15, 5.85, '#cfcbc2']]) { const [a, b] = T(x0, y1), [c2, d] = T(x1, y0); g.fillStyle = c; g.fillRect(a, b, c2 - a, d - b); } return cv; }
 function lsWalkable(x, z) { const y = -z, R = (x0, x1, y0, y1) => x > x0 && x < x1 && y > y0 && y < y1;

@@ -1,12 +1,12 @@
 # Places: explorable VR locations
 
-A single-file Three.js (r128) web app containing a growing set of explorable places: Paraty, Paris (Saint-Germain), the Orient Express, Bangkok (Silom Soi 4), Capri, an English country house (1925) and a private yacht in Porto Cervo. You can view them on a phone, in phone-VR or in a WebXR headset. The owner is Ollie. He adds a new place regularly, one chat per place.
+A single-file Three.js (r128) web app containing a growing set of explorable places: Paraty, Paris (Saint-Germain), the Orient Express, Bangkok (Silom Soi 4), Capri, an English country house (1925) and a private yacht in Porto Cervo and the Lisbon flat. You can view them on a phone, in phone-VR or in a WebXR headset. The owner is Ollie. He adds a new place regularly, one chat per place.
 
 ## Working with Ollie
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v25 (Porto Cervo visual pass).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v26 (Lisbon flat).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
@@ -59,6 +59,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
     - 52: look keyframes, `envPost`, the water's own mirror capture, glints, motion, ropes, tender, sound, spots, `defineLoc`;
     - 53 and 54: texture data (54 also carries tiles copied from Capri, and `varnish`, one plank cut from the deck tile);
     - 55: the waterfront (`pcHouse`: walls with real openings via `pcWallG`, windows with shutters and balconies, hipped roofs via `pcHipRoof`), villas, the church, lamp posts.
+  - Lisbon flat (`lisbon`, prefix `ls`): 56–58: 56 texture data (`LS_TEXP`, Ollie's 3×3 sheet: pine, grey linen, zellige, charcoal tile, limestone, marble, cane, sisal, olive waffle); 57 materials, shell, windows, balcony, rooms, furniture, people; 58 street and facades, light through the day, spots, `defineLoc`.
 - **New place recipe (keep it cheap):**
   1. First reply: the texture list (sheets of nine) and nothing else. Check `LIB_TEXP` / `EX_TEXP` first, and reuse those tiles instead of asking for them again.
   2. Sheets in: write a spec and run `tools/tex/sheet.py` (modes: seamless, raw, strip, cutout, tree, round, band, skyline). Check the printed gutters and one preview, then go straight on.
@@ -119,6 +120,12 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - The waterfront (v25) is eleven hand-placed houses in `buildPcVillage` (55). There are lit and unlit window glass materials (`pcWinOn`/`pcWinOff`), the shopfronts in each arcade are crops of the `arcade` tile, and the shutters are crops of the `upper` tile. Ollie asked for a handful of well-made buildings rather than dozens of blocks; keep it that way.
 - The aft deck (v25) has an L-banquette (you sit in its return at x -0.6, facing the stern) and a two-seat sofa opposite, round a 1.5 × 0.84 slatted teak table on a slim bronze pedestal. Cushions are `pcCush2` (crowned, navy piping). Contact shadows come from `pcShadowAt`. The overhang ends at z ≈ 7.3 so the seat sees sky. The salon behind the bronze-framed doors is furnished. The port neighbour is a navy motor yacht moored bow-out (`flip`), so its bow sweeps into the seated view.
 - Time runs from 17:30 and holds at 22:00.
+
+## Lisbon flat notes
+- Liberdade Hotel apartment, Av. Duque de Loulé 79, 4B (~80 m², 4th floor). Plan coordinates (px along the façade, py back wall to façade); world x = px, z = -py, floor y = 0, street 14.2 m below. Windows face -Z and `bearing` is 319 (north-west). Sun and the street-width/storey assumptions (20 m, pink block 8 storeys, yellow 5) are in `LSW`.
+- Ported from Ollie's standalone model (https://claude.ai/artifact/G7kzR2gHEut3gTXAGQ8JbV, 'Liberdade flat – late-February light'): the standalone has the sun map, daylight map and 'day in the life' tour; they are not in Places. About 17 m² of the flat is unmodelled (no floor plan).
+- `LSW.WINS` windows are walkable through to the long balcony. People for scale (173 cm and 6 ft) are in the Time sheet.
+- Spots: ls-work (desk, seat), ls-balcony, ls-kitchen, ls-sofa (seat), ls-bed, ls-bath. Time starts at 09:30 on 23 Feb (doy 54).
 
 ## Open items
 - Frame rate on the Quest is unmeasured on the device. WebXR may be blocked inside the claude.ai viewer (the app's card explains this).
