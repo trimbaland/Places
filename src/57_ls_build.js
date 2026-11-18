@@ -5,7 +5,7 @@
 const LSW = { H: 3.2, FIN: 4.7, FOUT: 5.15, FRAMEY: 5.02, BAL_Y: 5.85, BAL_TOP: 3.32, FE: 14.2, STREET_W: 20, STOREYS: 8, TBL: { x: 1.4, y: 3.3 }, WORK: { x: 1.95, y: 3.3 },
   WINS: [{ room: 0, cx: 1.75, w: 1.25, sill: 0.12, head: 2.95, curtains: true }, { room: 0, cx: 4.95, w: 1.25, sill: 0.12, head: 2.95, curtains: true },
     { room: 1, cx: 7.7, w: 1.05, sill: 0.28, head: 2.95 }, { room: 3, cx: 10.85, w: 1.25, sill: 0.12, head: 2.95, blind: true }],
-  people: null, lamps: [], img: {} };
+  lamps: [], img: {} };
 LSW.WINS.forEach(w => { w.x0 = w.cx - w.w / 2; w.x1 = w.cx + w.w / 2; w.g0 = w.sill + 0.58; w.t0 = 2.36; w.t1 = 2.44; w.g1 = w.head - 0.07; });
 const LST = { ok: false, n: 0 };
 // ---------- textures: Ollie's sheet, one tile each ----------
@@ -251,19 +251,3 @@ function lsBed() {
     const g = new THREE.CylinderGeometry(0.29, 0.27, 0.3, 32, 1, true, PI * 0.62, PI * 0.76); P(g, M.lsShellC, 0, 0.66, 0, 0, 0, 0); colCirc(9.98, -4.2, 0.3, 'shellchair'); }
   B(9.5, 9.52, 2.45, 2.57, 1.42, 1.54, M.lsCab); B(9.5, 9.515, 1.62, 1.7, 1.12, 1.2, M.lsFrame); B(9.5, 9.52, 2.0, 2.8, 2.86, 2.98, M.lsGrille);
 }
-// ---------- people for scale: you (173 cm) and a 6 ft friend ----------
-function lsPeople() {
-  const M = MATS, grpAll = new THREE.Group(); grpAll.name = 'lsPeople';
-  const limb = (g, a, b, r1, r2, mat) => { const A = new THREE.Vector3(...a), Bv = new THREE.Vector3(...b), m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, A.distanceTo(Bv), 14), mat); m.position.copy(A).add(Bv).multiplyScalar(0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), Bv.clone().sub(A).normalize()); m.castShadow = true; m.receiveShadow = true; g.add(m); };
-  const blob = (g, rx, ry, rz, x, y, z, mat, seg) => { const m = new THREE.Mesh(new THREE.SphereGeometry(1, seg || 20, 14), mat); m.scale.set(rx, ry, rz); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); };
-  const person = (px, py, fx, fy, Hm, topM, trM, shM) => { const holder = new THREE.Group(); holder.position.set(px, 0, -py); holder.rotation.y = Math.atan2(fx, -fy); const g = new THREE.Group(); g.scale.setScalar(Hm / 1.73); holder.add(g); const clay = M.lsClay;
-    for (const sx of [-1, 1]) { blob(g, 0.048, 0.042, 0.13, sx * 0.095, 0.045, 0.035, shM); limb(g, [sx * 0.095, 0.07, 0], [sx * 0.095, 0.48, 0], 0.04, 0.055, trM); blob(g, 0.056, 0.056, 0.056, sx * 0.095, 0.48, 0, trM); limb(g, [sx * 0.095, 0.48, 0], [sx * 0.1, 0.84, 0], 0.058, 0.086, trM);
-      blob(g, 0.062, 0.062, 0.062, sx * 0.19, 1.395, 0, topM); limb(g, [sx * 0.2, 1.4, 0], [sx * 0.225, 1.08, 0.01], 0.047, 0.04, topM); blob(g, 0.041, 0.041, 0.041, sx * 0.225, 1.08, 0.01, topM); limb(g, [sx * 0.225, 1.08, 0.01], [sx * 0.232, 0.84, 0.03], 0.039, 0.031, topM); blob(g, 0.03, 0.08, 0.046, sx * 0.235, 0.77, 0.035, clay); }
-    blob(g, 0.172, 0.12, 0.115, 0, 0.87, 0, trM);
-    const prof = [[0.15, 0.86], [0.156, 0.95], [0.148, 1.05], [0.163, 1.15], [0.184, 1.27], [0.19, 1.35], [0.176, 1.415], [0.12, 1.452], [0.05, 1.468], [0.001, 1.47]].map(p => new THREE.Vector2(p[0], p[1])); const torso = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), topM); torso.scale.z = 0.64; torso.castShadow = true; torso.receiveShadow = true; g.add(torso);
-    limb(g, [0, 1.43, 0], [0, 1.54, 0.005], 0.056, 0.05, clay); blob(g, 0.079, 0.115, 0.096, 0, 1.615, 0.012, clay, 28); blob(g, 0.017, 0.022, 0.02, 0, 1.6, 0.105, clay, 10); return holder; };
-  const you = person(2.55, 1.95, 0.95, 0.3, 1.73, M.lsTop1, M.lsTr1, M.lsSh1), friend = person(3.17, 2.15, -0.95, -0.3, 1.829, M.lsTop2, M.lsTr2, M.lsSh2);
-  grpAll.add(you); grpAll.add(friend); scene.add(grpAll); LSW.people = { all: grpAll, you, friend }; lsSetPeople(LSW.peopleMode || 'both');
-}
-function lsSetPeople(mode) { LSW.peopleMode = mode; const P = LSW.people; if (!P) { return; } P.you.visible = mode !== 'none'; P.friend.visible = mode === 'both'; try { localStorage.setItem('ls-people', mode); } catch (e) { }
-  document.querySelectorAll('[data-lspeople]').forEach(b => b.classList.toggle('on', b.dataset.lspeople === mode)); }

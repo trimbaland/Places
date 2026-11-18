@@ -6,7 +6,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v26 (Lisbon flat).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v27 (Lisbon flat fixes).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
@@ -124,8 +124,8 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 ## Lisbon flat notes
 - Liberdade Hotel apartment, Av. Duque de Loulé 79, 4B (~80 m², 4th floor). Plan coordinates (px along the façade, py back wall to façade); world x = px, z = -py, floor y = 0, street 14.2 m below. Windows face -Z and `bearing` is 319 (north-west). Sun and the street-width/storey assumptions (20 m, pink block 8 storeys, yellow 5) are in `LSW`.
 - Ported from Ollie's standalone model (https://claude.ai/artifact/G7kzR2gHEut3gTXAGQ8JbV, 'Liberdade flat – late-February light'): the standalone has the sun map, daylight map and 'day in the life' tour; they are not in Places. About 17 m² of the flat is unmodelled (no floor plan).
-- `LSW.WINS` windows are walkable through to the long balcony. People for scale (173 cm and 6 ft) are in the Time sheet.
-- Spots: ls-work (desk, seat), ls-balcony, ls-kitchen, ls-sofa (seat), ls-bed, ls-bath. Time starts at 09:30 on 23 Feb (doy 54).
+- The balcony and window openings are NOT walkable (`lsWalkable` only has the rooms and generous doorway rects: nav cells are 0.25 m, so the 0.15 m partitions must be cut wider than they look, or rooms disconnect). No people/mannequins (Ollie removed them). The outside is built in `lsOutside`: a shared 3.2 m bay / 3.4 m storey grid (ground floor 4.0 m of shopfronts), balcony slabs and rails instanced, cornices, bare plane trees, parked cars, varied blocks out to ±330 m.
+- Spots: ls-work (desk, seat), ls-window, ls-kitchen, ls-sofa (seat), ls-bed, ls-bath. Time starts at 09:30 on 23 Feb (doy 54).
 
 ## Open items
 - Frame rate on the Quest is unmeasured on the device. WebXR may be blocked inside the claude.ai viewer (the app's card explains this).

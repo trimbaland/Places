@@ -1,52 +1,109 @@
 // ===================== 58 LISBON FLAT: THE STREET AND BUILDINGS OPPOSITE, LIGHT THROUGH THE DAY, VIEWPOINTS AND THE PLACE DEFINITION =====================
 // Av. Duque de Loulé runs 20 m below and across from the windows. The pink block opposite is 8 storeys, the yellow one beside it 5 (assumed from the photos).
 const LS = { sw: null, litMat: null, lits: [], dayL: null, built: false };
-function lsFacadeTex(kind) {
-  const [cv, g] = kitCv(512, 512), W = 512, Hh = 512;
-  if (kind === 'pink') { g.fillStyle = '#d9ab9b'; g.fillRect(0, 0, W, Hh);
-    for (let s = 0; s < 2; s++) { const y0 = s * Hh / 2; g.fillStyle = 'rgba(255,250,244,0.55)'; g.fillRect(0, y0 + Hh / 2 - 12, W, 12);
-      for (let b = 0; b < 2; b++) { const x0 = b * W / 2 + W / 4 - 48, wy = y0 + 40, ww = 96, wh = 170; g.fillStyle = '#f3f1eb'; g.fillRect(x0 - 9, wy - 9, ww + 18, wh + 18); const gr = g.createLinearGradient(x0, wy, x0 + ww, wy + wh); gr.addColorStop(0, '#6a7a86'); gr.addColorStop(1, '#2d373e'); g.fillStyle = gr; g.fillRect(x0, wy, ww, wh);
-        g.fillStyle = '#f3f1eb'; g.fillRect(x0 + ww / 2 - 4, wy, 8, wh); g.fillRect(x0, wy + wh * 0.3, ww, 6); g.strokeStyle = '#1c1c1c'; g.lineWidth = 3; g.strokeRect(x0 - 14, wy + wh - 58, ww + 28, 58);
-        for (let k = 0; k < 12; k++) { const xx = x0 - 14 + k * (ww + 28) / 11; g.beginPath(); g.moveTo(xx, wy + wh - 58); g.lineTo(xx, wy + wh); g.stroke(); } g.fillStyle = '#cfc9bf'; g.fillRect(x0 - 22, wy + wh, ww + 44, 9); } } }
-  else if (kind === 'yellow') { g.fillStyle = '#efd99d'; g.fillRect(0, 0, W, Hh);
-    for (let s = 0; s < 2; s++) { const y0 = s * Hh / 2; for (let k = 0; k < 32; k++) { g.fillStyle = k % 2 ? '#3e7f8f' : '#e9eadf'; g.fillRect(k * 16, y0 + 232, 16, 10); } g.fillStyle = '#c9b37a'; g.fillRect(0, y0 + 228, W, 3);
-      for (let b = 0; b < 2; b++) { const x0 = b * W / 2 + W / 4 - 48, wy = y0 + 40, ww = 96, wh = 170;
-        g.fillStyle = '#f6f3ea'; g.beginPath(); g.moveTo(x0 - 9, wy + wh + 9); g.lineTo(x0 - 9, wy + 40); g.arc(x0 + ww / 2, wy + 40, ww / 2 + 9, PI, 0); g.lineTo(x0 + ww + 9, wy + wh + 9); g.closePath(); g.fill();
-        const gr = g.createLinearGradient(x0, wy, x0 + ww, wy + wh); gr.addColorStop(0, '#6a7a86'); gr.addColorStop(1, '#2d373e'); g.fillStyle = gr; g.beginPath(); g.moveTo(x0, wy + wh); g.lineTo(x0, wy + 40); g.arc(x0 + ww / 2, wy + 40, ww / 2, PI, 0); g.lineTo(x0 + ww, wy + wh); g.closePath(); g.fill();
-        g.fillStyle = '#f6f3ea'; g.fillRect(x0 + ww / 2 - 4, wy, 8, wh); g.strokeStyle = '#1c1c1c'; g.lineWidth = 3; g.strokeRect(x0 - 14, wy + wh - 58, ww + 28, 58); for (let k = 0; k < 12; k++) { const xx = x0 - 14 + k * (ww + 28) / 11; g.beginPath(); g.moveTo(xx, wy + wh - 58); g.lineTo(xx, wy + wh); g.stroke(); } } } }
-  else if (kind === 'ours') { g.fillStyle = '#ece8df'; g.fillRect(0, 0, W, Hh);
-    for (let s = 0; s < 2; s++) { const y0 = s * Hh / 2; g.fillStyle = '#ddd7cb'; g.fillRect(0, y0 + 236, W, 14);
-      for (let b = 0; b < 2; b++) { const x0 = b * W / 2 + W / 4 - 48, wy = y0 + 30, ww = 96, wh = 190; g.fillStyle = '#f7f5f0'; g.fillRect(x0 - 12, wy - 12, ww + 24, wh + 14); const gr = g.createLinearGradient(x0, wy, x0 + ww, wy + wh); gr.addColorStop(0, '#7d8b95'); gr.addColorStop(1, '#3a454c'); g.fillStyle = gr; g.fillRect(x0, wy, ww, wh); g.fillStyle = '#f7f5f0'; g.fillRect(x0 + ww / 2 - 4, wy, 8, wh); g.fillRect(x0, wy + 46, ww, 6); }
-      g.strokeStyle = '#5f6d77'; g.lineWidth = 3; g.strokeRect(-2, y0 + 178, W + 4, 46); for (let k = 0; k < 40; k++) { g.beginPath(); g.arc(k * 13 + 6, y0 + 201, 6, 0, TAU); g.stroke(); } g.fillStyle = '#8a6a4a'; g.fillRect(0, y0 + 174, W, 5); } }
-  else { const r = (() => { let s = 31; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; })(); g.fillStyle = '#000'; g.fillRect(0, 0, 1, 1); const big = kitCv(1024, 1024), G = big[1]; G.fillStyle = '#000'; G.fillRect(0, 0, 1024, 1024);
-    for (let s = 0; s < 4; s++) for (let b = 0; b < 4; b++) { if (r() > 0.45) continue; const x0 = b * 256 + 80, wy = s * 256 + 40, warm = r() < 0.8; const gr = G.createLinearGradient(x0, wy, x0, wy + 170); gr.addColorStop(0, warm ? '#ffd79a' : '#cfe0ff'); gr.addColorStop(1, warm ? '#e39a4e' : '#8fa6d6');
-      G.globalAlpha = 0.55 + r() * 0.45; G.fillStyle = gr; G.fillRect(x0, wy, 96, 170); G.globalAlpha = 1; G.fillStyle = '#000'; G.fillRect(x0 + 44, wy, 8, 170); G.fillRect(x0, wy + 51, 96, 6); for (let k = 0; k < 12; k++) G.fillRect(x0 - 14 + k * 124 / 11 - 1, wy + 112, 3, 58); G.fillRect(x0 - 14, wy + 112, 124, 3); }
-    const t = canvasTex(big[0]); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+// ---- facades: 3.2 m bays, 3.4 m storeys (ground floor 4.0 m). A tile is 4 bays x 2 storeys (12.8 x 6.8 m), 80 px per metre. ----
+const LS_BAY = 3.2, LS_ST = 3.4, LS_GF = 4.0;
+function lsRng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function lsFacadeTex(kind, seed) {
+  const W = 1024, Hh = 544, PM = 80, [cv, g] = kitCv(W, Hh), r = lsRng(seed || 7);
+  const base = { pink: '#d6a597', yellow: '#ecd498', ours: '#e9e4d9', cream: '#e3d6bd', ochre: '#d9b27a', sage: '#c3c5a4', blue: '#b7c3c9', terra: '#c98b6e' }[kind] || '#d6a597';
+  g.fillStyle = base; g.fillRect(0, 0, W, Hh);
+  for (let i = 0; i < 260; i++) { g.fillStyle = r() < 0.5 ? 'rgba(255,248,236,0.05)' : 'rgba(90,60,40,0.05)'; g.fillRect(r() * W, r() * Hh, 30 + r() * 120, 20 + r() * 90); }
+  const arch = kind === 'yellow' || kind === 'cream' || kind === 'ochre';
+  for (let s = 0; s < 2; s++) {
+    const yB = Hh * (1 - s / 2), yT = yB - LS_ST * PM;
+    g.fillStyle = 'rgba(255,250,242,0.5)'; g.fillRect(0, yB - 9, W, 9); g.fillStyle = 'rgba(70,50,40,0.18)'; g.fillRect(0, yB - 1, W, 2);
+    for (let b = 0; b < 4; b++) {
+      const cx = b * 256 + 128, wd = arch ? 92 : 104, x0 = cx - wd / 2, top = yT + (arch ? 30 : 22), bot = yB - 10;
+      g.fillStyle = kind === 'ours' ? '#f5f2ea' : '#f3efe6';
+      if (arch) { g.beginPath(); g.moveTo(x0 - 10, bot + 6); g.lineTo(x0 - 10, top + wd / 2); g.arc(cx, top + wd / 2, wd / 2 + 10, PI, 0); g.lineTo(x0 + wd + 10, bot + 6); g.closePath(); g.fill(); } else g.fillRect(x0 - 10, top - 10, wd + 20, bot - top + 16);
+      const gr = g.createLinearGradient(0, top, 0, bot); gr.addColorStop(0, '#8fa1ac'); gr.addColorStop(0.55, '#4b5a64'); gr.addColorStop(1, '#2b353b'); g.fillStyle = gr;
+      if (arch) { g.beginPath(); g.moveTo(x0, bot); g.lineTo(x0, top + wd / 2); g.arc(cx, top + wd / 2, wd / 2, PI, 0); g.lineTo(x0 + wd, bot); g.closePath(); g.fill(); } else g.fillRect(x0, top, wd, bot - top);
+      const k = r(); if (k < 0.34) { g.fillStyle = 'rgba(238,232,220,' + (0.35 + r() * 0.4) + ')'; g.fillRect(x0, top + (arch ? wd / 2 : 0), wd, (bot - top) * (0.3 + r() * 0.5)); }
+      else if (k < 0.55) { const hh = (bot - top) * (0.25 + r() * 0.6); g.fillStyle = '#b9b2a4'; g.fillRect(x0, top + (arch ? wd / 2 : 0), wd, hh); g.fillStyle = 'rgba(60,50,40,0.25)'; for (let y = top; y < top + hh + (arch ? wd / 2 : 0); y += 5) g.fillRect(x0, y, wd, 1.5); }
+      if (!arch) { g.fillStyle = '#f3efe6'; g.fillRect(cx - 3, top, 6, bot - top); g.fillRect(x0, top + (bot - top) * 0.28, wd, 5); }
+      else { g.fillStyle = '#f3efe6'; g.fillRect(cx - 3, top + wd / 2, 6, bot - top); }
+      g.strokeStyle = '#1d1d1d'; g.lineWidth = 2.5; g.strokeRect(x0 - 16, bot - 70, wd + 32, 70); for (let q = 0; q <= 13; q++) { const xx = x0 - 16 + q * (wd + 32) / 13; g.beginPath(); g.moveTo(xx, bot - 70); g.lineTo(xx, bot); g.stroke(); }
+      if (r() < 0.25) { g.fillStyle = '#6a8a4e'; g.beginPath(); g.arc(x0 + r() * wd, bot - 76, 11, 0, TAU); g.fill(); }
+    }
+  }
   const t = canvasTex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
-// a vertical facade plane facing +z (towards the flat) or -z (away), with the texture tiled in metres
-function lsFacePlane(x0, x1, y0, y1, zc, tex, tw, th, facing, mat, add) {
-  const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return null; const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / tw, uv.getY(i) * h / th + ((-LSW.FE) % 1 === 0 ? 0 : 0));
-  const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, zc); if (facing < 0) m.rotation.y = PI; m.receiveShadow = true; (add || scene).add(m); return m;
+function lsShopTex(seed) {
+  const W = 640, Hh = 400, [cv, g] = kitCv(W, Hh), r = lsRng(seed || 3);
+  g.fillStyle = '#c9c0b2'; g.fillRect(0, 0, W, Hh); g.fillStyle = '#9a9488'; g.fillRect(0, 0, W, 24); g.fillStyle = '#d9d2c5'; g.fillRect(0, Hh - 30, W, 30);
+  const cols = ['#7b2b2b', '#1f4a3a', '#26364f', '#3a3a3a', '#8a6a2a'];
+  for (let b = 0; b < 2; b++) { const x0 = b * 320 + 24, w = 272, ac = cols[Math.floor(r() * cols.length)];
+    g.fillStyle = '#2a2724'; g.fillRect(x0 - 8, 50, w + 16, 330);
+    const gr = g.createLinearGradient(0, 120, 0, 380); gr.addColorStop(0, '#6b6a62'); gr.addColorStop(1, '#25231f'); g.fillStyle = gr; g.fillRect(x0, 130, w, 250);
+    g.fillStyle = 'rgba(240,215,160,0.28)'; g.fillRect(x0 + 10, 190, w - 20, 120);
+    g.fillStyle = ac; g.fillRect(x0 - 8, 60, w + 16, 72); g.fillStyle = 'rgba(0,0,0,0.25)'; for (let k = 0; k < w + 16; k += 16) g.fillRect(x0 - 8 + k, 60, 8, 72);
+    g.fillStyle = '#e8e2d4'; g.fillRect(x0 + 80, 150, 110, 18); }
+  const t = canvasTex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function lsLitTex() {
+  const big = kitCv(1024, 1024), G = big[1], r = lsRng(31); G.fillStyle = '#000'; G.fillRect(0, 0, 1024, 1024);
+  for (let s = 0; s < 4; s++) for (let b = 0; b < 4; b++) { if (r() > 0.42) continue; const x0 = b * 256 + 76, top = s * 256 + 68, warm = r() < 0.8, bot = s * 256 + 248;
+    const gr = G.createLinearGradient(x0, top, x0, bot); gr.addColorStop(0, warm ? '#ffd79a' : '#cfe0ff'); gr.addColorStop(1, warm ? '#e39a4e' : '#8fa6d6');
+    G.globalAlpha = 0.5 + r() * 0.5; G.fillStyle = gr; G.fillRect(x0, top, 104, bot - top); G.globalAlpha = 1; G.fillStyle = '#000'; G.fillRect(x0 + 49, top, 6, bot - top); G.fillRect(x0, top + 50, 104, 5); G.fillRect(x0 - 16, bot - 70, 136, 3); for (let q = 0; q <= 13; q++) G.fillRect(x0 - 16 + q * 136 / 13, bot - 70, 2, 70); }
+  const t = canvasTex(big[0]); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+// a plane facing +z (towards the flat) or -z, textured by world metres so storeys line up across blocks
+function lsFacePlane(x0, x1, y0, y1, zc, tex, tw, th, facing, mat, add, xo, yo) {
+  const w = x1 - x0, h = y1 - y0; if (w <= 0 || h <= 0) return null; const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv;
+  for (let i = 0; i < uv.count; i++) { const wx = x0 + uv.getX(i) * w, wy = y0 + uv.getY(i) * h; uv.setXY(i, (wx - (xo || 0)) / tw, (wy - (yo || 0)) / th); }
+  const m = new THREE.Mesh(g, mat); m.position.set((x0 + x1) / 2, (y0 + y1) / 2, zc); if (facing < 0) { m.rotation.y = PI; uv.needsUpdate = true; for (let i = 0; i < uv.count; i++) uv.setX(i, -(uv.getX(i)) + (x0 + x1 - 2 * (xo || 0)) / tw); } m.receiveShadow = true; (add || scene).add(m); return m;
 }
 function lsOutside() {
-  const FE = LSW.FE, D = LSW.STREET_W, FOUT = LSW.FOUT, H = LSW.H, M = MATS;
-  const flo = 4.0 + 3 * 3.4, oppH = 4.0 + (LSW.STOREYS - 1) * 3.4 + 1.2, oppN2 = Math.max(2, LSW.STOREYS - 3), oppH2 = 4.0 + (oppN2 - 1) * 3.4 + 1.2; // heights above the street
-  const street = stdMat('lsStreet', { color: 0x6d6a65, roughness: 0.95, tile: 1, cast: false }, { noWet: true }); const ground = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), street); ground.rotation.x = -PI / 2; ground.position.set(6.5, -FE, -10); ground.receiveShadow = true; scene.add(ground);
-  const side = stdMat('lsOppSide', { color: 0x8a6a5e, roughness: 0.92, tile: 1 }, { noWet: true }), top = stdMat('lsOppTop', { color: 0x6a4436, roughness: 0.9, tile: 1 }, { noWet: true });
-  const pinkT = lsFacadeTex('pink'), yelT = lsFacadeTex('yellow'), ourT = lsFacadeTex('ours'), litT = lsFacadeTex('lit');
-  const pinkM = stdMat('lsPink', { map: pinkT, color: 0x8a8a8a, roughness: 0.95, tile: 1, cast: false }, { noWet: true }), yelM = stdMat('lsYel', { map: yelT, color: 0x8a8a8a, roughness: 0.95, tile: 1, cast: false }, { noWet: true }), ourM = stdMat('lsOurs', { map: ourT, color: 0x9a9a9a, roughness: 0.95, tile: 1, cast: false }, { noWet: true });
-  const zF = -(FOUT + D), depth = 14, px0 = -22, split = 8.0, x1 = 60;
-  const block = (xa, xb, hh, fm) => { const body = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, hh, depth), [side, side, top, side, side, side]); body.position.set((xa + xb) / 2, hh / 2 - FE, zF - depth / 2); body.castShadow = true; body.receiveShadow = true; scene.add(body);
-    const f = lsFacePlane(xa, xb, -FE, hh - FE, zF + 0.02, fm.map, 6, 6.8, 1, fm); return f; };
-  block(px0, split, oppH, pinkM); block(split, x1, oppH2, yelM);
-  // lit windows after dark (additive, tiled twice as dense as the facade)
-  LS.litMat = new THREE.MeshBasicMaterial({ map: litT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 });
-  for (const [xa, xb, hh] of [[px0, split, oppH], [split, x1, oppH2]]) { const w = xb - xa, g = new THREE.PlaneGeometry(w, hh), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * w / 12, uv.getY(i) * hh / 13.6); const m = new THREE.Mesh(g, LS.litMat); m.position.set((xa + xb) / 2, hh / 2 - FE, zF + 0.03); scene.add(m); LS.lits.push(m); }
-  // the rest of our own building's façade, seen from the balcony
-  const topY = H + 0.25 + 2 * 3.4 + 1.2, G = new THREE.Group(); scene.add(G);
-  for (const [xa, xb, ya, yb] of [[-40, -0.25, -FE, topY], [13.15, 50, -FE, topY], [-0.25, 13.15, -FE, -0.16], [-0.25, 13.15, H + 0.25, topY]]) lsFacePlane(xa, xb, ya, yb, -FOUT, ourT, 6, 6.8, -1, ourM, G);
-  // a distant band of roofs and trees beyond the last block, so the street ends are not empty
+  const FE = LSW.FE, D = LSW.STREET_W, FOUT = LSW.FOUT, H = LSW.H, GF = LS_GF, yo = -FE + GF, zF = -(FOUT + D);
+  const mk = (key, o) => stdMat(key, Object.assign({ roughness: 0.95, tile: 1, cast: false }, o), { noWet: true });
+  const noise = (base, a) => { const [cv, g] = kitCv(256, 256); g.fillStyle = base; g.fillRect(0, 0, 256, 256); for (let i = 0; i < 1800; i++) { g.fillStyle = 'rgba(' + (i % 2 ? '255,255,255' : '0,0,0') + ',' + a + ')'; g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2); } const t = canvasTex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
+  const road = noise('#4a4946', 0.05);
+  const pave = (() => { const [cv, g] = kitCv(256, 256); g.fillStyle = '#b9b3a6'; g.fillRect(0, 0, 256, 256); for (let y = 0; y < 256; y += 32) for (let x = 0; x < 256; x += 32) if ((x / 32 + y / 32) % 2) { g.fillStyle = '#a8a294'; g.fillRect(x, y, 32, 32); } const t = canvasTex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+  const flat = (x0, x1, z0, z1, y, mat, tx, tz) => { const g = new THREE.PlaneGeometry(x1 - x0, z1 - z0), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (x1 - x0) / tx, uv.getY(i) * (z1 - z0) / tz); const m = new THREE.Mesh(g, mat); m.rotation.x = -PI / 2; m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2); m.receiveShadow = true; scene.add(m); return m; };
+  const gp = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), mk('lsGround', { color: 0x77706a })); gp.rotation.x = -PI / 2; gp.position.set(6.5, -FE - 0.05, -10); gp.receiveShadow = true; scene.add(gp);
+  const zN = -FOUT, XA = -420, XB = 440, curb = 0.14, pw = 4.2;
+  flat(XA, XB, zF + pw, zN - pw, -FE, mk('lsRoad', { map: road, color: 0xb8b8b8 }), 6, 6);
+  flat(XA, XB, zN - pw, zN, -FE + curb, mk('lsPaveN', { map: pave, color: 0xcfcfcf }), 3.2, 3.2); flat(XA, XB, zF, zF + pw, -FE + curb, mk('lsPaveS', { map: pave, color: 0xcfcfcf }), 3.2, 3.2);
+  const kb = mk('lsKerb', { color: 0xaaa69d }); for (const zz of [zN - pw, zF + pw]) { const m = new THREE.Mesh(new THREE.BoxGeometry(XB - XA, curb, 0.2), kb); m.position.set((XA + XB) / 2, -FE + curb / 2, zz); scene.add(m); }
+  const dash = mk('lsDash', { color: 0xe8e4d8 }); { const zc = (zN - pw + zF + pw) / 2; for (let x = XA; x < XB; x += 6) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.14), dash); m.rotation.x = -PI / 2; m.position.set(x + 1.3, -FE + 0.012, zc); scene.add(m); } }
+  const side = mk('lsOppSide', { color: 0x8a7468 }), roofM = mk('lsOppTop', { color: 0x4d4a47 }), stone = mk('lsStone', { color: 0xcfc8bb }), iron = mk('lsIron', { color: 0x1d1d1d, roughness: 0.6 });
+  const shopM = mk('lsShop', { map: lsShopTex(5), color: 0xa0a0a0 });
+  LS.litMat = new THREE.MeshBasicMaterial({ map: lsLitTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 });
+  const slabs = [], rails = [], cache = {}, faceMat = (kind, seed) => { const k = kind + seed; if (!cache[k]) cache[k] = mk('lsF' + k, { map: lsFacadeTex(kind, seed), color: 0xa6a6a6 }); return cache[k]; };
+  const block = (xa, xb, n, kind, seed, lit) => {
+    const hh = GF + n * LS_ST, depth = 14, fm = faceMat(kind, seed);
+    const body = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, hh + 0.4, depth), [side, side, roofM, side, side, side]); body.position.set((xa + xb) / 2, (hh + 0.4) / 2 - FE, zF - depth / 2 - 0.02); body.castShadow = true; body.receiveShadow = true; scene.add(body);
+    lsFacePlane(xa, xb, -FE + GF, -FE + hh, zF + 0.03, fm.map, 12.8, 6.8, 1, fm, scene, xa, yo);
+    lsFacePlane(xa, xb, -FE, -FE + GF, zF + 0.03, shopM.map, 6.4, 4.0, 1, shopM, scene, xa, -FE);
+    if (lit) { const g = new THREE.PlaneGeometry(xb - xa, n * LS_ST), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (xb - xa) / 12.8, uv.getY(i) * n * LS_ST / 13.6); const m = new THREE.Mesh(g, LS.litMat); m.position.set((xa + xb) / 2, -FE + GF + n * LS_ST / 2, zF + 0.05); scene.add(m); LS.lits.push(m); }
+    const cor = new THREE.Mesh(new THREE.BoxGeometry(xb - xa + 0.5, 0.55, 0.9), stone); cor.position.set((xa + xb) / 2, -FE + hh + 0.1, zF + 0.4); cor.castShadow = true; scene.add(cor);
+    const att = new THREE.Mesh(new THREE.BoxGeometry(xb - xa - 0.6, 2.2, depth - 4), roofM); att.position.set((xa + xb) / 2, -FE + hh + 0.4 + 1.1, zF - depth / 2 - 0.5); scene.add(att);
+    const nb = Math.round((xb - xa) / LS_BAY);
+    for (let s = 1; s < n; s++) for (let b = 0; b < nb; b++) { const cx = xa + b * LS_BAY + LS_BAY / 2, y = -FE + GF + s * LS_ST; slabs.push([cx, y - 0.06, zF + 0.4]); rails.push([cx, y + 0.5, zF + 0.75]); }
+  };
+  // our own building, on the same grid (our windows are centred at 1.75 + 3.2 k, so the tile starts at x = 0.15)
+  const ourM = faceMat('ours', 11), ourTop = H + 0.25 + 2 * LS_ST + 1.2;
+  const ourBlock = (xa, xb, ya, yb, m) => lsFacePlane(xa, xb, ya, yb, -FOUT, (m || ourM).map, 12.8, 6.8, -1, m || ourM, scene, 0.15, yo);
+  ourBlock(-0.25 - 38.4, -0.25, -FE + GF, ourTop); ourBlock(13.15, 13.15 + 38.4, -FE + GF, ourTop); ourBlock(-0.25, 13.15, -FE + GF, -0.16); ourBlock(-0.25, 13.15, H + 0.25, ourTop);
+  { const fm = faceMat('cream', 4); ourBlock(-0.25 - 38.4 * 6, -0.25 - 38.4, -FE + GF, ourTop - 3, fm); ourBlock(13.15 + 38.4, 13.15 + 38.4 * 6, -FE + GF, ourTop - 3, fm); }
+  for (const [xa, xb] of [[-0.25 - 38.4 * 6, -0.25], [13.15, 13.15 + 38.4 * 6]]) lsFacePlane(xa, xb, -FE, -FE + GF, -FOUT, shopM.map, 6.4, 4.0, -1, shopM, scene, 0, -FE);
+  // opposite side: pink (8 storeys with the ground floor) and yellow (5), then a run of varied blocks both ways
+  const kinds = ['cream', 'ochre', 'sage', 'blue', 'terra'], pr = lsRng(99);
+  block(-25.6, 8.0, 7, 'pink', 1, true); block(8.0, 59.2, 4, 'yellow', 2, true);
+  let x = 59.2, i = 0; while (x < 330) { const wd = (6 + Math.floor(pr() * 6)) * LS_BAY, n = 4 + Math.floor(pr() * 4); block(x, x + wd, n, kinds[i++ % 5], 20 + i, false); x += wd; }
+  x = -25.6; i = 0; while (x > -330) { const wd = (6 + Math.floor(pr() * 6)) * LS_BAY, n = 4 + Math.floor(pr() * 4); block(x - wd, x, n, kinds[(i++ + 2) % 5], 60 + i, false); x -= wd; }
+  const inst = (geo, mat, list) => { const im = new THREE.InstancedMesh(geo, mat, list.length), m4 = new THREE.Matrix4(); list.forEach((p, k) => { m4.makeTranslation(p[0], p[1], p[2]); im.setMatrixAt(k, m4); }); im.castShadow = true; scene.add(im); };
+  inst(new THREE.BoxGeometry(2.2, 0.12, 0.8), stone, slabs); inst(new THREE.BoxGeometry(2.2, 0.06, 0.06), iron, rails);
+  // plane trees along both pavements, bare in February
+  { const bark = mk('lsBark', { color: 0x6d6258 }), br = lsRng(5);
+    for (let tx = -300; tx < 300; tx += 11) for (const zz of [zF + 1.6, zN - 1.6]) { const jx = tx + (br() - 0.5) * 2, hgt = 6 + br() * 2.5;
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.28, hgt, 7), bark); tr.position.set(jx, -FE + hgt / 2, zz); scene.add(tr);
+      for (let k = 0; k < 6; k++) { const a = br() * TAU, len = 2.2 + br() * 2.2, tilt = 0.5 + br() * 0.6, bm = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.09, len, 5), bark); bm.position.set(jx + Math.cos(a) * Math.sin(tilt) * len * 0.5, -FE + hgt + Math.cos(tilt) * len * 0.5, zz + Math.sin(a) * Math.sin(tilt) * len * 0.5); bm.rotation.order = 'YXZ'; bm.rotation.y = -a; bm.rotation.z = 0; bm.rotateOnWorldAxis(new THREE.Vector3(-Math.sin(a), 0, Math.cos(a)), 0); bm.lookAt(bm.position.x + Math.cos(a) * Math.sin(tilt), bm.position.y + Math.cos(tilt), bm.position.z + Math.sin(a) * Math.sin(tilt)); bm.rotateX(PI / 2); scene.add(bm); } } }
+  { const cr = lsRng(8), cols = [0x2b2f36, 0xb9b9bb, 0x7a1f1f, 0x1f3a5a, 0xe0ddd5, 0x4b4f4a], glass = mk('lsCarGl', { color: 0x15181c, roughness: 0.2 });
+    for (let cx = -200; cx < 220; cx += 5.4 + cr() * 6) { if (cr() < 0.3) continue; const zz = cr() < 0.5 ? zF + pw + 1.1 : zN - pw - 1.1, c = cols[Math.floor(cr() * cols.length)];
+      const b = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.75, 1.75), mk('lsCar' + c, { color: c, roughness: 0.4 })); b.position.set(cx, -FE + 0.65, zz); scene.add(b); const t = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.6, 1.6), glass); t.position.set(cx - 0.2, -FE + 1.3, zz); scene.add(t); } }
+  { const hz = mk('lsHill', { color: 0x7d8a78, roughness: 1 }); for (const [hx, hw, hh2] of [[-380, 160, 40], [-190, 130, 26], [380, 170, 46], [230, 120, 24]]) { const m = new THREE.Mesh(new THREE.BoxGeometry(hw, hh2, 30), hz); m.position.set(hx, -FE + hh2 / 2, zF - 300); scene.add(m); } }
 }
 // the lights the plan names: pools on the floor and the interior fill from the windows
 function lsLightInit() {
@@ -80,30 +137,27 @@ function lsEnvPost(el, sd, dt) {
 function lsSeatPose(c, look, walk) { return { p: c, y: 1.15, look, walk }; }
 function lsSpots() { return [
   Object.assign({ id: 'ls-work', name: 'Your desk', cap: 'The round table by the window: laptop, 15.6" portable monitor, keyboard and mouse. The window is on your right and no direct sun reaches the screens in working hours.', seat: true }, lsSeatPose([2.32, -3.3], [1.5, 0.9, -3.3], [2.9, -3.3])),
-  { id: 'ls-balcony', name: 'The balcony', cap: 'Out onto the long balcony: Avenida Duque de Loulé twenty metres below, the pink block opposite.', p: [3.3, -5.45], look: [-6, 0.8, -30] },
+  { id: 'ls-window', name: 'The window', cap: 'At the living-room window: Avenida Duque de Loulé twenty metres below, the pink block opposite.', p: [4.1, -3.0], look: [4.95, 1.75, -4.7] },
   { id: 'ls-kitchen', name: 'The kitchen', cap: 'Nespresso, kettle and toaster on the counter, an induction hob and an oven under it.', p: [1.65, -2.0], look: [1.5, 1.15, -0.3] },
   Object.assign({ id: 'ls-sofa', name: 'The sofa', cap: 'The grey linen sofa with its mustard cushions, the marble coffee table and the sisal rug.', seat: true }, lsSeatPose([6.2, -2.8], [3.2, 0.95, -3.9], [5.3, -1.6])),
   { id: 'ls-bed', name: 'The bedroom', cap: 'A double bed with an olive waffle throw, marble bedside tables, a rattan shade of light and a window onto the avenue.', p: [10.1, -1.0], look: [11.9, 0.7, -2.6] },
   { id: 'ls-bath', name: 'The bathroom', cap: 'Green zellige tiles, a limestone vanity, a walk-in shower and a small window over the avenue.', p: [8.7, -2.3], look: [7.0, 1.0, -2.9] }]; }
 function lsPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, y) => [(x - PLAN.x0) * PLAN.ppm, (-y - PLAN.z0) * PLAN.ppm];
-  g.fillStyle = '#e8eef2'; g.fillRect(0, 0, W, H); for (const [x0, x1, y0, y1, c] of [[0, 6.8, 0, 4.7, '#d4a060'], [6.95, 9.35, 1.75, 4.7, '#7a7e80'], [6.95, 9.35, 0.5, 1.6, '#d4a060'], [9.5, 12.9, 0.5, 4.7, '#d4a060'], [-0.25, 13.15, 5.15, 5.85, '#cfcbc2']]) { const [a, b] = T(x0, y1), [c2, d] = T(x1, y0); g.fillStyle = c; g.fillRect(a, b, c2 - a, d - b); } return cv; }
+  g.fillStyle = '#e8eef2'; g.fillRect(0, 0, W, H); for (const [x0, x1, y0, y1, c] of [[0, 6.8, 0, 4.7, '#d4a060'], [6.95, 9.35, 1.75, 4.7, '#7a7e80'], [6.95, 9.35, 0.5, 1.6, '#d4a060'], [9.5, 12.9, 0.5, 4.7, '#d4a060']]) { const [a, b] = T(x0, y1), [c2, d] = T(x1, y0); g.fillStyle = c; g.fillRect(a, b, c2 - a, d - b); } PLAN.img = cv; return cv; }
 function lsWalkable(x, z) { const y = -z, R = (x0, x1, y0, y1) => x > x0 && x < x1 && y > y0 && y < y1;
-  if (R(0.12, 6.68, 0.12, 4.58) || R(6.6, 7.05, 0.65, 1.45) || R(6.95, 9.25, 0.6, 1.5) || R(7.15, 7.75, 1.45, 1.85) || R(7.0, 9.3, 1.8, 4.6) || R(9.25, 9.6, 0.65, 1.45) || R(9.5, 12.8, 0.6, 4.6) || R(-0.1, 13.0, 5.2, 5.7)) return true;
-  for (const w of LSW.WINS) if (R(w.x0 + 0.12, w.x1 - 0.12, 4.5, 5.3)) return true; return false; }
+  // rooms plus doorways cut generously through the thin partitions, so the 0.25 m nav cells cannot miss them
+  return R(0.12, 6.68, 0.12, 4.58) || R(6.4, 7.3, 0.7, 1.4) || R(6.95, 9.25, 0.6, 1.5) || R(7.2, 7.7, 1.3, 2.0) || R(7.0, 9.3, 1.8, 4.6) || R(9.1, 9.8, 0.7, 1.4) || R(9.5, 12.8, 0.6, 4.6); }
 function lsUI() {
-  const sh = document.getElementById('sheetTime'); if (sh && !document.getElementById('lsPeopleRow')) { const h = document.createElement('h3'); h.textContent = 'People for scale'; const d = document.createElement('div'); d.className = 'chips'; d.id = 'lsPeopleRow';
-    d.innerHTML = '<button data-lspeople="none">Off</button><button data-lspeople="you">You, 173 cm</button><button data-lspeople="both">You + 6 ft</button>'; sh.appendChild(h); sh.appendChild(d); d.querySelectorAll('[data-lspeople]').forEach(b => { b.onclick = () => lsSetPeople(b.dataset.lspeople); }); }
-  document.querySelectorAll('[data-lspeople]').forEach(b => b.classList.toggle('on', b.dataset.lspeople === (LSW.peopleMode || 'both')));
   document.querySelectorAll('[data-w="snow"],[data-w="shower"]').forEach(b => { b.style.display = 'none'; });
 }
-function lsAfterMerge() { lsLightInit(); lsPeople(); lsUI(); }
+function lsAfterMerge() { lsLightInit(); lsUI(); }
 function lsAction(act) { return false; }
 defineLoc({
   id: 'lisbon', name: 'Liberdade Flat, Lisbon', short: 'A fourth-floor flat on Avenida Duque de Loulé, late February', brand: 'Lisbon Flat', title: 'Lisbon Flat · Avenida Duque de Loulé',
   blurb: 'An 80 m² fourth-floor apartment on Avenida Duque de Loulé, with a round work table by the window, a long balcony over the avenue and the real late-February light.',
   lat: 38.72, lon: -9.145, tz: 0, bearing: 319, doy: 54, startHour: 9.5, weather: 'clear', exposure: 1.0, morningHour: 8.0,
   site: { x0: -1, z0: -7, x1: 14, z1: 1.5 }, nav: { x0: -0.5, z0: -6.2, res: 0.1, nx: 140, nz: 68 }, plan: { x0: -1, z0: -6.5, x1: 14, z1: 1 },
-  spotIds: ['ls-work', 'ls-balcony', 'ls-kitchen', 'ls-sofa', 'ls-bed', 'ls-bath'], surfaceY: () => 0, walkable: (x, z) => lsWalkable(x, z),
+  spotIds: ['ls-work', 'ls-window', 'ls-kitchen', 'ls-sofa', 'ls-bed', 'ls-bath'], surfaceY: () => 0, walkable: (x, z) => lsWalkable(x, z),
   stages: [['Unpacking the photo textures', 6, () => lsTexLoad()],
     ['Mixing the paint', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); lsCanvasTex(); lsMats(); }],
     ['Building the flat', 14, () => { lsShell(); lsWindows(); lsKitchen(); lsDining(); lsLiving(); lsBath(); lsBed(); }],
@@ -112,10 +166,10 @@ defineLoc({
   seats: () => [{ id: 'main', label: 'Your desk', spot: 'ls-work' }, { id: 'sofa', label: 'The sofa', spot: 'ls-sofa' }],
   start: () => { camera.far = 3000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 2.7; WALK.z = -3.3; WALK.y = 1.6; WALK.yaw = PI / 2; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; lsUI();
     if (!SCENV.QA) { sitAt(SPOTS[0]); ENV.sunset = null; ENV.hour = 9.5; ENV.rate = 0; if (typeof uiTime === 'function') uiTime(); } },
-  walkHint: 'Drag to look and tap the floor to walk. Tap a lamp or ceiling light to switch it. Windows open onto the long balcony.',
+  walkHint: 'Drag to look and tap the floor to walk. Tap a lamp or ceiling light to switch it. ',
   groupNames: { string: 'Ceiling lights', lanterns: 'Lamps', barlamps: 'Bedside lamps' }, sunsetLede: 'Sit at the table by the window and watch a late-February afternoon turn to evening over the avenue.', music: 'none', ambience: 'city', quiet: false,
   action: act => lsAction(act),
   plights: [['lsLiv', 5.5, 0, 0.55, 0xffc68c], ['lsHall', 5.0, 0, 0.5, 0xffc68c], ['lsBath', 4.5, 0, 0.5, 0xffc68c], ['lsKit', 2.6, 0, 0.3, 0xffd4a0], ['lsPend', 4.2, 1, 0.5, 0xffc080], ['lsFloor', 4.2, 1, 0.45, 0xffc080], ['lsBed1', 3.0, 3, 0.4, 0xffc888], ['lsBed2', 3.0, 3, 0.4, 0xffc888]],
-  envPost: (el, sd, dt) => lsEnvPost(el, sd, dt), qaKeys: [['desk', [2.32, -3.3]], ['kitchen', [1.65, -1.25]], ['bedroom', [10.1, -1.0]], ['balcony', [3.3, -5.45]]], qaWalk: [2.7, -3.3],
+  envPost: (el, sd, dt) => lsEnvPost(el, sd, dt), qaKeys: [['desk', [2.32, -3.3]], ['kitchen', [1.65, -1.25]], ['bedroom', [10.1, -1.0]], ['window', [4.1, -3.0]]], qaWalk: [2.7, -3.3],
   rainCover: () => [-0.25, -5.2, 13.15, 0.25, 3.1], planImage: () => lsPlanImage(), recenterYaw: PI / 2, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, shadowR: 9
 });
