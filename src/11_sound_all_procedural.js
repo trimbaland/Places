@@ -26,7 +26,7 @@ function sndInit() {
   if (LOC.ambience === 'beach') for (const pan of [-0.7, 0.6]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 4700 + pan * 300; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 5; const am = c.createGain(); am.gain.value = 0.5; const lfo = c.createOscillator(); lfo.frequency.value = 42 + pan * 6; const lg = c.createGain(); lg.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain); const g = c.createGain(); g.gain.value = 0; const sp = c.createStereoPanner ? c.createStereoPanner() : null; o.connect(bp); bp.connect(am); am.connect(g); if (sp) { sp.pan.value = pan; g.connect(sp); sp.connect(SND.amb); } else g.connect(SND.amb); o.start(); lfo.start(); SND.cic.push(g); }
   if (LOC.soundInit) LOC.soundInit(c, loop);
   SND.murmurBus = c.createGain(); SND.murmurBus.gain.value = 0.5; const mlp = c.createBiquadFilter(); mlp.type = 'lowpass'; mlp.frequency.value = 1700; SND.murmurBus.connect(mlp);
-  SND.murmurPan = sndPanner(...LOC.murmurPos(), 4); mlp.connect(SND.murmurPan); SND.murmurPan.connect(SND.master);
+  SND.murmurPan = sndPanner(...(LOC.murmurPos ? LOC.murmurPos() : [0, 1.2, 0]), 4);   // a place without murmurPos (the Lisbon flat) has no crowd: see sndUpdate mlp.connect(SND.murmurPan); SND.murmurPan.connect(SND.master);
   const seats = [[-2.6, -1.8], [2.6, -1.8], [-1.8, -0.15], [0.4, 1.85]];
   for (let v = 0; v < 4; v++) {
     const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = v % 2 ? 190 : 120;
@@ -44,10 +44,23 @@ function sndInit() {
 // The unlocked context waits in SND.spare until sndInit builds the graph: code all over checks SND.ctx to mean "sound is set up".
 function sndUnlock() { try { let c = SND.ctx || SND.spare; if (!c) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) c = SND.spare = new AC(); } if (c && c.state !== 'running') c.resume().catch(() => { }); } catch (e) { } }
 function sndWanted() { try { return localStorage.getItem('places-sound') !== '0'; } catch (e) { return true; } }
+// Audiobook: the place's own sound can be turned down so a book playing in another browser tab (ElevenReader) stays
+// clear. A page can't draw another site or play its library, so the book plays in its own tab: the Quest Browser keeps
+// a tab's audio going while you are in another tab of the same window, VR included. Places only uses Web Audio, which
+// doesn't take audio focus, so it never pauses the book. The level is remembered (places-duck).
+const DUCK_LV = [['full', 'Full', 1], ['soft', 'Softer', 0.5], ['quiet', 'Quiet', 0.25], ['faint', 'Faint', 0.1]];
+const BOOK_URL = 'https://elevenreader.io/';
+function sndDuck(k) {
+  if (k !== undefined) { try { localStorage.setItem('places-duck', k); } catch (e) { }
+    if (SND.ctx && SND.master && SND.on) SND.master.gain.setTargetAtTime(sndLevel(), SND.ctx.currentTime, 0.3);
+    if (typeof uiDuck === 'function') uiDuck(); if (typeof XUI !== 'undefined') XUI.dirty = true; }
+  let v = 'full'; try { v = localStorage.getItem('places-duck') || 'full'; } catch (e) { } return DUCK_LV.some(d => d[0] === v) ? v : 'full';
+}
+function sndLevel() { const k = sndDuck(); return 0.9 * DUCK_LV.find(d => d[0] === k)[2]; }
 function soundToggle() {
   if ((!SND.ctx || !SND.ready) && !sndInit()) { toast('Sound is not supported in this browser'); return; }
   SND.on = !SND.on; if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => { }); try { localStorage.setItem('places-sound', SND.on ? '1' : '0'); } catch (e) { }
-  SND.master.gain.setTargetAtTime(SND.on ? 0.9 : 0, SND.ctx.currentTime, 0.25);
+  SND.master.gain.setTargetAtTime(SND.on ? sndLevel() : 0, SND.ctx.currentTime, 0.25);
   if (SND.on && ENV.sw.radio) musicStart(); if (!SND.on) musicStop();
   uiSound();
 }
@@ -68,7 +81,7 @@ function sndUpdate(dt) {
   SND.wind.g.gain.setTargetAtTime(0.02 + 0.03 * ENV.dark + 0.012 * Math.sin(ENV.time * 0.3), t, 0.5);
   SND.rainG.gain.setTargetAtTime(ENV.rain * 0.22, t, 0.5); SND.rainLP.frequency.setTargetAtTime(under ? 4500 : 7000, t, 0.3);
   SND.cic.forEach((g, i) => g.gain.setTargetAtTime(0.012 * dusk * (0.6 + 0.4 * Math.sin(ENV.time * 0.2 + i * 2)) * (1 - ENV.rain), t, 0.8));
-  SND.murmurBus.gain.setTargetAtTime(0.35 + 0.25 * ENV.lampF, t, 1);
+  SND.murmurBus.gain.setTargetAtTime(LOC.murmurPos ? 0.35 + 0.25 * ENV.lampF : 0, t, 1);
   SND.dayF = dayF; SND.night = night;
   if (LOC.soundUpdate) LOC.soundUpdate(t, p, under);
 }
@@ -77,7 +90,7 @@ function sndTick() {
   if (!SND.on || !SND.ready) return; const c = SND.ctx, t = c.currentTime, p = camera.position;
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 0.7 * SND.dayF * (1 - ENV.rain) * (1 + 2.2 * sstep(14, 3, ENV.el) * sstep(-5, 0, ENV.el))) { const a = rnd(TAU), r = rnd(8, 35); birdCall(t + 0.05, p.x + Math.cos(a) * r, rnd(4, 11), Math.max(p.z + Math.sin(a) * r, -10)); }
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 1.4 * SND.night) { const a = rnd(TAU), r = rnd(6, 30); frogCroak(t + 0.05, p.x + Math.cos(a) * r, 0.3, Math.max(p.z + Math.sin(a) * r, 4)); }
-  if (!LOC.quiet && Math.random() < 0.1 * 0.12) clink(t + 0.05);
+  if (!LOC.quiet && LOC.clinkSpots && Math.random() < 0.1 * 0.12) clink(t + 0.05);
   if (LOC.soundTick) LOC.soundTick(t, p);
   for (const v of SND.voices) if (v.next < t + 0.6) speakPhrase(v);
   if (SND.music && SND.music.playing) (LOC.music === 'musette' ? musetteSchedule : musicSchedule)();

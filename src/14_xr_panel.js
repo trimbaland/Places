@@ -2,7 +2,8 @@
 // A small glass panel floating in front of you, a little below eye level and tilted towards you, within arm's reach.
 // Hands only (no controllers needed): tap a button with your index fingertip (direct touch, the most reliable input
 // with hand tracking), or point at it and pinch. Tabs: Places (switch place without leaving VR), Time and weather,
-// Viewpoints, Settings (posture, eye height, recentre, sound, drafts, exit). "Hide" tucks it away into a small round
+// Viewpoints, Audiobook (how loud the place plays under a book running in another tab), Settings (posture, eye height,
+// recentre, sound, drafts, exit). "Hide" tucks it away into a small round
 // button just below and left of your view; a second button sits on your left wrist like a watch: turn the back of
 // your wrist towards you and tap it with your right index finger to show or hide the panel.
 // The panel is drawn on a canvas and only redrawn when something on it changes.
@@ -53,6 +54,11 @@ function xuiBtn(c, b) {
   else lines.forEach((l, i) => c.fillText(l, b.x + b.w / 2, b.y + b.h / 2 + (i - (lines.length - 1) / 2) * (fs + 4)));
 }
 function xuiLabel(c, txt, x, y, size, col, align) { c.font = `600 ${size}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; c.fillStyle = col || 'rgba(244,239,228,0.6)'; c.textAlign = align || 'left'; c.textBaseline = 'middle'; c.fillText(txt, x, y); }
+function xuiWrap(c, txt, x, y, w, size, lh, col) {
+  c.font = `400 ${size}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; c.fillStyle = col; c.textAlign = 'left'; c.textBaseline = 'middle'; let line = '';
+  for (const word of txt.split(' ')) { const t = line ? line + ' ' + word : word; if (line && c.measureText(t).width > w) { c.fillText(line, x, y); y += lh; line = word; } else line = t; }
+  if (line) { c.fillText(line, x, y); y += lh; } return y;
+}
 // lay out a row of equal buttons
 function xuiRow(B, x, y, w, h, items, gap) { gap = gap === undefined ? 12 : gap; const n = items.length, bw = (w - gap * (n - 1)) / n; items.forEach((it, i) => { if (it) B.push(Object.assign({ x: x + i * (bw + gap), y, w: bw, h }, it)); }); }
 function xuiLayout() {
@@ -61,7 +67,7 @@ function xuiLayout() {
   B.push({ id: 'hide', label: 'Hide', x: W - P - 130, y: 22, w: 130, h: 58, fs: 24 });
   const sus = !!(SND.on && SND.ctx && SND.ctx.state !== 'running');
   B.push({ id: 'snd', label: sus ? 'Pinch for sound' : SND.on ? 'Sound on' : 'Sound off', on: !!SND.on && !sus, x: W - P - 130 - 12 - 190, y: 22, w: 190, h: 58, fs: 24 });
-  xuiRow(B, P, 96, cw, 60, [['places', 'Places'], ['time', 'Time & weather'], ['views', 'Viewpoints'], ['settings', 'Settings']].map(([k, l]) => ({ id: 'tab:' + k, label: l, on: XUI.tab === k, fs: 24 })), 10);
+  xuiRow(B, P, 96, cw, 60, [['places', 'Places'], ['time', 'Time & weather'], ['views', 'Viewpoints'], ['book', 'Audiobook'], ['settings', 'Settings']].map(([k, l]) => ({ id: 'tab:' + k, label: l, on: XUI.tab === k, fs: 24 })), 10);
   const y0 = 180;
   if (XUI.tab === 'time') {
     xuiRow(B, P + 250, y0, cw - 250, 78, [{ id: 'h:-60', label: '− 1 h' }, { id: 'h:-15', label: '− 15 min' }, { id: 'h:15', label: '+ 15 min' }, { id: 'h:60', label: '+ 1 h' }]);
@@ -84,6 +90,10 @@ function xuiLayout() {
     const cols = 3, bh = 92, gap = 12, bw = (cw - gap * (cols - 1)) / cols;
     all.slice(XUI.page * per, XUI.page * per + per).forEach((s, i) => B.push({ id: 'sp:' + s.id, label: s.name, sub: s.seat ? 'Seat' : '', on: !!XR.cur && XR.cur.id === s.id, x: P + (i % cols) * (bw + gap), y: y0 + Math.floor(i / cols) * (bh + gap), w: bw, h: bh, fs: 23 }));
     if (pages > 1) { B.push({ id: 'pg:-1', label: '‹', x: P, y: XUI.H - 74, w: 90, h: 54, dim: XUI.page === 0 }); B.push({ id: 'pg:1', label: '›', x: W - P - 90, y: XUI.H - 74, w: 90, h: 54, dim: XUI.page >= pages - 1 }); }
+  } else if (XUI.tab === 'book') {
+    // the book itself plays in ElevenReader in another browser tab (a page can't draw another site in VR); this sets how loud the place is under it
+    const dk = sndDuck(); xuiRow(B, P + 220, y0, cw - 220, 84, DUCK_LV.map(([k, l, f]) => ({ id: 'duck:' + k, label: l, sub: Math.round(f * 100) + '%', on: dk === k, fs: 24 })));
+    B.push({ id: 'exit', label: 'Exit VR to start a book', x: W - P - 330, y: XUI.H - 92, w: 330, h: 64, fs: 22 });
   } else if (XUI.tab === 'settings') {
     xuiRow(B, P + 220, y0, cw - 220, 74, [['auto', 'Automatic'], ['sit', 'Sitting'], ['stand', 'Standing']].map(([k, l]) => ({ id: 'pos:' + k, label: l, on: XR.posture === k })));
     xuiRow(B, P + 220, y0 + 96, cw - 220, 74, [{ id: 'adj:-2', label: 'Lower 2 cm' }, { id: 'adj:2', label: 'Raise 2 cm' }, { id: 'recentre', label: 'Recentre me' }]);
@@ -101,6 +111,11 @@ function xuiDraw() {
   if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); if (XUI.optLabel) xuiLabel(c, XUI.optLabel, 30, y0 + 425, 24); }
   if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Places', 30, y0 + 229, 24);
     xuiLabel(c, 'Each seat sets your eyes at its height. Sitting lifts you to standing height elsewhere.', 30, H - 36, 20, 'rgba(244,239,228,0.45)'); }
+  if (XUI.tab === 'book') { xuiLabel(c, 'Place sound', 30, y0 + 42, 24); if (!SND.on) xuiLabel(c, 'Sound is off', 30, y0 + 72, 20, 'rgba(244,239,228,0.45)');
+    let y = y0 + 132; const dot = yy => { c.fillStyle = '#e3b26b'; c.beginPath(); c.arc(40, yy, 5, 0, TAU); c.fill(); };
+    for (const t of ['Your book plays in ElevenReader, in another tab of this browser window, and keeps going while you are in VR.',
+      'To pause, play or skip: turn your right palm towards you and pinch to open the Quest menu. Its media controls run the book.',
+      'Not playing yet? Exit VR, tap Open ElevenReader on the Places page, start your book, then come back to the Places tab and Start VR.']) { dot(y); y = xuiWrap(c, t, 60, y, W - 60 - 40, 23, 32, 'rgba(244,239,228,0.82)') + 14; } }
   if (XUI.tab === 'places') xuiLabel(c, 'Changing place takes a few seconds. You stay in VR.', 30, H - 30, 20, 'rgba(244,239,228,0.45)');
   for (const b of XUI.btns) xuiBtn(c, b);
   XUI.panel.tex.needsUpdate = true; XUI.dirty = false; XUI.drawT = XUI.t;
@@ -126,6 +141,7 @@ function xuiPress(b) {
   else if (k === 'recentre') xrRecentre();
   else if (k === 'snd') { try { if (SND.on && SND.ctx && SND.ctx.state !== 'running') sndUnlock(); else soundToggle(); } catch (e) { } }
   else if (k === 'drafts') showDrafts(!showDrafts());
+  else if (k === 'duck') sndDuck(a);
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }
 // ---------- input: rays (pinch) and fingertips (poke) ----------

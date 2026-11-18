@@ -165,7 +165,7 @@ async function placeSwap(id) {
     if (inXR) { xrBuildMarks(); XR.fovFloor = 0; XR.fov = 0.25; xrSetFov(XR.fov);
       const st = LOC.seats && LOC.seats()[0], sp = st && st.spot ? SPOTS.find(q => q.id === st.spot) : null;
       xrGoSpot(sp || SPOTS[0]); }
-    if (wasOn || (inXR && sndWanted())) { try { if (sndInit()) { SND.on = true; SND.master.gain.setTargetAtTime(0.9, SND.ctx.currentTime, 0.4); } } catch (e) { console.warn('sound', e); } }
+    if (wasOn || (inXR && sndWanted())) { try { if (sndInit()) { SND.on = true; SND.master.gain.setTargetAtTime(sndLevel(), SND.ctx.currentTime, 0.4); } } catch (e) { console.warn('sound', e); } }
     SW.switched = true;
   } catch (e) {
     ok = false; console.error(e); window.__qaError = 'swap: ' + (e && e.stack || e);

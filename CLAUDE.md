@@ -6,7 +6,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v34 (no overlapping Paraty tree cards; 24-bit depth everywhere).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v35 (Audiobook: ElevenReader link and place-sound levels; Lisbon sound fixed).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
@@ -166,6 +166,13 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - Ported from Ollie's standalone model (https://claude.ai/artifact/G7kzR2gHEut3gTXAGQ8JbV, 'Liberdade flat – late-February light'): the standalone has the sun map, daylight map and 'day in the life' tour; they are not in Places. About 17 m² of the flat is unmodelled (no floor plan).
 - The balcony and window openings are NOT walkable (`lsWalkable` only has the rooms and generous doorway rects: nav cells are 0.25 m, so the 0.15 m partitions must be cut wider than they look, or rooms disconnect). No people/mannequins (Ollie removed them). The outside is built in `lsOutside`: a shared 3.2 m bay / 3.4 m storey grid (ground floor 4.0 m of shopfronts), balcony slabs and rails instanced, cornices, bare plane trees, parked cars, varied blocks out to ±330 m.
 - Spots: ls-work (desk, seat), ls-window, ls-kitchen, ls-sofa (seat), ls-bed, ls-bath. Time starts at 09:30 on 23 Feb (doy 54).
+
+## Audiobook (v35)
+- Ollie listens to ElevenReader audiobooks while in a place. A page can't show another site inside VR, and the artifact frame refuses iframes of other sites anyway (ElevenReader also has no API for a user's library), so the book plays in **its own Quest Browser tab in the same window**; the browser keeps that tab's audio going while Places is in VR. Places uses only Web Audio (no media elements), which doesn't take audio focus, so it never pauses the book: keep it that way.
+- `DUCK_LV`, `sndDuck(k)`, `sndLevel()` (11): Full / Softer / Quiet / Faint (100/50/25/10 %) scale the master gain; remembered as `places-duck`. Anything that sets `SND.master` for "on" must use `sndLevel()`, not 0.9.
+- UI: More sheet → Audiobook (an `<a target=_blank>` to `BOOK_URL`; `window.open` fails in the artifact frame) and level chips (`uiDuck`); the headset VR card has an Open ElevenReader link (`#vrBook`, shown with `body.xrok`) and a step; the panel has an Audiobook tab (levels, how to pause from the Quest menu, Exit VR). `tools/booktest.py PREFIX` checks all of it.
+- Not verified on the device yet: that the book keeps playing once the WebXR session starts, and that the Quest menu's media controls drive it.
+- The sound engine now copes with a place that has no `murmurPos` (no crowd) or `clinkSpots` (no clinks). Lisbon had neither, so its sound threw in `sndInit` and was silent from v1 to v34.
 
 ## Open items
 - Frame rate on the Quest is unmeasured on the device (dynamic foveation and OE's quality guard adapt to it). WebXR works inside the claude.ai viewer on Ollie's Quest (v28 feedback was from there).

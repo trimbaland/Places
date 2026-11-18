@@ -1,4 +1,4 @@
-# usage: python3 tools/xrpanel.py PLACE SEAT PREFIX — draws the headset control panel's four tabs to /tmp/PREFIXtab_<tab>.png
+# usage: python3 tools/xrpanel.py PLACE SEAT PREFIX — draws the headset control panel's tabs to /tmp/PREFIXtab_<tab>.png
 # and renders the seated view with the panel placed where the headset would put it (/tmp/PREFIXscene.jpg).
 # It also pokes the panel with a fake fingertip and pinch-ray to check the hit maths.
 import os, sys, json, base64
@@ -12,7 +12,7 @@ with sync_playwright() as p:
     pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
     pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
     print('boot', pg.evaluate('window.__qaError || "ok"'), flush=True)
-    for tab in ['time', 'places', 'views', 'settings']:
+    for tab in ['time', 'places', 'views', 'book', 'settings']:
         u = pg.evaluate('(t) => { if (!XR.rig) xrBuildRig(); XUI.tab = t; xuiDraw(); return XUI.panel.cv.toDataURL("image/png"); }', tab)
         open(f'/tmp/{pre}tab_{tab}.png', 'wb').write(base64.b64decode(u.split(',')[1]))
     r = pg.evaluate('''(s) => { __qa.view({ seat: s, hour: 17 }); XUI.tab = 'time'; xuiShow(true); XUI.needPlace = 0; xuiPlaceNow(); xuiDraw(); XR.rig.visible = true;

@@ -292,6 +292,7 @@ function runSunset(min) { ENV.sunset = { t: 0, dur: min * 60, h0: SUNSET_H - 0.5
 function startSunsetMode(kind) { closeSheets(); const st = LOC.seats().find(q => q.id === SEAT_CHOICE) || LOC.seats()[0]; if (st.spot) goSpot(st.spot, true); else sitAt(st.pose()); const min = kind === '10' ? 10 : 20; runSunset(min); if (ENV.weather === 'shower') setWeather('partly'); uiTime(); toast('The sun sets in about ' + Math.round(min * 0.55 / 1.15) + ' minutes. Settle in.'); }
 function stopSunsetMode() { ENV.sunMode = null; ENV.rate = 0; ENV.sunset = null; uiTime(); }
 function uiWeather() { document.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === ENV.weather)); $('wxTxt').textContent = { clear: 'Clear', partly: 'Partly cloudy', rain: 'Rain', shower: 'Shower', snow: 'Snowstorm' }[ENV.weather]; }
+function uiDuck() { const k = sndDuck(); document.querySelectorAll('[data-duck]').forEach(x => x.classList.toggle('on', x.dataset.duck === k)); }
 function uiSound() { $('soundBtn').setAttribute('aria-pressed', SND.on ? 'true' : 'false'); $('soundBtn').innerHTML = SND.on ? ICON.sndOn : ICON.sndOff; }
 const ICON = {
   sndOn: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
@@ -331,6 +332,9 @@ function initUI() {
   $('clockBtn').onclick = () => openSheet('sheetTime'); $('menuBtn').onclick = () => openSheet('sheetMenu'); $('scrim').onclick = closeSheets;
   document.querySelectorAll('.sheet .close').forEach(b => b.onclick = closeSheets);
   $('soundBtn').onclick = soundToggle; uiSound();
+  $('duckChips').innerHTML = DUCK_LV.map(([k, n]) => `<button data-duck="${k}">${n}</button>`).join('');
+  document.querySelectorAll('[data-duck]').forEach(b => b.onclick = () => { sndDuck(b.dataset.duck); if (!SND.on) toast('Sound is off: turn it on to hear the place'); }); uiDuck();
+  document.querySelectorAll('[data-book]').forEach(a => { a.href = BOOK_URL; });
   $('tSlider').oninput = e => { ENV.hour = +e.target.value; ENV.rate = 0; ENV.sunset = null; ENV.sunMode = null; uiTime(); };
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => setWeather(b.dataset.w));
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { QUALITY.level = b.dataset.q; RES.scale = 1; applyQuality(); document.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === QUALITY.level)); });
