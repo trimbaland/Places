@@ -182,12 +182,12 @@ function pyBuildWaterfront() {
       const wall = col(0xeeece6), nw = 0.5 * W, nx = 0.14 * W, eav = 0.6 * Hc;            // nave behind the facade, tower behind the bell tower
       const [nX, nZ] = LW(x, z, ry, nx, 0.4); SB.add(boxG(nw, eav + plinth, d - 0.8), MATS.stucco, mtx(nX, mx + (eav - plinth) / 2, nZ, 0, ry, 0), { color: wall });
       hipRoof(SB, { x: nX, z: nZ, y: mx, ry }, null, ry, nw / 2 + 0.35, (d - 0.8) / 2 + 0.3, eav, 0.62, MT);
-      const tw = 0.25 * W, [tX, tZ] = LW(x, z, ry, -0.255 * W, -d / 2 + tw / 2 + 0.1); SB.add(boxG(tw, 0.7 * Hc + plinth, tw), MATS.stucco, mtx(tX, mx + (0.7 * Hc - plinth) / 2, tZ, 0, ry, 0), { color: wall });
+      const tw = 0.25 * W, [tX, tZ] = LW(x, z, ry, -0.255 * W, -d / 2 + tw / 2 + 0.35); SB.add(boxG(tw, 0.7 * Hc + plinth, tw), MATS.stucco, mtx(tX, mx + (0.7 * Hc - plinth) / 2, tZ, 0, ry, 0), { color: wall });
       const [px, pz] = LW(x, z, ry, 0, -d / 2 - 1.6); SB.add(boxG(W * 1.05, plinth + 0.25, 3.2), MP, mtx(px, mx - plinth / 2 + 0.12, pz, 0, ry, 0), { color: col(0xd8d2c8) });   // churchyard step
       WLIGHTS.push({ x: fx, y: mx + Hc * 0.42, z: fz, i: 0.3, grp: 2 }); n++; continue;
     }
     const side = H.type === 'h1' ? col(pick([0xeeeef0, 0xf2f0ea, 0xe8ecf2])) : col(pick([0xf3eee2, 0xf0e2c0]));
-    SB.add(boxG(w, hgt + plinth, d), MATS.stucco, mtx(x, mx + (hgt - plinth) / 2, z, 0, ry, 0), { color: side });
+    { const [bx, bz] = LW(x, z, ry, 0, 0.3); SB.add(boxG(w - 0.04, hgt + plinth, d - 0.6), MATS.stucco, mtx(bx, mx + (hgt - plinth) / 2, bz, 0, ry, 0), { color: side }); }
     const [fx, fz] = LW(x, z, ry, 0, -d / 2 - 0.03), pg = new THREE.PlaneGeometry(w, hgt); pg.translate(0, hgt / 2, 0);
     SB.add(pg, H.type === 'h1' ? M1 : M2, mtx(fx, mx, fz, 0, ry + Math.PI, 0), { color: new THREE.Color().setScalar(rnd(0.86, 1.02)) });
     { const [sx2, sz2] = LW(x, z, ry, 0, -d / 2 - 0.25); SB.add(boxG(w + 0.3, plinth, 0.5), MP, mtx(sx2, mx - plinth / 2, sz2, 0, ry, 0), { color: col(0xe0dad0) }); }

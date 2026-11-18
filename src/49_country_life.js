@@ -163,6 +163,9 @@ defineLoc({
   blurb: 'A snowy winter afternoon turning to evening by a roaring log fire, in the drawing room of an English country house.',
   lat: 51.33, lon: -1.36, tz: 0, bearing: 0, doy: 352, startHour: 15.5, weather: 'snow', exposure: 1.0, morningHour: 10.5,
   site: { x0: -6, z0: -5, x1: 6, z1: 5 }, nav: { x0: -4.5, z0: -3.5, res: 0.1, nx: 90, nz: 70 }, plan: { x0: -5, z0: -4, x1: 5, z1: 4 },
+  // headset panel: Christmas on/off and the house's own weather (no rain here, snow instead)
+  xrOptionsLabel: 'Decorations', xrOptions: () => [{ id: 'classic', label: 'Classic', on: !DR.xmas }, { id: 'xmas', label: 'Christmas', on: !!DR.xmas }],
+  xrOption: (id) => { if ((id === 'xmas') !== !!DR.xmas) drSetXmas(id === 'xmas'); }, xrWeather: [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowing']],
   spotIds: ['dr-chair', 'dr-fire', 'dr-window', 'dr-corner'], surfaceY: () => 0, walkable: (x, z) => x > -4.28 && x < 4.3 && z > -3.28 && z < 3.28,
   stages: [['Unpacking the photo textures', 6, () => drTexLoad()],
     ['Mixing the paint', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); drCanvasTex(); drMats(); }],

@@ -232,6 +232,10 @@ function patchStd(mat, opt) {
   if (!SHU.uHazeMul) SHU.uHazeMul = { value: 1 };
   if (!SHU.uCanyon) { SHU.uCanyon = { value: 0 }; SHU.uYOff = { value: 0 }; }
   opt = opt || {};
+  // a2c (v31b): alpha-to-coverage for leaves. Alpha-tested foliage shimmers badly in a headset (every leaf edge is a hard
+  // on/off per pixel, and the head never keeps still); this keeps the alpha up through the mips and sharpens it to a
+  // one-pixel ramp that the MSAA samples turn into a clean edge. Where there is no MSAA it behaves like the old test.
+  if (opt.a2c && !mat.userData.at0) { mat.userData.at0 = mat.alphaTest || 0.45; mat.alphaTest = 0.02; mat.alphaToCoverage = true; mat.extensions = Object.assign(mat.extensions || {}, { derivatives: true }); }
   mat.onBeforeCompile = (sh) => {
     for (const k in SHU) sh.uniforms[k] = SHU[k];
     if (opt.extraUniforms) for (const k in opt.extraUniforms) sh.uniforms[k] = opt.extraUniforms[k];
@@ -247,6 +251,9 @@ function patchStd(mat, opt) {
     if (opt.afterEmissive) fs = fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + opt.afterEmissive);
     fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + PATCH_SITE);
     if (opt.mapFrag) fs = fs.replace('#include <map_fragment>', opt.mapFrag);
+    if (opt.a2c) { const im = mat.map && mat.map.image, tw = (im && im.width) || 512, th = (im && im.height) || 512;
+      fs = fs.replace('#include <alphatest_fragment>', '{ vec2 aq = vUv * vec2(' + tw.toFixed(1) + ',' + th.toFixed(1) + '); vec2 adx = dFdx(aq), ady = dFdy(aq); float aml = max(0.0, 0.5 * log2(max(dot(adx, adx), dot(ady, ady))));' +
+        ' float aa = diffuseColor.a * (1.0 + 0.25 * aml); diffuseColor.a = clamp((aa - ' + mat.userData.at0.toFixed(3) + ') / max(fwidth(aa), 1e-4) + 0.5, 0.0, 1.0); }\n#include <alphatest_fragment>'); }
     if (opt.roughFrag) fs = fs.replace('#include <roughnessmap_fragment>', opt.roughFrag);
     if (opt.normalFrag) fs = fs.replace('vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;', opt.normalFrag);
     if (opt.afterNormal) fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + opt.afterNormal);
@@ -257,7 +264,7 @@ function patchStd(mat, opt) {
     fs = fs.replace('#include <fog_fragment>', PATCH_HAZE);
     sh.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '');
+  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '');
   return mat;
 }
 function patchDepthWind(mat, kind) {
@@ -311,13 +318,13 @@ function makeMaterials() {
   texMat('bark', 'bark', { tile: 1 }, {});
   texMat('barkPalm', 'bark', { tile: 1 }, { wind: 'palm', key: 'bp' });
   texMat('rock', 'rock', { tile: 5 });
-  stdMat('frond', { map: TEX.frond, alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.72, tile: 1 }, { wind: 'palm', key: 'fr', trans: 0.9 });
-  stdMat('banana', { map: TEX.banana, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.6, tile: 1 }, { wind: 'palm', key: 'ba', trans: 0.9 });
-  stdMat('leafVC', { map: TEX.foliage, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.75, tile: 1 }, { wind: 'palm', key: 'lv', trans: 0.8 });
-  stdMat('foliage', { map: TEX.foliage, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.78, tile: 1 }, { wind: 'inst', key: 'fo', trans: 0.8 });
+  stdMat('frond', { map: TEX.frond, alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.72, tile: 1 }, { wind: 'palm', key: 'fr', trans: 0.9, a2c: true });
+  stdMat('banana', { map: TEX.banana, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.6, tile: 1 }, { wind: 'palm', key: 'ba', trans: 0.9, a2c: true });
+  stdMat('leafVC', { map: TEX.foliage, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.75, tile: 1 }, { wind: 'palm', key: 'lv', trans: 0.8, a2c: true });
+  stdMat('foliage', { map: TEX.foliage, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.78, tile: 1 }, { wind: 'inst', key: 'fo', trans: 0.8, a2c: true });
   stdMat('flowers', { vertexColors: true, roughness: 0.55, side: THREE.DoubleSide, tile: 1 }, { wind: 'inst', key: 'fl', trans: 0.7 });
   stdMat('canopy', { vertexColors: true, roughness: 0.95, tile: 1, cast: false }, { key: 'ca', trans: 0.3, fragPars: GLSL_NOISE, mapFrag: 'float lfN=vn(vWPos.xz*1.6+vWPos.y*1.2)*0.55+vn(vWPos.xz*4.5-vWPos.y*3.1)*0.45; diffuseColor.rgb*=0.5+0.8*lfN;', afterNormal: '{ vec3 wq=vWPos*1.4; normal=normalize(normal+vec3(vn(wq.xz+wq.y*0.7)-0.5,vn(wq.zy*1.1+3.0)-0.5,vn(wq.xy*0.9+7.0)-0.5)*1.1); }' });
-  stdMat('frondInst', { map: TEX.frond, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, tile: 1, cast: false }, { wind: 'inst', key: 'fi', trans: 0.8 });
+  stdMat('frondInst', { map: TEX.frond, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, tile: 1, cast: false }, { wind: 'inst', key: 'fi', trans: 0.8, a2c: true });
   stdMat('plainVC', { vertexColors: true, roughness: 0.55, tile: 1 });
   stdMat('matteVC', { vertexColors: true, roughness: 0.9, tile: 1 });
   stdMat('metal', { color: 0x2a2724, metalness: 0.7, roughness: 0.45, tile: 1 });

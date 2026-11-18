@@ -74,12 +74,14 @@ cS=mix(cS,mapTexelToLinear(texture2D(map,vUv*0.137+0.31)).rgb,0.3);
 vec3 cG=mapTexelToLinear(texture2D(tGround,vUv*0.333)).rgb;
 vec3 cR=mapTexelToLinear(texture2D(tRock,vUv*0.2)).rgb;
 // Ollie's photos (v31): granite on steep ground, barnacled rock along the waterline, rainforest canopy over the hills
-if(uPy>0.5){ vec3 wN=normalize(cross(dFdx(vWPos),dFdy(vWPos))); wN*=sign(wN.y+1e-4);
-  float hk=smoothstep(2.5,11.0,vWPos.y)*(1.0-sp.x); vec3 cC=vec3(0.0);
-  if(hk>0.01){ cC=mapTexelToLinear(texture2D(tCanopy,vWPos.xz/62.0)).rgb; vec2 q=mat2(0.8,0.6,-0.6,0.8)*vWPos.xz/171.0; cC=mix(cC,mapTexelToLinear(texture2D(tCanopy,q+0.5)).rgb,0.4)*vec3(0.78,0.84,0.74); cG=mix(cG,cC,hk); }
+// (v31b) every texture is fetched unconditionally: a fetch inside a per-pixel branch has undefined mip derivatives at
+// the branch edge, and on the Quest/Android GPUs that sparkled along the grass/forest band as the head moved
+if(uPy>0.5){ vec3 wN=normalize((vec4(vNormal,0.0)*viewMatrix).xyz);
+  float hk=smoothstep(2.5,11.0,vWPos.y)*(1.0-sp.x);
+  vec3 cC=mapTexelToLinear(texture2D(tCanopy,vWPos.xz/62.0)).rgb; vec2 q=mat2(0.8,0.6,-0.6,0.8)*vWPos.xz/171.0; cC=mix(cC,mapTexelToLinear(texture2D(tCanopy,q+0.5)).rgb,0.4)*vec3(0.78,0.84,0.74); cG=mix(cG,cC,hk);
   // bare granite only where the ground is really steep; forest climbs everything else, as on the real hills
-  if(sp.z>0.01){ cR=pyTri(tCliff,vWPos,wN,1.0/9.5)*vec3(1.02,1.0,0.97); float shK=1.0-smoothstep(0.8,3.2,vWPos.y); if(shK>0.01) cR=mix(cR,pyTri(tShoreR,vWPos,wN,1.0/3.6),shK);
-    if(hk>0.01) cR=mix(cR,cC,hk*smoothstep(0.4,0.66,wN.y+0.12*(vn(vWPos.xz*0.05)-0.5))*(1.0-shK)); } }
+  float shK=1.0-smoothstep(0.8,3.2,vWPos.y); vec3 cK=mix(pyTri(tCliff,vWPos,wN,1.0/9.5)*vec3(1.02,1.0,0.97),pyTri(tShoreR,vWPos,wN,1.0/3.6),shK);
+  cR=mix(cK,cC,hk*smoothstep(0.4,0.66,wN.y+0.12*(vn(vWPos.xz*0.05)-0.5))*(1.0-shK)); }
 vec3 tc=cS*sp.x+cG*sp.y+cR*sp.z;
 tc=mix(tc,tc*vec3(0.9,0.86,0.8),pth*0.6*(1.0-uStones));
 if(uStones>0.5) tc=mix(tc,mapTexelToLinear(texture2D(tStones,vWPos.xz*0.9)).rgb,smoothstep(0.25,0.75,pth));

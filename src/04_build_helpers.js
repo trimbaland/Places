@@ -25,7 +25,7 @@ class Builder {
       const mesh = new THREE.Mesh(geo, mat); mesh.name = (name || 'm') + ':' + mat.name;
       mesh.castShadow = mat.userData.cast !== false; mesh.receiveShadow = mat.userData.receive !== false;
       if (mat.name === 'frond' || mat.name === 'banana' || mat.name === 'leafVC' || mat.name === 'barkPalm' || mat.name === 'nutVC') {
-        const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mat.map || null, alphaTest: mat.alphaTest || 0, side: THREE.DoubleSide });
+        const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: mat.map || null, alphaTest: mat.userData.at0 || mat.alphaTest || 0, side: THREE.DoubleSide });
         mesh.customDepthMaterial = patchDepthWind(dm, 'palm');
       }
       if (mat.transparent) mesh.renderOrder = 2;

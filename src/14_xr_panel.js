@@ -69,8 +69,11 @@ function xuiLayout() {
     const near = h => Math.abs(((ENV.hour - h) % 24 + 36) % 24 - 12) < 0.12 && !ENV.rate && !ENV.sunset;
     xuiRow(B, P, y0 + 104, cw, 76, pre.map(([l, h]) => ({ id: 'p:' + h.toFixed(3), label: l, sub: fmtTime(h), on: near(h), fs: 22 })), 9);
     xuiRow(B, P, y0 + 206, cw, 70, [{ id: 'flow:0', label: 'Hold the time', on: !ENV.rate && !ENV.sunset }, { id: 'flow:1', label: 'Let time pass', on: !!ENV.rate && !ENV.sunset }, { id: 'flow:sun', label: 'Watch the sunset (10 min)', on: !!ENV.sunset }]);
-    const wx = LOC.id === 'orient' ? [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowstorm']] : [['clear', 'Clear'], ['partly', 'Cloudy'], ['shower', 'Passing shower'], ['rain', 'Rain']];
+    const wx = LOC.xrWeather || (LOC.id === 'orient' ? [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowstorm']] : [['clear', 'Clear'], ['partly', 'Cloudy'], ['shower', 'Passing shower'], ['rain', 'Rain']]);
     xuiRow(B, P + 150, y0 + 300, cw - 150, 70, wx.map(([k, l]) => ({ id: 'w:' + k, label: l, on: ENV.weather === k })));
+    // a place's own switches (the country house's Christmas decorations): LOC.xrOptions() -> [{id, label, on}], LOC.xrOption(id)
+    const opts = typeof LOC.xrOptions === 'function' ? LOC.xrOptions() : null; XUI.optLabel = opts && opts.length ? (LOC.xrOptionsLabel || 'This place') : '';
+    if (opts && opts.length) xuiRow(B, P + 150, y0 + 392, cw - 150, 66, opts.map(o => ({ id: 'opt:' + o.id, label: o.label, on: !!o.on })));
   } else if (XUI.tab === 'places') {
     const L = placesShown(LOC.id), cols = 2, bh = 92, gap = 12, bw = (cw - gap) / cols;
     L.forEach((l, i) => { const cf = XUI.confirm === l.id && XUI.t < XUI.confirmT, here = l.id === LOC.id;
@@ -95,7 +98,7 @@ function xuiDraw() {
   xuiLabel(c, LOC.name || '', 32, 50, 32, '#f4efe4');
   XUI.clock = fmtTime(ENV.hour); xuiLabel(c, XUI.clock, W - 30 - 130 - 12 - 190 - 20, 50, 30, '#e3b26b', 'right'); XUI.sndState = (SND.on ? 1 : 0) + (SND.ctx ? SND.ctx.state : '');
   const y0 = 180;
-  if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); }
+  if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); if (XUI.optLabel) xuiLabel(c, XUI.optLabel, 30, y0 + 425, 24); }
   if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Places', 30, y0 + 229, 24);
     xuiLabel(c, 'Each seat sets your eyes at its height. Sitting lifts you to standing height elsewhere.', 30, H - 36, 20, 'rgba(244,239,228,0.45)'); }
   if (XUI.tab === 'places') xuiLabel(c, 'Changing place takes a few seconds. You stay in VR.', 30, H - 30, 20, 'rgba(244,239,228,0.45)');
@@ -114,6 +117,7 @@ function xuiPress(b) {
   else if (k === 'p') { ENV.rate = 0; xuiSetHour(+a); }
   else if (k === 'flow') { if (a === 'sun') { runSunset(10); if (ENV.weather === 'shower') setWeather('partly'); } else { ENV.sunset = null; ENV.sunMode = null; ENV.rate = a === '1' ? 1 / 240 : 0; } }
   else if (k === 'w') setWeather(a);
+  else if (k === 'opt') { try { if (typeof LOC.xrOption === 'function') LOC.xrOption(a); } catch (e) { console.warn(e); } }
   else if (k === 'pl') { if (a === LOC.id) return; if (XUI.confirm === a && XUI.t < XUI.confirmT) { XUI.confirm = null; placeSwap(a); } else { XUI.confirm = a; XUI.confirmT = XUI.t + 3.5; } }
   else if (k === 'sp') { const s = (XUI.views || SPOTS).find(q => q.id === a); if (s) xrGoSpot(s); }
   else if (k === 'pg') XUI.page = Math.max(0, XUI.page + (+a));

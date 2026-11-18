@@ -4,14 +4,16 @@ function boatsHammocks(dt) {
   for (const b of BOATS) { if (!b.float) continue; if (b.moving) { const x = ((b.off + t * 1.6) % 340) - 170; b.g.position.x = x; b.g.position.z = -128 + 6 * Math.sin(x * 0.02); } b.g.position.y = 0.05 * Math.sin(t * b.fr + b.ph) + 0.025 * Math.sin(t * b.fr * 1.7 + b.ph * 2); b.g.rotation.z = 0.04 * Math.sin(t * b.fr * 0.8 + b.ph); b.g.rotation.x = 0.022 * Math.sin(t * b.fr * 1.1 + b.ph * 1.7); }
   for (const h of HAMMOCKS) { h.amp = Math.max(0.02, h.amp * Math.exp(-dt * 0.12)); h.g.rotation.x = h.amp * Math.sin(t * h.w + h.ph) + 0.008 * Math.sin(t * 0.7 + h.ph); }
 }
-const _fw = new THREE.Vector3();
+const _fw = new THREE.Vector3(), _sc = new THREE.Vector3(), _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3();
 function shadowFollow() {
   camera.getWorldDirection(_fw); _fw.y = 0; if (_fw.lengthSq() < 1e-4) _fw.set(0, 0, -1); _fw.normalize();
   const R = MODE.cur === 'orbit' ? clamp(ORB.dist * 0.55, 26, 80) : (LOC.shadowR || 24), sc = sunLight.shadow.camera;
   if (sc.right !== R) { sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 1; sc.far = 300; sc.updateProjectionMatrix(); }
   const base = MODE.cur === 'orbit' ? ORB.target : camera.position, tx = 2 * R / sunLight.shadow.mapSize.x;
-  const sx = Math.round((base.x + _fw.x * R * 0.45) / tx) * tx, sz = Math.round((base.z + _fw.z * R * 0.45) / tx) * tx, ld = ENV.el > -2.5 ? SHU.uSunDir.value : SHU.uMoonDir.value;
-  sunLight.target.position.set(sx, 2, sz); sunLight.position.set(sx + ld.x * 140, 2 + ld.y * 140, sz + ld.z * 140); sunLight.target.updateMatrixWorld();
+  const ld = ENV.el > -2.5 ? SHU.uSunDir.value : SHU.uMoonDir.value; _sc.set(base.x + _fw.x * R * 0.45, 2, base.z + _fw.z * R * 0.45);
+  _sz.copy(ld).normalize(); _sx.set(0, 1, 0).cross(_sz);
+  if (_sx.lengthSq() > 1e-6) { _sx.normalize(); _sy.copy(_sz).cross(_sx); const a = _sc.dot(_sx), b = _sc.dot(_sy); _sc.addScaledVector(_sx, Math.round(a / tx) * tx - a).addScaledVector(_sy, Math.round(b / tx) * tx - b); }
+  sunLight.target.position.copy(_sc); sunLight.position.set(_sc.x + ld.x * 140, _sc.y + ld.y * 140, _sc.z + ld.z * 140); sunLight.target.updateMatrixWorld();
 }
 let LAST = 0;
 function frame(now) {
