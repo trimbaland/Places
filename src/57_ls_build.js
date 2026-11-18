@@ -160,9 +160,9 @@ function lsDining() {
   lsCyl(T.x, T.y, 0, 0.72, 0.19, 0.33, M.lsCab); lsCyl(T.x, T.y, 0.72, 0.75, 0.55, 0.55, M.lsGloss, 48); lsDisc(T.x, T.y, 0.95, 0.012, M.lsJute);
   lsCyl(T.x - 0.24, T.y + 0.27, 0.75, 0.756, 0.13, 0.13, M.lsJute); lsCyl(T.x - 0.24, T.y + 0.27, 0.756, 0.98, 0.045, 0.06, M.lsBottle);
   const chair = (x, y, fx, fy) => { const P = lsG(x, y, fx, fy), O = M.lsOakLight;
-    [[-0.19, 0.17], [0.19, 0.17], [-0.19, -0.17], [0.19, -0.17]].forEach(p => lsLb(P, 0.035, 0.42, 0.035, p[0], 0.21, p[1], O)); lsLb(P, 0.44, 0.04, 0.42, 0, 0.43, 0, O); lsLb(P, 0.45, 0.07, 0.43, 0, 0.485, 0.01, M.lsSeat);
-    lsLb(P, 0.03, 0.03, 0.36, -0.19, 0.15, 0, O); lsLb(P, 0.03, 0.03, 0.36, 0.19, 0.15, 0, O); for (const sx of [-0.19, 0.19]) lsLb(P, 0.035, 0.45, 0.035, sx, 0.67, -0.2, O, -0.12);
-    lsLb(P, 0.42, 0.27, 0.03, 0, 0.73, -0.215, O, -0.12); lsLb(P, 0.36, 0.21, 0.032, 0, 0.73, -0.215, M.lsCane, -0.12); colCirc(x, -y, 0.3, 'chair'); };
+    [[-0.19, 0.17], [0.19, 0.17], [-0.19, -0.17], [0.19, -0.17]].forEach(p => lsLb(P, 0.035, 0.38, 0.035, p[0], 0.19, p[1], O)); lsLb(P, 0.44, 0.04, 0.42, 0, 0.39, 0, O); lsLb(P, 0.45, 0.05, 0.43, 0, 0.435, 0.01, M.lsSeat);
+    lsLb(P, 0.03, 0.03, 0.36, -0.19, 0.15, 0, O); lsLb(P, 0.03, 0.03, 0.36, 0.19, 0.15, 0, O); for (const sx of [-0.19, 0.19]) lsLb(P, 0.035, 0.45, 0.035, sx, 0.63, -0.2, O, -0.12);
+    lsLb(P, 0.42, 0.27, 0.03, 0, 0.69, -0.215, O, -0.12); lsLb(P, 0.36, 0.21, 0.032, 0, 0.69, -0.215, M.lsCane, -0.12); colCirc(x, -y, 0.3, 'chair'); };
   chair(T.x, T.y - 0.62, 0, 1); chair(T.x, T.y + 0.62, 0, -1); chair(T.x - 0.62, T.y, 1, 0); chair(T.x + 0.62, T.y, -1, 0);
   SB.add(new THREE.SphereGeometry(0.28, 40, 14, 0, TAU, 0, PI / 2), M.lsDome, mtx(T.x, 1.55, -T.y, 0, 0, 0, 1, 0.42, 1)); lsRod([T.x, T.y, 1.47], [T.x, T.y, 1.78], 0.008, M.lsDome);
   lsRod([T.x, T.y, 1.78], [T.x, T.y, H], 0.003, M.lsBlack); lsRod([T.x, T.y, H - 0.01], [0.01, 3.6, 2.05], 0.003, M.lsBlack); lsCyl(0.02, 3.6, 2.03, 2.07, 0.015, 0.015, M.lsOak);
@@ -199,11 +199,11 @@ function lsLiving() {
     for (const sx of [-0.3, 0.3]) { lsLb(P, 0.04, 0.7, 0.04, sx, 0.33, 0.12, O, 0.42); lsLb(P, 0.04, 0.7, 0.04, sx, 0.33, -0.12, O, -0.42); lsLb(P, 0.05, 0.035, 0.62, sx, 0.6, 0.02, O); }
     lsLb(P, 0.58, 0.03, 0.5, 0, 0.38, 0.05, M.lsCane, -0.08); lsLb(P, 0.58, 0.05, 0.5, 0, 0.36, 0.05, O, -0.08); lsLb(P, 0.54, 0.42, 0.03, 0, 0.66, -0.24, M.lsCane, -0.3); lsLb(P, 0.44, 0.36, 0.11, 0, 0.68, -0.18, M.lsGreen, -0.3); colCirc(4.35, -3.92, 0.42, 'armchair'); }
   { const P = lsG(6.32, 2.8, -1, 0);
-    lsLb(P, 2.42, 0.3, 0.92, 0, 0.24, 0, M.lsSofa); lsLb(P, 2.42, 0.52, 0.18, 0, 0.62, -0.37, M.lsSofa); for (const sx of [-1.14, 1.14]) lsLb(P, 0.14, 0.32, 0.92, sx, 0.55, 0, M.lsSofa);
-    for (const sx of [-0.72, 0, 0.72]) { lsLb(P, 0.71, 0.15, 0.74, sx, 0.465, 0.08, M.lsSofaL); lsLb(P, 0.7, 0.4, 0.19, sx, 0.72, -0.26, M.lsSofaL, -0.12); } for (const sx of [-1.12, 1.12]) lsLb(P, 0.12, 0.38, 0.7, sx, 0.88, -0.03, M.lsSofaL);
+    lsLb(P, 2.42, 0.23, 0.92, 0, 0.205, 0, M.lsSofa); lsLb(P, 2.42, 0.52, 0.18, 0, 0.55, -0.37, M.lsSofa); for (const sx of [-1.14, 1.14]) lsLb(P, 0.14, 0.32, 0.92, sx, 0.48, 0, M.lsSofa);
+    for (const sx of [-0.72, 0, 0.72]) { lsLb(P, 0.71, 0.15, 0.74, sx, 0.395, 0.08, M.lsSofaL); lsLb(P, 0.7, 0.4, 0.19, sx, 0.65, -0.26, M.lsSofaL, -0.12); } for (const sx of [-1.12, 1.12]) lsLb(P, 0.12, 0.38, 0.7, sx, 0.81, -0.03, M.lsSofaL);
     [[-1.15, 0.4], [1.15, 0.4], [-1.15, -0.4], [1.15, -0.4]].forEach(p => lsLc(P, 0.02, 0.02, 0.09, p[0], 0.045, p[1], M.lsSteel, 8));
-    lsLb(P, 0.42, 0.42, 0.12, -0.85, 0.74, -0.12, M.lsSofa, -0.25, 0, 0.12); lsLb(P, 0.4, 0.4, 0.12, 0.15, 0.73, -0.1, M.lsSofa, -0.25, 0, -0.1);
-    lsLb(P, 0.34, 0.03, 0.96, 1.12, 0.735, 0, M.lsMustard); lsLb(P, 0.03, 0.42, 0.96, 1.205, 0.53, 0, M.lsMustard); lsLb(P, 0.4, 0.03, 0.6, 0.75, 0.555, 0.18, M.lsMustard); colRect(6.32, -2.8, 0.5, 1.25, 0, 'sofa'); aoBlob(6.1, -2.8, 0.7, 1.4, 0.35); }
+    lsLb(P, 0.42, 0.42, 0.12, -0.85, 0.67, -0.12, M.lsSofa, -0.25, 0, 0.12); lsLb(P, 0.4, 0.4, 0.12, 0.15, 0.66, -0.1, M.lsSofa, -0.25, 0, -0.1);
+    lsLb(P, 0.34, 0.03, 0.96, 1.12, 0.665, 0, M.lsMustard); lsLb(P, 0.03, 0.42, 0.96, 1.205, 0.46, 0, M.lsMustard); lsLb(P, 0.4, 0.03, 0.6, 0.75, 0.485, 0.18, M.lsMustard); colRect(6.32, -2.8, 0.5, 1.25, 0, 'sofa'); aoBlob(6.1, -2.8, 0.7, 1.4, 0.35); }
   lsBox(6.765, 6.8, 2.03, 3.57, 1.26, 1.86, M.lsOakLight); lsVP(2.07, 3.53, 6.764, 1.3, 1.82, M.lsLand, 'W');
   { const cx = 5.3, cy = 2.8; lsCyl(cx, cy, 0.4, 0.43, 0.4, 0.4, M.lsMarble, 48); lsCyl(cx, cy, 0.33, 0.4, 0.37, 0.37, M.lsRoundTop, 40, true); lsCyl(cx, cy, 0.06, 0.08, 0.33, 0.33, M.lsOakLight, 40); lsCyl(cx, cy, 0.06, 0.13, 0.335, 0.335, M.lsRoundTop, 40, true);
     for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; lsBox(cx + Math.cos(a) * 0.35 - 0.02, cx + Math.cos(a) * 0.35 + 0.02, cy + Math.sin(a) * 0.35 - 0.02, cy + Math.sin(a) * 0.35 + 0.02, 0.02, 0.4, M.lsOakLight); }

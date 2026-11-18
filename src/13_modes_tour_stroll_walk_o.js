@@ -14,7 +14,7 @@ function spotDefs() {
     { id: 'beach', name: 'Along the beach', cap: 'Bar da Praia sits at the top of the beach, among the palms.', p: [-26, -21.0], look: [0, F + 1.8, -1] },
     { id: 'path', name: 'The path to the village', cap: 'A sandy path leads inland, lined with hibiscus and palms.', p: [3.8, 8.8], look: [1.0, V + 1.4, 40] },
     { id: 'courtyard', name: 'The village courtyard', cap: 'Whitewashed walls, painted shutters and an old shade tree.', p: [0.6, 44.6], look: [0, V + 2.6, 60] },
-    { id: 'sunset', name: 'Your seat for the sunset', cap: 'Back on the veranda, in the best seat, as the sun goes down over the bay.', p: [-2.6, -1.7], y: F + 1.17, look: [-2.0, F + 1.3, -40], walk: [-2.6, -1.2], seat: true }];
+    { id: 'sunset', name: 'Your seat for the sunset', cap: 'Back on the veranda, in the best seat, as the sun goes down over the bay.', p: [-2.6, -1.7], y: F + 1.29, look: [-2.0, F + 1.3, -40], walk: [-2.6, -1.2], seat: true }];
 }
 const _cam = new THREE.PerspectiveCamera();
 function poseOf(s) { const y = s.y !== undefined ? s.y : surfaceY(s.p[0], s.p[1]) + 1.6; const pos = new THREE.Vector3(s.p[0], y, s.p[1]); _cam.position.copy(pos); _cam.lookAt(new THREE.Vector3(...s.look)); return { pos, q: _cam.quaternion.clone() }; }
@@ -319,8 +319,12 @@ function initUI() {
   $('sitNow').onclick = sitDown;
   $('seatChips').innerHTML = LOC.seats().map((q, i) => `<button data-seat="${q.id}"${i ? '' : ' class="on"'}>${q.label}</button>`).join('');
   $('sunLede').innerHTML = 'The sun sets at <b id="sunsetAt"></b>. ' + LOC.sunsetLede;
-  $('placeList').innerHTML = Object.values(LOCS).map(l => `<li><button class="spot" data-place="${l.id}">${l.name}${l.id === LOC.id ? ' <small>(you’re here)</small>' : ''}</button></li>`).join('');
-  $('placeList').querySelectorAll('[data-place]').forEach(b => b.onclick = () => switchPlace(b.dataset.place));
+  const drawList = () => { const all = placesShown(LOC.id);
+    $('placeList').innerHTML = all.map(l => `<li><button class="spot" data-place="${l.id}">${l.name}${l.id === LOC.id ? ' <small>(you’re here)</small>' : ''}${isDraft(l.id) ? ' <small>(draft)</small>' : ''}</button></li>`).join('')
+      + `<li><button class="spot" data-drafts="1"><small>${showDrafts() ? 'Hide draft places' : 'Show draft places'}</small></button></li>`;
+    $('placeList').querySelectorAll('[data-place]').forEach(b => b.onclick = () => switchPlace(b.dataset.place));
+    $('placeList').querySelector('[data-drafts]').onclick = () => { showDrafts(!showDrafts()); drawList(); }; };
+  drawList();
   document.querySelectorAll('#modes button[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   $('sunBtn').onclick = () => openSheet('sheetSunset'); $('sun20').onclick = () => startSunsetMode('20'); $('sun10').onclick = () => startSunsetMode('10'); $('sunStop').onclick = stopSunsetMode; document.querySelectorAll('[data-seat]').forEach(b => b.onclick = () => { SEAT_CHOICE = b.dataset.seat; document.querySelectorAll('[data-seat]').forEach(x => x.classList.toggle('on', x === b)); }); $('sunsetAt').textContent = fmtTime(SUNSET_H);
   $('vrSunset').onclick = () => { startSunsetMode('20'); XR.ok ? xrStart() : vrStart(); };
@@ -345,24 +349,28 @@ function initUI() {
 }
 
 let SEAT_CHOICE = 'veranda';
-function BEACH_SEAT() { const x = 6.5, z = -17.62, g = terrainH(x, z); return { p: [x, z], y: g + 1.0, look: [5.0, 1.3, -60], walk: [6.5, -16.85] }; }
+function BEACH_SEAT() { const x = 6.5, z = -17.62, g = terrainH(x, z); return { p: [x, z], y: g + 1.1, look: [5.0, 1.3, -60], walk: [6.5, -16.85] }; }
 function sitAt(s) { if (MODE.cur !== 'walk') setMode('walk'); WALK.x = s.p[0]; WALK.z = s.p[1]; WALK.seat = { eye: s.y - surfaceY(s.p[0], s.p[1]), stand: s.walk }; WALK.y = s.y; WALK.path = null; WALK.vx = WALK.vz = 0; const ps = poseOf(s); [WALK.yaw, WALK.pitch] = yawPitchOf(ps.q); camera.position.set(WALK.x, WALK.y, WALK.z); uiPanel(); }
 function startOnVeranda() { setMode('walk'); WALK.x = 0.3; WALK.z = -1.0; WALK.y = surfaceY(0.3, -1.0) + 1.6; WALK.yaw = Math.atan2(-0.3, 13); WALK.pitch = -0.08; WALK.seat = null; WALK.path = null; TOUR.i = 0; }
 
-function switchPlace(id) { if (!LOCS[id] || (LOC && id === LOC.id)) { closeSheets(); return; } try { localStorage.setItem('vr-place', id); } catch (e) { } try { history.replaceState(null, '', '#' + id); } catch (e) { location.hash = '#' + id; } location.reload(); }
+function switchPlace(id) { if (!LOCS[id] || (LOC && id === LOC.id)) { closeSheets(); return; } if (XR.on && typeof placeSwap === 'function') { placeSwap(id); return; } try { localStorage.setItem('vr-place', id); } catch (e) { } try { history.replaceState(null, '', '#' + id); } catch (e) { location.hash = '#' + id; } location.reload(); }
 function pickLocation() {
   const h = location.hash.slice(1);
   if (h) for (const id in LOCS) { const L = LOCS[id]; if (h === id || h.startsWith(id + '-') || (L.spotIds && L.spotIds.includes(h))) return id; }
   try { const s = localStorage.getItem('vr-place'); if (s && LOCS[s]) return s; } catch (e) { }
   return null;
 }
+// draft places (PLACE_DRAFTS, set in build.py) stay out of the lists unless "Show draft places" is on
+function isDraft(id) { return typeof PLACE_DRAFTS !== 'undefined' && PLACE_DRAFTS.includes(id); }
+function showDrafts(v) { try { if (v !== undefined) localStorage.setItem('places-drafts', v ? '1' : '0'); return localStorage.getItem('places-drafts') === '1'; } catch (e) { return !!v; } }
+function placesShown(cur) { const d = showDrafts(); return Object.values(LOCS).filter(l => d || !isDraft(l.id) || l.id === cur); }
 function showPicker() {
-  return new Promise(res => { const P = $('places'); P.innerHTML = '<h2>Where would you like to go?</h2>' + Object.values(LOCS).map(l => `<button class="placeCard" data-id="${l.id}"><b>${l.name}</b><span>${l.blurb}</span></button>`).join(''); P.style.display = 'flex'; P.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { P.style.display = 'none'; res(b.dataset.id); }); });
+  return new Promise(res => { const P = $('places'); P.innerHTML = '<h2>Where would you like to go?</h2>' + placesShown().map(l => `<button class="placeCard" data-id="${l.id}"><b>${l.name}</b><span>${l.blurb}</span></button>`).join(''); P.style.display = 'flex'; P.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { P.style.display = 'none'; res(b.dataset.id); }); });
 }
 function applyLoc() {
   LAT = LOC.lat; LON = LOC.lon; TZ = LOC.tz; SEA_BEARING = LOC.bearing; ENV.doy = LOC.doy; ENV.hour = LOC.startHour; ENV.weather = LOC.weather;
   Object.assign(SITE, LOC.site); Object.assign(NAV, LOC.nav); Object.assign(PLAN, LOC.plan);
-  document.title = LOC.title; $('brandTxt').textContent = LOC.brand; $('loadBoard').textContent = LOC.brand; $('loadWhere').textContent = LOC.short; document.body.dataset.place = LOC.id;
+  document.title = LOC.title; for (const [k, v] of [['brandTxt', LOC.brand], ['loadBoard', LOC.brand], ['loadWhere', LOC.short]]) { const e = $(k); if (e) e.textContent = v; } document.body.dataset.place = LOC.id;
 }
 
 let TIME_CHOICE = 'now';

@@ -134,12 +134,12 @@ function lsEnvPost(el, sd, dt) {
   renderer.toneMappingExposure = lerp(0.9, 1.0, D) * LK.ex * (LOC.exposure || 1);
 }
 // ---------- viewpoints ----------
-function lsSeatPose(c, look, walk) { return { p: c, y: 1.15, look, walk }; }
+function lsSeatPose(c, look, walk, y) { return { p: c, y: y || 1.24, look, walk }; }
 function lsSpots() { return [
-  Object.assign({ id: 'ls-work', name: 'Your desk', cap: 'The round table by the window: laptop, 15.6" portable monitor, keyboard and mouse. The window is on your right and no direct sun reaches the screens in working hours.', seat: true }, lsSeatPose([2.32, -3.3], [1.5, 0.9, -3.3], [2.9, -3.3])),
+  Object.assign({ id: 'ls-work', name: 'Your desk', cap: 'The round table by the window: laptop, 15.6" portable monitor, keyboard and mouse. The window is on your right and no direct sun reaches the screens in working hours.', seat: true }, lsSeatPose([2.15, -3.3], [1.5, 0.93, -3.3], [2.9, -3.3], 1.24)),
   { id: 'ls-window', name: 'The window', cap: 'At the living-room window: Avenida Duque de Loulé twenty metres below, the pink block opposite.', p: [4.1, -3.0], look: [4.95, 1.75, -4.7] },
   { id: 'ls-kitchen', name: 'The kitchen', cap: 'Nespresso, kettle and toaster on the counter, an induction hob and an oven under it.', p: [1.65, -2.0], look: [1.5, 1.15, -0.3] },
-  Object.assign({ id: 'ls-sofa', name: 'The sofa', cap: 'The grey linen sofa with its mustard cushions, the marble coffee table and the sisal rug.', seat: true }, lsSeatPose([6.2, -2.8], [3.2, 0.95, -3.9], [5.3, -1.6])),
+  Object.assign({ id: 'ls-sofa', name: 'The sofa', cap: 'The grey linen sofa with its mustard cushions, the marble coffee table and the sisal rug.', seat: true }, lsSeatPose([6.2, -2.8], [3.2, 0.95, -3.9], [5.3, -1.6], 1.19)),
   { id: 'ls-bed', name: 'The bedroom', cap: 'A double bed with an olive waffle throw, marble bedside tables, a rattan shade of light and a window onto the avenue.', p: [10.1, -1.0], look: [11.9, 0.7, -2.6] },
   { id: 'ls-bath', name: 'The bathroom', cap: 'Green zellige tiles, a limestone vanity, a walk-in shower and a small window over the avenue.', p: [8.7, -2.3], look: [7.0, 1.0, -2.9] }]; }
 function lsPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, y) => [(x - PLAN.x0) * PLAN.ppm, (-y - PLAN.z0) * PLAN.ppm];

@@ -127,7 +127,7 @@ function pcSoundTick(t) { const N = PCS.next; if (!N) return; const T = ENV.time
   if (T > PCS.mus.next) { if (ENV.el < 1) pcChord(t + 0.1); PCS.mus.next = T + 8; } }
 // ---------- viewpoints ----------
 function pcSpots() { const D = PC.DECK; return [
-  { id: 'pc-seat', name: 'Your seat on the aft deck', cap: 'Champagne on ice, olives and the lantern on the teak table, the marina and Porto Cervo straight ahead.', p: [-0.6, 8.3], y: D + 1.15, look: [-5, -8, -110], walk: [0.45, 7.75], seat: true },
+  { id: 'pc-seat', name: 'Your seat on the aft deck', cap: 'Champagne on ice, olives and the lantern on the teak table, the marina and Porto Cervo straight ahead.', p: [-0.6, 8.3], y: D + 1.23, look: [-5, -8, -110], walk: [0.45, 7.75], seat: true },
   { id: 'pc-stern', name: 'The stern', cap: 'Down on the swim platform, just above the water: reflections, ropes and the hulls rocking gently.', p: [-0.7, 3.25], y: PC.PLAT + 1.62, look: [-0.4, -0.6, -7] },
   { id: 'pc-pontoon', name: 'The pontoon', cap: 'On the pontoon beside the yacht, looking back at her lines in the evening light.', p: [4.45, -0.6], y: PC.PONT + 1.62, look: [0.2, 2.4, 9.5] },
   { id: 'pc-side', name: 'By the salon doors', cap: 'At the side-deck entrance beside the open salon doors, looking back across the seating to the marina.', p: [2.5, 9.6], y: D + 1.62, look: [-3.5, 1.2, -40] }]; }

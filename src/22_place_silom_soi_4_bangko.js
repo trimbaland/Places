@@ -245,7 +245,7 @@ function bkPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 
   PLAN.img = cv; return cv; }
 function bkWalk(x, z) { if (x < -6.9 || x > 7.5) return false; if (z > -2.9 && z < 2.9) return true; if (x > -6.6 && x < -0.8 && z <= -2.9 && z > -4.55) return true; if (x > -2.2 && x < 2.9 && z >= 2.9 && z < 4.6) return true; return false; }
 function bkSpots() { return [
-  { id: 'bk-table', name: 'Your table', cap: 'A cold beer, a cocktail and the whole of Soi 4 glowing down the lane.', p: [-2.62, -2.15], y: 1.17, look: [10, 1.25, -1.6], walk: [-2.62, -1.4], seat: true },
+  { id: 'bk-table', name: 'Your table', cap: 'A cold beer, a cocktail and the whole of Soi 4 glowing down the lane.', p: [-2.62, -2.15], y: 1.25, look: [10, 1.25, -1.6], walk: [-2.62, -1.4], seat: true },
   { id: 'bk-counter', name: 'The bar counter', cap: 'Bottles glowing against the mirror, the taps, the posters and the fan.', p: [-3.6, -3.75], y: 1.6, look: [-4.1, 1.45, -6.5] },
   { id: 'bk-lane', name: 'The middle of the lane', cap: 'String lights, rainbow flags and neon on both sides.', p: [0.6, 0.2], y: 1.65, look: [16, 4.6, 0.2] },
   { id: 'bk-opposite', name: 'The bar opposite', cap: 'Pink and purple light, mirrors and a drag show poster.', p: [0.6, 2.0], y: 1.62, look: [0.4, 1.7, 6.4] }]; }
@@ -258,9 +258,9 @@ defineLoc({
   stages: [['Unpacking the photo textures', 5, () => bkTexLoad()], ['Painting the neon', 8, () => genBkTex()], ['Wiring the signs', 4, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); makeBkMaterials(); }],
     ['Building the soi', 12, () => buildBkLane()], ['Opening the bars', 8, () => { buildBkBars(); buildBkTables(); buildBkSilom(); }]],
   afterMerge: () => { SCENV.ok = true; SCENV.key = ''; bkWorld(); }, update: dt => bkUpdate(dt), spots: () => bkSpots(),
-  seats: () => [{ id: 'main', label: 'Your table outside the bar', spot: 'bk-table' }, { id: 'opp', label: 'A stool across the lane', pose: () => ({ p: [0.9, 3.18], y: 1.12, look: [-6, 2.0, -4.2], walk: [0.9, 2.3] }) }],
+  seats: () => [{ id: 'main', label: 'Your table outside the bar', spot: 'bk-table' }, { id: 'opp', label: 'A stool across the lane', pose: () => ({ p: [0.9, 3.18], y: 1.27, look: [-6, 2.0, -4.2], walk: [0.9, 2.3] }) }],
   start: () => { setMode('walk'); WALK.x = -2.62; WALK.z = -1.4; WALK.y = 1.6; WALK.yaw = -PI / 2; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0;
-    if (!SCENV.QA) { sitAt({ p: [-2.62, -2.15], y: 1.17, look: [10, 1.25, -1.6], walk: [-2.62, -1.4] }); ENV.sunset = null; ENV.hour = 21.5; ENV.rate = 0.0018; BK.auto = true; if (typeof uiTime === 'function') uiTime(); } },
+    if (!SCENV.QA) { sitAt({ p: [-2.62, -2.15], y: 1.25, look: [10, 1.25, -1.6], walk: [-2.62, -1.4] }); ENV.sunset = null; ENV.hour = 21.5; ENV.rate = 0.0018; BK.auto = true; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look. Tap the lane to walk. Tap the drinks menu, or a light to switch it.', groupNames: { string: 'String lights', lanterns: 'Neon', barlamps: 'Bar lights' },
   sunsetLede: 'Sit outside the bar and watch the night begin.', music: 'none', ambience: 'city', planImage: () => bkPlanImage(),
   soundInit: (c, loop) => bkSoundInit(c, loop), soundUpdate: t => bkSoundUpdate(t), soundTick: t => bkSoundTick(t),

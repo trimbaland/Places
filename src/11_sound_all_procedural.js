@@ -4,7 +4,10 @@ function sndPanner(x, y, z, ref) { const p = SND.ctx.createPanner(); p.panningMo
 function sndSetPos(p, x, y, z) { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z); }
 function sndInit() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-  const c = SND.ctx = new AC(), sr = c.sampleRate;
+  // the context is kept when the place changes inside the headset (a new one would need a fresh tap); every looping
+  // source made here is tracked so the old place's sounds can be stopped (sndStopAll)
+  const c = SND.ctx = SND.ctx || new AC(), sr = c.sampleRate;
+  if (!SND.live) { SND.live = new Set(); for (const k of ['createBufferSource', 'createOscillator']) { const f = c[k].bind(c); c[k] = () => { const n = f(); SND.live.add(n); n.addEventListener('ended', () => SND.live.delete(n)); return n; }; } }
   SND.master = c.createGain(); SND.master.gain.value = 0;
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; SND.master.connect(comp); comp.connect(c.destination); SND.comp = comp;
   SND.ambLP = c.createBiquadFilter(); SND.ambLP.type = 'lowpass'; SND.ambLP.frequency.value = 16000; SND.ambLP.connect(SND.master);
@@ -32,7 +35,7 @@ function sndInit() {
     SND.voices.push({ o, f1, f2, g, base: v % 2 ? rnd(180, 230) : rnd(105, 140), next: c.currentTime + rnd(0.2, 3) });
   }
   SND.music = musicInit();
-  SND.ready = true; setInterval(sndTick, 100);
+  SND.ready = true; if (!SND.tick) SND.tick = setInterval(sndTick, 100);
   return true;
 }
 function soundToggle() {
@@ -63,8 +66,9 @@ function sndUpdate(dt) {
   SND.dayF = dayF; SND.night = night;
   if (LOC.soundUpdate) LOC.soundUpdate(t, p, under);
 }
+function sndStopAll() { if (!SND.ctx) return; for (const n of SND.live) { try { n.stop(); } catch (e) { } try { n.disconnect(); } catch (e) { } } SND.live.clear(); for (const k of ['master', 'comp']) try { SND[k] && SND[k].disconnect(); } catch (e) { } }
 function sndTick() {
-  if (!SND.on) return; const c = SND.ctx, t = c.currentTime, p = camera.position;
+  if (!SND.on || !SND.ready) return; const c = SND.ctx, t = c.currentTime, p = camera.position;
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 0.7 * SND.dayF * (1 - ENV.rain) * (1 + 2.2 * sstep(14, 3, ENV.el) * sstep(-5, 0, ENV.el))) { const a = rnd(TAU), r = rnd(8, 35); birdCall(t + 0.05, p.x + Math.cos(a) * r, rnd(4, 11), Math.max(p.z + Math.sin(a) * r, -10)); }
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 1.4 * SND.night) { const a = rnd(TAU), r = rnd(6, 30); frogCroak(t + 0.05, p.x + Math.cos(a) * r, 0.3, Math.max(p.z + Math.sin(a) * r, 4)); }
   if (!LOC.quiet && Math.random() < 0.1 * 0.12) clink(t + 0.05);

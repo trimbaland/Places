@@ -23,7 +23,7 @@ function buildPcWater() {
   PC.reflCam = new THREE.PerspectiveCamera(); PC.reflTM = new THREE.Matrix4(); PC.reflHide = [];
   PC.wU = { tN: { value: TEX.waterN }, tRefl: { value: PC.reflRT.texture }, uTM: { value: PC.reflTM }, uLP: { value: PC.wLP }, uLC: { value: PC.wLC }, uNL: { value: 0 }, uWAmp: { value: 1 } };
   const m = stdMat('pcWater', { color: 0x000000, roughness: 0.9, metalness: 0, envMapIntensity: 0, tile: 1, cast: false }, { key: 'pcwt2', noWet: true, extraUniforms: PC.wU,
-    fragPars: 'uniform sampler2D tN, tRefl; uniform mat4 uTM; uniform vec4 uLP[20]; uniform vec3 uLC[20]; uniform int uNL; uniform float uWAmp; uniform vec3 uAmbCol;\n',
+    fragPars: 'uniform sampler2D tN, tRefl; uniform mat4 uTM; uniform vec4 uLP[20]; uniform vec3 uLC[20]; uniform int uNL; uniform float uWAmp; uniform vec3 uAmbCol;\n' + GLSL_SPECAA,
     afterNormal: `{ vec2 p = vWPos.xz; float t = uTime; float dist = length(vWPos - cameraPosition);
       vec2 n1 = texture2D(tN, p * 0.032 + vec2(t * 0.006, t * 0.004)).xy * 2.0 - 1.0;
       vec2 n2 = texture2D(tN, p * vec2(0.085, 0.11) - vec2(t * 0.007, -t * 0.009)).xy * 2.0 - 1.0;
@@ -36,24 +36,29 @@ function buildPcWater() {
       vec2 bl = vec2(0.0, 0.0035 + 0.006 * smoothstep(8.0, 120.0, dist)); vec3 refl = (texture2D(tRefl, clamp(ruv, vec2(0.001), vec2(0.999))).rgb * 2.0 + texture2D(tRefl, clamp(ruv + bl, vec2(0.001), vec2(0.999))).rgb + texture2D(tRefl, clamp(ruv - bl, vec2(0.001), vec2(0.999))).rgb) * 0.25;
       vec3 body = uAmbCol * vec3(0.05, 0.15, 0.16) + uSunCol * vec3(0.004, 0.016, 0.018) * smoothstep(0.0, 0.25, uSunDir.y);
       vec3 ls = vec3(0.0); vec3 R = reflect(Vw, nW);
-      for (int i = 0; i < 20; i++) { if (i >= uNL) break; vec3 L = uLP[i].xyz - vWPos; float ld = length(L); L /= ld; ls += uLC[i] * pow(max(dot(R, L), 0.0), uLP[i].w) * (30.0 / (15.0 + ld)); }
+      float sv = specVar(nW); for (int i = 0; i < 20; i++) { if (i >= uNL) break; vec3 L = uLP[i].xyz - vWPos; float ld = length(L); L /= ld; ls += uLC[i] * powAA(max(dot(R, L), 0.0), uLP[i].w, sv) * (30.0 / (15.0 + ld)); }
       totalEmissiveRadiance += (refl + ls) * fr + body * (1.0 - fr); }` });
   const g = new THREE.CircleGeometry(9000, 96); g.rotateX(-PI / 2); const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.userData.noEnv = true; mesh.renderOrder = -1; scene.add(mesh); PC.water = mesh;
   mesh.onBeforeRender = (r, sc, cam) => pcReflect(cam);
 }
-// the mirror pass: the scene seen from the camera reflected in the water plane, clipped at the surface, rendered once per frame (once for both eyes in a headset)
+// the mirror pass: the scene seen from the camera reflected in the water plane, clipped at the surface, rendered once per frame.
+// In a headset each eye gets its own mirror: one mirror shared by both eyes puts the reflections at the wrong depth for the
+// right eye, which reads as a blurred, doubled sea. three calls onBeforeRender once per eye, so the uniforms follow the eye.
 function pcReflect(cam) {
-  if (PC.reflBusy || (renderer.xr.isPresenting && PC.reflF === PC.frame)) return; PC.reflF = PC.frame;
+  const xr = renderer.xr.isPresenting, eye = xr && cam.viewport && cam.viewport.x > 0 ? 1 : 0;
+  if (!PC.reflRTs) { PC.reflRTs = [PC.reflRT, PC.reflRT.clone()]; PC.reflTMs = [PC.reflTM, new THREE.Matrix4()]; PC.reflFs = [-1, -1]; }
+  PC.wU.tRefl.value = PC.reflRTs[eye].texture; PC.wU.uTM.value = PC.reflTMs[eye];
+  if (PC.reflBusy || (xr && PC.reflFs[eye] === PC.frame)) return; PC.reflFs[eye] = PC.frame;
   const C = PC.reflCam, cp = new THREE.Vector3().setFromMatrixPosition(cam.matrixWorld); if (cp.y < 0.05) return;
   const rot = new THREE.Matrix4().extractRotation(cam.matrixWorld), look = new THREE.Vector3(0, 0, -1).applyMatrix4(rot).add(cp), up = new THREE.Vector3(0, 1, 0).applyMatrix4(rot);
   C.position.set(cp.x, -cp.y, cp.z); C.up.set(up.x, -up.y, up.z); C.lookAt(look.x, -look.y, look.z); C.near = cam.near; C.far = cam.far; C.updateMatrixWorld(); C.projectionMatrix.copy(cam.projectionMatrix); C.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
-  PC.reflTM.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(C.projectionMatrix).multiply(C.matrixWorldInverse);
+  PC.reflTMs[eye].set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1).multiply(C.projectionMatrix).multiply(C.matrixWorldInverse);
   const pl = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0).applyMatrix4(C.matrixWorldInverse), cv = new THREE.Vector4(pl.normal.x, pl.normal.y, pl.normal.z, pl.constant), P = C.projectionMatrix.elements;
   const q = new THREE.Vector4((Math.sign(cv.x) + P[8]) / P[0], (Math.sign(cv.y) + P[9]) / P[5], -1, (1 + P[10]) / P[14]); cv.multiplyScalar(2 / cv.dot(q)); P[2] = cv.x; P[6] = cv.y; P[10] = cv.z + 1 - 0.003; P[14] = cv.w;
   PC.reflBusy = true; PC.water.visible = false; for (const o of PC.reflHide) o.visible = false;
   const rt = renderer.getRenderTarget(), xe = renderer.xr.enabled, sa = renderer.shadowMap.autoUpdate, tm = renderer.toneMapping;
   renderer.xr.enabled = false; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NoToneMapping;
-  try { renderer.setRenderTarget(PC.reflRT); renderer.state.buffers.depth.setMask(true); renderer.clear(); renderer.render(scene, C); }
+  try { renderer.setRenderTarget(PC.reflRTs[eye]); renderer.state.buffers.depth.setMask(true); renderer.clear(); renderer.render(scene, C); }
   finally { renderer.xr.enabled = xe; renderer.shadowMap.autoUpdate = sa; renderer.toneMapping = tm; renderer.setRenderTarget(rt); if (cam.viewport) renderer.state.viewport(cam.viewport);
     for (const o of PC.reflHide) o.visible = true; PC.water.visible = true; PC.reflBusy = false; } }
 
@@ -177,7 +182,7 @@ function buildPcClouds() {
     for (const c of list) { const n = pos.length / 3, hzA = 1 - Math.exp(-c.d * 0.00005); for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(cx * c.w * 0.5, cy * c.h * 0.5, 0); uv.push(c.fl ? (1 - cx) / 2 : (cx + 1) / 2, (cy + 1) / 2); ctr.push(c.x, c.y, c.z); hz.push(hzA); } idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aC', new THREE.Float32BufferAttribute(ctr, 3)); g.setAttribute('aHz', new THREE.Float32BufferAttribute(hz, 1)); g.setIndex(idx);
     const U = Object.assign({ tC: { value: tex } }, PC.cloudU), m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      vertexShader: 'attribute vec3 aC; attribute float aHz; varying vec2 vUv; varying float vHz; void main(){ vUv = uv; vHz = aHz; vec4 mv = viewMatrix * vec4(aC + cameraPosition * vec3(1.0, 0.0, 1.0), 1.0); mv.xy += position.xy; gl_Position = projectionMatrix * mv; }',
+      vertexShader: 'attribute vec3 aC; attribute float aHz; varying vec2 vUv; varying float vHz;\n' + GLSL_UPRIGHT + 'void main(){ vUv = uv; vHz = aHz; gl_Position = projectionMatrix * viewMatrix * vec4(uprightBB(aC + cameraPosition * vec3(1.0, 0.0, 1.0), position.xy), 1.0); }',
       fragmentShader: 'uniform sampler2D tC; uniform vec3 uCSun, uCAmb, uCHaze; uniform float uCA; varying vec2 vUv; varying float vHz; void main(){ vec4 t = texture2D(tC, vUv); if (t.a < 0.01) discard; vec3 c = mix(uCAmb * 1.05, uCSun * 0.85 + uCAmb * 0.4, t.r); c = mix(c, uCHaze, vHz); gl_FragColor = vec4(c, t.a * uCA);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb *= gl_FragColor.a; }' });
     const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = -5; scene.add(mesh); };
   PC.cloudU = { uGrOn: SHU.uGrOn, uGrLift: SHU.uGrLift, uGrGain: SHU.uGrGain, uGrGam: SHU.uGrGam, uGrSat: SHU.uGrSat, uGrCon: SHU.uGrCon, uGradeN: SHU.uGradeN, uCSun: { value: new THREE.Color(1, 1, 1) }, uCAmb: { value: new THREE.Color(0.5, 0.55, 0.65) }, uCHaze: { value: new THREE.Color(0.7, 0.75, 0.8) }, uCA: { value: 1 } };

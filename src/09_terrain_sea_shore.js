@@ -134,34 +134,36 @@ function buildSea() {
   const mat = new THREE.ShaderMaterial({
     uniforms: WATER.uni, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: 'uniform float uTime; varying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + waveGLSL() + '\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float cr; wp.y+=waveH(wp.xz,uTime,cr); vW=wp.xyz; vCrest=cr; gl_Position=projectionMatrix*viewMatrix*wp; }',
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol,uHazeSun,uAmbCol; uniform float uHazeDen,uHazeSunAmt,uRain;\nuniform sampler2D tN,tDepth,tHor; uniform vec4 uDepthRect; uniform vec4 uLP[16]; uniform vec3 uLC[16]; uniform int uNL;\nvarying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + GLSL_NOISE + GLSL_SKY + waveGLSL() + `
+    extensions: { derivatives: true },
+    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol,uHazeSun,uAmbCol; uniform float uHazeDen,uHazeSunAmt,uRain;\nuniform sampler2D tN,tDepth,tHor; uniform vec4 uDepthRect; uniform vec4 uLP[16]; uniform vec3 uLC[16]; uniform int uNL;\nvarying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + waveGLSL() + `
 void main(){
   vec2 p=vW.xz; float t=uTime; float cr;
   float e=0.15; float h0=waveH(p,t,cr); float hx=waveH(p+vec2(e,0.0),t,cr); float hz=waveH(p+vec2(0.0,e),t,cr);
   vec3 N=normalize(vec3(-(hx-h0)/e,1.0,-(hz-h0)/e));
   vec3 V=vW-cameraPosition; float dist=length(V); V/=dist;
-  float detail=1.0/(1.0+dist*0.015);
+  float fw=length(fwidth(p)); float detail=1.0/(1.0+dist*0.015)*(1.0-smoothstep(0.08,0.5,fw));
   vec3 n1=texture2D(tN,p/7.0+vec2(t*0.012,t*0.008)).xzy*2.0-1.0; vec3 n2=texture2D(tN,p/2.7-vec2(t*0.02,-t*0.015)).xzy*2.0-1.0;
   N=normalize(N+vec3(n1.x+n2.x,0.0,n1.z+n2.z)*0.30*detail);
   if(uRain>0.01){ vec2 c=p*1.6; vec2 id=floor(c); vec2 f=fract(c)-0.5; float hh=h21(id); float ph=fract(t*0.9+hh); vec2 off=vec2(h21(id+1.7),h21(id+3.1))*0.5-0.25; float r=length(f-off); float ring=sin((r-ph*0.45)*70.0)*exp(-abs(r-ph*0.45)*30.0)*(1.0-ph); vec2 dir=(f-off)/max(r,1e-3); N=normalize(N+vec3(dir.x,0.0,dir.y)*ring*0.6*uRain*detail); }
+  float sv=specVar(N);
   vec3 R=reflect(V,N); R.y=abs(R.y)+0.002; R=normalize(R);
   float cosI=max(dot(-V,N),0.0); float F=0.02+0.98*pow(clamp(1.0-cosI,0.0,1.0),5.0);
   vec3 refl=skyFull(R,false);
   float az=atan(R.x,-R.z+(R.z<=0.0?1e-4:-1e-4))/6.28318+0.5; vec4 hz4=texture2D(tHor,vec2(az,0.5)); float hel=hz4.r*0.3; float relv=asin(clamp(R.y,-1.0,1.0));
   float hd=hz4.g*3000.0; vec3 hc=vec3(0.03,0.055,0.03)*(uAmbCol*1.6+uSunCol*max(uSunDir.y,0.0)*0.35); hc=mix(hc,uHazeCol,1.0-exp(-hd*uHazeDen));
   refl=mix(refl,hc,smoothstep(hel+0.004,hel-0.006,relv));
-  float sg=max(dot(R,uSunDir),0.0); refl+=uSunCol*(pow(sg,1400.0)*22.0+pow(sg,120.0)*0.3*(0.25+uSetF))*smoothstep(-0.02,0.02,uSunDir.y)*(1.0-uCloud*0.7);
+  float sg=max(dot(R,uSunDir),0.0); refl+=uSunCol*(powAA(sg,1400.0,sv*4.0)*22.0+powAA(sg,120.0,sv)*0.3*(0.25+uSetF))*smoothstep(-0.02,0.02,uSunDir.y)*(1.0-uCloud*0.7);
   { vec3 sh=normalize(vec3(uSunDir.x,0.0,uSunDir.z)); vec3 rh=normalize(vec3(R.x,0.0,R.z)); float azd=acos(clamp(dot(rh,sh),-1.0,1.0)); float eld=asin(clamp(R.y,-1.0,1.0))-asin(clamp(uSunDir.y,-1.0,1.0));
     float low=smoothstep(0.3,0.0,uSunDir.y)*smoothstep(-0.02,0.01,uSunDir.y); refl+=uSunCol*exp(-azd*azd/0.0025-eld*eld/0.04)*low*1.3*(1.0-uCloud*0.6); }
   { vec3 mh=normalize(vec3(uMoonDir.x,0.0,uMoonDir.z)+vec3(1e-5)); vec3 rh2=normalize(vec3(R.x,0.0,R.z)+vec3(1e-5)); float azm=acos(clamp(dot(rh2,mh),-1.0,1.0)); float elm=asin(clamp(R.y,-1.0,1.0))-asin(clamp(uMoonDir.y,-1.0,1.0)); refl+=vec3(0.75,0.8,0.95)*exp(-azm*azm/0.003-elm*elm/0.05)*uNightF*0.6*(1.0-uCloud*0.7)*step(0.0,uMoonDir.y); }
-  vec3 lsum=vec3(0.0); for(int i=0;i<16;i++){ if(i>=uNL) break; vec3 L=uLP[i].xyz-vW; float ld=length(L); L/=ld; float s=pow(max(dot(R,L),0.0),uLP[i].w); lsum+=uLC[i]*s*(30.0/(10.0+ld)); }
+  vec3 lsum=vec3(0.0); for(int i=0;i<16;i++){ if(i>=uNL) break; vec3 L=uLP[i].xyz-vW; float ld=length(L); L/=ld; float s=powAA(max(dot(R,L),0.0),uLP[i].w,sv); lsum+=uLC[i]*s*(30.0/(10.0+ld)); }
   refl+=lsum;
   vec2 duv=(p-uDepthRect.xy)*uDepthRect.zw; float depth=(duv.x>0.0&&duv.x<1.0&&duv.y>0.0&&duv.y<1.0)?texture2D(tDepth,duv).r*20.0:20.0;
   depth=max(depth+vW.y,0.0);
   vec3 lightC=uSunCol*max(uSunDir.y,0.0)*0.55+uAmbCol*0.9;
   vec3 body=mix(vec3(0.05,0.42,0.40),vec3(0.012,0.075,0.16),smoothstep(0.5,9.0,depth))*lightC;
   float T=exp(-depth*0.38);
-  float fn=vn(p*3.0+vec2(t*0.3,0.0))*0.6+vn(p*7.0-t*0.2)*0.4;
+  float fn=vn(p*3.0+vec2(t*0.3,0.0))*0.6+mix(vn(p*7.0-t*0.2),0.5,smoothstep(0.05,0.2,fw))*0.4;
   float foam=smoothstep(0.55,0.95,vCrest)*smoothstep(0.35,0.75,fn);
   foam=max(foam*0.85,(1.0-smoothstep(0.0,0.14,depth))*smoothstep(0.5,0.85,fn)*0.6);
   vec3 foamC=vec3(0.9,0.93,0.93)*(uSunCol*max(uSunDir.y,0.0)*0.5+uAmbCol*0.9);

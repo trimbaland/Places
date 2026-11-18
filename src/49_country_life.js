@@ -43,7 +43,7 @@ function drAction(act) {
 // ---------- viewpoints ----------
 function drCornerSpot() { return DR.xmas ? { name: 'The Christmas tree', cap: 'The tree in the corner, hung with red and gold glass, ribbons and warm little lights, with presents beneath it.', p: [-2.15, -1.4], look: [-3.68, 1.12, -2.68] }
   : { name: 'The writing desk', cap: 'A mahogany writing desk with a leather top, a brass lamp, the inkstand and a few letters, under the portrait of a Georgian lady.', p: [-2.2, 1.75], look: [-2.2, 1.05, 3.4] }; }
-function drSeatPose(c, look) { const ry = Math.atan2(DR.fx - c[0], -3.0 - c[1]); return { p: [c[0] - Math.sin(ry) * 0.1, c[1] - Math.cos(ry) * 0.1], y: 1.13, look, walk: [c[0] + Math.sin(ry) * 0.78, c[1] + Math.cos(ry) * 0.78] }; }
+function drSeatPose(c, look) { const ry = Math.atan2(DR.fx - c[0], -3.0 - c[1]); return { p: [c[0] - Math.sin(ry) * 0.1, c[1] - Math.cos(ry) * 0.1], y: 1.28, look, walk: [c[0] + Math.sin(ry) * 0.78, c[1] + Math.cos(ry) * 0.78] }; }
 function drSpots() { return [
   Object.assign({ id: 'dr-chair', name: 'The fireside armchair', cap: 'The olive velvet wing chair, with tea, shortbread and a novel at your elbow and the fire in front of you.', seat: true }, drSeatPose(DR.chair, [0.62, 0.8, -3.2])),
   { id: 'dr-fire', name: 'The fireplace', cap: 'Oak logs on a deep bed of embers, the carved marble chimneypiece, the mantel clock and the fire irons.', p: [DR.fx - 0.1, -2.05], look: [DR.fx, 0.85, -3.5] },
@@ -170,7 +170,7 @@ defineLoc({
     ['Bringing in the furniture', 10, () => { drFurniture(); drXmas(); }],
     ['Laying the snow', 6, () => { drGarden(); drParkBand(); }]],
   afterMerge: () => { SCENV.ok = true; SCENV.key = ''; drAfterMerge(); }, update: dt => drUpdate(dt), spots: () => drSpots(),
-  seats: () => [{ id: 'main', label: 'The olive velvet armchair', spot: 'dr-chair' }, { id: 'second', label: 'The burgundy armchair', pose: () => drSeatPose(DR.chair2, [0.25, 0.72, -2.95]) }, { id: 'sofa', label: 'The sofa', pose: () => ({ p: [3.5, -1.3], y: 1.12, look: [-2, 1.05, -1.9], walk: [2.55, -0.15] }) }],
+  seats: () => [{ id: 'main', label: 'The olive velvet armchair', spot: 'dr-chair' }, { id: 'second', label: 'The burgundy armchair', pose: () => drSeatPose(DR.chair2, [0.25, 0.72, -2.95]) }, { id: 'sofa', label: 'The sofa', pose: () => ({ p: [3.5, -1.3], y: 1.19, look: [-2, 1.05, -1.9], walk: [2.55, -0.15] }) }],
   start: () => { camera.far = 3000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 0.5; WALK.z = 0.6; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; drUI();
     if (!SCENV.QA) { sitAt(SPOTS[0]); ENV.sunset = null; ENV.hour = 15.5; ENV.rate = 0.0017; DR.auto = true; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look and tap the floor to walk. Tap a lamp or the chandelier to switch it, the fire to poke it, the gramophone for music and the doors to decorate for Christmas.',

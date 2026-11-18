@@ -34,13 +34,14 @@ const QA_STATE = { freeze: false, paused: false };
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error('could not load ' + src)); document.head.appendChild(s); }); }
 async function boot() {
   const bar = document.getElementById('lBar'), txt = document.getElementById('lText');
+  swSnapshot();                                   // the engine as it is before any place runs (15_xr_switch)
   let pid = pickLocation(); if (!pid) pid = await showPicker();
   if (LOCS[pid] && LOCS[pid].stub && typeof PLACE_FILES !== 'undefined' && PLACE_FILES[pid]) {
     txt.textContent = 'Fetching ' + LOCS[pid].name + '…'; bar.style.width = '2%';
     try { await loadScript(PLACE_FILES[pid]); } catch (e) { }
     if (LOCS[pid].stub) { txt.textContent = 'This place could not be loaded. Check the connection and reload.'; window.__qaError = 'place file failed: ' + pid; return; } }
-  LOC = LOCS[pid]; try { localStorage.setItem('vr-place', pid); } catch (e) { } applyLoc();
-  const stages = [['Setting up the renderer', 2, () => initRenderer()], ...LOC.stages,
+  LOC = LOCS[pid]; SW.from = pid; try { localStorage.setItem('vr-place', pid); } catch (e) { } applyLoc();
+  const stages = [['Setting up the renderer', 2, () => { initRenderer(); swSnapRenderer(); }], ...LOC.stages,
     ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
@@ -81,6 +82,7 @@ function setupQA() {
     sim: (sec, dt) => { dt = dt || 0.05; QA_STATE.noRender = true; for (let i = 0, n = Math.round(sec / dt); i < n; i++) step(dt); QA_STATE.noRender = false; return { x: camera.position.x, y: camera.position.y, z: camera.position.z, walk: [WALK.x, WALK.z], path: !!WALK.path, hour: ENV.hour }; },
     motion: qaMotion,
     place: () => LOC.id, qaWalk: () => LOC.qaWalk,
+    swap: (id) => placeSwap(id).then(ok => ({ ok, place: LOC.id, err: window.__qaError || null, calls: renderer.info.render.calls, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures, progs: renderer.info.programs ? renderer.info.programs.length : -1 })),
     walkAt: (x, z, yaw) => { setMode('walk'); WALK.x = x; WALK.z = z; WALK.y = surfaceY(x, z) + 1.6; WALK.yaw = yaw || 0; WALK.pitch = -0.1; WALK.path = null; WALK.vx = WALK.vz = 0; QA_STATE.noRender = true; step(0.016); QA_STATE.noRender = false; return true; },
     project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
     audio: qaAudio,

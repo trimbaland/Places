@@ -20,6 +20,16 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);float a=h21(i),b=h
 float fbm5(vec2 p){float s=0.0,a=0.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.07+vec2(1.7,9.2);a*=0.5;}return s;}
 float fbm3(vec2 p){float s=0.0,a=0.5;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.07+vec2(1.7,9.2);a*=0.5;}return s*1.14;}
 `;
+// Distant cards (clouds): turn to face the viewer about the vertical axis only, in world space. A view-space billboard
+// (mv.xy += offset) stays square to the screen, so in a headset it rolls with every tilt of the head.
+const GLSL_UPRIGHT = 'vec3 uprightBB(vec3 c, vec2 q){ vec3 tc = cameraPosition - c; vec3 r = normalize(vec3(tc.z, 0.0, -tc.x) + vec3(1e-4, 0.0, 0.0)); return c + r * q.x + vec3(0.0, q.y, 0.0); }\n';
+// Specular anti-aliasing for water and other glossy, bumpy surfaces: widen a highlight by how much the normal changes
+// across one pixel (Kaplanyan-Hill / Toksvig style). Without it, tight sun glints flicker on and off pixel by pixel,
+// which in a headset reads as crawling, pixelated water. specVar(N) is the extra roughness²; powAA keeps the energy.
+const GLSL_SPECAA = `
+float specVar(vec3 N){ vec3 dx = dFdx(N), dy = dFdy(N); return min(0.25, 2.0 * max(dot(dx, dx), dot(dy, dy))); }
+float powAA(float c, float e, float v){ float a2 = 2.0 / (e + 2.0) + v; float e2 = max(2.0 / a2 - 2.0, 1.0); return pow(c, e2) * (e2 + 2.0) / (e + 2.0); }
+`;
 const GLSL_SKY = `
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uDayF; uniform float uSetF; uniform float uNightF; uniform float uCloud; uniform float uCloudDark;
 uniform vec3 uMoonDir; uniform float uFlash; uniform vec2 uCloudOff; uniform vec3 uCloudSun; uniform float uCloudStreak; uniform vec3 uPlanet;
@@ -207,6 +217,7 @@ function patchStd(mat, opt) {
     let vs = 'varying vec3 vWPos;\nuniform float uYOff;\n' + (opt.wind ? WIND_PARS + (opt.wind === 'palm' ? 'attribute vec2 aWind; attribute float aPhase;\n' : '') : '') + (opt.vertPars || '') + sh.vertexShader;
     if (opt.wind) vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + WIND_CODE[opt.wind]);
     if (opt.vertMain) vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + opt.vertMain);
+    if (opt.afterProject) vs = vs.replace('#include <project_vertex>', '#include <project_vertex>\n' + opt.afterProject);
     vs = vs.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{vec4 bw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nbw=instanceMatrix*bw;\n#endif\nvWPos=(modelMatrix*bw).xyz+vec3(0.0,uYOff,0.0);}');
     sh.vertexShader = vs;
     let fs = 'uniform float uCanyon; uniform float uYOff;\n' + PATCH_FRAG_PARS + (opt.fragPars || '') + sh.fragmentShader;

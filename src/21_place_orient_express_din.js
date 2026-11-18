@@ -1,7 +1,7 @@
 // ===================== 21 PLACE: ORIENT EXPRESS DINING CAR, WINTER 1930 =====================
 const OE_HZ0 = { mtn: 0.06, ter: 0.13, leaf: 0.16, imp: 0.16, mid: 0.18, ice: 0.35, stone: 0.2 };
 const OE_PHP = 'uniform sampler2D tCliff, tGran, tSnowP; uniform float uPh;\nvec3 phL(vec3 c) { return c * c; }\n';
-const OE = { phU: { tCliff: { value: null }, tGran: { value: null }, tSnowP: { value: null }, uPh: { value: 0 } }, hz: Object.fromEntries(Object.entries(OE_HZ0).map(([k, v]) => [k, { value: v }])), stormK: 0, frost: 0, q: 1, ft: 1 / 60, scrollU: { value: 0 }, sparkU: { value: 0 }, glow: { value: 0 }, tw: { value: 0 }, V: 15, s: 0, t: 0, tiles: [], near: [], tunS: 2600, tunK: 0, dayK: 1, bear0: 200, steam: [], mtn: [], snd: null, nj: 0 };
+const OE = { phU: { tCliff: { value: null }, tGran: { value: null }, tSnowP: { value: null }, uPh: { value: 0 } }, hz: Object.fromEntries(Object.entries(OE_HZ0).map(([k, v]) => [k, { value: v }])), stormK: 0, frost: 0, q: 1, ft: 1 / 60, scrollU: { value: 0 }, sparkU: { value: 0 }, glow: { value: 0 }, tw: { value: 0 }, V: 13, s: 0, t: 0, tiles: [], near: [], tunS: 2600, tunK: 0, dayK: 1, bear0: 200, steam: [], mtn: [], snd: null, nj: 0 };
 const BAYS = [-7.35, -5.25, -3.15, -1.05, 1.05, 3.15, 5.25, 7.35];
 function oeWalk(x, z) { if (Math.abs(x) > 9.25) return false; if (z > -0.4 && z < 0.6) return true; return x > -8.3 && x < -6.4 && z >= 0.6 && z < 1.15; }
 
@@ -62,6 +62,25 @@ const OE_TER = `float oeSpark = 0.0; { vec2 q = vec2(vWPos.x + uScroll, vWPos.z)
 `;
 const OE_MTN_EMIT = 'totalEmissiveRadiance += vec3(0.5, 0.28, 0.36) * uTw * oeSnow * smoothstep(350.0, 1100.0, oeHt);';
 const OE_VELVET = 'totalEmissiveRadiance += diffuseColor.rgb * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.5) * 0.3;';
+// ---------- motion blur for the scenery passing the windows ----------
+// A headset's display shows each frame as a sharp flash, so a tree 8 m from the track at 15 m/s jumped ~1.5° between
+// frames and strobed. Each vertex is projected twice, now and one frame of travel later, to get its motion on screen in
+// pixels (vMB); the fragment then averages the texture along that motion (more taps the faster it moves) and turns the
+// averaged alpha into coverage (alpha-to-coverage with the headset's MSAA), so a fast tree becomes a soft streak and a
+// slow one stays crisp, with anti-aliased edges. The ballast scrolls its texture instead, so it is blurred in UV.
+const OE_MB = { vertPars: 'uniform vec3 uMB; uniform vec2 uMBRes; varying vec2 vMB;\n',
+  afterProject: '{ vec4 mbw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\n mbw = instanceMatrix * mbw;\n#endif\n mbw = modelMatrix * mbw; mbw.xyz += uMB; vec4 mbc = projectionMatrix * viewMatrix * mbw; vMB = (mbc.xy / mbc.w - gl_Position.xy / gl_Position.w) * 0.5 * uMBRes; float mbl = length(vMB); if (mbl > 90.0) vMB *= 90.0 / mbl; }',
+  fragPars: 'uniform vec2 uMBRes; varying vec2 vMB;\n',
+  mapFrag: `#ifdef USE_MAP
+{ float mbL = length(vMB); vec2 mbD = dFdx(vUv) * vMB.x + dFdy(vUv) * vMB.y; float mbN = clamp(floor(mbL / 2.5) + 1.0, 1.0, 8.0); vec4 mbS = vec4(0.0);
+  for (int i = 0; i < 8; i++) { if (float(i) >= mbN) break; float k = mbN > 1.0 ? float(i) / (mbN - 1.0) - 0.5 : 0.0; vec4 t = texture2D(map, vUv + mbD * k); mbS += vec4(t.rgb * t.a, t.a); }
+  vec4 texelColor = vec4(mbS.rgb / max(mbS.a, 1e-4), mbS.a / mbN); texelColor = mapTexelToLinear(texelColor); diffuseColor *= texelColor;
+#ifdef MB_ALPHA
+  float mbW = mix(0.06, 0.3, clamp(mbL / 16.0, 0.0, 1.0)); diffuseColor.a = smoothstep(MB_ALPHA - mbW, MB_ALPHA + mbW, diffuseColor.a);
+#endif
+}
+#endif` };
+function oeMBMat(m, a) { m.defines = Object.assign(m.defines || {}, { MB_ALPHA: a.toFixed(2) }); m.alphaTest = 0.02; m.alphaToCoverage = true; m.extensions = Object.assign(m.extensions || {}, { derivatives: true }); m.needsUpdate = true; return m; }
 function makeOrientMaterials() {
   if (!MATS.brass) stdMat('brass', { color: 0xc8963c, metalness: 0.9, roughness: 0.3, tile: 1 }, { noWet: true }); if (!MATS.iron) stdMat('iron', { color: 0x222426, metalness: 0.5, roughness: 0.5, tile: 1 }, { noWet: true });
   texMat('mahog', 'mahogT', { tile: 1.2, roughness: 0.75 }); texMat('mahogDark', 'mahogT', { tile: 1.2, roughness: 0.8, color: 0x806458 });
@@ -93,7 +112,9 @@ function makeOrientMaterials() {
   { const [cv, g] = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; return [c, c.getContext('2d')]; })(); g.fillStyle = '#5a5650'; g.fillRect(0, 0, 256, 256); for (let r = 0; r < 8; r++) for (let c2 = -1; c2 < 5; c2++) { const x = c2 * 64 + (r % 2) * 32, y = r * 32, v = 70 + Math.random() * 50; g.fillStyle = `rgb(${v + 10},${v + 6},${v})`; g.fillRect(x + 2, y + 2, 60, 28); } TEX.masonryT = canvasTex(cv); TEX.masonryT.wrapS = TEX.masonryT.wrapT = THREE.RepeatWrapping; TEX.masonryT.repeat.set(0.3, 0.3); }
   stdMat('tunIn', { color: 0x221e1a, roughness: 0.95, side: THREE.BackSide, tile: 1 }, { noWet: true }); stdMat('portalM', { map: TEX.masonryT, color: 0xd8d2ca, roughness: 0.95, side: THREE.DoubleSide, tile: 1 }, { noWet: true });
   stdMat('snowM', { color: 0xe2e8ef, map: TEX.snowT.map, normalMap: TEX.snowT.normal, roughnessMap: TEX.snowT.rough, roughness: 1, tile: 1, cast: false }, { noWet: true, key: 'snw', extraUniforms: { uHazeMul: { value: 0.35 } } });
-  stdMat('ballastM', { map: TEX.ballastT, roughness: 0.95, tile: 1, cast: false }, { noWet: true });
+  if (!OE.mbU) OE.mbU = { uMB: { value: new THREE.Vector3() }, uMBRes: { value: new THREE.Vector2(1, 1) }, uBalMB: { value: 0 } };
+  stdMat('ballastM', { map: TEX.ballastT, roughness: 0.95, tile: 1, cast: false }, { noWet: true, key: 'obal', extraUniforms: OE.mbU, fragPars: 'uniform float uBalMB;\n',
+    mapFrag: '#ifdef USE_MAP\n{ vec4 bs = vec4(0.0); for (int i = 0; i < 8; i++) { float k = float(i) / 7.0 - 0.5; bs += texture2D(map, vUv + vec2(uBalMB * k, 0.0)); } vec4 texelColor = mapTexelToLinear(bs / 8.0); diffuseColor *= texelColor; }\n#endif' });
   SHU.uCanyon.value = 0;
 }
 // ---------- the carriage ----------
@@ -292,14 +313,19 @@ function oeTile(k) { const g = new THREE.Group(); OE.root.add(g); const T = { g,
   { const rg = oeRiverGeo(), m = new THREE.Mesh(rg, MATS.oeIce); m.frustumCulled = false; g.add(m); T.river = rg; }
   for (let h = 0; h < 7; h++) { const m = new THREE.Mesh(OE.chalet, MATS.oeMid); m.add(new THREE.Mesh(OE.chaletWin, OE.villM[h % 6])); const sm = new THREE.Mesh(OE.smokeG, OE.smokeM); sm.position.set(2.5, 10.4, 1.0); sm.renderOrder = 2; m.add(sm); g.add(m); T.houses.push(m); }
   T.church = new THREE.Mesh(OE.church, MATS.oeMid); g.add(T.church); OE.tiles.push(T); return T; }
-function oePlant(ims, list, G0, n, zr, densMul, near) { const cnt = ims.map(() => 0), d = new THREE.Object3D(), col = new THREE.Color();
-  for (let tries = 0; tries < n; tries++) { const sd = rnd() < 0.5 ? -1 : 1, za = zr(sd), lx = rnd(near ? -50 : -150, near ? 50 : 150), gg = G0 + lx; if (rnd() > Math.min(1, oeDens(gg, za, sd) * densMul)) continue; if (list && list(lx, za, sd)) continue;
+// Refilling a far tile (9000 tries at planting trees) took ~11 ms on a desktop and ~30 ms on the Quest: a dropped frame or
+// two every 20 s, and in a headset dropped frames make passing scenery judder. Planting and refills are now generators,
+// run a slice per frame inside a small time budget (oeJobs); the tile being refilled is 1.2 km ahead, in the haze.
+function* oePlantGen(ims, list, G0, n, zr, densMul, near) { const cnt = ims.map(() => 0), d = new THREE.Object3D(), col = new THREE.Color();
+  for (let tries = 0; tries < n; tries++) { if ((tries & 511) === 511) yield; const sd = rnd() < 0.5 ? -1 : 1, za = zr(sd), lx = rnd(near ? -50 : -150, near ? 50 : 150), gg = G0 + lx; if (rnd() > Math.min(1, oeDens(gg, za, sd) * densMul)) continue; if (list && list(lx, za, sd)) continue;
     const y = oeH(gg, za, sd), v = oeVarPick(y); if (cnt[v] >= ims[v].count) continue; const vv = OE_VAR[v], sc = (vv.h[0] + rnd() * (vv.h[1] - vv.h[0])) * (near && za < 15 ? 0.8 : 1);
     d.position.set(lx, y - 0.4, sd * za); d.rotation.set(0, rnd(TAU), 0); d.scale.set(sc * rnd(0.85, 1.15), sc, sc * rnd(0.85, 1.15)); d.updateMatrix(); ims[v].setMatrixAt(cnt[v], d.matrix); col.setRGB(rnd(0.8, 1.08), rnd(0.85, 1.08), rnd(0.8, 1.05)); ims[v].setColorAt(cnt[v], col); cnt[v]++; }
   d.position.set(0, -500, 0); d.scale.set(0.001, 0.001, 0.001); d.updateMatrix(); ims.forEach((im, v) => { for (let i = cnt[v]; i < im.count; i++) im.setMatrixAt(i, d.matrix); im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; }); }
-function oeFillTile(T, G0) { T.G0 = G0; for (const t of T.ter) oeFillTerrain(t.g, G0, t.sd); oeFillRiver(T.river, G0); T.vill = null;
+function oePlant(...a) { for (const _ of oePlantGen(...a)); }
+function oeFillTile(T, G0) { for (const _ of oeFillTileGen(T, G0)); }
+function* oeFillTileGen(T, G0) { T.G0 = G0; for (const t of T.ter) { oeFillTerrain(t.g, G0, t.sd); yield; } oeFillRiver(T.river, G0); yield; T.vill = null;
   if (oeSeg(Math.floor(G0 / OE_SEG)) === 'valley' && rnd() < 0.75) { const sd = rnd() < 0.5 ? -1 : 1, x = rnd(-90, 90); let za = rnd(170, 460); if (sd < 0 && Math.abs(za - oeRiverZ(G0 + x)) < 45) za += 90; T.vill = { sd, x, za }; }
-  const V = T.vill; oePlant(T.ims, (lx, za, sd) => V && sd === V.sd && Math.hypot(lx - V.x, za - V.za) < 80, G0, 9000, () => 55 + Math.pow(rnd(), 1.55) * 1450, 1, false); oeApplyQ(T);
+  const V = T.vill; yield* oePlantGen(T.ims, (lx, za, sd) => V && sd === V.sd && Math.hypot(lx - V.x, za - V.za) < 80, G0, 9000, () => 55 + Math.pow(rnd(), 1.55) * 1450, 1, false); oeApplyQ(T); yield;
   const nH = V ? 3 + Math.floor(rnd() * 5) : 0; T.houses.forEach((m, i) => { m.visible = i < nH; if (m.visible) { const lx = V.x + rnd(-55, 55), za = V.za + rnd(-45, 45); m.position.set(lx, oeH(G0 + lx, za, V.sd) - 0.4, V.sd * za); m.rotation.y = rnd(-0.3, 0.3) + (rnd() < 0.5 ? 0 : PI / 2); const sc = rnd(0.85, 1.2); m.scale.set(sc, sc, sc); m.children[0].material = OE.villM[Math.floor(rnd() * 6)]; } });
   T.church.visible = !!V && rnd() < 0.6; if (T.church.visible) { const lx = V.x + rnd(-30, 30), za = V.za + rnd(-25, 25); T.church.position.set(lx, oeH(G0 + lx, za, V.sd) - 0.4, V.sd * za); T.church.rotation.y = rnd(-0.4, 0.4); } }
 function oeNearTile(k) { const g = new THREE.Group(); OE.root.add(g); const T = { g, k, ims: [], poles: [], rocks: [], banks: [] };
@@ -319,7 +345,7 @@ function oeFillXing(T, G0) { for (const R0 of T.road) { const p = R0.g.attribute
 function oeFillNear(T, G0) { T.G0 = G0; const ty = oeSeg(Math.floor(G0 / OE_SEG)), deep = [-50, 0, 50].some(dx => oeH(G0 + dx, 4, -1) < -3.2);
   T.poles.forEach((p, i) => { p.visible = oeH(G0 + (i ? 25 : -25), 4.9, 1) > -2.6; }); T.wires.visible = T.poles[0].visible && T.poles[1].visible; T.banks.forEach(b => { b.visible = !deep; }); T.fence.visible = !deep && ty === 'valley' && rnd() < 0.5; T.sig.visible = !deep && rnd() < 0.08; T.post.visible = !deep;
   const xing = OE.forceXing ? Math.abs(G0 - OE.s) < 60 : ty === 'valley' && !deep && rnd() < 0.22; T.xing.visible = xing; if (xing) oeFillXing(T, G0);
-  oePlant(T.ims, (lx, za, sd) => (xing && (Math.abs(lx) < 6 || (sd < 0 && Math.abs(lx + 9) < 6 && Math.abs(za - 14) < 6))) || (oeInGallery(G0 + lx) && za < (sd > 0 ? 13 : 9)), G0, 420, sd => sd < 0 ? rnd(7, 62) : rnd(6.5, 62), 1.3, true);
+  oePlant(T.ims, (lx, za, sd) => (xing && (Math.abs(lx) < 6 || (sd < 0 && Math.abs(lx + 9) < 6 && Math.abs(za - 14) < 6))) || (oeInGallery(G0 + lx) && za < (sd > 0 ? 13 : 9)), G0, 420, sd => sd < 0 ? rnd(8.5, 62) : rnd(7.5, 62), 1.3, true);
   for (const m of T.rocks) { const sd = rnd() < 0.5 ? -1 : 1, lx = rnd(-50, 50), za = rnd(7.5, 30); m.position.set(lx, oeH(G0 + lx, za, sd) - 0.3, sd * za); m.rotation.y = rnd(TAU); const sc = rnd(0.6, 1.8); m.scale.set(sc, sc * rnd(0.6, 1), sc); m.visible = oeSeg(Math.floor((G0 + lx) / OE_SEG)) !== 'lake' || sd > 0; } }
 // ---------- set pieces: viaduct and tunnel ----------
 function oeBuildViaduct(k) { const V = OE.via, G0 = k * OE_SEG; if (V.mesh) { V.g.remove(V.mesh); V.mesh.geometry.dispose(); } V.k = k;
@@ -345,9 +371,10 @@ function oeTunnel() { const g = new THREE.Group(), L = 240, y0 = -1.36;
 // ---------- building the world, and moving it ----------
 function oeWorld() {
   OE.root = new THREE.Group(); scene.add(OE.root);
-  TEX.oeFrond = oeFrondTex(); stdMat('oeLeaf', { map: TEX.oeFrond, color: 0xb4d2bc, alphaTest: 0.38, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, tile: 1, cast: false }, { noWet: true, key: 'olf', extraUniforms: { uHazeMul: OE.hz.leaf } });
+  TEX.oeFrond = oeFrondTex(); if (!OE.mbU) OE.mbU = { uMB: { value: new THREE.Vector3() }, uMBRes: { value: new THREE.Vector2(1, 1) }, uBalMB: { value: 0 } };
+  oeMBMat(stdMat('oeLeaf', { map: TEX.oeFrond, color: 0xb4d2bc, alphaTest: 0.38, side: THREE.DoubleSide, vertexColors: true, roughness: 0.85, tile: 1, cast: false }, Object.assign({ noWet: true, key: 'olf2', extraUniforms: Object.assign({ uHazeMul: OE.hz.leaf }, OE.mbU) }, OE_MB)), 0.38);
   OE.tree = OE_VAR.map((v, i) => oeTreeGeo(v.k, 17 + i * 31)); TEX.oeImp = oeBake(OE.tree); OE.star = OE_VAR.map((v, i) => oeStarGeo(i));
-  stdMat('oeImp', { map: TEX.oeImp, color: 0xb4d2bc, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.9, tile: 1, cast: false }, { noWet: true, key: 'oim', extraUniforms: { uHazeMul: OE.hz.imp } });
+  oeMBMat(stdMat('oeImp', { map: TEX.oeImp, color: 0xb4d2bc, alphaTest: 0.3, side: THREE.DoubleSide, roughness: 0.9, tile: 1, cast: false }, Object.assign({ noWet: true, key: 'oim2', extraUniforms: Object.assign({ uHazeMul: OE.hz.imp }, OE.mbU) }, OE_MB)), 0.3);
   OE.chalet = oeChaletGeo(); OE.chaletWin = oeChaletWinGeo(); OE.church = oeChurchGeo(); OE.smokeG = new THREE.PlaneGeometry(2.6, 8); OE.smokeG.translate(0, 4, 0);
   OE.smokeM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: SHU.uTime }, vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
     fragmentShader: 'uniform float uT; varying vec2 vUv; varying vec3 vW; float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); } void main(){ float y = vUv.y, x = vUv.x - 0.5 - 0.25 * y * y + 0.06 * sin(y * 7.0 + uT * 0.8 + vW.z); float w = 0.06 + 0.3 * y; float tx = n(vec2(vUv.x * 3.0 + vW.z, y * 4.0 - uT * 0.35)) * 0.6 + n(vec2(vUv.x * 7.0, y * 9.0 - uT * 0.6)) * 0.4; float a = exp(-x * x / (w * w)) * smoothstep(0.0, 0.08, y) * (1.0 - smoothstep(0.35, 1.0, y)) * smoothstep(0.3, 0.7, tx) * 0.42; gl_FragColor = vec4(vec3(0.82, 0.84, 0.88), a); }' });
@@ -448,20 +475,23 @@ function oeGallery() { const P = [], Sn = [], L = 220, y0 = -1.36; const B = (w,
   B(L, 0.8, 14.2, L / 2, 5.4, 0.5, P); B(L, 7.4, 0.9, L / 2, 1.3, 7.65, P); B(L, 0.7, 0.9, L / 2, 4.65, -6.2, P); for (let x = 2; x < L; x += 7) B(0.9, 6.9, 0.9, x, 1.55, -6.2, P); B(L, 0.25, 14.4, L / 2, 5.93, 0.5, Sn);
   const g = new THREE.Group(), st = new THREE.Mesh(mergeGeos(P), MATS.stoneV), sn = new THREE.Mesh(mergeGeos(Sn), MATS.oeMid); vcolor(sn.geometry, () => lin(0xf2f5f9)); g.add(st); g.add(sn); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); g.visible = false; OE.root.add(g); OE.gal = g; }
 function oeInGallery(G) { const k = Math.floor(G / OE_SEG), t = G - k * OE_SEG; return oeSeg(k) === 'shelf' && t > 105 && t < 345; }
-function oeRefill() { const s = OE.s; for (const T of OE.tiles) { const x = ((T.k * 300 - s) % 2400 + 2400) % 2400 - 1200; oeFillTile(T, x + s); T.lastX = x; T.g.position.x = x; } for (const T of OE.near) { const x = ((T.k * 100 - s) % 600 + 600) % 600 - 300; oeFillNear(T, x + s); T.lastX = x; T.g.position.x = x; } }
+function oeRefill() { const s = OE.s; for (const T of OE.tiles) { T.job = null; const x = ((T.k * 300 - s) % 2400 + 2400) % 2400 - 1200; oeFillTile(T, x + s); T.lastX = x; T.g.position.x = x; } for (const T of OE.near) { const x = ((T.k * 100 - s) % 600 + 600) % 600 - 300; oeFillNear(T, x + s); T.lastX = x; T.g.position.x = x; } }
 function oeJump(g) { OE.V = 0; OE.s = g; oeRefill(); if (OE.via) OE.via.k = null; }   // test hook: stand still at route distance g
 function oeUpdate(dt) {
   OE.t += dt; OE.s += OE.V * dt; const s = OE.s; OE.scrollU.value = s;
-  if (!SCENV.QA && dt > 0 && dt < 0.5) { OE.ft = OE.ft * 0.97 + dt * 0.03; if (OE.t > 10 && OE.ft > 1 / 26 && OE.q > 0.3 && OE.t - (OE.qT || 0) > 4) { OE.q = Math.max(0.3, OE.q - 0.15); OE.qT = OE.t; OE.ft = 1 / 40; OE.tiles.forEach(oeApplyQ); } }
+  if (OE.mbU) { OE.mbU.uMB.value.set(-OE.V * Math.min(dt, 1 / 30), 0, 0); OE.mbU.uBalMB.value = OE.V * Math.min(dt, 1 / 30) / 6;
+    const xc = XR.on && renderer.xr.isPresenting ? renderer.xr.getCamera(camera).cameras[0] : null; if (xc && xc.viewport && xc.viewport.z > 0) OE.mbU.uMBRes.value.set(xc.viewport.z, xc.viewport.w); else renderer.getDrawingBufferSize(OE.mbU.uMBRes.value); }
+  if (!SCENV.QA && dt > 0 && dt < 0.5) { OE.ft = OE.ft * 0.97 + dt * 0.03; if (OE.t > 10 && OE.ft > (XR.on ? 1 / 64 : 1 / 26) && OE.q > 0.3 && OE.t - (OE.qT || 0) > 4) { OE.q = Math.max(0.3, OE.q - 0.15); OE.qT = OE.t; OE.ft = XR.on ? 1 / 72 : 1 / 40; OE.tiles.forEach(oeApplyQ); } }
   SHU.uCloud.value = Math.max(SHU.uCloud.value, 0.34); SHU.uCloudStreak.value = 0.85; SHU.uCloudOff.value.x += OE.V * dt * 0.00004;
   for (const m of OE.mtn) m.position.x = -(s % 12000);
   if (TEX.ballastT) TEX.ballastT.offset.x = (s / 6) % 1;
-  for (const T of OE.tiles) { const x = ((T.k * 300 - s) % 2400 + 2400) % 2400 - 1200; if (T.lastX !== undefined && x > T.lastX + 100) oeFillTile(T, x + s); T.lastX = x; T.g.position.x = x; }
+  for (const T of OE.tiles) { const x = ((T.k * 300 - s) % 2400 + 2400) % 2400 - 1200; if (T.lastX !== undefined && x > T.lastX + 100) { if (T.job) for (const _ of T.job); T.job = oeFillTileGen(T, x + s); } T.lastX = x; T.g.position.x = x; }
+  { const t0 = performance.now(), budget = XR.on ? 2.5 : 4; for (const T of OE.tiles) while (T.job && performance.now() - t0 < budget) if (T.job.next().done) T.job = null; }
   for (const T of OE.near) { const x = ((T.k * 100 - s) % 600 + 600) % 600 - 300; if (T.lastX !== undefined && x > T.lastX + 50) oeFillNear(T, x + s); T.lastX = x; T.g.position.x = x; }
   if (OE.via) { let kg = null; for (let k = Math.floor((s - 700) / OE_SEG); k <= Math.floor((s + 1400) / OE_SEG); k++) if (oeSeg(k) === 'gorge') { kg = k; break; } if (kg !== null && OE.via.k !== kg) oeBuildViaduct(kg); OE.via.g.visible = kg !== null; if (kg !== null) OE.via.g.position.x = kg * OE_SEG - s; }
   if (OE.tun) { if (OE.tunFix) OE.tunS = s - 100; const X = OE.tunS - s; OE.tun.g.position.x = X; OE.tun.g.visible = X < 1500 && X + OE.tun.L > -600; if (X + OE.tun.L < -700) OE.tunS = oeNextTunnel(s + 3000); const cx = camera.position.x; OE.tunK = clamp((cx - X - 2) / 8, 0, 1) * clamp((X + OE.tun.L - cx - 2) / 8, 0, 1); }
   if (OE.root) { const mv = OE.V > 0 ? 1 : 0, t = OE.t; let b = 0; for (const xa of [7.85, 5.35, -5.35, -7.85]) { const d = ((s + xa) % 18.3 + 18.3) % 18.3; b += Math.exp(-d / 0.35); }
-    OE.root.rotation.x = mv * (0.0022 * Math.sin(t * 2.1 + Math.sin(t * 0.37) * 2) + 0.0011 * Math.sin(t * 3.7 + 1.2) + 0.0006 * b); OE.root.position.y = mv * 0.0035 * b; }
+    OE.root.rotation.x = mv * (XR.on ? 0.5 : 1) * (0.0022 * Math.sin(t * 2.1 + Math.sin(t * 0.37) * 2) + 0.0011 * Math.sin(t * 3.7 + 1.2) + 0.0006 * b); OE.root.position.y = mv * 0.0035 * b; }
   if (OE.other) { const o = OE.other; if (!o.on && OE.t > OE.otherT && OE.V > 0) { const tx = OE.tunS - s; if (!(tx < 1700 && tx + 240 > -300)) { const n = 4 + Math.floor(rnd() * 4); o.coaches.forEach((c, i) => { c.visible = i < n; }); o.L = 21 + n * 19.2; o.on = true; o.horned = false; o.g.visible = true; o.g.position.x = 950; } else OE.otherT = OE.t + 20; }
     if (o.on && !o.fixed) { o.g.position.x -= (OE.V + 17) * dt; if (!o.horned && o.g.position.x < 420) { o.horned = true; if (SND.ctx) oeHorn(SND.ctx.currentTime + 0.05, o.g.position.x, 3, -4.3, 0.55, 2600); } if (o.g.position.x + o.L < -350) { o.on = false; o.g.visible = false; OE.otherT = OE.t + rnd(150, 270); } } }
   if (OE.tun) { const X = OE.tunS - s; if (!OE.tunHorn && X < 170 && X > 20 && OE.V > 0) { OE.tunHorn = true; if (SND.ctx) oeHorn(SND.ctx.currentTime + 0.05, 150, 3, 0, 0.4, 1500); } if (X > 400) OE.tunHorn = false; }
@@ -512,7 +542,7 @@ function oePlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 
   g.fillStyle = '#e8e2d4'; g.fillRect(0, 0, W, H); { const [a, b] = T(-9.6, -1.4); g.fillStyle = '#5e1420'; g.fillRect(a, b, 19.2 * PLAN.ppm, 2.8 * PLAN.ppm); }
   g.fillStyle = '#f4f0e6'; for (const xc of BAYS) { let [a, b] = T(xc - 0.46, -1.36); g.fillRect(a, b, 0.92 * PLAN.ppm, 0.82 * PLAN.ppm); if (xc !== -7.35) { [a, b] = T(xc - 0.39, 0.71); g.fillRect(a, b, 0.78 * PLAN.ppm, 0.64 * PLAN.ppm); } } PLAN.img = cv; return cv; }
 function oeSpots() { return [
-  { id: 'oe-table', name: 'The window table', cap: 'Coffee, a silver pot and a French menu, with the Alps sliding past the glass.', p: [0.27, -0.95], y: 1.2, look: [3.2, 1.18, -1.7], walk: [0.27, -0.15], seat: true, sunset: true },
+  { id: 'oe-table', name: 'The window table', cap: 'Coffee, a silver pot and a French menu, with the Alps sliding past the glass.', p: [0.27, -0.95], y: 1.25, look: [3.2, 1.18, -1.7], walk: [0.27, -0.15], seat: true, sunset: true },
   { id: 'oe-view', name: 'At the table', cap: 'Porcelain with gold rims, crystal, and a menu dated the 18th of January 1930. Tap the menu to read it.', p: [0.55, -0.25], y: 1.5, look: [0.95, 0.8, -1.0] },
   { id: 'oe-aisle', name: 'The central aisle', cap: 'Velvet banquettes, mahogany and brass, under the Art Deco lamps.', p: [-3.6, 0.1], look: [9, 1.45, 0.1] },
   { id: 'oe-window', name: 'The opposite window', cap: 'Snowy forests and a far valley on the other side of the train.', p: [-7.35, 0.95], look: [-6.4, 1.25, 9] },
@@ -534,9 +564,9 @@ defineLoc({
   afterMerge: () => { SCENV.ok = true; SCENV.key = ''; OE.tunFix = /tunnel/.test(location.hash); OE.forceXing = /xing/.test(location.hash); const jm = location.hash.match(/-g(\d+)/); if (jm) { OE.s = +jm[1]; OE.V = 0; } oeWorld(); },
   update: dt => oeUpdate(dt),
   spots: () => oeSpots(),
-  seats: () => [{ id: 'main', label: 'The window table', spot: 'oe-table' }, { id: 'opposite', label: 'A table for two across the aisle', pose: () => ({ p: [2.4, 1.0], y: 1.2, look: [9, 1.0, 0.7], walk: [2.4, 0.25] }) }],
+  seats: () => [{ id: 'main', label: 'The window table', spot: 'oe-table' }, { id: 'opposite', label: 'A table for two across the aisle', pose: () => ({ p: [2.4, 1.0], y: 1.25, look: [9, 1.0, 0.7], walk: [2.4, 0.25] }) }],
   start: () => { setMode('walk'); WALK.x = 0.27; WALK.z = -0.15; WALK.y = 1.6; WALK.yaw = -PI / 2; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0;
-    if (!SCENV.QA) { sitAt({ p: [0.27, -0.95], y: 1.2, look: [3.2, 1.18, -1.7], walk: [0.27, -0.15] }); ENV.sunset = { t: 0, dur: 1200, h0: SUNSET_H - 2.25, h1: SUNSET_H + 0.6 }; ENV.rate = 0; ENV.hour = ENV.sunset.h0; ENV.sunMode = '20'; if (typeof uiTime === 'function') uiTime(); } },
+    if (!SCENV.QA) { sitAt({ p: [0.27, -0.95], y: 1.25, look: [3.2, 1.18, -1.7], walk: [0.27, -0.15] }); ENV.sunset = { t: 0, dur: 1200, h0: SUNSET_H - 2.25, h1: SUNSET_H + 0.6 }; ENV.rate = 0; ENV.hour = ENV.sunset.h0; ENV.sunMode = '20'; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look. Tap the aisle to walk. Tap the menu, a lamp, or a window to draw its curtain.',
   groupNames: { string: 'Ceiling lamps', lanterns: 'Table lamps', barlamps: 'Wall lights' }, sunsetLede: 'Choose your table and watch the Alps turn gold as the light fades.',
   music: 'none', ambience: 'train', planImage: () => oePlanImage(),

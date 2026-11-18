@@ -126,7 +126,7 @@ function cpSoundTick(t) { const N = CPS.next; if (!N) return;
   if (t > N.esp) { if (N.esp) cpEspresso(t + 0.05); N.esp = t + rnd(50, 120); } }
 // ---------- viewpoints ----------
 function cpSpots() { return [
-  { id: 'cp-table', name: 'Your table', cap: 'Under the bougainvillea with an espresso and a lemon granita, facing the Faraglioni.', p: [CP.table[0], CP.table[1] + 0.62], y: 1.17, look: [-8, -62, -480], walk: [CP.table[0], CP.table[1] + 1.15], seat: true },
+  { id: 'cp-table', name: 'Your table', cap: 'Under the bougainvillea with an espresso and a lemon granita, facing the Faraglioni.', p: [CP.table[0], CP.table[1] + 0.62], y: 1.28, look: [-8, -62, -480], walk: [CP.table[0], CP.table[1] + 1.15], seat: true },
   { id: 'cp-parapet', name: 'The stone balustrade', cap: 'The cliffs dropping to clear turquoise water, and the boats far below.', p: [6.55, -5.75], y: 1.62, look: [-40, -75, -260] },
   { id: 'cp-lemons', name: 'The lemon trees', cap: 'Ripe lemons, glossy leaves, rosemary and jasmine against the old villa wall.', p: [-5.0, 3.5], y: 1.62, look: [-6.3, 1.45, 3.6] },
   { id: 'cp-counter', name: 'The café counter', cap: 'The espresso machine, cups warming on top and a little case of pastries.', p: [0.1, 4.55], y: 1.62, look: [0.35, 1.15, 6.0] }]; }
@@ -158,7 +158,7 @@ defineLoc({
   afterMerge: () => { }, update: dt => cpUpdate(dt), spots: () => cpSpots(),
   seats: () => [{ id: 'main', label: 'Your table under the pergola', spot: 'cp-table' }],
   start: () => { camera.far = 50000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = CP.table[0]; WALK.z = CP.table[1] + 1.15; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; cpCleanUI();
-    if (!SCENV.QA) { sitAt({ p: [CP.table[0], CP.table[1] + 0.62], y: 1.17, look: [-8, -62, -480], walk: [CP.table[0], CP.table[1] + 1.15] }); ENV.sunset = null; ENV.hour = 16.75; ENV.rate = 0.0052; if (typeof uiTime === 'function') uiTime(); } },
+    if (!SCENV.QA) { sitAt({ p: [CP.table[0], CP.table[1] + 0.62], y: 1.28, look: [-8, -62, -480], walk: [CP.table[0], CP.table[1] + 1.15] }); ENV.sunset = null; ENV.hour = 16.75; ENV.rate = 0.0052; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: '', groupNames: { string: 'Festoon lights', lanterns: 'Table lamps', barlamps: 'Wall lanterns' },
   sunsetLede: 'Sit under the pergola and watch the light turn gold over the Faraglioni.', music: 'none', ambience: 'capri',
   soundInit: (c, loop) => cpSoundInit(c, loop), soundUpdate: t => cpSoundUpdate(t), soundTick: t => cpSoundTick(t),

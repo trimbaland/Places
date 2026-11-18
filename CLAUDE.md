@@ -6,13 +6,14 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v27 (Lisbon flat fixes).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v28 (headset round: seat heights, panel, in-VR switching, water, clouds, OE motion blur).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
 - `tools/build.sh` runs `build.py`, then `node --check` on every bundle. Module names must match `NN_name.js` or the build skips them.
   - The page (`dist/bar-da-praia.html`) holds the engine, the kit, the shared texture library and a manifest of places (name, blurb and spot ids for the picker).
-  - Each place's modules go into `dist/places/<id>.<hash>.js`. `boot()` loads only the picked place's file. Switching place reloads the page.
+  - Each place's modules go into `dist/places/<id>.<hash>.js`. `boot()` loads only the picked place's file. Switching place reloads the page, except inside the headset (see Headset VR).
+  - build.py turns each place file's top-level `const`/`let` into `var` (so a place file can run twice in one page), lists them in `PLACE_VARS`, and lists the engine's own globals in `__ENG` (with `__engGet`/`__engSetLets`). It refuses a top-level place name that clashes with a browser global (`tools/winprops.json`). `DRAFTS` (Bangkok, Porto Cervo) are hidden from the picker unless "Show draft places" is on.
   - **`PLACES` in `build.py` maps each place to its module numbers. A new place must be added there.**
   - Place files are separate scripts. They can use anything in the engine, but not each other's code or data. Something two places need goes in the engine, the kit or the shared library.
 - At runtime three r128 comes from a CDN. The tests serve `vendor/three.min.js` instead.
@@ -28,13 +29,14 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
   - 11 sound.
   - 12 nav grid and collision.
   - 13 modes, tour, walking, UI sheets: `goSpot`, `sitAt`, `switchPlace`.
-  - 14 phone VR, and `14_xr_headset_vr.js` (WebXR hands).
-  - 15 staged loading, main loop, `window.__qa`.
+  - 14 phone VR, `14_xr_headset_vr.js` (WebXR hands, seat heights, foveation) and `14_xr_panel.js` (the in-headset control panel).
+  - 15 staged loading, main loop, `window.__qa`; `15_xr_switch.js`: `placeSwap(id)`, changing place without a reload.
   - 18 photo textures: `phLoad`, `phTile`. `phLoad` falls back to `LIB_TEXP` for any key a place's data lacks.
   - 18 kit (`18_kit.js`): building blocks taken from the country house: walls with world-aligned UVs, bead rectangles, picture frames, table lamps, round tables, armchairs, live fire, cup steam, falling snow, an overcast sky dome and a cube-mapped mirror. The header lists every function.
   - 36: shared texture data: `EX_TEXP` (the extra sheet) and `LIB_TEXP` (mahogany, burr walnut, burgundy velvet, brass, leather, snow, bark, meadow, marble, linen and rattan). They are in the page, so every place can use them.
   - `planeUV`, `planeM`, `boxF` and `aUV` are now in 04 build helpers.
   - 37 physical sky (Rayleigh, Mie and ozone, with a JS twin).
+  - 03 also has `GLSL_UPRIGHT` (`uprightBB`: world-space, vertical-axis billboards for clouds; never offset in view space, it rolls with the head in VR) and `GLSL_SPECAA` (`specVar`, `powAA`: specular anti-aliasing for water). `patchStd` takes `afterProject` (code after `project_vertex`).
 - Place files:
   - Paraty: 19, 34, 35.
   - Paris: 20, 32, 33.
@@ -87,6 +89,16 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - Point lights pass through walls: keep interior light ranges short of the windows, or the garden turns orange.
 - `LOC.quiet` turns off the engine's clinks; silence the murmur in `soundUpdate`.
 
+## Headset VR (v28)
+- Seats: in XR every seat (a spot with `seat: true` and `y`, or a `LOC.seats()` pose) puts the eyes at that seat's `y` whatever the viewer's real chair, via `XR.lift` (worked out on each jump from the head height, kept for turns and glides). Elsewhere a seated viewer (head < 1.32 m, or posture "Sitting") is lifted to `XR_STAND` (1.61 m). Settings on the panel: posture, ±2 cm nudge (`XR.hAdj`, remembered), Recentre.
+- **Seat eye heights: seat cushion top + 0.78 m for a firm chair, + 0.72–0.75 for a soft sofa/armchair you sink into** (Ollie is 1.73 m). `tools/seatprobe.py places` measures every seat (eye above floor, seat, table, and where the table edge is). The table top should be ~0.45–0.55 below the eye and its edge 0.15–0.4 m ahead. v28 raised every place by 5–15 cm (they were all ~0.66 above the seat) and fixed the Lisbon desk eye (it sat behind the chair), Lisbon chair/sofa heights, and the Paris courtyard bench (it faced its own backrest).
+- The panel (`14_xr_panel.js`): canvas texture on a 0.56 × 0.37 m plane, 0.46 m ahead and 0.29 m below the eye, tilted to face you, `depthTest: false`. Fingertip poke (index tip crossing the plane, re-armed at 3 cm) or pinch-ray. Tabs: Places, Time & weather, Viewpoints (spots plus the place's other seats), Settings. Hide → a small round button lower left; a watch button on the back of the left wrist toggles it too. Redraws only on change. `tools/xrpanel.py PLACE SEAT PREFIX` draws the tabs, renders it in place, and pokes it with a fake fingertip.
+- Rendering: framebuffer scale 1.0 (was 0.85) and dynamic foveation (`xrFoveate`: starts 0.25, steps up when frames run long, down after 6 s of headroom; it was fixed at 1, which made the periphery and water blocky).
+- In-VR place switching (`placeSwap`): `swSnapshot()` at boot (before the first place file runs) records every engine global (two levels of plain objects/arrays/maps), the engine's functions (a place may redefine one) and SHU values; `swTeardown()` stops sounds (`sndStopAll`; the AudioContext is kept), removes and disposes everything in the scene but the lights, sky and XR rig, frees render targets held in the old place's vars, nulls those vars, and restores the snapshot. Then the place file runs again and its stages run as in `boot()` (minus the renderer and the 2D UI). When the session ends after a switch the page reloads into the new place (the 2D menus still describe the old one). Test: `python3 tools/swaptest.py first 'p2,p3' PREFIX` (renders each place after an in-page switch; compare with a fresh `rv2.py` render).
+  - A new place must not keep state outside the scene, its own vars, `LOCS` and the engine globals (e.g. no `setInterval`, no listeners that matter in VR), or a switch will leak it.
+- Porto Cervo's water mirror now renders per eye in XR (`PC.reflRTs[eye]`); one mirror for both eyes put the reflections at the wrong depth for the right eye.
+- Orient Express: tile refills are generators run in a 2.5 ms budget per frame (`T.job`); the near trees, far impostors and ballast have screen-space motion blur (`OE_MB`, `oeMBMat`: alpha-to-coverage); the train runs at 13 m/s (was 15), near trees start 8.5 m from the track on the window side, and the carriage rocks half as much in a headset.
+
 ## Testing (swiftshader is slow: about 1–3 min per boot, so batch views into one call)
 - `python3 tools/rv2.py PLACE PREFIX '{"name": VIEW, ...}'` writes `/tmp/PREFIX<name>.jpg`.
   - VIEW keys:
@@ -116,7 +128,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 ## Porto Cervo notes
 - World: water at y = 0, aft deck 1.35, swim platform 0.40, pontoon 0.52. The yacht's bow points +Z; you sit facing -Z across the basin to the village (~140 m). The sun sets behind your right shoulder over a channel to the open sea (`SEA_BEARING = sunset az - 125`, set in `pcTexLoad`). Keep the sunset side low (sloops only to starboard), or the deck loses the golden light.
 - The yacht and the six nearest neighbours are in their own groups (`PC.yG`, `PC.boats`) and rock slightly; the camera does not follow, so the motion stays comfortable in VR. The mooring lines are live tubes rebuilt each frame (`pcRopeUpdate`).
-- Water reflections (v25): a true planar mirror. `pcReflect` (51) runs from the water mesh's `onBeforeRender`: it renders the scene from the camera mirrored in y = 0, with an oblique clip at the surface, into `PC.reflRT` (half-float where supported, tone mapping off). It runs once per frame; in a headset it renders once for both eyes (`PC.frame`). `PC.reflHide` keeps the table props out. The water shader samples it with ripple distortion and a small vertical blur, plus a few lamp glints (`PC.gList`). Don't switch on `sceneEnv` here.
+- Water reflections (v25): a true planar mirror. `pcReflect` (51) runs from the water mesh's `onBeforeRender`: it renders the scene from the camera mirrored in y = 0, with an oblique clip at the surface, into `PC.reflRTs[eye]` (half-float where supported, tone mapping off). It runs once per frame, and once per eye in a headset (v28; `PC.frame`). `PC.reflHide` keeps the table props out. The water shader samples it with ripple distortion and a small vertical blur, plus a few lamp glints (`PC.gList`). Don't switch on `sceneEnv` here.
 - The waterfront (v25) is eleven hand-placed houses in `buildPcVillage` (55). There are lit and unlit window glass materials (`pcWinOn`/`pcWinOff`), the shopfronts in each arcade are crops of the `arcade` tile, and the shutters are crops of the `upper` tile. Ollie asked for a handful of well-made buildings rather than dozens of blocks; keep it that way.
 - The aft deck (v25) has an L-banquette (you sit in its return at x -0.6, facing the stern) and a two-seat sofa opposite, round a 1.5 × 0.84 slatted teak table on a slim bronze pedestal. Cushions are `pcCush2` (crowned, navy piping). Contact shadows come from `pcShadowAt`. The overhang ends at z ≈ 7.3 so the seat sees sky. The salon behind the bronze-framed doors is furnished. The port neighbour is a navy motor yacht moored bow-out (`flip`), so its bow sweeps into the seated view.
 - Time runs from 17:30 and holds at 22:00.
@@ -128,6 +140,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - Spots: ls-work (desk, seat), ls-window, ls-kitchen, ls-sofa (seat), ls-bed, ls-bath. Time starts at 09:30 on 23 Feb (doy 54).
 
 ## Open items
-- Frame rate on the Quest is unmeasured on the device. WebXR may be blocked inside the claude.ai viewer (the app's card explains this).
+- Frame rate on the Quest is unmeasured on the device (dynamic foveation and OE's quality guard adapt to it). WebXR works inside the claude.ai viewer on Ollie's Quest (v28 feedback was from there).
+- Next round Ollie wants: overall detail/quality (later, once v28 is stable); Bangkok and Porto Cervo are drafts he isn't happy with.
 - Each place now loads on its own (v23). The page is about 1.15 MB, and place files are 0.4–2 MB. An artifact page is capped at 16 MB but a file at 20 MB, so there is room for dozens of places.
 - In the single-file build, Paris's `lifeUpdate` overrode the engine's for every place, so Paraty's birds never moved. With the split, Paraty gets its own back.

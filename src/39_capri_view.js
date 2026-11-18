@@ -173,8 +173,8 @@ function buildCpSea() {
   CP.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tCoast: { value: CP.coastTex }, uCoastR: { value: new THREE.Vector4(...CP.coastRect) }, uSeaY: { value: CP.SEA }, uBP: { value: BP }, uBQ: { value: BQ } });
   const mat = new THREE.ShaderMaterial({ uniforms: CP.seaU,
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = vec3(wp.x, uSeaY, wp.z); vW.y = wp.y; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + CP_SEA_FRAG,
-    depthWrite: true });
+    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + CP_SEA_FRAG,
+    depthWrite: true, extensions: { derivatives: true } });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); CP.sea = m; }
 const CP_SEA_FRAG = `
 float cpWake(vec2 p, out float trail){ float w = 0.0; trail = 0.0;
@@ -187,21 +187,23 @@ float cpWake(vec2 p, out float trail){ float w = 0.0; trail = 0.0;
 void main(){
   vec2 p = vW.xz; float t = uTime; vec3 V = vW - cameraPosition; float dist = length(V); V /= dist;
   vec2 cu = (p - uCoastR.xy) / uCoastR.zw; vec4 co = (cu.x > 0.0 && cu.x < 1.0 && cu.y > 0.0 && cu.y < 1.0) ? texture2D(tCoast, cu) : vec4(1.0, 1.0, 0.0, 1.0); float dRock = co.g * co.g * 220.0;
-  float det = 1.0 / (1.0 + dist * 0.0035), det2 = 1.0 / (1.0 + dist * 0.012);
+  float fw = length(fwidth(p));                                     // metres of sea under one pixel
+  float det = 1.0 / (1.0 + dist * 0.0035) * (1.0 - smoothstep(0.35, 1.6, fw)), det2 = 1.0 / (1.0 + dist * 0.012) * (1.0 - smoothstep(0.08, 0.45, fw));
   vec3 n1 = texture2D(tN, p / 23.0 + vec2(t * 0.011, t * 0.007)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 7.3 - vec2(t * 0.019, -t * 0.013)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 2.1 + vec2(t * 0.035, t * 0.03)).xzy * 2.0 - 1.0;
   vec3 n4 = texture2D(tN, p / 71.0 - vec2(t * 0.004, t * 0.006)).xzy * 2.0 - 1.0;
   float trail; float wk = cpWake(p, trail);
   vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n4.x, 0.0, n4.z) * 0.22 + vec3(n1.x + n2.x * det, 0.0, n1.z + n2.z * det) * 0.32 * (0.35 + 0.65 * det) + vec3(n3.x, 0.0, n3.z) * 0.22 * det2);
   N = normalize(N + vec3(sin(p.x * 0.9 + t * 3.0), 0.0, cos(p.y * 0.8 - t * 2.6)) * (wk * 0.25 + trail * 0.35) * det);
+  float sv = specVar(N);                                            // how much the normal swings inside this pixel
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.002; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = (0.02 + 0.98 * pow(1.0 - cosI, 5.0)) * 0.82;
   vec3 refl = skyFull(R, false);
   // sun glitter: a rough-ish lobe for the broad sheen and a tight one for the sparkles
-  vec3 H = normalize(uSunDir - V); float nh = max(dot(N, H), 0.0); float rgh = mix(0.035, 0.12, 1.0 - det); float a2 = rgh * rgh; float dd = nh * nh * (a2 - 1.0) + 1.0; float ggx = a2 / (3.14159 * dd * dd);
+  vec3 H = normalize(uSunDir - V); float nh = max(dot(N, H), 0.0); float rgh = mix(0.035, 0.12, 1.0 - det); float a2 = rgh * rgh + sv; float dd = nh * nh * (a2 - 1.0) + 1.0; float ggx = a2 / (3.14159 * dd * dd);
   float sunUp = smoothstep(-0.02, 0.03, uSunDir.y); refl += uSunCol * ggx * 0.012 * sunUp * (1.0 - uCloud * 0.6);
-  { vec3 Hm = normalize(uMoonDir - V); float nm = max(dot(N, Hm), 0.0); float rm = mix(0.045, 0.13, 1.0 - det); float am = rm * rm; float dm = nm * nm * (am - 1.0) + 1.0;
+  { vec3 Hm = normalize(uMoonDir - V); float nm = max(dot(N, Hm), 0.0); float rm = mix(0.045, 0.13, 1.0 - det); float am = rm * rm + sv; float dm = nm * nm * (am - 1.0) + 1.0;
     refl += vec3(0.78, 0.84, 1.0) * am / (3.14159 * dm * dm) * 0.0035 * uNightF * smoothstep(0.0, 0.12, uMoonDir.y); }
-  float sg = max(dot(R, uSunDir), 0.0); float spk = pow(sg, 2200.0) * step(0.62, vn(p * 3.1 + t * 1.7)) * 60.0; refl += uSunCol * spk * sunUp * det;
+  float sg = max(dot(R, uSunDir), 0.0); float spk = powAA(sg, 2200.0, sv * 4.0) * smoothstep(0.58, 0.68, vn(p * 3.1 + t * 1.7)) * 60.0 * (1.0 - smoothstep(0.05, 0.16, fw)); refl += uSunCol * spk * sunUp * det;
   // water colour: turquoise over the pale sea floor near the rocks, cobalt in the deep
   float shallow = exp(-max(dRock + (vn(p * 0.012) - 0.5) * 40.0 + (vn(p * 0.05) - 0.5) * 14.0 - 2.0, 0.0) / 30.0); float vshal = 1.0 - smoothstep(0.5, 8.0, dRock);
   vec3 deep = vec3(0.004, 0.042, 0.15), turq = vec3(0.02, 0.24, 0.27), clear = vec3(0.08, 0.36, 0.33);
@@ -209,7 +211,7 @@ void main(){
   body = mix(body, body * vec3(0.55, 0.62, 0.6), vshal * smoothstep(0.55, 0.8, bed) * 0.8);
   vec3 lightC = uSunCol * max(uSunDir.y, 0.0) * 0.5 + uAmbCol * 0.85; vec3 c = refl * F + body * lightC * (1.0 - F);
   // foam: wash against the rocks and the boats' wakes
-  float fn = vn(p * 0.8 + vec2(t * 0.4, 0.0)) * 0.55 + vn(p * 2.3 - t * 0.5) * 0.45; float surge = 0.5 + 0.5 * sin(t * 0.8 + p.x * 0.05 + p.y * 0.04);
+  float fn = vn(p * 0.8 + vec2(t * 0.4, 0.0)) * 0.55 + mix(vn(p * 2.3 - t * 0.5), 0.5, smoothstep(0.12, 0.4, fw)) * 0.45; float surge = 0.5 + 0.5 * sin(t * 0.8 + p.x * 0.05 + p.y * 0.04);
   float foam = (1.0 - smoothstep(0.3, 1.6 + surge * 1.4, dRock)) * smoothstep(0.45, 0.85, fn) * (0.6 + 0.4 * surge);
   foam = max(foam, clamp(wk * 0.9, 0.0, 1.0) * smoothstep(0.3, 0.7, vn(p * 1.7 + t * 0.6))); foam = max(foam, clamp(trail * 1.1, 0.0, 1.0) * smoothstep(0.25, 0.75, vn(p * 2.2 - t * 0.8)));
   vec3 foamC = vec3(0.92, 0.95, 0.96) * (uSunCol * max(uSunDir.y, 0.0) * 0.55 + uAmbCol * 0.9); c = mix(c, foamC, clamp(foam, 0.0, 1.0) * 0.9 * det2 + clamp(foam, 0.0, 1.0) * 0.4 * (1.0 - det2) * 0.3);
