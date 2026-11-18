@@ -19,7 +19,7 @@ function pcLand(x, z) { const d = -pcWaterSD(x, z); if (d < -1) return -2.5; if 
 function buildPcWater() {
   const N = 20; PC.wLP = Array.from({ length: N }, () => new THREE.Vector4(0, -100, 0, 300)); PC.wLC = Array.from({ length: N }, () => new THREE.Vector3());
   const hf = renderer.capabilities.isWebGL2 && (renderer.extensions.has('EXT_color_buffer_float') || renderer.extensions.has('EXT_color_buffer_half_float'));
-  PC.reflRT = new THREE.WebGLRenderTarget(1024, 1024, { type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
+  PC.reflRT = new THREE.WebGLRenderTarget(1024, 1024, { stencilBuffer: true, type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false });
   PC.reflCam = new THREE.PerspectiveCamera(); PC.reflTM = new THREE.Matrix4(); PC.reflHide = [];
   PC.wU = { tN: { value: TEX.waterN }, tRefl: { value: PC.reflRT.texture }, uTM: { value: PC.reflTM }, uLP: { value: PC.wLP }, uLC: { value: PC.wLC }, uNL: { value: 0 }, uWAmp: { value: 1 } };
   const m = stdMat('pcWater', { color: 0x000000, roughness: 0.9, metalness: 0, envMapIntensity: 0, tile: 1, cast: false }, { key: 'pcwt2', noWet: true, extraUniforms: PC.wU,

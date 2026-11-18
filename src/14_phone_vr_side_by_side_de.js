@@ -20,7 +20,7 @@ async function vrStart() {
   VR.active = true; VR.hasSensor = false; VR.noSensor = false; VR.startT = performance.now(); VR.base = 0; VR.pitch = 0; VR.dwell = 0;
   document.body.classList.add('vr');
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25)); onResize();
-  if (!VR.stereo) { VR.stereo = new THREE.StereoCamera(); VR.stereo.eyeSep = 0.063; const mk = () => { const r = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); r.texture.encoding = THREE.sRGBEncoding; return r; }; VR.rtL = mk(); VR.rtR = mk();
+  if (!VR.stereo) { VR.stereo = new THREE.StereoCamera(); VR.stereo.eyeSep = 0.063; const mk = () => { const r = new THREE.WebGLRenderTarget(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: true }); r.texture.encoding = THREE.sRGBEncoding; return r; }; VR.rtL = mk(); VR.rtR = mk();
     VR.uni = { uVig: { value: 0 }, tL: { value: VR.rtL.texture }, tR: { value: VR.rtR.texture }, uK1: { value: 0.22 }, uK2: { value: 0.18 }, uAsp: { value: 1 }, uDot: { value: new THREE.Color(1, 1, 1) }, uProg: { value: 0 }, uDiv: { value: 0.002 } };
     VR.quad = fsQuad(`uniform sampler2D tL,tR; uniform float uK1,uK2,uAsp,uProg,uDiv,uVig; uniform vec3 uDot; varying vec2 vUv;
 void main(){ bool L=vUv.x<0.5; vec2 e=vec2(L?vUv.x*2.0:(vUv.x-0.5)*2.0,vUv.y); vec2 c=e*2.0-1.0; vec2 cc=c*vec2(uAsp,1.0); float r2=dot(cc,cc)/(1.0+uAsp*uAsp)*2.0;

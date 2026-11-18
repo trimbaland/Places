@@ -239,18 +239,29 @@ function pyCardMesh(list, img, key) {
     ac[i * 3] = c[4]; ac[i * 3 + 1] = c[5]; ac[i * 3 + 2] = c[5] * ta * (c[6] || 1); im.setColorAt(i, new THREE.Color().setScalar(rnd(0.82, 1.04)).multiply(new THREE.Color(1, rnd(0.97, 1.03), rnd(0.9, 1)))); });
   g.setAttribute('aCard', new THREE.InstancedBufferAttribute(ac, 3)); im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; scene.add(im); STATS.draws++; STATS.tris += N * 2; return im;
 }
+// Two cards standing on (almost) the same spot face the camera in the same plane and z-fight: they flicker horribly as
+// soon as the view moves (v33's hill palms stood exactly on forest cards). Every card keeps 2.4 m from every other.
+const PYC_MIN = 2.4;
+function pyCardFree(x, z) { const H = FOREST.cardHash, i = Math.floor(x / PYC_MIN), j = Math.floor(z / PYC_MIN);
+  for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = H.get((i + a) * 100003 + j + b); if (l) for (const q of l) if (Math.hypot(q[0] - x, q[1] - z) < PYC_MIN) return false; } return true; }
+function pyCardTake(x, z) { const H = FOREST.cardHash, k = Math.floor(x / PYC_MIN) * 100003 + Math.floor(z / PYC_MIN); let l = H.get(k); if (!l) H.set(k, l = []); l.push([x, z]); }
+// drawn far to near (as seen from the bar), so where two cards' depths still round to the same value the nearer one wins
+const pySortFar = L => L.sort((a, b) => (b[0] * b[0] + b[2] * b[2]) - (a[0] * a[0] + a[2] * a[2]));
 function pyForestCards(near, far) {
   // card base sinks into the canopy texture so no trunks or bare ground show at the foot
-  const L = [], pushC = (c, hk, u0, u1) => { const h = rawTerrain(c[0], c[2]), H = c[3] * hk * rnd(0.85, 1.15), uw = rnd(u0, u1); L.push([c[0], h - 0.12 * H - 0.8, c[2], H, rnd(0, 1 - uw), uw]); };
+  FOREST.cardHash = new Map();
+  const L = [], pushC = (c, hk, u0, u1) => { if (!pyCardFree(c[0], c[2])) return; pyCardTake(c[0], c[2]); const h = rawTerrain(c[0], c[2]), H = c[3] * hk * rnd(0.85, 1.15), uw = rnd(u0, u1); L.push([c[0], h - 0.12 * H - 0.8, c[2], H, rnd(0, 1 - uw), uw]); };
   // cards are two triangles each, so the hills can be far denser than the old spheres: extra jittered cards fill the gaps
   const FH = pyFarHouseSpots(), clear = (x, z) => !(z < 64 && Math.abs(x) < 78) && !FH.some(q => Math.hypot(q.x - x, q.z - z) < (q.type === 'church' ? 15 : 9.5));
   const jit = (c, r) => { const x = c[0] + rnd(-r, r), z = c[2] + rnd(-r, r); return coastSDFull(x, z) > 9 && rawTerrain(x, z) > 1.5 && clear(x, z) ? [x, 0, z, c[3]] : null; };
   for (const c of near) { pushC(c, 1.75, 0.42, 0.62); for (let k = 0; k < 2; k++) { const e = jit(c, 7.5); if (e) pushC(e, 1.5, 0.45, 0.65); } }
   for (const c of far) { pushC(c, 1.12, 0.5, 0.8); for (let k = 0; k < 2; k++) { const e = jit(c, 17); if (e) pushC(e, 1.0, 0.55, 0.85); } }
-  pyCardMesh(L, PH_IMG.forest, 'pyfc'); FOREST.cards = L.length;
+  pyCardMesh(pySortFar(L), PH_IMG.forest, 'pyfc'); FOREST.cards = L.length;
 }
 function pyPalmCards(hp) {
-  const L = hp.map(c => { const h = rawTerrain(c[0], c[2]); return [c[0], h - 1.0, c[2], rnd(10, 15), 0, 1]; });
-  pyCardMesh(L, PH_IMG.palms, 'pypc');
+  // each palm stands in a gap a few metres from the tree it was picked from, never on top of a forest card
+  const L = []; for (const c of hp) for (let k = 0; k < 8; k++) { const a = rnd(TAU), r = rnd(3, 6.5), x = c[0] + Math.cos(a) * r, z = c[2] + Math.sin(a) * r;
+    if (coastSDFull(x, z) < 9 || !pyCardFree(x, z)) continue; pyCardTake(x, z); L.push([x, rawTerrain(x, z) - 1.0, z, rnd(10, 15), 0, 1]); break; }
+  pyCardMesh(pySortFar(L), PH_IMG.palms, 'pypc'); FOREST.palmCards = L.length;
 }
 

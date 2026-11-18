@@ -393,7 +393,7 @@ function makeMaterials() {
 // ---------- renderer & scene ----------
 function initRenderer() {
   const canvas = document.getElementById('view');
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: false, preserveDrawingBuffer: false });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: true, preserveDrawingBuffer: false });   // stencil: true so the depth buffer is 24-bit, not 16 (v34)
   // in a headset session three swaps every camera for the headset's; passes into render targets (sky, reflections, light probes) must keep their own
   { const rr = renderer.render.bind(renderer); renderer.render = (sc, cam) => { if (renderer.xr.isPresenting && renderer.getRenderTarget() !== null) { renderer.xr.enabled = false; try { rr(sc, cam); } finally { renderer.xr.enabled = true; } } else rr(sc, cam); }; }
   GL2 = renderer.capabilities.isWebGL2;
@@ -505,7 +505,7 @@ function bloomSetup() {
   const mk = (w, h) => new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
   BLOOM.scene = new THREE.Scene(); BLOOM.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const RT = GL2 && THREE.WebGLMultisampleRenderTarget ? THREE.WebGLMultisampleRenderTarget : THREE.WebGLRenderTarget;
-  BLOOM.rt = new RT(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); BLOOM.rt.texture.encoding = THREE.sRGBEncoding;
+  BLOOM.rt = new RT(4, 4, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: true }); BLOOM.rt.texture.encoding = THREE.sRGBEncoding;   // depth+stencil = 24-bit depth (depth alone is 16-bit in r128)
   if (BLOOM.rt.samples !== undefined) BLOOM.rt.samples = 4;
   BLOOM.a = mk(4, 4); BLOOM.b = mk(4, 4); BLOOM.c = mk(4, 4); BLOOM.d = mk(4, 4); BLOOM.e = mk(4, 4); BLOOM.f = mk(4, 4);
   BLOOM.uB = { tSrc: { value: null }, uTh: { value: 0.82 } };
