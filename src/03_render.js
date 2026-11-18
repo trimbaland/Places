@@ -228,6 +228,39 @@ const PATCH_CANYON = `
 const NOISE_P = `float hP(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vnP(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hP(i), hP(i + vec2(1.0, 0.0)), f.x), mix(hP(i + vec2(0.0, 1.0)), hP(i + vec2(1.0, 1.0)), f.x), f.y); }
 `;
+// ---------- cut-out textures with their own mip chain (v32b) ----------
+// The GPU's own mips average a cut-out's alpha towards nothing (so distant leaves thin out and fizz under an alpha test)
+// and mix the colour of the empty background into the edges (pale or dark fringes, whole pale blocks far away). This
+// builds the chain on the CPU instead: colour is averaged by alpha (premultiplied) and pushed outwards into the empty
+// texels, and each level's alpha is rescaled so the share of texels above the cut-off stays what it is at full size.
+function alphaMipTex(src, thr, like) {
+  const im = src && (src.isTexture ? src.image : src); if (!im || !im.width || !im.height) return src && src.isTexture ? src : null;
+  const P2 = n => Math.max(1, Math.min(1024, Math.pow(2, Math.round(Math.log2(n))))), W = P2(im.width), H = P2(im.height);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, W, H);
+  const src8 = cx.getImageData(0, 0, W, H).data, flip = !like || like.flipY !== false;
+  const L = [{ w: W, h: H, p: new Float32Array(W * H * 4) }];
+  for (let y = 0; y < H; y++) { const sy = flip ? H - 1 - y : y; for (let x = 0; x < W; x++) { const i = (y * W + x) * 4, j = (sy * W + x) * 4, a = src8[j + 3] / 255; L[0].p[i] = src8[j] / 255 * a; L[0].p[i + 1] = src8[j + 1] / 255 * a; L[0].p[i + 2] = src8[j + 2] / 255 * a; L[0].p[i + 3] = a; } }
+  while (L[L.length - 1].w > 1 || L[L.length - 1].h > 1) { const s = L[L.length - 1], w = Math.max(1, s.w >> 1), h = Math.max(1, s.h >> 1), p = new Float32Array(w * h * 4), fx = s.w > 1 ? 2 : 1, fy = s.h > 1 ? 2 : 1, k = 1 / (fx * fy);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = (y * w + x) * 4; for (let dy = 0; dy < fy; dy++) for (let dx = 0; dx < fx; dx++) { const q = ((y * fy + dy) * s.w + x * fx + dx) * 4; p[o] += s.p[q] * k; p[o + 1] += s.p[q + 1] * k; p[o + 2] += s.p[q + 2] * k; p[o + 3] += s.p[q + 3] * k; } }
+    L.push({ w, h, p }); }
+  // colour: un-premultiply where there is coverage, otherwise take the (already filled) coarser level's colour
+  for (let l = L.length - 1; l >= 0; l--) { const s = L[l], c = new Float32Array(s.w * s.h * 3), up = L[l + 1];
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const i = y * s.w + x, a = s.p[i * 4 + 3]; let r, g, b;
+      if (up) { const j = Math.min(up.h - 1, y >> 1) * up.w + Math.min(up.w - 1, x >> 1); r = up.c[j * 3]; g = up.c[j * 3 + 1]; b = up.c[j * 3 + 2]; } else { r = g = b = 0.5; }
+      if (a > 1e-4) { const t = Math.min(1, a * 8); r = r * (1 - t) + s.p[i * 4] / a * t; g = g * (1 - t) + s.p[i * 4 + 1] / a * t; b = b * (1 - t) + s.p[i * 4 + 2] / a * t; }
+      c[i * 3] = r; c[i * 3 + 1] = g; c[i * 3 + 2] = b; }
+    s.c = c; }
+  // alpha: keep the coverage above the cut-off constant down the chain
+  const cov = (s, k) => { let n = 0; for (let i = 3; i < s.p.length; i += 4) if (s.p[i] * k > thr) n++; return n / (s.w * s.h); }, c0 = cov(L[0], 1);
+  const mips = L.map((s, l) => { let k = 1; if (l > 0 && c0 > 0) { let lo = 0.25, hi = 8; for (let it = 0; it < 14; it++) { const m = (lo + hi) / 2; if (cov(s, m) < c0) lo = m; else hi = m; } k = (lo + hi) / 2; }
+    const d = new Uint8Array(s.w * s.h * 4); for (let i = 0, n = s.w * s.h; i < n; i++) { d[i * 4] = Math.round(s.c[i * 3] * 255); d[i * 4 + 1] = Math.round(s.c[i * 3 + 1] * 255); d[i * 4 + 2] = Math.round(s.c[i * 3 + 2] * 255); d[i * 4 + 3] = Math.round(Math.min(1, s.p[i * 4 + 3] * k) * 255); }
+    return { data: d, width: s.w, height: s.h }; });
+  const t = new THREE.DataTexture(mips[0].data, W, H, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false;
+  t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(8, MAXANISO || 4);
+  if (like && like.isTexture) { t.wrapS = like.wrapS; t.wrapT = like.wrapT; t.repeat.copy(like.repeat); t.offset.copy(like.offset); t.rotation = like.rotation; t.center.copy(like.center); t.matrixAutoUpdate = like.matrixAutoUpdate; if (!like.matrixAutoUpdate) t.matrix.copy(like.matrix); }
+  else t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  t.needsUpdate = true; return t;
+}
 function patchStd(mat, opt) {
   if (!SHU.uHazeMul) SHU.uHazeMul = { value: 1 };
   if (!SHU.uCanyon) { SHU.uCanyon = { value: 0 }; SHU.uYOff = { value: 0 }; }
@@ -235,7 +268,8 @@ function patchStd(mat, opt) {
   // a2c (v31b): alpha-to-coverage for leaves. Alpha-tested foliage shimmers badly in a headset (every leaf edge is a hard
   // on/off per pixel, and the head never keeps still); this keeps the alpha up through the mips and sharpens it to a
   // one-pixel ramp that the MSAA samples turn into a clean edge. Where there is no MSAA it behaves like the old test.
-  if (opt.a2c && !mat.userData.at0) { mat.userData.at0 = mat.alphaTest || 0.45; mat.alphaTest = 0.02; mat.alphaToCoverage = true; mat.extensions = Object.assign(mat.extensions || {}, { derivatives: true }); }
+  if (opt.a2c && !mat.userData.at0) { mat.userData.at0 = mat.alphaTest || 0.45; mat.alphaTest = 0.02; mat.alphaToCoverage = true; mat.extensions = Object.assign(mat.extensions || {}, { derivatives: true });
+    if (mat.map && !mat.map.isDataTexture) { const nt = alphaMipTex(mat.map, mat.userData.at0, mat.map); if (nt) mat.map = nt; } }
   mat.onBeforeCompile = (sh) => {
     for (const k in SHU) sh.uniforms[k] = SHU[k];
     if (opt.extraUniforms) for (const k in opt.extraUniforms) sh.uniforms[k] = opt.extraUniforms[k];
@@ -251,9 +285,8 @@ function patchStd(mat, opt) {
     if (opt.afterEmissive) fs = fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + opt.afterEmissive);
     fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + PATCH_SITE);
     if (opt.mapFrag) fs = fs.replace('#include <map_fragment>', opt.mapFrag);
-    if (opt.a2c) { const im = mat.map && mat.map.image, tw = (im && im.width) || 512, th = (im && im.height) || 512;
-      fs = fs.replace('#include <alphatest_fragment>', '{ vec2 aq = vUv * vec2(' + tw.toFixed(1) + ',' + th.toFixed(1) + '); vec2 adx = dFdx(aq), ady = dFdy(aq); float aml = max(0.0, 0.5 * log2(max(dot(adx, adx), dot(ady, ady))));' +
-        ' float aa = diffuseColor.a * (1.0 + 0.25 * aml); diffuseColor.a = clamp((aa - ' + mat.userData.at0.toFixed(3) + ') / max(fwidth(aa), 1e-4) + 0.5, 0.0, 1.0); }\n#include <alphatest_fragment>'); }
+    // the mips keep their coverage (alphaMipTex), so the alpha only needs sharpening to a one-pixel ramp for alpha-to-coverage
+    if (opt.a2c) fs = fs.replace('#include <alphatest_fragment>', '{ float aa = diffuseColor.a; diffuseColor.a = clamp((aa - ' + mat.userData.at0.toFixed(3) + ') / max(fwidth(aa), 1e-4) + 0.5, 0.0, 1.0); }\n#include <alphatest_fragment>');
     if (opt.roughFrag) fs = fs.replace('#include <roughnessmap_fragment>', opt.roughFrag);
     if (opt.normalFrag) fs = fs.replace('vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;', opt.normalFrag);
     if (opt.afterNormal) fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + opt.afterNormal);

@@ -220,16 +220,18 @@ const FOREST = {};
 // points up so they light like the canopy on the ground. Alpha-to-coverage gives soft edges with the headset's MSAA.
 function pyCardMesh(list, img, key) {
   const N = list.length; if (!N || !img) return null;
-  const tex = pyImgTex(img === PH_IMG.forest ? 'forest' : 'palms', true), g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0);
+  const tex = alphaMipTex(img, 0.45), g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0);
   const m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.02, roughness: 0.95, metalness: 0 }); m.alphaToCoverage = true; m.name = 'pyCard_' + key; m.extensions = { derivatives: true };
-  const TS = 'vec2(' + img.width.toFixed(1) + ',' + img.height.toFixed(1) + ')';
+
   // the sides of each window are eaten away with noise, so a card never ends in a straight vertical cut through the trees
   patchStd(m, { key, noWet: true, vertPars: 'attribute vec3 aCard; varying vec2 vCard;\n', fragPars: 'varying vec2 vCard;\n' + GLSL_NOISE,
     vertMain: '{ vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vec3 tc = cameraPosition - ip; float a = atan(tc.x, tc.z); float x = transformed.x * aCard.z; transformed = vec3(x * cos(a), transformed.y, -x * sin(a)); vUv = vec2(aCard.x + uv.x * aCard.y, uv.y); vCard = vec2(uv.x, aCard.x * 41.0 + ip.x * 0.13); }',
-    // far away the mips average the leaves' alpha towards nothing and the trees fizz in and out; scale it back up with the
-    // mip level, then sharpen it to a one-pixel ramp that alpha-to-coverage turns into a clean anti-aliased edge
-    mapFrag: 'vec4 texelColor = mapTexelToLinear(texture2D(map, vUv)); vec2 tq = vUv * ' + TS + '; vec2 tdx = dFdx(tq), tdy = dFdy(tq); float mlv = max(0.0, 0.5 * log2(max(dot(tdx, tdx), dot(tdy, tdy))));' +
-      'float ex = min(vCard.x, 1.0 - vCard.x); float nz = vn(vec2(vUv.y * 11.0, vCard.y)) * 0.7 + vn(vec2(vUv.y * 29.0, vCard.y + 7.0)) * 0.3; float ca = texelColor.a * (1.0 + 0.25 * mlv) * clamp(ex / (0.05 + 0.3 * nz), 0.0, 1.0);' +
+    // the texture's own mip chain keeps the trees' coverage and colour at any distance (alphaMipTex); the alpha is then
+    // sharpened to a one-pixel ramp that alpha-to-coverage turns into a clean anti-aliased edge
+    mapFrag: 'vec4 texelColor = mapTexelToLinear(texture2D(map, vUv));' +
+      'float ex = min(vCard.x, 1.0 - vCard.x); float nz = vn(vec2(vUv.y * 11.0, vCard.y)) * 0.7 + vn(vec2(vUv.y * 29.0, vCard.y + 7.0)) * 0.3; float ca = texelColor.a * clamp(ex / (0.05 + 0.3 * nz), 0.0, 1.0);' +
+      // a domed, lumpy top per card (a window of a forest wall would otherwise end in a flat lid with square corners)
+      'float cx = 2.0 * vCard.x - 1.0; float topV = 0.93 - 0.34 * pow(abs(cx), 1.7) + 0.09 * (vn(vec2(vCard.x * 4.0, vCard.y + 3.0)) - 0.5) + 0.04 * (vn(vec2(vCard.x * 13.0, vCard.y + 9.0)) - 0.5); ca *= 1.0 - smoothstep(topV - 0.05, topV, vUv.y);' +
       'texelColor.a = clamp((ca - 0.45) / max(fwidth(ca), 1e-4) + 0.5, 0.0, 1.0); diffuseColor *= texelColor;',
     afterProject: 'vNormal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);' });
   const im = new THREE.InstancedMesh(g, m, N), ac = new Float32Array(N * 3), d = new THREE.Object3D(), ta = img.width / img.height;

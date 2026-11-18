@@ -164,7 +164,7 @@ function pyFarHouseSpots() {
   RNG = R0; PY_FARH = L; return L;
 }
 function pyBuildWaterfront() {
-  const t1 = pyImgTex('house1', true), t2 = pyImgTex('house2', true), tc = pyImgTex('church', true);
+  const t1 = pyImgTex('house1', true), t2 = pyImgTex('house2', true), tc = alphaMipTex(PH_IMG.church, 0.5);
   const M1 = stdMat('pyH1', { map: t1, roughness: 0.9, metalness: 0, vertexColors: true }, { key: 'pyh1', noWet: true });
   const M2 = stdMat('pyH2', { map: t2, roughness: 0.9, metalness: 0, vertexColors: true }, { key: 'pyh2', noWet: true });
   const MC = stdMat('pyCh', { map: tc, roughness: 0.9, metalness: 0, alphaTest: 0.5 }, { key: 'pych', noWet: true }); MC.alphaToCoverage = true;
