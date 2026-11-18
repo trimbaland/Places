@@ -96,6 +96,7 @@ async function xrStart() {
   renderer.setAnimationLoop(xrLoop);
 }
 function xrEnd() {
+  renderer.shadowMap.autoUpdate = true;
   XR.on = false; XR.space = null; XR.session = null; XR.loading = null; renderer.setAnimationLoop(null); document.body.classList.remove('xrOn'); if (XR.rig) XR.rig.visible = false;
   // after a place was changed inside the headset the page's own menus still describe the old place: reload into the new one
   if (typeof SW !== 'undefined' && SW.switched) { try { history.replaceState(null, '', '#' + LOC.id); } catch (e) { } location.reload(); return; }
@@ -109,7 +110,8 @@ function xrFoveate(dt) {
   if (dt <= 0 || dt > 0.2 || XR.loading) return; const tgt = 1 / ((XR.session && XR.session.frameRate) || 72);
   XR.ft = XR.ft ? XR.ft * 0.94 + dt * 0.06 : tgt;
   if (XR.ft > tgt * 1.16) { XR.fSlow += dt; XR.fFast = 0; } else if (XR.ft < tgt * 1.04) { XR.fFast += dt; XR.fSlow = 0; } else { XR.fSlow = Math.max(0, XR.fSlow - dt); XR.fFast = 0; }
-  if (XR.fSlow > 0.7 && XR.fov < 1) { if (XR.t - XR.fDownT < 12) XR.fovFloor = Math.min(1, XR.fov + 0.25); XR.fov = Math.min(1, XR.fov + 0.25); XR.fSlow = 0; xrSetFov(XR.fov); }
+  // capped at 0.75: level 1 renders the lens edges so coarsely that skies and water show square blocks
+  if (XR.fSlow > 0.7 && XR.fov < 0.75) { if (XR.t - XR.fDownT < 12) XR.fovFloor = Math.min(0.75, XR.fov + 0.25); XR.fov = Math.min(0.75, XR.fov + 0.25); XR.fSlow = 0; xrSetFov(XR.fov); }
   else if (XR.fFast > 6 && XR.fov > XR.fovFloor) { XR.fov = Math.max(XR.fovFloor, XR.fov - 0.25); XR.fFast = 0; XR.fDownT = XR.t; xrSetFov(XR.fov); }
 }
 function xrLoop(t, frame) {
@@ -118,6 +120,9 @@ function xrLoop(t, frame) {
   if (XR.pending && frame) { const p = XR.gv.call(frame, XR.base); if (p) { const P = XR.pending; XR.pending = null; xrJumpTo(P.x, P.z, P.yaw, P.spot, p); } }
   renderer.xr.getCamera(camera);                      // camera ← the head's pose in the world
   xrFoveate(dt);
+  // the sun's shadow map is redrawn every other frame (36 times a second): the sun barely moves, and the full-scene
+  // shadow pass is one of the costliest parts of a frame
+  XR.fc = (XR.fc || 0) + 1; renderer.shadowMap.autoUpdate = false; if (XR.fc % 2 === 0 || XR.fc < 4) renderer.shadowMap.needsUpdate = true;
   try { step(dt); } catch (e) { if (!xrLoop.warned) { xrLoop.warned = true; console.warn('xr frame skipped:', e); } }
 }
 // put the head at (x, z) on the walking surface; yawW turns the user to face that way (undefined keeps the current turn)

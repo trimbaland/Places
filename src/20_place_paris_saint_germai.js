@@ -2,19 +2,19 @@
 const PX = 5.0, PC = 3.4, BW = 4.2, BC = 2.8;
 function bFZ(x) { return -4.2 + ((-7.1 - x) / 8.9) * pzc(-16); }
 function pzc(x) { return x < -10 ? 0.02 * (x + 10) * (x + 10) : 0; }
-function pCourt(x, z) { return (x >= 5 && x < 15 && z > 3 && z < 5.6) || (x >= 15 && x < 25 && z > -3 && z < 9); }
+function pCourt(x, z) { return false; }   // v30: the passage and courtyard were cut (Ollie: one street)
 function pOpen(x, z) {
   if (Math.abs(x) < PX && z > -24 && z < 18) return true;
   if (z >= 18 && z < 26 && Math.abs(x) < 24) return true;
   if (x <= -PX && x > -30 && Math.abs(z - pzc(x)) < BW) return true;
   if (x > -7.1 && x <= -PX && z > -6.3 && z <= -BW && (-PX - x) + (-BW - z) < 2.1) return true;
   if (z <= -24 && z > -34 && x > -40 && x < 44) return true;
-  if (x <= -30 && x > -40 && z > -150 && z < 150) return true;
+  if (x <= -30 && x > -38.4 && z > -62 && z < 62) return true;   // v30: the quai is now a short street, its far side built up
   return pCourt(x, z);
 }
 function pPlaza(x, z) { return Math.hypot(x + 5, z - 4.2) < 3.0; }
 function pRoad(x, z) { if (pPlaza(x, z)) return false; return (Math.abs(x) < PC && z > -25.6 && z < 24.4) || (z > 19.6 && z < 24.4 && Math.abs(x) < 24) || (x < -PC && x > -31.6 && Math.abs(z - pzc(x)) < BC) || (x < -31.6 && x > -37.6 && z > -150 && z < 150) || (z < -25.6 && z > -32.4 && x > -37.6 && x < 44); }
-function parisSurf(x, z) { if (x > 22.6 && x < 25 && z > 2.5 && z < 5.5) return 0.14 + Math.min(4, Math.floor((x - 22.6) / 0.3) + 1) * 0.15; return pRoad(x, z) ? 0 : 0.14; }
+function parisSurf(x, z) { return pRoad(x, z) ? 0 : 0.14; }
 const PARIS = { lamps: [], trees: [], tables: [], fall: null, pig: null };
 let SIGN = {};
 // ---------- textures ----------
@@ -342,11 +342,8 @@ function parisGround() {
   { const t1 = Math.atan2(2.54, 1.6), t2 = Math.atan2(-1.4, -2.65) - TAU * 0; let a0 = t1; const n = 16, A = t2 - t1 > 0 ? t2 - TAU - t1 : t2 - t1; for (let k = 0; k < n; k++) { const a = t1 + A * k / n, b = t1 + A * (k + 1) / n; curb(-5 + 3 * Math.cos(a), 4.2 + 3 * Math.sin(a), -5 + 3 * Math.cos(b), 4.2 + 3 * Math.sin(b), -5, 4.2); } }
   for (let x = -31.6; x < -3.4; x += 1) { const xb = Math.min(-3.4, x + 1); curb(x, pzc(x) - 2.8, xb, pzc(xb) - 2.8, x, pzc(x) - 3.6); if (xb <= -7.65) curb(x, pzc(x) + 2.8, xb, pzc(xb) + 2.8, x, pzc(x) + 3.6); }
   { const zm0 = pzc(-31.6) - 2.8, zm1 = pzc(-31.6) + 2.8; curb(-31.6, -62, -31.6, -32.4, -30.8, -40); curb(-31.6, -25.6, -31.6, zm0, -30.8, -10); curb(-31.6, zm1, -31.6, 62, -30.8, 20); curb(-37.6, -62, -37.6, 62, -38.6, 0); }
-  SB.add(boxF(0.5, 0.96, 300), MATS.stone, mtx(-40.25, 0.62, 0)); SB.add(boxF(0.6, 5.36, 300), MATS.stone, mtx(-40.3, -2.54, 0)); colSeg(-40, -150, -40, 150, 'parapet');
-  { const rv = new THREE.PlaneGeometry(180, 420); rv.rotateX(-PI / 2); SB.add(rv, MATS.riverM, mtx(-130.6, -5, 10)); SB.add(boxF(0.6, 5.6, 420), MATS.stone, mtx(-190.3, -2.2, 10)); const fb = planeM(240, 420); fb.rotateX(-PI / 2); SB.add(fb, MATS.asphalt, mtx(-310.6, 0.14, 10)); }
+  colSeg(-38.45, -150, -38.45, 150, 'shops');
   curb(-31.6, -25.6, -3.4, -25.6, -8, -24.5); curb(3.4, -25.6, 44, -25.6, 8, -24.5); curb(-31.6, -32.4, 44, -32.4, 0, -33.5);
-  const st = [[22.6, 0.29], [22.9, 0.44], [23.2, 0.59]]; for (const [x, h] of st) SB.add(boxF(0.32, h, 3.0), MATS.stone, mtx(x + 0.16, h / 2, 4.0)); SB.add(boxF(1.5, 0.74, 3.0), MATS.stone, mtx(24.25, 0.37, 4.0));
-  for (const z of [2.4, 5.6]) { SB.add(boxF(2.4, 0.95, 0.2), MATS.stone, mtx(23.8, 0.475, z)); colSeg(22.6, z, 25, z, 'steps'); }
   for (const [x, z] of [[0.9, -7.5], [-1.4, 11.0], [-18, pzc(-18)], [1.2, -29]]) { SB.add(cylG(0.34, 0.34, 0.02, 20), MATS.iron, mtx(x, 0.006, z)); }
 }
 // ---------- the corner's special pieces ----------
@@ -371,7 +368,7 @@ function buildParis() {
   facade([5, -24], [5, -12], { floors: 5, inset: [0.5, 0], stoneM: Hn, rustM: MATS.rustHoney, fwin: 'fwinB', rail: 'railB', curtains: 0.55, D: 9.6, ground: [{ u0: 0.6, u1: 6.4, type: 'shop', paint: 'paintCream', sign2: 0 }, { u0: 8.2, u1: 10.8, type: 'door', h: 3.8, paint: 'pdoorBlue' }], numbers: [[11.2, 0]] });
   facade([5, -12], [5, -6], { floors: 2, stoneM: Cr, shutters: true, shut: 'pshutSage', closed: 0.25, D: 9.6, bay: 2.9, cb: [1], dormer: 'ped', ground: [{ u0: 0.4, u1: 5.6, type: 'bookshop' }] });
   facade([5, -6], [5, 0], { floors: 5, stoneM: Gr, D: 9.6, bay: 2.9, boxes: 0.5, curtains: 0.6, ground: [{ u0: 0.4, u1: 5.6, type: 'boulangerie' }] });
-  facade([5, 0], [5, 9], { floors: 6, fh: [3.4, 3.15, 3.0, 2.9, 2.8, 2.7], stoneM: Cr, fwin: 'fwinB', D: 9.6, ground: [{ u0: 0.4, u1: 2.4, type: 'door', h: 3.6, paint: 'pdoorGreen' }, { u0: 3.0, u1: 5.6, type: 'passage', h: 4.2 }, { u0: 6.1, u1: 8.6, type: 'shop', paint: 'paintGreen', sign2: 1 }], numbers: [[2.75, 1]] });
+  facade([5, 0], [5, 9], { floors: 6, fh: [3.4, 3.15, 3.0, 2.9, 2.8, 2.7], stoneM: Cr, fwin: 'fwinB', D: 9.6, ground: [{ u0: 0.4, u1: 2.4, type: 'door', h: 3.6, paint: 'pdoorGreen' }, { u0: 3.4, u1: 5.2, type: 'door', h: 3.8, paint: 'pdoorBlue' }, { u0: 6.1, u1: 8.6, type: 'shop', paint: 'paintGreen', sign2: 1 }], numbers: [[2.75, 1]] });
   facade([5, 9], [5, 18], { floors: 5, inset: [0, 0.5], stoneM: Hn, rustM: MATS.rustHoney, shutters: true, shut: 'pshutGrey', closed: 0.3, rail: 'railB', ground: [{ u0: 0.8, u1: 5.4, type: 'shop', paint: 'paintOx', sign: 0 }, { u0: 6.4, u1: 8.6, type: 'door', h: 3.6, paint: 'pdoorRed' }], numbers: [[8.95, 2]] });
   facade([-5, -6.3], [-5, -16], { floors: 5, stoneM: Cr, noGroundMass: true, ground: [{ u0: 0.3, u1: 9.4, type: 'cafe', sign: true, bar: true }] });
   facade([-7.1, -4.2], [-5, -6.3], { floors: 5, stoneM: Cr, bay: 2.9, noGroundMass: true, pipes: false, ground: [{ u0: 0.25, u1: 2.72, type: 'cafedoor' }] });
@@ -394,12 +391,11 @@ function buildParis() {
   facade([-30, -60], [-30, -34], { floors: 6, fh: [3.4, 3.15, 3.0, 2.9, 2.8, 2.7], D: 9, inset: [0, 0.5], stoneM: Cr, ground: [{ u0: 4, u1: 10, type: 'shop', paint: 'paintBlue', sign: 2 }, { u0: 14, u1: 16.4, type: 'door', h: 3.8, paint: 'pdoorGreen' }] });
   facade([-30, -150], [-30, -60], { floors: 5, simple: true, D: 9, stoneM: Gr }); facade([-30, 60], [-30, 150], { floors: 5, simple: true, D: 9, stoneM: Gr });
   facade([-30, bz(-30, 1)], [-30, 60], { floors: 6, fh: [3.4, 3.15, 3.0, 2.9, 2.8, 2.7], D: 5.8, inset: [0.5, 0], stoneM: Cr, ground: [{ u0: 3, u1: 9, type: 'shop', paint: 'paintBlue', sign: 2 }, { u0: 14, u1: 16.4, type: 'door', h: 3.8, paint: 'pdoorRed' }, { u0: 24, u1: 30, type: 'shop', paint: 'paintBurg' }] });
-  facade([-205, 230], [-205, 200], { floors: 4, simple: true, D: 10, stoneM: Hn });
-  { const FB = (z1, z0, fl, st, k) => facade([-205, z1], [-205, z0], { floors: fl, fh: fl === 6 ? [3.4, 3.15, 3.0, 2.9, 2.8, 2.7] : undefined, D: 10, stoneM: st, dormer: k % 2 ? 'ped' : undefined, pipes: false, curtains: 0, boxes: 0, litP: 0.68, ground: [] });
-    FB(200, 176, 6, Cr, 0); FB(176, 154, 5, Hn, 1); FB(154, 134, 5, Gr, 2); FB(88, 66, 6, Hn, 3); FB(66, 44, 5, Cr, 4); FB(44, 20, 6, Gr, 5); facade([-205, 20], [-205, -160], { floors: 5, simple: true, D: 10, stoneM: Hn }); }
-  { const lw = planeM(80, 46); lw.rotateX(-PI / 2); SB.add(lw, MATS.plainVC, mtx(-245, 0.16, 111), { color: col(0x55663a) }); const pth = planeM(80, 6); pth.rotateX(-PI / 2); SB.add(pth, MATS.plainVC, mtx(-245, 0.17, 111), { color: col(0xc8b89a) }); for (const x of [-210, -222, -234, -246, -258]) for (const z of [93, 101, 121, 129]) autumnTree(x, z + rnd(-1.5, 1.5)); parisLamp(-206, 107.5); parisLamp(-206, 114.5);
-    for (let k = 0; k < 34; k++) { const x = rnd(-300, -212), z = rnd(80, 142), th = rnd(9, 13), lobes = 3 + (k % 3); SB.add(cylG(0.3, 0.42, th * 0.7, 6), MATS.plainVC, mtx(x, 0.14 + th * 0.35, z), { color: col(0x3a2a1e) });
-      for (let q = 0; q < lobes; q++) { const r = rnd(2.2, 3.4), cw = lumpy(ellG(r, r * rnd(0.6, 0.8), r * rnd(0.8, 1.1), 9, 7), 0.35, 1.2, k * 7 + q); vcolor(cw, (px, py) => mix3(lin(pick([0xa85a2e, 0xb8823a, 0x8a4a2a, 0x7a6a3a, 0x9a7a3e, 0x6a5a34])), lin(0x4a3a24), clamp(0.45 - py / (r * 2.4), 0, 0.5))); SB.add(cw, MATS.plainVC, mtx(x + rnd(-2.8, 2.8), 0.14 + th - rnd(0, 2.5), z + rnd(-2.8, 2.8))); } } }
+  facade([-38.4, 46], [-38.4, 26], { floors: 2, D: 8, stoneM: Gr, shutters: true, shut: 'pshutGrey', closed: 0.3, ground: [{ u0: 3, u1: 9, type: 'shop', paint: 'paintGreen', sign: 1 }, { u0: 12, u1: 14.4, type: 'door', h: 3.8, paint: 'pdoorBlue' }] });
+  facade([-38.4, 26], [-38.4, 4], { floors: 1, noMansard: true, D: 8, stoneM: Cr, ground: [{ u0: 1.5, u1: 8, type: 'shop', paint: 'paintBurg', sign: 0 }, { u0: 9.5, u1: 11.9, type: 'door', h: 3.6, paint: 'pdoorGreen' }, { u0: 13, u1: 20.5, type: 'shop', paint: 'paintBlue', sign: 2 }] });
+  facade([-38.4, 4], [-38.4, -14], { floors: 1, noMansard: true, D: 8, stoneM: Hn, rustM: MATS.rustHoney, ground: [{ u0: 1.5, u1: 8, type: 'shop', paint: 'paintOx', sign: 0 }, { u0: 10, u1: 16.5, type: 'shop', paint: 'paintCream', sign: 1 }] });
+  facade([-38.4, -14], [-38.4, -34], { floors: 4, D: 8, stoneM: Gr, shutters: true, shut: 'pshutSage', closed: 0.35, ground: [{ u0: 3, u1: 9, type: 'shop', paint: 'paintBlack' }, { u0: 12, u1: 14.4, type: 'door', h: 3.8, paint: 'pdoorRed' }] });
+  facade([-38.4, 150], [-38.4, 46], { floors: 5, simple: true, D: 8, stoneM: Gr }); facade([-38.4, -34], [-38.4, -150], { floors: 5, simple: true, D: 8, stoneM: Hn });
   facade([-5.45, -24], [-16, -24], { floors: 6, fh: [3.4, 3.15, 3.0, 2.9, 2.8, 2.7], simple: true, D: 6.5, inset: [0.5, 0], stoneM: Gr, ground: [{ u0: 5.5, u1: 10, type: 'shop', paint: 'paintBlack' }] });
   facade([-16, -24], [-29.55, -24], { floors: 5, simple: true, D: 8, inset: [0, 0.5], stoneM: Hn, ground: [{ u0: 3, u1: 9, type: 'shop', paint: 'paintOx' }] });
   facade([16, -24], [5.45, -24], { floors: 5, simple: true, D: 6.5, inset: [0, 0.5], stoneM: Cr, ground: [{ u0: 1, u1: 5.5, type: 'shop', paint: 'paintOx' }] });
@@ -408,16 +404,11 @@ function buildParis() {
   facade([-14, -34], [14, -34], { floors: 6, fh: [3.4, 3.15, 3.0, 2.9, 2.8, 2.7], simple: true, stoneM: Hn, ground: [{ u0: 4, u1: 12, type: 'shop', paint: 'paintBurg' }, { u0: 16, u1: 24, type: 'shop', paint: 'paintBlack' }] });
   facade([14, -34], [43.55, -34], { floors: 5, simple: true, stoneM: Cr, ground: [{ u0: 5, u1: 12, type: 'shop', paint: 'paintBlue' }, { u0: 18, u1: 25, type: 'shop', paint: 'paintCream' }] });
   facade([44, -34], [44, -24], { floors: 5, simple: true });
-  facade([15, 9], [15, -3], { floors: 5, rear: true, noMansard: true, noMass: true, plaster: 0xe9dcc0, ground: [{ u0: 3.4, u1: 6.0, type: 'passage', h: 4.2, inner: true }, { u0: 0.8, u1: 2.2, type: 'door', h: 2.6, paint: 'pdoorGreen' }] });
-  facade([15, -3], [25, -3], { floors: 5, rear: true, noMansard: true, plaster: 0xdcd2c2, D: 6, shut: 'pshutSage', ground: [{ u0: 2.0, u1: 3.4, type: 'door', h: 2.6, paint: 'pdoorBlue' }] });
-  facade([25, 9], [15, 9], { floors: 4, rear: true, noMansard: true, plaster: 0xeadfc8, D: 6, ground: [{ u0: 6.5, u1: 7.9, type: 'door', h: 2.6, paint: 'pdoorRed' }] });
-  facade([25, -3], [25, 9], { floors: 5, rear: true, noMansard: true, plaster: 0xe2d8c4, D: 6, shut: 'pshutSage', ground: [{ u0: 6.2, u1: 7.8, type: 'door', y0: 0.74, h: 3.3, paint: 'pdoorGreen' }] });
-  cover(5, 3, 15, 5.6, () => 2.6, 1.0);
   ghostSign(10.0, 17.6, -11.97, 0, 7.0, 3.2);
   cafeTerrace();
   for (const [x, z] of [[4.1, -17], [4.1, 12.4], [-4.1, -20], [-4.1, 12.2], [-17, pzc(-17) + 3.45], [-25, pzc(-25) - 3.45], [-9, -25.0], [9, -25.0], [-24, -25.0], [24, -25.0], [-16, -33.0], [16, -33.0], [34, -33.0], [12, 18.8], [-12, 18.8], [7, 25.2], [-9, 25.2], [-38.6, -34], [-38.6, -16], [-38.6, 2], [-38.6, 24], [-38.6, 44]]) parisLamp(x, z);
-  PL.lampA = [-4.1, 3.75, -20]; PL.lampB = [4.1, 3.75, -17]; PL.court = [24.6, 4.3, 6.0]; PL.cafe = [-7.6, 3.0, -9.0];
-  parisWallLantern(4.75, 3.7, 2.7, -PI / 2); parisWallLantern(24.75, 3.9, 6.0, -PI / 2);
+  PL.lampA = [-4.1, 3.75, -20]; PL.lampB = [4.1, 3.75, -17]; PL.cafe = [-7.6, 3.0, -9.0];
+  parisWallLantern(4.75, 3.7, 2.7, -PI / 2);
   morrisColumn(-3.75, 2.75);
   florist(4.55, 6.1, 8.6);
   const bl = [];
@@ -425,18 +416,8 @@ function buildParis() {
   for (let x = -29; x < -16.5; x += 1.6) for (const s of [-1, 1]) if (Math.abs(x + 17) > 0.7 && Math.abs(x + 25) > 0.7 && Math.abs(x + 13.5) > 0.8 && Math.abs(x + 21.5) > 0.8) bollard(bl, x, pzc(x) + s * 3.02);
   PARIS.bollards = bl;
   bicycle(3.85, -1.75, 0.0); bookCart(4.6, -9.0, -PI / 2);
-  for (const [x, s] of [[-13.5, 1]]) autumnTree(x, pzc(x) + s * 3.4); autumnTree(4.15, 14.5); for (const z of [-48, -8, 34, 52]) autumnTree(-38.9, z); for (let z = 20; z < 200; z += 9) autumnTree(-194, z + rnd(-2, 2)); for (let z = 26; z < 200; z += 18) parisLamp(-192.6, z);
-  for (let z = 22; z < 200; z += 6.5) { if (Math.abs((((z - 26) % 18) + 18) % 18 - 9) > 7.5) continue; const x = -198 + rnd(-1, 1), th = rnd(5.5, 7.5); SB.add(cylG(0.18, 0.26, th * 0.6, 6), MATS.plainVC, mtx(x, 0.14 + th * 0.3, z), { color: col(0x3a2a1e) });
-    const pal = pick([[0xc8502a, 0xd87a2a, 0xa83a22], [0x6a8a3a, 0x8aa040, 0x5a7a30], [0xe0a040, 0xd8902a, 0xb87a2a]]); for (let q = 0; q < 3; q++) { const r = rnd(1.6, 2.4), cw = lumpy(ellG(r, r * 0.8, r, 9, 7), 0.3, 1.5, z * 3 + q); vcolor(cw, (px, py) => mix3(lin(pick(pal)), lin(0x3a2a1a), clamp(0.4 - py / (r * 2.4), 0, 0.45))); SB.add(cw, MATS.plainVC, mtx(x + rnd(-1.4, 1.4), 0.14 + th - rnd(0, 1.2), z + rnd(-1.4, 1.4))); } }
-  { const x = -39.15, z = 12.6, ry = PI / 2, y = 0.14; for (let k = 0; k < 3; k++) { const [px, pz] = LW(x, z, ry, 0, -0.15 + k * 0.13); SB.add(boxG(1.6, 0.035, 0.1), MATS.woodWarm, mtx(px, y + 0.45, pz, 0, ry, 0)); } for (let k = 0; k < 2; k++) { const [px, pz] = LW(x, z, ry, 0, 0.24); SB.add(boxG(1.6, 0.08, 0.03), MATS.woodWarm, mtx(px, y + 0.62 + k * 0.16, pz, -0.12, ry, 0)); } for (const s of [-0.7, 0.7]) { const [px, pz] = LW(x, z, ry, s, 0); SB.add(boxG(0.06, 0.45, 0.4), MATS.iron, mtx(px, y + 0.225, pz, 0, ry, 0)); } colRect(x, z, 0.85, 0.25, ry, 'bench'); reg('quai-bench', x, y, z, 0.5, 'none'); }
+  for (const [x, s] of [[-13.5, 1]]) autumnTree(x, pzc(x) + s * 3.4); autumnTree(4.15, 14.5); for (let z = 26; z < 200; z += 18) parisLamp(-192.6, z);
   plaque(-4.98, 3.3, -7.2, PI / 2, 0); plaque(-9.0, 3.3, -4.18, 0, 1); plaque(4.98, 3.3, -3.0, -PI / 2, 0);
-  for (const [x, z, sc, k] of [[16.0, -2.0, 1.1, 'f'], [16.0, 8.0, 1.2, 'h'], [22.2, 1.9, 0.9, 'h'], [22.2, 6.1, 0.9, 'h'], [19.5, -2.2, 1.0, 'f'], [24.2, 8.2, 1.3, 'f'], [24.4, 2.85, 0.6, 'h'], [24.4, 5.15, 0.6, 'h']]) pot(x, z, sc, k);
-  { const x = 19.5, z = 8.45, ry = 0; const y = 0.14; for (let k = 0; k < 3; k++) { const [px, pz] = LW(x, z, ry, 0, -0.15 + k * 0.13); SB.add(boxG(1.6, 0.035, 0.1), MATS.woodWarm, mtx(px, y + 0.45, pz, 0, ry, 0)); } for (let k = 0; k < 2; k++) { const [px, pz] = LW(x, z, ry, 0, 0.24); SB.add(boxG(1.6, 0.08, 0.03), MATS.woodWarm, mtx(px, y + 0.62 + k * 0.16, pz, -0.12, ry, 0)); } for (const s of [-0.7, 0.7]) { const [px, pz] = LW(x, z, ry, s, 0); SB.add(boxG(0.06, 0.45, 0.4), MATS.iron, mtx(px, y + 0.225, pz, 0, ry, 0)); } colRect(x, z, 0.85, 0.25, ry, 'bench'); reg('bench', x, y, z, 0.5, 'none'); }
-  { const ivy = (u0, u1, hMax, vines, place, skip) => { for (let v = 0; v < vines; v++) { let u = rnd(u0, u1), y = 0.15, du = rnd(-0.3, 0.3); const top = rnd(0.45, 1) * hMax;
-      while (y < top) { y += rnd(0.12, 0.2); du = clamp(du + rnd(-0.15, 0.15), -0.5, 0.5); u += du * 0.18; if (u < u0 || u > u1) break; const sp = 0.18 + 0.22 * Math.min(1, y / 2.5);
-        for (let c = 0; c < 3; c++) { const uu = u + rnd(-sp, sp), yy = y + rnd(-0.12, 0.12); if (yy < 0.2 || uu < u0 || uu > u1 || skip(uu, yy)) continue; place(uu, yy, rnd(0.3, 0.55)); } } } };
-    ivy(-2.7, 8.7, 8.0, 14, (z, y, sz) => SB.add(new THREE.PlaneGeometry(sz, sz), MATS.ivy, mtx(24.93 - rnd(0.02, 0.11), y + 0.14, z, rnd(-0.35, 0.35), -PI / 2 + rnd(-0.35, 0.35), rnd(TAU))), (z, y) => (z > 2.9 && z < 5.1 && y < 4.3) || (z > 2.2 && z < 5.8 && y < 1.1));
-    ivy(15.3, 20.5, 5.5, 6, (x, y, sz) => SB.add(new THREE.PlaneGeometry(sz, sz), MATS.ivy, mtx(x, y + 0.14, -2.93 + rnd(0.02, 0.11), rnd(-0.35, 0.35), rnd(-0.35, 0.35), rnd(TAU))), (x, y) => x > 16.9 && x < 18.5 && y < 2.7); }
   facadeIvy([-5, 18], [-5, 4.2], 11.4, 13.6, 9.5, 7, true); facadeIvy([4, 26], [-24, 26], 0.1, 1.5, 12, 6, true); facadeIvy([-5, -16], [-5, -24], 3.45, 4.35, 6.5, 4, false); facadeIvy([-30, -8], [-30, bz(-30, -1)], 8.2, 11.5, 8, 5, true);
   for (const [x, z] of [[4.55, -15.85], [4.55, -12.95], [-4.55, 9.6], [-4.55, 6.4], [-4.75, 25.55], [-7.65, 25.55]]) topiary(x, z);
   hydrangeaTrough(4.6, -18.7); hydrangeaTrough(-4.6, 16.2);
@@ -710,7 +691,7 @@ function citySoundUpdate(t, p) { if (!SND.traffic) return; SND.traffic.g.gain.se
 function citySoundTick(t, p) {
   const c = SND.ctx;
   if (Math.random() < 0.1 / 9) { const g = SND.traffic.g; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.55, t, 1.2); g.gain.setTargetAtTime(0.2, t + 3, 1.5); }
-  if (Math.random() < 0.1 / 35) bikeBell(t + 0.05, rnd(-3, 3), 1.2, rnd(-30, 20));
+  // (v30: the passing cyclists were removed at Ollie's request, and their bells with them)
   if (Math.random() < 0.1 * 0.25 * SND.dayF && PARIS.pigD) { const q = pick(PARIS.pigD); pigeonCoo(t + 0.05, q.c[0], 0.2, q.c[1]); }
   if (Math.random() < 0.1 * 0.3 * SND.dayF && PARIS.trees.length) { const tr = pick(PARIS.trees); sparrow(t + 0.05, tr[0], tr[1], tr[2]); }
   const hr = Math.floor(ENV.hour); if (hr !== SND.lastHour) { SND.lastHour = hr; for (let k = 0; k < 3; k++) churchBell(t + 0.5 + k * 2.4); }
@@ -744,13 +725,7 @@ function makeDrinks() {
   const plate = L([[0, 0], [0.08, 0], [0.095, 0.012], [0.09, 0.014], [0.075, 0.005], [0, 0.005]]), cro = croissantGeo(); const olive = new THREE.SphereGeometry(0.011, 8, 6); olive.scale(1, 0.8, 1.25);
   const steamM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: SHU.uTime, uA: { value: 0.5 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-    fragmentShader: `uniform float uT; uniform float uA; varying vec2 vUv;
-      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y); }
-      void main(){ float y = vUv.y; float x = vUv.x - 0.5 + 0.13 * sin(y * 6.0 + uT * 1.3) * y + 0.05 * sin(y * 13.0 - uT * 2.1) * y; float w = 0.05 + 0.2 * y;
-        float tx = n(vec2(vUv.x * 4.0, y * 3.0 - uT * 0.9)) * 0.6 + n(vec2(vUv.x * 9.0, y * 7.0 - uT * 1.7)) * 0.4;
-        float a = exp(-x * x / (w * w)) * smoothstep(0.0, 0.1, y) * (1.0 - smoothstep(0.4, 1.0, y)) * smoothstep(0.3, 0.75, tx);
-        gl_FragColor = vec4(vec3(0.93), a * uA); }` });
+    fragmentShader: 'uniform float uT; uniform float uA; varying vec2 vUv;\n' + GLSL_STEAM + 'void main(){ gl_FragColor = vec4(vec3(0.93), steamA(vUv, uT) * uA); }' });
   const steamG = new THREE.PlaneGeometry(0.22, 0.42); steamG.translate(0, 0.21, 0);
   const mk = (geo, m, x, y, z, sh) => { const me = new THREE.Mesh(geo, m); me.position.set(x, y, z); me.castShadow = sh !== false; me.receiveShadow = true; return me; };
   for (const [x, y, z, kind] of PARIS.drinks) {
@@ -977,10 +952,7 @@ function parisSpots() {
     { id: 'paris-bookshop', name: 'The bookshop', cap: 'Librairie Colette: a low old building, a green frontage and a cart of second-hand books.', p: [1.2, -8.8], look: [5, 1.9, -9.0] },
     { id: 'paris-boulangerie', name: 'The boulangerie', cap: 'Croissants, tarts and baguettes behind the glass, and a bicycle with a baguette in its basket.', p: [1.6, -2.9], look: [5, 1.5, -2.9] },
     { id: 'paris-corner', name: 'The corner', cap: 'A Morris column of posters on the corner, and the florist across the way.', p: [-1.6, 6.8], look: [-3.75, 2.0, 2.75] },
-    { id: 'paris-street', name: 'The curving street', cap: 'Rue des Libraires bends down to the river, and there, above the rooftops, is the Eiffel Tower.', p: [-10.77, -2.4], get look() { return PARIS.eifPos ? [PARIS.eifPos[0], 110, PARIS.eifPos[1]] : [-30, 3.5, 9]; } },
-    { id: 'paris-quai', name: 'The quai', cap: 'The Seine, the far bank under autumn trees, and the tower beyond.', p: [-38.6, 9.0], get look() { const e = PARIS.eifPos || [-780, 460]; return [e[0], 120, e[1]]; } },
-    { id: 'paris-passage', name: 'The passageway', cap: 'An archway leads through the building to a quiet courtyard.', p: [2.2, 4.3], look: [12, 2.0, 4.3] },
-    { id: 'paris-courtyard', name: 'The courtyard', cap: 'Climbing ivy, stone steps and pots of flowers, hidden from the street.', p: [16.4, 0.5], look: [24.5, 1.6, 4] },
+    { id: 'paris-street', name: 'The curving street', cap: 'Rue des Libraires curves away between the shops, and there, above the rooftops, is the Eiffel Tower.', p: [-10.77, -2.4], get look() { return PARIS.eifPos ? [PARIS.eifPos[0], 110, PARIS.eifPos[1]] : [-30, 3.5, 9]; } },
     { id: 'paris-evening', name: 'Your seat for the evening', cap: 'Back at your table as Paris slowly turns to evening.', p: [-4.45, -9.4], y: 1.39, look: [5, 6.5, -9], walk: [-3.2, -10.2], seat: true, sunset: true }];
 }
 defineLoc({
@@ -988,7 +960,7 @@ defineLoc({
   blurb: 'A quiet Saint-Germain corner on an autumn afternoon, turning into evening.',
   lat: 48.854, lon: 2.333, tz: 2, bearing: 345, doy: 290, startHour: 15.0, weather: 'clear', exposure: 1.32,
   site: { x0: -48, z0: -42, x1: 48, z1: 62 }, nav: { x0: -41, z0: -41, nx: 268, nz: 412 }, plan: { x0: -41, z0: -41, x1: 26, z1: 62 },
-  spotIds: ['paris-terrace', 'paris-table', 'paris-window', 'paris-bookshop', 'paris-boulangerie', 'paris-corner', 'paris-street', 'paris-quai', 'paris-passage', 'paris-courtyard', 'paris-evening'],
+  spotIds: ['paris-terrace', 'paris-table', 'paris-window', 'paris-bookshop', 'paris-boulangerie', 'paris-corner', 'paris-street', 'paris-evening'],
   surfaceY: parisSurf, walkable: (x, z) => pOpen(x, z),
   stages: [
     ['Unpacking the photo textures', 4, () => paTexLoad()],
@@ -996,17 +968,17 @@ defineLoc({
     ['Painting the shopfronts', 7, () => { genPaint('paintBurg', 0x5e1726, 61, 0.25); genPaint('paintGreen', 0x1f3a2e, 62, 0.25); genPaint('paintCream', 0xece2c8, 63, 0.3); genPaint('paintBlue', 0x1f2f4a, 64, 0.3); genPaint('paintOx', 0x5a1f22, 65, 0.3); genPaint('paintBlack', 0x1c1c1c, 66, 0.3); genShutter('pdoorGreen', 0x2c4a3e, 71); genShutter('pdoorRed', 0x5e1f24, 72); genShutter('pdoorBlue', 0x1f2f4a, 73); genShutter('pshutGrey', 0xc4c0b6, 74); genShutter('pshutSage', 0x8c9c8c, 75); }],
     ['Brewing the coffee', 4, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); makeParisMaterials(); makeParisMaterials2(); paPhotoMats(); }],
     ['Building the street', 12, () => buildParis()]],
-  afterMerge: () => parisAfterMerge(), update: dt => { parisUpdate(dt); carsUpdate(dt); drinksUpdate(); bikesUpdate(dt); skitterUpdate(dt); lifeUpdate(); if (PARIS.eifGlow) PARIS.eifGlow.lookAt(camera.position); if (PARIS.eifBeam) PARIS.eifBeam.rotation.y = SHU.uTime.value * 0.35; if (typeof sunLight !== 'undefined' && sunLight) { const lowS = 1 - clamp(((ENV.el || 0) - 1) / 14, 0, 1); sunLight.shadow.normalBias = 0.035 + 0.07 * lowS; sunLight.shadow.bias = -0.00035 - 0.0006 * lowS; } if (SHU.uGradeN) SHU.uGradeN.value = 1 - clamp(((ENV.el || 0) + 6) / 10, 0, 1); if (MATS.votive) MATS.votive.emissiveIntensity = 0.25 + 2.4 * (ENV.villageF || 0); if (PARIS.eifGold) { PARIS.eifGold.value = clamp((ENV.villageF || 0) * 1.2, 0, 1); PARIS.eifSpark.value = ((ENV.villageF || 0) > 0.6 && (ENV.hour % 1) < 5 / 60) ? 1 : 0; } if (PARIS.rainK) PARIS.rainK.value = ENV.rain || 0; if (MATS.tabac) MATS.tabac.emissiveIntensity = 0.3 + 1.6 * ENV.villageF; },
+  afterMerge: () => parisAfterMerge(), update: dt => { parisUpdate(dt); carsUpdate(dt); drinksUpdate(); skitterUpdate(dt); lifeUpdate(); if (PARIS.eifGlow) PARIS.eifGlow.lookAt(camera.position); if (PARIS.eifBeam) PARIS.eifBeam.rotation.y = SHU.uTime.value * 0.35; if (typeof sunLight !== 'undefined' && sunLight) { const lowS = 1 - clamp(((ENV.el || 0) - 1) / 14, 0, 1); sunLight.shadow.normalBias = 0.035 + 0.07 * lowS; sunLight.shadow.bias = -0.00035 - 0.0006 * lowS; } if (SHU.uGradeN) SHU.uGradeN.value = 1 - clamp(((ENV.el || 0) + 6) / 10, 0, 1); if (MATS.votive) MATS.votive.emissiveIntensity = 0.25 + 2.4 * (ENV.villageF || 0); if (PARIS.eifGold) { PARIS.eifGold.value = clamp((ENV.villageF || 0) * 1.2, 0, 1); PARIS.eifSpark.value = ((ENV.villageF || 0) > 0.6 && (ENV.hour % 1) < 5 / 60) ? 1 : 0; } if (PARIS.rainK) PARIS.rainK.value = ENV.rain || 0; if (MATS.tabac) MATS.tabac.emissiveIntensity = 0.3 + 1.6 * ENV.villageF; },
   spots: () => parisSpots(),
-  seats: () => [{ id: 'terrace', label: 'Your table on the terrace', spot: 'paris-evening' }, { id: 'corner', label: 'The corner table, looking down the street', pose: () => ({ p: [-10.77, bFZ(-10.77) + 0.56], y: 1.39, look: PARIS.eifPos ? [PARIS.eifPos[0], 95, PARIS.eifPos[1]] : [-30, 4.5, 9], walk: [-11.8, bFZ(-11.8) + 1.55] }) }, { id: 'quai', label: 'A bench on the quai, facing the tower', pose: () => ({ p: [-39.1, 12.6], y: 1.39, look: [(PARIS.eifPos || [-780])[0], 150, (PARIS.eifPos || [0, 460])[1]], walk: [-38.3, 12.6] }) }, { id: 'bench', label: 'The bench in the courtyard', pose: () => ({ p: [19.5, 8.5], y: 1.39, look: [24.5, 2.2, 4], walk: [19.5, 7.5] }) }],
+  seats: () => [{ id: 'terrace', label: 'Your table on the terrace', spot: 'paris-evening' }, { id: 'corner', label: 'The corner table, looking down the street', pose: () => ({ p: [-10.77, bFZ(-10.77) + 0.56], y: 1.39, look: PARIS.eifPos ? [PARIS.eifPos[0], 95, PARIS.eifPos[1]] : [-30, 4.5, 9], walk: [-11.8, bFZ(-11.8) + 1.55] }) }],
   start: () => { setMode('walk'); WALK.x = -2.2; WALK.z = -17.2; WALK.y = 0.14 + 1.6; WALK.yaw = Math.atan2(-2.7, -14.2); WALK.pitch = -0.02; WALK.seat = null; TOUR.i = 0; if (!SCENV.QA) { ENV.hour = 18.25; if (typeof setWeather === 'function') setWeather('partly'); const st = LOC.seats().find(q => q.id === 'corner'); if (st) sitAt(st.pose()); if (typeof uiTime === 'function') uiTime(); } }, morningHour: 8.6,
   walkHint: 'Tap the cobbles to walk. Drag to look. Thumb in the lower left to steer. Tap the menu on your table, the lamps or a bicycle bell.',
   groupNames: { string: 'Street lamps', lanterns: 'Table candles', barlamps: 'Café lights' }, sunsetLede: 'Pick a table, an hour and the weather, and stay as long as you like.',
   music: 'none', ambience: 'city', planImage: () => parisPlanImage(),
   soundInit: (c, loop) => citySoundInit(c, loop), soundUpdate: (t, p) => { citySoundUpdate(t, p); parisSfx(); }, soundTick: (t, p) => citySoundTick(t, p),
   action: act => { if (act === 'menu') { showMenuCard(); return true; } if (act === 'bell') { if (SND.on) bikeBell(SND.ctx.currentTime + 0.02, ...PARIS.bike); toast(SND.on ? 'Ring ring' : 'Turn sound on to hear the bell'); return true; } return false; },
-  qaKeys: [['café terrace', [-3.6, -12]], ['junction', [0, 0]], ['bookshop', [3.8, -9]], ['boulangerie', [3.8, -3]], ['passage', [10, 4.3]], ['courtyard', [19, 3]], ['top of the courtyard steps', [24.3, 4]], ['curving street', [-22, pzc(-22)]], ['boulevard', [0, -29]], ['cross street', [0, 22]], ['quai', [-38.5, 10]], ['corner by the column', [-4.6, 1.4]]],
-  plights: [['cafe', 9, 3, 1.4], ['lampA', 12, 0, 1.6], ['lampB', 12, 0, 1.6], ['court', 9, 0, 1.2], ['table', 3, 1, 0.6]],
+  qaKeys: [['café terrace', [-3.6, -12]], ['junction', [0, 0]], ['bookshop', [3.8, -9]], ['boulangerie', [3.8, -3]], ['curving street', [-22, pzc(-22)]], ['boulevard', [0, -29]], ['cross street', [0, 22]], ['short street', [-34.5, 10]], ['corner by the column', [-4.6, 1.4]]],
+  plights: [['cafe', 9, 3, 1.4], ['lampA', 12, 0, 1.6], ['lampB', 12, 0, 1.6], ['table', 3, 1, 0.6]],
   rainCover: () => [-5, -16, -3.9, -6.3, 2.95], murmurPos: () => [-4.6, 1.2, -11],
   clinkSpots: () => [[-4.15, 0.9, -13], [-4.15, 0.9, -7.6], [-11.1, 0.9, -3.25], [-8, 1.2, -10]],
   sunDim: t => 0.82 + 0.18 * sstep(0.35, 0.7, 0.5 + 0.35 * Math.sin(t * 0.05) + 0.15 * Math.sin(t * 0.13 + 1.7)),

@@ -28,7 +28,7 @@ vec3 physSky(vec3 v, vec3 s){ // quadratic step spacing (fine near the eye) with
 function physSkyInit() {
   if (PSKY.rt) return;
   const fl = renderer.capabilities.isWebGL2 || renderer.extensions.get('OES_texture_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
-  PSKY.rt = new THREE.WebGLRenderTarget(256, 128, { type: fl, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, depthBuffer: false, stencilBuffer: false });
+  PSKY.rt = new THREE.WebGLRenderTarget(512, 256, { type: fl, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.ClampToEdgeWrapping, depthBuffer: false, stencilBuffer: false });
   PSKY.rt.texture.generateMipmaps = false; PSKY.u = { uSD: { value: new THREE.Vector3(0, 1, 0) }, uPAlt: { value: PSKY.alt }, uPTurb: { value: PSKY.turb }, uScale: { value: fl === THREE.UnsignedByteType ? 0.125 : 1 } };
   PSKY.mat = new THREE.ShaderMaterial({ uniforms: PSKY.u, depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy,0.0,1.0); }',
@@ -41,7 +41,7 @@ void main(){ float t=vUv.y*2.0-1.0; float e=sign(t)*t*t*1.5707963; float az=(vUv
 // refresh the sky texture when the sun has moved; the texture's scale is undone in skyBase via uPhys
 function physSkyUpdate(force) {
   if (!PSKY.rt) return; const d = SHU.uSunDir.value, key = d.x.toFixed(3) + d.y.toFixed(3) + d.z.toFixed(3) + PSKY.u.uPTurb.value.toFixed(2);
-  if (!force && key === PSKY.key) return; PSKY.key = key; PSKY.u.uSD.value.copy(d);
+  if (!force && (key === PSKY.key || (XR.on && performance.now() - (PSKY.lastT || 0) < 400))) return; PSKY.key = key; PSKY.lastT = performance.now(); PSKY.u.uSD.value.copy(d);
   const prev = renderer.getRenderTarget(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; renderer.setRenderTarget(PSKY.rt); renderer.render(PSKY.scene, PSKY.cam); renderer.setRenderTarget(prev); renderer.toneMapping = tm;
   SHU.uPhys.value = PSKY.u.uScale.value === 1 ? 1 : 8; }
 // ---- JS twin of physSky(), for the sun colour, ambient light and haze ----

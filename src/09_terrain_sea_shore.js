@@ -105,6 +105,11 @@ function buildDepthTex() {
   const W = 256, Hh = 256, x0 = -420, z0 = -560, x1 = 420, z1 = 40, d = new Uint8Array(W * Hh * 4);
   for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) { const x = x0 + (i + 0.5) / W * (x1 - x0), z = z0 + (j + 0.5) / Hh * (z1 - z0); const h = terrainH(x, z), k = (j * W + i) * 4; d[k] = clamp(-h / 20, 0, 1) * 255; d[k + 3] = 255; }
   WATER.depth = dtex(d, W, Hh, { clamp: true, nomip: true }); WATER.depthRect = new THREE.Vector4(x0, z0, 1 / (x1 - x0), 1 / (z1 - z0));
+  { const W2 = 640, H2 = 320, a0 = -130, b0 = -130, a1 = 130, b1 = 0, d2 = new Uint8Array(W2 * H2 * 4);
+    // a fine map of the shallows near the bar on top of the coarse one (3 m texels in 8 cm steps drew the foam line as
+    // blocky diamonds), stored as sqrt(depth / 20 m) so the waterline gets ~7 mm steps and bilinear filtering stays smooth
+    for (let j = 0; j < H2; j++) for (let i = 0; i < W2; i++) { const x = a0 + (i + 0.5) / W2 * (a1 - a0), z = b0 + (j + 0.5) / H2 * (b1 - b0), k = (j * W2 + i) * 4; d2[k] = Math.round(Math.sqrt(clamp(-terrainH(x, z) / 20, 0, 1)) * 255); d2[k + 3] = 255; }
+    WATER.depthN = dtex(d2, W2, H2, { clamp: true, nomip: true }); WATER.depthRectN = new THREE.Vector4(a0, b0, 1 / (a1 - a0), 1 / (b1 - b0)); }
   const N = 512, hz = new Uint8Array(N * 4), V = [0, 2, -40];
   for (let i = 0; i < N; i++) {
     const az = (i + 0.5) / N * TAU - PI, dx = Math.sin(az), dz = -Math.cos(az); let best = -1, bd = 3000;
@@ -130,12 +135,12 @@ function buildSea() {
   for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; idx.push(a, a + NX, a + 1, a + 1, a + NX, a + NX + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx);
   const LP = [], LC = []; for (let i = 0; i < 16; i++) { LP.push(new THREE.Vector4(0, -100, 0, 300)); LC.push(new THREE.Vector3()); }
-  WATER.uni = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tDepth: { value: WATER.depth }, tHor: { value: WATER.hor }, uDepthRect: { value: WATER.depthRect }, uLP: { value: LP }, uLC: { value: LC }, uNL: { value: 0 } });
+  WATER.uni = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tDepth: { value: WATER.depth }, tDepthN: { value: WATER.depthN }, uDepthRectN: { value: WATER.depthRectN }, tHor: { value: WATER.hor }, uDepthRect: { value: WATER.depthRect }, uLP: { value: LP }, uLC: { value: LC }, uNL: { value: 0 } });
   const mat = new THREE.ShaderMaterial({
     uniforms: WATER.uni, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: 'uniform float uTime; varying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + waveGLSL() + '\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float cr; wp.y+=waveH(wp.xz,uTime,cr); vW=wp.xyz; vCrest=cr; gl_Position=projectionMatrix*viewMatrix*wp; }',
     extensions: { derivatives: true },
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol,uHazeSun,uAmbCol; uniform float uHazeDen,uHazeSunAmt,uRain;\nuniform sampler2D tN,tDepth,tHor; uniform vec4 uDepthRect; uniform vec4 uLP[16]; uniform vec3 uLC[16]; uniform int uNL;\nvarying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + waveGLSL() + `
+    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol,uHazeSun,uAmbCol; uniform float uHazeDen,uHazeSunAmt,uRain;\nuniform sampler2D tN,tDepth,tDepthN,tHor; uniform vec4 uDepthRect,uDepthRectN; uniform vec4 uLP[16]; uniform vec3 uLC[16]; uniform int uNL;\nvarying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + waveGLSL() + `
 void main(){
   vec2 p=vW.xz; float t=uTime; float cr;
   float e=0.15; float h0=waveH(p,t,cr); float hx=waveH(p+vec2(e,0.0),t,cr); float hz=waveH(p+vec2(0.0,e),t,cr);
@@ -159,6 +164,7 @@ void main(){
   vec3 lsum=vec3(0.0); for(int i=0;i<16;i++){ if(i>=uNL) break; vec3 L=uLP[i].xyz-vW; float ld=length(L); L/=ld; float s=powAA(max(dot(R,L),0.0),uLP[i].w,sv); lsum+=uLC[i]*s*(30.0/(10.0+ld)); }
   refl+=lsum;
   vec2 duv=(p-uDepthRect.xy)*uDepthRect.zw; float depth=(duv.x>0.0&&duv.x<1.0&&duv.y>0.0&&duv.y<1.0)?texture2D(tDepth,duv).r*20.0:20.0;
+  vec2 nuv=(p-uDepthRectN.xy)*uDepthRectN.zw; if(nuv.x>0.002&&nuv.x<0.998&&nuv.y>0.002&&nuv.y<0.998){ float dq=texture2D(tDepthN,nuv).r; depth=dq*dq*20.0; }
   depth=max(depth+vW.y,0.0);
   vec3 lightC=uSunCol*max(uSunDir.y,0.0)*0.55+uAmbCol*0.9;
   vec3 body=mix(vec3(0.05,0.42,0.40),vec3(0.012,0.075,0.16),smoothstep(0.5,9.0,depth))*lightC;
@@ -175,24 +181,27 @@ void main(){
   gl_FragColor=vec4(c,a);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
+  gl_FragColor.rgb=ditherOut(gl_FragColor.rgb);
 }`
   });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 1; m.name = 'sea'; scene.add(m); WATER.mesh = m; STATS.draws++; STATS.tris += idx.length / 3;
 }
 function buildSwash() {
-  const xs = [], rows = 16; for (let x = -80; x <= 80.01; x += 0.5) xs.push(x);
+  // the run-up edge is where the swash level crosses the interpolated sand, so the mesh must be fine (it was 0.5 m, and
+  // the edge showed the triangles as a jagged, blocky line); the edge is also anti-aliased with fwidth
+  const xs = [], rows = 40; for (let x = -80; x <= 80.01; x += 0.25) xs.push(x);
   const pos = [], idx = [];
   for (let i = 0; i < xs.length; i++) for (let r = 0; r <= rows; r++) { const x = xs[i], s = -1.8 + r / rows * 7.6, z = shoreZ(x) + s; pos.push(x, terrainH(x, z) + 0.008, z); if (i < xs.length - 1 && r < rows) { const a = i * (rows + 1) + r; idx.push(a, a + 1, a + rows + 1, a + 1, a + rows + 2, a + rows + 1); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const mat = new THREE.ShaderMaterial({
-    uniforms: SHU, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+    uniforms: SHU, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, extensions: { derivatives: true },
     vertexShader: 'varying vec3 vW; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }',
-    fragmentShader: 'uniform float uTime; uniform vec3 uSunCol,uSunDir,uAmbCol,uHazeCol; varying vec3 vW;\n' + GLSL_NOISE + GLSL_SWASH + `
+    fragmentShader: 'uniform float uTime; uniform vec3 uSunCol,uSunDir,uAmbCol,uHazeCol; varying vec3 vW;\n' + GLSL_NOISE + GLSL_SWASH + GLSL_DITHER + `
 void main(){
-  float x=vW.x, y=vW.y-0.008; float lvl=swashLevel(x,uTime); float th=lvl-y; if(th<0.0) discard;
-  float ph=swPh(x,uTime); float up=1.0-smoothstep(0.25,0.35,ph);
-  float fn=vn(vW.xz*5.0+vec2(0.0,uTime*0.4))*0.6+vn(vW.xz*13.0+uTime*0.2)*0.4;
-  float edge=1.0-smoothstep(0.0,0.02+0.03*up,th);
+  float x=vW.x, y=vW.y-0.008; float lvl=swashLevel(x,uTime); float th=lvl-y; float fwt=max(fwidth(th),1e-4); float cov=smoothstep(-fwt,fwt,th); if(cov<=0.0) discard;
+  float ph=swPh(x,uTime); float up=1.0-smoothstep(0.25,0.35,ph); float fp=length(fwidth(vW.xz));
+  float fn=vn(vW.xz*5.0+vec2(0.0,uTime*0.4))*0.6+mix(vn(vW.xz*13.0+uTime*0.2),0.5,smoothstep(0.02,0.08,fp))*0.4;
+  float edge=1.0-smoothstep(0.0,max(0.02+0.03*up,fwt*2.0),th);
   float foam=edge*smoothstep(0.35,0.65,fn+0.25*up)+(1.0-smoothstep(0.0,0.1,th))*0.2*fn;
   float lace=(1.0-up)*smoothstep(0.55,0.72,fn)*(1.0-smoothstep(0.02,0.14,th))*0.55;
   foam=clamp(max(foam,lace),0.0,1.0);
@@ -200,10 +209,11 @@ void main(){
   vec3 water=mix(uHazeCol*0.8,vec3(0.06,0.4,0.38)*lightC,0.45);
   float ends=1.0-smoothstep(70.0,80.0,abs(x));
   float a=clamp(th*10.0,0.0,0.5)*ends;
-  vec3 c=mix(water,vec3(0.88)*lightC*0.7,foam); a=max(a,foam*0.9*ends);
+  vec3 c=mix(water,vec3(0.88)*lightC*0.7,foam); a=max(a,foam*0.9*ends)*cov;
   gl_FragColor=vec4(c,a);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
+  gl_FragColor.rgb=ditherOut(gl_FragColor.rgb);
 }`
   });
   const m = new THREE.Mesh(g, mat); m.renderOrder = 3; m.name = 'swash'; scene.add(m); STATS.draws++;

@@ -20,6 +20,20 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);float a=h21(i),b=h
 float fbm5(vec2 p){float s=0.0,a=0.5;for(int i=0;i<5;i++){s+=a*vn(p);p=p*2.07+vec2(1.7,9.2);a*=0.5;}return s;}
 float fbm3(vec2 p){float s=0.0,a=0.5;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.07+vec2(1.7,9.2);a*=0.5;}return s*1.14;}
 `;
+// Output dithering (triangular, +-1 code value, interleaved-gradient noise): skies and water at sunset are long smooth
+// gradients, and in 8 bits they band; with the headset's foveation the bands turned into visible squares.
+const GLSL_DITHER = 'float ignN(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }\nvec3 ditherOut(vec3 c){ return c + (ignN(gl_FragCoord.xy) + ignN(gl_FragCoord.xy + vec2(47.0, 17.0)) - 1.0) / 255.0; }\n';
+// Steam from a cup: a column that is always there and widens as it rises, curling with slow warped noise. The old
+// versions cut the column with a noise threshold, so the flow broke into separate puffs and gaps.
+const GLSL_STEAM = `
+float stH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float stN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(stH(i), stH(i + vec2(1.0, 0.0)), f.x), mix(stH(i + vec2(0.0, 1.0)), stH(i + vec2(1.0, 1.0)), f.x), f.y); }
+float steamA(vec2 uv, float t){ float y = uv.y;
+  float wob = (stN(vec2(y * 2.2 - t * 0.35, 3.1)) - 0.5) * 0.32 * y + 0.045 * sin(y * 9.0 - t * 1.7) * y;
+  float x = uv.x - 0.5 - wob, w = 0.028 + 0.15 * y;
+  float tx = stN(vec2(uv.x * 4.0 + wob * 3.0, y * 3.2 - t * 0.55)) * 0.6 + stN(vec2(uv.x * 9.0 - wob * 4.0, y * 7.0 - t * 1.1)) * 0.4;
+  return exp(-x * x / (w * w)) * smoothstep(0.0, 0.06, y) * (1.0 - smoothstep(0.3, 1.0, y)) * (0.42 + 0.58 * smoothstep(0.2, 0.85, tx)); }
+`;
 // Distant cards (clouds): turn to face the viewer about the vertical axis only, in world space. A view-space billboard
 // (mv.xy += offset) stays square to the screen, so in a headset it rolls with every tilt of the head.
 const GLSL_UPRIGHT = 'vec3 uprightBB(vec3 c, vec2 q){ vec3 tc = cameraPosition - c; vec3 r = normalize(vec3(tc.z, 0.0, -tc.x) + vec3(1e-4, 0.0, 0.0)); return c + r * q.x + vec3(0.0, q.y, 0.0); }\n';
@@ -35,6 +49,13 @@ uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uDayF; uniform float u
 uniform vec3 uMoonDir; uniform float uFlash; uniform vec2 uCloudOff; uniform vec3 uCloudSun; uniform float uCloudStreak; uniform vec3 uPlanet;
 uniform float uPhys; uniform sampler2D tPhysSky;
 uniform float uArtK; uniform vec3 uArtA; uniform vec3 uArtB; uniform vec3 uArtC; uniform vec3 uArtD; uniform float uArtLb; uniform float uArtGc; uniform float uArtEx; uniform float uArtBw; uniform float uArtZr; uniform float uArtUp; uniform float uSunR; uniform float uSunGl; uniform float uArtTi; uniform float uArtKn;
+// the physical sky texture is sampled with a 4-tap cubic B-spline: bilinear on a coarse sky texture showed as square
+// blocks in the strong gradients round a setting sun, especially at headset pixel density
+const vec2 PHYS_RES = vec2(512.0, 256.0);
+vec3 physTex(vec2 uv){ vec2 st = uv * PHYS_RES - 0.5, i = floor(st), f = st - i, f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (-f3 + 3.0 * f2 - 3.0 * f + 1.0) / 6.0, w1 = (3.0 * f3 - 6.0 * f2 + 4.0) / 6.0, w2 = (-3.0 * f3 + 3.0 * f2 + 3.0 * f + 1.0) / 6.0, w3 = f3 / 6.0;
+  vec2 g0 = w0 + w1, g1 = w2 + w3, h0 = (i - 0.5 + w1 / g0) / PHYS_RES, h1 = (i + 1.5 + w3 / g1) / PHYS_RES;
+  return (g0.y * (g0.x * texture2D(tPhysSky, h0) + g1.x * texture2D(tPhysSky, vec2(h1.x, h0.y))) + g1.y * (g0.x * texture2D(tPhysSky, vec2(h0.x, h1.y)) + g1.x * texture2D(tPhysSky, h1))).rgb; }
 // a place can steer the sky's colours (horizon towards and away from the sun, mid sky, zenith) while keeping the physical sky's brightness;
 // a soft knee keeps the glow round a low sun golden instead of burning to white
 vec3 artSky(vec3 v, vec3 pc){
@@ -47,7 +68,7 @@ vec3 artSky(vec3 v, vec3 pc){
   { float ang=acos(clamp(dot(v,uSunDir),-1.0,1.0)); o*=1.0-uArtTi*(1.0-exp(-ang*ang/0.022))*exp(-vy*3.0)*tw*tw; }
   o=mix(pc,o,uArtK); float le=dot(o,lw)*uArtEx; float ex=max(le-uArtKn,0.0); return o*(uArtKn+ex/(1.0+ex*uArtGc))/max(le,uArtKn); }
 vec3 skyBase(vec3 v){
-  if(uPhys>0.5){ vec2 puv=vec2(atan(v.x,-v.z)*0.1591549+0.5,0.5+0.5*sign(v.y)*sqrt(abs(asin(clamp(v.y,-1.0,1.0)))*0.6366198)); vec3 pc=artSky(v,texture2D(tPhysSky,puv).rgb*uPhys); float pg=dot(pc,vec3(0.3,0.5,0.2)); return mix(pc,vec3(pg)*vec3(0.92,0.96,1.0)*0.8,uCloudDark*0.65); }
+  if(uPhys>0.5){ vec2 puv=vec2(atan(v.x,-v.z)*0.1591549+0.5,0.5+0.5*sign(v.y)*sqrt(abs(asin(clamp(v.y,-1.0,1.0)))*0.6366198)); vec3 pc=artSky(v,physTex(puv)*uPhys); float pg=dot(pc,vec3(0.3,0.5,0.2)); return mix(pc,vec3(pg)*vec3(0.92,0.96,1.0)*0.8,uCloudDark*0.65); }
   float vy=max(v.y,0.0);
   vec2 hs=normalize(uSunDir.xz+vec2(1e-5)); vec2 hv=normalize(v.xz+vec2(1e-5));
   float tw=clamp(dot(hv,hs)*0.5+0.5,0.0,1.0);
@@ -251,7 +272,7 @@ function col(hex) { return new THREE.Color(hex).convertSRGBToLinear(); }
 function stdMat(name, o, popt) {
   const tile = o.tile; delete o.tile; const cast = o.cast; delete o.cast; const recv = o.receive; delete o.receive;
   if (o.color !== undefined && !(o.color instanceof THREE.Color)) o.color = col(o.color);
-  const m = new THREE.MeshStandardMaterial(o); m.name = name; m.userData.tile = tile || 1; m.userData.cast = cast !== false; m.userData.receive = recv !== false;
+  const m = new THREE.MeshStandardMaterial(o); m.dithering = true; m.name = name; m.userData.tile = tile || 1; m.userData.cast = cast !== false; m.userData.receive = recv !== false;
   patchStd(m, popt); MATS[name] = m; return m;
 }
 function texMat(name, t, extra, popt) { const T = TEX[t]; if (!T) return null; return stdMat(name, Object.assign({ map: T.map, normalMap: T.normal, roughnessMap: T.rough, roughness: 1, metalness: 0 }, extra || {}), popt); }
@@ -353,7 +374,7 @@ function initRenderer() {
   skyMat = new THREE.ShaderMaterial({
     uniforms: SHU, side: THREE.BackSide, depthWrite: false,
     vertexShader: 'varying vec3 vDir; void main(){ vDir=normalize((modelMatrix*vec4(position,1.0)).xyz-cameraPosition); vec4 p=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); gl_Position=p.xyww; }',
-    fragmentShader: 'uniform float uTime;\n' + GLSL_NOISE + GLSL_SKY + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); gl_FragColor=vec4(skyFull(v,true),1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'
+    fragmentShader: 'uniform float uTime;\n' + GLSL_NOISE + GLSL_SKY + GLSL_DITHER + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); gl_FragColor=vec4(skyFull(v,true),1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb = ditherOut(gl_FragColor.rgb); }'
   });
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(4500, 40, 20), skyMat); skyMesh.frustumCulled = false; skyMesh.renderOrder = -10; scene.add(skyMesh);
   const envMatSky = new THREE.ShaderMaterial({
@@ -372,7 +393,10 @@ function sceneEnvUpdate(force) {
   const now = performance.now(), sd = SHU.uSunDir.value;
   const key = [sd.x.toFixed(2), sd.y.toFixed(2), SHU.uCloud.value.toFixed(1), (ENV.villageF || 0).toFixed(1), ENV.weather, (ENV.wet || 0).toFixed(1)].join(',');
   if (!force && (key === SCENV.key || (!SCENV.QA && now - SCENV.last < 2500))) return;
-  SCENV.last = now; SCENV.key = key;
+  // in a headset, never capture the whole room in one frame: six scene renders and the filter at once dropped frames,
+  // and turning your head then showed black at the edges. sceneEnvStep() does one cube face per frame instead.
+  if (XR.on && !force) { if (!SCENV.job) { SCENV.last = now; SCENV.key = key; SCENV.job = { face: 0 }; } return; }
+  SCENV.job = null; SCENV.last = now; SCENV.key = key;
   const Y = LOC.sceneEnvY || 4.5, sa = renderer.shadowMap.autoUpdate; let rt;
   const hid = []; scene.traverse(o => { if (o !== scene && o.visible && (o === skyMesh || o.isPoints || o.isLine || o.isSprite || (o.userData && o.userData.noEnv) || (o.material && (Array.isArray(o.material) ? o.material.some(m => m.transparent || m.blending !== THREE.NormalBlending) : (o.material.transparent || o.material.blending !== THREE.NormalBlending))))) { o.visible = false; hid.push(o); } });
   const envSky = skyScene.children[0]; envSky.renderOrder = -10; scene.add(envSky);
@@ -380,11 +404,23 @@ function sceneEnvUpdate(force) {
   finally { skyScene.add(envSky); hid.forEach(o => o.visible = true); renderer.shadowMap.autoUpdate = sa; renderer.shadowMap.needsUpdate = true; scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = 0; }
   scene.environment = rt.texture; if (envRT) envRT.dispose(); envRT = rt;
 }
+function sceneEnvHidden() { const hid = []; scene.traverse(o => { if (o !== scene && o.visible && (o === skyMesh || o.isPoints || o.isLine || o.isSprite || (o.userData && o.userData.noEnv) || (o.material && (Array.isArray(o.material) ? o.material.some(m => m.transparent || m.blending !== THREE.NormalBlending) : (o.material.transparent || o.material.blending !== THREE.NormalBlending))) || (XR.rig && o === XR.rig))) hid.push(o); }); return hid; }
+function sceneEnvStep() {
+  const J = SCENV.job; if (!J || !LOC || !LOC.sceneEnv) { SCENV.job = null; return; }
+  if (!SCENV.cube) { SCENV.cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); SCENV.cam = new THREE.CubeCamera(0.1, 6000, SCENV.cube); }
+  const Y = LOC.sceneEnvY || 4.5, sa = renderer.shadowMap.autoUpdate, tm = renderer.toneMapping, oe = renderer.outputEncoding, prev = renderer.getRenderTarget();
+  const hid = sceneEnvHidden(), envSky = skyScene.children[0];
+  hid.forEach(o => o.visible = false); envSky.renderOrder = -10; scene.add(envSky);
+  try { scene.position.set(0, -Y, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = Y; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NoToneMapping; renderer.outputEncoding = THREE.LinearEncoding;
+    SCENV.cam.position.set(0, 0, 0); SCENV.cam.updateMatrixWorld(true); renderer.setRenderTarget(SCENV.cube, J.face); renderer.render(scene, SCENV.cam.children[J.face]); }
+  finally { renderer.setRenderTarget(prev); skyScene.add(envSky); hid.forEach(o => o.visible = true); renderer.shadowMap.autoUpdate = sa; renderer.toneMapping = tm; renderer.outputEncoding = oe; scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = 0; }
+  if (++J.face === 6) { SCENV.job = null; const rt = pmrem.fromCubemap(SCENV.cube.texture); scene.environment = rt.texture; if (envRT) envRT.dispose(); envRT = rt; }
+}
 function updateEnvMap(force) {
   if (LOC && LOC.sceneEnv && SCENV.ok) return sceneEnvUpdate(force);
   const now = performance.now();
   const key = [SHU.uSunDir.value.x.toFixed(2), SHU.uSunDir.value.y.toFixed(2), SHU.uCloud.value.toFixed(2), SHU.uCloudDark.value.toFixed(2)].join(',');
-  if (!force && (key === envLast.key || now - envLast.t < 500)) return;
+  if (!force && (key === envLast.key || now - envLast.t < (XR.on ? 4000 : 500))) return;
   envLast.t = now; envLast.key = key;
   const rt = pmrem.fromScene(skyScene, 0, 0.1, 500);
   scene.environment = rt.texture;
@@ -450,6 +486,7 @@ function bloomResize() {
 }
 function bloomPass(mesh, target) { BLOOM.scene.children.length = 0; BLOOM.scene.add(mesh); renderer.setRenderTarget(target); renderer.render(BLOOM.scene, BLOOM.cam); }
 function renderFrame() {
+  if (SCENV.job) sceneEnvStep();
   const G = LOC && LOC.glow, useBloom = !VR.active && !XR.on && (QUALITY.level === 'high' || !!G);
   if (LOC && LOC.preRender && !VR.active && !XR.on) LOC.preRender();
   if (!useBloom) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }

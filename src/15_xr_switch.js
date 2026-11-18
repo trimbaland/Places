@@ -119,7 +119,7 @@ async function swLoadPlace(id, progress) {
     ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
-    ['Compiling shaders', 10, (sub) => { const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); updateEnvMap(true); return swCompile(sub); }]];
+    ['Compiling shaders', 10, (sub) => { const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); updateEnvMap(true); return swCompile(sub).then(() => warmUp()); }]];
   const total = stages.reduce((a, s) => a + s[1], 0); let done = 0; SW.times = [];
   for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); const t0 = performance.now(); const r = fn(f => progress(label, (done + w * f) / total)); if (r && r.then) await r; SW.times.push([label, Math.round(performance.now() - t0)]); done += w; }
   progress('Ready', 1);
@@ -134,6 +134,21 @@ async function swCompile(sub) {
   for (const o of objs) o.visible = false;
   try { for (let i = 0; i < batches.length; i++) { for (const o of batches[i]) o.visible = true; renderer.compile(scene, camera); for (const o of batches[i]) o.visible = false; if (sub) sub((i + 1) / batches.length); await swYield(); } }
   finally { for (const o of objs) o.visible = true; }
+}
+// After loading: compile the shaders of things that start hidden (weather, decorations, other table settings), upload
+// every texture, and draw the whole scene once off-screen with culling off so all geometry is on the GPU. Otherwise
+// each of these happens the first time it comes into view, mid-frame, and in a headset a stalled frame shows as
+// black edges when you turn your head.
+function warmUp() {
+  const hidden = []; scene.traverse(o => { if (!o.visible && o !== scene) { hidden.push(o); o.visible = true; } });
+  try { renderer.compile(scene, camera); } catch (e) { console.warn('warm compile', e); } finally { hidden.forEach(o => o.visible = false); }
+  const texs = new Set(); scene.traverse(o => { for (const m of (o.material ? [].concat(o.material) : [])) { for (const k in m) { const v = m[k]; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); }
+    if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); } } });
+  for (const t of texs) { try { renderer.initTexture(t); } catch (e) { } }
+  const fc = []; scene.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false; } });
+  const rt = new THREE.WebGLRenderTarget(16, 16), prev = renderer.getRenderTarget();
+  try { renderer.setRenderTarget(rt); renderer.render(scene, camera); } catch (e) { console.warn('warm render', e); } finally { renderer.setRenderTarget(prev); fc.forEach(o => o.frustumCulled = true); rt.dispose(); }
+  return texs.size;
 }
 // the whole switch. In the headset: veil, loading card, swap, drop the viewer at the first seat.
 async function placeSwap(id) {

@@ -13,7 +13,8 @@ try { XUI.open = localStorage.getItem('xr-panel') !== '0'; XUI.tab = localStorag
 const _xu = new THREE.Vector3(), _xu2 = new THREE.Vector3(), _xm = new THREE.Matrix4(), _xh = new THREE.Vector3();
 function xuiTexMesh(w, h, cw, ch) {
   const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch; const tex = new THREE.CanvasTexture(cv);
-  tex.encoding = THREE.sRGBEncoding; tex.anisotropy = Math.min(8, MAXANISO || 4); tex.minFilter = THREE.LinearMipmapLinearFilter;
+  // no mipmaps: at arm's length the panel is drawn at about its own resolution, and rebuilding mipmaps on every redraw cost frames
+  tex.encoding = THREE.sRGBEncoding; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
   m.renderOrder = 999; m.frustumCulled = false; return { m, cv, ctx: cv.getContext('2d'), tex };
 }
