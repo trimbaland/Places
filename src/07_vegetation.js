@@ -181,7 +181,9 @@ function buildForest() {
   RNG = mulberry32(99);
   const near = [], far = [], trunks = [];
   for (let k = 0; k < 140; k++) { const x = rnd(-72, 72), s = rnd(35, 64), z = shoreZ(x) + s; if (onPath(x, z, 4.5) || Math.hypot(x, z - 53) < 24 || (Math.abs(x) < 10 && z < 14) || trunks.some(t => Math.hypot(t[0] - x, t[2] - z) < 1.6)) continue; const h = terrainH(x, z), sc = rnd(3.2, 5.5), ht = rnd(5, 9); near.push([x, h + ht, z, sc]); trunks.push([x, h, z, ht, sc]); for (let q = 0; q < 4; q++) { const a = q * 1.6 + rnd(0.5); INST.fol.push([x + Math.cos(a) * sc * 0.7, h + ht - sc * 0.55 + rnd(0, sc * 0.4), z + Math.sin(a) * sc * 0.7, rnd(2.0, 2.8), rnd(TAU)]); } }
-  const add = (x, z, step, list) => { const s = coastSDFull(x, z); if (s < 9) return; const h = rawTerrain(x, z); if (h < 1.5) return; if (z < 64 && Math.abs(x) < 78) return; list.push([x + rnd(-step * 0.3, step * 0.3), h + rnd(2.5, 5), z + rnd(-step * 0.3, step * 0.3), step > 20 ? rnd(11, 15) : rnd(5.5, 8.5)]); };
+  const nb = near.length;   // the trees behind the beach (with trunks) come first; the hill forest follows
+  const FH = typeof PYT !== 'undefined' && PYT && PYT.ok && PH_IMG.house1 ? pyFarHouseSpots() : [];
+  const add = (x, z, step, list) => { const s = coastSDFull(x, z); if (s < 9) return; if (FH.length && FH.some(q => Math.abs(q.x - x) < 16 && Math.abs(q.z - z) < 16 && Math.hypot(q.x - x, q.z - z) < (q.type === 'church' ? 15 : 9.5))) return; const h = rawTerrain(x, z); if (h < 1.5) return; if (z < 64 && Math.abs(x) < 78) return; list.push([x + rnd(-step * 0.3, step * 0.3), h + rnd(2.5, 5), z + rnd(-step * 0.3, step * 0.3), step > 20 ? rnd(11, 15) : rnd(5.5, 8.5)]); };
   for (let z = 50; z < 700; z += 13) for (let x = -900; x < 900; x += 13) { const d = Math.hypot(x, z); if (d > 950) continue; if (d < 260) add(x, z, 13, near); else if ((Math.round(x / 13) + Math.round(z / 13)) % 3 === 0) add(x, z, 30, far); }
   for (let z = -360; z < 50; z += 13) for (const sg of [-1, 1]) for (let x = 70; x < 650; x += 13) { const xx = sg * x, d = Math.hypot(xx, z); if (d < 260) add(xx, z, 13, near); else if (((x / 13) | 0) % 3 === 0) add(xx, z, 30, far); }
   for (const I of ISLANDS) for (let k = 0; k < 70; k++) { const a = rnd(TAU), r = Math.sqrt(rnd()) * I.r * 0.85, x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r, h = rawTerrain(x, z); if (h > 2) far.push([x, h + 3, z, rnd(7, 12)]); }
@@ -189,9 +191,14 @@ function buildForest() {
   const mk = (geo, list) => { const im = new THREE.InstancedMesh(geo, MATS.canopy, list.length); list.forEach((c, i) => { dummy.position.set(c[0], c[1], c[2]); dummy.rotation.set(rnd(-0.2, 0.2), rnd(TAU), rnd(-0.2, 0.2)); dummy.scale.set(c[3] * rnd(0.9, 1.2), c[3] * rnd(0.6, 0.85), c[3] * rnd(0.9, 1.2)); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, col(pick([0xffffff, 0xd8e0c0, 0xc0d0a0, 0xf0e0a8, 0xb8c8b0, 0xe0f0c8]))); }); im.receiveShadow = true; scene.add(im); STATS.draws++; STATS.tris += list.length * geo.index.count / 3; };
   const split = (l, k) => [0, 1, 2].map(q => l.filter((_, i) => i % k === q));
   const nG = [canopyGeo(7, 5, 1, 2), canopyGeo(7, 5, 5, 2), canopyGeo(6, 5, 9, 3)], fG = [canopyGeo(6, 4, 2, 1), canopyGeo(6, 4, 3, 1), canopyGeo(5, 4, 4, 2)];
-  split(near, 3).forEach((l, i) => l.length && mk(nG[i], l)); split(far, 3).forEach((l, i) => l.length && mk(fG[i], l));
+  // v31: with Ollie's photos, the hills get photo tree cards (the forest-wall cut-out) over the canopy texture on the
+  // ground, and palm clusters; the lumpy spheres stay only for the trees just behind the beach (they have trunks)
+  const PY = typeof PYT !== 'undefined' && PYT && PYT.ok && PH_IMG.forest && PH_IMG.palms;
+  if (PY) { split(near.slice(0, nb), 3).forEach((l, i) => l.length && mk(nG[i], l)); pyForestCards(near.slice(nb), far); }
+  else { split(near, 3).forEach((l, i) => l.length && mk(nG[i], l)); split(far, 3).forEach((l, i) => l.length && mk(fG[i], l)); }
   // emergent palms rising above the hill forest
   const hp = near.concat(far).filter(c => Math.hypot(c[0], c[2]) < 520 && rnd() < 0.065);
+  if (PY) { pyPalmCards(hp); FOREST.hillPalms = hp.length; } else {
   const parts = [];
   for (let k = 0; k < 9; k++) { const az = k * TAU / 9 + rnd(0.3), el = rnd(-0.1, 0.55), L = rnd(2.4, 3.2), n = 6, pos = [], uv = [], idx = [];
     for (let i = 0; i <= n; i++) { const t = i / n, hx = Math.cos(az), hz = Math.sin(az), r = L * t * Math.cos(el), y = L * t * Math.sin(el) - 0.6 * L * t * t, w = 0.55 * Math.pow(Math.sin(PI * Math.min(1, t * 1.08 + 0.03)), 0.7);
@@ -200,11 +207,43 @@ function buildForest() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); parts.push(g); }
   const cg = mergeGeos(parts), cm = new THREE.InstancedMesh(cg, MATS.frondInst, hp.length), tm2 = new THREE.InstancedMesh(cylG(0.1, 0.15, 1, 6), MATS.bark, hp.length);
   hp.forEach((c, i) => { const top = c[1] + c[3] * 0.62 + rnd(1.5, 3.5); dummy.position.set(c[0], top, c[2]); dummy.rotation.set(0, rnd(TAU), 0); dummy.scale.setScalar(rnd(0.9, 1.25)); dummy.updateMatrix(); cm.setMatrixAt(i, dummy.matrix); cm.setColorAt(i, col(pick([0xb8c890, 0xa8b880, 0xc8d098]))); const h0 = c[1] - 2; dummy.position.set(c[0], (h0 + top) / 2, c[2]); dummy.rotation.set(0, 0, 0); dummy.scale.set(1, top - h0, 1); dummy.updateMatrix(); tm2.setMatrixAt(i, dummy.matrix); });
-  scene.add(cm); scene.add(tm2); STATS.draws += 2; STATS.tris += hp.length * (cg.index.count / 3 + 12); FOREST.hillPalms = hp.length;
+  scene.add(cm); scene.add(tm2); STATS.draws += 2; STATS.tris += hp.length * (cg.index.count / 3 + 12); FOREST.hillPalms = hp.length; }
   const tg = cylG(0.18, 0.3, 1, 7); const tm = new THREE.InstancedMesh(tg, MATS.bark, trunks.length);
   trunks.forEach((t, i) => { dummy.position.set(t[0], t[1] + t[3] / 2 - 0.3, t[2]); dummy.rotation.set(0, rnd(TAU), 0); dummy.scale.set(t[4] * 0.25, t[3] + 0.6, t[4] * 0.25); dummy.updateMatrix(); tm.setMatrixAt(i, dummy.matrix); colCirc(t[0], t[2], 0.35, 'tree'); });
   tm.castShadow = true; tm.receiveShadow = true; scene.add(tm); STATS.draws++;
   FOREST.near = near.length; FOREST.far = far.length;
 }
 const FOREST = {};
+// ---------- photo tree cards (v31) ----------
+// Upright cards that turn about their own vertical axis to face the viewer (never roll, so they stay put in a headset).
+// Each instance shows a window of the cut-out (aCard: u0, u width, width/height) so neighbouring cards differ; the normal
+// points up so they light like the canopy on the ground. Alpha-to-coverage gives soft edges with the headset's MSAA.
+function pyCardMesh(list, img, key) {
+  const N = list.length; if (!N || !img) return null;
+  const tex = pyImgTex(img === PH_IMG.forest ? 'forest' : 'palms', true), g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0);
+  const m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.45, roughness: 0.95, metalness: 0 }); m.alphaToCoverage = true; m.name = 'pyCard_' + key;
+  // the sides of each window are eaten away with noise, so a card never ends in a straight vertical cut through the trees
+  patchStd(m, { key, noWet: true, vertPars: 'attribute vec3 aCard; varying vec2 vCard;\n', fragPars: 'varying vec2 vCard;\n' + GLSL_NOISE,
+    vertMain: '{ vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vec3 tc = cameraPosition - ip; float a = atan(tc.x, tc.z); float x = transformed.x * aCard.z; transformed = vec3(x * cos(a), transformed.y, -x * sin(a)); vUv = vec2(aCard.x + uv.x * aCard.y, uv.y); vCard = vec2(uv.x, aCard.x * 41.0 + ip.x * 0.13); }',
+    mapFrag: 'vec4 texelColor = mapTexelToLinear(texture2D(map, vUv)); float ex = min(vCard.x, 1.0 - vCard.x); float nz = vn(vec2(vUv.y * 11.0, vCard.y)) * 0.7 + vn(vec2(vUv.y * 29.0, vCard.y + 7.0)) * 0.3; texelColor.a *= clamp(ex / (0.05 + 0.3 * nz), 0.0, 1.0); diffuseColor *= texelColor;',
+    afterProject: 'vNormal = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);' });
+  const im = new THREE.InstancedMesh(g, m, N), ac = new Float32Array(N * 3), d = new THREE.Object3D(), ta = img.width / img.height;
+  list.forEach((c, i) => { d.position.set(c[0], c[1], c[2]); d.rotation.set(0, 0, 0); d.scale.setScalar(c[3]); d.updateMatrix(); im.setMatrixAt(i, d.matrix);
+    ac[i * 3] = c[4]; ac[i * 3 + 1] = c[5]; ac[i * 3 + 2] = c[5] * ta * (c[6] || 1); im.setColorAt(i, new THREE.Color().setScalar(rnd(0.82, 1.04)).multiply(new THREE.Color(1, rnd(0.97, 1.03), rnd(0.9, 1)))); });
+  g.setAttribute('aCard', new THREE.InstancedBufferAttribute(ac, 3)); im.castShadow = false; im.receiveShadow = false; im.frustumCulled = false; scene.add(im); STATS.draws++; STATS.tris += N * 2; return im;
+}
+function pyForestCards(near, far) {
+  // card base sinks into the canopy texture so no trunks or bare ground show at the foot
+  const L = [], pushC = (c, hk, u0, u1) => { const h = rawTerrain(c[0], c[2]), H = c[3] * hk * rnd(0.85, 1.15), uw = rnd(u0, u1); L.push([c[0], h - 0.12 * H - 0.8, c[2], H, rnd(0, 1 - uw), uw]); };
+  // cards are two triangles each, so the hills can be far denser than the old spheres: extra jittered cards fill the gaps
+  const FH = pyFarHouseSpots(), clear = (x, z) => !(z < 64 && Math.abs(x) < 78) && !FH.some(q => Math.hypot(q.x - x, q.z - z) < (q.type === 'church' ? 15 : 9.5));
+  const jit = (c, r) => { const x = c[0] + rnd(-r, r), z = c[2] + rnd(-r, r); return coastSDFull(x, z) > 9 && rawTerrain(x, z) > 1.5 && clear(x, z) ? [x, 0, z, c[3]] : null; };
+  for (const c of near) { pushC(c, 1.75, 0.42, 0.62); for (let k = 0; k < 2; k++) { const e = jit(c, 7.5); if (e) pushC(e, 1.5, 0.45, 0.65); } }
+  for (const c of far) { pushC(c, 1.12, 0.5, 0.8); for (let k = 0; k < 2; k++) { const e = jit(c, 17); if (e) pushC(e, 1.0, 0.55, 0.85); } }
+  pyCardMesh(L, PH_IMG.forest, 'pyfc'); FOREST.cards = L.length;
+}
+function pyPalmCards(hp) {
+  const L = hp.map(c => { const h = rawTerrain(c[0], c[2]); return [c[0], h - 1.0, c[2], rnd(10, 15), 0, 1]; });
+  pyCardMesh(L, PH_IMG.palms, 'pypc');
+}
 

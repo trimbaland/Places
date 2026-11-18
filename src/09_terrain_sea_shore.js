@@ -52,16 +52,20 @@ function buildTerrain() {
     const grass = Math.max(0, 1 - sand - rock);
     sp[k * 3] = sand; sp[k * 3 + 1] = grass; sp[k * 3 + 2] = rock;
     const far = sstep(80, 180, Math.hypot(x, z)), hill = sstep(4, 20, h) * (1 - sand);
-    const t = lerp(1, 0.5, Math.max(far, hill) * 0.9); cl[k * 3] = t * (1 - 0.15 * hill); cl[k * 3 + 1] = t; cl[k * 3 + 2] = t * (1 - 0.25 * hill);
+    const PY = typeof PYT !== 'undefined' && PYT && PYT.ok && TEX.pyCanopy;
+    const t = PY ? lerp(1, 0.86, Math.max(far, hill) * 0.9) : lerp(1, 0.5, Math.max(far, hill) * 0.9); cl[k * 3] = t * (1 - (PY ? 0.04 : 0.15) * hill); cl[k * 3 + 1] = t; cl[k * 3 + 2] = t * (1 - (PY ? 0.06 : 0.25) * hill);
   }
   g.setAttribute('aSplat', new THREE.BufferAttribute(sp, 3)); g.setAttribute('color', new THREE.BufferAttribute(cl, 3));
   const mat = new THREE.MeshStandardMaterial({ map: TEX.sand.map, normalMap: TEX.sand.normal, roughnessMap: TEX.sand.rough, vertexColors: true, roughness: 1 });
-  mat.name = 'terrain';
+  mat.name = 'terrain'; mat.extensions = { derivatives: true };
   patchStd(mat, {
     key: 'terr', noWet: true,
-    extraUniforms: { tGround: { value: TEX.ground.map }, tGroundN: { value: TEX.ground.normal }, tRock: { value: TEX.rock.map }, tRockN: { value: TEX.rock.normal }, tStones: { value: TEX.phStones ? TEX.phStones.map : TEX.ground.map }, uStones: { value: TEX.phStones ? 1 : 0 } },
+    extraUniforms: { tGround: { value: TEX.ground.map }, tGroundN: { value: TEX.ground.normal }, tRock: { value: TEX.rock.map }, tRockN: { value: TEX.rock.normal }, tStones: { value: TEX.phStones ? TEX.phStones.map : TEX.ground.map }, uStones: { value: TEX.phStones ? 1 : 0 },
+      tCliff: { value: TEX.pyCliff ? TEX.pyCliff.map : TEX.rock.map }, tShoreR: { value: TEX.pyShore ? TEX.pyShore.map : TEX.rock.map }, tCanopy: { value: TEX.pyCanopy ? TEX.pyCanopy.map : TEX.ground.map }, uPy: { value: TEX.pyCanopy ? 1 : 0 } },
     vertPars: 'attribute vec3 aSplat; varying vec3 vSplat;\n', vertMain: 'vSplat=aSplat;',
-    fragPars: 'varying vec3 vSplat; uniform sampler2D tGround,tGroundN,tRock,tRockN,tStones; uniform float uStones;\n' + GLSL_NOISE + GLSL_SWASH + GLSL_FOOT,
+    fragPars: 'varying vec3 vSplat; uniform sampler2D tGround,tGroundN,tRock,tRockN,tStones,tCliff,tShoreR,tCanopy; uniform float uStones,uPy;\n' + GLSL_NOISE + GLSL_SWASH + GLSL_FOOT +
+      // triplanar for the cliffs: the terrain's own UVs are a top-down projection, which smears any steep face into streaks
+      'vec3 pyTri(sampler2D t, vec3 p, vec3 n, float s){ vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z); return mapTexelToLinear(texture2D(t, p.zy * s)).rgb * w.x + mapTexelToLinear(texture2D(t, p.xz * s + 0.37)).rgb * w.y + mapTexelToLinear(texture2D(t, p.xy * s + 0.71)).rgb * w.z; }\n',
     mapFrag: `vec3 sp=vSplat/max(vSplat.x+vSplat.y+vSplat.z,0.001);
 float pth=0.0; if(vWPos.z>6.0&&vWPos.z<46.0) pth=(1.0-smoothstep(0.7,1.6,abs(vWPos.x-pathXg(vWPos.z))))*0.9;
 sp=mix(sp,vec3(1.0,0.0,0.0),pth);
@@ -69,6 +73,13 @@ vec3 cS=mapTexelToLinear(texture2D(map,vUv*0.5)).rgb*mix(0.88,1.08,vn(vUv*0.06))
 cS=mix(cS,mapTexelToLinear(texture2D(map,vUv*0.137+0.31)).rgb,0.3);
 vec3 cG=mapTexelToLinear(texture2D(tGround,vUv*0.333)).rgb;
 vec3 cR=mapTexelToLinear(texture2D(tRock,vUv*0.2)).rgb;
+// Ollie's photos (v31): granite on steep ground, barnacled rock along the waterline, rainforest canopy over the hills
+if(uPy>0.5){ vec3 wN=normalize(cross(dFdx(vWPos),dFdy(vWPos))); wN*=sign(wN.y+1e-4);
+  float hk=smoothstep(2.5,11.0,vWPos.y)*(1.0-sp.x); vec3 cC=vec3(0.0);
+  if(hk>0.01){ cC=mapTexelToLinear(texture2D(tCanopy,vWPos.xz/62.0)).rgb; vec2 q=mat2(0.8,0.6,-0.6,0.8)*vWPos.xz/171.0; cC=mix(cC,mapTexelToLinear(texture2D(tCanopy,q+0.5)).rgb,0.4)*vec3(0.78,0.84,0.74); cG=mix(cG,cC,hk); }
+  // bare granite only where the ground is really steep; forest climbs everything else, as on the real hills
+  if(sp.z>0.01){ cR=pyTri(tCliff,vWPos,wN,1.0/9.5)*vec3(1.02,1.0,0.97); float shK=1.0-smoothstep(0.8,3.2,vWPos.y); if(shK>0.01) cR=mix(cR,pyTri(tShoreR,vWPos,wN,1.0/3.6),shK);
+    if(hk>0.01) cR=mix(cR,cC,hk*smoothstep(0.4,0.66,wN.y+0.12*(vn(vWPos.xz*0.05)-0.5))*(1.0-shK)); } }
 vec3 tc=cS*sp.x+cG*sp.y+cR*sp.z;
 tc=mix(tc,tc*vec3(0.9,0.86,0.8),pth*0.6*(1.0-uStones));
 if(uStones>0.5) tc=mix(tc,mapTexelToLinear(texture2D(tStones,vWPos.xz*0.9)).rgb,smoothstep(0.25,0.75,pth));
@@ -101,6 +112,22 @@ mapN.xy+=footGrad(vWPos.xz)*(1.0-wetB);`
 }
 const TERRAIN = {};
 const WATER = {};
+// v31: barnacled boulders along the rocky coast either side of the beach (Ollie's shore-rock photo), half sunk into the
+// sand and water, so the headlands meet the sea with rocks instead of a smooth slope
+function buildShoreRocks() {
+  if (typeof PYT === 'undefined' || !PYT.ok || !TEX.pyShore) return;
+  const M = MATS.pyShoreRock || stdMat('pyShoreRock', { map: TEX.pyShore.map, normalMap: TEX.pyShore.normal, roughnessMap: TEX.pyShore.rough, roughness: 1, tile: 1 }, { noWet: true, key: 'pysr' });
+  RNG = mulberry32(4242); const geos = [0, 1, 2, 3].map(k => { const g = lumpy(new THREE.IcosahedronGeometry(1, 2), 0.28, 1.8, 50 + k); g.scale(1, 0.62, 0.9); g.computeVertexNormals(); return g; });
+  let n = 0; const placed = [];
+  for (let z = -620; z < 40; z += 3.5) for (let x = -520; x < 520; x += 3.5) {
+    const jx = x + rnd(-1.5, 1.5), jz = z + rnd(-1.5, 1.5), s = coastS(jx, jz); if (s < -4 || s > 2.5) continue;
+    const wb = (1 - sstep(58, 96, Math.abs(jx))) * sstep(-95, -58, jz); if (wb > 0.05) continue;     // not on the beach in front of the bar
+    if (Math.hypot(jx, jz) < 70 || rnd() > 0.5) continue; if (placed.some(p => Math.hypot(p[0] - jx, p[1] - jz) < 2.2)) continue;
+    const r = rnd(0.9, 2.6) * (s > 0 ? 1.2 : 1), h = rawTerrain(jx, jz); placed.push([jx, jz]);
+    SB.add(geos[n % 4].clone(), M, mtx(jx, Math.max(h, -1.2) - r * 0.18, jz, rnd(-0.3, 0.3), rnd(TAU), rnd(-0.3, 0.3)).multiply(new THREE.Matrix4().makeScale(r * rnd(0.8, 1.3), r, r * rnd(0.8, 1.2)))); n++;
+    if (n > 420) break; }
+  TERRAIN.shoreRocks = n;
+}
 function buildDepthTex() {
   const W = 256, Hh = 256, x0 = -420, z0 = -560, x1 = 420, z1 = 40, d = new Uint8Array(W * Hh * 4);
   for (let j = 0; j < Hh; j++) for (let i = 0; i < W; i++) { const x = x0 + (i + 0.5) / W * (x1 - x0), z = z0 + (j + 0.5) / Hh * (z1 - z0); const h = terrainH(x, z), k = (j * W + i) * 4; d[k] = clamp(-h / 20, 0, 1) * 255; d[k + 3] = 255; }

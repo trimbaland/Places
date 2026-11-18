@@ -21,7 +21,7 @@ defineLoc({
     ['Setting the tables', 5, () => { buildProps(); buildDetails(); }],
     ['Planting palms', 5, () => { buildPalms(); buildStringLights(); }],
     ['Planting the garden', 4, () => buildPlants()],
-    ['Growing the forest', 6, () => buildForest()],
+    ['Growing the forest', 6, () => { buildForest(); buildShoreRocks(); }],
     ['Whitewashing the village', 5, () => { buildVillage(); buildFarHouses(); }],
     ['Launching the boats', 3, () => { placeBoats(); beachDetails(); }]],
   afterMerge: () => { buildBushInstances(); buildLife(); },

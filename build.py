@@ -4,7 +4,7 @@ import glob, os, re, json, hashlib, shutil, sys
 sys.path.insert(0, 'tools'); from jsdecl import top_level
 # Places that are built but kept out of the picker unless "Show draft places" is on (Ollie isn't happy with them yet).
 DRAFTS = ['bangkok', 'portocervo']
-PLACES = {'paraty': [19, 34, 35], 'paris': [20, 32, 33], 'orient': [21, 30, 31], 'bangkok': list(range(22, 30)), 'capri': list(range(38, 44)), 'country': list(range(44, 50)), 'portocervo': list(range(50, 56)), 'lisbon': list(range(56, 59))}
+PLACES = {'paraty': [19, 34, 35, 59], 'paris': [20, 32, 33], 'orient': [21, 30, 31], 'bangkok': list(range(22, 30)), 'capri': list(range(38, 44)), 'country': list(range(44, 50)), 'portocervo': list(range(50, 56)), 'lisbon': list(range(56, 59))}
 os.makedirs('dist', exist_ok=True); shutil.rmtree('dist/places', ignore_errors=True); os.makedirs('dist/places')
 ui = open('src/00_ui.html', encoding='utf-8').read(); assert ui.count('/*__APP__*/') == 1
 owner = {n: k for k, l in PLACES.items() for n in l}; eng, boot, place = [], [], {k: [] for k in PLACES}

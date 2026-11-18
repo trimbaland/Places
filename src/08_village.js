@@ -5,7 +5,7 @@ function panelBoxG(w, h, t, u0, u1) {
   for (let i = 0; i < uv.count; i++) { if (Math.abs(n.getZ(i)) > 0.5) { const fx = p.getX(i) / w + 0.5; uv.setXY(i, u0 + (n.getZ(i) > 0 ? fx : 1 - fx) * (u1 - u0), p.getY(i) / h + 0.5); } else uv.setXY(i, u0 + 0.01, 0.5); }
   return g;
 }
-function hipRoof(B, o, P, ry, Wr, Dr, ye, pitch) {
+function hipRoof(B, o, P, ry, Wr, Dr, ye, pitch, tm) {
   const ridgeAlongX = Wr >= Dr, rise = pitch * Math.min(Wr, Dr), rl = Math.abs(Wr - Dr);
   const A = [-Wr, ye, -Dr], Bc = [Wr, ye, -Dr], C = [Wr, ye, Dr], D = [-Wr, ye, Dr];
   const R1 = ridgeAlongX ? [-rl, ye + rise, 0] : [0, ye + rise, -rl], R2 = ridgeAlongX ? [rl, ye + rise, 0] : [0, ye + rise, rl];
@@ -22,7 +22,7 @@ function hipRoof(B, o, P, ry, Wr, Dr, ye, pitch) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
       if (!under) { const nn = g.attributes.normal; if (nn.getY(0) < 0) { g.setIndex(pw.length === 4 ? [0, 2, 1, 0, 3, 2] : [0, 2, 1]); g.computeVertexNormals(); } }
       else { const nn = g.attributes.normal; if (nn.getY(0) > 0) { g.setIndex(pw.length === 4 ? [0, 1, 2, 0, 2, 3] : [0, 1, 2]); g.computeVertexNormals(); } }
-      g.userData.metric = true; B.add(g, under ? MATS.woodDark : MATS.tiles, null, { uvOff: [rnd(3), rnd(3)] });
+      g.userData.metric = true; B.add(g, under ? MATS.woodDark : (tm || MATS.tiles), null, { uvOff: [rnd(3), rnd(3)] });
     }
   }
   const edges = [[A, Bc], [Bc, C], [C, D], [D, A]];
@@ -139,7 +139,74 @@ function buildVillage() {
   bou(H[1], 2.6, 3.6, 0.2, 3.3, 90); bou(H[1], -3.6, 2.8, 2.8, 3.4, 70); bou(H[2], -1.3, 1.3, 2.55, 3.4, 60); bou(H[4], -2.9, -2.1, 0.3, 3.2, 70);
   { const [a, b] = LW(H[1].x, H[1].z, H[1].ry, 3.05, -2.78); addRod(SB, MATS.bark, [a, Y - 0.1, b], [a, Y + 3.2, b], 0.05, 6); }
 }
+// ---------- the colonial waterfront (v31, Ollie's facade photos) ----------
+// Terraced rows along both shores, each house a box with the photographed front (single-storey blue-door house or the
+// two-storey ochre house with a balcony) and a hipped roof of Ollie's tiles, plus the white church with its bell tower on
+// the right-hand shore. The spots are worked out once, so the hill forest can keep clear of them.
+let PY_FARH = null;
+function pyFarHouseSpots() {
+  if (PY_FARH) return PY_FARH;
+  const R0 = RNG; RNG = mulberry32(57); const L = [], P = [[124, -76], [126, -80], [138, -94], [150, -110], [161, -127], [171, -149], [183, -182], [188, -200]];
+  const inland = (x, z, need) => { for (let k = 0; k < 60 && coastSDFull(x, z) < need; k++) { const dx = x, dz = z + 150, l = Math.hypot(dx, dz); x += dx / l; z += dz / l; } return [x, z]; };
+  const church = { type: 'church', w: 14, d: 17 };
+  for (const sg of [1, -1]) {
+    let acc = 0; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], sl = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      for (let t = (9.4 - acc) / sl; t < 1; t += 9.4 / sl) {
+        const bx = sg * (a[0] + (b[0] - a[0]) * t) + rnd(-1, 1), bz = a[1] + (b[1] - a[1]) * t + rnd(-1, 1);
+        for (const row of [0, 1]) { if (row && rnd() < 0.45) continue;
+          let [x, z] = inland(bx, bz, 9); if (row) { const dx = x, dz = z + 150, l = Math.hypot(dx, dz); x += dx / l * 13; z += dz / l * 13; }
+          const two = rnd() < (row ? 0.35 : 0.5), h = { x, z, ry: faceRY(-x, -110 - z), type: two ? 'h2' : 'h1', w: two ? rnd(5.6, 6.8) : rnd(6.4, 7.8), d: rnd(6.5, 8.5), row };
+          if (sg > 0 && !church.x && Math.hypot(bx - 150, bz + 110) < 6 && !row) { [h.x, h.z] = inland(bx, bz, 11); Object.assign(church, { x: h.x, z: h.z, ry: faceRY(-h.x, -110 - h.z) }); continue; }
+          if (L.some(q => Math.hypot(q.x - h.x, q.z - h.z) < 8.4) || (church.x && Math.hypot(church.x - h.x, church.z - h.z) < 15)) continue;
+          if (rawTerrain(h.x, h.z) > 30) continue; L.push(h); } }
+      acc = (acc + sl) % 9.4; } }
+  if (church.x) { for (let i = L.length - 1; i >= 0; i--) if (Math.hypot(church.x - L[i].x, church.z - L[i].z) < 15) L.splice(i, 1); L.push(church); }
+  RNG = R0; PY_FARH = L; return L;
+}
+function pyBuildWaterfront() {
+  const t1 = pyImgTex('house1', true), t2 = pyImgTex('house2', true), tc = pyImgTex('church', true);
+  const M1 = stdMat('pyH1', { map: t1, roughness: 0.9, metalness: 0, vertexColors: true }, { key: 'pyh1', noWet: true });
+  const M2 = stdMat('pyH2', { map: t2, roughness: 0.9, metalness: 0, vertexColors: true }, { key: 'pyh2', noWet: true });
+  const MC = stdMat('pyCh', { map: tc, roughness: 0.9, metalness: 0, alphaTest: 0.5 }, { key: 'pych', noWet: true }); MC.alphaToCoverage = true;
+  const MT = TEX.pyRoof ? stdMat('pyTiles', { map: TEX.pyRoof.map, normalMap: TEX.pyRoof.normal, roughnessMap: TEX.pyRoof.rough, roughness: 1, tile: 1.4 }, { key: 'pyrt', noWet: true }) : MATS.tiles;
+  const MP = (TEX.phStones && texMat('pyPlinth', 'phStones', { vertexColors: true, tile: 1.3 }, { key: 'pypl', noWet: true })) || MATS.stucco;
+  RNG = mulberry32(58); let n = 0; const GQ = [];
+  for (const H of pyFarHouseSpots()) {
+    const { x, z, ry, w, d } = H; const hgt = H.type === 'h1' ? w * 288 / 512 : H.type === 'h2' ? w * 456 / 448 : 0;
+    // the floor sits at the higher front corner; the back runs into the hillside, a stone plinth makes up the fall in front
+    let mn = 1e9, mx = -1e9; for (const sx of [-1, 1]) { const [cx, cz] = LW(x, z, ry, sx * w / 2, -d / 2 - 0.3); const hh = rawTerrain(cx, cz); mn = Math.min(mn, hh); mx = Math.max(mx, hh); }
+    mx += 0.25; const o = { x, z, y: mx, ry }, plinth = mx - mn + 0.5;
+    if (H.type === 'church') {
+      const W = w, Hc = W * 383 / 384, [fx, fz] = LW(x, z, ry, 0, -d / 2 - 0.06);
+      const pg = new THREE.PlaneGeometry(W, Hc); pg.translate(0, Hc / 2 - 0.023 * Hc, 0); SB.add(pg, MC, mtx(fx, mx, fz, 0, ry + Math.PI, 0));
+      const wall = col(0xeeece6), nw = 0.5 * W, nx = 0.14 * W, eav = 0.6 * Hc;            // nave behind the facade, tower behind the bell tower
+      const [nX, nZ] = LW(x, z, ry, nx, 0.4); SB.add(boxG(nw, eav + plinth, d - 0.8), MATS.stucco, mtx(nX, mx + (eav - plinth) / 2, nZ, 0, ry, 0), { color: wall });
+      hipRoof(SB, { x: nX, z: nZ, y: mx, ry }, null, ry, nw / 2 + 0.35, (d - 0.8) / 2 + 0.3, eav, 0.62, MT);
+      const tw = 0.25 * W, [tX, tZ] = LW(x, z, ry, -0.255 * W, -d / 2 + tw / 2 + 0.1); SB.add(boxG(tw, 0.7 * Hc + plinth, tw), MATS.stucco, mtx(tX, mx + (0.7 * Hc - plinth) / 2, tZ, 0, ry, 0), { color: wall });
+      const [px, pz] = LW(x, z, ry, 0, -d / 2 - 1.6); SB.add(boxG(W * 1.05, plinth + 0.25, 3.2), MP, mtx(px, mx - plinth / 2 + 0.12, pz, 0, ry, 0), { color: col(0xd8d2c8) });   // churchyard step
+      WLIGHTS.push({ x: fx, y: mx + Hc * 0.42, z: fz, i: 0.3, grp: 2 }); n++; continue;
+    }
+    const side = H.type === 'h1' ? col(pick([0xeeeef0, 0xf2f0ea, 0xe8ecf2])) : col(pick([0xf3eee2, 0xf0e2c0]));
+    SB.add(boxG(w, hgt + plinth, d), MATS.stucco, mtx(x, mx + (hgt - plinth) / 2, z, 0, ry, 0), { color: side });
+    const [fx, fz] = LW(x, z, ry, 0, -d / 2 - 0.03), pg = new THREE.PlaneGeometry(w, hgt); pg.translate(0, hgt / 2, 0);
+    SB.add(pg, H.type === 'h1' ? M1 : M2, mtx(fx, mx, fz, 0, ry + Math.PI, 0), { color: new THREE.Color().setScalar(rnd(0.86, 1.02)) });
+    { const [sx2, sz2] = LW(x, z, ry, 0, -d / 2 - 0.25); SB.add(boxG(w + 0.3, plinth, 0.5), MP, mtx(sx2, mx - plinth / 2, sz2, 0, ry, 0), { color: col(0xe0dad0) }); }
+    hipRoof(SB, o, null, ry, w / 2 + 0.45, d / 2 + 0.35, hgt + (H.type === 'h1' ? 0.05 : -0.02), 0.5, MT);
+    if (rnd() < 0.6) { const u = H.type === 'h1' ? pick([-0.3, 0.3]) : pick([-0.29, 0, 0.29]), v = H.type === 'h1' ? 0.58 : 0.75, [wx, wz] = LW(x, z, ry, u * w, -d / 2 - 0.08); WLIGHTS.push({ x: wx, y: mx + v * hgt, z: wz, i: 0.35, grp: 2 });
+      GQ.push([wx, mx + v * hgt, wz, ry, w * (H.type === 'h1' ? 0.14 : 0.13), hgt * (H.type === 'h1' ? 0.42 : 0.18)]); }
+    n++;
+  }
+  // lamplight in the windows after dark: additive quads just proud of the photographed glass, faded with the village lights
+  if (GQ.length) { const pos = [], idx = []; GQ.forEach((q, i) => { const [cx, cy, cz, r, hw, hh] = q, c = Math.cos(r), s = Math.sin(r);
+      for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) pos.push(cx + a * hw / 2 * c, cy + b * hh / 2, cz - a * hw / 2 * s); idx.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2); });
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+    const m = new THREE.MeshBasicMaterial({ color: col(0xffb469), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: true });
+    const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.onBeforeRender = () => { m.opacity = Math.min(1, MATS.window.emissiveIntensity / 1.6) * 0.8; }; scene.add(me); }
+  VILLAGE_FAR = n;
+}
+let VILLAGE_FAR = 0;
 function buildFarHouses() {
+  if (typeof PYT !== 'undefined' && PYT && PYT.ok && PH_IMG.house1 && PH_IMG.house2 && PH_IMG.church) return pyBuildWaterfront();
   RNG = mulberry32(55);
   const cand = [[126, -80], [138, -94], [150, -110], [161, -127], [171, -149], [-128, -81], [-143, -98], [-157, -119], [-170, -146], [183, -182]];
   const pal = [0xf3f0e8, 0xf2dc9b, 0xf1c6c0, 0xbcd9e8, 0xd8e8c8, 0xf3f0e8];

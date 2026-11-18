@@ -6,7 +6,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v30 (smooth sky and shore, steady steam, no frame stalls in VR, Paris cut to one street).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v31 (Paraty's hills, shore and waterfront rebuilt from Ollie's photo sheet).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
@@ -38,7 +38,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
   - 37 physical sky (Rayleigh, Mie and ozone, with a JS twin).
   - 03 also has `GLSL_UPRIGHT` (`uprightBB`: world-space, vertical-axis billboards for clouds; never offset in view space, it rolls with the head in VR) and `GLSL_SPECAA` (`specVar`, `powAA`: specular anti-aliasing for water). `patchStd` takes `afterProject` (code after `project_vertex`).
 - Place files:
-  - Paraty: 19, 34, 35.
+  - Paraty: 19, 34, 35, 59 (59: `PY_TEXP2`, Ollie's surroundings sheet; the Paraty builders live in engine modules 06–09).
   - Paris: 20, 32, 33.
   - Orient Express: 21, 30, 31.
   - Bangkok: 22–29.
@@ -144,6 +144,12 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - The waterfront (v25) is eleven hand-placed houses in `buildPcVillage` (55). There are lit and unlit window glass materials (`pcWinOn`/`pcWinOff`), the shopfronts in each arcade are crops of the `arcade` tile, and the shutters are crops of the `upper` tile. Ollie asked for a handful of well-made buildings rather than dozens of blocks; keep it that way.
 - The aft deck (v25) has an L-banquette (you sit in its return at x -0.6, facing the stern) and a two-seat sofa opposite, round a 1.5 × 0.84 slatted teak table on a slim bronze pedestal. Cushions are `pcCush2` (crowned, navy piping). Contact shadows come from `pcShadowAt`. The overhang ends at z ≈ 7.3 so the seat sees sky. The salon behind the bronze-framed doors is furnished. The port neighbour is a navy motor yacht moored bow-out (`flip`), so its bow sweeps into the seated view.
 - Time runs from 17:30 and holds at 22:00.
+
+## Paraty notes (v31)
+- `PY_TEXP2` (59) is Ollie's 3×3 surroundings sheet: `cliff`, `shoreRock`, `canopy`, `roofT` are tiles (`TEX.pyCliff/pyShore/pyCanopy/pyRoof`); `forest`, `palms` (cut-outs), `church` (cut-out), `house1` (single-storey, blue door, 512×288) and `house2` (two-storey ochre with balcony, 448×456) are kept as images in `PH_IMG` and made into textures with `pyImgTex(key, clamp)` (35). Everything checks `typeof PYT !== 'undefined' && PYT && PYT.ok`, so the old look comes back if the data is missing (and a swap that nulls `PYT` is safe).
+- Terrain (09): with the photos, steep ground is triplanar granite (`pyTri`), barnacled rock below y ≈ 3, and the rainforest canopy texture covers the hills from y 2.5–11 up and climbs any slope gentler than ~50°. `buildShoreRocks` puts ~400 boulders along the rocky coast (not on the beach in front of the bar).
+- Forest (07): the hill forest is photo cards (`pyCardMesh`: upright, turn about their own axis, a random window of the cut-out per instance, noise-eaten sides, alpha-to-coverage, normal pointing up). The beach trees with trunks keep the old sphere canopies. Hill palms are palm cards.
+- Waterfront (08): `pyFarHouseSpots()` (memoised, its own RNG) lays two terraced rows along both shores plus the church near (150, −110); the forest keeps clear of them. `pyBuildWaterfront` makes each house a box with the photo front, a stone plinth for the fall in front, and a hipped roof in Ollie's tiles (`hipRoof(..., ye relative to o.y, pitch, mat)`). The church is the cut-out with a nave and tower box behind. After dark, additive quads over one window per house fade in with `MATS.window.emissiveIntensity`.
 
 ## Paris notes (v30)
 - Ollie asked for one street: the café street (terrace, table, bookshop, boulangerie, corner) and the curving street with the Eiffel Tower (~560 m away) above the rooftops. The Seine quai, the far bank and its park, the passage and the courtyard were cut (`pCourt` returns false; the old quai road is a short street closed at x = −38.4 by low two-storey shops so the tower still shows above them). The moving cyclists (and their bells) were removed; parked bicycles stay. No cyclist unless Ollie sends a photo for a cut-out.
