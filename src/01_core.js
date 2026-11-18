@@ -132,7 +132,9 @@ function isMobileUA() { return /Android|iPhone|iPad|Mobile/i.test(navigator.user
 const IS_MOBILE = isMobileUA();
 const QA = /[?&]qa\b/.test(location.search);
 const STAGE_TIMES = [];
-function yieldFrame() { return new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); }
+// yield to the browser between loading steps. Inside a headset session the page's own requestAnimationFrame is paused
+// (the session drives frames), so awaiting it there stalled place switching for minutes or for good: use a timeout.
+function yieldFrame() { if (typeof XR !== 'undefined' && XR.on) return new Promise(r => setTimeout(r, 0)); return new Promise(r => requestAnimationFrame(() => setTimeout(r, 0))); }
 
 // ---------- places ----------
 const LOCS = {}; let LOC = null;

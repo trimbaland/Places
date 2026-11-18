@@ -100,8 +100,8 @@ function swTeardown() {
   for (const n in S.fns) if (window[n] !== S.fns[n]) window[n] = S.fns[n];
   for (const k of Object.keys(SHU)) { if (!(k in S.shu)) { delete SHU[k]; continue; } const v = S.shu[k], u = SHU[k]; if (v && v.clone && u.value && u.value.copy && !v.isTexture) u.value.copy(v); else u.value = v && v.clone && !v.isTexture ? v.clone() : v; }
   // the SND object back to empty, keeping the live context
-  const ctx = SND.ctx, live = SND.live, tick = SND.tick, on = SND.on;
-  for (const k of Object.keys(SND)) delete SND[k]; Object.assign(SND, { ctx, live, tick, on: false, ready: false, waves: [], voices: [], next: {}, music: null });
+  const spare = SND.ctx || SND.spare, live = SND.live, tick = SND.tick, on = SND.on;   // the context waits as a spare until sndInit
+  for (const k of Object.keys(SND)) delete SND[k]; Object.assign(SND, { ctx: null, spare, live, tick, on: false, ready: false, waves: [], voices: [], next: {}, music: null });
   swRestoreRenderer(); RNG = mulberry32(20270125); SPOTS = [];
   return Object.assign(freed, { wasOn: on });
 }
@@ -119,10 +119,21 @@ async function swLoadPlace(id, progress) {
     ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
-    ['Compiling shaders', 6, () => { const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); updateEnvMap(true); renderer.compile(scene, camera); }]];
-  const total = stages.reduce((a, s) => a + s[1], 0); let done = 0;
-  for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); const r = fn(); if (r && r.then) await r; done += w; }
+    ['Compiling shaders', 10, (sub) => { const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); updateEnvMap(true); return swCompile(sub); }]];
+  const total = stages.reduce((a, s) => a + s[1], 0); let done = 0; SW.times = [];
+  for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); const t0 = performance.now(); const r = fn(f => progress(label, (done + w * f) / total)); if (r && r.then) await r; SW.times.push([label, Math.round(performance.now() - t0)]); done += w; }
   progress('Ready', 1);
+}
+// Shaders compile in small batches (about six new materials at a time) with a yield between them, so the headset keeps
+// getting frames of the loading card and its progress bar moves, instead of the page freezing for the whole compile.
+async function swCompile(sub) {
+  const objs = []; scene.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) objs.push(o); });
+  const seen = new Set(), batches = []; let cur = [], nm = 0;
+  for (const o of objs) { cur.push(o); for (const m of [].concat(o.material)) if (m && !seen.has(m)) { seen.add(m); nm++; } if (nm >= 6) { batches.push(cur); cur = []; nm = 0; } }
+  if (cur.length) batches.push(cur);
+  for (const o of objs) o.visible = false;
+  try { for (let i = 0; i < batches.length; i++) { for (const o of batches[i]) o.visible = true; renderer.compile(scene, camera); for (const o of batches[i]) o.visible = false; if (sub) sub((i + 1) / batches.length); await swYield(); } }
+  finally { for (const o of objs) o.visible = true; }
 }
 // the whole switch. In the headset: veil, loading card, swap, drop the viewer at the first seat.
 async function placeSwap(id) {
@@ -139,7 +150,7 @@ async function placeSwap(id) {
     if (inXR) { xrBuildMarks(); XR.fovFloor = 0; XR.fov = 0.25; xrSetFov(XR.fov);
       const st = LOC.seats && LOC.seats()[0], sp = st && st.spot ? SPOTS.find(q => q.id === st.spot) : null;
       xrGoSpot(sp || SPOTS[0]); }
-    if (wasOn || inXR) { try { if (sndInit()) { SND.on = true; SND.master.gain.setTargetAtTime(0.9, SND.ctx.currentTime, 0.4); } } catch (e) { console.warn('sound', e); } }
+    if (wasOn || (inXR && sndWanted())) { try { if (sndInit()) { SND.on = true; SND.master.gain.setTargetAtTime(0.9, SND.ctx.currentTime, 0.4); } } catch (e) { console.warn('sound', e); } }
     SW.switched = true;
   } catch (e) {
     ok = false; console.error(e); window.__qaError = 'swap: ' + (e && e.stack || e);

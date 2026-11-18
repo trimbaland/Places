@@ -177,6 +177,9 @@ function buildCpSea() {
     depthWrite: true, extensions: { derivatives: true } });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); CP.sea = m; }
 const CP_SEA_FRAG = `
+// travelling swell: deep-water waves move at c = sqrt(g L / 2 pi), so a 40 m swell rolls in at ~8 m/s and 7 m chop at ~3 m/s.
+// Each one fades out once it is smaller than a few pixels (fw = metres per pixel), so the sea moves without crawling.
+vec2 cpSwell(vec2 p, float t, float L, vec2 d, float s, float fw){ float k = 6.2832 / L, w = sqrt(9.81 * k), ph = k * dot(d, p) - w * t; return -d * (s * cos(ph) * (1.0 - smoothstep(L / 12.0, L / 4.0, fw))); }
 float cpWake(vec2 p, out float trail){ float w = 0.0; trail = 0.0;
   for (int i = 0; i < 10; i++) { vec4 b = uBP[i]; vec4 q = uBQ[i]; if (q.x < 0.5) continue; vec2 f = vec2(sin(b.z), -cos(b.z)); vec2 rt = vec2(-f.y, f.x); vec2 d = p - b.xy; float bk = -dot(d, f) - q.y * 0.45; float lat = dot(d, rt);
     if (bk < -q.y || bk > q.z) continue; float k = clamp(b.w / 9.0, 0.3, 1.2); float arm = abs(abs(lat) - max(bk, 0.0) * 0.30 - q.w * 0.5); float wid = 0.5 + bk * 0.035;
@@ -189,11 +192,13 @@ void main(){
   vec2 cu = (p - uCoastR.xy) / uCoastR.zw; vec4 co = (cu.x > 0.0 && cu.x < 1.0 && cu.y > 0.0 && cu.y < 1.0) ? texture2D(tCoast, cu) : vec4(1.0, 1.0, 0.0, 1.0); float dRock = co.g * co.g * 220.0;
   float fw = length(fwidth(p));                                     // metres of sea under one pixel
   float det = 1.0 / (1.0 + dist * 0.0035) * (1.0 - smoothstep(0.35, 1.6, fw)), det2 = 1.0 / (1.0 + dist * 0.012) * (1.0 - smoothstep(0.08, 0.45, fw));
-  vec3 n1 = texture2D(tN, p / 23.0 + vec2(t * 0.011, t * 0.007)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 7.3 - vec2(t * 0.019, -t * 0.013)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 2.1 + vec2(t * 0.035, t * 0.03)).xzy * 2.0 - 1.0;
-  vec3 n4 = texture2D(tN, p / 71.0 - vec2(t * 0.004, t * 0.006)).xzy * 2.0 - 1.0;
+  vec3 n1 = texture2D(tN, p / 23.0 + vec2(t * 0.022, -t * 0.03)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 7.3 - vec2(t * 0.04, t * 0.052)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 2.1 + vec2(t * 0.07, -t * 0.09)).xzy * 2.0 - 1.0;
+  vec3 n4 = texture2D(tN, p / 71.0 - vec2(t * 0.006, t * 0.011)).xzy * 2.0 - 1.0;
   float trail; float wk = cpWake(p, trail);
   vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n4.x, 0.0, n4.z) * 0.22 + vec3(n1.x + n2.x * det, 0.0, n1.z + n2.z * det) * 0.32 * (0.35 + 0.65 * det) + vec3(n3.x, 0.0, n3.z) * 0.22 * det2);
   N = normalize(N + vec3(sin(p.x * 0.9 + t * 3.0), 0.0, cos(p.y * 0.8 - t * 2.6)) * (wk * 0.25 + trail * 0.35) * det);
+  { vec2 sw = cpSwell(p, t, 43.0, vec2(0.34, 0.94), 0.055, fw) + cpSwell(p, t, 24.0, vec2(-0.3, 0.95), 0.045, fw) + cpSwell(p, t, 12.5, vec2(0.7, 0.71), 0.04, fw) + cpSwell(p, t, 6.8, vec2(-0.55, 0.83), 0.035, fw);
+    N = normalize(N + vec3(sw.x, 0.0, sw.y)); }
   float sv = specVar(N);                                            // how much the normal swings inside this pixel
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.002; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = (0.02 + 0.98 * pow(1.0 - cosI, 5.0)) * 0.82;

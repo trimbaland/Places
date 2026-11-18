@@ -82,7 +82,7 @@ function setupQA() {
     sim: (sec, dt) => { dt = dt || 0.05; QA_STATE.noRender = true; for (let i = 0, n = Math.round(sec / dt); i < n; i++) step(dt); QA_STATE.noRender = false; return { x: camera.position.x, y: camera.position.y, z: camera.position.z, walk: [WALK.x, WALK.z], path: !!WALK.path, hour: ENV.hour }; },
     motion: qaMotion,
     place: () => LOC.id, qaWalk: () => LOC.qaWalk,
-    swap: (id) => placeSwap(id).then(ok => ({ ok, place: LOC.id, err: window.__qaError || null, calls: renderer.info.render.calls, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures, progs: renderer.info.programs ? renderer.info.programs.length : -1 })),
+    swap: (id) => { const t0 = performance.now(); return placeSwap(id).then(ok => ({ ok, place: LOC.id, ms: Math.round(performance.now() - t0), times: SW.times, err: window.__qaError || null, calls: renderer.info.render.calls, geos: renderer.info.memory.geometries, texs: renderer.info.memory.textures, progs: renderer.info.programs ? renderer.info.programs.length : -1 })); },
     walkAt: (x, z, yaw) => { setMode('walk'); WALK.x = x; WALK.z = z; WALK.y = surfaceY(x, z) + 1.6; WALK.yaw = yaw || 0; WALK.pitch = -0.1; WALK.path = null; WALK.vx = WALK.vz = 0; QA_STATE.noRender = true; step(0.016); QA_STATE.noRender = false; return true; },
     project: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; },
     audio: qaAudio,

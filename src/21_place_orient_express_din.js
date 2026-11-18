@@ -542,7 +542,7 @@ function oePlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 
   g.fillStyle = '#e8e2d4'; g.fillRect(0, 0, W, H); { const [a, b] = T(-9.6, -1.4); g.fillStyle = '#5e1420'; g.fillRect(a, b, 19.2 * PLAN.ppm, 2.8 * PLAN.ppm); }
   g.fillStyle = '#f4f0e6'; for (const xc of BAYS) { let [a, b] = T(xc - 0.46, -1.36); g.fillRect(a, b, 0.92 * PLAN.ppm, 0.82 * PLAN.ppm); if (xc !== -7.35) { [a, b] = T(xc - 0.39, 0.71); g.fillRect(a, b, 0.78 * PLAN.ppm, 0.64 * PLAN.ppm); } } PLAN.img = cv; return cv; }
 function oeSpots() { return [
-  { id: 'oe-table', name: 'The window table', cap: 'Coffee, a silver pot and a French menu, with the Alps sliding past the glass.', p: [0.27, -0.95], y: 1.25, look: [3.2, 1.18, -1.7], walk: [0.27, -0.15], seat: true, sunset: true },
+  { id: 'oe-table', name: 'The window table', cap: 'Coffee, a silver pot and a French menu, with the Alps sliding past the glass.', p: [0.27, -0.95], y: 1.25, look: [2.4, 1.08, -2.25], walk: [0.27, -0.15], seat: true, sunset: true },
   { id: 'oe-view', name: 'At the table', cap: 'Porcelain with gold rims, crystal, and a menu dated the 18th of January 1930. Tap the menu to read it.', p: [0.55, -0.25], y: 1.5, look: [0.95, 0.8, -1.0] },
   { id: 'oe-aisle', name: 'The central aisle', cap: 'Velvet banquettes, mahogany and brass, under the Art Deco lamps.', p: [-3.6, 0.1], look: [9, 1.45, 0.1] },
   { id: 'oe-window', name: 'The opposite window', cap: 'Snowy forests and a far valley on the other side of the train.', p: [-7.35, 0.95], look: [-6.4, 1.25, 9] },
@@ -566,7 +566,7 @@ defineLoc({
   spots: () => oeSpots(),
   seats: () => [{ id: 'main', label: 'The window table', spot: 'oe-table' }, { id: 'opposite', label: 'A table for two across the aisle', pose: () => ({ p: [2.4, 1.0], y: 1.25, look: [9, 1.0, 0.7], walk: [2.4, 0.25] }) }],
   start: () => { setMode('walk'); WALK.x = 0.27; WALK.z = -0.15; WALK.y = 1.6; WALK.yaw = -PI / 2; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0;
-    if (!SCENV.QA) { sitAt({ p: [0.27, -0.95], y: 1.25, look: [3.2, 1.18, -1.7], walk: [0.27, -0.15] }); ENV.sunset = { t: 0, dur: 1200, h0: SUNSET_H - 2.25, h1: SUNSET_H + 0.6 }; ENV.rate = 0; ENV.hour = ENV.sunset.h0; ENV.sunMode = '20'; if (typeof uiTime === 'function') uiTime(); } },
+    if (!SCENV.QA) { sitAt({ p: [0.27, -0.95], y: 1.25, look: [2.4, 1.08, -2.25], walk: [0.27, -0.15] }); ENV.sunset = { t: 0, dur: 1200, h0: SUNSET_H - 2.25, h1: SUNSET_H + 0.6 }; ENV.rate = 0; ENV.hour = ENV.sunset.h0; ENV.sunMode = '20'; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look. Tap the aisle to walk. Tap the menu, a lamp, or a window to draw its curtain.',
   groupNames: { string: 'Ceiling lamps', lanterns: 'Table lamps', barlamps: 'Wall lights' }, sunsetLede: 'Choose your table and watch the Alps turn gold as the light fades.',
   music: 'none', ambience: 'train', planImage: () => oePlanImage(),

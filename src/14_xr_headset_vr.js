@@ -75,20 +75,22 @@ function xrBuildMarks() {
   colM.dispose();
 }
 async function xrStart() {
+  sndUnlock();                                    // must happen inside the tap, before the first await
   $('vrIntro').style.display = 'none';
   let s; try { s = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'hand-tracking'] }); }
   catch (e) { if (window.top !== window.self) { XR.ok = false; XR.blocked = true; xrCard(); } toast('VR could not start here (' + ((e && e.name) || 'error') + ').'); $('vrIntro').style.display = 'flex'; return; }
   // already sitting somewhere in the flat view (a seat spot, or one of the place's other seats): keep that seat's eye height
   const seatSpot = WALK.seat ? (SPOTS.find(q => q.seat && Math.hypot(q.p[0] - WALK.x, q.p[1] - WALK.z) < 0.6) || xrSeatSpots().find(q => Math.hypot(q.p[0] - WALK.x, q.p[1] - WALK.z) < 0.3) || { id: 'here', p: [WALK.x, WALK.z], y: WALK.y, seat: true }) : null;
   if (MODE.cur !== 'walk') setMode('walk');
-  if (SND && !SND.on) try { soundToggle(); } catch (e) { }
+  if (SND && !SND.on && sndWanted()) try { soundToggle(); } catch (e) { }
   xrPatchFrame(); xrBuildRig();
   renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFramebufferScaleFactor(XR_SCALE);
   try { await renderer.xr.setSession(s); } catch (e) { console.warn(e); toast('VR could not start: ' + (e && e.message || e)); try { s.end(); } catch (er) { } return; }
   XR.fov = 0.25; XR.fovFloor = 0; xrSetFov(XR.fov);
   XR.session = s; XR.base = renderer.xr.getReferenceSpace(); XR.space = null; XR.on = true; XR.fade = 1; XR.last = 0; XR.t = 0;
   const [yaw] = yawPitchOf(camera.quaternion), sp = seatSpot || SPOTS.find(q => Math.hypot(q.p[0] - camera.position.x, q.p[1] - camera.position.z) < 0.5) || null;
-  XR.pending = { x: sp ? sp.p[0] : camera.position.x, z: sp ? sp.p[1] : camera.position.z, yaw, spot: sp };
+  // arrive facing the way the seat or viewpoint faces (the flat view may have been dragged anywhere)
+  XR.pending = { x: sp ? sp.p[0] : camera.position.x, z: sp ? sp.p[1] : camera.position.z, yaw: sp && sp.look ? yawPitchOf(poseOf(sp).q)[0] : yaw, spot: sp };
   XR.si = Math.max(0, sp ? SPOTS.indexOf(sp) : 0);
   s.addEventListener('end', xrEnd); document.body.classList.add('xrOn');
   renderer.setAnimationLoop(xrLoop);
@@ -154,6 +156,7 @@ function xrRecentre() { const p = xrBasePose(); if (!p) return; const [yaw] = ya
 function xrNudge(cm) { XR.hAdj = clamp(XR.hAdj + cm, -30, 30); XR.lift += cm / 100; const p = xrBasePose(); if (p) xrPlace(camera.position.x, camera.position.z, undefined, p); try { localStorage.setItem('xr-hadj', String(XR.hAdj)); } catch (e) { } }
 function xrSetPosture(v) { XR.posture = v; try { localStorage.setItem('xr-posture', v); } catch (e) { } xrRecentre(); }
 function xrSelect(a) {
+  sndUnlock();                                    // a pinch is a user activation: wake the audio if the browser held it back
   if (XR.loading) return;
   const t = a.tgt; if (!t) return;
   if (t.ui) { if (typeof xrUiSelect === 'function') xrUiSelect(t.ui); return; }

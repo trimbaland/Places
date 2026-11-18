@@ -6,7 +6,7 @@ function sndInit() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   // the context is kept when the place changes inside the headset (a new one would need a fresh tap); every looping
   // source made here is tracked so the old place's sounds can be stopped (sndStopAll)
-  const c = SND.ctx = SND.ctx || new AC(), sr = c.sampleRate;
+  const c = SND.ctx = SND.ctx || SND.spare || new AC(), sr = c.sampleRate; SND.spare = null;
   if (!SND.live) { SND.live = new Set(); for (const k of ['createBufferSource', 'createOscillator']) { const f = c[k].bind(c); c[k] = () => { const n = f(); SND.live.add(n); n.addEventListener('ended', () => SND.live.delete(n)); return n; }; } }
   SND.master = c.createGain(); SND.master.gain.value = 0;
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; SND.master.connect(comp); comp.connect(c.destination); SND.comp = comp;
@@ -38,9 +38,15 @@ function sndInit() {
   SND.ready = true; if (!SND.tick) SND.tick = setInterval(sndTick, 100);
   return true;
 }
+// Browsers only let audio start inside a tap (a "user activation"). Entering VR awaits the headset before anything else
+// runs, so a context made after that stayed suspended and VR was silent. sndUnlock() is called synchronously inside the
+// Start VR tap and inside every pinch (an XR select event counts as a tap); sndInit() then reuses that context.
+// The unlocked context waits in SND.spare until sndInit builds the graph: code all over checks SND.ctx to mean "sound is set up".
+function sndUnlock() { try { let c = SND.ctx || SND.spare; if (!c) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) c = SND.spare = new AC(); } if (c && c.state !== 'running') c.resume().catch(() => { }); } catch (e) { } }
+function sndWanted() { try { return localStorage.getItem('places-sound') !== '0'; } catch (e) { return true; } }
 function soundToggle() {
-  if (!SND.ctx && !sndInit()) { toast('Sound is not supported in this browser'); return; }
-  SND.on = !SND.on; if (SND.ctx.state === 'suspended') SND.ctx.resume();
+  if ((!SND.ctx || !SND.ready) && !sndInit()) { toast('Sound is not supported in this browser'); return; }
+  SND.on = !SND.on; if (SND.ctx.state !== 'running') SND.ctx.resume().catch(() => { }); try { localStorage.setItem('places-sound', SND.on ? '1' : '0'); } catch (e) { }
   SND.master.gain.setTargetAtTime(SND.on ? 0.9 : 0, SND.ctx.currentTime, 0.25);
   if (SND.on && ENV.sw.radio) musicStart(); if (!SND.on) musicStop();
   uiSound();

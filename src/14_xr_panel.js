@@ -58,6 +58,8 @@ function xuiLayout() {
   const B = [], W = XUI.W, P = 30, cw = W - 2 * P;
   // header: where you are, the time, and Hide
   B.push({ id: 'hide', label: 'Hide', x: W - P - 130, y: 22, w: 130, h: 58, fs: 24 });
+  const sus = !!(SND.on && SND.ctx && SND.ctx.state !== 'running');
+  B.push({ id: 'snd', label: sus ? 'Pinch for sound' : SND.on ? 'Sound on' : 'Sound off', on: !!SND.on && !sus, x: W - P - 130 - 12 - 190, y: 22, w: 190, h: 58, fs: 24 });
   xuiRow(B, P, 96, cw, 60, [['places', 'Places'], ['time', 'Time & weather'], ['views', 'Viewpoints'], ['settings', 'Settings']].map(([k, l]) => ({ id: 'tab:' + k, label: l, on: XUI.tab === k, fs: 24 })), 10);
   const y0 = 180;
   if (XUI.tab === 'time') {
@@ -81,7 +83,7 @@ function xuiLayout() {
   } else if (XUI.tab === 'settings') {
     xuiRow(B, P + 220, y0, cw - 220, 74, [['auto', 'Automatic'], ['sit', 'Sitting'], ['stand', 'Standing']].map(([k, l]) => ({ id: 'pos:' + k, label: l, on: XR.posture === k })));
     xuiRow(B, P + 220, y0 + 96, cw - 220, 74, [{ id: 'adj:-2', label: 'Lower 2 cm' }, { id: 'adj:2', label: 'Raise 2 cm' }, { id: 'recentre', label: 'Recentre me' }]);
-    xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'snd', label: SND.on ? 'Sound on' : 'Sound off', on: !!SND.on }, { id: 'drafts', label: showDrafts() ? 'Drafts shown' : 'Drafts hidden', on: showDrafts() }]);
+    xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'drafts', label: showDrafts() ? 'Draft places shown' : 'Draft places hidden', on: showDrafts() }]);
     B.push({ id: 'exit', label: 'Exit VR', x: P + 220, y: y0 + 300, w: 260, h: 74 });
   }
   XUI.btns = B;
@@ -90,10 +92,10 @@ function xuiDraw() {
   xuiLayout(); const c = XUI.panel.ctx, W = XUI.W, H = XUI.H; c.clearRect(0, 0, W, H);
   xuiRR(c, 3, 3, W - 6, H - 6, 34); c.fillStyle = 'rgba(14,16,22,0.88)'; c.fill(); c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.16)'; c.stroke();
   xuiLabel(c, LOC.name || '', 32, 50, 32, '#f4efe4');
-  XUI.clock = fmtTime(ENV.hour); xuiLabel(c, XUI.clock, W - 190, 50, 30, '#e3b26b', 'right');
+  XUI.clock = fmtTime(ENV.hour); xuiLabel(c, XUI.clock, W - 30 - 130 - 12 - 190 - 20, 50, 30, '#e3b26b', 'right'); XUI.sndState = (SND.on ? 1 : 0) + (SND.ctx ? SND.ctx.state : '');
   const y0 = 180;
   if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); }
-  if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Sound, places', 30, y0 + 229, 24);
+  if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Places', 30, y0 + 229, 24);
     xuiLabel(c, 'Each seat sets your eyes at its height. Sitting lifts you to standing height elsewhere.', 30, H - 36, 20, 'rgba(244,239,228,0.45)'); }
   if (XUI.tab === 'places') xuiLabel(c, 'Changing place takes a few seconds. You stay in VR.', 30, H - 30, 20, 'rgba(244,239,228,0.45)');
   for (const b of XUI.btns) xuiBtn(c, b);
@@ -117,7 +119,7 @@ function xuiPress(b) {
   else if (k === 'pos') xrSetPosture(a);
   else if (k === 'adj') xrNudge(+a);
   else if (k === 'recentre') xrRecentre();
-  else if (k === 'snd') { try { soundToggle(); } catch (e) { } }
+  else if (k === 'snd') { try { if (SND.on && SND.ctx && SND.ctx.state !== 'running') sndUnlock(); else soundToggle(); } catch (e) { } }
   else if (k === 'drafts') showDrafts(!showDrafts());
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }
@@ -165,6 +167,7 @@ function xrUiUpdate(dt) {
   if (XUI.confirm && XUI.t > XUI.confirmT) { XUI.confirm = null; XUI.dirty = true; }
   if (XUI.flash && XUI.t > XUI.flashT) { XUI.flash = null; XUI.dirty = true; }
   if (XUI.open && fmtTime(ENV.hour) !== XUI.clock && XUI.t - XUI.drawT > 0.5) XUI.dirty = true;
+  if (XUI.open && XUI.sndState !== (SND.on ? 1 : 0) + (SND.ctx ? SND.ctx.state : '')) XUI.dirty = true;
   if (XUI.open && XUI.dirty && XUI.t - XUI.drawT > 0.05) xuiDraw();
 }
 // ---------- the loading card shown while a place changes (the scene itself is being rebuilt) ----------
