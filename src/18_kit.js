@@ -122,7 +122,15 @@ function kitSkyDome() { const U = { uHor: { value: new THREE.Color(0.6, 0.62, 0.
 // The reflection doesn't shift with your head, so keep mirrors a few metres from where people stand. hide = objects to leave out of the capture.
 function kitMirror(mesh, pos, o) { o = o || {}; if (!mesh) return null; const rt = new THREE.WebGLCubeRenderTarget(o.res || 384, { format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, encoding: THREE.sRGBEncoding });
   const cam = new THREE.CubeCamera(0.15, o.far || 60, rt); cam.position.set(...pos); scene.add(cam); const m = mesh.material; m.envMap = rt.texture; m.envMapIntensity = o.intensity || 0.92; m.roughness = 0; m.needsUpdate = true;
-  const M = { mesh, rt, cam, t: -99, hide: o.hide || [] };
-  M.update = force => { if (!force && ENV.time - M.t < (SCENV.QA ? 0 : (o.every || 12))) return; M.t = ENV.time; mesh.visible = false; const hid = []; for (const ob of M.hide) if (ob && ob.visible) { ob.visible = false; hid.push(ob); }
-    try { cam.update(renderer, scene); } finally { mesh.visible = true; hid.forEach(ob => ob.visible = true); } };
+  const M = { mesh, rt, cam, t: -99, hide: o.hide || [], face: -1 };
+  // one face: the mirror and M.hide left out. In a headset the six faces go one per frame (all six in one frame every
+  // 12 s was a stalled frame, black at the edges of the view, v42).
+  const face = i => { mesh.visible = false; const hid = []; for (const ob of M.hide) if (ob && ob.visible) { ob.visible = false; hid.push(ob); } const prev = renderer.getRenderTarget(), sa = renderer.shadowMap.autoUpdate, nu = renderer.shadowMap.needsUpdate;
+    try { renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = false; cam.updateMatrixWorld(true); renderer.setRenderTarget(rt, i); renderer.render(scene, cam.children[i]); }
+    finally { renderer.setRenderTarget(prev); renderer.shadowMap.autoUpdate = sa; renderer.shadowMap.needsUpdate = nu; mesh.visible = true; hid.forEach(ob => ob.visible = true); } };
+  M.update = force => {
+    if (M.face >= 0 && !force) { face(M.face); if (++M.face === 6) M.face = -1; return; }
+    if (!force && ENV.time - M.t < (SCENV.QA ? 0 : (o.every || 12))) return; M.t = ENV.time;
+    if (XR.on && !force) { face(0); M.face = 1; return; }
+    M.face = -1; for (let i = 0; i < 6; i++) face(i); };
   return M; }

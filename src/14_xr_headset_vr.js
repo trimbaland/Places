@@ -60,6 +60,11 @@ function xrBuildRig() {
   XR.veil = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, side: THREE.BackSide, depthTest: false, depthWrite: false }));
   XR.veil.renderOrder = 1000; rig.add(XR.veil);
   if (typeof xrUiInit === 'function') xrUiInit();
+  // compile the rig's own shaders now, inside the tap, rather than on the first frames in VR (and the hand-joint balls'
+  // the first time a hand shows up mid-session)
+  XR.jointM = XR.jointM || new THREE.MeshBasicMaterial({ color: 0xf0e2d4, transparent: true, opacity: 0.65, toneMapped: false }); XR.jointG = XR.jointG || new THREE.SphereGeometry(1, 8, 6);
+  const probe = new THREE.Mesh(XR.jointG, XR.jointM); rig.add(probe);
+  try { const objs = []; rig.traverse(o => { if (o.material) objs.push(o); }); compileOnly(objs, camera); } catch (e) { } finally { rig.remove(probe); }
 }
 // a ring and a soft column at every viewpoint (rebuilt when the place changes)
 function xrBuildMarks() {
@@ -86,7 +91,7 @@ async function xrStart() {
   xrPatchFrame(); xrBuildRig();
   renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFramebufferScaleFactor(XR_SCALE);
   try { await renderer.xr.setSession(s); } catch (e) { console.warn(e); toast('VR could not start: ' + (e && e.message || e)); try { s.end(); } catch (er) { } return; }
-  XR.fov = 0.25; XR.fovFloor = 0; xrSetFov(XR.fov);
+  XR.fov = 0.25; XR.fovFloor = 0; xrSetFov(XR.fov); xrFrameRate(s);
   XR.session = s; XR.base = renderer.xr.getReferenceSpace(); XR.space = null; XR.on = true; XR.fade = 1; XR.last = 0; XR.t = 0;
   const [yaw] = yawPitchOf(camera.quaternion), sp = seatSpot || SPOTS.find(q => Math.hypot(q.p[0] - camera.position.x, q.p[1] - camera.position.z) < 0.5) || null;
   // arrive facing the way the seat or viewpoint faces (the flat view may have been dragged anywhere)
@@ -103,6 +108,21 @@ function xrEnd() {
   const [y, p] = yawPitchOf(camera.quaternion); WALK.yaw = y; WALK.pitch = clamp(p, -1.2, 1.2); WALK.x = camera.position.x; WALK.z = camera.position.z; WALK.seat = null; WALK.path = null;
   onResize(); LAST = 0; if (XR.parked) { XR.parked = false; requestAnimationFrame(frame); }
 }
+// The Quest 3 and 3S browsers now run WebXR at 90 Hz unless the page asks otherwise: 11.1 ms a frame. Places asks for
+// 72 Hz (13.9 ms), the headset's classic rate and plenty for sitting and looking: a quarter more time for every frame,
+// and fewer missed frames, which are what show as black at the edges of the view when you turn your head (v42).
+const XR_HZ = 72;
+function xrFrameRate(s) {
+  try { const R = s.supportedFrameRates ? [...s.supportedFrameRates] : []; if (!s.updateTargetFrameRate || !R.length) return;
+    const want = R.filter(r => r >= XR_HZ - 1).sort((a, b) => a - b)[0]; if (want && Math.abs((s.frameRate || 0) - want) > 0.5) s.updateTargetFrameRate(want).catch(() => { }); } catch (e) { }
+}
+// frame timing for the panel's Settings tab: frames per second and the share that came late (a late frame is one the
+// headset had to fill with the previous picture)
+function xrStats(dt) {
+  const S = XR.st || (XR.st = { n: 0, late: 0, acc: 0, fps: 0, latePct: 0, worst: 0, w: 0 }), tgt = 1 / ((XR.session && XR.session.frameRate) || XR_HZ);
+  S.n++; S.acc += dt; if (dt > tgt * 1.5) S.late++; S.w = Math.max(S.w, dt);
+  if (S.acc >= 1) { S.fps = S.n / S.acc; S.latePct = 100 * S.late / S.n; S.worst = S.w; S.n = 0; S.late = 0; S.acc = 0; S.w = 0; S.ready = true; }
+}
 function xrSetFov(v) { try { const L = XR.session ? XR.session.renderState.baseLayer : renderer.xr.getSession && renderer.xr.getSession() && renderer.xr.getSession().renderState.baseLayer; if (L && 'fixedFoveation' in L) L.fixedFoveation = v; } catch (e) { } }
 // Dynamic foveation: render the edges of the lenses at lower resolution only when the frame rate needs it. Fixed level 1
 // (the old setting) made the periphery visibly blocky, worst on glittering water.
@@ -115,7 +135,8 @@ function xrFoveate(dt) {
   else if (XR.fFast > 6 && XR.fov > XR.fovFloor) { XR.fov = Math.max(XR.fovFloor, XR.fov - 0.25); XR.fFast = 0; XR.fDownT = XR.t; xrSetFov(XR.fov); }
 }
 function xrLoop(t, frame) {
-  const dt = Math.min(0.05, XR.last ? (t - XR.last) / 1000 : 0.016); XR.last = t; XR.frame = frame; XR.t += dt;
+  const raw = XR.last ? (t - XR.last) / 1000 : 0.016, dt = Math.min(0.05, raw); XR.last = t; XR.frame = frame; XR.t += dt;
+  if (raw > 0 && raw < 2) xrStats(raw);
   if (XR.loading) { renderer.xr.getCamera(camera); if (typeof xrLoadingFrame === 'function') xrLoadingFrame(dt); return; }
   if (XR.pending && frame) { const p = XR.gv.call(frame, XR.base); if (p) { const P = XR.pending; XR.pending = null; xrJumpTo(P.x, P.z, P.yaw, P.spot, p); } }
   renderer.xr.getCamera(camera);                      // camera ← the head's pose in the world
@@ -198,7 +219,7 @@ function xrUpdate(dt) {
     if (src.handedness === 'left') { if (Math.abs(ax) > 0.15 || Math.abs(ay) > 0.15) xrGlide(ax, ay, dt); }
     else { if (Math.abs(ax) > 0.7 && XR.snapArmed) { xrTurn(-Math.sign(ax) * PI / 6); XR.snapArmed = false; } if (Math.abs(ax) < 0.3) XR.snapArmed = true; } }
   // tracked hands: a small pale ball on every joint so you can see them (drawn after the panel, so fingers show over it)
-  const jm = XR.jointM || (XR.jointM = new THREE.MeshBasicMaterial({ color: 0xf0e2d4, transparent: true, opacity: 0.65, toneMapped: false })), jg = XR.jointG || (XR.jointG = new THREE.SphereGeometry(1, 8, 6));
+  const jm = XR.jointM, jg = XR.jointG;
   for (const a of XR.aims) { const J = a.hand.joints; if (!J) continue; for (const k in J) { const j = J[k]; if (!j.userData.ball) { const b = new THREE.Mesh(jg, jm); b.renderOrder = 1001; j.add(b); j.userData.ball = b; } j.userData.ball.scale.setScalar(j.jointRadius || 0.008); } }
   if (typeof xrUiUpdate === 'function') xrUiUpdate(dt);
   for (const m of XR.marks) m.hi = 0;

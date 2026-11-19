@@ -61,6 +61,47 @@ function mergeGeos(list) {
   return geo;
 }
 const SB = new Builder(); // static scene builder
+// Merge scenery that never moves into one mesh per material, after it was built as separate meshes. Everything under
+// `root` is baked into world space (material arrays split by geometry group, mirrored transforms re-wound) and the
+// merged meshes go into `parent` (default: the scene). InstancedMesh, Points, Lines and Sprites are moved across as
+// they are. Each mesh is a draw call per eye in the headset, and r128 issues them one by one: Lisbon's street was
+// ~1000 meshes, 1282 draw calls a frame for both eyes (v42).
+// Only use it for things nothing refers to later (no animation, no visibility switch, no hit boxes on them).
+function mergeStatic(root, parent, name) {
+  parent = parent || scene; root.updateMatrixWorld(true);
+  const B = new Map(), carry = [];
+  const sig = g => Object.keys(g.attributes).filter(k => k === 'color').join(',');
+  // hidden subtrees and anything that isn't a plain mesh move across whole; plain meshes are baked
+  (function walk(p) { for (const o of p.children.slice()) {
+    if (!o.visible || o.isInstancedMesh || o.isSkinnedMesh || o.isPoints || o.isLine || o.isSprite || o.isLight || o.isCamera || (o.isMesh && (o.morphTargetInfluences || !o.geometry || !o.geometry.attributes.position))) { carry.push(o); continue; }
+    if (o.isMesh) bake(o); walk(o); } })(root);
+  function bake(o) {
+    const g0 = o.geometry, mats = Array.isArray(o.material) ? o.material : [o.material];
+    const groups = Array.isArray(o.material) && g0.groups.length ? g0.groups : [{ start: 0, count: Infinity, materialIndex: 0 }];
+    const flip = o.matrixWorld.determinant() < 0;
+    for (const gr of groups) {
+      const mat = mats[gr.materialIndex]; if (!mat) continue;
+      let g = g0.clone();
+      if (groups.length > 1 || gr.count !== Infinity) { const idx = g.index ? g.index.array : null, n = idx ? idx.length : g.attributes.position.count, s = gr.start, e = Math.min(n, gr.start + gr.count), a = new Uint32Array(e - s);
+        for (let i = s; i < e; i++) a[i - s] = idx ? idx[i] : i; g.setIndex(new THREE.BufferAttribute(a, 1)); g.clearGroups(); }
+      if (!g.attributes.normal) g.computeVertexNormals();
+      if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+      g.applyMatrix4(o.matrixWorld);
+      if (flip) { if (!g.index) { const a = new Uint32Array(g.attributes.position.count); for (let i = 0; i < a.length; i++) a[i] = i; g.setIndex(new THREE.BufferAttribute(a, 1)); }
+        const ia = g.index.array; for (let i = 0; i + 2 < ia.length; i += 3) { const t = ia[i + 1]; ia[i + 1] = ia[i + 2]; ia[i + 2] = t; } }
+      const key = mat.uuid + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + o.renderOrder + '|' + sig(g) + '|' + (o.frustumCulled ? 1 : 0);
+      let bk = B.get(key); if (!bk) B.set(key, bk = { mat, o, list: [] }); bk.list.push(g);
+    }
+  }
+  const out = [];
+  for (const bk of B.values()) { const geo = mergeGeos(bk.list); bk.list.forEach(g => g.dispose()); if (!geo) continue;
+    const m = new THREE.Mesh(geo, bk.mat); m.name = (name || 'merged') + ':' + (bk.mat.name || ''); m.castShadow = bk.o.castShadow; m.receiveShadow = bk.o.receiveShadow; m.renderOrder = bk.o.renderOrder; m.frustumCulled = bk.o.frustumCulled;
+    parent.add(m); out.push(m); }
+  // the rest keep their world pose (parent is expected to sit at the origin, as the scene does)
+  for (const o of carry) { o.matrixWorld.decompose(o.position, o.quaternion, o.scale); parent.add(o); }
+  if (root.parent) root.parent.remove(root);   // the originals were never drawn, so there is nothing on the GPU to free
+  return out;
+}
 // ---- matrices ----
 const _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), _s = new THREE.Vector3();
 function mtx(x, y, z, rx, ry, rz, sx, sy, sz) {

@@ -429,42 +429,90 @@ function initRenderer() {
 }
 let envLast = { t: -1, key: '' };
 const SCENV = { ok: false, key: '', last: 0, QA: /[?&]qa/.test(location.search) };
-function sceneEnvUpdate(force) {
-  const now = performance.now(), sd = SHU.uSunDir.value;
-  const key = [sd.x.toFixed(2), sd.y.toFixed(2), SHU.uCloud.value.toFixed(1), (ENV.villageF || 0).toFixed(1), ENV.weather, (ENV.wet || 0).toFixed(1)].join(',');
-  if (!force && (key === SCENV.key || (!SCENV.QA && now - SCENV.last < 2500))) return;
-  // in a headset, never capture the whole room in one frame: six scene renders and the filter at once dropped frames,
-  // and turning your head then showed black at the edges. sceneEnvStep() does one cube face per frame instead.
-  if (XR.on && !force) { if (!SCENV.job) { SCENV.last = now; SCENV.key = key; SCENV.job = { face: 0 }; } return; }
-  SCENV.job = null; SCENV.last = now; SCENV.key = key;
-  const Y = LOC.sceneEnvY || 4.5, sa = renderer.shadowMap.autoUpdate; let rt;
-  const hid = []; scene.traverse(o => { if (o !== scene && o.visible && (o === skyMesh || o.isPoints || o.isLine || o.isSprite || (o.userData && o.userData.noEnv) || (o.material && (Array.isArray(o.material) ? o.material.some(m => m.transparent || m.blending !== THREE.NormalBlending) : (o.material.transparent || o.material.blending !== THREE.NormalBlending))))) { o.visible = false; hid.push(o); } });
-  const envSky = skyScene.children[0]; envSky.renderOrder = -10; scene.add(envSky);
-  try { scene.position.set(0, -Y, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = Y; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true; rt = pmrem.fromScene(scene, 0, 0.1, 6000); }
-  finally { skyScene.add(envSky); hid.forEach(o => o.visible = true); renderer.shadowMap.autoUpdate = sa; renderer.shadowMap.needsUpdate = true; scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = 0; }
-  scene.environment = rt.texture; if (envRT) envRT.dispose(); envRT = rt;
+// The environment map lives in one render target per kind for the whole session (PMR, kept across place switches).
+// three r128 compares a material's envMap by identity, so a fresh texture on every refresh made every lit material
+// pick its program again, and each refresh also allocated two 768×1024 targets and freed two: a spike every few seconds
+// in the headset (v42). Rendering into the same target changes only the pixels.
+const PMR = {};
+function pmremKeep(kind, run) {
+  const C = PMR[kind] || (PMR[kind] = {}), P = pmrem, alloc = P._allocateTargets;
+  P._allocateTargets = function (t) { if (!C.out) { C.out = alloc.call(this, t); C.ping = this._pingPongRenderTarget; C.ping.dispose = () => { }; } this._pingPongRenderTarget = C.ping; return C.out; };
+  try { return run(); } finally { P._allocateTargets = alloc; }
 }
-function sceneEnvHidden() { const hid = []; scene.traverse(o => { if (o !== scene && o.visible && (o === skyMesh || o.isPoints || o.isLine || o.isSprite || (o.userData && o.userData.noEnv) || (o.material && (Array.isArray(o.material) ? o.material.some(m => m.transparent || m.blending !== THREE.NormalBlending) : (o.material.transparent || o.material.blending !== THREE.NormalBlending))) || (XR.rig && o === XR.rig))) hid.push(o); }); return hid; }
+function envSet(rt) { scene.environment = rt.texture; envRT = rt; }   // PMR owns the targets: never disposed between refreshes
+// The room capture (indoor places): six faces of a cube seen from LOC.sceneEnvY, then the PMREM filter. Always the same
+// path, so the shader variants it needs (linear output, no tone mapping) compile while the place loads. v41 and before
+// captured at load with pmrem.fromScene (other variants) and in the headset with this cube, so the first capture in VR
+// compiled 10–33 shaders mid-session: a freeze of a second or more, black at the edges of the view (v42).
+function sceneEnvKey(coarse) {
+  const sd = SHU.uSunDir.value, q = (v, s) => Math.round(v / s);
+  // in a headset only a real change of light is worth a capture: the sun moving ~3°, cloud, lights coming on, rain
+  if (coarse) return [q(sd.x, 0.05), q(sd.y, 0.05), q(sd.z, 0.05), q(SHU.uCloud.value, 0.25), q(ENV.villageF || 0, 0.34), ENV.weather, q(ENV.wet || 0, 0.5)].join(',');
+  return [sd.x.toFixed(2), sd.y.toFixed(2), SHU.uCloud.value.toFixed(1), (ENV.villageF || 0).toFixed(1), ENV.weather, (ENV.wet || 0).toFixed(1)].join(',');
+}
+function sceneEnvUpdate(force) {
+  const now = performance.now(), xr = XR.on && !force, key = sceneEnvKey(XR.on);
+  if (!force && (key === SCENV.key || (!SCENV.QA && now - SCENV.last < (xr ? 15000 : 2500)))) return;
+  SCENV.last = now; SCENV.key = key;
+  // in a headset, never capture the whole room in one frame: one cube face per frame, then the filter on a frame of its own
+  if (xr) { if (!SCENV.job) SCENV.job = { face: 0 }; return; }
+  // the first capture of a place: light the room with the sky first, so the capture sees the room as it will look
+  // (and compiles the variants it will keep using, with an environment map)
+  envPrime(); SCENV.job = { face: 0, full: true }; while (SCENV.job) sceneEnvStep();
+}
+function envPrime() { if (!scene.environment) envSet(pmremKeep('sky', () => pmrem.fromScene(skyScene, 0, 0.1, 500))); }
+// what the room capture leaves out: the sky (it has its own sphere), points, lines, sprites, transparent and blended
+// things, anything marked noEnv, and the headset's hands and panel
+function sceneEnvSkip(o) { return o === skyMesh || o.isPoints || o.isLine || o.isSprite || (o.userData && o.userData.noEnv) || (XR.rig && o === XR.rig) || (o.material && (Array.isArray(o.material) ? o.material.some(m => m.transparent || m.blending !== THREE.NormalBlending) : (o.material.transparent || o.material.blending !== THREE.NormalBlending))); }
+function sceneEnvHidden() { const hid = []; scene.traverse(o => { if (o !== scene && o.visible && sceneEnvSkip(o)) hid.push(o); }); return hid; }
+// renderer.compile for only these objects (r128's compile visits every object in the scene, visible or not; the
+// scene's lights still come from the whole scene)
+function compileOnly(objs, cam) { scene.traverse = cb => { for (const o of objs) cb(o); }; try { renderer.compile(scene, cam); } finally { delete scene.traverse; } }
+function sceneEnvCube() { if (!SCENV.cube) { SCENV.cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: true }); SCENV.cam = new THREE.CubeCamera(0.1, 6000, SCENV.cube); } return SCENV.cube; }
+// the capture state: what the room capture hides, the sky sphere round the camera, linear output without tone mapping
+function sceneEnvBegin(J) {
+  const Y = LOC.sceneEnvY || 4.5, envSky = skyScene.children[0];
+  const S = { sa: renderer.shadowMap.autoUpdate, tm: renderer.toneMapping, oe: renderer.outputEncoding, prev: renderer.getRenderTarget(), envSky, vis: [] };
+  for (const o of (J.hid || (J.hid = sceneEnvHidden()))) if (o.visible) { o.visible = false; S.vis.push(o); }
+  // the camera goes up to the capture height (it used to stay at the origin with the whole scene moved down, which
+  // re-placed every object twice per face)
+  sceneEnvCube(); SCENV.cam.position.set(0, Y, 0); SCENV.cam.updateMatrixWorld(true);
+  envSky.position.set(0, Y, 0); envSky.renderOrder = -10; scene.add(envSky);
+  // the sun's shadow map: drawn once in a full capture (there may be none yet at load), never in a headset's face (the
+  // capture hides some casters, and the main view would reuse that map)
+  S.nu = renderer.shadowMap.needsUpdate; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = !!(J.full && J.face === 0);
+  renderer.toneMapping = THREE.NoToneMapping; renderer.outputEncoding = THREE.LinearEncoding;
+  return S;
+}
+function sceneEnvEnd(S) {
+  renderer.setRenderTarget(S.prev); skyScene.add(S.envSky); S.envSky.position.set(0, 0, 0); S.vis.forEach(o => o.visible = true);
+  renderer.shadowMap.autoUpdate = S.sa; renderer.shadowMap.needsUpdate = S.nu || renderer.shadowMap.needsUpdate; renderer.toneMapping = S.tm; renderer.outputEncoding = S.oe;
+}
 function sceneEnvStep() {
   const J = SCENV.job; if (!J || !LOC || !LOC.sceneEnv) { SCENV.job = null; return; }
-  if (!SCENV.cube) { SCENV.cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter }); SCENV.cam = new THREE.CubeCamera(0.1, 6000, SCENV.cube); }
-  const Y = LOC.sceneEnvY || 4.5, sa = renderer.shadowMap.autoUpdate, tm = renderer.toneMapping, oe = renderer.outputEncoding, prev = renderer.getRenderTarget();
-  const hid = sceneEnvHidden(), envSky = skyScene.children[0];
-  hid.forEach(o => o.visible = false); envSky.renderOrder = -10; scene.add(envSky);
-  try { scene.position.set(0, -Y, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = Y; renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.NoToneMapping; renderer.outputEncoding = THREE.LinearEncoding;
-    SCENV.cam.position.set(0, 0, 0); SCENV.cam.updateMatrixWorld(true); renderer.setRenderTarget(SCENV.cube, J.face); renderer.render(scene, SCENV.cam.children[J.face]); }
-  finally { renderer.setRenderTarget(prev); skyScene.add(envSky); hid.forEach(o => o.visible = true); renderer.shadowMap.autoUpdate = sa; renderer.toneMapping = tm; renderer.outputEncoding = oe; scene.position.set(0, 0, 0); scene.updateMatrixWorld(true); SHU.uYOff.value = 0; }
-  if (++J.face === 6) { SCENV.job = null; const rt = pmrem.fromCubemap(SCENV.cube.texture); scene.environment = rt.texture; if (envRT) envRT.dispose(); envRT = rt; }
+  if (J.face < 6) {
+    const S = sceneEnvBegin(J);
+    try { renderer.setRenderTarget(SCENV.cube, J.face); renderer.render(scene, SCENV.cam.children[J.face]); } finally { sceneEnvEnd(S); }
+    J.face++; return; }
+  SCENV.job = null; envSet(pmremKeep('cube', () => pmrem.fromCubemap(SCENV.cube.texture)));
+}
+// compile the capture's shader variants for everything in the scene, hidden things too (decorations, weather), so no
+// capture in the headset ever has to compile (called from warmUp)
+function sceneEnvObjs() { const objs = []; if (LOC && LOC.sceneEnv && SCENV.ok) (function walk(o) { for (const c of o.children) { if (sceneEnvSkip(c)) continue; if (c.material) objs.push(c); walk(c); } })(scene); return objs; }
+function sceneEnvCompile(objs) {
+  if (!LOC || !LOC.sceneEnv || !SCENV.ok) return 0; objs = objs || sceneEnvObjs(); if (!objs.length) return 0;
+  const S = sceneEnvBegin({ face: 0, hid: [] });
+  try { renderer.setRenderTarget(SCENV.cube, 0); compileOnly(objs, SCENV.cam.children[0]); } finally { sceneEnvEnd(S); }
+  try { pmrem.compileCubemapShader(); } catch (e) { }
+  return objs.length;
 }
 function updateEnvMap(force) {
   if (LOC && LOC.sceneEnv && SCENV.ok) return sceneEnvUpdate(force);
   const now = performance.now();
   const key = [SHU.uSunDir.value.x.toFixed(2), SHU.uSunDir.value.y.toFixed(2), SHU.uCloud.value.toFixed(2), SHU.uCloudDark.value.toFixed(2)].join(',');
-  if (!force && (key === envLast.key || now - envLast.t < (XR.on ? 4000 : 500))) return;
+  if (!force && (key === envLast.key || now - envLast.t < (XR.on ? 6000 : 500))) return;
   envLast.t = now; envLast.key = key;
-  const rt = pmrem.fromScene(skyScene, 0, 0.1, 500);
-  scene.environment = rt.texture;
-  if (envRT) envRT.dispose(); envRT = rt;
+  envSet(pmremKeep('sky', () => pmrem.fromScene(skyScene, 0, 0.1, 500)));
 }
 function applyQuality() {
   const hi = QUALITY.level === 'high';

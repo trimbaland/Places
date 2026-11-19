@@ -104,7 +104,7 @@ function envUpdate(dt) {
   MATS.lampShade.emissiveIntensity = (S.barlamps ? 1 : 0) * barF * 1.3; MATS.bulbBar.emissiveIntensity = (S.barlamps ? 1 : 0) * barF * 5;
   MATS.window.emissiveIntensity = villageF * 1.6; MATS.boatLamp.emissiveIntensity = boatF * 5; MATS.dial.emissiveIntensity = S.radio ? 1.6 : 0;
   HALO_GRP.value.set(SHU.uLightOn.value.x * 1.2, SHU.uLightOn.value.y * 1.3 * fl, villageF, SHU.uLightOn.value.w * 1.1); BOAT_GRP.value.setScalar(boatF);
-  for (const P of PLIGHTS) { const on = P.grp === 0 ? (S.string ? strF : 0) : P.grp === 1 ? (S.lanterns ? lampF * fl : 0) : P.grp === 3 ? (S.barlamps ? barF : 0) : villageF; P.L.intensity = on * P.mult; P.L.visible = on > 0.01; }
+  for (const P of PLIGHTS) { const on = P.grp === 0 ? (S.string ? strF : 0) : P.grp === 1 ? (S.lanterns ? lampF * fl : 0) : P.grp === 3 ? (S.barlamps ? barF : 0) : villageF; P.L.intensity = on * P.mult; }   // never .visible: a change in the number of lights recompiles every lit shader (v42)
   if (BOAT_HALO) { const a = BOAT_HALO.geometry.attributes.position; BOAT_LAMPS.forEach((b, i) => { b.w.copy(b.local); b.boat.inner.localToWorld(b.w); a.setXYZ(i, b.w.x, b.w.y, b.w.z); }); a.needsUpdate = true; }
   // water light reflections
   WL_SORT_T -= dt;

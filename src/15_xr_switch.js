@@ -12,7 +12,7 @@
 // into the new place. Outside the headset, switching still reloads the page.
 const SW = { snap: null, rnd: null, busy: false, switched: false, from: null };
 const SW_KEEP_LETS = new Set(['renderer', 'scene', 'camera', 'sunLight', 'hemi', 'skyMesh', 'skyMat', 'skyScene', 'pmrem', 'envRT', 'GL2', 'MAXANISO', 'LOC', 'LAST']);
-const SW_KEEP_CONSTS = new Set(['XR', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS']);
+const SW_KEEP_CONSTS = new Set(['XR', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR']);
 const swPlain = v => v && typeof v === 'object' && (Array.isArray(v) || v instanceof Map || v instanceof Set || Object.getPrototypeOf(v) === Object.prototype);
 function swCopy(v) {   // two levels: the object's own keys, and the contents of any plain array or object directly inside it
   if (Array.isArray(v)) return { t: 'a', ref: v, items: v.slice() };
@@ -92,11 +92,13 @@ function swTeardown() {
   const old = SW.from && PLACE_VARS[SW.from] || [], seen = new Set();
   for (const n of old) { try { swFreeTargets(window[n], 0, seen); } catch (e) { } }
   for (const n of old) { try { window[n] = undefined; } catch (e) { } }
-  if (envRT) { try { envRT.dispose(); } catch (e) { } envRT = null; }
+  envRT = null;                                   // its target stays in PMR (03) for the next place
   // the engine back to its state before any place ran
   const lets = {}; for (const n in S.lets) { const e = S.lets[n]; lets[n] = e.c ? swPut(e.c) : e.v; }
   __engSetLets(lets);
+  const cube = SCENV.cube, ccam = SCENV.cam;        // the room-capture cube is reused by the next place (it used to be dropped without being freed)
   for (const n in S.consts) swPut(S.consts[n]);
+  if (cube) { SCENV.cube = cube; SCENV.cam = ccam; }
   for (const n in S.fns) if (window[n] !== S.fns[n]) window[n] = S.fns[n];
   for (const k of Object.keys(SHU)) { if (!(k in S.shu)) { delete SHU[k]; continue; } const v = S.shu[k], u = SHU[k]; if (v && v.clone && u.value && u.value.copy && !v.isTexture) u.value.copy(v); else u.value = v && v.clone && !v.isTexture ? v.clone() : v; }
   // the SND object back to empty, keeping the live context
@@ -119,7 +121,8 @@ async function swLoadPlace(id, progress) {
     ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
-    ['Compiling shaders', 10, (sub) => { const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); updateEnvMap(true); return swCompile(sub).then(() => warmUp()); }]];
+    // shaders first, in batches (the sky lights the scene meanwhile), then the room capture, which then compiles nothing
+    ['Compiling shaders', 10, (sub) => { instColorFix(); const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); envPrime(); return swCompile(sub).then(() => { updateEnvMap(true); warmUp(); }); }]];
   const total = stages.reduce((a, s) => a + s[1], 0); let done = 0; SW.times = [];
   for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); const t0 = performance.now(); const r = fn(f => progress(label, (done + w * f) / total)); if (r && r.then) await r; SW.times.push([label, Math.round(performance.now() - t0)]); done += w; }
   progress('Ready', 1);
@@ -127,27 +130,45 @@ async function swLoadPlace(id, progress) {
 // Shaders compile in small batches (about six new materials at a time) with a yield between them, so the headset keeps
 // getting frames of the loading card and its progress bar moves, instead of the page freezing for the whole compile.
 async function swCompile(sub) {
-  const objs = []; scene.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) objs.push(o); });
-  const seen = new Set(), batches = []; let cur = [], nm = 0;
-  for (const o of objs) { cur.push(o); for (const m of [].concat(o.material)) if (m && !seen.has(m)) { seen.add(m); nm++; } if (nm >= 6) { batches.push(cur); cur = []; nm = 0; } }
-  if (cur.length) batches.push(cur);
-  for (const o of objs) o.visible = false;
-  try { for (let i = 0; i < batches.length; i++) { for (const o of batches[i]) o.visible = true; renderer.compile(scene, camera); for (const o of batches[i]) o.visible = false; if (sub) sub((i + 1) / batches.length); await swYield(); } }
-  finally { for (const o of objs) o.visible = true; }
+  // r128's renderer.compile visits every object in the scene whether it is visible or not, so hiding the other batches
+  // never made batches: the first call compiled everything and froze the loading card. compileOnly (03) does one batch.
+  // then the room capture's variants the same way (indoor places)
+  const objs = []; scene.traverse(o => { if (o.material && (o.isMesh || o.isPoints || o.isLine || o.isSprite)) objs.push(o); });
+  const batch = list => { const seen = new Set(), out = []; let cur = [], nm = 0;
+    for (const o of list) { cur.push(o); for (const m of [].concat(o.material)) if (m && !seen.has(m)) { seen.add(m); nm++; } if (nm >= 6) { out.push(cur); cur = []; nm = 0; } }
+    if (cur.length) out.push(cur); return out; };
+  const main = batch(objs), cap = batch(sceneEnvObjs()), n = main.length + cap.length;
+  for (let i = 0; i < main.length; i++) { compileOnly(main[i], camera); if (sub) sub((i + 1) / n); await swYield(); }
+  for (let i = 0; i < cap.length; i++) { sceneEnvCompile(cap[i]); if (sub) sub((main.length + i + 1) / n); await swYield(); }
 }
-// After loading: compile the shaders of things that start hidden (weather, decorations, other table settings), upload
-// every texture, and draw the whole scene once off-screen with culling off so all geometry is on the GPU. Otherwise
-// each of these happens the first time it comes into view, mid-frame, and in a headset a stalled frame shows as
-// black edges when you turn your head.
+// r128 keys a program by whether an InstancedMesh has per-instance colours, but never re-picks the program when the next
+// mesh drawn with the same material differs only in that: a mesh without colours then drew with the coloured program
+// and threw (Paris's skittering leaves share MATS.leafFall with the coloured fallen leaves; v42's in-VR switch to Paris
+// failed on it), or coloured leaves lost their colours. Give every such mesh white instance colours, so all agree.
+function instColorFix() {
+  const inst = []; scene.traverse(o => { if (o.isInstancedMesh) inst.push(o); }); let n = 0;
+  const coloured = new Set(); for (const o of inst) if (o.instanceColor) [].concat(o.material).forEach(m => coloured.add(m));
+  for (const o of inst) if (!o.instanceColor && [].concat(o.material).some(m => coloured.has(m))) { const w = new THREE.Color(1, 1, 1); for (let i = 0; i < o.count; i++) o.setColorAt(i, w); o.instanceColor.needsUpdate = true; n++; }
+  return n;
+}
+// After loading: compile the shaders of things that start hidden (weather, decorations, other table settings), and the
+// room capture's variants, upload every texture, and draw the whole scene once off-screen with culling off, hidden things
+// included, so all geometry and every shadow-depth shader is on the GPU. Otherwise each of these happens the first time
+// it comes into view, mid-frame, and in a headset a stalled frame shows as black edges when you turn your head.
 function warmUp() {
-  const hidden = []; scene.traverse(o => { if (!o.visible && o !== scene) { hidden.push(o); o.visible = true; } });
-  try { renderer.compile(scene, camera); } catch (e) { console.warn('warm compile', e); } finally { hidden.forEach(o => o.visible = false); }
+  try { renderer.compile(scene, camera); } catch (e) { console.warn('warm compile', e); }
+  try { sceneEnvCompile(); } catch (e) { console.warn('warm capture compile', e); }
   const texs = new Set(); scene.traverse(o => { for (const m of (o.material ? [].concat(o.material) : [])) { for (const k in m) { const v = m[k]; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); }
     if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); } } });
   for (const t of texs) { try { renderer.initTexture(t); } catch (e) { } }
-  const fc = []; scene.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false; } });
-  const rt = new THREE.WebGLRenderTarget(16, 16), prev = renderer.getRenderTarget();
-  try { renderer.setRenderTarget(rt); renderer.render(scene, camera); } catch (e) { console.warn('warm render', e); } finally { renderer.setRenderTarget(prev); fc.forEach(o => o.frustumCulled = true); rt.dispose(); }
+  const fc = [], hidden = []; scene.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false; } if (!o.visible && o !== scene && !(XR.rig && o === XR.rig) && !o.isLight) { hidden.push(o); o.visible = true; } });
+  const rt = new THREE.WebGLRenderTarget(16, 16, { stencilBuffer: true }), prev = renderer.getRenderTarget(), sa = renderer.shadowMap.autoUpdate;
+  try { renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(scene, camera); } catch (e) { console.warn('warm render', e); }
+  finally { fc.forEach(o => o.frustumCulled = true); hidden.forEach(o => o.visible = false); }
+  // and once more as it really is, so the sun's shadow map holds no shadows of the hidden things (a mirror or a capture
+  // may use it before the next frame redraws it)
+  try { renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); } catch (e) { }
+  finally { renderer.setRenderTarget(prev); renderer.shadowMap.autoUpdate = sa; renderer.shadowMap.needsUpdate = true; rt.dispose(); }
   return texs.size;
 }
 // the whole switch. In the headset: veil, loading card, swap, drop the viewer at the first seat.

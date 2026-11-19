@@ -74,8 +74,8 @@ function drEnvPost(el, sd, dt) {
   const dusk = sstep(4, -2, el), chand = (S.string ? 1 : 0) * dusk, lamps = S.lanterns ? 1 : 0, desk = (S.barlamps ? 1 : 0) * dusk, fire = DR.fireFlick || 1;
   U.uLightOn.value.set(chand * 0.7, lamps * 0.55, D * 0.5 * (1 - 0.3 * snow), fire * 0.85);
   U.uPT0.value.setRGB(1.0, 0.95, 0.85); U.uPT1.value.setRGB(1.0, 0.95, 0.85); U.uPT2.value.setRGB(0.5, 0.95, 2.4); U.uPT3.value.setRGB(1.1, 0.85, 0.7);
-  HALO_GRP.value.set(chand * 1.1, lamps * 0.9, DR.xmas ? 0.75 + 0.35 * dusk : 0, desk); if (DR.treeL) { DR.treeL.intensity = DR.xmas ? 0.5 : 0; DR.treeL.visible = DR.xmas; }
-  for (const P of PLIGHTS) { const on = P.k === 'drChand' ? chand : P.k === 'drLampD' ? desk : lamps; P.L.intensity = on * P.mult; P.L.visible = on > 0.01; }
+  HALO_GRP.value.set(chand * 1.1, lamps * 0.9, DR.xmas ? 0.75 + 0.35 * dusk : 0, desk); if (DR.treeL) { DR.treeL.intensity = DR.xmas ? 0.5 : 0; }
+  for (const P of PLIGHTS) { const on = P.k === 'drChand' ? chand : P.k === 'drLampD' ? desk : lamps; P.L.intensity = on * P.mult; }
   if (MATS.drShade) MATS.drShade.emissiveIntensity = 0.05 + lamps * 0.6; if (MATS.drShadeD) MATS.drShadeD.emissiveIntensity = 0.05 + chand * 0.9;
   if (MATS.drBulb) MATS.drBulb.emissiveIntensity = 0.2 + 2.2 * Math.max(chand, lamps * 0.6); if (MATS.drTreeBulb) MATS.drTreeBulb.emissiveIntensity = 2.6;
   if (DR.spill) for (const m of DR.spill) m.opacity = (1 - D) * 0.6 * Math.max(lamps, chand);

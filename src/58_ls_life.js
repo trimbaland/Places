@@ -126,7 +126,7 @@ function lsEnvPost(el, sd, dt) {
   const dark = clamp(1 - D + 0.4 * gloom * D, 0, 1), ceil = (S.string ? 1 : 0) * dark, lamps = (S.lanterns ? 1 : 0) * dark, bed = (S.barlamps ? 1 : 0) * dark;
   U.uLightOn.value.set(ceil * 0.7, lamps * 0.6, 0, bed * 0.6); U.uPT0.value.setRGB(1.0, 0.9, 0.78); U.uPT1.value.setRGB(1.0, 0.88, 0.72); U.uPT2.value.setRGB(1, 1, 1); U.uPT3.value.setRGB(1.0, 0.82, 0.66);
   HALO_GRP.value.set(ceil * 0.5, lamps * 0.9, 0, bed * 0.9);
-  for (const P of PLIGHTS) { const on = P.grp === 0 ? ceil : P.grp === 1 ? lamps : bed; P.L.intensity = on * P.mult; P.L.visible = on > 0.01; }
+  for (const P of PLIGHTS) { const on = P.grp === 0 ? ceil : P.grp === 1 ? lamps : bed; P.L.intensity = on * P.mult; }
   if (MATS.lsShade) MATS.lsShade.emissiveIntensity = 0.05 + lamps * 0.7; if (MATS.lsDome) MATS.lsDome.emissiveIntensity = 0.05 + lamps * 0.8; if (MATS.lsBulb) MATS.lsBulb.emissiveIntensity = 0.2 + 2.2 * Math.max(ceil, bed); if (MATS.lsLed) MATS.lsLed.emissiveIntensity = 0.1 + 1.4 * ceil;
   if (LS.dayL) { LS.dayL.intensity = 0.34 * D * (1 - 0.3 * gloom); LS.dayB.intensity = 0.2 * D * (1 - 0.3 * gloom); }
   if (LS.litMat) LS.litMat.opacity = clamp(1 - D, 0, 1) * 0.95;
@@ -161,7 +161,8 @@ defineLoc({
   stages: [['Unpacking the photo textures', 6, () => lsTexLoad()],
     ['Mixing the paint', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); lsCanvasTex(); lsMats(); }],
     ['Building the flat', 14, () => { lsShell(); lsWindows(); lsKitchen(); lsDining(); lsLiving(); lsBath(); lsBed(); }],
-    ['The street outside', 6, () => { lsOutside(); }]],
+    // the street is ~1000 separate meshes as built; it never moves, so it is merged into one mesh per material (v42)
+    ['The street outside', 6, () => { const g = new THREE.Group(); scene.add = function (...o) { g.add(...o); return this; }; try { lsOutside(); } finally { delete scene.add; } scene.add(g); mergeStatic(g, scene, 'lsStreet'); }]],
   afterMerge: () => { SCENV.ok = true; SCENV.key = ''; lsAfterMerge(); }, update: dt => { }, spots: () => lsSpots(),
   seats: () => [{ id: 'main', label: 'Your desk', spot: 'ls-work' }, { id: 'sofa', label: 'The sofa', spot: 'ls-sofa' }],
   start: () => { camera.far = 3000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 2.7; WALK.z = -3.3; WALK.y = 1.6; WALK.yaw = PI / 2; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; lsUI();
