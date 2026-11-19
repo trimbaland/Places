@@ -155,9 +155,12 @@ function stVaultPts(a, ys, yt, y0, n) { const P = [[-a, y0], [-a, ys]]; for (let
 function stRoundWallG(path, th, yb) { const NP = 9, pos = [], uv = [], idx = [], r = th / 2; let L = 0;
   const rv = Math.min(r, 0.13), prof = h => { const P = [[-r, yb], [-r, h - rv]]; for (let i = 1; i < NP; i++) { const a = PI - i / NP * PI; P.push([r * Math.cos(a), h - rv + rv * Math.sin(a)]); } P.push([r, h - rv], [r, yb]); return P; };
   const n = prof(1).length;
-  for (let k = 0; k < path.length; k++) { const [x, z, h] = path[k], q = path[Math.min(k + 1, path.length - 1)], p = path[Math.max(k - 1, 0)]; let tx = q[0] - p[0], tz = q[1] - p[1]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
-    if (k) L += Math.hypot(x - path[k - 1][0], z - path[k - 1][1]); const nx = tz, nz = -tx; let s = 0; const P = prof(h);
-    P.forEach((pp, i) => { if (i) s += Math.hypot(pp[0] - P[i - 1][0], pp[1] - P[i - 1][1]); pos.push(x + nx * pp[0], pp[1], z + nz * pp[0]); uv.push(L, s); }); }
+  // mitred joins: at a corner the cross-section lies on the bisector and is widened by 1/cos(half the turn), so the wall keeps its full thickness round it
+  const dir = (i, j) => { const dx = path[j][0] - path[i][0], dz = path[j][1] - path[i][1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
+  for (let k = 0; k < path.length; k++) { const [x, z, h] = path[k], d0 = k ? dir(k - 1, k) : dir(0, 1), d1 = k < path.length - 1 ? dir(k, k + 1) : d0;
+    const n0 = [d0[1], -d0[0]], n1 = [d1[1], -d1[0]]; let nx = n0[0] + n1[0], nz = n0[1] + n1[1]; const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl; const mi = 1 / Math.max(0.35, nx * n0[0] + nz * n0[1]);
+    if (k) L += Math.hypot(x - path[k - 1][0], z - path[k - 1][1]); let s = 0; const P = prof(h);
+    P.forEach((pp, i) => { if (i) s += Math.hypot(pp[0] - P[i - 1][0], pp[1] - P[i - 1][1]); pos.push(x + nx * pp[0] * mi, pp[1], z + nz * pp[0] * mi); uv.push(L, s); }); }
   for (let k = 0; k < path.length - 1; k++) for (let i = 0; i < n - 1; i++) { const a = k * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, b, c, b, d, c); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); g.userData.metric = true;
   // end caps
@@ -245,8 +248,7 @@ function buildStTerrace() {
   B.add(planeM(5.5, 5.0), PV, mtx(-1.25, 0, -2.5, -PI / 2, 0, 0)); B.add(planeM(2.5, 1.5), PV, mtx(2.75, 0, -0.75, -PI / 2, 0, 0));
   B.add(roundBoxG(0.3, 0.05, 3.55, 0.02, 2), MATS.stCope, mtx(1.62, 0.012, -3.23)); B.add(roundBoxG(2.32, 0.05, 0.3, 0.02, 2), MATS.stCope, mtx(2.88, 0.012, -1.62));
   // walls with rounded tops: the front parapet, a privacy wall on the left rising to the façade, a low wall on the right behind the pool
-  stRoundWall(B, W, [[-4.15, -5.15, 0.82], [-2.0, -5.15, 0.82], [-1.15, -5.15, 0.8], [-0.6, -5.15, 0.66], [0.4, -5.15, 0.64], [1.5, -5.15, 0.64]], 0.42, -1.7);
-  stRoundWall(B, W, [[-4.15, -5.15, 0.82], [-4.15, -4.0, 0.88], [-4.15, -3.0, 1.05], [-4.15, -2.2, 1.35], [-4.15, -1.4, 1.75], [-4.15, -0.6, 2.1], [-4.15, 0.15, 2.36]], 0.42, -1.7);
+  stRoundWall(B, W, [[-4.15, 0.15, 2.36], [-4.15, -0.6, 2.1], [-4.15, -1.4, 1.75], [-4.15, -2.2, 1.35], [-4.15, -3.0, 1.05], [-4.15, -4.0, 0.88], [-4.15, -5.15, 0.82], [-2.0, -5.15, 0.82], [-1.15, -5.15, 0.8], [-0.6, -5.15, 0.66], [0.4, -5.15, 0.64], [1.5, -5.15, 0.64]], 0.42, -1.7);
   stRoundWall(B, W, [[4.2, -5.15, 0.55], [4.2, -2.5, 0.56], [4.2, -1.6, 0.98], [4.2, -0.9, 1.25], [4.2, -0.2, 1.7], [4.2, 0.15, 2.0]], 0.42, -1.7);
   // the plinth the terrace stands on, whitewashed, its foot in the slope
   B.add(boxF(8.9, 9.0, 6.0), MATS.stWashV, mtx(0.05, -6.0, -2.4), { color: new THREE.Color(0.97, 0.96, 0.94) });
