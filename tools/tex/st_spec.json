@@ -1,0 +1,18 @@
+{"out": "/home/claude/places/src/61_st_tex_data.js", "var": "ST_TEXP",
+ "title": "61 SANTORINI PHOTO TILES (Ollie's two sheets: whitewash, terrace paving, pool render, caldera strata, volcanic rock, lava, white bedding, blue-and-cream weave, blue boards; olive tree, freddo top and side, yoghurt, figs and grapes, blue-and-white glaze, arched door, Therasia, cliff-top village)",
+ "sheets": [
+  {"file": "/mnt/user-data/uploads/2b9548b4-image.png", "tiles": ["wash","paving","poolp","strata","vrock","lava","bedlin","weave","blueW"],
+   "cols": [[0,414],[421,833],[839,1254]], "rows": [[0,414],[420,833],[839,1254]]},
+  {"file": "/mnt/user-data/uploads/5dca55dd-image.png", "tiles": ["olive","fTop","fSide","yog","figs","ceram","door","thera","village"],
+   "cols": [[0,416],[422,831],[837,1254]], "rows": [[0,415],[420,833],[839,1254]]}],
+ "tiles": {
+  "wash": {"mode":"seamless","flat":0.5}, "paving": {"mode":"seamless","flat":0.4}, "poolp": {"mode":"seamless","flat":0.6},
+  "strata": {"mode":"seamless","flat":0.1,"plo":60}, "vrock": {"mode":"seamless","flat":0.4}, "lava": {"mode":"seamless","flat":0.4},
+  "bedlin": {"mode":"seamless","flat":0.5}, "weave": {"mode":"seamless","px":true,"py":true,"flat":0.4}, "blueW": {"mode":"seamless","px":true,"flat":0.4},
+  "olive": {"mode":"cutout","size":512,"tol":0.04}, "fTop": {"mode":"round","size":384},
+  "fSide": {"mode":"strip","crop":[0,0,404,410],"size":[512,512],"flat":0.05},
+  "yog": {"mode":"round","size":384}, "figs": {"mode":"round","size":384},
+  "ceram": {"mode":"seamless","wrap":"x","px":true,"flat":0.2}, "door": {"mode":"raw","w":384,"h":384},
+  "thera": {"mode":"skyline","key":"rgb","crop":[0,0,403,266],"size":[1024,336]},
+  "village": {"mode":"skyline","key":"rgb","crop":[0,0,405,409],"size":[1024,512]}
+ }}

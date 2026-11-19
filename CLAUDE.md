@@ -1,12 +1,12 @@
 # Places: explorable VR locations
 
-A single-file Three.js (r128) web app containing a growing set of explorable places: Paraty, Paris (Saint-Germain), the Orient Express, Bangkok (Silom Soi 4), Capri, an English country house (1925) and a private yacht in Porto Cervo and the Lisbon flat. You can view them on a phone, in phone-VR or in a WebXR headset. The owner is Ollie. He adds a new place regularly, one chat per place.
+A single-file Three.js (r128) web app containing a growing set of explorable places: Paraty, Paris (Saint-Germain), the Orient Express, Bangkok (Silom Soi 4), Capri, an English country house (1925), a private yacht in Porto Cervo, the Lisbon flat and a cave suite in Santorini. You can view them on a phone, in phone-VR or in a WebXR headset. The owner is Ollie. He adds a new place regularly, one chat per place.
 
 ## Working with Ollie
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v36 (the country house's winter garden; v35 was Audiobook: ElevenReader link and place-sound levels, Lisbon sound fixed). **Fetch and rebase onto `origin/main` before building to publish**: other chats push engine changes, and publishing a stale build silently reverts them in the live app (v36 did this once, then fixed it).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v37 (Santorini added; v36 was the country house's winter garden, v35 Audiobook: ElevenReader link and place-sound levels, Lisbon sound fixed). **Fetch and rebase onto `origin/main` before building to publish**: other chats push engine changes, and publishing a stale build silently reverts them in the live app (v36 did this once, then fixed it).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
@@ -62,6 +62,12 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
     - 52: look keyframes, `envPost`, the water's own mirror capture, glints, motion, ropes, tender, sound, spots, `defineLoc`;
     - 53 and 54: texture data (54 also carries tiles copied from Capri, and `varnish`, one plank cut from the deck tile);
     - 55: the waterfront (`pcHouse`: walls with real openings via `pcWallG`, windows with shutters and balconies, hipped roofs via `pcHipRoof`), villas, the church, lamp posts.
+  - Santorini (`santorini`, prefix `st`): 61–65:
+    - 61: texture data (`ST_TEXP`: Ollie's two sheets plus tiles copied from Capri, Porto Cervo and Lisbon; `tools/tex/st_spec.json` is the sheet spec);
+    - 62: texture loading (`stTexLoad`), materials (cave AO, lumpy wash, pool lining with caustics, the pool's water shader), geometry helpers (`stArch`, `stRevealG`, `stBarrelG`, `stRoundWall`), the cave shell, the façade and roof, the terrace, the pool;
+    - 63: foliage cards (`stCards`/`stCard`/`stCardsMesh`, sway + a2c), the cave's furniture, lanterns (`stLantern`), chairs, loungers, parasol, breakfast, plants and the bougainvillea;
+    - 64: the caldera (`stGeo`, `stH`, the polar-grid terrain, rock shader, skyline table), neighbours (`stHouse`, `stChapel`), scree and scrub, villages, the sea, boats, clouds;
+    - 65: `ST_LOOK`, `stEnvPost`, sound, spots, `defineLoc`.
   - Lisbon flat (`lisbon`, prefix `ls`): 56–58: 56 texture data (`LS_TEXP`, Ollie's 3×3 sheet: pine, grey linen, zellige, charcoal tile, limestone, marble, cane, sisal, olive waffle); 57 materials, shell, windows, balcony, rooms, furniture, people; 58 street and facades, light through the day, spots, `defineLoc`.
 - **New place recipe (keep it cheap):**
   1. First reply: the texture list (sheets of nine) and nothing else. Check `LIB_TEXP` / `EX_TEXP` first, and reuse those tiles instead of asking for them again.
@@ -80,6 +86,11 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - **Look and grade per place:** `LOC.envPost` sets the grade (`uGr*`) and the sky hue (`uArt*`: horizon toward and away from the sun, mid sky, zenith, band width, glow knee) every frame from keyframes keyed by sun elevation. Copy `CP_LOOK` in `40_capri_life.js`.
   - Ollie's per-time-of-day **reference images** are the best target: sample their colours and match the renders side by side.
 - Large vistas need `camera.far` raised in `LOC.start`. Capri uses 50000.
+- GLSL ES 3.0 reserves `flat` (and `smooth`, `centroid`, `sample`…): a variable with that name breaks the whole shader with only a console error (v37 lost all Santorini terrain to `float flat`).
+- `makeBasis(X, Y, Z)` must be right-handed (X = Y × Z). A mirrored basis flips the winding but not the shading normal, so the face shows from behind and lights as if it faced the other way (v37's wall end caps glowed in the sun).
+- Never fill a room's volume with a mass box: from outside, its face hides the room through the door (v37's cave looked dark from the terrace). Build the mass round the room.
+- Exposure rises to about 2.2 at night, so interior point lights that look right at dusk blow out by night. Santorini's cave light is 0.5, its bedside lamps 0.22.
+- Plain materials (no custom shader code) can share one `patchStd` key: three still separates programs by map, normal map and side. Santorini's `sttex`/`stplain` keys cut its SwiftShader compile from 18 s to 12 s (it had 212 programs, the most of any place).
 - Shared engine edits affect every place. After touching 01–18, 37 or `00_ui.html`, boot another place (`python3 tools/qa_all.py paraty`).
 - Canvas textures drop RGB where alpha is 0, so build alpha textures as `DataTexture`. Clouds use premultiplied alpha.
 - The sun's direction comes from lat, lon, day of year and `bearing`. Capri rotates the scene with `SEA_BEARING` so the sun sets just right of the stacks.
@@ -184,3 +195,14 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - Next round Ollie wants: overall detail/quality (later, once v28 is stable); Bangkok and Porto Cervo are drafts he isn't happy with.
 - Each place now loads on its own (v23). The page is about 1.15 MB, and place files are 0.4–2 MB. An artifact page is capped at 16 MB but a file at 20 MB, so there is room for dozens of places.
 - In the single-file build, Paris's `lifeUpdate` overrode the engine's for every place, so Paraty's birds never moved. With the split, Paraty gets its own back.
+
+## Santorini notes (v37)
+- A cave suite in Imerovigli, from Ollie's brief: just the cave (x ±2.44, z 0.35..4.35 inside, vault to 3.0 m, bed in an alcove in the back wall) and the terrace (x -4..4, z -5..0, floor y = 0) with an infinity pool (x 1.75..4, z -5..-1.75; only the front edge is an infinity edge, the right side meets a low wall). The sea is at y = -300. -Z looks along bearing 282 (WNW); `stGeo(kmN, kmE)` maps real offsets from Imerovigli to the scene.
+- The view: Nea and Palea Kameni to the left (4–6 km), Therasia across the middle (6–7.5 km), Oia on the right (5.4 km). The 27 June sun sets between Therasia's north tip and Oia, about 18° right of forward. Firostefani and Fira are behind the left shoulder.
+- Ground: `stH(x, z)`: Thera's inner cliff from the coast polygon (`ST_THERA_KM`) with the profile `ST_PROF` scaled by rim height (`ST_RIM`); the distance inland is warped by noise into headlands and coves beyond 60 m; `ST.dShift` puts y = 0 at the suite (shore 300 m out). Therasia uses the same profile; the Kamenis are noisy domes. Round the suite the ground is held below the terrace. The mesh is one polar grid centred on the suite (300 angles, rings from 1.2 m growing 3.2%), so detail on screen is even at every distance. `ST.hz` is the skyline table for the sun.
+- Rock shader: Ollie's strata on the cliffs (two scales), his volcanic rock within ~70 m, his lava on the Kamenis, dry soil only on gentle ground (normal.y > 0.9). Loose rocks and scrub cards (`buildStScree`) break up the slope below the terrace.
+- Neighbours: ~25 hand-placed cave houses (`stHouse`: barrel or flat roof, door decal, shuttered windows that light up at night, terraces with pools, loungers or tables) and a blue-domed chapel (`stChapel`) about 45° left and 20 m down. The bell sound comes from it. Further out, white boxes fill the village bands (`buildStVillages`: Imerovigli/Firostefani, Fira, Oia, Manolas on Therasia, the south rim); their window points light at dusk. Ollie's `thera` and `village` skyline tiles are in the data but unused: 3D terrain and boxes catch the real sunset light.
+- Viewpoints: st-table (seat, eye 1.29, the breakfast table against the parapet at (-2.75, -4.32)), st-pool (behind the pool), st-lounger (seat, eye 1.06; the loungers are turned 24° to look over the pool's edge towards the sunset), st-cave (inside, looking back out through the door). The front parapet is 0.82 by the table and 0.64 by the loungers, low enough to see the sea from the seats.
+- Time starts at 18:00 on 27 June (doy 178) at 0.0055 h/s and holds after 23:00. Lanterns light from el 4.5 (lightsEl 2); the pool's glow comes up after sunset (`ST.poolU.uPoolN`); the cave light (group 0, "Cave lights"), bedside lamps (group 3) and the lit recess (`ST.glowU`).
+- Sound: cicadas, the breeze, the pool's overflow, distant gulls, a motor yacht far below, a chapel bell every few minutes. An outdoor bus (`STS.bus`) is low-passed and quieter inside the cave. The engine's murmur is silenced in `stSoundUpdate`.
+

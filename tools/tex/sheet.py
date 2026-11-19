@@ -83,7 +83,13 @@ def band(n, o):
     C = C * w[None, :, None] + np.roll(C, sh, 1) * (1 - w[None, :, None]); A = A * w[None, :] + np.roll(A, sh, 1) * (1 - w[None, :]); save_a(n, C, A, q=84, aq=90)
 def skyline(n, o):
     c = o['crop']; b = nd.gaussian_filter(rgb(n), (0.5, 0.5, 0))[c[1]:c[3], c[0]:c[2]]; Hb, Wb = b.shape[:2]; L = lum(b); sky = np.median(L[:6], 0); A = np.zeros_like(L)
-    for x in range(Wb):
+    if o.get('key') == 'rgb':   # colour distance from a sky that fades towards the horizon (keeps white houses brighter than the sky)
+        ns = o.get('skyrows', 60); yy = np.arange(Hb); fit = [np.polyfit(np.arange(ns), np.median(b[:ns, :, ch], 1), 1) for ch in range(3)]
+        S = np.stack([np.polyval(f, yy) for f in fit], 1)[:, None, :]; d = nd.gaussian_filter(np.abs(b - S).max(2), 0.7)
+        for x in range(Wb):
+            k = np.argmax(d[:, x] > 0.1) if (d[:, x] > 0.1).any() else Hb; A[k:, x] = 1; A[:k, x] = np.clip((d[:k, x] - 0.03) / 0.06, 0, 1)
+    else:
+      for x in range(Wb):
         dl = sky[x] - L[:, x]; k = np.argmax(dl > 0.05) if (dl > 0.05).any() else Hb; A[k:, x] = 1; A[:k, x] = np.clip(dl[:k] / 0.05, 0, 1) * 0.6
     A = np.clip(nd.gaussian_filter(A, 0.8), 0, 1); P = np.concatenate([b[:, ::-1], b], 1); PA = np.concatenate([A[:, ::-1], A], 1); sz = o.get('size', [1024, 288])
     save_a(n, rs(P, *sz), rs(np.dstack([PA] * 3), *sz)[..., 0], q=82, aq=80)
