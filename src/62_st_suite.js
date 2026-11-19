@@ -42,8 +42,9 @@ function stMats() {
   const TM = (n, t, ex, po, fb) => kitTM(n, t, ex, po, fb), N = GLSL_NOISE;
   TM('stWash', 'stWashT', { tile: 1.9, color: 0xefece5, envMapIntensity: 0.15 }, { key: 'stwash', noWet: true, fragPars: N, mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuse, diffuseColor.rgb, 0.5);', afterNormal: ST_LUMPY(0.022) }, 0xf0ede6);
   TM('stWashV', 'stWashT', { tile: 1.9, color: 0xf0ede6, envMapIntensity: 0.12, vertexColors: true }, { key: 'stwashv', noWet: true, mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(diffuse, diffuseColor.rgb, 0.5);' }, 0xf0ede6);
-  TM('stPlas', 'stPlasterT', { tile: 1.5, color: 0xfffcf6, envMapIntensity: 0.1 }, { key: 'stplas', noWet: true, fragPars: N + ST_CAVE_AO + 'uniform vec3 uAmbCol;\n', mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.3) * vec3(1.05, 1.03, 0.99);\ndiffuseColor.rgb *= stCaveAO(vWPos);', afterEmissive: '\n  totalEmissiveRadiance += diffuseColor.rgb * (uAmbCol * 0.32 + uSunCol * max(uSunDir.y, 0.0) * 0.07) * (1.0 - 0.55 * smoothstep(0.6, 4.3, vWPos.z)) * step(0.3, vWPos.z) * step(abs(vWPos.x), 2.7);', afterNormal: ST_LUMPY(0.03) }, 0xf6efe2);
-  TM('stCaveFloor', 'stLimeT', { tile: 1.1, color: 0xfff6ec, envMapIntensity: 0.12 }, { key: 'stcfl', noWet: true, fragPars: ST_CAVE_AO + 'uniform vec3 uAmbCol;\n', mapFrag: '#include <map_fragment>\ndiffuseColor.rgb *= stCaveAO(vWPos);', afterEmissive: '\n  totalEmissiveRadiance += diffuseColor.rgb * (uAmbCol * 0.32 + uSunCol * max(uSunDir.y, 0.0) * 0.07) * (1.0 - 0.55 * smoothstep(0.6, 4.3, vWPos.z)) * step(0.3, vWPos.z) * step(abs(vWPos.x), 2.7);' }, 0xe8dccb);
+  TM('stPlas', 'stPlasterT', { tile: 1.5, color: 0xfffcf6, envMapIntensity: 0.1 }, { key: 'stplas', noWet: true, fragPars: N + ST_CAVE_AO + 'uniform vec3 uAmbCol;\n', mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.18) * vec3(1.04, 1.03, 1.0);\ndiffuseColor.rgb *= stCaveAO(vWPos);', afterEmissive: '\n  totalEmissiveRadiance += diffuseColor.rgb * (uAmbCol * 0.32 + uSunCol * max(uSunDir.y, 0.0) * 0.07) * (1.0 - 0.55 * smoothstep(0.6, 4.3, vWPos.z)) * step(0.3, vWPos.z) * step(abs(vWPos.x), 2.7);', afterNormal: ST_LUMPY(0.03) }, 0xf6efe2);
+  TM('stPlasShell', 'stPlasterT', { tile: 1.5, color: 0xfffcf6, envMapIntensity: 0.1, cast: false }, { key: 'stplas', noWet: true, fragPars: N + ST_CAVE_AO + 'uniform vec3 uAmbCol;\n', mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.18) * vec3(1.04, 1.03, 1.0);\ndiffuseColor.rgb *= stCaveAO(vWPos);', afterEmissive: '\n  totalEmissiveRadiance += diffuseColor.rgb * (uAmbCol * 0.32 + uSunCol * max(uSunDir.y, 0.0) * 0.07) * (1.0 - 0.55 * smoothstep(0.6, 4.3, vWPos.z)) * step(0.3, vWPos.z) * step(abs(vWPos.x), 2.7);', afterNormal: ST_LUMPY(0.03) }, 0xf6efe2);
+  TM('stCaveFloor', 'stLimeT', { tile: 1.1, color: 0xfff6ec, envMapIntensity: 0.12, cast: false }, { key: 'stcfl', noWet: true, fragPars: ST_CAVE_AO + 'uniform vec3 uAmbCol;\n', mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.55);\ndiffuseColor.rgb *= stCaveAO(vWPos);', afterEmissive: '\n  totalEmissiveRadiance += diffuseColor.rgb * (uAmbCol * 0.32 + uSunCol * max(uSunDir.y, 0.0) * 0.07) * (1.0 - 0.55 * smoothstep(0.6, 4.3, vWPos.z)) * step(0.3, vWPos.z) * step(abs(vWPos.x), 2.7);' }, 0xe8dccb);
   TM('stPave', 'stPaveT', { tile: 1.8, color: 0xf4f2ee, envMapIntensity: 0.1 }, { key: 'stpave', noWet: true }, 0xb8b4ae);
   TM('stCope', 'stPoolT', { tile: 0.9, color: 0xf7f2ea, envMapIntensity: 0.2 }, { key: 'sttex', noWet: true }, 0xece6dc);
   TM('stLinen', 'stLinenT', { tile: 0.22, color: 0xf4ecdc }, { key: 'stlin', noWet: true, trans: 0.3 }, 0xeee4d2);
@@ -152,7 +153,7 @@ function stBarrelG(a, ys, yt, z0, z1, nA, nZ, inward) { const pos = [], uv = [],
 function stVaultPts(a, ys, yt, y0, n) { const P = [[-a, y0], [-a, ys]]; for (let i = 1; i < n; i++) { const ph = PI - i / n * PI; P.push([a * Math.cos(ph), ys + (yt - ys) * Math.sin(ph)]); } P.push([a, ys], [a, y0]); return P; }
 // a low wall with a softly rounded top along a path of [x, z, top]; th thick, from yb up; ends capped
 function stRoundWallG(path, th, yb) { const NP = 9, pos = [], uv = [], idx = [], r = th / 2; let L = 0;
-  const prof = h => { const P = [[-r, yb], [-r, h - r]]; for (let i = 1; i < NP; i++) { const a = PI - i / NP * PI; P.push([r * Math.cos(a), h - r + r * Math.sin(a)]); } P.push([r, h - r], [r, yb]); return P; };
+  const rv = Math.min(r, 0.13), prof = h => { const P = [[-r, yb], [-r, h - rv]]; for (let i = 1; i < NP; i++) { const a = PI - i / NP * PI; P.push([r * Math.cos(a), h - rv + rv * Math.sin(a)]); } P.push([r, h - rv], [r, yb]); return P; };
   const n = prof(1).length;
   for (let k = 0; k < path.length; k++) { const [x, z, h] = path[k], q = path[Math.min(k + 1, path.length - 1)], p = path[Math.max(k - 1, 0)]; let tx = q[0] - p[0], tz = q[1] - p[1]; const tl = Math.hypot(tx, tz) || 1; tx /= tl; tz /= tl;
     if (k) L += Math.hypot(x - path[k - 1][0], z - path[k - 1][1]); const nx = tz, nz = -tx; let s = 0; const P = prof(h);
@@ -169,7 +170,7 @@ function stRoundWall(B, mat, path, th, yb) { const g = stRoundWallG(path, th, yb
 function stSoftBox(B, mat, x, y, z, w, h, d, r, ry) { B.add(roundBoxG(w, h, d, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001), 3), mat, mtx(x, y, z, 0, ry || 0, 0)); }
 // ---------- the cave ----------
 function buildStCave() {
-  const B = SB, P = MATS.stPlas, A = 2.44, YS = 1.9, YT = 3.0, Z0 = 0.35, Z1 = 4.35;
+  const B = SB, P = MATS.stPlasShell, A = 2.44, YS = 1.9, YT = 3.0, Z0 = 0.35, Z1 = 4.35;
   // vault, side walls, back and front walls
   B.add(stBarrelG(A, YS, YT, Z0, Z1, 30, 10, true), P, null);
   const left = stFrame([-A, 0, 0], [1, 0, 0]), right = stFrame([A, 0, 0], [-1, 0, 0]), back = stFrame([0, 0, Z1], [0, 0, -1]), front = stFrame([0, 0, Z0], [0, 0, 1]);
@@ -214,16 +215,24 @@ function buildStFacade() {
   B.add(stRevealG(door, 0.35), W, ext.M); B.add(stRevealG(win.concat([win[0]]), 0.35), W, ext.M);
   // the roof: a whitewashed barrel over the cave, and the mass of the house it belongs to (its top just above the vault)
   B.add(stBarrelG(2.85, 2.3, 3.45, 0, 5.2, 28, 6, false), MATS.stWash, null);
-  for (const s of [-1, 1]) B.add(boxF(1.86, 4.2, 6.9), W, mtx(s * 3.37, 1.0, 3.45)); B.add(boxF(4.88, 4.2, 1.9), W, mtx(0, 1.0, 5.95)); ST.massTop = 3.1;
+  for (const s of [-1, 1]) B.add(boxF(1.5, 4.2, 6.9), W, mtx(s * 3.55, 1.0, 3.45)); B.add(boxF(5.6, 4.2, 1.8), W, mtx(0, 1.0, 6.0)); ST.massTop = 3.1;
   // rounded copings along the façade's top beside the barrel
   stRoundWall(B, W, [[-4.3, 0.15, 2.36], [-3.4, 0.15, 2.34], [-2.75, 0.15, 2.32]], 0.32, 1.6);
   stRoundWall(B, W, [[2.75, 0.15, 2.3], [3.5, 0.15, 2.18], [4.3, 0.15, 2.0]], 0.32, 1.6);
   // door: two glazed leaves with slim painted frames, folded back into the room; the small window's frame and glass
-  const leaf = (hx, s) => { const g = new THREE.Group(); const L = (geo, m, x, y, z) => { const o = kitP(B, hx, 0, 0.36, s * 1.62); o(geo, m, x, y, z); };
-    const fw = 0.05, w = 0.84; L(boxF(fw, 2.55, 0.05), MATS.stWhitePaint, 0, 1.275, s * fw / 2); L(boxF(fw, 2.2, 0.05), MATS.stWhitePaint, 0, 1.1, s * (w - fw / 2));
-    L(boxF(0.05, 0.1, w), MATS.stWhitePaint, 0, 0.05, s * w / 2); L(boxF(0.05, 0.05, w), MATS.stWhitePaint, 0, 1.05, s * w / 2); L(boxF(0.05, 0.05, w), MATS.stWhitePaint, 0, 1.72, s * w / 2);
-    L(new THREE.PlaneGeometry(w - 0.08, 1.65), MATS.stGlassD, 0, 0.9, s * w / 2); };
-  leaf(-1.58, -1); leaf(0.08, 1);
+  // a leaf: hinge edge straight to the springing (1.75), a quarter-circle head up to 2.6 at the meeting edge; frame, glazing bars, glass
+  const leafOL = (w, ys, yt, n) => { const P = [[0, 0], [w, 0], [w, yt]]; for (let i = 1; i <= n; i++) { const a = PI / 2 * i / n; P.push([w - w * Math.sin(a), ys + (yt - ys) * Math.cos(a)]); } return P; };
+  const leafIn = (w, d, ys, yt, n) => { const iw = w - d, rv = yt - ys - d, P = [[d, 0.1], [w - d, 0.1]]; for (let i = 0; i <= n; i++) { const u = (w - d) - i / n * (w - 2 * d); P.push([u, ys + rv * Math.sqrt(Math.max(0, 1 - ((w - u) / iw) ** 2))]); } return P; };
+  const leaf = (hx, s) => { const w = 0.84, zf = -0.012, out = leafOL(w, 1.75, 2.58, 10), inn = leafIn(w, 0.055, 1.75, 2.58, 12);
+    // right-handed frame: u runs away from the opening (s = -1 to the left, +1 to the right), v up; the leaf lies on the façade just in front of it
+    const M = new THREE.Matrix4().makeBasis(new THREE.Vector3(s, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, s)).setPosition(hx, 0, zf), at = (u, v) => new THREE.Vector3(u, v, -0.022 * s).applyMatrix4(M).toArray();
+    const sh = new THREE.Shape(out.map(p => new THREE.Vector2(p[0], p[1]))); sh.holes.push(new THREE.Path(inn.map(p => new THREE.Vector2(p[0], p[1]))));
+    const fg = new THREE.ExtrudeGeometry(sh, { depth: 0.045, bevelEnabled: false, curveSegments: 1 }); fg.translate(0, 0, s > 0 ? -0.045 : 0); B.add(fg, MATS.stWhitePaint, M);
+    B.add(new THREE.ShapeGeometry(new THREE.Shape(inn.map(p => new THREE.Vector2(p[0], p[1])))), MATS.stGlassD, M.clone().multiply(mtx(0, 0, -0.022 * s)));
+    for (const yb of [0.95, 1.79]) addBeam(B, MATS.stWhitePaint, at(0.05, yb), at(w - 0.05, yb), 0.035, 0.04);
+    addBeam(B, MATS.stWhitePaint, at(w / 2, 0.08), at(w / 2, 1.79), 0.03, 0.04); };
+  leaf(-1.6, -1); leaf(0.1, 1);
+  { const P = door.slice(1, -1); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; addBeam(B, MATS.stWhitePaint, [-a[0], a[1], -0.02], [-b[0], b[1], -0.02], 0.05, 0.05); } }
   { const fr = stFrame([0, 0, 0.27], [0, 0, -1]); B.add(stShapeG(win), MATS.stGlassD, fr.M); const P = win.concat([win[0]]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; addBeam(B, MATS.stWhitePaint, [-a[0], a[1], 0.27], [-b[0], b[1], 0.27], 0.04, 0.05); }
     addBeam(B, MATS.stWhitePaint, [-1.55, 0.82, 0.27], [-1.55, 1.92, 0.27], 0.035, 0.04); }
   // a low whitewashed sill-bench under the window, a step at the door
@@ -236,12 +245,12 @@ function buildStTerrace() {
   B.add(planeM(5.5, 5.0), PV, mtx(-1.25, 0, -2.5, -PI / 2, 0, 0)); B.add(planeM(2.5, 1.5), PV, mtx(2.75, 0, -0.75, -PI / 2, 0, 0));
   B.add(roundBoxG(0.3, 0.05, 3.55, 0.02, 2), MATS.stCope, mtx(1.62, 0.012, -3.23)); B.add(roundBoxG(2.32, 0.05, 0.3, 0.02, 2), MATS.stCope, mtx(2.88, 0.012, -1.62));
   // walls with rounded tops: the front parapet, a privacy wall on the left rising to the façade, a low wall on the right behind the pool
-  stRoundWall(B, W, [[-4.15, -5.15, 0.82], [-2.0, -5.15, 0.82], [-1.15, -5.15, 0.8], [-0.6, -5.15, 0.66], [0.4, -5.15, 0.64], [1.5, -5.15, 0.64]], 0.3, -1.7);
-  stRoundWall(B, W, [[-4.15, -5.15, 0.82], [-4.15, -4.0, 0.88], [-4.15, -3.0, 1.05], [-4.15, -2.2, 1.35], [-4.15, -1.4, 1.75], [-4.15, -0.6, 2.1], [-4.15, 0.15, 2.36]], 0.3, -1.7);
-  stRoundWall(B, W, [[4.2, -5.15, 0.55], [4.2, -2.5, 0.56], [4.2, -1.6, 0.98], [4.2, -0.9, 1.25], [4.2, -0.2, 1.7], [4.2, 0.15, 2.0]], 0.3, -1.7);
+  stRoundWall(B, W, [[-4.15, -5.15, 0.82], [-2.0, -5.15, 0.82], [-1.15, -5.15, 0.8], [-0.6, -5.15, 0.66], [0.4, -5.15, 0.64], [1.5, -5.15, 0.64]], 0.42, -1.7);
+  stRoundWall(B, W, [[-4.15, -5.15, 0.82], [-4.15, -4.0, 0.88], [-4.15, -3.0, 1.05], [-4.15, -2.2, 1.35], [-4.15, -1.4, 1.75], [-4.15, -0.6, 2.1], [-4.15, 0.15, 2.36]], 0.42, -1.7);
+  stRoundWall(B, W, [[4.2, -5.15, 0.55], [4.2, -2.5, 0.56], [4.2, -1.6, 0.98], [4.2, -0.9, 1.25], [4.2, -0.2, 1.7], [4.2, 0.15, 2.0]], 0.42, -1.7);
   // the plinth the terrace stands on, whitewashed, its foot in the slope
   B.add(boxF(8.9, 9.0, 6.0), MATS.stWashV, mtx(0.05, -6.0, -2.4), { color: new THREE.Color(0.97, 0.96, 0.94) });
-  colRect(-1.25, -5.15, 2.9, 0.15, 0, 'wall'); colRect(-4.15, -2.5, 0.15, 2.65, 0, 'wall'); colRect(4.2, -2.5, 0.15, 2.65, 0, 'wall');
+  colRect(-1.25, -5.15, 2.9, 0.21, 0, 'wall'); colRect(-4.15, -2.5, 0.21, 2.65, 0, 'wall'); colRect(4.2, -2.5, 0.21, 2.65, 0, 'wall');
 }
 // ---------- the pool ----------
 function buildStPool() {

@@ -154,9 +154,9 @@ function buildStNeighbours() {
   ST.nbBoug = stCardsMesh(ST.nbCards, MATS.stBougL, false); }
 // ---------- the slope round the suite: loose volcanic rocks and low scrub, so the ground breaks up close to ---------
 function buildStScree() {
-  const free = (x, z, r) => !(Math.abs(x) < 5.6 && z > -7.0) && !ST.hr.some(h => Math.hypot(x - h[0], z - h[1]) < h[2] + r), G = new THREE.IcosahedronGeometry(1, 1), C = stCards();
+  const free = (x, z, r) => !(Math.abs(x) < 5.6 && z > -7.0) && !ST.hr.some(h => Math.hypot(x - h[0], z - h[1]) < h[2] + r), G = new THREE.SphereGeometry(1, 10, 7), C = stCards();
   for (let k = 0, n = 0; k < 5000 && n < 340; k++) { const r = 5 + 70 * Math.pow(Math.random(), 1.5), a = rnd(-2.6, 2.6), x = Math.sin(a) * r * 1.2, z = -Math.cos(a) * r * 0.9; const s = rnd(0.2, 0.8) * (1 + r / 45) * (Math.random() < 0.12 ? 2.2 : 1);
-    if (!free(x, z, s) || z > 12) continue; const y = stH(x, z), g = lumpy(G.clone(), 0.28, 1.6, k); SB.add(g, MATS.stRock, mtx(x, y - s * 0.3, z, rnd(TAU), rnd(TAU), rnd(TAU), s, s * rnd(0.45, 0.75), s * rnd(0.7, 1.0))); n++; }
+    if (!free(x, z, s) || z > 12) continue; const y = stH(x, z), g = lumpy(G.clone(), 0.32, 1.4, k); g.computeVertexNormals(); SB.add(g, MATS.stRock, mtx(x, y - s * 0.3, z, rnd(TAU), rnd(TAU), rnd(TAU), s, s * rnd(0.45, 0.75), s * rnd(0.7, 1.0))); n++; }
   if (MATS.stRoseL) { for (let k = 0, n = 0; k < 5000 && n < 220; k++) { const r = 5.5 + 60 * Math.pow(Math.random(), 1.4), a = rnd(-2.7, 2.7), x = Math.sin(a) * r * 1.2, z = -Math.cos(a) * r * 0.9, s = rnd(0.45, 1.0) * (1 + r / 60);
       if (!free(x, z, s * 0.5) || z > 12) continue; const y = stH(x, z) - 0.05, tn = [rnd(0.42, 0.6), rnd(0.5, 0.62), rnd(0.32, 0.42)]; for (let q = 0; q < 2; q++) stCard(C, x, y, z, s * 1.3, s, 0, q * PI / 2 + rnd(TAU), 0, false, tn, null, 0.4, 0); n++; }
     ST.scrub = stCardsMesh(C, MATS.stRoseL, false); } }

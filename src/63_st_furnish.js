@@ -77,7 +77,7 @@ function stLantern(x, y, z, s, key, ry) { const P = kitP(SB, x, y, z, ry || 0), 
   halo(x, y + 0.1 * s, z, 0.26 * s, [1, 0.72, 0.42], 1); if (key) PL[key] = [x, y + 0.12 * s, z]; }
 // ---------- the terrace: table and chairs, loungers, parasol ----------
 function stChair(x, z, ry) { const P = kitP(SB, x, 0, z, ry), R = MATS.stRattan, T = MATS.stTeak;
-  for (const [lx, lz] of [[-0.205, 0.19], [0.205, 0.19], [-0.205, -0.19], [0.205, -0.19]]) P(cylG(0.016, 0.021, 0.44, 8), T, lx, 0.22, lz, lz > 0 ? 0.04 : -0.04, 0, lx > 0 ? -0.04 : 0.04);
+  for (const [lx, lz] of [[-0.205, 0.19], [0.205, 0.19], [-0.205, -0.19], [0.205, -0.19]]) P(cylG(0.016, 0.021, 0.44, 8), T, lx, 0.22, lz, lz > 0 ? -0.045 : 0.045, 0, lx > 0 ? 0.045 : -0.045);
   P(roundBoxG(0.5, 0.05, 0.47, 0.02, 2), R, 0, 0.445, 0); P(roundBoxG(0.47, 0.065, 0.45, 0.028, 2), MATS.stLinen, 0, 0.5, 0.012);
   // a woven back wrapping round to the arms, with a teak rim
   { const g = new THREE.CylinderGeometry(0.29, 0.27, 0.34, 20, 1, true, PI - 1.3, 2.6); P(g, R, 0, 0.66, 0.04); }
@@ -166,15 +166,15 @@ function buildStPlants() {
   const Mo = stLeafMat('stOliveL', 'stoli', 'olive', 0.5), Mr = stLeafMat('stRoseL', 'stros', 'rosemary', 0.45), Mb = stLeafMat('stBougL', 'stboug', 'boug2', 0.45), Ms = stLeafMat('stBougS', 'stbougs', 'boug', 0.45);
   const O = stCards(), R = stCards(), Bc = stCards(), S = stCards();
   // olive trees in big pots: one in the left corner by the suite, one behind the pool by the right wall
-  for (const [x, z, s, a0] of [[-3.68, -0.72, 1.0, 0.3], [3.62, -0.42, 0.92, 1.1]]) { stPot(x, z, 0.3, 0.58, 0.53); const w = 1.55 * s, h = w * (PH_IMG.olive ? PH_IMG.olive.height / PH_IMG.olive.width : 1);
+  for (const [x, z, s, a0] of [[-3.55, -0.75, 1.0, 0.3], [3.55, -0.45, 0.92, 1.1]]) { stPot(x, z, 0.3, 0.58, 0.53); const w = 1.55 * s, h = w * (PH_IMG.olive ? PH_IMG.olive.height / PH_IMG.olive.width : 1);
     for (let k = 0; k < 3; k++) stCard(O, x, 0.5, z, w, h, 0, a0 + k * PI / 3, 0, false, [rnd(0.9, 1.0), 1, rnd(0.9, 1)], null, 0.45, 0.0); }
   // rosemary in smaller pots along the left wall and either side of the door
-  for (const [x, z] of [[-3.86, -1.62], [-3.86, -2.3], [0.42, -0.34], [2.5, -0.3]]) { stPot(x, z, 0.17, 0.3, 0.27); for (let k = 0; k < 3; k++) stCard(R, x, 0.26, z, 0.5, 0.55, 0, k * PI / 3 + rnd(0, 1), 0, false, [rnd(0.85, 1), 1, rnd(0.85, 1)]); }
+  for (const [x, z] of [[-3.7, -1.62], [-3.7, -2.3], [0.62, -0.42], [2.62, -0.36]]) { stPot(x, z, 0.17, 0.3, 0.27); for (let k = 0; k < 3; k++) stCard(R, x, 0.26, z, 0.5, 0.55, 0, k * PI / 3 + rnd(0, 1), 0, false, [rnd(0.85, 1), 1, rnd(0.85, 1)]); }
   // the bougainvillea: a planter at the foot of the façade left of the door, a twisting trunk up the wall, and cascades hanging
   // from the roof edge and over the privacy wall, in a few layers so it has depth
-  stSoftBox(SB, MATS.stWash, -2.42, 0.22, -0.27, 0.72, 0.44, 0.46, 0.06); SB.add(new THREE.PlaneGeometry(0.62, 0.36).rotateX(-PI / 2), MATS.stSoil, mtx(-2.42, 0.43, -0.27)); colRect(-2.42, -0.27, 0.38, 0.25, 0, 'planter');
-  { const pts = [[-2.42, 0.4, -0.3], [-2.5, 0.9, -0.18], [-2.38, 1.5, -0.12], [-2.55, 2.0, -0.09], [-2.7, 2.42, -0.08], [-3.1, 2.62, -0.1]]; for (let i = 0; i < pts.length - 1; i++) addRod(SB, MATS.stBark, pts[i], pts[i + 1], 0.035 - i * 0.004, 7);
-    addRod(SB, MATS.stBark, [-2.38, 1.5, -0.12], [-1.85, 2.15, -0.1], 0.018, 6); addRod(SB, MATS.stBark, [-2.55, 2.0, -0.09], [-1.4, 2.75, -0.09], 0.016, 6); }
+  stSoftBox(SB, MATS.stWash, -3.15, 0.22, -0.3, 0.72, 0.44, 0.46, 0.06); SB.add(new THREE.PlaneGeometry(0.62, 0.36).rotateX(-PI / 2), MATS.stSoil, mtx(-3.15, 0.43, -0.3)); colRect(-3.15, -0.3, 0.38, 0.25, 0, 'planter');
+  { const pts = [[-3.15, 0.4, -0.32], [-3.05, 0.9, -0.2], [-3.2, 1.5, -0.13], [-3.0, 2.0, -0.1], [-2.85, 2.42, -0.1], [-2.4, 2.75, -0.12]]; for (let i = 0; i < pts.length - 1; i++) addRod(SB, MATS.stBark, pts[i], pts[i + 1], 0.035 - i * 0.004, 7);
+    addRod(SB, MATS.stBark, [-3.2, 1.5, -0.13], [-3.7, 2.1, -0.11], 0.018, 6); addRod(SB, MATS.stBark, [-2.85, 2.42, -0.1], [-1.5, 2.95, -0.12], 0.016, 6); }
   const top = x => 2.3 + 1.15 * Math.sqrt(Math.max(0, 1 - (x / 2.85) ** 2));
   if (Mb) { for (let i = 0; i < 9; i++) { const x = -3.45 + i * 0.32 + rnd(-0.08, 0.08), yt = (Math.abs(x) < 2.85 ? top(x) : 2.36) + 0.05, w = rnd(0.75, 1.05), lay = i % 3;
       stCard(Bc, x, yt, -0.06 - lay * 0.07, w, w * rnd(1.05, 1.35), rnd(-0.22, -0.05), rnd(-0.25, 0.25) + (i % 2 ? PI : 0), rnd(-0.12, 0.12), true, [rnd(0.88, 1.02), rnd(0.9, 1), rnd(0.9, 1)]); }
@@ -187,6 +187,6 @@ function buildStPlants() {
     if (ST.vaseAt) { const [x, y, z] = ST.vaseAt; for (let i = 0; i < 5; i++) stCard(S, x + rnd(-0.01, 0.01), y - 0.02, z + rnd(-0.01, 0.01), 0.13, 0.15, rnd(-0.35, 0.35), i * 1.3, rnd(-0.35, 0.35), false, [1.02, 0.98, 1], null, 0.35, 0.0); } }
   ST.olives = stCardsMesh(O, Mo); ST.rose = stCardsMesh(R, Mr); ST.boug = stCardsMesh(Bc, Mb); ST.bougS = stCardsMesh(S, Ms);
   // lanterns on the parapet, by the door and by the loungers
-  stLantern(-3.72, 0.82, -5.15, 1.15, 'stParL'); stLantern(1.28, 0.64, -5.15, 1.15, null); stLantern(0.45, 1.86, -0.07, 1.1, 'stDoorL'); { SB.add(boxF(0.06, 0.12, 0.08), MATS.stIron, mtx(0.45, 1.98, -0.03)); }
+  stLantern(-3.72, 0.82, -5.15, 1.15, 'stParL'); stLantern(1.28, 0.64, -5.15, 1.15, null); stLantern(2.42, 1.86, -0.07, 1.1, 'stDoorL'); { SB.add(boxF(0.06, 0.12, 0.08), MATS.stIron, mtx(2.42, 1.98, -0.03)); }
   stLantern(-1.7, 0, -1.05, 1.6, null); stLantern(2.3, 0, -1.35, 1.45, 'stPoolL');
 }
