@@ -153,21 +153,34 @@ function stBarrelG(a, ys, yt, z0, z1, nA, nZ, inward) { const pos = [], uv = [],
 function stVaultPts(a, ys, yt, y0, n) { const P = [[-a, y0], [-a, ys]]; for (let i = 1; i < n; i++) { const ph = PI - i / n * PI; P.push([a * Math.cos(ph), ys + (yt - ys) * Math.sin(ph)]); } P.push([a, ys], [a, y0]); return P; }
 // a low wall with a softly rounded top along a path of [x, z, top]; th thick, from yb up; ends capped
 function stRoundWallG(path, th, yb) { const NP = 9, pos = [], uv = [], idx = [], r = th / 2; let L = 0;
-  const rv = Math.min(r, 0.13), prof = h => { const P = [[-r, yb], [-r, h - rv]]; for (let i = 1; i < NP; i++) { const a = PI - i / NP * PI; P.push([r * Math.cos(a), h - rv + rv * Math.sin(a)]); } P.push([r, h - rv], [r, yb]); return P; };
+  const rv = Math.min(r, 0.13), prof = (h, wb, wt) => { wb = wb || 0; wt = wt || 0; const bat = y => (h - y) * 0.022, P = [[-r - bat(yb) - wb, yb], [-r - wb, h - rv]]; for (let i = 1; i < NP; i++) { const a = PI - i / NP * PI; P.push([(r + wb) * Math.cos(a), h - rv + wt + rv * Math.sin(a)]); } P.push([r + wb, h - rv], [r + bat(yb) + wb, yb]); return P; };
   const n = prof(1).length;
   // mitred joins: at a corner the cross-section lies on the bisector and is widened by 1/cos(half the turn), so the wall keeps its full thickness round it
+  let LT = 0; for (let k = 1; k < path.length; k++) LT += Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1]);
   const dir = (i, j) => { const dx = path[j][0] - path[i][0], dz = path[j][1] - path[i][1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; };
   for (let k = 0; k < path.length; k++) { const [x, z, h] = path[k], d0 = k ? dir(k - 1, k) : dir(0, 1), d1 = k < path.length - 1 ? dir(k, k + 1) : d0;
     const n0 = [d0[1], -d0[0]], n1 = [d1[1], -d1[0]]; let nx = n0[0] + n1[0], nz = n0[1] + n1[1]; const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl; const mi = 1 / Math.max(0.35, nx * n0[0] + nz * n0[1]);
-    if (k) L += Math.hypot(x - path[k - 1][0], z - path[k - 1][1]); let s = 0; const P = prof(h);
+    if (k) L += Math.hypot(x - path[k - 1][0], z - path[k - 1][1]); let s = 0; const ew = Math.min(1, L / 0.4, (LT - L) / 0.4), P = prof(h, 0.012 * ew * Math.sin(L * 1.7 + 0.6) + 0.006 * ew * Math.sin(L * 4.3), 0.01 * ew * Math.sin(L * 2.3 + 1.1));
     P.forEach((pp, i) => { if (i) s += Math.hypot(pp[0] - P[i - 1][0], pp[1] - P[i - 1][1]); pos.push(x + nx * pp[0] * mi, pp[1], z + nz * pp[0] * mi); uv.push(L, s); }); }
-  for (let k = 0; k < path.length - 1; k++) for (let i = 0; i < n - 1; i++) { const a = k * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, b, c, b, d, c); }
+  for (let k = 0; k < path.length - 1; k++) for (let i = 0; i < n - 1; i++) { const a = k * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, c, b, b, c, d); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); g.userData.metric = true;
   // end caps
   const caps = []; for (const k of [0, path.length - 1]) { const [x, z, h] = path[k], q = path[k ? k - 1 : 1], tx0 = (k ? x - q[0] : q[0] - x), tz0 = (k ? z - q[1] : q[1] - z), tl = Math.hypot(tx0, tz0) || 1, tx = tx0 / tl, tz = tz0 / tl;
     const Zx = k ? tx : -tx, Zz = k ? tz : -tz, sh = stShapeG(prof(h)), m = new THREE.Matrix4().makeBasis(new THREE.Vector3(Zz, 0, -Zx), new THREE.Vector3(0, 1, 0), new THREE.Vector3(Zx, 0, Zz)).setPosition(x, 0, z);
     caps.push([sh, m]); }
   g.userData.caps = caps; return g; }
+// a soft contact shadow on the floor along one side of a wall path (side -1: the side the wall's profile starts on), so walls sit on the paving
+function stContactAO(path, off, w, side, y) {
+  if (!ST.aoMat) { const N = 64, d = new Uint8Array(N * 4); for (let i = 0; i < N; i++) { const v = i / (N - 1), a = Math.round(255 * Math.pow(1 - v, 2.2)); d.set([a, a, a, 255], i * 4); }
+    const t = new THREE.DataTexture(d, 1, N, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.LinearFilter; t.wrapS = THREE.RepeatWrapping; t.needsUpdate = true;
+    ST.aoMat = new THREE.MeshBasicMaterial({ color: 0x2a2219, transparent: true, opacity: 0.5, alphaMap: t, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }); }
+  const dir = (i, j) => { const dx = path[j][0] - path[i][0], dz = path[j][1] - path[i][1], l = Math.hypot(dx, dz) || 1; return [dx / l, dz / l]; }, pos = [], uv = [], idx = []; let L = 0;
+  for (let k = 0; k < path.length; k++) { const [x, z] = path[k], d0 = k ? dir(k - 1, k) : dir(0, 1), d1 = k < path.length - 1 ? dir(k, k + 1) : d0, n0 = [d0[1], -d0[0]], n1 = [d1[1], -d1[0]];
+    let nx = n0[0] + n1[0], nz = n0[1] + n1[1]; const nl = Math.hypot(nx, nz) || 1; nx /= nl; nz /= nl; const mi = 1 / Math.max(0.35, nx * n0[0] + nz * n0[1]); if (k) L += Math.hypot(x - path[k - 1][0], z - path[k - 1][1]);
+    pos.push(x + nx * side * off * mi, y, z + nz * side * off * mi, x + nx * side * (off + w) * mi, y, z + nz * side * (off + w) * mi); uv.push(L, 0, L, 1); }
+  for (let k = 0; k < path.length - 1; k++) { const a = k * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  const m = new THREE.Mesh(g, ST.aoMat); m.renderOrder = 2; m.receiveShadow = false; scene.add(m); return m; }
 function stRoundWall(B, mat, path, th, yb) { const g = stRoundWallG(path, th, yb); B.add(g, mat, null); for (const [c, m] of g.userData.caps) B.add(c, mat, m); }
 // a box with rounded vertical edges and a pillowed top (for plaster built-ins)
 function stSoftBox(B, mat, x, y, z, w, h, d, r, ry) { B.add(roundBoxG(w, h, d, Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001), 3), mat, mtx(x, y, z, 0, ry || 0, 0)); }
@@ -237,7 +250,7 @@ function buildStFacade() {
   leaf(-1.6, -1); leaf(0.1, 1);
   { const P = door.slice(1, -1); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; addBeam(B, MATS.stWhitePaint, [-a[0], a[1], -0.02], [-b[0], b[1], -0.02], 0.05, 0.05); } }
   { const fr = stFrame([0, 0, 0.27], [0, 0, -1]); B.add(stShapeG(win), MATS.stGlassD, fr.M); const P = win.concat([win[0]]); for (let i = 0; i < P.length - 1; i++) { const a = P[i], b = P[i + 1]; addBeam(B, MATS.stWhitePaint, [-a[0], a[1], 0.27], [-b[0], b[1], 0.27], 0.04, 0.05); }
-    addBeam(B, MATS.stWhitePaint, [-1.55, 0.82, 0.27], [-1.55, 1.92, 0.27], 0.035, 0.04); }
+    addBeam(B, MATS.stWhitePaint, [1.55, 0.82, 0.27], [1.55, 1.92, 0.27], 0.035, 0.04); }
   // a low whitewashed sill-bench under the window, a step at the door
   stSoftBox(B, W, 1.55, 0.22, -0.2, 1.3, 0.44, 0.4, 0.08);
 }
@@ -249,10 +262,12 @@ function buildStTerrace() {
   B.add(roundBoxG(0.3, 0.05, 3.55, 0.02, 2), MATS.stCope, mtx(1.62, 0.012, -3.23)); B.add(roundBoxG(2.32, 0.05, 0.3, 0.02, 2), MATS.stCope, mtx(2.88, 0.012, -1.62));
   // walls with rounded tops: the front parapet, a privacy wall on the left rising to the façade, a low wall on the right behind the pool
   stRoundWall(B, W, [[-4.15, 0.15, 2.36], [-4.15, -0.6, 2.1], [-4.15, -1.4, 1.75], [-4.15, -2.2, 1.35], [-4.15, -3.0, 1.05], [-4.15, -4.0, 0.88], [-4.15, -5.15, 0.82], [-2.0, -5.15, 0.82], [-1.15, -5.15, 0.8], [-0.6, -5.15, 0.66], [0.4, -5.15, 0.64], [1.5, -5.15, 0.64]], 0.42, -1.7);
-  stRoundWall(B, W, [[4.2, -5.15, 0.55], [4.2, -2.5, 0.56], [4.2, -1.6, 0.98], [4.2, -0.9, 1.25], [4.2, -0.2, 1.7], [4.2, 0.15, 2.0]], 0.42, -1.7);
+  stRoundWall(B, W, [[4.26, -5.15, 0.55], [4.26, -2.5, 0.56], [4.26, -1.6, 0.98], [4.26, -0.9, 1.25], [4.26, -0.2, 1.7], [4.26, 0.15, 2.0]], 0.42, -1.7);
   // the plinth the terrace stands on, whitewashed, its foot in the slope
   B.add(boxF(8.9, 9.0, 6.0), MATS.stWashV, mtx(0.05, -6.0, -2.4), { color: new THREE.Color(0.97, 0.96, 0.94) });
-  colRect(-1.25, -5.15, 2.9, 0.21, 0, 'wall'); colRect(-4.15, -2.5, 0.21, 2.65, 0, 'wall'); colRect(4.2, -2.5, 0.21, 2.65, 0, 'wall');
+  { const wallP = [[-4.15, 0.15], [-4.15, -0.6], [-4.15, -1.4], [-4.15, -2.2], [-4.15, -3.0], [-4.15, -4.0], [-4.15, -5.15], [-2.0, -5.15], [-1.15, -5.15], [-0.6, -5.15], [0.4, -5.15], [1.5, -5.15]];
+    stContactAO(wallP, 0.23, 0.34, -1, 0.004); stContactAO([[-4.0, 0], [-1.6, 0]], 0.0, 0.3, 1, 0.004); stContactAO([[0.1, 0], [4.05, 0]], 0.0, 0.3, 1, 0.004); stContactAO([[4.26, -1.55], [4.26, 0]], 0.23, 0.3, -1, 0.004); }
+  colRect(-1.25, -5.15, 2.9, 0.21, 0, 'wall'); colRect(-4.15, -2.5, 0.21, 2.65, 0, 'wall'); colRect(4.26, -2.5, 0.21, 2.65, 0, 'wall');
 }
 // ---------- the pool ----------
 function buildStPool() {

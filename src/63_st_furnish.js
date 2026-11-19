@@ -179,10 +179,10 @@ function buildStPlants() {
   if (Mb) { for (let i = 0; i < 9; i++) { const x = -3.45 + i * 0.32 + rnd(-0.08, 0.08), yt = (Math.abs(x) < 2.85 ? top(x) : 2.36) + 0.05, w = rnd(0.75, 1.05), lay = i % 3;
       stCard(Bc, x, yt, -0.06 - lay * 0.07, w, w * rnd(1.05, 1.35), rnd(-0.22, -0.05), rnd(-0.25, 0.25) + (i % 2 ? PI : 0), rnd(-0.12, 0.12), true, [rnd(0.88, 1.02), rnd(0.9, 1), rnd(0.9, 1)]); }
     // over the top of the privacy wall towards the façade
-    for (let i = 0; i < 4; i++) { const z = -1.15 + i * 0.32, yt = 1.75 + (z + 1.4) * 0.45; stCard(Bc, -4.06 - (i % 2) * 0.06, yt + 0.08, z, rnd(0.6, 0.85), rnd(0.7, 0.95), rnd(-0.2, 0), PI / 2 + rnd(-0.3, 0.3), 0, true, [rnd(0.88, 1), 1, 1]); } }
+    for (let i = 0; i < 4; i++) { const z = -1.15 + i * 0.32, yt = 1.75 + (z + 1.4) * 0.45; stCard(Bc, -3.9 + (i % 2) * 0.05, yt + 0.08, z, rnd(0.6, 0.85), rnd(0.7, 0.95), rnd(-0.2, 0), PI / 2 + rnd(-0.3, 0.3), 0, true, [rnd(0.88, 1), 1, 1]); } }
   if (Ms) { for (let i = 0; i < 26; i++) { const x = -3.4 + rnd(0, 2.4), yt = (Math.abs(x) < 2.85 ? top(x) : 2.36) - rnd(-0.15, 0.6), s = rnd(0.35, 0.55);
       stCard(S, x, yt - s * 0.5, -0.08 - rnd(0, 0.22), s, s, rnd(-0.6, 0.6), rnd(TAU), rnd(-0.6, 0.6), false, [rnd(0.9, 1.05), rnd(0.9, 1), 1], null, 0.7, 0.3); }
-    for (let i = 0; i < 12; i++) { const z = -1.3 + rnd(0, 1.4), x = -4.15 + rnd(-0.12, 0.15), s = rnd(0.35, 0.5); stCard(S, x, 1.6 + (z + 1.4) * 0.45 + rnd(-0.1, 0.3), z, s, s, rnd(-0.6, 0.6), rnd(TAU), rnd(-0.5, 0.5), false, null, null, 0.7, 0.3); }
+    for (let i = 0; i < 12; i++) { const z = -1.3 + rnd(0, 1.4), x = -3.86 + rnd(-0.02, 0.12), s = rnd(0.35, 0.5); stCard(S, x, 1.6 + (z + 1.4) * 0.45 + rnd(-0.1, 0.3), z, s, s, rnd(-0.6, 0.6), rnd(TAU), rnd(-0.5, 0.5), false, null, null, 0.7, 0.3); }
     // and a few sprigs in the vase on the table
     if (ST.vaseAt) { const [x, y, z] = ST.vaseAt; for (let i = 0; i < 5; i++) stCard(S, x + rnd(-0.01, 0.01), y - 0.02, z + rnd(-0.01, 0.01), 0.13, 0.15, rnd(-0.35, 0.35), i * 1.3, rnd(-0.35, 0.35), false, [1.02, 0.98, 1], null, 0.35, 0.0); } }
   ST.olives = stCardsMesh(O, Mo); ST.rose = stCardsMesh(R, Mr); ST.boug = stCardsMesh(Bc, Mb); ST.bougS = stCardsMesh(S, Ms);
