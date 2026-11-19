@@ -160,8 +160,10 @@ function drGarden() {
     B.add(drLumpSph(0.215 * s, 0.38, { lump: 0.012, cush: 0.05 * s, seed: z }), Sn, mtx(x, y + 0.53 * s, z)); };
   for (const [z0, z1] of segs) { const L = z1 - z0, zc = (z0 + z1) / 2; addBox(B, St, 0.42, 0.14, L, bx, G + 0.07, zc); addBox(B, St, 0.34, 0.1, L, bx, G + 0.8, zc);
     B.add(drLumpBox(0.37, 0.06, L, { r: 0.025, lump: 0.01, cush: 0.03, step: 0.07, seed: z0 }), Sn, mtx(bx, G + 0.845, zc));
-    for (let z = z0 + 0.25; z < z1 - 0.15; z += 0.26) { const near = Math.abs(((z - z0) % 4) - 2) > 1.8; if (near) continue; B.add(latheG(bal, 10), St, mtx(bx, G + 0.14, z)); }
-    for (let z = z0; z <= z1 + 0.01; z += 4) { const zz = Math.min(z, z1); addBox(B, St, 0.46, 0.95, 0.46, bx, G + 0.475, zz); addBox(B, St, 0.52, 0.05, 0.52, bx, G + 0.925, zz);
+    // a pier every 4 m and always one at the run's end (the loop used to stop short, so the pier under the right-hand urn by the steps was missing); balusters keep clear of every pier
+    const pz = []; for (let z = z0; z < z1 - 1.2; z += 4) pz.push(z); pz.push(z1);
+    for (let z = z0 + 0.25; z < z1 - 0.15; z += 0.26) { if (pz.some(q => Math.abs(z - q) < 0.33)) continue; B.add(latheG(bal, 10), St, mtx(bx, G + 0.14, z)); }
+    for (const zz of pz) { addBox(B, St, 0.46, 0.95, 0.46, bx, G + 0.475, zz); addBox(B, St, 0.52, 0.05, 0.52, bx, G + 0.925, zz);
       B.add(drLumpBox(0.5, 0.07, 0.5, { r: 0.03, lump: 0.012, cush: 0.035, step: 0.05, seed: zz }), Sn, mtx(bx, G + 0.94, zz)); } }
   for (const z of [-0.2, 1.7]) urn(bx, G + 0.95, z, 1.25);
   // a drift banked along the inside of the balustrade, and the footprints of someone who came up the steps and walked off along the terrace
