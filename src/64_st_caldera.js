@@ -45,7 +45,16 @@ function stH(x, z) {
 // ---------- rock: Ollie's caldera strata on the cliffs, his volcanic rock up close, his lava on the Kamenis, dry rim tops ----------
 const ST_TRI = `
 vec3 stTri(sampler2D t, vec3 p, vec3 n, float s){ vec3 b = pow(abs(n), vec3(4.0)); b /= (b.x + b.y + b.z); vec3 c = texture2D(t, p.zy * s).rgb * b.x + texture2D(t, p.xz * s).rgb * b.y + texture2D(t, p.xy * s).rgb * b.z; return pow(max(c, vec3(0.0)), vec3(2.2)); }
-vec3 stTriV(sampler2D t, vec3 p, vec3 n, float s){ vec3 b = pow(abs(n), vec3(4.0)); b.y *= 0.2; b /= (b.x + b.y + b.z); vec3 c = texture2D(t, p.zy * s).rgb * b.x + texture2D(t, vec2(p.x + p.z, p.y * 3.0) * s).rgb * b.y + texture2D(t, p.xy * s).rgb * b.z; return pow(max(c, vec3(0.0)), vec3(2.2)); }
+// the caldera's layers run level for kilometres: the strata tile is stretched 3:1 along them on the walls, which also lays
+// its own diagonal smears down into the layering (unstretched they repeated across every cliff as parallel diagonal
+// scratches); ground that faces up gets a plain top-down projection (it used to be (x+z, 3y), long streaks on slopes)
+vec3 stTriV(sampler2D t, vec3 p, vec3 n, float s){ vec3 b = pow(abs(n), vec3(4.0)); b.y *= 0.5; b /= (b.x + b.y + b.z); vec3 c = texture2D(t, vec2(p.z * 0.33, p.y) * s).rgb * b.x + texture2D(t, p.xz * s).rgb * b.y + texture2D(t, vec2(p.x * 0.33, p.y) * s).rgb * b.z; return pow(max(c, vec3(0.0)), vec3(2.2)); }
+`;
+// triplanar noise: three planar noises blended by the facing (tb), so the pattern keeps its shape on walls and slopes.
+// stTN: simplex (-1..1, for relief); stTV: value noise (0..1, for colour)
+const ST_TNOISE = `
+float stTN(vec3 p, vec3 b, float f){ return sn2(p.zy * f) * b.x + sn2(p.xz * f + 17.3) * b.y + sn2(p.xy * f + 41.7) * b.z; }
+float stTV(vec3 p, vec3 b, float f){ return vn(p.zy * f) * b.x + vn(p.xz * f + 17.3) * b.y + vn(p.xy * f + 41.7) * b.z; }
 `;
 function stRockMat() {
   const t = k => TEX[k] ? TEX[k].map : null, K = ST.kam || [];
@@ -53,16 +62,17 @@ function stRockMat() {
     uK0: { value: new THREE.Vector4(K[0] ? K[0].x : 0, K[0] ? K[0].z : 0, K[0] ? K[0].R * 1.3 : 1, 0) }, uK1: { value: new THREE.Vector4(K[1] ? K[1].x : 0, K[1] ? K[1].z : 0, K[1] ? K[1].R * 1.3 : 1, 0) } };
   ST.rockU = U;
   return stdMat('stRock', { color: 0xffffff, roughness: 0.93, tile: 1, vertexColors: true, envMapIntensity: 0.25 }, { key: 'strock', noWet: true, extraUniforms: U,
-    fragPars: GLSL_NOISE + 'uniform sampler2D tStr, tVr, tLava; uniform float uHas, uSea; uniform vec4 uK0, uK1;\n' + ST_TRI,
+    fragPars: GLSL_NOISE + ST_SNOISE + 'uniform sampler2D tStr, tVr, tLava; uniform float uHas, uSea; uniform vec4 uK0, uK1;\n' + ST_TRI + ST_TNOISE,
     mapFrag: `#include <map_fragment>
 { vec3 wn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 p = vWPos; float hy = p.y - uSea; float dist = length(vViewPosition);
-  float fdv = clamp(dist / 900.0, 0.0, 1.0); float n1 = vn(p.xz * 0.006 + p.y * 0.004), n2 = vn(p.xz * 0.031 + 4.0);
+  vec3 tb = pow(abs(wn), vec3(4.0)); tb /= (tb.x + tb.y + tb.z);
+  float fdv = clamp(dist / 900.0, 0.0, 1.0); float n1 = stTV(p, tb, 0.006), n2 = stTV(p + 4.0, tb, 0.031);
   // the layered lava and tuff of the caldera wall, with the bands running level
   vec3 str = mix(vec3(0.34, 0.2, 0.14), vec3(0.42, 0.36, 0.3), n1); float band = vn(vec2((p.x + p.z) * 0.004, p.y * 0.06));
   str = mix(str, vec3(0.13, 0.11, 0.1), smoothstep(0.55, 0.75, band) * 0.6); str = mix(str, vec3(0.62, 0.55, 0.45), smoothstep(0.6, 0.8, vn(vec2((p.x - p.z) * 0.003, p.y * 0.045 + 7.0))) * 0.5);
   if (uHas > 0.5) { vec3 tc = stTriV(tStr, p + vec3(0.0, 9.0 * n1, 0.0), wn, 1.0 / 85.0); vec3 tc2 = stTriV(tStr, p * vec3(1.0, 1.0, 1.0) + 31.0, wn, 1.0 / 260.0); str = mix(tc, tc2, 0.35 + 0.3 * fdv) * (0.92 + 0.2 * n2); } str = mix(vec3(dot(str, vec3(0.3, 0.59, 0.11))), str, 0.78) * 0.86;
   // up close: the red and black scoria with pumice
-  vec3 nr = uHas > 0.5 ? stTri(tVr, p, wn, 1.0 / 2.6) * 0.55 + stTri(tVr, p + 17.0, wn, 1.0 / 9.5) * 0.45 : vec3(0.3, 0.16, 0.1); { float mac = vn(p.xz * 0.07 + 3.0) * 0.6 + vn(p.xz * 0.23) * 0.4; nr = mix(vec3(dot(nr, vec3(0.3, 0.59, 0.11))), nr, 0.7) * mix(vec3(0.55, 0.54, 0.55), vec3(1.2, 1.1, 1.0), smoothstep(0.25, 0.8, mac)); } float nearK = 1.0 - smoothstep(18.0, 70.0, dist);
+  vec3 nr = uHas > 0.5 ? stTri(tVr, p, wn, 1.0 / 2.6) * 0.55 + stTri(tVr, p + 17.0, wn, 1.0 / 9.5) * 0.45 : vec3(0.3, 0.16, 0.1); { float mac = stTV(p + 3.0, tb, 0.07) * 0.6 + stTV(p, tb, 0.23) * 0.4; nr = mix(vec3(dot(nr, vec3(0.3, 0.59, 0.11))), nr, 0.7) * mix(vec3(0.55, 0.54, 0.55), vec3(1.2, 1.1, 1.0), smoothstep(0.25, 0.8, mac)); } float nearK = 1.0 - smoothstep(18.0, 70.0, dist);
   vec3 rock = mix(str * vec3(1.08, 0.98, 0.92), nr * vec3(1.0, 0.94, 0.9), nearK);
   // rim tops and ledges: dry earth, pumice and low scrub
   float flt = smoothstep(0.9, 0.97, wn.y + (n2 - 0.5) * 0.08); vec3 soil = mix(vec3(0.42, 0.33, 0.24), vec3(0.6, 0.53, 0.42), n2) * (0.85 + 0.3 * vn(p.xz * 0.2));
@@ -76,7 +86,11 @@ function stRockMat() {
   // dark wet rock and a pale salt line at the water
   float wet = 1.0 - smoothstep(0.4, 2.2, hy); rock = mix(rock, rock * 0.35, wet * 0.85);
   diffuseColor.rgb = rock; }`,
-    afterNormal: `{ vec3 vp = -vViewPosition; float d = length(vp); float fd = clamp(d / 140.0, 0.0, 1.0); float h = vn(vWPos.xz * 0.11 + vWPos.y * 0.09) * 4.0 * (0.4 + 0.6 * fd) + vn(vWPos.xz * 0.9 + vWPos.y * 0.7) * 0.5 * (1.0 - fd) + vn(vWPos.zy * 2.9 + vWPos.x * 1.7) * 0.25 * (1.0 - fd);
+    // relief: triplanar simplex noise, so it is round on any face (the old 2D noise of (x + y, z + y) was sheared on the
+    // cliffs into parallel diagonal flutes), and each octave fades out once a pixel covers a third of its wavelength
+    afterNormal: `{ vec3 vp = -vViewPosition; float d = length(vp); float fd = clamp(d / 140.0, 0.0, 1.0); vec3 wn2 = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz);
+  vec3 tb2 = pow(abs(wn2), vec3(4.0)); tb2 /= (tb2.x + tb2.y + tb2.z); float px = length(fwidth(vWPos));
+  float h = stTN(vWPos, tb2, 0.11) * 2.0 * (0.4 + 0.6 * fd) * (1.0 - smoothstep(1.4, 4.5, px)) + stTN(vWPos + 7.0, tb2, 0.9) * 0.25 * (1.0 - fd) * (1.0 - smoothstep(0.17, 0.55, px)) + stTN(vWPos + 13.0, tb2, 2.9) * 0.12 * (1.0 - fd) * (1.0 - smoothstep(0.05, 0.17, px));
   vec3 dpx = dFdx(vp), dpy = dFdy(vp); float hx = dFdx(h), hyy = dFdy(h); vec3 bn1 = cross(dpy, normal), bn2 = cross(normal, dpx); float bdet = dot(dpx, bn1); vec3 bgr = sign(bdet) * (hx * bn1 + hyy * bn2); normal = normalize(abs(bdet) * normal - bgr * 1.3 / (1.0 + d * 0.03) * (1.0 - smoothstep(300.0, 900.0, d))); }` }); }
 // ---------- the ground: one polar grid round the suite, fine underfoot and coarser far away, so every distance gets about the same detail on screen ----------
 function buildStTerrain() {
