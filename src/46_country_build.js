@@ -41,7 +41,7 @@ function drRoom() {
 }
 // ---------- the tall sash windows on the west wall, with velvet curtains and pelmets ----------
 function drWindows() {
-  const B = SB, W = DR_WIN, xw = -4.5, xr = xw - W.rd, xs = xw - 0.3, bar = MATS.drCream, hS = (W.s1 - W.s0) / 2;
+  const B = SB, W = DR_WIN, xw = -4.5, xr = xw - W.rd, xs = xw - 0.3, bar = MATS.drSash || MATS.drCream, hS = (W.s1 - W.s0) / 2;
   for (const zc of DR.wins) {
     const z0 = zc - W.w / 2, z1 = zc + W.w / 2;
     for (const zz of [z0, z1]) B.add(new THREE.PlaneGeometry(W.rd, W.s1 - W.s0), MATS.drCream, mtx(xw - W.rd / 2, (W.s0 + W.s1) / 2, zz, 0, zz === z0 ? 0 : PI, 0));
@@ -53,11 +53,15 @@ function drWindows() {
     for (const yy of [W.s0 + 0.03, W.s1 - 0.03]) addBox(B, bar, 0.07, 0.06, W.w, xs, yy, zc);
     for (const zz of [z0 + 0.03, z1 - 0.03]) addBox(B, bar, 0.07, W.s1 - W.s0, 0.06, xs, (W.s0 + W.s1) / 2, zz);
     addBox(B, bar, 0.06, 0.05, W.w, xs + 0.012, W.s0 + hS, zc);
+    // v36: moulded glazing bars (lamb's tongue towards the room) instead of plain sticks
+    const hb = drBarG(W.w - 0.06, false), vb = drBarG(hS - 0.04, true);
     for (let s = 0; s < 2; s++) { const y0 = W.s0 + s * hS, xb = xs + (s ? -0.018 : 0.018);
-      for (let k = 1; k < 3; k++) { addBox(B, bar, 0.03, 0.022, W.w - 0.06, xb, y0 + k * hS / 3, zc); addBox(B, bar, 0.03, hS - 0.04, 0.022, xb, y0 + hS / 2, z0 + k * W.w / 3); } }
+      for (let k = 1; k < 3; k++) { B.add(hb, bar, mtx(xb, y0 + k * hS / 3, zc)); B.add(vb, bar, mtx(xb, y0 + hS / 2, z0 + k * W.w / 3)); } }
     { const g = new THREE.PlaneGeometry(W.w - 0.06, W.s1 - W.s0 - 0.06); B.add(g, MATS.drGlass, mtx(xs, (W.s0 + W.s1) / 2, zc, 0, PI / 2, 0)); }
-    // the outside sill with a little snow on it
-    addBox(B, MATS.drStone, 0.2, 0.06, W.w + 0.1, xr - 0.08, W.s0 - 0.08, zc); addBox(B, MATS.drPlainSnow, 0.17, 0.035, W.w, xr - 0.08, W.s0 - 0.035, zc);
+    if (MATS.drFrost) B.add(drFrostG(xs + 0.004, z0, z1, W.s0, W.s1, hS), MATS.drFrost, null);
+    // the outside sill in weathered limestone, with a soft ridge of snow on it
+    addBox(B, MATS.drLimeS || MATS.drStone, 0.2, 0.06, W.w + 0.1, xr - 0.08, W.s0 - 0.08, zc);
+    if (MATS.drSnowG) B.add(drLumpBox(0.18, 0.035, W.w, { r: 0.015, lump: 0.008, cush: 0.03, step: 0.04, seed: zc * 9 }), MATS.drSnowG, mtx(xr - 0.08, W.s0 - 0.052, zc)); else addBox(B, MATS.drPlainSnow, 0.17, 0.035, W.w, xr - 0.08, W.s0 - 0.035, zc);
     // curtains, tied back with gold cords
     for (const sd of [-1, 1]) { const cz0 = zc + sd * (W.w / 2 + 0.1), sx = 9, sy = 26, g = new THREE.PlaneGeometry(1, 1, sx, sy), p = g.attributes.position, uv = g.attributes.uv, Y1 = 3.34, tieY = 1.05;
       for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5, y = v * Y1, tie = Math.exp(-Math.pow((y - tieY) / 0.2, 2));
@@ -73,6 +77,20 @@ function drWindows() {
     pool(xw + 1.2, zc, 1.5, 0.75, 2); hitBox('Window', xw - 0.25, 1.9, zc, 0.4, 2.6, W.w, 'window');
   }
 }
+// a glazing bar: a lamb's-tongue profile (22 mm at the glass, narrowing to a rounded nose towards the room, +x), along z, or along y if vert
+function drBarG(len, vert) { const sh = new THREE.Shape(), P = [[-0.015, -0.011], [-0.004, -0.011], [0.0, -0.0095], [0.005, -0.0072], [0.0095, -0.0058], [0.0128, -0.0046], [0.015, -0.003], [0.015, 0.003], [0.0128, 0.0046], [0.0095, 0.0058], [0.005, 0.0072], [0.0, 0.0095], [-0.004, 0.011], [-0.015, 0.011]];
+  sh.moveTo(P[0][0], P[0][1]); for (let i = 1; i < P.length; i++) sh.lineTo(P[i][0], P[i][1]); sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: len, bevelEnabled: false, steps: 1 }); g.translate(0, 0, -len / 2); if (vert) g.rotateX(-PI / 2); return g; }
+// frost on the inside of the panes: a quad of Ollie's frost growing in from a bottom corner of each pane, heavier on the lower panes
+function drFrostG(x, z0, z1, s0, s1, hS) { const pos = [], uv = [], idx = []; let n = 0; const fr = [0.5, 0.32, 0.2, 0, 0, 0];
+  for (let s = 0; s < 2; s++) for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+    const za = Math.max(z0 + 0.06, z0 + c * (z1 - z0) / 3 + 0.011), zb = Math.min(z1 - 0.06, z0 + (c + 1) * (z1 - z0) / 3 - 0.011), y0 = s0 + s * hS, ya = Math.max(s0 + 0.06, y0 + r * hS / 3 + (r ? 0.011 : 0.025)), yb = Math.min(s1 - 0.06, y0 + (r + 1) * hS / 3 - (r < 2 ? 0.011 : 0.025));
+    const f = fr[s * 3 + r] * rnd(0.85, 1.1), fw = (zb - za) * Math.min(1, f), fh = (yb - ya) * Math.min(1, f * rnd(0.8, 1.05)), left = rnd() < 0.5, zq0 = left ? zb - fw : za, zq1 = left ? zb : za + fw;
+    // corners: 0 (z at the viewer's left side of the frost image, bottom), quad facing +x (the room)
+    if (!f) continue; // the upper sash stays clear (its frost read as white trees against the sky); rnd() still runs so the room's RNG is unchanged
+    const P = [[zq1, ya], [zq0, ya], [zq1, ya + fh], [zq0, ya + fh]], U = left ? [[0, 0], [1, 0], [0, 1], [1, 1]] : [[1, 0], [0, 0], [1, 1], [0, 1]];
+    for (let i = 0; i < 4; i++) { pos.push(x, P[i][1], P[i][0]); uv.push(U[i][0], U[i][1]); } idx.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); n += 4; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 // ---------- the carved double doors on the east wall ----------
 function drDoors() {
   const B = SB, D = DR_DOOR, x = 4.5, z0 = D.zc - D.w / 2, z1 = D.zc + D.w / 2, Wd = { ax: 'x', c: x + 0.035, n: -1, k: 1 };

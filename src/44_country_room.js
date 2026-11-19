@@ -39,6 +39,10 @@ function drTexLoad() {
     // the cut-outs keep their alpha, so they go straight from the image into a texture
     if (typeof DR_TEXP !== 'undefined') for (const k of ['oak', 'lime', 'cedar', 'flW', 'flR', 'holly', 'garland', 'rose', 'park']) { const im = await drImg(DR_TEXP[k]); if (im) DR.img[k] = drImgTex(im, k === 'garland' || k === 'park'); }
     if (typeof EX_TEXP !== 'undefined') { const im = await drImg(EX_TEXP.spruce); if (im) DR.img.spruce = drImgTex(im); }
+    // v36: Ollie's garden sheet (York flags, gravel, fine snow, weathered limestone, pond ice) and its cut-outs (village, statue, deer, frost)
+    if (typeof DR_TEXP2 !== 'undefined') { await phLoad(DR_TEXP2, { flags: ['drFlagsT', { k: 1.3, rough: () => 0.88 }], gravel: ['drGravT', { k: 1.4, rough: () => 0.92 }], snowF: ['drSnowFT', { k: 0.7, rough: () => 0.72 }],
+        limeS: ['drLimeST', { k: 1.2, rough: () => 0.9 }], ice: ['drIceT', { k: 0.5, rough: (i, L) => clamp(0.12 + (L - 0.4) * 0.6, 0.06, 0.6) }] }, DRT4);
+      for (const k of ['village', 'statue', 'deer', 'frost']) { const im = await drImg(DR_TEXP2[k]); if (im) DR.img[k] = drImgTex(im, false); } }
   })();
 }
 // painted stand-ins: clock dials, letters, shortbread, rug fringe, the pierced fender and the glow of the windows on the snow
@@ -144,6 +148,7 @@ function drMats() {
   alpha('drGarland', DR.img.garland, { roughness: 0.55 }, 'drga'); alpha('drSpruce', DR.img.spruce, { roughness: 0.8, alphaTest: 0.5 }, 'drsp');
   if (MATS.drSpruce) MATS.drSpruce.color.setRGB(1.45, 1.7, 1.45);
   alpha('drRose', DR.img.rose, { roughness: 0.9, side: THREE.FrontSide, color: 0xfff8ee, alphaTest: 0.3 }, 'drro');
+  drGardenMats();
 }
 // ---------- geometry helpers ----------
 // a builder that places pieces in an object's own frame (local +z is its front)

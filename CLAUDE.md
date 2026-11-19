@@ -6,7 +6,7 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).
 - He likes candid, short updates. He wants changes checked in renders before you say they're done, and issues fixed, not deferred.
 - **Keep usage low.** Work in one chat per place, send him batched feedback rounds, and render a standard set of views rather than many single shots. Never `Read` the `*_tex_data.js` / `*_photo_data.js` files: they are megabytes of base64. Use `grep` for keys instead.
-- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v35 (Audiobook: ElevenReader link and place-sound levels; Lisbon sound fixed).
+- **Live app:** https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi (slug `2450d9fa-6075-4a28-8012-8611274ff035`). It is a multi-file artifact: `index.html` plus `places/<id>.<hash>.js`. Republish with `publish_files`, `mode: "replace"`: `index.html` = `dist/bar-da-praia.html`, and every `dist/places/*.js` as `places/<same name>`. Copy the page to `/mnt/user-data/outputs/places_vNN_<what>.html` first. Run `list_files` before publishing. The latest is v36 (the country house's winter garden; v35 was Audiobook: ElevenReader link and place-sound levels, Lisbon sound fixed). **Fetch and rebase onto `origin/main` before building to publish**: other chats push engine changes, and publishing a stale build silently reverts them in the live app (v36 did this once, then fixed it).
 - When a place is finished, commit and push, and add anything a future chat needs to this file.
 
 ## Build and layout
@@ -48,13 +48,14 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
     - 40: `defineLoc`, look keyframes, env, UI, sound;
     - 41 and 43: texture data;
     - 42: clouds, village, sails.
-  - Country house (`country`, prefix `dr`): 44–49:
+  - Country house (`country`, prefix `dr`): 44–49 and 60:
     - 44: texture loading (own sheets plus tiles borrowed from OE, Paris, Capri, Paraty and the extra sheet), canvas textures, materials, wall/frame helpers;
     - 45: texture data;
     - 46: walls, windows, curtains, doors, ceiling, the chimneypiece and firebox, chandelier, sconces;
     - 47: furniture, tea table, clocks, pictures, and Christmas (`XB` builder → `DR.xg`; classic-only pieces in `CB` → `DR.cg`);
-    - 48: the snowy garden, tree cards, the far park band, falling snow;
-    - 49: flames, sparks, steam, mirror cube reflection, sky dome, look/outdoor keyframes, sound, gramophone tunes, `defineLoc`.
+    - 48: the winter garden (v36, see Country house notes), tree cards, the far park band and village, falling snow, rooks and the robin;
+    - 49: flames, sparks, steam, mirror cube reflection, sky dome, look/outdoor keyframes, sound, gramophone tunes, `defineLoc`;
+    - 60: `DR_TEXP2`, Ollie's garden sheet: tiles `flags`, `gravel`, `snowF`, `limeS`, `ice` (loaded into `DRT4`) and cut-outs `village`, `statue`, `deer`, `frost` (`DR.img`).
   - Porto Cervo (`portocervo`, prefix `pc`): 50–54:
     - 50: texture loading, materials, the shared hull builder (`pcHullGeo`, `pcProfG`, `pcPlanG`), our yacht, the table, the pontoon;
     - 51: the basin and channel (`pcWaterSD`, `pcLand`), water, neighbouring yachts (`pcMotorYacht`, `pcSloop`), terrain, quays, village, trees, beacons, clouds, village materials;
@@ -143,6 +144,10 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - Taps: the fire flares and throws sparks, the window toggles snow, the gramophone plays (Silent Night and Deck the Halls at Christmas, otherwise Greensleeves).
 - Time runs from 15:30 and holds at 17:36. Outdoor colour comes from `DR_OUT` keyframes; the room grade from `DR_LOOK`.
 - Render with `PRE='drSetXmas(true,true)'` for Christmas views.
+- Winter garden (v36), seen from the west windows: York-flag terrace at `DR_G` (-0.35) with wind-scoured snow, footprints and a drift along the balustrade; a 0.72 m drop to the lower lawn (`DR_L`), with steps on the axis (z 0.75). (A 1.2 m drop hid the parterre behind the balustrade rail.) The parterre has lumpy yew (`drLumpBox`, `drLumpSph`, `drLumpCone`), a frozen basin with a statue card at `DR_BAS`, gravel walks (`drPathG`), a domed temple on a mound at `DR_TMP` (118 m), deer cards beyond x -50 (any nearer and the far hedge cuts their legs off), and the village band at `DR_VPHI` (the gap right of the temple; far tree cards keep out of that sector). The ground is one polar mesh (`drTerrainG`, height `drH`/`drGY`).
+- Garden materials: `drTriMat` (world triplanar + snow on upward faces + soot) for limestone `drLimeS`, lead `drLead`, yew `drYew2`/`drYew3` (the obelisks hold snow on steeper sides); `drGroundMat` for snow, terrace, gravel and ice. They share `DR.gu`, set in `drEnvPost`: `uGlow` (warm snow at low clear sun), `uShAmt`/`uShDir`/`uTrees` (long tree shadows towards the house, from the 14 `NEAR` trees). The terrace's flag normal map fades under snow (`normalFrag`).
+- Window: moulded glazing bars (`drBarG`) in `drSash` off-white gloss paint. Frost (`drFrostG`) is on the lower sash only, because on the upper panes it read as white trees against the sky. The glass reflects more as the garden darkens. Lamplight pools (`DR.spill`) stop short of the drift. Night outdoor ambient was lifted slightly in v36 so the garden reads in the headset.
+- Shader compile for the house on SwiftShader went from 16 s to about 39 s with the garden materials (swaptest); unmeasured on the Quest, whose browser caches programs.
 
 ## Porto Cervo notes
 - World: water at y = 0, aft deck 1.35, swim platform 0.40, pontoon 0.52. The yacht's bow points +Z; you sit facing -Z across the basin to the village (~140 m). The sun sets behind your right shoulder over a channel to the open sea (`SEA_BEARING = sunset az - 125`, set in `pcTexLoad`). Keep the sunset side low (sloops only to starboard), or the deck loses the golden light.

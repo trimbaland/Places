@@ -12,6 +12,7 @@ function drPendulumInit() { if (!DR.pendAt) return; const [x, y, z] = DR.pendAt,
 function drAfterMerge() {
   DR.xg = new THREE.Group(); DR.cg = new THREE.Group(); XB.build(DR.xg, 'xmas'); CB.build(DR.cg, 'classic'); scene.add(DR.xg); scene.add(DR.cg);
   drFireInit(); drSteamInit(); drSnowInit(); drPendulumInit(); drSkyInit(); if (DR.record) scene.add(DR.record);
+  drGardenLife(); { const fm = scene.getObjectByName('static:drFrost'); if (fm) fm.renderOrder = 3; }
   DR.treeL = new THREE.PointLight(0xffc480, 0, 3.0, 2); DR.treeL.position.set(DR.tree[0] + 0.45, 1.2, DR.tree[1] + 0.45); scene.add(DR.treeL);
   DR.dayL = new THREE.PointLight(0xc8d8f0, 0, 10, 2); DR.dayL.position.set(-2.6, 2.5, 0.75); scene.add(DR.dayL);
   drSetXmas(drXmasDefault(), true); drUI(); drMirrorInit();
@@ -59,7 +60,7 @@ function drLookAt(el) { const K = DR_LOOK; let i = 0; while (i < K.length - 2 &&
   const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, j) => v + (b[k][j] - v) * f) : a[k] + (b[k] - a[k]) * f; return o; }
 // outdoor light by sun elevation: soft overcast by day, a blue hour after sunset, then a dark snowy night
 const DR_OUT = [{ el: 4, hemi: [0.6, 0.66, 0.78], hor: [0.56, 0.6, 0.68], zen: [0.46, 0.52, 0.62] }, { el: 0, hemi: [0.44, 0.5, 0.64], hor: [0.42, 0.46, 0.56], zen: [0.32, 0.38, 0.52] },
-  { el: -4, hemi: [0.2, 0.27, 0.44], hor: [0.17, 0.22, 0.36], zen: [0.08, 0.12, 0.24] }, { el: -8, hemi: [0.08, 0.1, 0.18], hor: [0.06, 0.075, 0.13], zen: [0.028, 0.038, 0.075] }, { el: -13, hemi: [0.04, 0.05, 0.09], hor: [0.026, 0.033, 0.06], zen: [0.01, 0.013, 0.028] }];
+  { el: -4, hemi: [0.2, 0.27, 0.44], hor: [0.17, 0.22, 0.36], zen: [0.08, 0.12, 0.24] }, { el: -8, hemi: [0.1, 0.125, 0.22], hor: [0.06, 0.075, 0.13], zen: [0.028, 0.038, 0.075] }, { el: -13, hemi: [0.055, 0.068, 0.12], hor: [0.026, 0.033, 0.06], zen: [0.01, 0.013, 0.028] }];
 function drOut(el) { const K = DR_OUT; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t), m = k => a[k].map((v, j) => v + (b[k][j] - v) * f); return { hemi: m('hemi'), hor: m('hor'), zen: m('zen') }; }
 function drEnvPost(el, sd, dt) {
   const D = sstep(-8, 4, el), snow = ENV.snow || 0, U = SHU, S = ENV.sw, O = drOut(el), sky = O.hemi;
@@ -68,7 +69,7 @@ function drEnvPost(el, sd, dt) {
   sunLight.intensity *= (1 - 0.94 * snow) * (1 - 0.7 * sstep(0.4, 0.9, ENV.cloud) * (1 - snow));
   if (DR.dayL) { DR.dayL.intensity = 0.3 * D * (1 - 0.25 * snow); DR.dayL.color.setRGB(0.92, 0.95, 1.0); }
   const hz = O.hor; U.uHazeCol.value.setRGB(hz[0], hz[1], hz[2]); U.uHazeSun.value.setRGB(hz[0], hz[1], hz[2]); U.uHazeSunAmt.value = 0;
-  U.uHazeDen.value = 0.004 + 0.007 * snow; U.uHazeY0.value = DR_G; U.uHazeK.value = 1 / 90; U.uHazeInt.value = 1;
+  U.uHazeDen.value = 0.004 + 0.007 * snow; U.uHazeY0.value = DR_L; U.uHazeK.value = 1 / 90; U.uHazeInt.value = 1;
   // the room's lights: lamps always lit, the chandelier and desk lamp from dusk
   const dusk = sstep(4, -2, el), chand = (S.string ? 1 : 0) * dusk, lamps = S.lanterns ? 1 : 0, desk = (S.barlamps ? 1 : 0) * dusk, fire = DR.fireFlick || 1;
   U.uLightOn.value.set(chand * 0.7, lamps * 0.55, D * 0.5 * (1 - 0.3 * snow), fire * 0.85);
@@ -77,7 +78,16 @@ function drEnvPost(el, sd, dt) {
   for (const P of PLIGHTS) { const on = P.k === 'drChand' ? chand : P.k === 'drLampD' ? desk : lamps; P.L.intensity = on * P.mult; P.L.visible = on > 0.01; }
   if (MATS.drShade) MATS.drShade.emissiveIntensity = 0.05 + lamps * 0.6; if (MATS.drShadeD) MATS.drShadeD.emissiveIntensity = 0.05 + chand * 0.9;
   if (MATS.drBulb) MATS.drBulb.emissiveIntensity = 0.2 + 2.2 * Math.max(chand, lamps * 0.6); if (MATS.drTreeBulb) MATS.drTreeBulb.emissiveIntensity = 2.6;
-  if (DR.spill) for (const m of DR.spill) m.opacity = (1 - D) * 0.07 * Math.max(lamps, chand);
+  if (DR.spill) for (const m of DR.spill) m.opacity = (1 - D) * 0.6 * Math.max(lamps, chand);
+  // v36: the panes reflect the room more as the garden darkens; frost backlit by the day, then lit by the lamps
+  if (MATS.drGlass) MATS.drGlass.opacity = 0.1 + 0.16 * (1 - D);
+  if (MATS.drFrost) { const wm = (1 - D) * Math.max(lamps, chand); MATS.drFrost.color.setRGB(0.05 + O.hor[0] * 1.45 * D + 0.5 * wm, 0.05 + O.hor[1] * 1.45 * D + 0.38 * wm, 0.06 + O.hor[2] * 1.45 * D + 0.26 * wm); }
+  if (DR.vill) DR.vill.material.color.setRGB(O.hor[0] * 1.75, O.hor[1] * 1.7, O.hor[2] * 1.55);
+  // clear evenings: the snow warms where the low sun reaches it, and the trees throw long blue shadows towards the house
+  if (DR.gu) { const clear = 1 - sstep(0.3, 0.8, ENV.cloud), low = sstep(-3.5, 0.5, el) * (1 - sstep(5, 14, el)), gl = clear * low * (1 - snow);
+    DR.gu.uGlow.value.setRGB(0.5 * gl, 0.24 * gl, 0.15 * gl);
+    const sd2 = SHU.uSunDir.value, hl = Math.hypot(sd2.x, sd2.z) || 1; DR.gu.uShDir.value.set(-sd2.x / hl, -sd2.z / hl, Math.min(6, hl / Math.max(sd2.y, 0.02)));
+    DR.gu.uShAmt.value = clear * sstep(-1.0, 1.5, el) * (1 - snow) * 0.85; }
   for (const sn of DR.snows || []) sn.U.uCol.value.setRGB(0.3 + sky[0] * 0.9, 0.3 + sky[1] * 0.9, 0.34 + sky[2] * 0.85);
   if (DR.park) DR.park.material.color.setRGB(O.hor[0] * 1.7, O.hor[1] * 1.65, O.hor[2] * 1.5);
   if (DR.steam) DR.steam.mat.uniforms.uL.value.setRGB(0.9 + 0.1 * D, 0.82 + 0.1 * D, 0.72 + 0.2 * D);
@@ -94,7 +104,7 @@ function drUpdate(dt) {
   for (const h of DR.hands) h.m.rotation.z = -(h.kind === 'h' ? (ENV.hour % 12) / 12 : ENV.hour % 1) * TAU;
   if (DR.record && DR.music) DR.record.rotation.y -= dt * 8.2;
   DR.gust = clamp(0.35 + 0.35 * Math.sin(t * 0.17) * Math.sin(t * 0.061 + 1.3) + 0.6 * Math.max(0, Math.sin(t * 0.37 + 2.0)) ** 8, 0, 1.2);
-  for (const sn of DR.snows || []) sn.update(dt, DR.gust, ENV.snow || 0);
+  for (const sn of DR.snows || []) sn.update(dt, DR.gust, ENV.snow || 0); drGardenUpdate(dt);
   DR.draft.value = 0.2 + 0.8 * DR.gust;
   if (DR.auto && ENV.hour > 17.6) { ENV.rate = 0; DR.auto = false; }
   drMirrorUpdate(false);
