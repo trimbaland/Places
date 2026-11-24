@@ -79,14 +79,14 @@ function roDesk() {
     roLeg(SB, M.roKettle, [0.17, ty2 + 0.06, 0.4], [0.17, ty2 + 0.2, 0.39], 0.014, 0.014, 8); roLeg(SB, M.roKettle, [0.17, ty2 + 0.2, 0.39], [0.17, ty2 + 0.2, 0.33], 0.014, 0.014, 8); roLeg(SB, M.roKettle, [0.17, ty2 + 0.15, 0.245], [0.17, ty2 + 0.2, 0.215], 0.02, 0.012, 10);
     for (const z of [0.46, 0.57]) { roCyl(0.32, z, ty2, ty2 + 0.008, 0.07, 0.065, M.roCup, 24); SB.add(latheG([[0, 0], [0.03, 0], [0.04, 0.02], [0.044, 0.07], [0.04, 0.07], [0.036, 0.022], [0, 0.012]], 24), M.roCup, mtx(0.32, ty2 + 0.008, z)); }
     roCyl(0.12, 0.56, ty2, ty2 + 0.09, 0.045, 0.04, M.roPorc, 20); for (let k = 0; k < 5; k++) roBox(0.1 + (k % 3) * 0.012, 0.11 + (k % 3) * 0.012, ty2 + 0.07, ty2 + 0.13, 0.535 + k * 0.01, 0.545 + k * 0.01, k % 2 ? M.roSachet : M.roGreen); }
-  // the desk chair: a navy upholstered shell on black tapered legs, pulled up to the desk
-  { const P = kitP(SB, 0.7, 0, 0.76, -PI / 2 + 0.22), U = M.roBoucleN, t0 = PI - 1.25, tl = 2.5;
+  // the desk chair: a navy upholstered shell on black tapered legs, pulled up to the desk. It's its own group (RO.dchair) so a photoshoot setup can move it (70)
+  { const CB = new Builder(), P = kitP(CB, 0, 0, 0, 0), U = M.roBoucleN, t0 = PI - 1.25, tl = 2.5;
     for (const [lx, lz] of [[-0.19, 0.18], [0.19, 0.18], [-0.19, -0.18], [0.19, -0.18]]) P(cylG(0.011, 0.017, 0.43, 10), M.roBlack, lx * 1.05, 0.215, lz * 1.05);
     P(roRB(0.47, 0.075, 0.45, 0.035, 3), U, 0, 0.46, 0.02);
     P(roArcG(0.28, 0.27, 0.32, t0, tl, 32), U, 0, 0.67, 0.04); P(roFlip(roArcG(0.25, 0.24, 0.3, t0, tl, 32)), U, 0, 0.67, 0.04);
     const pts = []; for (let k = 0; k <= 16; k++) { const t = t0 + tl * k / 16; pts.push([0.265 * Math.sin(t), 0.83, 0.04 + 0.265 * Math.cos(t)]); } P(roTubeG(pts, 0.02, 40), U, 0, 0, 0);
     for (const t of [t0, t0 + tl]) P(cylG(0.02, 0.02, 0.32, 10), U, 0.265 * Math.sin(t), 0.67, 0.04 + 0.265 * Math.cos(t));
-    colCirc(0.68, 0.76, 0.2, 'dchair'); }
+    RO.dchair = new THREE.Group(); CB.build(RO.dchair, 'dchair'); RO.dchairHome = [0.7, 0.76, -PI / 2 + 0.22]; roChairAt(RO.dchairHome); scene.add(RO.dchair); colCirc(0.68, 0.76, 0.2, 'dchair'); }
 }
 // ---------- the TV wall: an upholstered panel behind a 43-inch screen ----------
 function roTvWall() {
@@ -104,4 +104,5 @@ function roWardrobe() {
   for (const z of [4.9, 5.0]) for (const y of [0.96, 1.34]) roBox(x0 - 0.016, x0, y - 0.006, y + 0.006, z - 0.006, z + 0.006, M.roSteel);
   colRect((x0 + X) / 2, (z0 + z1) / 2, (X - x0) / 2, (z1 - z0) / 2, 0, 'wardrobe');
 }
+function roChairAt(a) { if (!RO.dchair) return; RO.dchair.position.set(a[0], 0, a[1]); RO.dchair.rotation.y = a[2]; RO.dchair.updateMatrixWorld(true); }
 function roFurnish() { roHeadWall(); roBed(); roBedside(); roTubChair(2.92, 3.38, Math.atan2(-0.55, -0.83)); roDesk(); roTvWall(); roWardrobe(); }
