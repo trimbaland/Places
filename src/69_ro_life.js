@@ -244,12 +244,13 @@ function roEnvPost(el, sd, dt) {
   if (Ms.roScreen) Ms.roScreen.emissiveIntensity = RO.tvOn ? 0.9 : 0;
   if (ROX.shop) { ROX.shop.emissiveIntensity = 0.15 + 0.95 * street; ROX.entr.emissiveIntensity = 0.2 + 1.1 * street; ROX.lant.emissiveIntensity = 0.05 + 2.4 * street; ROX.head.emissiveIntensity = 0.2 + 2.0 * street; ROX.tail.emissiveIntensity = 0.1 + 1.6 * street;
     ROX.spotMat.opacity = 0.7 * street; ROX.litMat.opacity = 0.9 * street; for (const m of ROX.glow) m.emissiveIntensity = 0.11 * street; }
-  if (RO.dayL) RO.dayL.intensity = 0.38 * D * (1 - 0.35 * gloom);
+  if (RO.dayL) RO.dayL.intensity = 0.38 * D * (1 - 0.35 * gloom); psEnv(D);
   const LK = roLookAt(el); U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
   renderer.toneMappingExposure = lerp(0.92, 1.0, D) * LK.ex * (LOC.exposure || 1);
 }
 // ---------- taps: sheers and the TV ----------
 function roAction(act) {
+  if (psAction(act)) return true;
   if (act === 'roSheer') { const k = (RO.sheer + 1) % 3; roSheerSet(k); toast(['Sheers drawn, as in the photos', 'Sheers parted', 'Sheers open'][k]); if (typeof xrPanelDirty === 'function') xrPanelDirty(); return true; }
   if (act === 'roTv') { RO.tvOn = !RO.tvOn; toast(RO.tvOn ? 'TV on' : 'TV off'); return true; }
   return false; }
@@ -276,16 +277,16 @@ defineLoc({
   spotIds: ['ro-room', 'ro-chair', 'ro-bed', 'ro-desk', 'ro-window', 'ro-bath'], surfaceY: () => 0, walkable: (x, z) => roWalk(x, z),
   stages: [['Unpacking the photo textures', 6, () => roTexLoad()],
     ['Mixing the paint', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); roCanvasTex(); roMats(); roCanvasO(); roMatsO(); }],
-    ['Making up the room', 12, () => { roShell(); roWindow(); roBath(); roFurnish(); }],
+    ['Making up the room', 12, () => { roShell(); roWindow(); roBath(); roFurnish(); psBuild(); }],
     ['Queen Street and Exeter Central', 8, () => { roOutside(); roMovers(); }]],
-  afterMerge: () => { SCENV.ok = true; SCENV.key = ''; roLightInit(); roMirrorInit(); RO.ready = true; }, update: dt => roUpdate(dt), spots: () => roSpots(),
+  afterMerge: () => { SCENV.ok = true; SCENV.key = ''; roLightInit(); psLightInit(); roMirrorInit(); RO.ready = true; }, update: dt => roUpdate(dt), spots: () => roSpots(),
   seats: () => [{ id: 'main', label: 'The armchair', spot: 'ro-chair' }, { id: 'bed', label: 'The bed', spot: 'ro-bed' }, { id: 'desk', label: 'The desk', spot: 'ro-desk' }],
   start: () => { camera.far = 4000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 2.45; WALK.z = 3.05; WALK.y = 1.6; WALK.yaw = 0.3; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; ROX.auto = true;
-    if (!SCENV.QA) { sitAt(roSpots().find(p => p.id === 'ro-chair')); ENV.sunset = null; ENV.hour = 15.0; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
-  walkHint: 'Drag to look and tap the floor to walk. Tap a lamp, the ceiling light, the TV or the sheers. ',
+    psUI(); if (!SCENV.QA) { sitAt(roSpots().find(p => p.id === 'ro-chair')); ENV.sunset = null; ENV.hour = 15.0; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
+  walkHint: 'Drag to look and tap the floor to walk. Tap a lamp, the ceiling light, the TV or the sheers, or a photoshoot stand-in to see its phone view. ',
   groupNames: { string: 'Ceiling lights', lanterns: 'Desk lamp', barlamps: 'Reading lamps' }, sunsetLede: 'Sit in the armchair and watch a late-November afternoon fade over Queen Street and Exeter Central.', music: 'none', ambience: 'city', quiet: true,
   soundInit: (c, loop) => roSoundInit(c, loop), soundUpdate: t => roSoundUpdate(t), soundTick: t => roSoundTick(t), action: act => roAction(act),
-  xrOptions: () => roXrOptions(), xrOption: id => { roSheerSet(+id.slice(1)); }, xrOptionsLabel: 'Sheers',
+  xrOptions: () => psXrOptions(), xrOption: id => psXrOption(id), xrOptionsLabel: 'Photoshoot',
   plights: [['roCeil', 6.0, 0, 0.5, 0xffe2c4], ['roHall', 3.5, 0, 0.32, 0xffe2c4], ['roBathL', 3.4, 0, 0.5, 0xfff2e6], ['roDesk', 3.0, 1, 0.3, 0xffd6ac], ['roLampL', 3.0, 3, 0.28, 0xffd8b0], ['roLampR', 3.0, 3, 0.28, 0xffd8b0]],
   envPost: (el, sd, dt) => roEnvPost(el, sd, dt), qaKeys: [['chair', [2.4, 3.1]], ['bed', [2.2, 2.75]], ['desk', [1.15, 1.45]], ['bath', [1.0, 4.9]]], qaWalk: [2.45, 3.05],
   rainCover: () => [0, 0, 3.4, 6.15, 2.95], planImage: () => roPlanImage(), recenterYaw: 0.3, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: 1.7, sceneEnvZ: 2.2, shadowR: 30
