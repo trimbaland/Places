@@ -476,8 +476,9 @@ function sceneEnvBegin(J) {
   for (const o of (J.hid || (J.hid = sceneEnvHidden()))) if (o.visible) { o.visible = false; S.vis.push(o); }
   // the camera goes up to the capture height (it used to stay at the origin with the whole scene moved down, which
   // re-placed every object twice per face)
-  sceneEnvCube(); SCENV.cam.position.set(0, Y, 0); SCENV.cam.updateMatrixWorld(true);
-  envSky.position.set(0, Y, 0); envSky.renderOrder = -10; scene.add(envSky);
+  // a place can move the capture point into its room (sceneEnvX/Z; the origin otherwise)
+  const X = LOC.sceneEnvX || 0, Z = LOC.sceneEnvZ || 0; sceneEnvCube(); SCENV.cam.position.set(X, Y, Z); SCENV.cam.updateMatrixWorld(true);
+  envSky.position.set(X, Y, Z); envSky.renderOrder = -10; scene.add(envSky);
   // the sun's shadow map: drawn once in a full capture (there may be none yet at load), never in a headset's face (the
   // capture hides some casters, and the main view would reuse that map)
   S.nu = renderer.shadowMap.needsUpdate; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = !!(J.full && J.face === 0);
