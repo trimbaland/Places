@@ -186,9 +186,20 @@ function psPhoto(i) {
 // ---------- showing it: an overlay on the phone, a floating print in the headset ----------
 function psPrevBuild() { const cv = document.createElement('canvas'); cv.width = cv.height = 8; PS.prevTex = new THREE.CanvasTexture(cv); PS.prevTex.encoding = THREE.sRGBEncoding;
   PS.prev = new THREE.Group(); const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.32), new THREE.MeshBasicMaterial({ map: PS.prevTex, toneMapped: false })); ph.position.z = 0.002;
-  const body = new THREE.Mesh(new THREE.PlaneGeometry(0.262, 0.346), new THREE.MeshBasicMaterial({ color: 0x111214, toneMapped: false })); PS.prev.add(body); PS.prev.add(ph); PS.prev.visible = false; PS.prev.renderOrder = 4; scene.add(PS.prev); }
+  const body = new THREE.Mesh(new THREE.PlaneGeometry(0.262, 0.346), new THREE.MeshBasicMaterial({ color: 0x111214, toneMapped: false })); body.position.x = ph.position.x = -0.12; PS.prev.add(body); PS.prev.add(ph);
+  // the setup card beside the print: which shot, which S24 lens, and the tip (the phone shows these as a toast, which the headset can't)
+  const tc = document.createElement('canvas'); tc.width = 440; tc.height = 692; PS.capTex = new THREE.CanvasTexture(tc); PS.capTex.encoding = THREE.sRGBEncoding; PS.capTex.generateMipmaps = false; PS.capTex.minFilter = THREE.LinearFilter;
+  const cap = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 0.346), new THREE.MeshBasicMaterial({ map: PS.capTex, toneMapped: false })); cap.position.x = 0.135; PS.prev.add(cap);
+  PS.prev.visible = false; PS.prev.renderOrder = 4; scene.add(PS.prev); }
+function psCapDraw(i) { const cv = PS.capTex.image, g = cv.getContext('2d'), sh = PS_SHOTS[i], LZ = psLens(sh.zoom || 1), W = cv.width, col = '#' + new THREE.Color(PS_COL[i]).getHexString();
+  g.fillStyle = '#16171a'; g.fillRect(0, 0, W, cv.height); g.fillStyle = col; g.fillRect(0, 0, 10, cv.height);
+  g.fillStyle = '#fff'; g.font = '600 34px system-ui, sans-serif'; g.fillText((i + 1) + ' · ' + sh.n, 30, 52);
+  g.fillStyle = '#e0a52e'; g.font = '500 23px system-ui, sans-serif'; g.fillText('Galaxy S24 · ' + LZ.name.replace(/ \(.*\)/, '') + ' · 3:4', 30, 90);
+  g.fillStyle = '#d8d8dc'; g.font = '22px system-ui, sans-serif'; let y = 134; const words = sh.tip.split(' '); let line = '';
+  for (const w of words) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > W - 52 && line) { g.fillText(line, 30, y); y += 28; line = w; } else line = t; }
+  if (line) g.fillText(line, 30, y); PS.capTex.needsUpdate = true; }
 function psPreview(i) { if (i < 0 || i >= PS_SHOTS.length) return; const c = psPhoto(i), sh = PS_SHOTS[i], LZ = psLens(sh.zoom || 1); PS.prevI = i;
-  if (XR.on && typeof renderer !== 'undefined') { PS.prevTex.image = c; PS.prevTex.needsUpdate = true; const xc = renderer.xr.getCamera(camera), pos = new THREE.Vector3().setFromMatrixPosition(xc.matrixWorld), q = new THREE.Quaternion().setFromRotationMatrix(xc.matrixWorld);
+  if (XR.on && typeof renderer !== 'undefined') { PS.prevTex.image = c; PS.prevTex.needsUpdate = true; psCapDraw(i); const xc = renderer.xr.getCamera(camera), pos = new THREE.Vector3().setFromMatrixPosition(xc.matrixWorld), q = new THREE.Quaternion().setFromRotationMatrix(xc.matrixWorld);
     const f = new THREE.Vector3(0, 0, -1).applyQuaternion(q); f.y = 0; f.normalize(); PS.prev.position.copy(pos).addScaledVector(f, 0.5).add(new THREE.Vector3(0, -0.06, 0)); PS.prev.lookAt(pos); PS.prev.visible = true; if (typeof XUI !== 'undefined') XUI.dirty = true; return; }
   let o = document.getElementById('psPrev'); if (!o) { o = document.createElement('div'); o.id = 'psPrev';
     o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(8,8,10,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;box-sizing:border-box;font-family:system-ui,sans-serif';
