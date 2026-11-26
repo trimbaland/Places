@@ -208,7 +208,7 @@ function genStucco() {
   texSet('stucco', col, hf, rf, W, H, 2);
 }
 // ---- painted door + louvred shutter atlas (u<0.5 door, u>=0.5 shutter) ----
-function genShutter(name, hexc, seed) {
+function genShutter(name, hexc, seed, wear) {   // wear (default 1): how much paint has chipped off; v49 Paris's lacquered doors use 0.12
   const W = 512, H = 512, col = new Uint8Array(W * H * 4), hf = new Float32Array(W * H), rf = new Float32Array(W * H);
   const paint = hex3(hexc), wood = hex3(0x8c857a);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -225,7 +225,7 @@ function genShutter(name, hexc, seed) {
       if (fr < 0.1) h = 0.8; else { const l = fract(v * 18); h = 0.25 + 0.5 * l; groove = l > 0.92 ? 1 : 0; }
     }
     const n = pfbm(u, v, 8, 8, 4, seed);
-    const chip = sstep(0.7, 0.74, n + groove * 0.08 + (v < 0.06 ? 0.15 : 0));
+    const csh = (1 - (wear === undefined ? 1 : wear)) * 0.24, chip = sstep(0.7 + csh, 0.74 + csh, n + groove * 0.08 + (v < 0.06 ? 0.15 : 0));
     const fade = pfbm(u, v, 2, 2, 2, seed + 3);
     let c = mix3(paint, mix3(paint, [0.95, 0.95, 0.92], 0.35), fade * 0.7);
     c = mix3(c, [c[0] * 0.55, c[1] * 0.55, c[2] * 0.55], groove * 0.7);
