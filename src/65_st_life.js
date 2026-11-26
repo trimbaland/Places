@@ -111,6 +111,9 @@ defineLoc({
   id: 'santorini', name: 'Santorini, Greece', short: 'A cave suite above the caldera', brand: 'Santorini', title: 'Santorini · Imerovigli',
   blurb: 'A private cave suite in the cliffs of Imerovigli: a cold freddo on the terrace, an infinity pool over the caldera and the sun going down beside Therasia.',
   lat: 36.4325, lon: 25.4227, tz: 3, bearing: 282, doy: 178, startHour: 18.0, weather: 'clear', exposure: 1.0, morningHour: 10,
+  // rooms (v50): the cave (no ceiling plane: it is a vault), lit through its arched door and the small window; the sunset comes straight in
+  rooms: { boxes: [{ a: [-2.44, 0, 0.35], b: [2.44, 3.0, 4.35], walls: 'xXyzZ', ref: [0.2, 1.1, 2.4] }], windows: [{ room: 0, o: [-1.6, 0, 0.35], u: [1.7, 0, 0], v: [0, 2.45, 0], k: 1, beam: true }, { room: 0, o: [1.18, 0.82, 0.35], u: [0.74, 0, 0], v: [0, 1.0, 0], k: 0.9, beam: true }],
+    gamma: 0.75, lo: 0.34, hi: 1.8, ao: 0.4, aoR: 0.32, aoMin: 0.45, beamK: 0.85 }, autoAO: { str: 0.34, r: 0.2 },
   site: { x0: -8, z0: -8, x1: 8, z1: 8 }, nav: { x0: -4.2, z0: -5.2, nx: 36, nz: 40 }, plan: { x0: -5, z0: -6, x1: 5, z1: 5.5 },
   spotIds: ['st-table', 'st-pool', 'st-lounger', 'st-cave'], surfaceY: () => 0, walkable: (x, z) => stWalk(x, z),
   stages: [['Unpacking the photo textures', 4, () => stTexLoad()],

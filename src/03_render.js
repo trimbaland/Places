@@ -12,7 +12,13 @@ const SHU = {
   uPhys: { value: 0 }, tPhysSky: { value: null }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uDayF: { value: 1 }, uSetF: { value: 0 }, uNightF: { value: 0 }, uCloud: { value: 0.15 }, uCloudDark: { value: 0 },
   uMoonDir: { value: new THREE.Vector3(0, 0.5, -1).normalize() }, uGalPole: { value: new THREE.Vector3(0.5, 0.25, 0.83).normalize() }, uMwK: { value: 0.35 }, uFlash: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uRain: { value: 0 }, uAmbCol: { value: new THREE.Color() }, uBounce: { value: new THREE.Color() }, uCloudSun: { value: new THREE.Color() }, uCloudStreak: { value: 0.5 }, uPlanet: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
   uGrOn: { value: 0 }, uGrLift: { value: new THREE.Vector3() }, uGrGain: { value: new THREE.Vector3(1, 1, 1) }, uGrGam: { value: new THREE.Vector3(1, 1, 1) }, uGrSat: { value: 1 }, uGrCon: { value: 1 },
-  uArtK: { value: 0 }, uArtA: { value: new THREE.Color() }, uArtB: { value: new THREE.Color() }, uArtC: { value: new THREE.Color() }, uArtD: { value: new THREE.Color() }, uArtLb: { value: 0 }, uArtGc: { value: 0 }, uArtEx: { value: 1 }, uArtBw: { value: 0.09 }, uArtZr: { value: 0.55 }, uArtUp: { value: 0 }, uSunR: { value: 0.0058 }, uSunGl: { value: 0 }, uArtTi: { value: 0 }, uArtKn: { value: 0.35 }
+  uArtK: { value: 0 }, uArtA: { value: new THREE.Color() }, uArtB: { value: new THREE.Color() }, uArtC: { value: new THREE.Color() }, uArtD: { value: new THREE.Color() }, uArtLb: { value: 0 }, uArtGc: { value: 0 }, uArtEx: { value: 1 }, uArtBw: { value: 0.09 }, uArtZr: { value: 0.55 }, uArtUp: { value: 0 }, uSunR: { value: 0.0058 }, uSunGl: { value: 0 }, uArtTi: { value: 0 }, uArtKn: { value: 0.35 },
+  // rooms (18_rooms_light, v50): boxes, windows, the reference vector form factor per room, daylight and AO parameters
+  uRmA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uRmB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uRmFL: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uRmFH: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
+  uRmRef: { value: [0, 1, 2, 3].map(() => new THREE.Vector4()) }, uWnO: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector3()) },
+  uWnI: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector3()) }, uWnR: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new THREE.Vector4()) }, uRmN: { value: 0 }, uWnN: { value: 0 },
+  uDLp: { value: new THREE.Vector4(0, 0.6, 0.4, 1.8) }, uAOp: { value: new THREE.Vector4(0.34, 0.3, 0.5, 0) },
+  uEnvP: { value: new THREE.Vector3() }, uEnvA: { value: new THREE.Vector3() }, uEnvB: { value: new THREE.Vector3() }, uEnvBox: { value: 0 }
 };
 const GLSL_NOISE = `
 float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
@@ -186,9 +192,9 @@ const PATCH_WET = `
 { float wetK=uWet*(1.0-covK); diffuseColor.rgb*=1.0-0.3*wetK; roughnessFactor=mix(roughnessFactor,roughnessFactor*0.3+0.05,wetK); }
 `;
 const PATCH_LIGHT = `
-{ float aoS=mix(1.0,siteS.r,aoK);
+{ vec3 wnS=inverseTransformDirection(geometry.normal,viewMatrix);
+  float aoS=mix(1.0,siteS.r,aoK*(1.0-step(0.06,hab)*smoothstep(0.55,0.85,wnS.y)));
   float covL=covK;
-  vec3 wnS=inverseTransformDirection(geometry.normal,viewMatrix);
   if(wnS.y<-0.2&&vWPos.y<siteS.a*8.0+0.3) covL=inSite*siteS.g;
   float cA=mix(1.0,uCoverAmb,covL), cS=mix(1.0,uCoverSpec,covL);
   float underF=inSite*smoothstep(-0.08,-0.3,hab);
@@ -291,7 +297,8 @@ function patchStd(mat, opt) {
     if (opt.afterProject) vs = vs.replace('#include <project_vertex>', '#include <project_vertex>\n' + opt.afterProject);
     vs = vs.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{vec4 bw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nbw=instanceMatrix*bw;\n#endif\nvWPos=(modelMatrix*bw).xyz+vec3(0.0,uYOff,0.0);}');
     sh.vertexShader = vs;
-    let fs = 'uniform float uCanyon; uniform float uYOff;\n' + PATCH_FRAG_PARS + (opt.fragPars || '') + sh.fragmentShader;
+    const rooms = typeof LOC !== 'undefined' && LOC && LOC.rooms;
+    let fs = (rooms ? '#define ROOMS\n' : '') + 'uniform float uCanyon; uniform float uYOff;\n' + PATCH_FRAG_PARS + (rooms ? GLSL_ROOMS_PARS : '') + (opt.fragPars || '') + sh.fragmentShader;
     if (opt.afterMap) fs = fs.replace('#include <map_fragment>', '#include <map_fragment>\n' + opt.afterMap);
     if (opt.afterRough) fs = fs.replace('#include <metalnessmap_fragment>', opt.afterRough + '\n#include <metalnessmap_fragment>');
     if (opt.afterEmissive) fs = fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + opt.afterEmissive);
@@ -303,13 +310,14 @@ function patchStd(mat, opt) {
     if (opt.normalFrag) fs = fs.replace('vec3 mapN = texture2D( normalMap, vUv ).xyz * 2.0 - 1.0;', opt.normalFrag);
     if (opt.afterNormal) fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + opt.afterNormal);
     if (!opt.noWet) fs = fs.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + PATCH_WET);
-    fs = fs.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + PATCH_LIGHT + PATCH_CANYON);
+    if (rmBoxOn(mat)) fs = fs.replace('#include <envmap_physical_pars_fragment>', rmBoxChunk());
+    fs = fs.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + PATCH_LIGHT + PATCH_CANYON + (rooms ? GLSL_ROOMS : ''));
     if (opt.trans) fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ vec3 Vw=normalize(vWPos-cameraPosition); float bl=pow(max(dot(Vw,uSunDir),0.0),3.0)*smoothstep(-0.03,0.06,uSunDir.y); reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*bl*' + opt.trans.toFixed(2) + '*(1.0-covK*0.75); }');
     fs = fs.replace('#include <tonemapping_fragment>', '{ vec3 cc = gl_FragColor.rgb; gl_FragColor.rgb = vec3(cc.r >= 0.0 && cc.r < 32.0 ? cc.r : (cc.r >= 32.0 ? 32.0 : 0.0), cc.g >= 0.0 && cc.g < 32.0 ? cc.g : (cc.g >= 32.0 ? 32.0 : 0.0), cc.b >= 0.0 && cc.b < 32.0 ? cc.b : (cc.b >= 32.0 ? 32.0 : 0.0)); }\n#include <tonemapping_fragment>');
     fs = fs.replace('#include <fog_fragment>', PATCH_HAZE);
     sh.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '');
+  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '') + (typeof LOC !== 'undefined' && LOC && LOC.rooms ? 'R' : '') + (rmBoxOn(mat) ? 'B' : '');
   return mat;
 }
 function patchDepthWind(mat, kind) {

@@ -84,7 +84,7 @@ function envUpdate(dt) {
   const sky = [lerp(0.035, 0.42, dayF), lerp(0.05, 0.58, dayF), lerp(0.11, 0.86, dayF)];
   hemi.color.setRGB(lerp(sky[0], 0.75, setF * 0.5), lerp(sky[1], 0.5, setF * 0.4), lerp(sky[2], 0.55, setF * 0.3));
   hemi.groundColor.setRGB(0.55 * (0.25 + 0.75 * dayF), 0.45 * (0.25 + 0.75 * dayF), 0.32 * (0.25 + 0.75 * dayF));
-  hemi.intensity = (0.05 + 0.48 * dayF) * (1 - 0.3 * ENV.dark) + ENV.flash * 1.5;
+  hemi.intensity = (0.05 + 0.48 * dayF) * (1 - 0.3 * ENV.dark) + ENV.flash * 1.5; hemi.position.set(0, 1, 0);   // a place may lean it (Lyngen's twilight) in envPost
   SHU.uAmbCol.value.copy(hemi.color).multiplyScalar(hemi.intensity * 0.9);
   SHU.uBounce.value.setRGB(sc[0] * si, sc[1] * si * 0.85, sc[2] * si * 0.65).multiplyScalar(Math.max(sd.y, 0) * 0.13 * (1 - 0.6 * ENV.dark));
   camera.getWorldDirection(_fwE); const glare = sstep(0.72, 0.97, _fwE.dot(sd)) * sstep(-3, 2, el) * (1 - sstep(8, 24, el)) * (1 - ENV.dark);
@@ -117,6 +117,7 @@ function envUpdate(dt) {
   }
   if (RAIN) { RAIN.visible = ENV.rain > 0.02 && !VR.active; RAIN.material.uniforms.uCam.value.copy(camera.position); }
   SHU.uGrOn.value = 0; SHU.uArtK.value = 0; SHU.uArtLb.value = 0; SHU.uSunR.value = 0.0058; SHU.uSunGl.value = 0; SHU.uArtTi.value = 0; SHU.uArtKn.value = 0.35;
+  roomsTick(el);
   if (LOC.envPost) LOC.envPost(el, sd, dt);
   updateEnvMap(false);
 }

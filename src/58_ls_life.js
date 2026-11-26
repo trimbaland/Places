@@ -108,8 +108,8 @@ function lsOutside() {
 // the lights the plan names: pools on the floor and the interior fill from the windows
 function lsLightInit() {
   pool(1.4, -3.3, 1.8, 0.6, 1); pool(6.22, -4.36, 1.6, 0.55, 1); pool(4.0, -0.9, 2.2, 0.5, 0); pool(8.15, -1.05, 1.4, 0.5, 0); pool(7.9, -3.05, 1.4, 0.5, 0); pool(1.5, -0.3, 1.4, 0.4, 0); pool(12.45, -1.3, 1.2, 0.5, 3); pool(12.45, -3.7, 1.2, 0.5, 3);
-  LS.dayL = new THREE.PointLight(0xdde8ff, 0, 10, 2); LS.dayL.position.set(3.3, 2.5, -2.6); scene.add(LS.dayL);
-  LS.dayB = new THREE.PointLight(0xdde8ff, 0, 6, 2); LS.dayB.position.set(11.2, 2.4, -2.6); scene.add(LS.dayB);
+  LS.dayL = new THREE.PointLight(0xdde8ff, 0, 10, 2); LS.dayL.position.set(3.35, 2.3, -3.3); scene.add(LS.dayL);
+  LS.dayB = new THREE.PointLight(0xdde8ff, 0, 6, 2); LS.dayB.position.set(10.85, 2.3, -3.3); scene.add(LS.dayB);
   hitBox('Lamp', 1.4, 1.5, -3.3, 0.6, 0.4, 0.6, 'lanterns'); hitBox('Lamp', 6.22, 1.44, -4.36, 0.5, 0.5, 0.5, 'lanterns'); hitBox('Lamp', 12.45, 1.3, -1.3, 0.3, 0.3, 0.3, 'barlamps'); hitBox('Lamp', 12.45, 1.3, -3.7, 0.3, 0.3, 0.3, 'barlamps');
   hitBox('Light', 4.0, 3.1, -0.9, 0.4, 0.2, 0.4, 'string'); hitBox('Light', 8.15, 3.1, -1.05, 0.4, 0.2, 0.4, 'string');
 }
@@ -147,6 +147,14 @@ function lsPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 
 function lsWalkable(x, z) { const y = -z, R = (x0, x1, y0, y1) => x > x0 && x < x1 && y > y0 && y < y1;
   // rooms plus doorways cut generously through the thin partitions, so the 0.25 m nav cells cannot miss them
   return R(0.12, 6.68, 0.12, 4.58) || R(6.4, 7.3, 0.7, 1.4) || R(6.95, 9.25, 0.6, 1.5) || R(7.2, 7.7, 1.3, 2.0) || R(7.0, 9.3, 1.8, 4.6) || R(9.1, 9.8, 0.7, 1.4) || R(9.5, 12.8, 0.6, 4.6); }
+// rooms for the engine's daylight, corner shade and sunbeams (18_rooms_light, v50): the living room, bathroom, hall and bedroom
+// (box indices match LSW.WINS[].room), each window an area light on the façade's inner face
+function lsRooms() {
+  const F = -LSW.FIN, H = LSW.H, K = [0.85, 0.85, 0.8, 0.7];
+  return { boxes: [{ a: [0, 0, F], b: [6.8, H, 0], ref: [3.4, 1.1, -2.6] }, { a: [6.95, 0, F], b: [9.35, H, -1.75] }, { a: [6.95, 0, -1.6], b: [9.35, H, -0.5] }, { a: [9.5, 0, F], b: [12.9, H, -0.5] }],
+    windows: LSW.WINS.map((w, i) => ({ room: w.room, o: [w.x0, w.sill, F], u: [w.w, 0, 0], v: [0, w.head - w.sill, 0], k: K[i], beam: true })),
+    gamma: 0.7, lo: 0.32, hi: 1.4, ao: 0.46, aoR: 0.34, aoMin: 0.4, beamK: 1 };
+}
 function lsUI() {
   document.querySelectorAll('[data-w="snow"],[data-w="shower"]').forEach(b => { b.style.display = 'none'; });
 }
@@ -156,6 +164,7 @@ defineLoc({
   id: 'lisbon', name: 'Liberdade Flat, Lisbon', short: 'A fourth-floor flat on Avenida Duque de Loulé, late February', brand: 'Lisbon Flat', title: 'Lisbon Flat · Avenida Duque de Loulé',
   blurb: 'An 80 m² fourth-floor apartment on Avenida Duque de Loulé, with a round work table by the window, a long balcony over the avenue and the real late-February light.',
   lat: 38.72, lon: -9.145, tz: 0, bearing: 319, doy: 54, startHour: 9.5, weather: 'clear', exposure: 1.0, morningHour: 8.0,
+  rooms: lsRooms(), autoAO: { str: 0.42, r: 0.2 },
   site: { x0: -1, z0: -7, x1: 14, z1: 1.5 }, nav: { x0: -0.5, z0: -6.2, res: 0.1, nx: 140, nz: 68 }, plan: { x0: -1, z0: -6.5, x1: 14, z1: 1 },
   spotIds: ['ls-work', 'ls-window', 'ls-kitchen', 'ls-sofa', 'ls-bed', 'ls-bath'], surfaceY: () => 0, walkable: (x, z) => lsWalkable(x, z),
   stages: [['Unpacking the photo textures', 6, () => lsTexLoad()],
@@ -172,5 +181,5 @@ defineLoc({
   action: act => lsAction(act),
   plights: [['lsLiv', 5.5, 0, 0.55, 0xffc68c], ['lsHall', 5.0, 0, 0.5, 0xffc68c], ['lsBath', 4.5, 0, 0.5, 0xffc68c], ['lsKit', 2.6, 0, 0.3, 0xffd4a0], ['lsPend', 4.2, 1, 0.5, 0xffc080], ['lsFloor', 4.2, 1, 0.45, 0xffc080], ['lsBed1', 3.0, 3, 0.4, 0xffc888], ['lsBed2', 3.0, 3, 0.4, 0xffc888]],
   envPost: (el, sd, dt) => lsEnvPost(el, sd, dt), qaKeys: [['desk', [2.32, -3.3]], ['kitchen', [1.65, -1.25]], ['bedroom', [10.1, -1.0]], ['window', [4.1, -3.0]]], qaWalk: [2.7, -3.3],
-  rainCover: () => [-0.25, -5.2, 13.15, 0.25, 3.1], planImage: () => lsPlanImage(), recenterYaw: PI / 2, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, shadowR: 9
+  rainCover: () => [-0.25, -5.2, 13.15, 0.25, 3.1], planImage: () => lsPlanImage(), recenterYaw: PI / 2, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: 3.4, sceneEnvZ: -2.5, shadowR: 9
 });

@@ -552,6 +552,12 @@ defineLoc({
   id: 'orient', name: 'Orient Express, 1930', short: 'A dining car crossing the Swiss Alps, winter 1930', brand: 'Orient Express', title: 'Orient Express · 1930',
   blurb: 'A Wagons-Lits dining car crossing the snowy Alps on a winter afternoon.',
   lat: 46.62, lon: 8.03, tz: 1, bearing: 200, doy: 18, startHour: 15.2, weather: 'clear', exposure: 0.92, morningHour: 9.2,
+  // rooms (v50): the dining car, each side's eight windows as one long strip (k = the share that is glass); the sun's beams through them
+  // are cut into windows by the piers in the shadow map, and the trees passing outside flicker through them
+  rooms: { boxes: [{ a: [-9.6, 0, -1.4], b: [9.6, 2.7, 1.4], walls: 'xXyzZ', ref: [0, 1.1, 0] }],
+    windows: [-1, 1].flatMap(s => [0, 2, 4, 6].map(i => ({ room: 0, o: [BAYS[i] - 0.58, 0.9, s * 1.4], u: [BAYS[i + 1] - BAYS[i] + 1.16, 0, 0], v: [0, 0.96, 0], k: 0.71 }))),
+    beams: [-1, 1].map(s => ({ room: 0, o: [BAYS[0] - 0.58, 0.9, s * 1.4], u: [BAYS[7] - BAYS[0] + 1.16, 0, 0], v: [0, 0.96, 0] })),
+    gamma: 0.7, lo: 0.4, hi: 1.6, ao: 0.36, aoR: 0.3, aoMin: 0.5, beamK: 0.6, moteLen: 3 }, autoAO: { str: 0.34, r: 0.2 },
   site: { x0: -12, z0: -3.2, x1: 12, z1: 3.2 }, nav: { x0: -10, z0: -1.6, nx: 80, nz: 13 }, plan: { x0: -10.5, z0: -2.2, x1: 10.5, z1: 2.2 },
   spotIds: ['oe-table', 'oe-view', 'oe-aisle', 'oe-window', 'oe-end'],
   surfaceY: () => 0, walkable: (x, z) => oeWalk(x, z),

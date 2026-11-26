@@ -33,6 +33,13 @@ function lyEnvPost(el, sd, dt) {
   const ak = aL * 0.004, sk = 0.011 * sstep(-8, -16, el);
   hemi.color.setRGB(avg[0] * 0.85 + sk * 0.7 + ak * LY_AUR_COL[0], avg[1] * 0.85 + sk * 0.85 + ak * LY_AUR_COL[1], avg[2] * 0.85 + sk * 1.5 + ak * LY_AUR_COL[2]);
   hemi.groundColor.setRGB(avg[0] * 0.75 + sk * 0.6 + ak * LY_AUR_COL[0] * 0.6, avg[1] * 0.75 + sk * 0.7 + ak * LY_AUR_COL[1] * 0.6, avg[2] * 0.75 + sk * 1.2 + ak * LY_AUR_COL[2] * 0.6);
+  // twilight modelling (v50): the sky is far brighter towards the sun below the horizon, so the hemisphere light leans that way and takes
+  // that side's colour, and the slopes facing it (the Alps' southern flanks, the cabin's south side) catch the glow while the rest go blue
+  { const tw = sstep(-15, -3.5, el) * (1 - 0.8 * snow), hs = Math.hypot(sd.x, sd.z) || 1, ux = sd.x / hs, uz = sd.z / hs, t = 0.62 * tw;
+    hemi.position.set(ux * Math.sin(t), Math.cos(t), uz * Math.sin(t));
+    const sn = physSkyJS([ux * 0.96, 0.28, uz * 0.96], s, turb), an = physSkyJS([-ux * 0.96, 0.28, -uz * 0.96], s, turb), k1 = 0.8 * tw, k2 = 0.6 * tw;
+    hemi.color.setRGB(lerp(hemi.color.r, (zen[0] + 2 * sn[0]) / 3 * 1.1, k1), lerp(hemi.color.g, (zen[1] + 2 * sn[1]) / 3 * 1.1, k1), lerp(hemi.color.b, (zen[2] + 2 * sn[2]) / 3 * 1.1, k1));
+    hemi.groundColor.setRGB(lerp(hemi.groundColor.r, an[0] * 0.7, k2), lerp(hemi.groundColor.g, an[1] * 0.75, k2), lerp(hemi.groundColor.b, an[2] * 0.85, k2)); }
   hemi.intensity = LK.am; U.uAmbCol.value.setRGB(hemi.color.r * 0.9 * hemi.intensity, hemi.color.g * 0.9 * hemi.intensity, hemi.color.b * 0.9 * hemi.intensity);
   // no sun and no moon tonight: a faint light from the aurora's direction takes the directional light's place
   { const ad = new THREE.Vector3(0.25, 0.9, -0.36).normalize(); sunLight.position.copy(ad).multiplyScalar(80); sunLight.color.setRGB(LY_AUR_COL[0], LY_AUR_COL[1], LY_AUR_COL[2]); sunLight.intensity = aL * 0.012 + 0.02 * sstep(-2, -6, el) * (1 - vis); U.uMoonDir.value.set(0.3, -0.6, -0.74).normalize(); }
@@ -141,6 +148,9 @@ defineLoc({
   id: 'lyngen', name: 'Lyngen Alps, Norway', short: 'A hot tub under the northern lights', brand: 'Lyngen', title: 'Lyngen · Northern lights',
   blurb: 'A wood-fired hot tub on a snowy deck above Lyngenfjord in the polar night: the midday twilight fades over the Lyngen Alps, and the aurora takes over the sky.',
   lat: 69.73, lon: 20.42, tz: 1, bearing: 340, doy: 348, startHour: 12.25, weather: 'clear', exposure: 1.0, morningHour: 11.5,
+  // rooms (v50): the cabin behind its glass gable (twilight is the only daylight here, so it counts from far below the horizon)
+  rooms: { boxes: [{ a: [-3.82, 0, 3.06], b: [3.82, 5.0, 8.82], walls: 'xXyZ', ref: [0, 1.1, 5.9] }], windows: [{ room: 0, o: [-3.9, 0.08, 3.06], u: [7.8, 0, 0], v: [0, 2.62, 0], k: 0.9 }, { room: 0, o: [-2.0, 2.75, 3.06], u: [4.0, 0, 0], v: [0, 1.5, 0], k: 0.55 }],
+    gamma: 0.75, lo: 0.36, hi: 1.7, ao: 0.42, aoR: 0.34, aoMin: 0.45, dayEl: [-14, -4] }, autoAO: { str: 0.34, r: 0.22, max: 1.2 },
   site: { x0: -6, z0: -5, x1: 6, z1: 11 }, nav: { x0: -3.6, z0: -2.7, nx: 32, nz: 48 }, plan: { x0: -5, z0: -4, x1: 5.5, z1: 10 },
   spotIds: ['ly-deck', 'ly-tub', 'ly-bench', 'ly-cabin'], surfaceY: () => 0, walkable: (x, z) => lyWalk(x, z),
   xrOptionsLabel: 'Northern lights', xrOptions: () => LY_AUR_MODES.map(([id, label]) => ({ id, label, on: !!LY.aur && LY.aur.mode === id })), xrOption: id => lyAurMode(id),

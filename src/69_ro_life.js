@@ -273,6 +273,9 @@ defineLoc({
   id: 'exeter', name: 'Exeter Rougemont Hotel', short: 'A standard double on Queen Street, late November', brand: 'Exeter Rougemont', title: 'Exeter · The Rougemont, Queen Street',
   blurb: 'Your standard double at the Exeter Rougemont: the yarn mural over the bed, a tub chair by the sash window, and Exeter Central across Queen Street as a late-November afternoon turns to evening.',
   lat: 50.7258, lon: -3.5334, tz: 0, bearing: RO.BEAR, doy: 328, startHour: 15.0, weather: 'clear', exposure: 1.0, morningHour: 8.5,
+  // rooms (v50): the bathroom (listed first: it sits inside the main box) and the room with its one sash window
+  rooms: { boxes: [{ a: [0, 0, 3.95], b: [1.9, 2.4, 6.15] }, { a: [0, 0, 0], b: [3.4, 3.0, 6.15], ref: [1.9, 1.1, 2.0] }], windows: [{ room: 1, o: [1.525, 0.74, 0], u: [1.15, 0, 0], v: [0, 1.88, 0], k: 0.9 }],
+    gamma: 0.85, lo: 0.3, hi: 1.9, ao: 0.46, aoR: 0.32, aoMin: 0.4 }, autoAO: { str: 0.42, r: 0.18 },
   site: { x0: -1, z0: -3, x1: 4.5, z1: 7 }, nav: { x0: -0.2, z0: -0.3, res: 0.1, nx: 38, nz: 66, R: 0.2 }, plan: { x0: -0.6, z0: -1.0, x1: 4.0, z1: 6.7 },
   spotIds: ['ro-room', 'ro-chair', 'ro-bed', 'ro-desk', 'ro-window', 'ro-bath'], surfaceY: () => 0, walkable: (x, z) => roWalk(x, z),
   stages: [['Unpacking the photo textures', 6, () => roTexLoad()],

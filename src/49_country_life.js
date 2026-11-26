@@ -172,6 +172,9 @@ defineLoc({
   id: 'country', name: 'English Country House, 1925', short: 'A drawing room by the fire, winter 1925', brand: 'Country House', title: 'Country House · 1925',
   blurb: 'A snowy winter afternoon turning to evening by a roaring log fire, in the drawing room of an English country house.',
   lat: 51.33, lon: -1.36, tz: 0, bearing: 0, doy: 352, startHour: 15.5, weather: 'snow', exposure: 1.0, morningHour: 10.5,
+  // rooms (v50): the drawing room and its two tall west windows, with the low winter sun's beams through them
+  rooms: { boxes: [{ a: [-4.5, 0, -3.5], b: [4.5, 3.8, 3.5], ref: [0, 1.1, 0] }], windows: DR.wins.map(zc => ({ room: 0, o: [-4.5, DR_WIN.s0, zc - DR_WIN.w / 2], u: [0, 0, DR_WIN.w], v: [0, DR_WIN.s1 - DR_WIN.s0, 0], k: 0.85, beam: true })),
+    gamma: 0.75, lo: 0.34, hi: 1.8, ao: 0.42, aoR: 0.34, aoMin: 0.45, beamK: 1.8 }, autoAO: { str: 0.36, r: 0.2 },
   site: { x0: -6, z0: -5, x1: 6, z1: 5 }, nav: { x0: -4.5, z0: -3.5, res: 0.1, nx: 90, nz: 70 }, plan: { x0: -5, z0: -4, x1: 5, z1: 4 },
   // headset panel: Christmas on/off and the house's own weather (no rain here, snow instead)
   xrOptionsLabel: 'Decorations', xrOptions: () => [{ id: 'classic', label: 'Classic', on: !DR.xmas }, { id: 'xmas', label: 'Christmas', on: !!DR.xmas }],

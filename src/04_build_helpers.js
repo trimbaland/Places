@@ -189,6 +189,7 @@ function buildSiteMaps() {
       if (d2 < 5) ao[j * W + i] *= 1 - a.str * Math.exp(-d2 * 1.6);
     }
   }
+  roomsAutoAO(ao, W, H, sx, sz);
   for (const cv of COVERS) {
     const i0 = Math.max(0, Math.floor((cv.x0 - SITE.x0) / sx)), i1 = Math.min(W - 1, Math.ceil((cv.x1 - SITE.x0) / sx));
     const j0 = Math.max(0, Math.floor((cv.z0 - SITE.z0) / sz)), j1 = Math.min(H - 1, Math.ceil((cv.z1 - SITE.z0) / sz));
@@ -215,6 +216,7 @@ function buildSiteMaps() {
   SHU.uSite.value = t1; SHU.uLightMap.value = t2;
   SHU.uSiteRect.value.set(SITE.x0, SITE.z0, 1 / (SITE.x1 - SITE.x0), 1 / (SITE.z1 - SITE.z0));
   SITE.cov = cov; SITE.ru = ru;
+  roomsSetup();
 }
 function siteCover(x, z) { if (!SITE.cov) return 0; const i = Math.floor((x - SITE.x0) / (SITE.x1 - SITE.x0) * SITE.w), j = Math.floor((z - SITE.z0) / (SITE.z1 - SITE.z0) * SITE.h); if (i < 0 || j < 0 || i >= SITE.w || j >= SITE.h) return 0; return SITE.cov[j * SITE.w + i]; }
 // ---- plane and box helpers with UVs in metres or texture rectangles (shared by every place) ----
