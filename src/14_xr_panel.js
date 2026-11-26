@@ -71,10 +71,10 @@ function xuiLayout() {
   const y0 = 180;
   if (XUI.tab === 'time') {
     xuiRow(B, P + 250, y0, cw - 250, 78, [{ id: 'h:-60', label: '− 1 h' }, { id: 'h:-15', label: '− 15 min' }, { id: 'h:15', label: '+ 15 min' }, { id: 'h:60', label: '+ 1 h' }]);
-    const sh = SUNSET_H, pre = [['Morning', LOC.morningHour || 7.5], ['Midday', 12.5], ['Afternoon', Math.min(LOC.startHour || 15.5, sh - 1.6)], ['Golden hour', sh - 0.7], ['Sunset', sh - 0.08], ['Dusk', sh + 0.4], ['Night', Math.max(22, sh + 1.6)]];
+    const sh = SUNSET_H, pre = LOC.xrTimes ? LOC.xrTimes() : [['Morning', LOC.morningHour || 7.5], ['Midday', 12.5], ['Afternoon', Math.min(LOC.startHour || 15.5, sh - 1.6)], ['Golden hour', sh - 0.7], ['Sunset', sh - 0.08], ['Dusk', sh + 0.4], ['Night', Math.max(22, sh + 1.6)]];
     const near = h => Math.abs(((ENV.hour - h) % 24 + 36) % 24 - 12) < 0.12 && !ENV.rate && !ENV.sunset;
     xuiRow(B, P, y0 + 104, cw, 76, pre.map(([l, h]) => ({ id: 'p:' + h.toFixed(3), label: l, sub: fmtTime(h), on: near(h), fs: 22 })), 9);
-    xuiRow(B, P, y0 + 206, cw, 70, [{ id: 'flow:0', label: 'Hold the time', on: !ENV.rate && !ENV.sunset }, { id: 'flow:1', label: 'Let time pass', on: !!ENV.rate && !ENV.sunset }, { id: 'flow:sun', label: 'Watch the sunset (10 min)', on: !!ENV.sunset }]);
+    xuiRow(B, P, y0 + 206, cw, 70, [{ id: 'flow:0', label: 'Hold the time', on: !ENV.rate && !ENV.sunset }, { id: 'flow:1', label: 'Let time pass', on: !!ENV.rate && !ENV.sunset }, { id: 'flow:sun', label: LOC.duskLabel || 'Watch the sunset (10 min)', on: !!ENV.sunset }]);
     const wx = LOC.xrWeather || (LOC.id === 'orient' ? [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowstorm']] : [['clear', 'Clear'], ['partly', 'Cloudy'], ['shower', 'Passing shower'], ['rain', 'Rain']]);
     xuiRow(B, P + 150, y0 + 300, cw - 150, 70, wx.map(([k, l]) => ({ id: 'w:' + k, label: l, on: ENV.weather === k })));
     // a place's own switches (the country house's Christmas decorations): LOC.xrOptions() -> [{id, label, on}], LOC.xrOption(id)

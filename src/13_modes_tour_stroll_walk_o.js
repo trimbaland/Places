@@ -288,7 +288,7 @@ function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('sh
 let UI_TT = 0;
 function uiTime(throttle) { const now = performance.now(); if (throttle && now - UI_TT < 250) return; UI_TT = now; $('clockTxt').textContent = fmtTime(ENV.hour); const sl = $('tSlider'); if (sl && document.activeElement !== sl) sl.value = ENV.hour; uiSunChip(); }
 function uiSunChip() { const c = $('sunChip'); if (!ENV.sunMode) { c.style.display = 'none'; return; } c.style.display = 'flex'; const sp = ENV.sunset ? (ENV.sunset.h1 - ENV.sunset.h0) / ENV.sunset.dur * 3600 : 1; const m = (SUNSET_H - ENV.hour) * 60 / sp; let t; if (m > 90) t = 'Sunset at ' + fmtTime(SUNSET_H); else if (m > 1.5) t = 'Sunset in ' + Math.round(m) + ' min'; else if (m > -1.5) t = 'The sun is setting'; else if (ENV.el > -6) t = 'Afterglow'; else if (ENV.el > -12) t = 'Dusk, first stars'; else t = 'Night over the bay'; $('sunTxt').textContent = t; }
-function runSunset(min) { ENV.sunset = { t: 0, dur: min * 60, h0: SUNSET_H - 0.55, h1: SUNSET_H + 0.6 }; ENV.rate = 0; ENV.hour = ENV.sunset.h0; ENV.sunMode = String(min); }
+function runSunset(min) { const dr = LOC.duskRange; ENV.sunset = { t: 0, dur: min * 60, h0: dr ? dr[0] : SUNSET_H - 0.55, h1: dr ? dr[1] : SUNSET_H + 0.6 }; ENV.rate = 0; ENV.hour = ENV.sunset.h0; ENV.sunMode = String(min); }
 function startSunsetMode(kind) { closeSheets(); const st = LOC.seats().find(q => q.id === SEAT_CHOICE) || LOC.seats()[0]; if (st.spot) goSpot(st.spot, true); else sitAt(st.pose()); const min = kind === '10' ? 10 : 20; runSunset(min); if (ENV.weather === 'shower') setWeather('partly'); uiTime(); toast('The sun sets in about ' + Math.round(min * 0.55 / 1.15) + ' minutes. Settle in.'); }
 function stopSunsetMode() { ENV.sunMode = null; ENV.rate = 0; ENV.sunset = null; uiTime(); }
 function uiWeather() { document.querySelectorAll('[data-w]').forEach(b => b.classList.toggle('on', b.dataset.w === ENV.weather)); $('wxTxt').textContent = { clear: 'Clear', partly: 'Partly cloudy', rain: 'Rain', shower: 'Shower', snow: 'Snowstorm' }[ENV.weather]; }
@@ -315,7 +315,7 @@ function openSheet(id) { closeSheets(); $(id).classList.add('open'); $('scrim').
 function closeSheets() { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $('scrim').classList.remove('open'); }
 function initUI() {
   SEAT_CHOICE = LOC.seats()[0].id; TIME_CHOICE = 'now';
-  $('timeChips').innerHTML = [['now', 'As it is'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['dusk', 'Dusk'], ['night', 'Night']].map(([k, n], i) => `<button data-tp="${k}"${i ? '' : ' class="on"'}>${n}</button>`).join('');
+  $('timeChips').innerHTML = (LOC.timeChips || [['now', 'As it is'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['dusk', 'Dusk'], ['night', 'Night']]).map(([k, n], i) => `<button data-tp="${k}"${i ? '' : ' class="on"'}>${n}</button>`).join('');
   $('timeChips').querySelectorAll('[data-tp]').forEach(b => b.onclick = () => { TIME_CHOICE = b.dataset.tp; $('timeChips').querySelectorAll('[data-tp]').forEach(x => x.classList.toggle('on', x === b)); });
   $('sitNow').onclick = sitDown;
   $('seatChips').innerHTML = LOC.seats().map((q, i) => `<button data-seat="${q.id}"${i ? '' : ' class="on"'}>${q.label}</button>`).join('');
@@ -382,7 +382,7 @@ function sitDown() {
   const st = LOC.seats().find(q => q.id === SEAT_CHOICE) || LOC.seats()[0]; closeSheets();
   if (st.spot) goSpot(st.spot, true); else sitAt(st.pose());
   ENV.sunset = null; ENV.rate = 0; ENV.sunMode = null;
-  const tp = { morning: LOC.morningHour || 7.5, afternoon: LOC.startHour, golden: SUNSET_H - 0.7, dusk: SUNSET_H + 0.35, night: 22.0 }[TIME_CHOICE]; if (tp !== undefined) ENV.hour = tp;
+  const tp = Object.assign({ morning: LOC.morningHour || 7.5, afternoon: LOC.startHour, golden: SUNSET_H - 0.7, dusk: SUNSET_H + 0.35, night: 22.0 }, LOC.timeMap || {})[TIME_CHOICE]; if (tp !== undefined) ENV.hour = tp;
   uiTime(); uiPanel(); toast('Take your time. Walk to stand up.');
 }
 

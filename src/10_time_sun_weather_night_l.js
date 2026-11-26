@@ -47,7 +47,7 @@ function setWeather(w) {
 }
 function sunsetHour(doy) { let a = 12.5, b = 22.5; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (solarPos(doy, m).el > -0.833) a = m; else b = m; } return (a + b) / 2; }
 let SUNSET_H = 18.8;
-function startSunset() { ENV.sunset = { t: 0, dur: 180, h0: SUNSET_H - 0.65, h1: SUNSET_H + 0.45 }; ENV.rate = 0; uiTime(); }
+function startSunset() { const dr = LOC.duskRange; ENV.sunset = { t: 0, dur: 180, h0: dr ? dr[0] : SUNSET_H - 0.65, h1: dr ? dr[1] : SUNSET_H + 0.45 }; ENV.rate = 0; uiTime(); }
 let WL_SORT_T = 0, WL_ACTIVE = [];
 function envUpdate(dt) {
   ENV.time += dt; SHU.uTime.value = ENV.time;
