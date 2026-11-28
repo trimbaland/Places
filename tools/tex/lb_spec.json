@@ -1,0 +1,376 @@
+{
+ "out": "/home/claude/places/src/76_lb_tex_data.js",
+ "var": "LB_TEXP",
+ "title": "76 LAKE LIBRARY PHOTO TILES (Ollie's four sheets: gilding, rococo cartouche and corner, gilt-iron railing, two book rows, blue damask, rose velvet, Aubusson rug; runner, hydrangeas, lake painting, box hedge, lawn, autumn oak, far shore, woodland canopy; boiserie paint, cream marble, capital, two book rows, bullion fringe, pleated silk, wool throw, world map; rococo portrait, pastoral, flower still life, limestone flags, statue, rose-and-lavender border, lime bough, willow, reeds. The book rows become one atlas (lb_books) and the map a globe (lb_globe) via lb_extra.py: run sheet.py, then lb_extra.py, then sheet.py again. Plus tiles copied from the country house, Capri and Santorini)",
+ "sheets": [
+  {
+   "file": "/mnt/user-data/uploads/9b268f3c-image.png",
+   "tiles": [
+    "gilding",
+    "cartouche",
+    "corner",
+    "railing",
+    "booksA",
+    "booksB",
+    "blueDam",
+    "roseVel",
+    "aubusson"
+   ]
+  },
+  {
+   "file": "/mnt/user-data/uploads/ad84a7ff-image.png",
+   "tiles": [
+    "runner",
+    "hydW",
+    "hydP",
+    "lakeArt",
+    "hedge",
+    "lawn",
+    "bigTree",
+    "farShore",
+    "canopy"
+   ]
+  },
+  {
+   "file": "/mnt/user-data/uploads/588da339-image.png",
+   "tiles": [
+    "paint",
+    "cmarble",
+    "capital",
+    "booksC",
+    "booksD",
+    "fringe",
+    "pleat",
+    "throw",
+    "globeMap"
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     496,
+     372
+    ],
+    [
+     505,
+     0,
+     1024,
+     372
+    ],
+    [
+     1030,
+     0,
+     1536,
+     372
+    ],
+    [
+     0,
+     385,
+     492,
+     676
+    ],
+    [
+     505,
+     385,
+     1025,
+     676
+    ],
+    [
+     1034,
+     385,
+     1536,
+     676
+    ],
+    [
+     0,
+     685,
+     496,
+     1024
+    ],
+    [
+     505,
+     685,
+     885,
+     1024
+    ],
+    [
+     893,
+     685,
+     1536,
+     1024
+    ]
+   ]
+  },
+  {
+   "file": "/mnt/user-data/uploads/ea4e0aef-image.png",
+   "tiles": [
+    "portrait",
+    "pastoral",
+    "stillLife",
+    "flags",
+    "statue",
+    "border",
+    "bough",
+    "willow",
+    "reeds"
+   ]
+  }
+ ],
+ "tiles": {
+  "gilding": {
+   "mode": "seamless",
+   "wrap": "x",
+   "flat": 0.25
+  },
+  "cartouche": {
+   "mode": "cutout",
+   "size": 512,
+   "minhole": 30
+  },
+  "corner": {
+   "mode": "cutout",
+   "size": 512,
+   "minhole": 30
+  },
+  "railing": {
+   "mode": "cutout",
+   "size": 512,
+   "minhole": 12,
+   "crop": [
+    0,
+    100,
+    409,
+    318
+   ]
+  },
+  "booksA": {
+   "mode": "rawonly"
+  },
+  "booksB": {
+   "mode": "rawonly"
+  },
+  "booksC": {
+   "mode": "rawonly"
+  },
+  "booksD": {
+   "mode": "rawonly"
+  },
+  "globeMap": {
+   "mode": "rawonly"
+  },
+  "blueDam": {
+   "mode": "seamless",
+   "flat": 0.12
+  },
+  "roseVel": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "aubusson": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512
+  },
+  "runner": {
+   "mode": "seamless",
+   "wrap": "y",
+   "crop": [
+    43,
+    0,
+    368,
+    408
+   ],
+   "size": 384,
+   "flat": 0.2
+  },
+  "hydW": {
+   "mode": "cutout",
+   "size": 384,
+   "minhole": 40
+  },
+  "hydP": {
+   "mode": "cutout",
+   "size": 384,
+   "minhole": 40
+  },
+  "lakeArt": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512
+  },
+  "hedge": {
+   "mode": "seamless",
+   "flat": 0.4
+  },
+  "lawn": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "bigTree": {
+   "mode": "cutout",
+   "size": 448,
+   "minhole": 25
+  },
+  "farShore": {
+   "mode": "skyline",
+   "crop": [
+    0,
+    150,
+    405,
+    268
+   ],
+   "size": [
+    1024,
+    160
+   ]
+  },
+  "canopy": {
+   "mode": "seamless",
+   "flat": 0.4
+  },
+  "paint": {
+   "mode": "seamless",
+   "crop": [
+    246,
+    126,
+    468,
+    300
+   ],
+   "size": 256,
+   "flat": 0.6
+  },
+  "cmarble": {
+   "mode": "seamless",
+   "flat": 0.4
+  },
+  "capital": {
+   "mode": "cutout",
+   "size": 448,
+   "minhole": 30
+  },
+  "fringe": {
+   "mode": "band",
+   "size": 512
+  },
+  "pleat": {
+   "mode": "seamless",
+   "wrap": "x",
+   "flat": 0.3
+  },
+  "throw": {
+   "mode": "seamless",
+   "crop": [
+    150,
+    10,
+    370,
+    230
+   ],
+   "size": 256,
+   "flat": 0.5
+  },
+  "portrait": {
+   "mode": "raw",
+   "trim": true,
+   "w": 400,
+   "h": 480
+  },
+  "pastoral": {
+   "mode": "raw",
+   "trim": true,
+   "w": 512,
+   "h": 400
+  },
+  "stillLife": {
+   "mode": "raw",
+   "trim": true,
+   "w": 384,
+   "h": 480
+  },
+  "flags": {
+   "mode": "seamless",
+   "flat": 0.3
+  },
+  "statue": {
+   "mode": "cutout",
+   "size": 320
+  },
+  "border": {
+   "mode": "band",
+   "size": 512,
+   "rekey": 0.93
+  },
+  "bough": {
+   "mode": "cutout",
+   "size": 448,
+   "minhole": 20
+  },
+  "willow": {
+   "mode": "cutout",
+   "size": 448,
+   "minhole": 25
+  },
+  "reeds": {
+   "mode": "band",
+   "size": 512,
+   "rekey": 0.86
+  }
+ },
+ "copy": {
+  "parquet": [
+   "src/45_country_tex_data.js",
+   "parquet"
+  ],
+  "velvetO": [
+   "src/45_country_tex_data.js",
+   "velvetO"
+  ],
+  "needle": [
+   "src/45_country_tex_data.js",
+   "needle"
+  ],
+  "gilt": [
+   "src/45_country_tex_data.js",
+   "gilt"
+  ],
+  "cornice": [
+   "src/45_country_tex_data.js",
+   "cornice"
+  ],
+  "rose": [
+   "src/45_country_tex_data.js",
+   "rose"
+  ],
+  "pLady": [
+   "src/45_country_tex_data.js",
+   "pLady"
+  ],
+  "pLand": [
+   "src/45_country_tex_data.js",
+   "pLand"
+  ],
+  "book": [
+   "src/45_country_tex_data.js",
+   "book"
+  ],
+  "cypress": [
+   "src/43_cp_tex2_data.js",
+   "cypress"
+  ],
+  "sand": [
+   "src/41_cp_tex_data.js",
+   "sand"
+  ],
+  "cloud": [
+   "src/43_cp_tex2_data.js",
+   "cloud"
+  ],
+  "limestone": [
+   "src/61_st_tex_data.js",
+   "limestone"
+  ]
+ },
+ "extra": {
+  "books": "/tmp/lbtex/lb_books.webp",
+  "globe": "/tmp/lbtex/lb_globe.webp"
+ }
+}

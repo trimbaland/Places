@@ -3,14 +3,16 @@
 # spec: { "out": "/home/claude/places/src/50_x_tex_data.js", "var": "XX_TEXP", "title": "50 X PHOTO TILES (...)",
 #         "sheets": [ { "file": "/mnt/user-data/uploads/abc-image.png", "tiles": ["a", "b", ... nine names, null to skip], ["cols"/"rows": [[0,416],[419,835],[838,1254]] to override the gutter search] } ],
 #         "tiles": { "a": { "mode": "seamless", ... }, ... } }
+# per sheet, "boxes": [[x0, y0, x1, y1], ...] (one per tile) instead of the 3x3 gutter search; spec "copy" / "extra" add tiles (see the end)
 # modes (keys in brackets are optional):
 #   seamless  tileable in both directions          [size 512, px/py true or period, plo 30, flat 0.5, wrap both|x|y|none, crop, q 80]
-#   raw       used as it is (paintings, a whole rug) [crop, w, h, q 82]
+#   raw       used as it is (paintings, a whole rug) [crop, trim (cut a white margin), w, h, q 82]
 #   strip     a band tileable left to right        crop [x0,y0,x1,y1], [size [512, h], flat 0.2]
-#   cutout    object on a flat white backdrop       [size 384, tol 0.035, minhole 0]
+#   cutout    object on a flat white backdrop       [size 384, tol 0.035, minhole 0 (also clear enclosed white gaps this big), crop]
 #   tree      bare or snowy tree on white (darkness matte keeps thin twigs and snow on them)   [size 400]
 #   round     a round object (ceiling rose, plate) on a flat backdrop   [size 384]
-#   band      a garland or fringe that runs off both sides, on white    [size 512]
+#   band      a garland or fringe that runs off both sides, on white    [size 512, rekey (min channel above which grey-white goes clear, e.g. 0.86)]
+#   rawonly   cropped to raw_<name>.png only, for another script; not encoded
 #   skyline   a distant view: sky keyed out, mirrored into a wide panorama   crop [x0,y0,x1,y1], [size [1024, 288]]
 import sys, os, json, base64
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -41,6 +43,10 @@ def split(sheet):
     im = Image.open(sheet['file']).convert('RGB'); a = np.asarray(im).astype(np.float32); H, W = a.shape[:2]
     cx, cy = gutters(a, 0), gutters(a, 1); xs = [(0, cx[0][0]), (cx[0][1] + 1, cx[1][0]), (cx[1][1] + 1, W)]; ys = [(0, cy[0][0]), (cy[0][1] + 1, cy[1][0]), (cy[1][1] + 1, H)]
     xs = sheet.get('cols', xs); ys = sheet.get('rows', ys)   # override: [[x0, x1], [x0, x1], [x0, x1]] when the printed split looks wrong
+    if 'boxes' in sheet:   # irregular sheets: one [x0, y0, x1, y1] per tile, in the order of 'tiles'
+        for n, b in zip(sheet['tiles'], sheet['boxes']):
+            if n: im.crop(tuple(b)).save(f'raw_{n}.png')
+        print(os.path.basename(sheet['file']), 'boxes', sheet['boxes']); return
     for j, (y0, y1) in enumerate(ys):
         for i, (x0, x1) in enumerate(xs):
             n = sheet['tiles'][j * 3 + i]
@@ -51,13 +57,16 @@ def seamless(n, o):
     save(n, a, q=o.get('q', 80)); print(n, info)
 def raw(n, o):
     a = rgb(n); c = o.get('crop'); a = a[c[1]:c[3], c[0]:c[2]] if c else a
+    if o.get('trim'):   # cut away a white margin (a painting floating on the sheet's backdrop)
+        m = np.abs(a - 1).max(2) > 0.06; ys, xs = np.where(m[:, :].astype(bool)); r = (m.mean(1) > 0.5); k = (m.mean(0) > 0.5)
+        yy = np.where(r)[0]; xx = np.where(k)[0]; a = a[yy.min() + 2:yy.max() - 1, xx.min() + 2:xx.max() - 1]
     if o.get('w'): a = rs(a, o['w'], o.get('h', o['w']))
     save(n, a, q=o.get('q', 82))
 def strip(n, o):
     c = o['crop']; a = load(n)[c[1]:c[3], c[0]:c[2]]; sz = o.get('size', [512, int(512 * (c[3] - c[1]) / (c[2] - c[0]))]); a = rs(a, *sz); a = flatten(a, sz[0] * 0.4, o.get('flat', 0.2)); h = height(a)
     a, h = blend_axis(a, h, 1, lo=0.12, hi=0.42); save(n, a, q=o.get('q', 80))
 def cutout(n, o):
-    a = nd.gaussian_filter(rgb(n), (0.5, 0.5, 0)); edge = np.concatenate([a[:3].reshape(-1, 3), a[-3:].reshape(-1, 3), a[:, :3].reshape(-1, 3), a[:, -3:].reshape(-1, 3)]); bg = np.median(edge, 0)
+    a = nd.gaussian_filter(rgb(n), (0.5, 0.5, 0)); c = o.get('crop'); a = a[c[1]:c[3], c[0]:c[2]] if c else a; edge = np.concatenate([a[:3].reshape(-1, 3), a[-3:].reshape(-1, 3), a[:, :3].reshape(-1, 3), a[:, -3:].reshape(-1, 3)]); bg = np.median(edge, 0)
     m = np.abs(a - bg).max(2) < o.get('tol', 0.035); lab, k = nd.label(m); bl = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
     mh = o.get('minhole', 0)
     if mh: sizes = nd.sum(np.ones_like(lab), lab, index=np.arange(k + 1)); bl |= set(np.where(sizes >= mh)[0]) - {0}
@@ -77,7 +86,11 @@ def round_(n, o):
 def band(n, o):
     a = rgb(n); rows = np.where((np.abs(a - 1).max(2) > 0.06).mean(1) > 0.08)[0]; g = a[max(0, rows.min() - 4):rows.max() + 5]
     lab, k = nd.label(np.abs(g - 1).max(2) < 0.05); bl = set(np.unique(np.concatenate([lab[0], lab[-1]]))) - {0}
-    A = np.clip((nd.gaussian_filter(1 - np.isin(lab, list(bl)).astype(np.float32), 0.7) - 0.35) / 0.5, 0, 1); C = bleed(g, A, 0.9)
+    A = np.clip((nd.gaussian_filter(1 - np.isin(lab, list(bl)).astype(np.float32), 0.7) - 0.35) / 0.5, 0, 1)
+    if o.get('rekey'):   # white backdrop trapped between grass blades or plumes: near-white, low-saturation pixels go transparent
+        mx, mn = g.max(2), g.min(2); wk = (mn > o['rekey']) & ((mx - mn) < 0.07); A = np.minimum(A, 1 - nd.gaussian_filter(wk.astype(np.float32), 0.6))
+        A = np.clip((A - 0.25) / 0.6, 0, 1)
+    C = bleed(g, A, 0.9)
     W2 = o.get('size', 512); H2 = int(round(W2 * g.shape[0] / g.shape[1])); C = rs(C, W2, H2); A = rs(np.dstack([A] * 3), W2, H2)[..., 0]
     sh = W2 // 2; x = np.arange(W2); w = np.clip((np.minimum(x, W2 - 1 - x) / (W2 / 2) - 0.08) / 0.3, 0, 1); w = w * w * (3 - 2 * w)
     C = C * w[None, :, None] + np.roll(C, sh, 1) * (1 - w[None, :, None]); A = A * w[None, :] + np.roll(A, sh, 1) * (1 - w[None, :]); save_a(n, C, A, q=84, aq=90)
@@ -93,10 +106,18 @@ def skyline(n, o):
         dl = sky[x] - L[:, x]; k = np.argmax(dl > 0.05) if (dl > 0.05).any() else Hb; A[k:, x] = 1; A[:k, x] = np.clip(dl[:k] / 0.05, 0, 1) * 0.6
     A = np.clip(nd.gaussian_filter(A, 0.8), 0, 1); P = np.concatenate([b[:, ::-1], b], 1); PA = np.concatenate([A[:, ::-1], A], 1); sz = o.get('size', [1024, 288])
     save_a(n, rs(P, *sz), rs(np.dstack([PA] * 3), *sz)[..., 0], q=82, aq=80)
-MODES = {'seamless': seamless, 'raw': raw, 'strip': strip, 'cutout': cutout, 'tree': tree, 'round': round_, 'band': band, 'skyline': skyline}
+def rawonly(n, o): pass   # keep raw_<n>.png for a later script (e.g. a book atlas); not encoded
+MODES = {'rawonly': rawonly, 'seamless': seamless, 'raw': raw, 'strip': strip, 'cutout': cutout, 'tree': tree, 'round': round_, 'band': band, 'skyline': skyline}
 for sh in spec['sheets']: split(sh)
-order = [n for sh in spec['sheets'] for n in sh['tiles'] if n]
-for n in order:
-    o = spec['tiles'].get(n, {'mode': 'seamless'}); MODES[o.get('mode', 'seamless')](n, o); enc(n)
+order = [n for sh in spec['sheets'] for n in sh['tiles'] if n and spec['tiles'].get(n, {}).get('mode') != 'rawonly']
+for n in [n for sh in spec['sheets'] for n in sh['tiles'] if n]:
+    o = spec['tiles'].get(n, {'mode': 'seamless'}); MODES[o.get('mode', 'seamless')](n, o)
+    if o.get('mode') != 'rawonly': enc(n)
+import re as _re   # 'copy': {"newKey": ["src/NN_x_tex_data.js", "srcKey"]}: tiles copied from another place's data (place files can't share data)
+for n, (f, k) in spec.get('copy', {}).items():
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', f)).read()
+    m = _re.search(r'(?:^|[\s,{])"?' + k + r'"?\s*:\s*["\'`](data:image/[a-z]+;base64,[A-Za-z0-9+/=]+)', src); assert m, (f, k); OUT[n] = m.group(1); order.append(n)
+for n, f in spec.get('extra', {}).items():   # pre-made webp files (e.g. an atlas) encoded as they are
+    OUT[n] = 'data:image/webp;base64,' + base64.b64encode(open(f, 'rb').read()).decode(); order.append(n)
 js = f"// ===================== {spec.get('title', 'PHOTO TILES')} =====================\nconst {spec['var']} = {{\n" + ',\n'.join(f'  {n}: "{OUT[n]}"' for n in order) + '\n};\n'
 open(spec['out'], 'w').write(js); print('wrote', spec['out'], len(js) // 1024, 'KB', {n: len(OUT[n]) // 1024 for n in order})
