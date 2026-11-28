@@ -23,7 +23,7 @@ function lbEnvPost(el, sd, dt) {
   if (M.lbFlame) M.lbFlame.emissiveIntensity = (S.string ? 1 : 0) * 4.0 * fl; if (M.lbWax) M.lbWax.emissiveIntensity = cand * 0.25;
   const LK = lbLookAt(el); U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
   U.uHazeDen.value = LK.hz * (1 + ENV.dark * 3);
-  renderer.toneMappingExposure = LK.ex * lerp(1, lerp(0.8, 0.62, sunIn), D) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1);
+  renderer.toneMappingExposure = LK.ex * lerp(1, lerp(0.76, 0.52, sunIn), D) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1);
 }
 // ---------- per frame: the globe, the breeze on the lake, its reflection, holding the evening ----------
 function lbUpdate(dt) {
@@ -67,7 +67,7 @@ function lbSpots() { const bl = lbSeatOf(LB.seatBlue), ro = lbSeatOf(LB.seatRose
 function lbWalk(x, z) { const R = (x0, x1, z0, z1) => x > x0 && x < x1 && z > z0 && z < z1; return R(-5.0, 5.0, 0.3, 11.6); }
 function lbPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm];
   const R = (x0, z0, x1, z1, c) => { const [a, b] = T(x0, z0); g.fillStyle = c; g.fillRect(a, b, (x1 - x0) * PLAN.ppm, (z1 - z0) * PLAN.ppm); };
-  g.fillStyle = '#e8eef2'; g.fillRect(0, 0, W, H); R(-9.4, -5.4, 9.4, -0.6, '#d8cdb8'); R(-5.5, 0, 5.5, 12, '#b88a58'); R(-5.5, 0, -5.14, 12, '#6a4a30'); R(5.14, 0, 5.5, 12, '#6a4a30'); R(-6.12, 2.7, -5.5, 5.5, '#5d6630');
+  g.fillStyle = '#e8eef2'; g.fillRect(0, 0, W, H); R(-9.4, -5.4, 9.4, -0.6, '#d8cdb8'); R(-5.5, 0, 5.5, 12, '#e8dcc4'); R(-5.5, 0, -5.14, 12, '#6a4a30'); R(5.14, 0, 5.5, 12, '#6a4a30'); R(-6.12, 2.7, -5.5, 5.5, '#5d6630');
   R(-2.3, 1.75, 2.3, 7.75, '#e6d8c0'); for (const w of LB.win) R(w.c - w.w / 2, -0.6, w.c + w.w / 2, 0, '#9fc3dc'); PLAN.img = cv; return cv; }
 defineLoc({
   id: 'library', name: 'The Lake Library', short: 'A Louis XV library over a lake, early October', brand: 'Lake Library', title: 'The Lake Library · a château above the lake',

@@ -316,10 +316,6 @@
   }
  },
  "copy": {
-  "parquet": [
-   "src/45_country_tex_data.js",
-   "parquet"
-  ],
   "velvetO": [
    "src/45_country_tex_data.js",
    "velvetO"

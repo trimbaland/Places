@@ -22,7 +22,7 @@ function lbTexLoad() {
   const F = v => () => v, R = phRough, gl = (i, L) => clamp(0.52 - L * 0.42, 0.16, 0.58), pt = { k: 0.25, clampT: true, rough: F(0.45) };
   return (async () => {
     await phLoad(LB_TEXP, {
-      parquet: ['lbParqT', { k: 0.7, gain: 1.35, con: 0.82, rough: (i, L, h) => clamp(0.3 - h * 0.1, 0.16, 0.48) }], paint: ['lbPaintT', { k: 0.18, rough: F(0.5) }],
+      paint: ['lbPaintT', { k: 0.18, rough: F(0.5) }],
       gilding: ['lbGildT', { k: 1.8, gain: 1.22, rough: gl }], gilt: ['lbGiltT', { k: 2.0, gain: 1.22, rough: gl }], cornice: ['lbCorT', { k: 2.4, rough: F(0.8) }],
       books: ['lbBooksT', { k: 1.1, rough: R(0.6, 0.25) }], blueDam: ['lbBlueT', { k: 0.9, rough: R(0.62, 0.2) }],
       roseVel: ['lbRoseT', { k: 0.8, fine: 2, gain: 1.08, con: 0.7, rough: F(0.82) }], velvetO: ['lbVelOT', { k: 0.9, fine: 2, gain: 1.25, con: 0.65, rough: F(0.86) }],
@@ -56,7 +56,7 @@ function lbMats() {
   TM('lbGild', 'lbGildT', 1, { metalness: 0.35, envMapIntensity: 1.3, color: 0xfff2d8 }, 0xc8a050); TM('lbGilt', 'lbGiltT', 1, { metalness: 0.35, envMapIntensity: 1.3, color: 0xfff2d8 }, 0xc8a050);
   TM('lbGold', 'lbBrassT', 0.25, { color: 0xffe6b0, metalness: 0.7, envMapIntensity: 1.4 }, 0xd4ae5c); S('lbGoldP', 0xeac874, 0.3, { metalness: 0.72, envMapIntensity: 1.5 });
   S('lbIron', 0x2a2620, 0.5, { metalness: 0.5 });
-  TM('lbParq', 'lbParqT', 1.15, { envMapIntensity: 1.0, color: 0xe4e0da }, 0xb8864e); TM('lbParqG', 'lbParqT', 1.15, { envMapIntensity: 0.9, color: 0xe4e0da }, 0xb8864e);
+  lbFloorMat(); MATS.lbParq = MATS.lbParqG = MATS.lbFloorM;
   TM('lbCor', 'lbCorT', 1, { color: 0xfaf3e4 }, 0xefe5d1); TM('lbMarb', 'lbMarbT', 0.9, { envMapIntensity: 1.0 }, 0xece9e4); TM('lbCMarb', 'lbCMarbT', 0.9, { envMapIntensity: 1.0 }, 0xe2cfae);
   stdMat('lbBooks', { map: TEX.lbBooksT ? TEX.lbBooksT.map : null, normalMap: TEX.lbBooksT ? TEX.lbBooksT.normal : null, roughnessMap: TEX.lbBooksT ? TEX.lbBooksT.rough : null, roughness: 1, metalness: 0, vertexColors: true, tile: 1, envMapIntensity: 0.9 }, { noWet: true, key: 'lbbooks' });
   TM('lbBlue', 'lbBlueT', 0.42, { envMapIntensity: 0.6 }, 0x9fb2c6); TM('lbRose', 'lbRoseT', 0.5, { color: 0xffeaea }, 0xb06470); TM('lbVelO', 'lbVelOT', 0.45, { color: 0xd8e2b8 }, 0x5d6630);
@@ -80,6 +80,33 @@ function lbMats() {
     m.name = n; m.dithering = true; m.userData.tile = 1; m.userData.cast = false; patchStd(m, { noWet: true, key: 'lbco', a2c: true }); MATS[n] = m; return m; };
   CO('lbCart', 'cartouche'); CO('lbCorner', 'corner'); CO('lbCap', 'capital'); CO('lbRail', 'railing', { metalness: 0.45, roughness: 0.38 }); CO('lbFringe', 'fringe', { metalness: 0.1, roughness: 0.7 });
   CO('lbHydW', 'hydW', { metalness: 0, roughness: 0.8, envMapIntensity: 0.4 }); CO('lbHydP', 'hydP', { metalness: 0, roughness: 0.8, envMapIntensity: 0.4 }); CO('lbRoseC', 'rose', { metalness: 0, roughness: 0.85, envMapIntensity: 0.5 });
+}
+// ---------- the floor (v53): polished Crema Marfil slabs laid on the diagonal, dark cabochons at their corners, a dark marble border ----------
+// One material for the library, the alcove, the galleries and the landing, patterned in world metres: 0.62 m slabs turned 45 degrees, each
+// slab a different window of Ollie's marble tile (offset, turned and mirrored by a hash of its cell, so the veins never line up), 2 mm joints
+// (rougher), a small diamond of dark marble where four slabs meet (square to the room), and a 0.3 m band of dark marble in from the
+// walls on the ground floor (0.22 m clear of the bookcases). Polished: roughness ~0.05 and the mirrored room 2.2x, so the room capture's windows reflect in it (box-projected, at the right depth).
+function lbFloorMat() {
+  const T = TEX.lbCMarbT, m = new THREE.MeshStandardMaterial({ color: col(0xffffff), map: T ? T.map : null, roughness: 0.05, metalness: 0, envMapIntensity: 1.0 });
+  m.name = 'lbFloorM'; m.dithering = true; m.userData.tile = 1; m.userData.cast = false; m.extensions = { derivatives: true };
+  if (T) patchStd(m, { key: 'lbfloor', noWet: true, fragPars: 'float lbJ = 0.0; float lbH = 0.0;\n',
+    mapFrag: `{ vec2 p = vWPos.xz; const float S = 0.62; vec2 q = vec2(p.x + p.y, p.y - p.x) * 0.70710678 / S; vec2 c = floor(q), f = fract(q);
+      float h1 = fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453), h2 = fract(sin(dot(c, vec2(39.35, 11.13))) * 24634.6345); lbH = h1;
+      vec2 u = f; if (h1 > 0.5) u = u.yx; if (h2 > 0.5) u.x = 1.0 - u.x; u = u * 0.7 + vec2(h1, h2) * 3.7;
+      vec3 field = mapTexelToLinear(texture2D(map, u)).rgb * (0.94 + 0.1 * h2);
+      vec3 dark = mapTexelToLinear(texture2D(map, p * 0.9 + 0.37)).rgb * vec3(0.3, 0.2, 0.14);
+      float e = min(min(f.x, 1.0 - f.x), min(f.y, 1.0 - f.y)) * S, fe = fwidth(e) + 1e-4;
+      vec2 d = f - floor(f + 0.5); float cd = (abs(d.x) + abs(d.y)) * S, fc = fwidth(cd) + 1e-4;
+      float cab = 1.0 - smoothstep(0.07 - fc, 0.07 + fc, cd), ring = (1.0 - smoothstep(0.082 - fc, 0.082 + fc, cd)) * (1.0 - cab);
+      vec2 a = abs(vec2(p.x, p.y - 6.0)); float bo = step(a.x, 4.92) * step(a.y, 5.4), bi = step(a.x, 4.62) * step(a.y, 5.1), band = bo * (1.0 - bi) * step(vWPos.y, 1.0);
+      vec2 ab = vec2(4.92, 5.4) - a, ai = a - vec2(4.62, 5.1); float eb = min(min(abs(ab.x), abs(ab.y)), min(abs(ai.x), abs(ai.y))), fb = fwidth(eb) + 1e-4;
+      float line = (1.0 - smoothstep(0.004, 0.004 + fb, eb)) * bo * step(vWPos.y, 1.0);
+      lbJ = max((1.0 - smoothstep(0.0012, 0.0012 + fe, e)) * (1.0 - band) * (1.0 - cab), max(line, ring * 0.8));
+      vec3 cc = mix(field, dark, max(cab, band)) * 0.84; cc = mix(cc, cc * vec3(0.62, 0.58, 0.52), lbJ); diffuseColor.rgb *= cc; }`,
+    roughFrag: 'float roughnessFactor = mix(roughness + lbH * 0.03, 0.5, lbJ);' });
+  // the polish: strengthen only the mirrored room (the specular radiance), not the light the floor takes in (envMapIntensity scales both)
+  if (T) { const ob = m.onBeforeCompile; m.onBeforeCompile = (sh, r) => { ob(sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\nradiance *= 2.2 * (1.0 - lbJ * 0.7);'); }; }
+  MATS.lbFloorM = m; return m;
 }
 // ---------- helpers ----------
 function lbBox(x0, x1, y0, y1, z0, z1, mat, B) { (B || SB).add(boxF(Math.max(x1 - x0, 1e-3), Math.max(y1 - y0, 1e-3), Math.max(z1 - z0, 1e-3)), mat, mtx((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); }
