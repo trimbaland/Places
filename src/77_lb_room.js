@@ -22,8 +22,8 @@ function lbTexLoad() {
   const F = v => () => v, R = phRough, gl = (i, L) => clamp(0.52 - L * 0.42, 0.16, 0.58), pt = { k: 0.25, clampT: true, rough: F(0.45) };
   return (async () => {
     await phLoad(LB_TEXP, {
-      parquet: ['lbParqT', { k: 0.7, rough: (i, L, h) => clamp(0.3 - h * 0.1, 0.16, 0.48) }], paint: ['lbPaintT', { k: 0.18, rough: F(0.5) }],
-      gilding: ['lbGildT', { k: 1.8, rough: gl }], gilt: ['lbGiltT', { k: 2.0, rough: gl }], cornice: ['lbCorT', { k: 2.4, rough: F(0.8) }],
+      parquet: ['lbParqT', { k: 0.7, gain: 1.35, con: 0.82, rough: (i, L, h) => clamp(0.3 - h * 0.1, 0.16, 0.48) }], paint: ['lbPaintT', { k: 0.18, rough: F(0.5) }],
+      gilding: ['lbGildT', { k: 1.8, gain: 1.22, rough: gl }], gilt: ['lbGiltT', { k: 2.0, gain: 1.22, rough: gl }], cornice: ['lbCorT', { k: 2.4, rough: F(0.8) }],
       books: ['lbBooksT', { k: 1.1, rough: R(0.6, 0.25) }], blueDam: ['lbBlueT', { k: 0.9, rough: R(0.62, 0.2) }],
       roseVel: ['lbRoseT', { k: 0.8, fine: 2, gain: 1.08, con: 0.7, rough: F(0.82) }], velvetO: ['lbVelOT', { k: 0.9, fine: 2, gain: 1.25, con: 0.65, rough: F(0.86) }],
       needle: ['lbNeedT', { k: 1.6, rough: F(0.92) }], aubusson: ['lbRugT', { k: 1.0, clampT: true, rough: F(0.95) }], runner: ['lbRunT', { k: 1.0, rough: F(0.95) }],
@@ -47,17 +47,18 @@ function lbMats() {
   const TM = (n, t, tile, x, fb) => kitTM(n, t, Object.assign({ tile }, x || {}), nw, fb);
   const P = TEX.lbPaintT, pn = P ? { normalMap: P.normal, normalScale: new THREE.Vector2(0.35, 0.35) } : {};
   // the boiserie: warm ivory eggshell, a darker ivory for the shadowed backs of the shelves, flat plaster for the ceiling
-  S('lbPaint', 0xefe5d1, 0.5, Object.assign({ tile: 0.7, envMapIntensity: 0.55 }, pn)); S('lbPaintD', 0xb3a68f, 0.7, { cast: false });
-  S('lbPaintC', 0xf2eadb, 0.88, { envMapIntensity: 0.4, cast: false }); S('lbShell', 0xefe5d1, 0.6, Object.assign({ tile: 0.7, cast: false, envMapIntensity: 0.5 }, pn));
-  S('lbGloss', 0xf4eee2, 0.34, { envMapIntensity: 0.8 }); S('lbWallX', 0xefe5d1, 0.6, Object.assign({ tile: 0.7, envMapIntensity: 0.5 }, pn)); S('lbMass', 0xcfc6b4, 0.9, { envMapIntensity: 0.1 });
+  // (lighting pass, v52: warmer ivory, and the room capture counts for more so the corners pick up the window light)
+  S('lbPaint', 0xf4e8d0, 0.5, Object.assign({ tile: 0.7, envMapIntensity: 0.75 }, pn)); S('lbPaintD', 0xcdbea2, 0.7, { cast: false, envMapIntensity: 0.8 });
+  S('lbPaintC', 0xf6eedd, 0.88, { envMapIntensity: 0.65, cast: false }); S('lbShell', 0xf4e8d0, 0.6, Object.assign({ tile: 0.7, cast: false, envMapIntensity: 0.75 }, pn));
+  S('lbGloss', 0xf4eee2, 0.34, { envMapIntensity: 0.8 }); S('lbWallX', 0xf4e8d0, 0.6, Object.assign({ tile: 0.7, envMapIntensity: 0.75 }, pn)); S('lbMass', 0xcfc6b4, 0.9, { envMapIntensity: 0.1 });
   TM('lbStone', 'lbLimeT', 1.4, { envMapIntensity: 0.1 }, 0xd8cdb8);
   // gilding: the photo tile along mouldings, plain gilt for small turned and carved pieces
-  TM('lbGild', 'lbGildT', 1, { metalness: 0.55, envMapIntensity: 1.2 }, 0xc8a050); TM('lbGilt', 'lbGiltT', 1, { metalness: 0.55, envMapIntensity: 1.2 }, 0xc8a050);
-  TM('lbGold', 'lbBrassT', 0.25, { color: 0xffe2a8, metalness: 0.85, envMapIntensity: 1.3 }, 0xd4ae5c); S('lbGoldP', 0xd8b263, 0.32, { metalness: 0.9, envMapIntensity: 1.3 });
+  TM('lbGild', 'lbGildT', 1, { metalness: 0.35, envMapIntensity: 1.3, color: 0xfff2d8 }, 0xc8a050); TM('lbGilt', 'lbGiltT', 1, { metalness: 0.35, envMapIntensity: 1.3, color: 0xfff2d8 }, 0xc8a050);
+  TM('lbGold', 'lbBrassT', 0.25, { color: 0xffe6b0, metalness: 0.7, envMapIntensity: 1.4 }, 0xd4ae5c); S('lbGoldP', 0xeac874, 0.3, { metalness: 0.72, envMapIntensity: 1.5 });
   S('lbIron', 0x2a2620, 0.5, { metalness: 0.5 });
-  TM('lbParq', 'lbParqT', 1.15, { envMapIntensity: 0.9, color: 0xe2d6c6 }, 0x9c6e40); TM('lbParqG', 'lbParqT', 1.15, { envMapIntensity: 0.7, color: 0xe8d8c0 }, 0x9c6e40);
+  TM('lbParq', 'lbParqT', 1.15, { envMapIntensity: 1.0, color: 0xe4e0da }, 0xb8864e); TM('lbParqG', 'lbParqT', 1.15, { envMapIntensity: 0.9, color: 0xe4e0da }, 0xb8864e);
   TM('lbCor', 'lbCorT', 1, { color: 0xfaf3e4 }, 0xefe5d1); TM('lbMarb', 'lbMarbT', 0.9, { envMapIntensity: 1.0 }, 0xece9e4); TM('lbCMarb', 'lbCMarbT', 0.9, { envMapIntensity: 1.0 }, 0xe2cfae);
-  stdMat('lbBooks', { map: TEX.lbBooksT ? TEX.lbBooksT.map : null, normalMap: TEX.lbBooksT ? TEX.lbBooksT.normal : null, roughnessMap: TEX.lbBooksT ? TEX.lbBooksT.rough : null, roughness: 1, metalness: 0, vertexColors: true, tile: 1, envMapIntensity: 0.5 }, { noWet: true, key: 'lbbooks' });
+  stdMat('lbBooks', { map: TEX.lbBooksT ? TEX.lbBooksT.map : null, normalMap: TEX.lbBooksT ? TEX.lbBooksT.normal : null, roughnessMap: TEX.lbBooksT ? TEX.lbBooksT.rough : null, roughness: 1, metalness: 0, vertexColors: true, tile: 1, envMapIntensity: 0.9 }, { noWet: true, key: 'lbbooks' });
   TM('lbBlue', 'lbBlueT', 0.42, { envMapIntensity: 0.6 }, 0x9fb2c6); TM('lbRose', 'lbRoseT', 0.5, { color: 0xffeaea }, 0xb06470); TM('lbVelO', 'lbVelOT', 0.45, { color: 0xd8e2b8 }, 0x5d6630);
   TM('lbNeed', 'lbNeedT', 0.42, {}, 0xd8c8b0); TM('lbThrow', 'lbThrowT', 0.22, { side: THREE.DoubleSide, color: 0xfff8ec }, 0xf0e8d8); TM('lbLinen', 'lbLinenT', 0.4, { color: 0xfff8ec }, 0xf2ead8);
   TM('lbLeath', 'lbLeathT', 0.5, { color: 0x6a8a62 }, 0x3a4e34); TM('lbMahog', 'lbMahogT', 0.8, {}, 0x5a2a18);

@@ -1,10 +1,11 @@
 // ===================== 80 THE LAKE LIBRARY: LIFE (light through an October afternoon, the lamps and candles, sound, the globe, viewpoints, defineLoc) =====================
 // Time starts at 16:00 on 7 October (the sun 28 degrees up, almost straight in through the arches) and runs to dusk at about 19:00 and on
 // into the evening, when the candles in the sconces and the two lamps take over. It holds after 21:30.
+// (v52 lighting pass: day exposure is set separately by how much sun comes in, see lbEnvPost; a softer, warmer, high-key grade like Ollie's references)
 const LB_LOOK = [
-  { el: 30, ex: 0.62, gain: [1.04, 1.0, 0.94], lift: [0.006, 0.004, 0.0], gam: [1, 1, 1], sat: 1.08, con: 1.04, hz: 0.00022 },
-  { el: 12, ex: 0.66, gain: [1.07, 1.0, 0.9], lift: [0.008, 0.004, 0.0], gam: [1, 1, 1], sat: 1.1, con: 1.05, hz: 0.00026 },
-  { el: 3, ex: 0.8, gain: [1.1, 0.99, 0.86], lift: [0.01, 0.004, 0.002], gam: [1, 1, 1], sat: 1.12, con: 1.05, hz: 0.00032 },
+  { el: 30, ex: 1.0, gain: [1.06, 1.0, 0.9], lift: [0.008, 0.005, 0.001], gam: [0.97, 0.97, 0.99], sat: 1.1, con: 0.98, hz: 0.00022 },
+  { el: 12, ex: 1.0, gain: [1.08, 1.0, 0.88], lift: [0.008, 0.005, 0.001], gam: [0.97, 0.97, 0.99], sat: 1.12, con: 0.98, hz: 0.00026 },
+  { el: 3, ex: 0.85, gain: [1.1, 0.99, 0.86], lift: [0.01, 0.005, 0.002], gam: [0.97, 0.97, 0.99], sat: 1.12, con: 1.0, hz: 0.00032 },
   { el: -3, ex: 1.05, gain: [1.06, 0.99, 0.93], lift: [0.008, 0.006, 0.012], gam: [1, 1, 1], sat: 1.1, con: 1.05, hz: 0.0003 },
   { el: -10, ex: 1.55, gain: [1.04, 1.0, 0.96], lift: [0.004, 0.005, 0.012], gam: [1, 1, 1], sat: 1.06, con: 1.06, hz: 0.00025 }];
 function lbLookAt(el) { const K = LB_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t);
@@ -15,12 +16,14 @@ function lbEnvPost(el, sd, dt) {
   U.uLightOn.value.set(cand * 0.8, lamps * 0.6, 0, gal * 0.6); U.uPT0.value.setRGB(1.0, 0.82, 0.6); U.uPT1.value.setRGB(1.0, 0.88, 0.72); U.uPT2.value.setRGB(1, 1, 1); U.uPT3.value.setRGB(1.0, 0.88, 0.72);
   const fl = 0.88 + 0.12 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0);
   HALO_GRP.value.set(cand * 0.9 * fl, lamps * 0.9, 0, gal * 0.9);
-  for (const P of PLIGHTS) { const on = P.grp === 0 ? cand * fl : P.grp === 1 ? lamps : gal; P.L.intensity = on * P.mult; }
+  // how much direct sun comes in: the sun in front of the windows (they look along -Z) and high enough to clear the trees
+  const sunIn = sstep(0.12, 0.55, -sd.z) * sstep(1, 9, el) * (1 - gloom), dayFill = D * (1 - 0.45 * sunIn) * (1 - 0.3 * gloom);
+  for (const P of PLIGHTS) { const on = P.grp === 9 ? dayFill : P.grp === 0 ? cand * fl : P.grp === 1 ? lamps : gal; P.L.intensity = on * P.mult; }
   const M = MATS; if (M.lbShade) M.lbShade.emissiveIntensity = 0.05 + Math.max(lamps, gal) * 0.8; if (M.lbBulb) M.lbBulb.emissiveIntensity = 0.2 + 2.2 * Math.max(lamps, gal);
   if (M.lbFlame) M.lbFlame.emissiveIntensity = (S.string ? 1 : 0) * 4.0 * fl; if (M.lbWax) M.lbWax.emissiveIntensity = cand * 0.25;
   const LK = lbLookAt(el); U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
   U.uHazeDen.value = LK.hz * (1 + ENV.dark * 3);
-  renderer.toneMappingExposure = LK.ex * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1);
+  renderer.toneMappingExposure = LK.ex * lerp(1, lerp(0.8, 0.62, sunIn), D) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1);
 }
 // ---------- per frame: the globe, the breeze on the lake, its reflection, holding the evening ----------
 function lbUpdate(dt) {
@@ -72,8 +75,8 @@ defineLoc({
   lat: 45.87, lon: 6.13, tz: 2, bearing: LB.BEAR, doy: 280, startHour: 16.0, weather: 'clear', exposure: 1.0, morningHour: 10.0,
   // rooms (v50): the library and the daybed's alcove; three arched windows, each throwing a sunbeam
   rooms: { boxes: [{ a: [-6.12, 0, 2.7], b: [-5.5, 3.05, 5.5], walls: 'xyYzZ', ref: [-5.8, 1.0, 4.1] }, { a: [-5.5, 0, 0], b: [5.5, 7.8, 12], walls: 'xXyYzZ', ref: [0, 1.2, 5.0] }],
-    windows: LB.win.map(w => ({ room: 1, o: [w.c - w.w / 2, 0, 0], u: [w.w, 0, 0], v: [0, LB.SP + w.w / 2, 0], k: 1, beam: true })), gamma: 0.8, lo: 0.36, hi: 1.8, ao: 0.4, aoR: 0.4, aoMin: 0.45, beamK: 0.32 },
-  autoAO: { str: 0.4, r: 0.2 },
+    windows: LB.win.map(w => ({ room: 1, o: [w.c - w.w / 2, 0, 0], u: [w.w, 0, 0], v: [0, LB.SP + w.w / 2, 0], k: 1, beam: true })), gamma: 0.35, lo: 0.78, hi: 1.35, ao: 0.22, aoR: 0.35, aoMin: 0.72, beamK: 0.32 },
+  autoAO: { str: 0.28, r: 0.2 },
   site: { x0: -7, z0: -6, x1: 7, z1: 13 }, nav: { x0: -5.6, z0: 0.0, res: 0.1, nx: 112, nz: 120 }, plan: { x0: -10, z0: -6.5, x1: 10, z1: 12.8 },
   spotIds: ['lb-hall', 'lb-window', 'lb-daybed', 'lb-gallery', 'lb-overlook', 'lb-study', 'lb-view'], surfaceY: () => 0, walkable: (x, z) => lbWalk(x, z),
   stages: [['Unpacking the photo textures', 8, () => lbTexLoad()],
@@ -87,7 +90,7 @@ defineLoc({
   walkHint: 'Drag to look and tap the floor to walk. Tap the candles or a lamp to switch them, and the globe to spin it. ',
   groupNames: { string: 'Chandelier and candles', lanterns: 'Desk lamp', barlamps: 'Gallery lamp' }, sunsetLede: 'Sit in the blue bergère at the centre window and watch the October sun go down over the lake.', music: 'none', ambience: 'garden', quiet: true,
   soundInit: (c, loop) => lbSoundInit(c, loop), soundUpdate: t => lbSoundUpdate(t), soundTick: t => lbSoundTick(t), action: act => lbAction(act),
-  plights: [['lbChand', 11, 0, 1.3, 0xffc078], ['lbAlc', 4.2, 0, 0.7, 0xffb868], ['lbPierL', 3.4, 0, 0.55, 0xffb868], ['lbPierR', 3.4, 0, 0.55, 0xffb868], ['lbDesk', 4.0, 1, 0.65, 0xffc890], ['lbGal', 3.8, 3, 0.65, 0xffc890]],
+  plights: [['lbDay1', 12, 9, 0.36, 0xfff1dc], ['lbDay2', 11, 9, 0.26, 0xfff1dc], ['lbChand', 11, 0, 1.3, 0xffc078], ['lbAlc', 4.2, 0, 0.7, 0xffb868], ['lbPierL', 3.4, 0, 0.55, 0xffb868], ['lbPierR', 3.4, 0, 0.55, 0xffb868], ['lbDesk', 4.0, 1, 0.65, 0xffc890], ['lbGal', 3.8, 3, 0.65, 0xffc890]],
   envPost: (el, sd, dt) => lbEnvPost(el, sd, dt), qaKeys: [['hall', [0, 10.9]], ['window', [1.4, 2.7]], ['daybed', [-4.4, 4.1]], ['study', [-0.7, 8.7]]], qaWalk: [0, 10.9],
   rainCover: () => [-5.5, 0, 5.5, 12, 7.7], planImage: () => lbPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 3, sceneEnv: true, sceneEnvY: 2.0, sceneEnvX: 0, sceneEnvZ: 6.0, shadowR: 14
 });

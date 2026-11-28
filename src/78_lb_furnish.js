@@ -186,4 +186,6 @@ function lbChandelier() { const B = SB, M = MATS, x = 0, z = 6, y = 5.35, H = LB
     const b = (k + 1) / 8 * TAU, nx = x + Math.cos(b) * R, nz = z + Math.sin(b) * R; for (let j = 1; j < 8; j++) { const t = j / 8, px = lerp(tip[0], nx, t), pz = lerp(tip[2], nz, t), py = tip[1] - 0.02 - Math.sin(t * PI) * 0.12; B.add(new THREE.OctahedronGeometry(0.012, 0), M.lbCrystal, mtx(px, py, pz)); } }
   for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; B.add(new THREE.OctahedronGeometry(0.022, 0), M.lbCrystal, mtx(x + Math.cos(a) * 0.14, y - 0.06, z + Math.sin(a) * 0.14, 0, 0, 0, 0.6, 1.6, 0.6)); }
   B.add(new THREE.OctahedronGeometry(0.05, 0), M.lbCrystal, mtx(x, y - 0.42, z, 0, 0, 0, 0.7, 1.5, 0.7)); PL.lbChand = [x, y + 0.1, z]; hitBox('Chandelier', x, y + 0.2, z, 1.4, 0.8, 1.4, 'string'); }
-function lbFurnish() { lbDaybed(); lbWindowGroup(); lbGalleryCorner(); lbCentre(); lbStudy(); lbPaintings(); lbChandelier(); }
+function lbFurnish() { lbDaybed(); lbWindowGroup(); lbGalleryCorner(); lbCentre(); lbStudy(); lbPaintings(); lbChandelier();
+  // daylight fill (v52): the light the garden and sky throw in through 36 m2 of glass, as two soft lights in the room (country and Lisbon do the same)
+  PL.lbDay1 = [0, 2.7, 2.6]; PL.lbDay2 = [0, 3.0, 8.4]; }
