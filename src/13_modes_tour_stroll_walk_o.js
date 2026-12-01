@@ -45,6 +45,8 @@ function modeUpdate(dt) {
 function tourGo(i) {
   const prev = SPOTS[TOUR.i]; TOUR.i = (i + SPOTS.length) % SPOTS.length; TOUR.dwell = 0; const s = SPOTS[TOUR.i], to = poseOf(s);
   const from = { pos: camera.position.clone(), q: camera.quaternion.clone() };
+  // a spot marked cut (an upper floor, a roof) is reached by a cut, not a glide through the building (and left the same way)
+  if (s.cut || (prev && prev.cut)) { TOUR.anim = { from: { pos: to.pos.clone(), q: to.q.clone() }, to, path: null, len: 0, t: 0, dur: 0.05 }; uiPanel(); return; }
   const level = Math.abs(from.pos.y - (surfaceY(from.pos.x, from.pos.z) + 1.6)) < 0.8; let onFoot = level && navOK(from.pos.x, from.pos.z), sx = from.pos.x, sz = from.pos.z;
   // leaving a seat: walk from the spot's standing point rather than gliding through the furniture
   if (!onFoot && level && prev && prev.walk && navOK(prev.walk[0], prev.walk[1])) { onFoot = true; sx = prev.walk[0]; sz = prev.walk[1]; }
@@ -58,7 +60,7 @@ function easeIO(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3
 const _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _ev = new THREE.Euler(0, 0, 0, 'YXZ');
 function tourUpdate(dt) {
   const A = TOUR.anim;
-  if (!A) { if (TOUR.playing) { TOUR.dwell += dt; if (TOUR.dwell > 9) tourGo(TOUR.i + 1); } TOUR.oy *= Math.exp(-dt * 0.8); TOUR.op *= Math.exp(-dt * 0.8); const to = poseOf(SPOTS[TOUR.i]); camera.position.copy(to.pos); camera.quaternion.copy(to.q); if (TOUR.oy || TOUR.op) { _ev.set(TOUR.op, TOUR.oy, 0); camera.quaternion.multiply(_q1.setFromEuler(_ev)); } return; }
+  if (!A) { if (TOUR.playing) { TOUR.dwell += dt; if (TOUR.dwell > (LOC.tourDwell || 9)) tourGo(TOUR.i + 1); } TOUR.oy *= Math.exp(-dt * 0.8); TOUR.op *= Math.exp(-dt * 0.8); const to = poseOf(SPOTS[TOUR.i]); camera.position.copy(to.pos); camera.quaternion.copy(to.q); if (TOUR.oy || TOUR.op) { _ev.set(TOUR.op, TOUR.oy, 0); camera.quaternion.multiply(_q1.setFromEuler(_ev)); } return; }
   A.t += dt; const s = easeIO(clamp(A.t / A.dur, 0, 1));
   if (A.path) {
     const [x, z, hd] = pathAt(A.path, s * A.len); const w = sstep(0.8, 1, s);
