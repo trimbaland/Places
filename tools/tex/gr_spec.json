@@ -1,7 +1,7 @@
 {
  "out": "/home/claude/places/src/81_gr_tex_data.js",
  "var": "GR_TEXP",
- "title": "81 GRAND RIAD PHOTO TILES (Ollie's three sheets: zellige, zellige band, carved stucco, stucco frieze, painted cedar ceiling, carved cedar, tadelakt, pink render, mashrabiya; saffron damask, gold-embroidered silk, voile, sabra stripe, embroidered leather, Rabat carpet, kilim, brass tray, pierced brass; carved door, orange tree, Tamegroute glaze, date palm, olive, Koutoubia, fountain basin, abstract painting, capital band; and his two panoramas (keyed by gr_extra.py, as are the mashrabiya and pierced brass: run sheet.py, then gr_extra.py, then sheet.py again), the Atlas and the medina roofs. Plus tiles copied from Lisbon, Capri, Porto Cervo and Santorini)",
+ "title": "81 GRAND RIAD PHOTO TILES (Ollie's three sheets: zellige, zellige band, carved stucco, stucco frieze, painted cedar ceiling, carved cedar, tadelakt, pink render, mashrabiya; saffron damask, gold-embroidered silk, voile, sabra stripe, embroidered leather, Rabat carpet, kilim, brass tray, pierced brass; carved door, orange tree, Tamegroute glaze, date palm, olive, Koutoubia, fountain basin, abstract painting, capital band; and his two panoramas (keyed by gr_extra.py, as are the mashrabiya, the pierced brass and the palm, olive and orange tree cut-outs, re-keyed so no white backdrop is left between the leaves: run sheet.py, then gr_extra.py, then sheet.py again), the Atlas and the medina roofs. Plus tiles copied from Lisbon, Capri, Porto Cervo and Santorini)",
  "sheets": [
   {
    "file": "/mnt/user-data/uploads/c6ac1f4f-image.png",
@@ -171,23 +171,17 @@
    "minhole": 400
   },
   "orange": {
-   "mode": "cutout",
-   "size": 448,
-   "minhole": 20
+   "mode": "rawonly"
   },
   "glaze": {
    "mode": "seamless",
    "flat": 0.4
   },
   "palm": {
-   "mode": "cutout",
-   "size": 448,
-   "minhole": 15
+   "mode": "rawonly"
   },
   "olive": {
-   "mode": "cutout",
-   "size": 448,
-   "minhole": 25
+   "mode": "rawonly"
   },
   "minaret": {
    "mode": "cutout",
@@ -254,6 +248,9 @@
   "atlas": "/tmp/grtex/out_atlas.webp",
   "medina": "/tmp/grtex/out_medina.webp",
   "mashr": "/tmp/grtex/out_mashr.webp",
-  "pierce": "/tmp/grtex/out_pierce.webp"
+  "pierce": "/tmp/grtex/out_pierce.webp",
+  "palm": "/tmp/grtex/out_palm_rk.webp",
+  "olive": "/tmp/grtex/out_olive_rk.webp",
+  "orange": "/tmp/grtex/out_orange_rk.webp"
  }
 }

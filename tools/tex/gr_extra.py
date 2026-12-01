@@ -46,3 +46,16 @@ def lattice(name, out, alpha_fn, size=256):
 lum = lambda b: b[..., 0] * 0.3 + b[..., 1] * 0.59 + b[..., 2] * 0.11
 lattice('mashr', 'out_mashr.webp', lambda b: np.clip((0.86 - np.minimum(lum(b), b.min(2) + 0.1)) / 0.12, 0, 1), 512)
 lattice('pierce', 'out_pierce.webp', lambda b: np.clip((lum(b) - 0.12) / 0.12, 0, 1), 512)
+# re-keyed plant cut-outs (v54b): AI cut-outs keep white trapped between leaflets and a white fringe that shows as light lines against
+# the sky. Alpha from the distance to white in the darkest channel (leaves, bark and fruit all have one dark channel; the backdrop and
+# its fringe don't), the white un-mixed from partly covered pixels, one pixel shaved off, colour bled into the clear areas for the mips.
+def rekey_cut(name, out, size=448):
+    a = np.asarray(Image.open(f'raw_{name}.png').convert('RGB')).astype(np.float32) / 255
+    a = nd.gaussian_filter(a, (0.35, 0.35, 0)); d = 1 - a.min(2); sat = a.max(2) - a.min(2)
+    A = np.clip((d - 0.07) / 0.2, 0, 1); A = np.maximum(A, np.clip((sat - 0.1) / 0.15, 0, 1) * (d > 0.05)); A = A * A * (3 - 2 * A)
+    lab, k = nd.label(A > 0.02); sizes = nd.sum(np.ones_like(lab), lab, index=np.arange(k + 1)); A[np.isin(lab, np.where(sizes < 12)[0])] = 0   # specks
+    C = np.clip((a - (1 - A[..., None])) / np.maximum(A[..., None], 0.12), 0, 1)
+    A = A * (0.35 + 0.65 * nd.minimum_filter(A, 3))   # shave the outermost pixel
+    solid = A > 0.5; idx = nd.distance_transform_edt(~solid, return_distances=False, return_indices=True); C = np.where(solid[..., None], C, C[idx[0], idx[1]])
+    h = int(round(size * a.shape[0] / a.shape[1])); save_rgba(out, rs(C, size, h), rs(np.dstack([A] * 3), size, h)[..., 0]); print(out, size, h)
+for n in ['palm', 'olive', 'orange']: rekey_cut(n, f'out_{n}_rk.webp')
