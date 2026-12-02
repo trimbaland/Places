@@ -322,12 +322,7 @@ function initUI() {
   $('sitNow').onclick = sitDown;
   $('seatChips').innerHTML = LOC.seats().map((q, i) => `<button data-seat="${q.id}"${i ? '' : ' class="on"'}>${q.label}</button>`).join('');
   $('sunLede').innerHTML = 'The sun sets at <b id="sunsetAt"></b>. ' + LOC.sunsetLede;
-  const drawList = () => { const all = placesShown(LOC.id);
-    $('placeList').innerHTML = all.map(l => `<li><button class="spot" data-place="${l.id}">${l.name}${l.id === LOC.id ? ' <small>(you’re here)</small>' : ''}${isDraft(l.id) ? ' <small>(draft)</small>' : ''}</button></li>`).join('')
-      + `<li><button class="spot" data-drafts="1"><small>${showDrafts() ? 'Hide draft places' : 'Show draft places'}</small></button></li>`;
-    $('placeList').querySelectorAll('[data-place]').forEach(b => b.onclick = () => switchPlace(b.dataset.place));
-    $('placeList').querySelector('[data-drafts]').onclick = () => { showDrafts(!showDrafts()); drawList(); }; };
-  drawList();
+  $('placesBtn').onclick = openPlaces; $('morePlaces').onclick = openPlaces;
   document.querySelectorAll('#modes button[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
   $('sunBtn').onclick = () => openSheet('sheetSunset'); $('sun20').onclick = () => startSunsetMode('20'); $('sun10').onclick = () => startSunsetMode('10'); $('sunStop').onclick = stopSunsetMode; document.querySelectorAll('[data-seat]').forEach(b => b.onclick = () => { SEAT_CHOICE = b.dataset.seat; document.querySelectorAll('[data-seat]').forEach(x => x.classList.toggle('on', x === b)); }); $('sunsetAt').textContent = fmtTime(SUNSET_H);
   $('vrSunset').onclick = () => { startSunsetMode('20'); XR.ok ? xrStart() : vrStart(); };
@@ -370,8 +365,55 @@ function pickLocation() {
 function isDraft(id) { return typeof PLACE_DRAFTS !== 'undefined' && PLACE_DRAFTS.includes(id); }
 function showDrafts(v) { try { if (v !== undefined) localStorage.setItem('places-drafts', v ? '1' : '0'); return localStorage.getItem('places-drafts') === '1'; } catch (e) { return !!v; } }
 function placesShown(cur) { const d = showDrafts(); return Object.values(LOCS).filter(l => d || !isDraft(l.id) || l.id === cur); }
+// ---------- the place picker (v56) ----------
+// Places come in collections (GROUP in build.py), each with a picture (thumbs/<id>.webp, embedded by build.py). The phone shows
+// them as a grid of picture tiles in the Places sheet (the Places button in the bottom bar, or More → Choose a place) and in the
+// first-run picker; the headset panel's Places tab shows the same collections as pages of twelve tiles (14_xr_panel).
+const PLACE_GROUPS = [['sea', 'Sea & sun'], ['winter', 'Winter'], ['city', 'City life'], ['grand', 'Grand rooms']];
+const PICK = { f: 'all' };
+try { PICK.f = localStorage.getItem('places-filter') || 'all'; } catch (e) { }
+function placeGroup(l) { return l.group || 'grand'; }
+function placeGroupName(g) { const x = PLACE_GROUPS.find(q => q[0] === g); return x ? x[1] : g; }
+// the places shown, in collection order (then manifest order), optionally one collection only
+function placesIn(f, cur) {
+  const gi = g => { const i = PLACE_GROUPS.findIndex(x => x[0] === g); return i < 0 ? 99 : i; };
+  return placesShown(cur).map((l, i) => [l, i]).filter(([l]) => f === 'all' || placeGroup(l) === f).sort((a, b) => gi(placeGroup(a[0])) - gi(placeGroup(b[0])) || a[1] - b[1]).map(x => x[0]);
+}
+function placeFilters(cur) { const L = placesShown(cur); return [['all', 'All', L.length]].concat(PLACE_GROUPS.map(([k, n]) => [k, n, L.filter(l => placeGroup(l) === k).length]).filter(x => x[2] > 0)); }
+// pictures: thumbs.<hash>.js (THUMB_FILE, made by build.py) calls placeThumbs({id: dataURL}). Kept on window, not in an engine
+// global, so a place change inside the headset (which restores the engine's globals) doesn't drop them.
+function placeThumbs(m) { window.__placeThumbs = m; if (typeof XUI !== 'undefined') XUI.dirty = true;
+  document.querySelectorAll('.ptile[data-place]').forEach(t => { const u = m[t.dataset.place], ph = t.querySelector('.ph'); if (u && ph && !ph.style.backgroundImage) { ph.style.backgroundImage = `url(${u})`; const i = ph.querySelector('i'); if (i) i.remove(); } }); }
+function thumbOf(l) { const m = window.__placeThumbs; return (m && l && m[l.id]) || ''; }
+function thumbsLoad() { if (window.__placeThumbs) return Promise.resolve(); if (!window.__thumbP) window.__thumbP = (typeof THUMB_FILE === 'string' && THUMB_FILE && typeof loadScript === 'function' ? loadScript(THUMB_FILE) : Promise.resolve()).catch(() => { window.__thumbP = null; }); return window.__thumbP; }
+function pickFilterSet(f) { PICK.f = f; try { localStorage.setItem('places-filter', f); } catch (e) { } }
+const escH = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function placeGridHTML(cur) {
+  const F = placeFilters(cur); if (!F.some(x => x[0] === PICK.f)) PICK.f = 'all';
+  let h = '<div class="pfilt" role="tablist" aria-label="Collections">' + F.map(([k, n, c]) => `<button role="tab" data-pf="${k}" class="${PICK.f === k ? 'on' : ''}" aria-selected="${PICK.f === k}">${escH(n)}<small>${c}</small></button>`).join('') + '</div><div class="pgrid">';
+  let last = null;
+  for (const l of placesIn(PICK.f, cur)) {
+    const g = placeGroup(l), here = l.id === cur;
+    if (PICK.f === 'all' && g !== last) { h += `<div class="pgh">${escH(placeGroupName(g))}</div>`; last = g; }
+    const th = thumbOf(l);
+    h += `<button class="ptile${here ? ' here' : ''}" data-place="${l.id}" data-g="${g}"${here ? ' aria-current="true"' : ''}><span class="ph"${th ? ` style="background-image:url(${th})"` : ''}>${th ? '' : `<i>${escH(l.brand || l.name)}</i>`}${here ? '<em>You’re here</em>' : isDraft(l.id) ? '<em class="dr">Draft</em>' : ''}</span><b>${escH(l.name)}</b><span class="sub">${escH(l.short)}</span></button>`;
+  }
+  return h + `</div><button class="plink" data-drafts="1">${showDrafts() ? 'Hide draft places' : 'Show draft places'}</button>`;
+}
+function wirePlaceGrid(root, cur, onPick) {
+  const draw = () => { root.innerHTML = placeGridHTML(cur);
+    root.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { pickFilterSet(b.dataset.pf); draw(); });
+    root.querySelectorAll('[data-place]').forEach(b => b.onclick = () => onPick(b.dataset.place));
+    root.querySelector('[data-drafts]').onclick = () => { showDrafts(!showDrafts()); draw(); }; };
+  draw();
+}
+function openPlaces() {
+  thumbsLoad(); wirePlaceGrid($('placeGrid'), LOC.id, id => { if (id === LOC.id) { closeSheets(); return; } toast('Going to ' + ((LOCS[id] && LOCS[id].name) || id) + '…'); switchPlace(id); });
+  openSheet('sheetPlaces'); const sh = $('sheetPlaces'); sh.scrollTop = 0;
+}
 function showPicker() {
-  return new Promise(res => { const P = $('places'); P.innerHTML = '<h2>Where would you like to go?</h2>' + placesShown().map(l => `<button class="placeCard" data-id="${l.id}"><b>${l.name}</b><span>${l.blurb}</span></button>`).join(''); P.style.display = 'flex'; P.querySelectorAll('[data-id]').forEach(b => b.onclick = () => { P.style.display = 'none'; res(b.dataset.id); }); });
+  thumbsLoad(); return new Promise(res => { const P = $('places'); P.innerHTML = '<div class="pickWrap"><h2>Where would you like to go?</h2><div id="pickGrid"></div></div>'; P.style.display = 'block';
+    wirePlaceGrid(document.getElementById('pickGrid'), null, id => { P.style.display = 'none'; res(id); }); });
 }
 function applyLoc() {
   LAT = LOC.lat; LON = LOC.lon; TZ = LOC.tz; SEA_BEARING = LOC.bearing; ENV.doy = LOC.doy; ENV.hour = LOC.startHour; ENV.weather = LOC.weather;

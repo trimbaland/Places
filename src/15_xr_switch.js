@@ -12,7 +12,7 @@
 // into the new place. Outside the headset, switching still reloads the page.
 const SW = { snap: null, rnd: null, busy: false, switched: false, from: null };
 const SW_KEEP_LETS = new Set(['renderer', 'scene', 'camera', 'sunLight', 'hemi', 'skyMesh', 'skyMat', 'skyScene', 'pmrem', 'envRT', 'GL2', 'MAXANISO', 'LOC', 'LAST']);
-const SW_KEEP_CONSTS = new Set(['XR', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR']);
+const SW_KEEP_CONSTS = new Set(['XR', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK']);
 const swPlain = v => v && typeof v === 'object' && (Array.isArray(v) || v instanceof Map || v instanceof Set || Object.getPrototypeOf(v) === Object.prototype);
 function swCopy(v) {   // two levels: the object's own keys, and the contents of any plain array or object directly inside it
   if (Array.isArray(v)) return { t: 'a', ref: v, items: v.slice() };
@@ -105,6 +105,7 @@ function swTeardown() {
   const spare = SND.ctx || SND.spare, live = SND.live, tick = SND.tick, on = SND.on;   // the context waits as a spare until sndInit
   for (const k of Object.keys(SND)) delete SND[k]; Object.assign(SND, { ctx: null, spare, live, tick, on: false, ready: false, waves: [], voices: [], next: {}, music: null });
   swRestoreRenderer(); RNG = mulberry32(20270125); SPOTS = [];
+  if (CNZ.rt) SHU.tCloudN.value = CNZ.rt.texture;   // the sky's cloud noise (made once in initRenderer, after the snapshot; v56)
   return Object.assign(freed, { wasOn: on });
 }
 const swYield = () => new Promise(r => setTimeout(r, 0));     // window rAF may not run while the headset presents

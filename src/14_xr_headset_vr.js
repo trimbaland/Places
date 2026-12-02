@@ -91,7 +91,8 @@ async function xrStart() {
   xrPatchFrame(); xrBuildRig();
   renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFramebufferScaleFactor(XR_SCALE);
   try { await renderer.xr.setSession(s); } catch (e) { console.warn(e); toast('VR could not start: ' + (e && e.message || e)); try { s.end(); } catch (er) { } return; }
-  XR.fov = 0.25; XR.fovFloor = 0; xrSetFov(XR.fov); xrFrameRate(s);
+  try { XR.fovMax = localStorage.getItem('xr-edge') === 'sharp' ? 0 : 0.5; } catch (e) { XR.fovMax = 0.5; }
+  XR.fov = Math.min(0.25, XR.fovMax); XR.fovFloor = 0; xrSetFov(XR.fov); xrFrameRate(s);
   XR.session = s; XR.base = renderer.xr.getReferenceSpace(); XR.space = null; XR.on = true; XR.fade = 1; XR.last = 0; XR.t = 0;
   const [yaw] = yawPitchOf(camera.quaternion), sp = seatSpot || SPOTS.find(q => Math.hypot(q.p[0] - camera.position.x, q.p[1] - camera.position.z) < 0.5) || null;
   // arrive facing the way the seat or viewpoint faces (the flat view may have been dragged anywhere)
@@ -130,8 +131,10 @@ function xrFoveate(dt) {
   if (dt <= 0 || dt > 0.2 || XR.loading) return; const tgt = 1 / ((XR.session && XR.session.frameRate) || 72);
   XR.ft = XR.ft ? XR.ft * 0.94 + dt * 0.06 : tgt;
   if (XR.ft > tgt * 1.16) { XR.fSlow += dt; XR.fFast = 0; } else if (XR.ft < tgt * 1.04) { XR.fFast += dt; XR.fSlow = 0; } else { XR.fSlow = Math.max(0, XR.fSlow - dt); XR.fFast = 0; }
-  // capped at 0.75: level 1 renders the lens edges so coarsely that skies and water show square blocks
-  if (XR.fSlow > 0.7 && XR.fov < 0.75) { if (XR.t - XR.fDownT < 12) XR.fovFloor = Math.min(0.75, XR.fov + 0.25); XR.fov = Math.min(0.75, XR.fov + 0.25); XR.fSlow = 0; xrSetFov(XR.fov); }
+  // capped at 0.5 (v56; it was 0.75): the higher levels render the lens edges so coarsely that skies and water show square
+  // blocks, and the sky (where it shows most) is now much cheaper to draw. XR.fovMax is the panel's Edge detail setting.
+  const fm = XR.fovMax === undefined ? 0.5 : XR.fovMax;
+  if (XR.fSlow > 0.7 && XR.fov < fm) { if (XR.t - XR.fDownT < 12) XR.fovFloor = Math.min(fm, XR.fov + 0.25); XR.fov = Math.min(fm, XR.fov + 0.25); XR.fSlow = 0; xrSetFov(XR.fov); }
   else if (XR.fFast > 6 && XR.fov > XR.fovFloor) { XR.fov = Math.max(XR.fovFloor, XR.fov - 0.25); XR.fFast = 0; XR.fDownT = XR.t; xrSetFov(XR.fov); }
 }
 function xrLoop(t, frame) {

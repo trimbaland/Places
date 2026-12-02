@@ -138,5 +138,6 @@ function yieldFrame() { if (typeof XR !== 'undefined' && XR.on) return new Promi
 
 // ---------- places ----------
 const LOCS = {}; let LOC = null;
-function defineLoc(d) { LOCS[d.id] = d; }
+// a place's full definition replaces its manifest stub, but keeps the picker's fields from build.py (collection, thumbnail)
+function defineLoc(d) { const o = LOCS[d.id]; if (o && o.stub) for (const k of ['group', 'draft']) if (d[k] === undefined && o[k] !== undefined) d[k] = o[k]; LOCS[d.id] = d; }
 

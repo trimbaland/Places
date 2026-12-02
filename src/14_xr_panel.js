@@ -41,7 +41,39 @@ function xuiPlaceNow() {
 }
 // ---------- drawing ----------
 function xuiRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+// picture tiles for the Places tab (v56): the place's thumbnail filling the tile, its name over a dark fade at the bottom
+const XIMG = {};
+function xuiThumb(l) { const u = thumbOf(l); if (!u) { thumbsLoad(); return null; } let im = XIMG[l.id]; if (!im || im.src !== u) { im = XIMG[l.id] = new Image(); im.onload = () => { XUI.dirty = true; }; im.src = u; } return im.complete && im.naturalWidth ? im : null; }
+const XUI_GCOL = { sea: ['#1e5a70', '#d79a62'], winter: ['#1c2742', '#8ea6cf'], city: ['#3a2733', '#c0865a'], grand: ['#3a2a18', '#d6ae64'] };
+function xuiTile(c, b) {
+  const l = b.tile, hov = XUI.hov === b.id, fl = XUI.flash === b.id && XUI.t < XUI.flashT, r = 16;
+  c.save(); xuiRR(c, b.x, b.y, b.w, b.h, r); c.clip();
+  const im = xuiThumb(l);
+  if (im) { const ar = b.w / b.h, ia = im.naturalWidth / im.naturalHeight; let sw = im.naturalWidth, sh = im.naturalHeight, sx = 0, sy = 0;
+    if (ia > ar) { sw = sh * ar; sx = (im.naturalWidth - sw) / 2; } else { sh = sw / ar; sy = (im.naturalHeight - sh) / 2; }
+    c.drawImage(im, sx, sy, sw, sh, b.x, b.y, b.w, b.h); }
+  else { const gc = XUI_GCOL[placeGroup(l)] || XUI_GCOL.grand, g = c.createLinearGradient(0, b.y, 0, b.y + b.h); g.addColorStop(0, gc[0]); g.addColorStop(1, gc[1]); c.fillStyle = g; c.fillRect(b.x, b.y, b.w, b.h); }
+  const fade = c.createLinearGradient(0, b.y + b.h * 0.38, 0, b.y + b.h); fade.addColorStop(0, 'rgba(8,10,14,0)'); fade.addColorStop(1, 'rgba(8,10,14,0.88)'); c.fillStyle = fade; c.fillRect(b.x, b.y, b.w, b.h);
+  if (b.cf) { c.fillStyle = 'rgba(227,178,107,0.82)'; c.fillRect(b.x, b.y, b.w, b.h); }
+  else if (hov || fl) { c.fillStyle = fl ? 'rgba(255,243,220,0.35)' : 'rgba(255,255,255,0.14)'; c.fillRect(b.x, b.y, b.w, b.h); }
+  c.restore();
+  // border: gold for where you are, bright when pointed at
+  xuiRR(c, b.x + 1, b.y + 1, b.w - 2, b.h - 2, r); c.lineWidth = b.here ? 5 : hov ? 3 : 2; c.strokeStyle = b.here ? '#e3b26b' : hov ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.16)'; c.stroke();
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  const fit = (t, w, fs, wt) => { c.font = `${wt} ${fs}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; if (c.measureText(t).width <= w) return t; while (t.length > 3 && c.measureText(t + '…').width > w) t = t.slice(0, -1); return t.trimEnd() + '…'; };
+  if (b.cf) { c.fillStyle = '#1d1a14'; c.font = '700 24px system-ui, -apple-system, Segoe UI, Roboto, sans-serif'; c.textAlign = 'center'; c.fillText('Tap again to go', b.x + b.w / 2, b.y + b.h / 2 - 2);
+    c.font = '500 17px system-ui, sans-serif'; c.fillText(fit(l.brand || l.name, b.w - 20, 17, 500), b.x + b.w / 2, b.y + b.h / 2 + 24); return; }
+  // the full name ('Bar da Praia, Paraty') if it fits at 17-22 px, else the short brand ('Country House')
+  let nm = l.name || l.brand || '', fs = 22; c.font = `700 ${fs}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`;
+  while (fs > 17 && c.measureText(nm).width > b.w - 22) { fs--; c.font = `700 ${fs}px system-ui, -apple-system, Segoe UI, Roboto, sans-serif`; }
+  if (c.measureText(nm).width > b.w - 22 && l.brand) { nm = l.brand; fs = 22; }
+  c.fillStyle = '#f7f2e8'; c.fillText(fit(nm, b.w - 22, fs, 700), b.x + 11, b.y + b.h - 34);
+  c.fillStyle = 'rgba(247,242,232,0.72)'; c.fillText(fit(l.short || '', b.w - 22, 15, 500), b.x + 11, b.y + b.h - 13);
+  if (b.here || isDraft(l.id)) { const t = b.here ? 'You are here' : 'Draft'; c.font = '700 15px system-ui, sans-serif'; const tw = c.measureText(t).width + 18;
+    xuiRR(c, b.x + 9, b.y + 9, tw, 26, 13); c.fillStyle = b.here ? '#e3b26b' : 'rgba(0,0,0,0.6)'; c.fill(); c.fillStyle = b.here ? '#1d1a14' : '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, b.x + 9 + tw / 2, b.y + 22); }
+}
 function xuiBtn(c, b) {
+  if (b.tile) { xuiTile(c, b); return; }
   const hov = XUI.hov === b.id, fl = XUI.flash === b.id && XUI.t < XUI.flashT, on = b.on;
   xuiRR(c, b.x, b.y, b.w, b.h, Math.min(18, b.h / 2.6));
   c.fillStyle = fl ? '#fff3dc' : on ? (hov ? '#f0c886' : '#e3b26b') : hov ? 'rgba(255,255,255,0.24)' : b.dim ? 'rgba(255,255,255,0.04)' : 'rgba(255,255,255,0.1)'; c.fill();
@@ -81,9 +113,19 @@ function xuiLayout() {
     const opts = typeof LOC.xrOptions === 'function' ? LOC.xrOptions() : null; XUI.optLabel = opts && opts.length ? (LOC.xrOptionsLabel || 'This place') : '';
     if (opts && opts.length) xuiRow(B, P + 150, y0 + 392, cw - 150, 66, opts.map(o => ({ id: 'opt:' + o.id, label: o.label, on: !!o.on })));
   } else if (XUI.tab === 'places') {
-    const L = placesShown(LOC.id), cols = 2, bh = 92, gap = 12, bw = (cw - gap) / cols;
-    L.forEach((l, i) => { const cf = XUI.confirm === l.id && XUI.t < XUI.confirmT, here = l.id === LOC.id;
-      B.push({ id: 'pl:' + l.id, label: cf ? 'Tap again to go' : l.name, sub: here ? 'You are here' : cf ? l.name : (l.short || '') + (isDraft(l.id) ? ' · draft' : ''), on: here || cf, x: P + (i % cols) * (bw + gap), y: y0 + Math.floor(i / cols) * (bh + gap), w: bw, h: bh, fs: 25 }); });
+    // v56: collection chips, then pages of twelve picture tiles (4 x 3). The old list ran off the bottom of the panel once
+    // there were more than eight places, so the newest ones could not be reached in the headset.
+    const F = placeFilters(LOC.id); if (!F.some(x => x[0] === PICK.f)) PICK.f = 'all';
+    const L = placesIn(PICK.f, LOC.id), per = 12, pages = Math.max(1, Math.ceil(L.length / per));
+    if (XUI.pplace !== PICK.f) { XUI.pplace = PICK.f; const hi = L.findIndex(l => l.id === LOC.id); XUI.ppage = hi >= 0 ? Math.floor(hi / per) : 0; }
+    XUI.ppage = Math.min(Math.max(0, XUI.ppage || 0), pages - 1);
+    const pw = pages > 1 ? 196 : 0;
+    xuiRow(B, P, y0 - 8, cw - pw - (pw ? 12 : 0), 58, F.map(([k, n, c]) => ({ id: 'pf:' + k, label: n + '  ' + c, on: PICK.f === k, fs: 22 })), 9);
+    if (pages > 1) { B.push({ id: 'pp:-1', label: '‹', sub: (XUI.ppage + 1) + ' / ' + pages, x: W - P - pw, y: y0 - 8, w: 92, h: 58, dim: XUI.ppage === 0, fs: 30 });
+      B.push({ id: 'pp:1', label: '›', sub: 'more', x: W - P - 92, y: y0 - 8, w: 92, h: 58, dim: XUI.ppage >= pages - 1, fs: 30 }); }
+    const cols = 4, gap = 12, bw = (cw - gap * (cols - 1)) / cols, bh = 128, ty = y0 + 64;
+    L.slice(XUI.ppage * per, XUI.ppage * per + per).forEach((l, i) => { const cf = XUI.confirm === l.id && XUI.t < XUI.confirmT;
+      B.push({ id: 'pl:' + l.id, tile: l, here: l.id === LOC.id, cf, x: P + (i % cols) * (bw + gap), y: ty + Math.floor(i / cols) * (bh + gap), w: bw, h: bh }); });
   } else if (XUI.tab === 'views') {
     const all = SPOTS.concat(xrSeatSpots()); XUI.views = all;
     const per = 12, pages = Math.max(1, Math.ceil(all.length / per)); XUI.page = Math.min(XUI.page, pages - 1);
@@ -97,7 +139,8 @@ function xuiLayout() {
   } else if (XUI.tab === 'settings') {
     xuiRow(B, P + 220, y0, cw - 220, 74, [['auto', 'Automatic'], ['sit', 'Sitting'], ['stand', 'Standing']].map(([k, l]) => ({ id: 'pos:' + k, label: l, on: XR.posture === k })));
     xuiRow(B, P + 220, y0 + 96, cw - 220, 74, [{ id: 'adj:-2', label: 'Lower 2 cm' }, { id: 'adj:2', label: 'Raise 2 cm' }, { id: 'recentre', label: 'Recentre me' }]);
-    xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'drafts', label: showDrafts() ? 'Draft places shown' : 'Draft places hidden', on: showDrafts() }]);
+    xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'drafts', label: showDrafts() ? 'Draft places shown' : 'Draft places hidden', on: showDrafts() },
+      { id: 'edge', label: XR.fovMax === 0 ? 'Sharpest edges: on' : 'Sharpest edges: off', sub: XR.fovMax === 0 ? 'never lowers edge detail' : 'lowers it only if frames run late', on: XR.fovMax === 0, fs: 22 }]);
     B.push({ id: 'exit', label: 'Exit VR', x: P + 220, y: y0 + 300, w: 260, h: 74 });
   }
   XUI.btns = B;
@@ -109,7 +152,7 @@ function xuiDraw() {
   XUI.clock = fmtTime(ENV.hour); xuiLabel(c, XUI.clock, W - 30 - 130 - 12 - 190 - 20, 50, 30, '#e3b26b', 'right'); XUI.sndState = (SND.on ? 1 : 0) + (SND.ctx ? SND.ctx.state : '');
   const y0 = 180;
   if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); if (XUI.optLabel) xuiLabel(c, XUI.optLabel, 30, y0 + 425, 24); }
-  if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Places', 30, y0 + 229, 24);
+  if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Options', 30, y0 + 229, 24);
     xuiLabel(c, 'Each seat sets your eyes at its height. Sitting lifts you to standing height elsewhere.', 30, H - 36, 20, 'rgba(244,239,228,0.45)');
     // how smoothly it is running: if "late" stays above a few per cent, turning your head shows black at the edges
     const st = XR.st; XUI.statTxt = st && st.ready ? Math.round(st.fps) + ' fps · ' + (st.latePct < 0.5 ? 'none' : Math.round(st.latePct) + '%') + ' late · edge detail ' + (['full', 'high', 'medium', 'low'][Math.round(XR.fov / 0.25)] || 'low') : 'measuring…';
@@ -119,7 +162,6 @@ function xuiDraw() {
     for (const t of ['Your book plays in ElevenReader, in another tab of this browser window, and keeps going while you are in VR.',
       'To pause, play or skip: turn your right palm towards you and pinch to open the Quest menu. Its media controls run the book.',
       'Not playing yet? Exit VR, tap Open ElevenReader on the Places page, start your book, then come back to the Places tab and Start VR.']) { dot(y); y = xuiWrap(c, t, 60, y, W - 60 - 40, 23, 32, 'rgba(244,239,228,0.82)') + 14; } }
-  if (XUI.tab === 'places') xuiLabel(c, 'Changing place takes a few seconds. You stay in VR.', 30, H - 30, 20, 'rgba(244,239,228,0.45)');
   for (const b of XUI.btns) xuiBtn(c, b);
   XUI.panel.tex.needsUpdate = true; XUI.dirty = false; XUI.drawT = XUI.t;
 }
@@ -137,6 +179,8 @@ function xuiPress(b) {
   else if (k === 'w') setWeather(a);
   else if (k === 'opt') { try { if (typeof LOC.xrOption === 'function') LOC.xrOption(a); } catch (e) { console.warn(e); } }
   else if (k === 'pl') { if (a === LOC.id) return; if (XUI.confirm === a && XUI.t < XUI.confirmT) { XUI.confirm = null; placeSwap(a); } else { XUI.confirm = a; XUI.confirmT = XUI.t + 3.5; } }
+  else if (k === 'pf') { pickFilterSet(a); XUI.pplace = null; XUI.confirm = null; }
+  else if (k === 'pp') { XUI.ppage = (XUI.ppage || 0) + (+a); XUI.confirm = null; }
   else if (k === 'sp') { const s = (XUI.views || SPOTS).find(q => q.id === a); if (s) xrGoSpot(s); }
   else if (k === 'pg') XUI.page = Math.max(0, XUI.page + (+a));
   else if (k === 'pos') xrSetPosture(a);
@@ -144,6 +188,8 @@ function xuiPress(b) {
   else if (k === 'recentre') xrRecentre();
   else if (k === 'snd') { try { if (SND.on && SND.ctx && SND.ctx.state !== 'running') sndUnlock(); else soundToggle(); } catch (e) { } }
   else if (k === 'drafts') showDrafts(!showDrafts());
+  else if (k === 'edge') { XR.fovMax = XR.fovMax === 0 ? 0.5 : 0; try { localStorage.setItem('xr-edge', XR.fovMax === 0 ? 'sharp' : 'auto'); } catch (e) { }
+    if (XR.fov > XR.fovMax) { XR.fov = XR.fovMax; XR.fovFloor = Math.min(XR.fovFloor, XR.fovMax); xrSetFov(XR.fov); } }
   else if (k === 'duck') sndDuck(a);
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }

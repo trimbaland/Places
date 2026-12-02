@@ -67,3 +67,53 @@ function physSunJS(s, turb) {
   const P = PJ, h = PSKY.alt, bm = P.BM * (turb || 1), o = [0, P.Re + h, 0]; if (pjHit(o, s, P.Re) > 0) return [0, 0, 0];
   const cz = s[1], lR = P.Hr * pjCh(P.Re / P.Hr, h / P.Hr, cz), lM = P.Hm * pjCh(P.Re / P.Hm, h / P.Hm, cz);
   return [0, 1, 2].map(k => Math.exp(-(P.BR[k] * lR + bm * 1.11 * lM + P.BO[k] * lR * 1.5))); }
+// ---- tiling cloud noise (v56) ----
+// One 1024² texture made on the GPU at start-up and kept for the whole session, read by skyClouds() (03) instead of
+// value noise worked out per pixel: R = cloud shape (periodic Perlin fbm mixed with inverted Worley billows),
+// G/B = the shape's gradient (for lighting the side of each puff that faces the sun), A = a second Perlin fbm (detail,
+// wisps, cirrus, the Milky Way's mottling). Every octave wraps at the tile's edge, so the tile repeats without a seam;
+// it is mipmapped with anisotropic filtering, so clouds towards the horizon fade into soft texture instead of crawling.
+const CNZ = { res: 1024, rt: null, aniso: 4 };
+const CN_GLSL = `
+vec2 cnH(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973)); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.xx + p3.yz) * p3.zy); }
+float cnGrad(vec2 i, vec2 f, float per, float sd){ float a = cnH(mod(i, per) + sd).x * 6.2831853; return dot(vec2(cos(a), sin(a)), f); }
+float cnPerlin(vec2 p, float per, float sd){ vec2 i = floor(p), f = p - i, u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float a = cnGrad(i, f, per, sd), b = cnGrad(i + vec2(1.0, 0.0), f - vec2(1.0, 0.0), per, sd), c = cnGrad(i + vec2(0.0, 1.0), f - vec2(0.0, 1.0), per, sd), d = cnGrad(i + 1.0, f - 1.0, per, sd);
+  return mix(mix(a, b, u.x), mix(c, d, u.x), u.y) * 1.4142; }
+float cnWorley(vec2 p, float per, float sd){ vec2 i = floor(p), f = p - i; float d = 9.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) { vec2 o = vec2(float(x), float(y)); vec2 r = o + 0.15 + 0.7 * cnH(mod(i + o, per) + sd + 71.3) - f; d = min(d, dot(r, r)); }
+  return sqrt(d); }
+float cnFbm(vec2 uv, float per, float sd, int n){ float s = 0.0, a = 0.5, t = 0.0, q = per;
+  for (int k = 0; k < 7; k++) { if (k >= n) break; s += a * cnPerlin(uv * q, q, sd + float(k) * 13.7); t += a; a *= 0.5; q *= 2.0; } return s / t; }
+`;
+function cloudNoiseInit() {
+  if (CNZ.rt) { SHU.tCloudN.value = CNZ.rt.texture; return; }
+  const N = CNZ.res, half = renderer.capabilities.isWebGL2 || renderer.extensions.get('OES_texture_half_float') ? THREE.HalfFloatType : THREE.UnsignedByteType;
+  const cam = new THREE.Camera(), sc = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2)); quad.frustumCulled = false; sc.add(quad);
+  const vs = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+  // pass 1: shape and fbm at full precision
+  const raw = new THREE.WebGLRenderTarget(N, N, { type: half, format: THREE.RGBAFormat, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, stencilBuffer: false });
+  raw.texture.generateMipmaps = false;
+  quad.material = new THREE.ShaderMaterial({ vertexShader: vs, depthTest: false, depthWrite: false, fragmentShader: 'varying vec2 vUv;\n' + CN_GLSL + `
+void main(){ vec2 uv = vUv;
+  // Perlin fbm gives the clouds' layout, inverted Worley the round billows they are built from ('Perlin-Worley')
+  float pf = cnFbm(uv, 4.0, 0.0, 6) * 0.5 + 0.5;
+  float wf = (1.0 - cnWorley(uv * 8.0, 8.0, 3.0)) * 0.58 + (1.0 - cnWorley(uv * 16.0, 16.0, 5.0)) * 0.28 + (1.0 - cnWorley(uv * 32.0, 32.0, 9.0)) * 0.14;
+  float sh = clamp((pf - (1.0 - wf) * 0.62) / (1.0 - (1.0 - wf) * 0.62) * 0.9 + 0.12, 0.0, 1.0);
+  float fb = cnFbm(uv + 0.37, 8.0, 41.0, 7) * 0.5 + 0.5;
+  gl_FragColor = vec4(sh, 0.0, 0.0, fb); }` });
+  const prev = renderer.getRenderTarget(), tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setRenderTarget(raw); renderer.render(sc, cam);
+  // pass 2: the shape's gradient by central differences over ±2 texels, packed with the rest into a mipmapped 8-bit texture
+  const rt = new THREE.WebGLRenderTarget(N, N, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, depthBuffer: false, stencilBuffer: false, anisotropy: Math.min(CNZ.aniso, renderer.capabilities.getMaxAnisotropy()) });
+  rt.texture.generateMipmaps = true;
+  quad.material.dispose();
+  quad.material = new THREE.ShaderMaterial({ vertexShader: vs, depthTest: false, depthWrite: false, uniforms: { tR: { value: raw.texture } }, fragmentShader: `uniform sampler2D tR; varying vec2 vUv;
+void main(){ float e = 2.0 / ${N.toFixed(1)}; vec4 c = texture2D(tR, vUv);
+  float gx = texture2D(tR, vUv + vec2(e, 0.0)).r - texture2D(tR, vUv - vec2(e, 0.0)).r, gy = texture2D(tR, vUv + vec2(0.0, e)).r - texture2D(tR, vUv - vec2(0.0, e)).r;
+  vec2 g = vec2(gx, gy) / (2.0 * e);
+  gl_FragColor = vec4(c.r, clamp(0.5 + g / 96.0, 0.0, 1.0), c.a); }` });
+  renderer.setRenderTarget(rt); renderer.render(sc, cam); renderer.setRenderTarget(prev); renderer.toneMapping = tm;
+  quad.material.dispose(); quad.geometry.dispose(); raw.dispose();
+  CNZ.rt = rt; SHU.tCloudN.value = rt.texture;
+}

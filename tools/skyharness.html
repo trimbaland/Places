@@ -1,0 +1,52 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000}#view{display:block}</style></head><body>
+<!-- Sky-only test bench (v56): loads the built engine (dist/app.js; its boot waits at the place picker) and draws the engine's
+     sky with uniforms set from a sun elevation and weather, the way 10_time_sun_weather does. Driven by tools/skyrig.py. -->
+<canvas id="view"></canvas><div id="places"></div><div id="loading"><div id="lBar"></div><div id="lText"></div></div>
+<script src="three.min.js"></script>
+<script src="app.js"></script>
+<script>
+window.SKYH = {
+  init(w, h) {
+    const cv = document.getElementById('view'); cv.width = w; cv.height = h;
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false); renderer.outputEncoding = THREE.sRGBEncoding; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const t0 = performance.now(); if (typeof cloudNoiseInit === 'function') cloudNoiseInit(); this.genMs = performance.now() - t0;
+    physSkyInit(); SHU.uPhys.value = 0;
+    camera = new THREE.PerspectiveCamera(60, w / h, 0.1, 6000); camera.rotation.order = 'YXZ';
+    scene = new THREE.Scene();
+    skyMat = new THREE.ShaderMaterial({ uniforms: SHU, side: THREE.BackSide, depthWrite: false, extensions: { derivatives: true },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir=(modelMatrix*vec4(position,1.0)).xyz-cameraPosition; vec4 p=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); gl_Position=p.xyww; }',
+      fragmentShader: 'uniform float uTime;\n' + GLSL_NOISE + GLSL_SKY + GLSL_DITHER + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); gl_FragColor=vec4(skyFull(v,true),1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb = ditherOut(gl_FragColor.rgb); }' });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(4500, 40, 20), skyMat));
+    // a dark ground disc so the horizon reads
+    const g = new THREE.Mesh(new THREE.CircleGeometry(3000, 64), new THREE.MeshBasicMaterial({ color: 0x0a0c10 })); g.rotation.x = -Math.PI / 2; g.position.y = -30; scene.add(g);
+    return this.genMs;
+  },
+  // o: {el, az (sun), cloud, dark, streak, phys, look: [yawDeg, pitchDeg], fov, t (cloud drift seconds)}
+  draw(o) {
+    const el = o.el, sd = dirAzEl(o.az || 0, el); SHU.uSunDir.value.copy(sd);
+    SHU.uCloud.value = o.cloud === undefined ? 0.12 : o.cloud; SHU.uCloudDark.value = o.dark || 0; SHU.uCloudStreak.value = o.streak === undefined ? 0.5 : o.streak;
+    SHU.uCloudOff.value.set((o.t || 0) * 0.004, (o.t || 0) * 0.002);
+    const dayF = sstep(-10, 8, el), setF = sstep(28, 6, el) * sstep(-13, -3, el), nightF = sstep(-4, -14, el);
+    SHU.uDayF.value = dayF; SHU.uSetF.value = setF; SHU.uNightF.value = nightF;
+    const sc = sunColorRGB(el), si = 3.0 * sstep(-3, 4, el) * (1 - 0.75 * (o.dark || 0)) + 0.35 * sstep(-12, -2, el) * (1 - sstep(-2, 4, el));
+    SHU.uSunCol.value.setRGB(sc[0] * si, sc[1] * si, sc[2] * si);
+    const ec = el + 5, cs = sunColorRGB(ec), ci = 2.6 * sstep(-3, 4, ec) * (1 - 0.75 * (o.dark || 0)); SHU.uCloudSun.value.setRGB(cs[0] * ci, cs[1] * ci * 0.92, cs[2] * ci);
+    SHU.uMoonDir.value.copy(dirAzEl((o.az || 0) + 150, 30)); SHU.uSunR.value = 0.0058; SHU.uTime.value = 10;
+    SHU.uPhys.value = 0; if (o.phys) { physSkyUpdate(true); }
+    renderer.toneMappingExposure = (lerp(1.25, 0.6, sstep(-10, 12, el)) + setF * 0.08 + (o.dark || 0) * 0.15) * (o.ex || 1);
+    camera.fov = o.fov || 60; camera.aspect = renderer.domElement.width / renderer.domElement.height; camera.updateProjectionMatrix();
+    const [yw, pt] = o.look || [0, 20]; camera.position.set(0, 1.6, 0); camera.rotation.set(pt * DEG, yw * DEG, 0);
+    renderer.render(scene, camera); return renderer.domElement.toDataURL('image/png');
+  },
+  // GPU+CPU time of a full-screen sky frame (median of n, gl.finish after each)
+  perf(o, n) { this.draw(o); const gl = renderer.getContext(), t = []; for (let i = 0; i < (n || 9); i++) { const px = new Uint8Array(4); const t0 = performance.now(); renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - t0); } t.sort((a, b) => a - b); return +t[t.length >> 1].toFixed(1); },
+  noise() { // the noise texture itself (top-left 512x512 of mip 0) as an image, and a histogram of the shape channel
+    const N = CNZ.res, px = new Uint8Array(N * N * 4); renderer.readRenderTargetPixels(CNZ.rt, 0, 0, N, N, px);
+    const hist = new Array(10).fill(0); for (let i = 0; i < N * N; i++) hist[Math.min(9, px[i * 4] / 25.6 | 0)]++;
+    const cv = document.createElement('canvas'); cv.width = N; cv.height = N; const c = cv.getContext('2d'), im = c.createImageData(N, N);
+    for (let i = 0; i < N * N; i++) { const ch = this.ch || 0; im.data[i * 4] = im.data[i * 4 + 1] = im.data[i * 4 + 2] = px[i * 4 + ch]; im.data[i * 4 + 3] = 255; }
+    c.putImageData(im, 0, 0); return { url: cv.toDataURL('image/png'), hist: hist.map(x => +(x / N / N).toFixed(3)) };
+  }
+};
+</script></body></html>

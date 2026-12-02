@@ -10,7 +10,7 @@ const SHU = {
   uPoolCol: { value: new THREE.Color(1.0, 0.55, 0.24) }, uPT0: { value: new THREE.Color(1, 1, 1) }, uPT1: { value: new THREE.Color(1, 1, 1) }, uPT2: { value: new THREE.Color(1, 1, 1) }, uPT3: { value: new THREE.Color(1, 1, 1) }, uHazeCol: { value: new THREE.Color(0.5, 0.6, 0.7) }, uHazeSun: { value: new THREE.Color(0.8, 0.6, 0.4) },
   uHazeDen: { value: 0.0011 }, uHazeY0: { value: 0 }, uHazeK: { value: 0.01 }, uHazeInt: { value: 0 }, uHazeSunAmt: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uWind: { value: new THREE.Vector2(0.45, 0.89) }, uWindStr: { value: 1 },
   uPhys: { value: 0 }, tPhysSky: { value: null }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uDayF: { value: 1 }, uSetF: { value: 0 }, uNightF: { value: 0 }, uCloud: { value: 0.15 }, uCloudDark: { value: 0 },
-  uMoonDir: { value: new THREE.Vector3(0, 0.5, -1).normalize() }, uGalPole: { value: new THREE.Vector3(0.5, 0.25, 0.83).normalize() }, uMwK: { value: 0.35 }, uFlash: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uRain: { value: 0 }, uAmbCol: { value: new THREE.Color() }, uBounce: { value: new THREE.Color() }, uCloudSun: { value: new THREE.Color() }, uCloudStreak: { value: 0.5 }, uPlanet: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
+  uMoonDir: { value: new THREE.Vector3(0, 0.5, -1).normalize() }, uGalPole: { value: new THREE.Vector3(0.5, 0.25, 0.83).normalize() }, uMwK: { value: 0.35 }, uFlash: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uRain: { value: 0 }, uAmbCol: { value: new THREE.Color() }, uBounce: { value: new THREE.Color() }, uCloudSun: { value: new THREE.Color() }, uCloudStreak: { value: 0.5 }, tCloudN: { value: null }, uCirrus: { value: 1 }, uPlanet: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
   uGrOn: { value: 0 }, uGrLift: { value: new THREE.Vector3() }, uGrGain: { value: new THREE.Vector3(1, 1, 1) }, uGrGam: { value: new THREE.Vector3(1, 1, 1) }, uGrSat: { value: 1 }, uGrCon: { value: 1 },
   uArtK: { value: 0 }, uArtA: { value: new THREE.Color() }, uArtB: { value: new THREE.Color() }, uArtC: { value: new THREE.Color() }, uArtD: { value: new THREE.Color() }, uArtLb: { value: 0 }, uArtGc: { value: 0 }, uArtEx: { value: 1 }, uArtBw: { value: 0.09 }, uArtZr: { value: 0.55 }, uArtUp: { value: 0 }, uSunR: { value: 0.0058 }, uSunGl: { value: 0 }, uArtTi: { value: 0 }, uArtKn: { value: 0.35 },
   // rooms (18_rooms_light, v50): boxes, windows, the reference vector form factor per room, daylight and AO parameters
@@ -51,6 +51,9 @@ float specVar(vec3 N){ vec3 dx = dFdx(N), dy = dFdy(N); return min(0.25, 2.0 * m
 float powAA(float c, float e, float v){ float a2 = 2.0 / (e + 2.0) + v; float e2 = max(2.0 / a2 - 2.0, 1.0); return pow(c, e2) * (e2 + 2.0) / (e + 2.0); }
 `;
 const GLSL_SKY = `
+#if __VERSION__ >= 300 || defined(GL_OES_standard_derivatives)
+#define SKY_D 1
+#endif
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uDayF; uniform float uSetF; uniform float uNightF; uniform float uCloud; uniform float uCloudDark;
 uniform vec3 uMoonDir; uniform float uFlash; uniform vec2 uCloudOff; uniform vec3 uCloudSun; uniform float uCloudStreak; uniform vec3 uPlanet; uniform vec3 uGalPole; uniform float uMwK;
 uniform float uPhys; uniform sampler2D tPhysSky;
@@ -98,44 +101,131 @@ vec3 skyBase(vec3 v){
   c=mix(c,vec3(g)*vec3(0.92,0.96,1.0)*0.8,uCloudDark*0.65);
   return c;
 }
-vec4 skyClouds(vec3 v, bool hq){
-  if(v.y<0.005) return vec4(0.0);
-  vec2 p=v.xz/(v.y+0.15)*0.42; p=vec2(p.x*(1.0-0.5*uCloudStreak)+p.y*0.25*uCloudStreak,p.y*(1.0+0.9*uCloudStreak))+uCloudOff;
-  float n=hq?fbm5(p*1.25):fbm3(p*1.25);
-  float th=mix(0.70,0.24,uCloud);
-  float cov=smoothstep(th,th+0.2,n);
-  float n2=hq?fbm5(p*1.25+uSunDir.xz*0.22):fbm3(p*1.25+uSunDir.xz*0.22);
-  float light=clamp(0.55+(n-n2)*2.8,0.0,1.0);
-  vec3 amb=mix(vec3(0.012,0.016,0.03),vec3(0.50,0.56,0.66),uDayF)+vec3(0.025,0.03,0.045)*uNightF;
-  vec3 lit=uCloudSun*0.85+amb*0.6;
-  vec3 cc=mix(amb*0.5,lit,light);
-  float tws=pow(max(dot(normalize(v.xz+vec2(1e-5)),normalize(uSunDir.xz+vec2(1e-5))),0.0),2.0);
-  cc+=uCloudSun*tws*(1.0-light*0.4)*0.7*uSetF;
-  cc=mix(cc,cc*vec3(1.05,0.72,0.8)+vec3(0.18,0.04,0.1)*max(uDayF,0.3),uSetF*0.55);
-  float mu=max(dot(v,uSunDir),0.0); cc+=uCloudSun*pow(mu,12.0)*(1.0-cov)*0.9;
-  cc*=mix(1.0,0.42,uCloudDark);
-  cc+=uFlash*vec3(0.9,0.92,1.0)*1.5;
-  return vec4(cc,cov*smoothstep(0.0,0.09,v.y));
+// ---- clouds (v56): a tiling noise texture (CNZ, 37) instead of value noise worked out per pixel ----
+// The old clouds were five octaves of value noise smeared along the wind: shapeless at headset pixel density, and
+// expensive (ten noise calls per sky pixel). Now: a cumulus layer (Perlin-Worley shape, sampled with a cubic B-spline so
+// the big shapes stay smooth when magnified overhead, with two detail octaves eroding the edges), lit from the side that
+// faces the sun, darker where thick, glowing at thin edges near the sun, warm underneath when the sun is low, and fading
+// into the haze towards the horizon; and a thin, fibrous cirrus layer high up that stays lit after sunset.
+// Texture coordinates carry explicit gradients, so the mip level follows the pixel's real footprint (no sparkle).
+#if __VERSION__ >= 300
+#define CNT(c, a, b) textureGrad(tCloudN, c, a, b)
+#else
+#define CNT(c, a, b) texture2D(tCloudN, c)
+#endif
+uniform sampler2D tCloudN; uniform float uCirrus;
+const float CN_RES = 1024.0;
+vec4 cnBS(vec2 uv, vec2 gx, vec2 gy){ vec2 st = uv * CN_RES - 0.5, i = floor(st), f = st - i, f2 = f * f, f3 = f2 * f;
+  vec2 w0 = (-f3 + 3.0 * f2 - 3.0 * f + 1.0) / 6.0, w1 = (3.0 * f3 - 6.0 * f2 + 4.0) / 6.0, w2 = (-3.0 * f3 + 3.0 * f2 + 3.0 * f + 1.0) / 6.0, w3 = f3 / 6.0;
+  vec2 g0 = w0 + w1, g1 = w2 + w3, h0 = (i - 0.5 + w1 / g0) / CN_RES, h1 = (i + 1.5 + w3 / g1) / CN_RES;
+  return g0.y * (g0.x * CNT(h0, gx, gy) + g1.x * CNT(vec2(h1.x, h0.y), gx, gy)) + g1.y * (g0.x * CNT(vec2(h0.x, h1.y), gx, gy) + g1.x * CNT(h1, gx, gy)); }
+vec4 skyClouds(vec3 v, bool hq, vec3 skyC){
+  float vy = max(v.y, 0.0), mu = max(dot(v, uSunDir), 0.0);
+  vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+  // the cloud plane: distance in cloud-base heights, kept finite towards the horizon
+  vec2 p = v.xz / (vy + 0.12) * 0.5;
+  float sk = 1.0 + 0.8 * uCloudStreak; p = vec2(p.x / sk, p.y * (1.0 + 0.25 * uCloudStreak));
+  vec2 uvA = p * 0.3 + uCloudOff * 0.33;
+#ifdef SKY_D
+  vec2 gx = dFdx(uvA), gy = dFdy(uvA);
+#else
+  vec2 gx = vec2(0.0), gy = vec2(0.0);
+#endif
+  float cov = clamp(uCloud, 0.0, 1.0);
+  float reg = CNT(uvA * 0.19 + 0.53, gx * 0.19, gy * 0.19).a;
+  float th = mix(0.74, 0.06, pow(cov, 0.75)) - (reg - 0.5) * 0.5 * (1.0 - cov * 0.6);
+  vec4 A = hq ? cnBS(uvA, gx, gy) : CNT(uvA, gx, gy);
+  float dn = A.r - th;
+#ifdef SKY_D
+  if (dn < -0.24) return vec4(0.0);   // clear sky here: skip the detail (the gradients are explicit, so this branch is safe)
+#endif
+  const mat2 R1 = mat2(0.8, -0.6, 0.6, 0.8), R2 = mat2(-0.28, 0.96, -0.96, -0.28);
+  float d1 = CNT(R1 * uvA * 4.7 + 0.31, R1 * gx * 4.7, R1 * gy * 4.7).a;
+  float d2 = hq ? CNT(R2 * uvA * 17.0 + 0.71, R2 * gx * 17.0, R2 * gy * 17.0).a : 0.5;
+  float edge = 1.0 - smoothstep(0.0, 0.22, dn);
+  dn += ((d1 - 0.5) * 0.34 + (d2 - 0.5) * 0.16) * (0.35 + 0.65 * edge);
+  float al = smoothstep(-0.01, 0.11, dn), tk = smoothstep(0.0, 0.3, dn) * (0.6 + 0.4 * smoothstep(0.3, 0.7, A.r));
+  // light: the slope of the shape towards the sun (G/B hold its gradient), thickness, forward scattering at thin edges
+  vec2 gr = (A.gb - 0.5) * 96.0; vec2 sH = uSunDir.xz;
+  // low cloud falls into the Earth's shadow soon after sunset (about -1.5 degrees; a little later towards the sun, where it is far away)
+  float twv = max(dot(normalize(v.xz + vec2(1e-5)), normalize(sH + vec2(1e-5))), 0.0);
+  vec3 sunC = uCloudSun * smoothstep(-0.032, 0.012, uSunDir.y + 0.02 * twv * (1.0 - smoothstep(0.0, 0.3, vy)));
+  float side = clamp(0.5 - dot(gr, sH) * 0.022, 0.0, 1.0);
+  float sy = max(uSunDir.y, 0.0), low = 1.0 - smoothstep(0.03, 0.3, sy);
+  float tr = exp(-tk * mix(2.4, 1.2, low)) * mix(0.45, 1.35, side);
+  float hg = 0.04 + 0.4 * pow(mu, 8.0) + 1.3 * pow(mu, 60.0);
+  vec3 amb = mix(vec3(dot(skyC, lw)), skyC, 0.55) + mix(vec3(0.004, 0.005, 0.009), vec3(0.05, 0.055, 0.065), uDayF);
+  vec3 cc = amb * (0.95 - 0.4 * tk) + sunC * (tr * 0.38 + hg * (1.0 - tk) * 0.6);
+  cc += sunC * low * (1.0 - 0.6 * tk) * (0.25 + 0.5 * side) * 0.45;
+  cc = mix(cc, cc * vec3(1.04, 0.82, 0.86) + vec3(0.1, 0.02, 0.06) * max(uDayF, 0.3), uSetF * 0.4);
+  cc *= mix(1.0, 0.45, uCloudDark);
+  cc += uFlash * vec3(0.9, 0.92, 1.0) * 1.5;
+  // towards the horizon the clouds sink into the haze
+  float hz = 1.0 - smoothstep(0.0, 0.22, vy);
+  cc = mix(cc, skyC * 1.02, hz * 0.6);
+  return vec4(cc, al * smoothstep(0.004, 0.06, vy));
+}
+// cirrus: thin ice cloud about 8 km up, combed into fibres by the wind; the fibres bend and change direction from patch to patch
+// (a domain warp and a slowly turning comb), and the layer still catches the sun a few degrees after sunset
+vec3 skyCirrus(vec3 v, vec3 c, bool hq){
+  float amt = uCirrus * clamp(0.38 + uCloud * 0.5, 0.0, 0.8) * (1.0 - uCloudDark) * (1.0 - smoothstep(0.55, 0.9, uCloud));
+  float vy = max(v.y, 0.0);
+  vec2 pc = v.xz / (vy + 0.05) * 0.16 + uCloudOff * vec2(1.4, 0.4);
+  vec2 uvW = pc * 0.06 + 0.23;
+#ifdef SKY_D
+  vec2 wx = dFdx(uvW), wy = dFdy(uvW);
+#else
+  vec2 wx = vec2(0.0), wy = vec2(0.0);
+#endif
+  if (amt < 0.002) return c;
+  vec4 W = CNT(uvW, wx, wy); float wa = W.a, wb = W.r * 0.8 + 0.1, m = CNT(uvW * 0.43 + 0.41, wx * 0.43, wy * 0.43).r;
+  pc += (vec2(wa, wb) - 0.5) * 2.2;
+  float ang = 0.6 + (wa - wb) * 2.4; vec2 wd = vec2(cos(ang), sin(ang));
+  vec2 q = vec2(dot(pc, wd), dot(pc, vec2(-wd.y, wd.x)));
+  vec2 uvC = vec2(q.x * 0.33, q.y * 1.15) + 0.17;
+#ifdef SKY_D
+  vec2 gx = dFdx(uvC), gy = dFdy(uvC);   // before the branch below: derivatives are only defined in uniform control flow
+  if (m < 0.3) return c;
+#else
+  vec2 gx = vec2(0.0), gy = vec2(0.0);
+#endif
+  float c1 = CNT(uvC, gx, gy).a, c2 = hq ? CNT(uvC * vec2(2.3, 2.9) + 0.6, gx * vec2(2.3, 2.9), gy * vec2(2.3, 2.9)).a : 0.5;
+  float f = c1 * 0.7 + c2 * 0.3;
+  float d = smoothstep(0.5, 0.74, f) * (0.55 + 0.45 * smoothstep(0.6, 0.8, f)) * smoothstep(0.3, 0.6, m) * amt * smoothstep(0.0, 0.14, vy);
+  float mu = max(dot(v, uSunDir), 0.0); vec3 lw = vec3(0.2126, 0.7152, 0.0722);
+  vec3 cl = uCloudSun * (0.32 + 0.5 * pow(mu, 5.0)) + mix(vec3(dot(c, lw)), c, 0.5) * 0.9 + vec3(0.015, 0.016, 0.02) * uDayF;
+  return mix(c, cl, d * 0.72);
 }
 vec3 skyFull(vec3 v, bool hq){
   vec3 c=skyBase(v);
   if(v.y<0.0) c=mix(c,skyBase(vec3(v.x,0.0,v.z))*0.55,clamp(-v.y*5.0,0.0,1.0));
+  vec3 skyC=c;
+#ifdef SKY_D
+  vec3 dvx=dFdx(v), dvy=dFdy(v);
+  float pfw=max(length(abs(dvx)+abs(dvy)),1e-5);   // the pixel's size in radians (bigger in a headset's foveated edges)
+#else
+  vec3 dvx=vec3(0.0), dvy=vec3(0.0); float pfw=0.0015;
+#endif
   if(uNightF>0.01&&v.y>0.0){
     // the Milky Way's plane (pole uGalPole): sb is the sine of the galactic latitude, gq a point round the galactic equator
     vec3 gp=normalize(uGalPole); float sb=dot(v,gp); vec3 ga=normalize(cross(gp,vec3(0.0,0.0,1.0))+vec3(1e-4)); vec3 gb=cross(gp,ga); vec2 gq=vec2(dot(v,ga),dot(v,gb)); float band=exp(-sb*sb*30.0);
-    // stars (v48): random points on a grid over the six faces of a cube round the eye. The old latitude/longitude grid pinched overhead,
-    // crowding the zenith with stars stretched into needles. Each star is a soft spot about a pixel wide (so it doesn't shimmer in a
-    // headset), kept clear of its cell's edges; brightness follows the real counts (many faint, a few bright), and they crowd into the
-    // Milky Way. One cell per pixel and no loop: a loop over neighbouring cells cost far too much on the whole sky.
+    // stars (v48): random points on a grid over the six faces of a cube round the eye, brightness following the real counts and
+    // crowding into the Milky Way. v56: each star is at least about a pixel wide whatever the pixel's size (pfw), with its
+    // light spread to keep its brightness, so stars don't flicker or turn into hard single pixels in a headset; where pixels get
+    // so big that a star would spill out of its cell (the lenses' low-resolution edges) it fades instead of turning square.
     vec3 av=abs(v); vec2 fu; float fid;
     if(av.x>=av.y&&av.x>=av.z){fu=v.zy/av.x;fid=1.0+step(v.x,0.0);} else if(av.y>=av.z){fu=v.xz/av.y;fid=3.0+step(v.y,0.0);} else {fu=v.xy/av.z;fid=5.0+step(v.z,0.0);}
     vec2 g=fu*100.0; float rpc=0.00785/(1.0+0.6*dot(fu,fu)); vec2 id=floor(g); vec2 io=id+vec2(fid*37.0,-fid*23.0); float h=h21(io); float thr=0.035+0.07*band*min(uMwK,1.0); float u=h/thr;
-    vec2 sp=id+0.25+0.5*vec2(h21(io+3.1),h21(io+7.3)); float sw=min(0.0011,rpc*0.12); float d=length(g-sp)*rpc;
+    vec2 sp=id+0.25+0.5*vec2(h21(io+3.1),h21(io+7.3)); float d=length(g-sp)*rpc;
+    float sw0=0.00045, swp=max(sw0,pfw*0.62), sw=min(swp,rpc*0.11);
     float tw=0.85+0.15*sin(uTime*(2.0+u*9.0)+h*500.0)*(1.0-0.6*v.y); vec3 tint=mix(vec3(0.72,0.82,1.0),vec3(1.0,0.84,0.66),h21(io+11.1));
-    vec3 st=tint*exp(-d*d/(sw*sw))*min(pow(max(u,0.0008),-0.8),400.0)*0.12*tw*step(h,thr)*(0.0011*0.0011)/(sw*sw);
-    // the Milky Way's glow: mottled star clouds (noise skewed off the lattice, which drew streaks along the band) and a soft dust lane
-    float cl=vn(gq*4.0+vec2(sb*6.0,-sb*9.0))*0.5+vn(gq*9.0+vec2(-sb*13.0,sb*7.0)+3.7)*0.3+vn(gq*21.0+vec2(sb*25.0,sb*18.0)+9.1)*0.2;
-    float dust=smoothstep(0.5,0.78,vn(gq*11.0+vec2(sb*30.0,-sb*22.0)+31.0))*exp(-pow((sb-0.01)*28.0,2.0))*0.55;
+    vec3 st=tint*exp(-d*d/(sw*sw))*min(pow(max(u,0.0008),-0.8),400.0)*0.12*tw*step(h,thr)*(0.0011*0.0011)/(swp*swp);
+    // the Milky Way's glow: mottled star clouds and a soft dust lane, from the cloud texture's fbm (smooth when magnified)
+    vec2 mq=gq*0.55+vec2(sb*0.9,-sb*1.3)+0.13;
+    // mq is linear in v, so its screen derivatives come from v's (taken above, outside this branch)
+    vec2 mgx=vec2(0.55*dot(dvx,ga)+0.9*dot(dvx,gp),0.55*dot(dvx,gb)-1.3*dot(dvx,gp)), mgy=vec2(0.55*dot(dvy,ga)+0.9*dot(dvy,gp),0.55*dot(dvy,gb)-1.3*dot(dvy,gp));
+    vec4 M1=CNT(mq,mgx,mgy); float cl=M1.a*0.55+CNT(mq*3.1+0.37,mgx*3.1,mgy*3.1).a*0.45; cl=clamp((cl-0.32)*1.9,0.0,1.0);
+    float dust=smoothstep(0.38,0.62,M1.r)*exp(-pow((sb-0.01)*28.0,2.0))*0.6;
     float mw=(band*0.5+exp(-sb*sb*140.0)*0.5)*(0.3+0.9*cl)*(1.0-dust);
     c+=(st+vec3(0.05,0.05,0.057)*mw*uMwK)*uNightF*smoothstep(-0.02,0.12,v.y);
     float md=dot(v,uMoonDir); float mr=0.0135;
@@ -146,12 +236,18 @@ vec3 skyFull(vec3 v, bool hq){
   }
   { vec3 sr=normalize(cross(uSunDir,vec3(0.0,1.0,0.0))); vec3 su=cross(sr,uSunDir); vec3 dv=v-uSunDir; vec2 q=vec2(dot(dv,sr),dot(dv,su));
     q.y/=mix(1.0,0.8,smoothstep(0.03,0.0,uSunDir.y)); float r=length(q)/uSunR;
-    float disc=smoothstep(1.0,0.9,r)*smoothstep(-0.003,0.002,v.y); float limb=1.0-0.4*(1.0-sqrt(max(0.0,1.0-r*r)));
+    float aa=max(pfw/uSunR,0.1);   // the disc's edge is about a pixel wide
+    float disc=(1.0-smoothstep(1.0-aa,1.0,r))*smoothstep(-0.003,0.002,v.y); float limb=1.0-0.4*(1.0-sqrt(max(0.0,1.0-r*r)));
     c+=uSunCol*disc*limb*26.0; c+=uSunCol*exp(-r*0.55)*uSunGl*smoothstep(-0.004,0.003,v.y);
-    float lowS=smoothstep(0.2,0.02,uSunDir.y)*smoothstep(-0.12,-0.01,uSunDir.y);
-    if(lowS>0.0&&v.y>0.0){ float ang=atan(q.y,q.x+(q.x>=0.0?1e-4:-1e-4)); float rr=length(q); float ray=vn(vec2(ang*9.0,1.0)+vec2(uCloudOff.x*4.0,0.0))*vn(vec2(ang*23.0,3.0)); c+=uSunCol*ray*exp(-rr*3.5)*lowS*0.22*(0.3+uCloud); } }
+    // crepuscular rays (v56): soft and only near a low sun, and only when there is cloud to cast them. The old ones (value noise of
+    // the angle round the sun) reached right across the sky as straight wedges, all day long where the sun stays low (Lyngen).
+    float lowS=smoothstep(0.2,0.02,uSunDir.y)*smoothstep(-0.07,-0.005,uSunDir.y);
+    if(lowS>0.0&&v.y>0.0){ float ang=atan(q.y,q.x+(q.x>=0.0?1e-4:-1e-4)); float sep=acos(clamp(dot(v,uSunDir),-1.0,1.0));
+      float ray=smoothstep(0.35,0.75,vn(vec2(ang*7.0,1.0)+vec2(uCloudOff.x*3.0,0.0))*0.65+vn(vec2(ang*17.0,3.0))*0.35);
+      c+=uSunCol*ray*exp(-sep*sep/0.05)*lowS*0.12*smoothstep(0.08,0.4,uCloud)*smoothstep(0.0,0.08,v.y); } }
   c+=vec3(1.0,0.96,0.88)*exp(-(1.0-dot(v,uPlanet))*3.0e5)*2.5*smoothstep(-0.03,-0.11,uSunDir.y)*step(0.0,v.y);
-  vec4 cl=skyClouds(v,hq); c=mix(c,cl.rgb,cl.a);
+  c=skyCirrus(v,c,hq);
+  vec4 cl=skyClouds(v,hq,skyC); c=mix(c,cl.rgb,cl.a);
   c+=uFlash*vec3(0.5,0.55,0.7)*0.4;
   return c;
 }
@@ -431,14 +527,17 @@ function initRenderer() {
   hemi = new THREE.HemisphereLight(0x8fb4e0, 0x9a8a68, 0.35); scene.add(hemi);
   applyQuality();
   // sky
+  cloudNoiseInit();
+  // the direction is normalised per pixel, not per vertex: interpolating unit vectors across the sphere's big triangles bent the
+  // sky's gradients slightly at every edge (v56)
   skyMat = new THREE.ShaderMaterial({
-    uniforms: SHU, side: THREE.BackSide, depthWrite: false,
-    vertexShader: 'varying vec3 vDir; void main(){ vDir=normalize((modelMatrix*vec4(position,1.0)).xyz-cameraPosition); vec4 p=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); gl_Position=p.xyww; }',
+    uniforms: SHU, side: THREE.BackSide, depthWrite: false, extensions: { derivatives: true },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir=(modelMatrix*vec4(position,1.0)).xyz-cameraPosition; vec4 p=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); gl_Position=p.xyww; }',
     fragmentShader: 'uniform float uTime;\n' + GLSL_NOISE + GLSL_SKY + GLSL_DITHER + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); gl_FragColor=vec4(skyFull(v,true),1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb = ditherOut(gl_FragColor.rgb); }'
   });
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(4500, 40, 20), skyMat); skyMesh.frustumCulled = false; skyMesh.renderOrder = -10; scene.add(skyMesh);
   const envMatSky = new THREE.ShaderMaterial({
-    uniforms: SHU, side: THREE.BackSide, depthWrite: false,
+    uniforms: SHU, side: THREE.BackSide, depthWrite: false, extensions: { derivatives: true },
     vertexShader: 'varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
     fragmentShader: 'uniform float uTime;\n' + GLSL_NOISE + GLSL_SKY + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); vec3 c=skyFull(v,false); if(v.y<0.0) c=mix(c,vec3(0.06,0.09,0.1)*(uDayF+0.05)+c*0.3,clamp(-v.y*3.0,0.0,1.0)); gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}'
   });

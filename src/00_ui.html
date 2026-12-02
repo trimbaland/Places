@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bar da Praia · Paraty</title>
 <style>
-:root{--turq:#2E9E98;--turq-d:#1f7a75;--lime:#A6CE39;--amber:#F2A541;--sea:#0B3C49;--ink:#12343B;--sub:#40656b;--panel:rgba(240,248,246,.92);--line:rgba(18,52,59,.14);--chip:rgba(240,248,246,.86);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ink:#E3F1EE;--sub:#9ec0c1;--panel:rgba(8,33,40,.9);--line:rgba(227,241,238,.14);--chip:rgba(8,33,40,.82);color-scheme:dark}}
-:root[data-theme="dark"]{--ink:#E3F1EE;--sub:#9ec0c1;--panel:rgba(8,33,40,.9);--line:rgba(227,241,238,.14);--chip:rgba(8,33,40,.82);color-scheme:dark}
+:root{--solid:#eef6f4;--turq:#2E9E98;--turq-d:#1f7a75;--lime:#A6CE39;--amber:#F2A541;--sea:#0B3C49;--ink:#12343B;--sub:#40656b;--panel:rgba(240,248,246,.92);--line:rgba(18,52,59,.14);--chip:rgba(240,248,246,.86);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--solid:#0a2329;--ink:#E3F1EE;--sub:#9ec0c1;--panel:rgba(8,33,40,.9);--line:rgba(227,241,238,.14);--chip:rgba(8,33,40,.82);color-scheme:dark}}
+:root[data-theme="dark"]{--solid:#0a2329;--ink:#E3F1EE;--sub:#9ec0c1;--panel:rgba(8,33,40,.9);--line:rgba(227,241,238,.14);--chip:rgba(8,33,40,.82);color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--sea)}
 *,*::before,*::after{box-sizing:border-box}
@@ -83,7 +83,36 @@ body[data-place="paris"] #loading{background:linear-gradient(180deg,#141a33 0%,#
 #topbar .chip,#topbar .icon{flex:0 0 auto;white-space:nowrap}
 @media (max-width:470px){#wxTxt{display:none}#topbar .brand{max-width:40vw}}
 body[data-place="paris"] #topbar .brand{font-size:15px;padding:7px 9px 6px}
-#places{z-index:30;background:#0B3C49;gap:12px}#places h2{font-size:20px;margin:0 0 6px;color:#E3F1EE}
+#places{z-index:30;background:#0B3C49;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px calc(env(safe-area-inset-bottom,0px) + 28px)}#places h2{font-size:21px;margin:0 0 12px;color:#E3F1EE}
+.pickWrap{max-width:720px;margin:0 auto}
+/* the place picker (v56): collection chips, then a grid of picture tiles; the same grid in the Places sheet and the first-run picker */
+#sheetPlaces{max-height:88vh;padding-top:10px}
+#sheetPlaces h2{position:sticky;top:-10px;z-index:2;margin:0 -16px;padding:10px 16px 6px;background:var(--solid)}
+.pfilt{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px;position:sticky;top:30px;z-index:2;background:var(--solid);margin:0 -16px 6px;padding-left:16px;padding-right:16px;box-shadow:0 6px 8px -8px rgba(0,0,0,.25)}
+#places .pfilt{position:static;background:none;margin:0 0 8px;padding:2px 0 8px}
+.pfilt::-webkit-scrollbar{display:none}
+.pfilt button{flex:0 0 auto;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;font-weight:650;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.pfilt button small{font-weight:600;font-size:12px;opacity:.6}
+.pfilt button.on{background:var(--turq);color:#fff;border-color:transparent}.pfilt button.on small{opacity:.85}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.pgh{grid-column:1/-1;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sub);margin:8px 2px -2px}
+.pgh:first-child{margin-top:0}
+.ptile{position:relative;display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--chip);min-height:0}
+.ptile .ph{position:relative;display:block;aspect-ratio:16/10;background:#1b3a44 center/cover no-repeat}
+.ptile[data-g="sea"] .ph{background-color:#2a6f86}.ptile[data-g="winter"] .ph{background-color:#3a4a6a}.ptile[data-g="city"] .ph{background-color:#5a3d3a}.ptile[data-g="grand"] .ph{background-color:#5e4a2a}
+.ptile .ph i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:rgba(255,255,255,.85);padding:8px;text-align:center}
+.ptile .ph em{position:absolute;left:8px;top:8px;font-style:normal;font-size:12px;font-weight:700;padding:3px 8px;border-radius:10px;background:var(--lime);color:#14301a}
+.ptile .ph em.dr{background:rgba(0,0,0,.55);color:#fff}
+.ptile b{font-size:14.5px;line-height:1.25;padding:8px 10px 0}
+.ptile .sub{font-size:12.5px;line-height:1.3;color:var(--sub);padding:2px 10px 10px}
+.ptile.here{border-color:var(--lime);box-shadow:0 0 0 2px var(--lime) inset}
+.ptile:active{transform:scale(.98)}
+.plink{display:block;margin:14px auto 2px;border:0;background:transparent;color:var(--sub);font-size:13px;min-height:40px}
+#places .ptile{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#E3F1EE}#places .ptile .sub,#places .pgh,#places .plink{color:#9ec0c1}
+#places .pfilt button{border-color:rgba(255,255,255,.2);color:#E3F1EE}
+.seg button.pl{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-left:4px;background:var(--sea);color:#E3F1EE}
+:root[data-theme="dark"] .seg button.pl{background:#1d5a68}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .seg button.pl{background:#1d5a68}}
 .placeCard{width:min(420px,90vw);text-align:left;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#E3F1EE;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:4px}.placeCard b{font-size:18px}.placeCard span{color:#9ec0c1}
 .plist{list-style:none;margin:0;padding:0}.plist li{border-bottom:1px solid var(--line)}.plist small{color:var(--sub);font-weight:500}
 body[data-place="paris"] .brand,body[data-place="paris"] #loading .board{font-family:"Didot","Bodoni MT","Playfair Display",Georgia,serif;font-style:italic;color:#e8c872;background:#5e1726;border-color:#c9a24a}
@@ -123,7 +152,7 @@ body.clean #topbar, body.clean #sunChip, body.clean #minimap, body.clean #stick,
 <canvas id="minimap"></canvas>
 <div id="stick"><div id="knob"></div></div>
 <div id="panel"></div>
-<nav id="modes"><div class="seg"><button data-mode="walk">Walk</button><button data-mode="tour">Tour</button><button id="sunBtn" class="sun">Sit</button></div></nav>
+<nav id="modes"><div class="seg"><button data-mode="walk">Walk</button><button data-mode="tour">Tour</button><button id="sunBtn" class="sun">Sit</button><button id="placesBtn" class="pl" aria-label="Places: go somewhere else"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" opacity=".9"/></svg>Places</button></div></nav>
 <div id="scrim"></div>
 <section class="sheet" id="sheetTime" aria-label="Time and weather">
   <h2>Time and weather <button class="close">Done</button></h2>
@@ -141,10 +170,14 @@ body.clean #topbar, body.clean #sunChip, body.clean #minimap, body.clean #stick,
   <h3>Or watch the sunset from your seat</h3>
   <div class="rowline"><button class="btn" id="sun20">Over 20 minutes</button><button class="btn" id="sun10">Over 10 minutes</button></div>
 </section>
+<section class="sheet" id="sheetPlaces" aria-label="Places">
+  <h2>Places <button class="close">Done</button></h2>
+  <div id="placeGrid"></div>
+</section>
 <section class="sheet" id="sheetMenu" aria-label="More">
   <h2>More <button class="close">Done</button></h2>
   <h3>Places</h3>
-  <ul id="placeList" class="plist"></ul>
+  <button class="btn wide" id="morePlaces">Choose a place…</button>
   <h3>Go to a spot</h3>
   <ul id="spotList"></ul>
   <h3>Audiobook</h3>

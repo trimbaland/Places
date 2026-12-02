@@ -62,6 +62,7 @@ async function boot() {
   await yieldFrame(); await yieldFrame();
   document.getElementById('loading').classList.add('gone'); setTimeout(() => document.getElementById('loading').remove(), 900);
   if (QA) setupQA();
+  setTimeout(() => thumbsLoad(), QA ? 0 : 2500);   // the picker's pictures, once the place is up (v56)
 }
 // ---------- QA harness (only with ?qa) ----------
 function setupQA() {
