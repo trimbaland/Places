@@ -38,15 +38,15 @@ function grLanState(el, dt) {
 function grEnvPost(el, sd, dt) {
   physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb;
   // the sky drawn brighter than the physical sky that lights the scene: from a shaded courtyard the square of evening sky looks luminous
-  { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8; SHU.uPhys.value = base * lerp(1.15, 2.6, GR.inK || 0) * lerp(1, 0.75, sstep(-6, -12, el)); }
+  { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8, dk = sstep(-8, 2, el); SHU.uPhys.value = base * lerp(1.1, lerp(1.1, 2.3, dk), GR.inK || 0); }
   const T = physSunJS(s, turb), sunI = 3.0, up = sstep(-1.2, 0.6, el);
   SHU.uSunCol.value.setRGB(T[0] * sunI * up, T[1] * sunI * up, T[2] * sunI * up);
-  if (el > -2.5) { const m = Math.max(T[0], T[1], T[2], 1e-4); sunLight.color.setRGB(T[0] / m, T[1] / m, T[2] / m); sunLight.intensity = 2.4 * up * Math.min(1, m * 1.15) * (1 - 0.78 * ENV.dark) * lerp(1, 0.8, GR.inK || 0); }
+  if (el > -2.5) { const m = Math.max(T[0], T[1], T[2], 1e-4); sunLight.color.setRGB(T[0] / m, T[1] / m, T[2] / m); sunLight.intensity = 2.7 * up * Math.min(1, m * 1.15) * (1 - 0.78 * ENV.dark); }
   const zen = physSkyJS([0, 1, 0], s, turb), ring = [0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * TAU, e = 0.42; return physSkyJS([Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)], s, turb); });
   const avg = [0, 1, 2].map(c => (zen[c] * 2 + ring.reduce((t, r) => t + r[c], 0)) / 8), night = sstep(-4, -14, el);
   hemi.color.setRGB(avg[0] * 0.85 + 0.004 * night, avg[1] * 0.85 + 0.006 * night, avg[2] * 0.85 + 0.013 * night);
   hemi.groundColor.setRGB(avg[0] * 0.62 + T[0] * 0.22 * up, avg[1] * 0.5 + T[1] * 0.16 * up, avg[2] * 0.42 + T[2] * 0.12 * up);
-  const LK = GR.look = grLookAt(el), U = SHU; hemi.intensity = LK.am * lerp(1, 0.5, GR.inK || 0); U.uAmbCol.value.setRGB(hemi.color.r * 0.9 * hemi.intensity, hemi.color.g * 0.9 * hemi.intensity, hemi.color.b * 0.9 * hemi.intensity);
+  const LK = GR.look = grLookAt(el), U = SHU; { const tw = sstep(-1.5, -6, el) * (1 - 0.35 * sstep(-9, -15, el)), hl = (hemi.color.r + hemi.color.g + hemi.color.b) / 3; hemi.color.lerp(new THREE.Color(hl, hl, hl), 0.3 * tw); hemi.intensity = LK.am * (1 + 2.4 * tw); } U.uAmbCol.value.setRGB(hemi.color.r * 0.9 * hemi.intensity, hemi.color.g * 0.9 * hemi.intensity, hemi.color.b * 0.9 * hemi.intensity);
   U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
   U.uArtK.value = LK.k; U.uArtA.value.setRGB(...LK.A); U.uArtB.value.setRGB(...LK.B); U.uArtC.value.setRGB(...LK.C); U.uArtD.value.setRGB(...LK.D); U.uArtLb.value = 0.1; U.uArtGc.value = LK.Gc; U.uArtBw.value = LK.Bw; U.uArtZr.value = LK.Zr; U.uArtUp.value = LK.Up; U.uArtTi.value = LK.Ti; U.uArtKn.value = LK.Kn; U.uSunR.value = 0.0085; U.uSunGl.value = 0.22 * sstep(14, 2, el);
   const hs = Math.hypot(sd.x, sd.z) || 1, hx = sd.x / hs, hz = sd.z / hs, ce = Math.cos(1.5 * DEG), se = Math.sin(1.5 * DEG);
@@ -54,8 +54,8 @@ function grEnvPost(el, sd, dt) {
   U.uHazeCol.value.setRGB(hA[0], hA[1], hA[2]); U.uHazeSun.value.setRGB(hT[0], hT[1], hT[2]); U.uHazeSunAmt.value = 1; U.uHazeDen.value = 0.00028 * (1 + ENV.dark * 2); U.uHazeY0.value = 0; U.uHazeK.value = 1 / 900; U.uHazeInt.value = 1;
   // inside the courtyard or the salon the eye opens up a little (the walls keep the sky's light out)
   const cp = camera.position, inK = cp.y < 7.5 && Math.abs(cp.x) < 5.6 && cp.z > -12.6 && cp.z < 6.4 ? 1 : 0, snap = typeof QA_STATE !== 'undefined' && QA_STATE.freeze; GR.inK = snap || GR.inK === undefined ? inK : GR.inK + (inK - GR.inK) * Math.min(1, dt * 1.5);
-  renderer.toneMappingExposure = (el > 0 ? lerp(0.6, 0.47, sstep(0, 14, el)) : lerp(0.6, 2.1, sstep(0, -10, el))) * LK.ex * lerp(1, 1.75, GR.inK) * (GR.listen ? 0.85 : 1) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
-  { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(120 + (h - 21.5) * 9, clamp(18 + (h - 21.5) * 7, 6, 45)); U.uMoonDir.value.copy(md); if (el < -2.5) { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.62, 0.72, 1.0); sunLight.intensity = 0.32 * night; } }
+  renderer.toneMappingExposure = (el > 0 ? lerp(0.6, 0.47, sstep(0, 14, el)) : lerp(0.6, 2.1, sstep(0, -10, el))) * LK.ex * lerp(1, 1.3, GR.inK * sstep(-7, 1, el)) * (GR.listen ? 0.85 : 1) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
+  { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(120 + (h - 21.5) * 9, clamp(18 + (h - 21.5) * 7, 6, 45)); U.uMoonDir.value.copy(md); if (el < -2.5) { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.6, 0.7, 1.0); sunLight.intensity = 0.15 * night; } }
   // the place's own lights
   const S = ENV.sw, dark = clamp(1 - sstep(-3, 6, el), 0, 1), fl = 0.88 + 0.12 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0);
   const lanF = grLanState(el, dt), cand = (S.lanterns !== false ? 1 : 0) * (0.35 + 0.65 * dark), chand = (S.barlamps !== false ? 1 : 0) * (0.25 + 0.75 * dark);
@@ -67,7 +67,7 @@ function grEnvPost(el, sd, dt) {
   if (M.grBulb) M.grBulb.emissiveIntensity = 0.25 + 1.3 * chand; if (M.grCrystal) M.grCrystal.emissiveIntensity = 0.18 * chand; if (M.grWinGlow) M.grWinGlow.emissiveIntensity = 0.7 * chand * dark; if (M.grVoile) M.grVoile.emissiveIntensity = 0.12 * chand * dark;
   if (M.grWinL) M.grWinL.emissiveIntensity = 1.4 * sstep(0, -6, el); if (M.grKout) M.grKout.emissiveIntensity = 0.55 * sstep(-2, -7, el);
   // the uplights in the fountain and the pool come on a little after the lanterns
-  { const tu = el < -3.6 || GR.listen ? 1 : 0; GR.upV = snap ? tu : (GR.upV || 0) + (tu - (GR.upV || 0)) * Math.min(1, dt * 0.4); } if (GR.waterU) { GR.waterU.uUp.value = 0.16 * GR.upV; GR.waterU.uUpP.value = 0.45 * GR.upV; }
+  { const tu = el < -3.6 || GR.listen ? 1 : 0; GR.upV = snap ? tu : (GR.upV || 0) + (tu - (GR.upV || 0)) * Math.min(1, dt * 0.4); } if (GR.waterU) { GR.waterU.uUp.value = 0.16 * GR.upV; GR.waterU.uUpP.value = 0.26 * GR.upV; }
   // the far views: the photos carry their own light; by night they turn to dark blue, with a scatter of lit windows in the medina
   const day = sstep(-1, 6, el), blue = sstep(1, -4, el) * (1 - sstep(-6, -12, el)), nk = sstep(-6, -13, el);
   const kA = [lerp(1.0, 1.06, 1 - day) * (1 - blue) * (1 - nk) + 0.42 * blue + 0.05 * nk, (1 - blue) * (1 - nk) * 0.98 + 0.46 * blue + 0.06 * nk, (1 - blue) * (1 - nk) * 1.0 + 0.7 * blue + 0.11 * nk];
@@ -153,13 +153,20 @@ function grAfterMerge() { GR.ready = true; GR.warm = 4; SCENV.ok = true; SCENV.k
 defineLoc({
   id: 'riad', name: 'The Grand Riad, Marrakech', short: 'A palace riad at dusk, the lanterns coming on', brand: 'Grand Riad', title: 'The Grand Riad · Royal Mansour, Marrakech',
   blurb: 'A private palace inside a palace: a zellige courtyard open to the sky, two storeys of carved cedar galleries, a fountain, a deep banquette in a tall arched iwan, the chandelier in the salon through open cedar doors, and a roof terrace over the medina towards the Koutoubia and the snowy Atlas. The lanterns light one by one as the sky goes from apricot to deep blue.',
-  lat: 31.626, lon: -8.0, tz: 1, bearing: GR.BEAR, doy: 90, startHour: 16.5, weather: 'clear', exposure: 1.0, morningHour: 9.5,
+  lat: 31.626, lon: -8.0, tz: 1, bearing: GR.BEAR, doy: 90, startHour: 14.5, weather: 'clear', exposure: 1.0, morningHour: 9.5,
   autoAO: { str: 0.3, r: 0.2 },
+  // daylight falls off from the openings: the sky well over the courtyard (at the eave), the iwan's arch, the salon's three arches and its door
+  rooms: { boxes: [{ a: [-1.25, 0, 3.75], b: [1.25, 6.0, 6.2], walls: 'xXyYZ', ref: [0, 1.1, 4.0] }, { a: [-3.6, 0, -3.6], b: [3.6, 8.45, 3.6], walls: 'xXyzZ', ref: [0, 1.1, 0] },
+      { a: [-3.6, 0, -12.4], b: [3.6, 5.4, -5.8], walls: 'xXyYzZ', ref: [0, 1.1, -9.1] }],
+    windows: [{ room: 0, o: [-1.25, 0, 3.75], u: [2.5, 0, 0], v: [0, 5.4, 0], k: 1 }, { room: 1, o: [-2.9, 7.95, -2.9], u: [5.8, 0, 0], v: [0, 0, 5.8], k: 1 },
+      { room: 2, o: [-3.0, 0, -12.4], u: [1.4, 0, 0], v: [0, 4.2, 0], k: 1 }, { room: 2, o: [-0.7, 0, -12.4], u: [1.4, 0, 0], v: [0, 4.2, 0], k: 1 }, { room: 2, o: [1.6, 0, -12.4], u: [1.4, 0, 0], v: [0, 4.2, 0], k: 1 },
+      { room: 2, o: [-1.0, 0, -5.8], u: [2.0, 0, 0], v: [0, 3.6, 0], k: 0.6 }],
+    gamma: 0.7, lo: 0.36, hi: 1.7, ao: 0.42, aoR: 0.34, aoMin: 0.45 },
   site: { x0: -6, z0: -13, x1: 6, z1: 7 }, nav: { x0: -5.3, z0: -12.5, res: 0.1, nx: 106, nz: 190 }, plan: { x0: -11, z0: -34.5, x1: 11, z1: 11 },
   spotIds: ['gr-court', 'gr-seat', 'gr-fountain', 'gr-gallery', 'gr-salon', 'gr-roof'], surfaceY: () => 0, walkable: (x, z) => grWalk(x, z),
   stages: [['Unpacking the zellige', 8, () => grTexLoad()],
     ['Carving the plaster', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); grMats(); physSkyInit(); }],
-    ['Raising the arcades', 12, () => { grArcades(); grGalleries(); grWalls(); grIwan(); grSalonWall(); grFountain(); grMass(); grRoof(); grColliders(); }],
+    ['Raising the arcades', 12, () => { grCovers(); grArcades(); grGalleries(); grWalls(); grIwan(); grSalonWall(); grFountain(); grMass(); grRoof(); grColliders(); }],
     ['Hanging the lanterns', 10, () => { grIwanFurnish(); grCourtFurnish(); grSalon(); grRoofFurnish(); grLanterns(); }],
     ['The garden and the medina', 12, () => { grOutside(); }]],
   afterMerge: () => grAfterMerge(), update: dt => grUpdate(dt), spots: () => grSpots(), tourDwell: 20,
@@ -169,11 +176,11 @@ defineLoc({
   walkHint: 'Drag to look and tap the floor to walk. Tap a lantern to switch the lanterns, the candles on the tray, or the salon\'s chandelier.',
   groupNames: { string: 'Lanterns', lanterns: 'Candles', barlamps: 'Chandelier' }, sunsetLede: 'Sit in the iwan with a glass of mint tea and watch the sky over the courtyard go from apricot to deep blue as the lanterns come on.', music: 'none', ambience: 'riad', quiet: true,
   soundInit: (c, loop) => grSoundInit(c, loop), soundUpdate: t => grSoundUpdate(t), soundTick: t => grSoundTick(t), action: act => grAction(act),
-  plights: [['grCourtW', 7.5, 0, 0.16, 0xffb070], ['grCourtE', 7.5, 0, 0.16, 0xffb070], ['grAlc', 4.2, 1, 0.22, 0xffb468], ['grSalon', 8.0, 3, 0.22, 0xffc890]],
+  plights: [['grCourtW', 7.5, 0, 0.16, 0xffb070], ['grCourtE', 7.5, 0, 0.16, 0xffb070], ['grAlc', 4.2, 1, 0.22, 0xffb468], ['grSalon', 5.5, 3, 0.26, 0xffc890]],
   envPost: (el, sd, dt) => grEnvPost(el, sd, dt), qaKeys: [['court', [0, 2.55]], ['fountain', [0.35, -1.62]], ['salon', [0, -8.0]], ['arcade', [4.4, -2.5]]], qaWalk: [0, 2.55],
   rainCover: () => [-5.3, -12.4, 5.3, 6.2, 4.4], planImage: () => grPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 3, sceneEnv: true, sceneEnvY: 1.7, sceneEnvX: 0, sceneEnvZ: 0, shadowR: 16,
-  timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['dusk', 'Dusk'], ['night', 'Night']], get timeMap() { return { afternoon: 16.5, golden: SUNSET_H - 0.9, dusk: SUNSET_H - 0.5, night: SUNSET_H + 1.7 }; },
-  xrTimes: () => [['Afternoon', 16.5], ['Golden hour', SUNSET_H - 0.9], ['Dusk', SUNSET_H - 0.5], ['Night', SUNSET_H + 1.7]],
+  timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['dusk', 'Dusk'], ['night', 'Night']], get timeMap() { return { afternoon: 14.5, golden: SUNSET_H - 0.9, dusk: SUNSET_H - 0.5, night: SUNSET_H + 1.7 }; },
+  xrTimes: () => [['Afternoon', 14.5], ['Golden hour', SUNSET_H - 0.9], ['Dusk', SUNSET_H - 0.5], ['Night', SUNSET_H + 1.7]],
   get duskRange() { return [SUNSET_H - 0.5, SUNSET_H + 0.5]; }, duskLabel: 'Replay the dusk moment',
   xrOptionsLabel: 'Listening', xrOptions: () => [{ id: 'on', label: 'Listening mode on', on: !!GR.listen }, { id: 'off', label: 'Off', on: !GR.listen }], xrOption: id => grListen(id === 'on')
 });

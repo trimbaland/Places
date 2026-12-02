@@ -3,16 +3,14 @@
 function grCushion(B, mat, x, y, z, w, h, d, ry, rx, rz) { B.add(grRB(w, h, d, Math.min(h, d) * 0.45, 3), mat, mtx(x, y, z, rx || 0, ry || 0, rz || 0)); }
 // a citrus tree in a big green Tamegroute pot: lathe pot, bark trunk, a crown of small leaf cards cut from Ollie's orange tree, real oranges
 function grCitrus(B, x, y, z, s, seed) { const M = MATS, R = grRng(seed || 7), P = kitP(B, x, y, z, R() * TAU);
-  P(latheG([[0, 0], [0.22, 0], [0.26, 0.04], [0.33, 0.2], [0.36, 0.38], [0.34, 0.52], [0.3, 0.58], [0.34, 0.6], [0.35, 0.64], [0.3, 0.64], [0.28, 0.6], [0, 0.6]].map(p => [p[0] * s, p[1] * s]), 28), M.grGlaze, 0, 0, 0);
-  P(new THREE.CircleGeometry(0.29 * s, 20).rotateX(-PI / 2), M.grDark, 0, 0.6 * s, 0);
-  const th = 0.62 * s, top = th + 1.0 * s; P(lbTubeLike([[0, th, 0], [0.02 * s, th + 0.45 * s, 0.01 * s], [-0.01 * s, top, 0.02 * s]], [0.045 * s, 0.03 * s]), M.grBark, 0, 0, 0);
-  const cy = top + 0.42 * s, rx = 0.6 * s, ry = 0.52 * s, n = Math.round(80 * s * s);
-  for (let i = 0; i < n; i++) { const u = R() * TAU, v = Math.acos(1 - 2 * R()), rr = 0.75 + 0.25 * R(), px = Math.sin(v) * Math.cos(u) * rx * rr, py = Math.cos(v) * ry * rr, pz = Math.sin(v) * Math.sin(u) * rx * rr;
-    const w = (0.26 + 0.12 * R()) * s, u0 = 0.12 + R() * 0.56, v0 = 0.45 + R() * 0.36, g = planeUV(w, w, [u0, v0, u0 + 0.2, v0 + 0.2]);
-    P(g, M.grOrangeC, px, cy + py, pz, (R() - 0.5) * 1.2, u + PI / 2 + (R() - 0.5), (R() - 0.5) * 0.8); }
-  for (let i = 0; i < Math.round(16 * s); i++) { const u = R() * TAU, v = 0.4 + R() * 1.8, px = Math.sin(v) * Math.cos(u) * rx * 0.92, py = Math.cos(v) * ry * 0.92, pz = Math.sin(v) * Math.sin(u) * rx * 0.92;
-    P(new THREE.SphereGeometry(0.038 * s, 10, 8), M.grOrangeF, px, cy + py, pz); }
-  aoBlob(x, z, 0.42 * s, 0.42 * s, 0.5); return { x, z, top: cy + ry }; }
+  // the pot: open at the top, its inner wall going down to the soil (a closed lathe top sat on the soil and z-fought)
+  P(latheG([[0, 0], [0.22, 0], [0.26, 0.04], [0.33, 0.2], [0.36, 0.38], [0.34, 0.52], [0.3, 0.58], [0.34, 0.6], [0.35, 0.64], [0.3, 0.645], [0.285, 0.6], [0.275, 0.5]].map(p => [p[0] * s, p[1] * s]), 28), M.grGlaze, 0, 0, 0);
+  P(new THREE.CircleGeometry(0.282 * s, 24).rotateX(-PI / 2), M.grSoil || M.grDark, 0, 0.545 * s, 0);
+  const th = 0.55 * s, top = th + 0.95 * s; P(lbTubeLike([[0, th, 0], [0.02 * s, th + 0.45 * s, 0.01 * s], [-0.01 * s, top, 0.02 * s]], [0.045 * s, 0.03 * s]), M.grBark, 0, 0, 0);
+  // the crown: Ollie's orange tree's whole crown (its natural cut-out edge) on four crossed planes, 45 degrees apart
+  const w = 1.36 * s, h = 0.93 * s, cy = top - 0.2 * s + h / 2;
+  for (let i = 0; i < 4; i++) P(planeUV(w, h, [0.03, 0.355, 0.97, 0.995]), M.grOrangeC, 0, cy, 0, 0, i * PI / 4 + R() * 0.2, 0);
+  aoBlob(x, z, 0.42 * s, 0.42 * s, 0.5); return { x, z, top: cy + h / 2 }; }
 function lbTubeLike(pts, r, seg, rad) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2]))), n = seg || 16, k = rad || 8, g = new THREE.TubeGeometry(c, n, 1, k, false);
   const p = g.attributes.position; for (let i = 0; i <= n; i++) { const t = i / n, rr = Array.isArray(r) ? lerp(r[0], r[1], t) : r, cp = c.getPointAt(t); for (let j = 0; j <= k; j++) { const q = i * (k + 1) + j; p.setXYZ(q, cp.x + (p.getX(q) - cp.x) * rr, cp.y + (p.getY(q) - cp.y) * rr, cp.z + (p.getZ(q) - cp.z) * rr); } }
   g.computeVertexNormals(); return g; }
@@ -154,7 +152,7 @@ function grSalon() {
     B.add(sp.capsB, M.grWallS, null); B.add(sp.capsF, M.grRenderR, null); B.add(sp.sides, M.grGebs, null);
     for (const A of GR.arches) { B.add(grArchStrip(grHorse(A.c, A.jt, grHR(A.a0, A.a1) + 0.01, 26), 0.1, 0.33, 1), M.grZB, mtx(0, 0, S.z1 + 0.005)); B.add(grArchStrip(grHorse(A.c, A.jt, grHR(A.a0, A.a1) + 0.01, 26), 0.1, 0.33, -1), M.grZB, mtx(0, 0, S.wz - 0.005)); } }
   // voile curtains in each arch, gathered towards the jambs (they stir in the breeze: grVoile's shader)
-  for (const A of GR.arches) for (const s of [-1, 1]) { const w = 0.42, h = 4.3, n = 14, g = new THREE.PlaneGeometry(w, h, n, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getY(i) + h / 2) / h, pinch = 1 - 0.62 * Math.exp(-Math.pow((t - 0.3) / 0.1, 2)); const x0 = p.getX(i), xs = s * w / 2 - (s * w / 2 - x0) * pinch; p.setX(i, xs); p.setZ(i, Math.sin(x0 / w * n * 0.5 * PI) * 0.03 * (0.6 + 0.4 * pinch)); }
+  for (const A of GR.arches) for (const s of [-1, 1]) { const w = 0.42, h = 4.3, n = 14, g = new THREE.PlaneGeometry(w, h, n, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const t = (p.getY(i) + h / 2) / h, pinch = 1 - 0.62 * Math.exp(-Math.pow((t - 0.3) / 0.1, 2)); const x0 = p.getX(i), xs = s * w / 2 - (s * w / 2 - x0) * pinch; p.setX(i, xs); p.setZ(i, Math.sin(x0 / w * n * 0.5 * PI) * 0.055 * (0.6 + 0.4 * pinch)); }
     g.computeVertexNormals(); B.add(g, M.grVoile, mtx(A.c + s * (0.7 - w / 2 - 0.02), h / 2, S.z1 - 0.12)); }
   // the doors from the courtyard: two cedar leaves cut to the arch, swung open into the salon, painted panels and brass studs
   { const Dw = GR.door, r = grHR(-Dw.w / 2, Dw.w / 2), P = grHorse(0, Dw.jt, r, 30), half = s => { const sh = new THREE.Shape(); if (s < 0) { sh.moveTo(-Dw.w / 2, 0); sh.lineTo(0, 0); P.filter(p => p[0] <= 0.001).forEach((p, i) => sh.lineTo(p[0], p[1])); sh.lineTo(-Dw.w / 2, 0); }
@@ -207,16 +205,20 @@ function grRoofFurnish() {
   { const g = new THREE.PlaneGeometry(L + 0.34, D + 0.38); g.rotateX(-PI / 2); P(g, M.grLinen, 0, ph, 0); const g2 = new THREE.PlaneGeometry(L + 0.34, D + 0.38); g2.rotateX(PI / 2); P(g2, M.grLinen, 0, ph - 0.003, 0);
     for (const [w, x, z, r] of [[L + 0.34, 0, D / 2 + 0.19, 0], [L + 0.34, 0, -D / 2 - 0.19, PI], [D + 0.38, L / 2 + 0.17, 0, PI / 2], [D + 0.38, -L / 2 - 0.17, 0, -PI / 2]]) { const n = Math.round(w / 0.22), g3 = new THREE.PlaneGeometry(w, 0.2, n * 4, 1), p3 = g3.attributes.position;
       for (let i = 0; i < p3.count; i++) if (p3.getY(i) < 0) p3.setY(i, -0.1 + 0.05 * Math.abs(Math.cos((p3.getX(i) / w + 0.5) * n * PI))); g3.computeVertexNormals(); P(g3, M.grVoile, x, ph - 0.1, z, 0, r, 0); }
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const g4 = new THREE.PlaneGeometry(0.34, ph - 0.25, 6, 1), p4 = g4.attributes.position; for (let i = 0; i < p4.count; i++) { const t = (p4.getY(i) + (ph - 0.25) / 2) / (ph - 0.25), pinch = 1 - 0.75 * Math.exp(-Math.pow((t - 0.45) / 0.12, 2)); p4.setX(i, p4.getX(i) * pinch); p4.setZ(i, Math.sin(p4.getX(i) * 30) * 0.02); }
-      g4.computeVertexNormals(); P(g4, M.grVoile, sx * (L / 2 + 0.24), (ph - 0.25) / 2 + 0.1, sz * (D / 2 + 0.14), 0, PI / 2, 0); } }
+    // the voile tied back at each post: a soft column of gathered cloth, bunched at the tie and pooling a little at the foot
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const H = ph - 0.12, g4 = latheG([[0, 0], [0.085, 0], [0.09, 0.05], [0.075, 0.35], [0.06, 0.8], [0.032, 1.02], [0.03, 1.08], [0.05, 1.2], [0.058, 1.7], [0.064, H - 0.12], [0.07, H], [0, H]], 30), p4 = g4.attributes.position;
+      for (let i = 0; i < p4.count; i++) { const x = p4.getX(i), z = p4.getZ(i), a = Math.atan2(z, x), k = 1 + 0.16 * Math.sin(a * 7 + p4.getY(i) * 1.3) + 0.06 * Math.sin(a * 13); p4.setX(i, x * k); p4.setZ(i, z * k); }
+      g4.computeVertexNormals(); P(g4, M.grLinen, sx * (L / 2 + 0.12 + 0.075), 0, sz * (D / 2 + 0.14 + 0.03)); } }
   // a kilim under it, a small brass tray table beside it with a glass of tea
   { const g = new THREE.PlaneGeometry(2.8, 2.0); g.rotateX(-PI / 2); P(g, M.grKilim, 0, 0.015, 0.25); }
   { const tx = L / 2 + 0.45, tz = 0.35, ty = 0.42; for (const s of [-1, 1]) P(boxF(0.03, ty, 0.03), M.grCedar, tx + s * 0.2, ty / 2, tz); P(cylG(0.28, 0.28, 0.014, 32), M.grBrassP, tx, ty, tz); if (M.grTray) P(new THREE.CircleGeometry(0.275, 32).rotateX(-PI / 2), M.grTray, tx, ty + 0.008, tz);
     P(latheG([[0, 0], [0.025, 0], [0.026, 0.01], [0.032, 0.1], [0.031, 0.1], [0.024, 0.01], [0, 0.008]], 16), M.grTeaG, tx - 0.06, ty + 0.008, tz); P(cylG(0.027, 0.023, 0.07, 14), M.grTea, tx - 0.06, ty + 0.05, tz); }
   // potted trees along the terrace: citrus near the daybed, an olive in a big pot behind it
   GR.roofTrees = [grCitrus(B, b.x - 1.9, RY, b.z + 1.6, 0.85, 41), grCitrus(B, 9.6, RY, 1.4, 0.9, 43), grCitrus(B, 5.0, RY, -6.4, 0.85, 47)];
-  { const x = 6.0, z = -0.6; B.add(latheG([[0, 0], [0.3, 0], [0.38, 0.1], [0.45, 0.4], [0.44, 0.62], [0.4, 0.7], [0.45, 0.72], [0, 0.72]], 28), M.grGlaze, mtx(x, RY, z));
-    for (let i = 0; i < 3; i++) { const g = new THREE.PlaneGeometry(2.6, 2.6); g.translate(0, 1.3, 0); B.add(g, M.grOliveC, mtx(x, RY + 0.66, z, 0, i * PI / 3, 0)); } }
+  { const x = 6.0, z = -0.6; B.add(latheG([[0, 0], [0.3, 0], [0.38, 0.1], [0.45, 0.4], [0.44, 0.62], [0.4, 0.7], [0.45, 0.72], [0.46, 0.76], [0.41, 0.765], [0.385, 0.7], [0.375, 0.6]], 28), M.grGlaze, mtx(x, RY, z));
+    B.add(new THREE.CircleGeometry(0.38, 24).rotateX(-PI / 2), M.grSoil, mtx(x, RY + 0.66, z));
+    // the olive without its root flare (cut off the cut-out's bottom), its trunk going down into the soil
+    const w = 2.1, h = w * 0.86; for (let i = 0; i < 3; i++) { const g = planeUV(w, h, [0, 0.11, 1, 0.97]); g.translate(0, h / 2, 0); B.add(g, M.grOliveC, mtx(x, RY + 0.5, z, 0, i * PI / 3, 0)); } }
   // bougainvillea spilling over the south parapet near the corner
   for (const [x, z, s, r] of [[GR.OX + 0.03, -2.0, 1.4, PI / 2], [GR.OX + 0.03, 3.5, 1.2, PI / 2], [8.2, GR.OZ0 - 0.03, 1.3, 0]]) { const g = new THREE.PlaneGeometry(s * 1.4, s); B.add(g, M.grBougC, mtx(x, RY + 0.78 - s * 0.35, z, 0, r, 0)); }
 }

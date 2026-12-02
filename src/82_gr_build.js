@@ -35,7 +35,7 @@ function grTexLoad() {
       velvet: ['grVelT', { k: 0.9, fine: 2, gain: 1.05, rough: F(0.85) }], linen: ['grLinenT', { k: 0.4, rough: F(0.95) }], bark: ['grBarkT', { k: 1.4, rough: F(0.9) }], meadow: ['grLawnT', { k: 0.8, rough: F(0.95) }] }, GRT2);
     // cut-outs and keyed images keep their alpha (rep: repeats along u)
     for (const [k, rep] of [['door'], ['orange'], ['palm'], ['olive'], ['minaret'], ['basin'], ['tray'], ['mashr', 1], ['pierce', 1], ['boug'], ['bougC'], ['jasmine'], ['cypress'], ['atlas', 1], ['medina', 1]]) {
-      const im = await kitImg(GR_TEXP[k]); if (im) { GR.img[k] = kitImgTex(im, !!rep); if (rep) GR.img[k].wrapT = THREE.RepeatWrapping; PH_IMG['gr_' + k] = im; } }
+      const im = await kitImg(GR_TEXP[k]); if (im) { GR.img[k] = kitImgTex(im, !!rep); if (rep) GR.img[k].wrapT = (k === 'atlas' || k === 'medina') ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping; PH_IMG['gr_' + k] = im; } }
   })();
 }
 // ---------- materials ----------
@@ -98,7 +98,7 @@ function grMats() {
   TM('grRender', 'grRenderT', 2.2, { envMapIntensity: 0.05 }, 0xd48a6a); TM('grRenderR', 'grRenderT', 2.2, { envMapIntensity: 0.05, cast: true }, 0xd48a6a);
   TM('grZel', 'grZelT', 0.5, { envMapIntensity: 1.0 }, 0x2a7a4a); TM('grZPl', 'grZPlT', 0.3, { envMapIntensity: 1.0, color: 0xc8e8d0 }, 0x6a9a7a);
   TM('grTerra', 'grTerraT', 1.1, { envMapIntensity: 0.05 }, 0xb06a48); TM('grLawn', 'grLawnT', 1.6, { envMapIntensity: 0.05 }, 0x5a7a3a);
-  TM('grPoolL', 'grPoolT', 1.2, { color: 0x9ad8d4, envMapIntensity: 0.2 }, 0x8ac8c4); TM('grMarb', 'grMarbT', 0.9, { envMapIntensity: 1.0 }, 0xece9e4); TM('grGlaze', 'grGlazeT', 0.5, { envMapIntensity: 1.1 }, 0x2a6a2a);
+  TM('grPoolL', 'grPoolT', 1.2, { color: 0x9ad8d4, envMapIntensity: 0.2 }, 0x8ac8c4); TM('grMarb', 'grMarbT', 0.9, { envMapIntensity: 1.0 }, 0xece9e4); TM('grGlaze', 'grGlazeT', 0.5, { envMapIntensity: 0.5, roughness: 0.3 }, 0x2a6a2a);
   TM('grBrass', 'grBrassT', 0.3, { color: 0xffe2a8, metalness: 0.75, envMapIntensity: 1.3 }, 0xc8a050); S('grBrassP', 0xd8b060, 0.32, { metalness: 0.8, envMapIntensity: 1.4 });
   TM('grDam', 'grDamT', 0.42, { envMapIntensity: 0.5 }, 0xd09a30); TM('grSilk', 'grSilkT', 0.4, { envMapIntensity: 0.6 }, 0xeee4d0); TM('grSabra', 'grSabraT', 0.36, { envMapIntensity: 0.6 }, 0xb06a30);
   TM('grVel', 'grVelT', 0.45, { color: 0xffe0dc }, 0x6a1a1c); TM('grLinen', 'grLinenT', 0.5, { color: 0xfff6ea }, 0xf0e8d8); TM('grBark', 'grBarkT', 0.8, {}, 0x6a5a48);
@@ -108,20 +108,24 @@ function grMats() {
   RAW('grLeath', 'grLeathT', { roughness: 0.5, envMapIntensity: 0.6 }); RAW('grArt', 'grArtT', { roughness: 0.5, normalScale: new THREE.Vector2(0.6, 0.6) });
   { const T = TEX.grVoileT; const m = stdMat('grVoile', { map: T ? T.map : null, color: col(0xfffaf0), roughness: 0.9, metalness: 0, side: THREE.DoubleSide, transparent: true, opacity: 0.42, depthWrite: false, tile: 0.5, cast: false, envMapIntensity: 0.4, emissive: col(0xfff0e0), emissiveIntensity: 0.0 }, { noWet: true, key: 'grvoile',
       extraUniforms: { uStir: GR.stirU = GR.stirU || { value: 0 } }, vertPars: 'uniform float uStir; uniform float uTime;\n',
-      vertMain: '{ float s = sin(position.x * 9.0 + uTime * 1.3) * 0.5 + 0.5; float h = clamp(1.0 - uv.y, 0.0, 1.0); transformed.z += (0.035 * sin(position.x * 21.0) + uStir * h * h * (0.06 + 0.05 * s)); }' }); }
-  S('grPoolW', 0x2a6a72, 0.05); S('grDark', 0x1a1410, 0.8); S('grBlack', 0x0c0a08, 0.6); S('grIvory', 0xf2e8d6, 0.6, { envMapIntensity: 0.6 }); S('grGlass', 0xe6eef2, 0.03, { transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.3 });
+      vertMain: '{ float s = sin(position.x * 9.0 + uTime * 1.3) * 0.5 + 0.5; float h = clamp(1.0 - uv.y, 0.0, 1.0); transformed.z += (0.035 * sin(position.x * 21.0) + uStir * h * h * (0.06 + 0.05 * s)); }',
+      // fabric, not glass: the folds seen edge-on are nearly opaque, the faces seen square-on stay sheer
+      mapFrag: (T ? 'diffuseColor *= mapTexelToLinear(texture2D(map, vUv));' : '') + '{ float fv = abs(dot(normalize(vNormal), normalize(vViewPosition))); diffuseColor.a = mix(min(0.92, diffuseColor.a * 2.2), diffuseColor.a, smoothstep(0.12, 0.8, fv)); }' }); }
+  S('grPoolW', 0x2a6a72, 0.05); S('grSoil', 0x2a1e14, 0.95, { envMapIntensity: 0.1 }); S('grDark', 0x1a1410, 0.8); S('grBlack', 0x0c0a08, 0.6); S('grIvory', 0xf2e8d6, 0.6, { envMapIntensity: 0.6 }); S('grGlass', 0xe6eef2, 0.03, { transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.3 });
   S('grBulb', 0xfff4dc, 0.5, { emissive: col(0xffc890), emissiveIntensity: 0.0, cast: false }); S('grWax', 0xf6efe0, 0.6, { emissive: col(0xffd8a0), emissiveIntensity: 0.0 }); S('grFlame', 0xfff0c8, 0.5, { emissive: col(0xffb860), emissiveIntensity: 0.0, cast: false });
   S('grCrystal', 0xf2f6f8, 0.04, { transparent: true, opacity: 0.4, depthWrite: false, cast: false, envMapIntensity: 1.8, emissive: col(0xffe6c0), emissiveIntensity: 0 });
   S('grTeaG', 0xd8e8d0, 0.05, { transparent: true, opacity: 0.45, depthWrite: false, cast: false, envMapIntensity: 1.4 }); S('grTea', 0x7a4a14, 0.1, { transparent: true, opacity: 0.85, cast: false });
   S('grMint', 0x3a6a2a, 0.7); S('grOrangeF', 0xf07a14, 0.45, { envMapIntensity: 0.4 }); S('grPetal', 0xd04a6a, 0.6, { side: THREE.DoubleSide, cast: false });
   S('grWinGlow', 0x1a1008, 0.9, { emissive: col(0xffa860), emissiveIntensity: 0.0 });
   // cut-outs: alpha-to-coverage, double sided
-  const CO = (n, k, x, pk) => { const t = GR.img[k]; if (!t) return S(n, 0x806040, 0.8); const o = Object.assign({ map: t, alphaTest: 0.5, roughness: 0.8, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide }, x || {}), tile = o.tile || 1, cs = !!o.castS; delete o.tile; delete o.castS; const m = new THREE.MeshStandardMaterial(o);
-    m.name = n; m.dithering = true; m.userData.tile = tile; m.userData.cast = cs; patchStd(m, { noWet: true, key: pk || 'grco', a2c: true }); MATS[n] = m; return m; };
+  const CO = (n, k, x, pk, po) => { const t = GR.img[k]; if (!t) return S(n, 0x806040, 0.8); const o = Object.assign({ map: t, alphaTest: 0.5, roughness: 0.8, metalness: 0, envMapIntensity: 0.5, side: THREE.DoubleSide }, x || {}), tile = o.tile || 1, cs = !!o.castS; delete o.tile; delete o.castS; const m = new THREE.MeshStandardMaterial(o);
+    m.name = n; m.dithering = true; m.userData.tile = tile; m.userData.cast = cs; patchStd(m, Object.assign({ noWet: true, key: pk || 'grco', a2c: true }, po || {})); MATS[n] = m; return m; };
+  // crossed leaf cards (the potted orange and olive crowns): one soft normal, up and towards the eye, so the planes don't light as halves
+  const CN = { afterNormal: '{ vec3 tcF = cameraPosition - vWPos; tcF.y = 0.0; normal = normalize((viewMatrix * vec4(normalize(vec3(0.0, 0.8, 0.0) + normalize(tcF + vec3(1e-4, 0.0, 0.0))), 0.0)).xyz); }' };
   CO('grMashr', 'mashr', { roughness: 0.6, tile: 0.36, castS: true }); CO('grPierce', 'pierce', { roughness: 0.35, metalness: 0.75, envMapIntensity: 1.2, color: col(0xffe8b8) });
   CO('grDoor', 'door', { roughness: 0.55, envMapIntensity: 0.5 }); CO('grTray', 'tray', { roughness: 0.3, metalness: 0.7, envMapIntensity: 1.3, side: THREE.FrontSide });
   CO('grBasin', 'basin', { roughness: 0.25, envMapIntensity: 0.8, side: THREE.FrontSide });
-  CO('grOrangeC', 'orange', { roughness: 0.75, envMapIntensity: 0.2 }); CO('grOliveC', 'olive', { roughness: 0.85, envMapIntensity: 0.1 }); CO('grPalmC', 'palm', { roughness: 0.8, envMapIntensity: 0.1 });
+  CO('grOrangeC', 'orange', { roughness: 0.75, envMapIntensity: 0.2 }, 'grcoN', CN); CO('grOliveC', 'olive', { roughness: 0.85, envMapIntensity: 0.1 }, 'grcoN', CN); CO('grPalmC', 'palm', { roughness: 0.8, envMapIntensity: 0.1 });
   CO('grBougC', 'bougC', { roughness: 0.8, envMapIntensity: 0.1 }); CO('grBoug', 'boug', { roughness: 0.8, envMapIntensity: 0.1 }); CO('grJasm', 'jasmine', { roughness: 0.8, envMapIntensity: 0.2 });
 }
 // ---------- helpers ----------
@@ -242,6 +246,11 @@ function grClosedDoor(k, a, y0, sz, d, B) { const M = MATS; B.add(new THREE.Plan
 function grWindow(k, a, y0, w, h, d, glow, B) { const M = MATS; grLPlane(k, a - w / 2, a + w / 2, y0, y0 + h, d - 0.005, -1, glow ? M.grWinGlow : M.grDark, B);
   const g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / 0.36, u.getY(i) * h / 0.38); B.add(g, M.grMashr, grM(k).multiply(mtx(a, y0 + h / 2, d - 0.05, 0, PI, 0)));
   for (const s of [-1, 1]) { grLBox(k, a + s * (w / 2 + 0.03) - 0.04, a + s * (w / 2 + 0.03) + 0.04, y0 - 0.06, y0 + h + 0.06, d - 0.09, d, M.grCedar, B); grLBox(k, a - w / 2 - 0.07, a + w / 2 + 0.07, s < 0 ? y0 - 0.1 : y0 + h, s < 0 ? y0 : y0 + h + 0.1, d - 0.09, d, M.grCedar, B); } }
+// the galleries, the iwan and the salon are under cover: their sky light is cut to what comes in sideways (site-map cover:
+// the ambient falls off from the arcade line into the arcades, everything below the eave beam counts as under the roof)
+function grCovers() { const E = 7.4, W = GR.W, Y = () => GR.UP;
+  cover(-E, -E, -W, E, Y, 1.3); cover(W, -E, E, E, Y, 1.3); cover(-E, -E, E, -W, Y, 1.3); cover(-E, W, E, E, Y, 1.3);
+  const S = GR.salon; cover(-S.x - 0.1, S.z1 - 0.1, S.x + 0.1, S.z0 + 0.1, () => S.h - 0.05, 0.6); }
 function grWalls() {
   const B = SB, M = MATS, IN = GR.IN, T = GR.T, d1 = GR.W + T / 2, I = GR.iwan;
   for (let k = 0; k < 4; k++) {

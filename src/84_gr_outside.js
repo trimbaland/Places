@@ -12,7 +12,7 @@ function grWaterMat(name, key, base, o) {
     normalFrag: `vec2 wp = vWPos.xz; vec3 mapN = texture2D(normalMap, wp * 0.7 + vec2(uTime * 0.02, uTime * 0.013)).xyz * 2.0 - 1.0; mapN += texture2D(normalMap, wp * 1.9 - vec2(uTime * 0.03, -uTime * 0.021)).xyz * 2.0 - 1.0;
       { float r = length(wp - uC), w = sin(r * 34.0 - uTime * 4.2) * exp(-r * 1.6) * uRing; vec2 dr = (wp - uC) / max(r, 1e-3); mapN.xy += dr * w * 1.8; }
       mapN = normalize(mapN);`,
-    afterEmissive: `totalEmissiveRadiance += vec3(0.45, 0.8, 0.75) * uUp * (0.75 + 0.25 * sin(vWPos.x * 3.0 + vWPos.z * 2.0 + uTime * 0.7));` });
+    afterEmissive: `totalEmissiveRadiance += vec3(0.22, 0.78, 0.74) * uUp * (0.75 + 0.25 * sin(vWPos.x * 3.0 + vWPos.z * 2.0 + uTime * 0.7));` });
   MATS[name] = m; return m;
 }
 function grWater() {
@@ -118,15 +118,15 @@ function grMedina() {
     for (let i = 0; i < N * 3 && n < N; i++) { const a = R() * TAU, r = 90 + Math.pow(R(), 0.8) * 620, x = Math.sin(a) * r, z = -Math.cos(a) * r; if (inRiad(x, z, 6)) continue;
       const w = 6 + R() * 12, dd = 6 + R() * 12, h = 5.5 + R() * 4.5; d.position.set(x, -0.3, z); d.rotation.set(0, (R() - 0.5) * 0.25, 0); d.scale.set(w, h, dd); d.updateMatrix(); im.setMatrixAt(n, d.matrix);
       im.setColorAt(n, new THREE.Color(tints[Math.floor(R() * tints.length)]).convertSRGBToLinear().multiplyScalar(0.92 + R() * 0.12)); if (r < 400 && R() < 0.12) halo(x + (R() - 0.5) * w * 0.6, h - 0.3 + 0.5, z + (R() - 0.5) * dd * 0.6, 1.2, [1, 0.62, 0.32], 2); n++; }
-    im.count = n; im.castShadow = false; im.receiveShadow = true; im.userData.noEnv = true; im.name = 'grMedinaFar'; scene.add(im); STATS.draws++; GR.far = im; }
+    im.count = n; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = true; im.userData.noEnv = true; im.name = 'grMedinaFar'; scene.add(im); STATS.draws++; GR.far = im; }
   // palms and olives among the roofs
   const pl = [], ol = [];
   for (let i = 0; i < 260; i++) { const a = R() * TAU, r = 18 + Math.pow(R(), 0.7) * 560, x = Math.sin(a) * r, z = -Math.cos(a) * r; if (inRiad(x, z, 3)) continue; (R() < 0.7 ? pl : ol).push([x, -0.3, z, R() < 0.7 ? 11 + R() * 7 : 6 + R() * 3, 1, 0.85 + R() * 0.12]); }
   GR.palmsFar = grCardMesh(pl, PH_IMG.gr_palm, 'palmF', 0.4); GR.olives = grCardMesh(ol, PH_IMG.gr_olive, 'olive', 0.4); for (const o of [GR.palmsFar, GR.olives]) if (o) o.userData.noEnv = true;
 }
 // ---------- the distant views: Ollie's medina roofs all round at 1.1 km, his snowy Atlas along the southern horizon at 12 km, the Koutoubia ----------
-const GR_BAND_FS = `uniform sampler2D tMap; uniform vec3 uK; uniform vec3 uHazeCol, uHazeSun, uSunDir; uniform float uHz; uniform float uNight; uniform float uLights; varying vec2 vUv; varying vec3 vW;
-void main() { vec4 t = texture2D(tMap, vUv); if (t.a < 0.02) discard; vec3 c = pow(t.rgb, vec3(2.2)) * uK;
+const GR_BAND_FS = `uniform sampler2D tMap; uniform float uFeather; uniform vec3 uK; uniform vec3 uHazeCol, uHazeSun, uSunDir; uniform float uHz; uniform float uNight; uniform float uLights; varying vec2 vUv; varying vec3 vW;
+void main() { vec4 t = texture2D(tMap, vUv); t.a *= uFeather > 0.0 ? smoothstep(0.0, uFeather, vUv.x) * (1.0 - smoothstep(1.0 - uFeather, 1.0, vUv.x)) : 1.0; if (t.a < 0.01) discard; vec3 c = pow(t.rgb, vec3(2.2)) * uK;
   vec3 V = normalize(vW - cameraPosition); vec3 hz = mix(uHazeCol, uHazeSun, pow(max(dot(normalize(V.xz), normalize(uSunDir.xz + vec2(1e-4))), 0.0), 4.0)); c = mix(c, hz, uHz);
   vec2 cell = floor(vUv * vec2(240.0, 20.0)); float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453); vec2 f = fract(vUv * vec2(240.0, 20.0)) - 0.5;
   c += vec3(1.0, 0.62, 0.32) * step(0.97, h) * (1.0 - smoothstep(0.1, 0.35, length(f))) * uLights * (1.0 - smoothstep(0.3, 0.75, vUv.y)) * t.a;
@@ -134,11 +134,11 @@ void main() { vec4 t = texture2D(tMap, vUv); if (t.a < 0.02) discard; vec3 c = p
   #include <tonemapping_fragment>
   #include <encodings_fragment>
 }`;
-function grBand(img, R, b0, b1, y0, y1, rep, key, hz) {
+function grBand(img, R, b0, b1, y0, y1, rep, key, hz, fe) {
   if (!img) return null; const n = 96, P = [], T = [], I = [];
   for (let i = 0; i <= n; i++) { const t = i / n, [dx, dz] = grDir(lerp(b0, b1, t)); P.push(dx * R, y0, dz * R, dx * R, y1, dz * R); T.push(t * rep, 0, t * rep, 1); if (i < n) { const q = i * 2; I.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setIndex(I);
-  const U = Object.assign({}, SHU, { tMap: { value: img }, uK: { value: new THREE.Vector3(1, 1, 1) }, uHz: { value: hz }, uNight: { value: 0 }, uLights: { value: 0 } });
+  const U = Object.assign({}, SHU, { tMap: { value: img }, uFeather: { value: fe || 0 }, uK: { value: new THREE.Vector3(1, 1, 1) }, uHz: { value: hz }, uNight: { value: 0 }, uLights: { value: 0 } });
   const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: GR_BAND_FS });
   m.name = 'grBand_' + key; const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = -1; mesh.name = 'grBand_' + key; scene.add(mesh); STATS.draws++; return { mesh, U };
 }
@@ -146,7 +146,7 @@ function grDistant() {
   // the medina photo: horizon about 60% of the way down the strip; 3 copies of the mirrored pair round the full circle (each pair is about 116 degrees wide)
   { const R = 1100, h = R * Math.tan(7.3 * DEG), yH = 9.6, vb = 0.39; GR.bandM = grBand(GR.img.medina, R, 0, 360, yH - h * vb, yH + h * (1 - vb), 3, 'medina', 0.22); }
   // the Atlas: 12 km out, over bearings 120-240, peaks about 5.5 degrees up from the roof
-  { const R = 12000, y1 = 9.6 + R * Math.tan(8.2 * DEG), y0 = 9.6 - R * Math.tan(0.8 * DEG); GR.bandA = grBand(GR.img.atlas, R, 132, 228, y0, y1, 1, 'atlas', 0.3); if (GR.bandA) GR.bandA.mesh.renderOrder = -2; }
+  { const R = 12000, y1 = 9.6 + R * Math.tan(8.2 * DEG), y0 = 9.6 - R * Math.tan(0.8 * DEG); GR.bandA = grBand(GR.img.atlas, R, 118, 242, y0, y1, 1, 'atlas', 0.3, 0.16); if (GR.bandA) GR.bandA.mesh.renderOrder = -2; }
   // the Koutoubia: a cut-out at 820 m, 77 m tall to the tip of its finial, facing the riad; floodlit at night
   { const im = PH_IMG.gr_minaret; if (im) { const [dx, dz] = grDir(104), D = 820, H = 82, W = H * im.width / im.height, t = kitImgTex(im, false);
       const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: col(0xffc890), emissiveIntensity: 0, alphaTest: 0.5, roughness: 0.9, metalness: 0, envMapIntensity: 0.05, side: THREE.DoubleSide }); m.name = 'grKout'; m.dithering = true; m.userData.tile = 1; m.userData.cast = false;
