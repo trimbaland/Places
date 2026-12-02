@@ -189,12 +189,14 @@ function grArcades() {
     B.add(sp.caps, M.grPier, grM(k)); B.add(sp.sides, M.grPier, grM(k));
     // a zellige border round each arch on the courtyard face, and a frieze band along the top of the arcade
     for (const b of GR.bays) { const jt = k === 0 && b.c === 0 ? GR.iwan.jt : GR.JT, r = grHR(b.a0, b.a1);
-      B.add(grArchStrip(grHorse(b.c, jt, r + 0.01, 34), 0.11, 0.33, -1), M.grZB, grM(k).multiply(mtx(0, 0, d0 - 0.006))); }
+      // neighbouring arches' borders overlap above each pier: the middle bay's sits 1 cm proud of its neighbours',
+      // or the two coplanar ribbons z-fight there (it went wild in the headset)
+      B.add(grArchStrip(grHorse(b.c, jt, r + 0.01, 34), 0.11, 0.33, -1), M.grZB, grM(k).multiply(mtx(0, 0, d0 - (b.c === 0 ? 0.017 : 0.007)))); }
     if (k !== 0) { const g3 = new THREE.PlaneGeometry(2 * d0, 0.42), u3 = g3.attributes.uv; for (let i = 0; i < u3.count; i++) u3.setX(i, u3.getX(i) * 2 * d0 / 0.42); B.add(g3, M.grFrieze, grM(k).multiply(mtx(0, GR.UY - 0.24, d0 - 0.005, 0, PI, 0))); }
     else for (const s of [-1, 1]) { const L = d0 - 1.7, g3 = new THREE.PlaneGeometry(L, 0.42), u3 = g3.attributes.uv; for (let i = 0; i < u3.count; i++) u3.setX(i, u3.getX(i) * L / 0.42); B.add(g3, M.grFrieze, grM(k).multiply(mtx(s * (1.7 + L / 2), GR.UY - 0.24, d0 - 0.005, 0, PI, 0))); }
   }
   // the iwan's portal above the arch: a frieze and a zellige frame
-  { const I = GR.iwan, d = d0 - 0.006, F = (a0, a1, y0, y1, mat, rep) => { const w = a1 - a0, h = y1 - y0, g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * w / rep); B.add(g, mat, mtx((a0 + a1) / 2, (y0 + y1) / 2, d, 0, PI, 0)); };
+  { const I = GR.iwan, d = d0 - 0.012, F = (a0, a1, y0, y1, mat, rep) => { const w = a1 - a0, h = y1 - y0, g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * w / rep); B.add(g, mat, mtx((a0 + a1) / 2, (y0 + y1) / 2, d, 0, PI, 0)); };
     F(-1.7, 1.7, I.top - 0.5, I.top - 0.02, M.grFrieze, 0.48); F(-1.7, 1.7, I.top - 0.62, I.top - 0.5, M.grZB, 0.2);
     for (const s of [-1, 1]) { const h = I.top - 0.64, g = new THREE.PlaneGeometry(0.12, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) { const x = u.getX(i), y = u.getY(i); u.setXY(i, y * h / 0.2, x); } B.add(g, M.grZB, mtx(s * 1.635, h / 2, d, 0, PI, 0)); } }
   // the corner pillars, ground and upper floor in one
