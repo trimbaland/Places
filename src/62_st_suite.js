@@ -245,7 +245,8 @@ function buildStFacade() {
   B.add(stRevealG(door, 0.35), W, ext.M); B.add(stRevealG(win.concat([win[0]]), 0.35), W, ext.M);
   // the roof: a whitewashed barrel over the cave, and the mass of the house it belongs to (its top just above the vault)
   B.add(stBarrelG(2.85, 2.3, 3.45, 0, 5.2, 28, 6, false), MATS.stWash, null);
-  for (const s of [-1, 1]) B.add(boxF(1.5, 4.2, 6.9), W, mtx(s * 3.55, 1.0, 3.45)); B.add(boxF(5.6, 4.2, 1.8), W, mtx(0, 1.0, 6.0)); ST.massTop = 3.1;
+  // (the side masses start 2 cm behind the façade plane: their front faces lay on it and z-fought beside the door, v58)
+  for (const s of [-1, 1]) B.add(boxF(1.48, 4.2, 6.86), W, mtx(s * 3.54, 1.0, 3.45));   // and 2 cm inside the copings' end caps at x = +-4.3 B.add(boxF(5.6, 4.2, 1.8), W, mtx(0, 1.0, 6.0)); ST.massTop = 3.1;
   // rounded copings along the façade's top beside the barrel
   stRoundWall(B, W, [[-4.3, 0.15, 2.36], [-3.4, 0.15, 2.34], [-2.75, 0.15, 2.32]], 0.32, 1.6);
   stRoundWall(B, W, [[2.75, 0.15, 2.3], [3.5, 0.15, 2.18], [4.3, 0.15, 2.0]], 0.32, 1.6);

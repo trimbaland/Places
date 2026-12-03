@@ -155,7 +155,7 @@ function xuiDraw() {
   if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Options', 30, y0 + 229, 24);
     xuiLabel(c, 'Each seat sets your eyes at its height. Sitting lifts you to standing height elsewhere.', 30, H - 36, 20, 'rgba(244,239,228,0.45)');
     // how smoothly it is running: if "late" stays above a few per cent, turning your head shows black at the edges
-    const st = XR.st; XUI.statTxt = st && st.ready ? Math.round(st.fps) + ' fps · ' + (st.latePct < 0.5 ? 'none' : Math.round(st.latePct) + '%') + ' late · edge detail ' + (['full', 'high', 'medium', 'low'][Math.round(XR.fov / 0.25)] || 'low') : 'measuring…';
+    const st = XR.st; XUI.statTxt = st && st.ready ? Math.round(st.fps) + ' fps · ' + (st.latePct < 0.5 ? 'none' : Math.round(st.latePct) + '%') + ' late · edge detail ' + (['full', 'high', 'medium', 'low'][Math.round(XR.fov / 0.25)] || 'low') + (XR.depthBits > 0 ? ' · depth ' + XR.depthBits + '-bit' : '') : 'measuring…';
     xuiLabel(c, 'Smoothness', 540, y0 + 322, 24); xuiLabel(c, XUI.statTxt, 540, y0 + 354, 22, st && st.ready && st.latePct >= 3 ? '#f0a070' : 'rgba(244,239,228,0.75)'); }
   if (XUI.tab === 'book') { xuiLabel(c, 'Place sound', 30, y0 + 42, 24); if (!SND.on) xuiLabel(c, 'Sound is off', 30, y0 + 72, 20, 'rgba(244,239,228,0.45)');
     let y = y0 + 132; const dot = yy => { c.fillStyle = '#e3b26b'; c.beginPath(); c.arc(40, yy, 5, 0, TAU); c.fill(); };

@@ -57,8 +57,9 @@ function grGarden() {
   const wm = grWaterMat('grPoolW2', 'grpw', 0x2a6a6e, { U: { uUp: GR.waterU.uUpP }, op: 0.78 }); grFlat(-px, px, pz1, pz0, wy, 1, wm, B);
   // the garden walls with a coping, bougainvillea spilling over them
   const wh = 4.6; for (const s of [-1, 1]) grBox(Math.min(s * X, s * (X + 0.4)), Math.max(s * X, s * (X + 0.4)), -0.3, wh, ZE, Z0, M.grRenderR, B); grBox(-X - 0.4, X + 0.4, -0.3, wh, ZE - 0.4, ZE, M.grRenderR, B);
-  for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, z = lerp(Z0 - 1.5, ZE + 1.5, R()), sc = 1.2 + R() * 0.8; B.add(new THREE.PlaneGeometry(sc * 1.4, sc), M.grBougC, mtx(s * (X - 0.03), wh - sc * 0.36, z, 0, s * PI / 2, 0)); }
-  for (let i = 0; i < 6; i++) { const x = lerp(-X + 1.5, X - 1.5, (i + 0.5) / 6) + (R() - 0.5), sc = 1.3 + R() * 0.6; B.add(new THREE.PlaneGeometry(sc * 1.4, sc), M.grBougC, mtx(x, wh - sc * 0.36, ZE + 0.03)); }
+  // each bougainvillea card stands at its own distance from the wall (3-7.5 cm): overlapping cards at one depth z-fought (v58)
+  for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, z = lerp(Z0 - 1.5, ZE + 1.5, R()), sc = 1.2 + R() * 0.8; B.add(new THREE.PlaneGeometry(sc * 1.4, sc), M.grBougC, mtx(s * (X - 0.03 - (i >> 1) * 0.0065), wh - sc * 0.36, z, 0, s * PI / 2, 0)); }
+  for (let i = 0; i < 6; i++) { const x = lerp(-X + 1.5, X - 1.5, (i + 0.5) / 6) + (R() - 0.5), sc = 1.3 + R() * 0.6; B.add(new THREE.PlaneGeometry(sc * 1.4, sc), M.grBougC, mtx(x, wh - sc * 0.36, ZE + 0.03 + (i % 2) * 0.008)); }
   // orange trees along the pool (three crossed cards each, set in round beds), olives near the walls
   const tree = (x, z, h, mat, n) => { for (let i = 0; i < (n || 3); i++) { const g = new THREE.PlaneGeometry(h, h); g.translate(0, h / 2, 0); B.add(g, mat, mtx(x, -0.03, z, 0, i * PI / (n || 3) + R(), 0)); } aoBlob(x, z, h * 0.3, h * 0.3, 0.4); };
   for (const s of [-1, 1]) for (let z = -17.4; z > -30; z -= 2.9) tree(s * 2.7, z, 3.0 + R() * 0.4, M.grOrangeC);

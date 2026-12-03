@@ -148,6 +148,9 @@ function xrLoop(t, frame) {
   // shadow pass is one of the costliest parts of a frame
   XR.fc = (XR.fc || 0) + 1; renderer.shadowMap.autoUpdate = false; if (XR.fc % 2 === 0 || XR.fc < 4) renderer.shadowMap.needsUpdate = true;
   try { step(dt); } catch (e) { if (!xrLoop.warned) { xrLoop.warned = true; console.warn('xr frame skipped:', e); } }
+  // the headset's depth buffer precision, read once from its own framebuffer (16-bit makes faces a few mm apart fight at a few
+  // metres; 24-bit is fine down to a fraction of a mm). Shown on the panel's Settings tab next to Smoothness (v58)
+  if (XR.fc === 24 && XR.depthBits === undefined) { try { renderer.setRenderTarget(null); const gl = renderer.getContext(); XR.depthBits = gl.getParameter(gl.DEPTH_BITS) | 0; } catch (e) { XR.depthBits = 0; } }
 }
 // put the head at (x, z) on the walking surface; yawW turns the user to face that way (undefined keeps the current turn)
 function xrOffset(hb, yb, x, z, yawW, psiNow, floorY) {

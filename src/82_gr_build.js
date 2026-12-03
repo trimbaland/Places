@@ -210,7 +210,7 @@ function grGalleries() {
     // the beam and the frieze over it (all four sides; the iwan's portal stands in front of the west side's middle)
     grLBox(k, -d0, d0, GR.UP, GR.UC, GR.W - 0.16, GR.W + 0.16, M.grCedar);
     { const g = new THREE.PlaneGeometry(2 * d0, GR.EV - GR.UC), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * 2 * d0 / (GR.EV - GR.UC)); B.add(g, M.grFrieze, M0.clone().multiply(mtx(0, (GR.UC + GR.EV) / 2, GR.W - 0.16, 0, PI, 0))); }
-    grLBox(k, -GR.IN - 0.04, GR.W - 0.14, GR.UC + 0.01, GR.RY, GR.W - 0.14, GR.IN + 0.04, M.grRenderR);
+    grLBox(k, -GR.IN - 0.04, GR.W - 0.14, GR.UC + 0.01, GR.RY - 0.003, GR.W - 0.14, GR.IN + 0.04, M.grRenderR);   // 3 mm under the roof plane: its top overlapped the iwan's masses' (v58)
     for (const [a0, a1] of runs) {
       // balustrade: mashrabiya panels between rails
       const L = a1 - a0, am = (a0 + a1) / 2, posts = [];
@@ -225,8 +225,12 @@ function grGalleries() {
         const g = new THREE.ExtrudeGeometry(sh, { depth: 0.16, bevelEnabled: false, curveSegments: 6 }); g.translate(0, 0, -0.08); grUV(g); const [x, z] = grW(k, a + s * 0.07, GR.W);
         B.add(g, M.grCedar, mtx(x, GR.UP, z, 0, k * PI / 2 + (s > 0 ? 0 : PI), 0)); } }
     // the eave: cedar corbels, a painted soffit board, then a sloping roof of green glazed tiles (corrugated) up to the well parapet
-    for (let a = -d0 - 0.1; a <= d0 + 0.11; a += 0.3) grLBox(k, a - 0.035, a + 0.035, GR.EV, GR.EV + 0.11, GR.W - 0.62, GR.W - 0.14, M.grCedar);
-    grLBox(k, -d0 - 0.6, d0 + 0.6, GR.EV + 0.11, GR.EV + 0.15, GR.W - 0.66, GR.W - 0.14, M.grCedarD);
+    // the soffit and corbels run pinwheel-fashion (v58): each side's run covers the corner at its a < 0 end and stops where the
+    // next side's starts. Both sides used to run 0.6 m past the corner, so the boards (and corbels) overlapped coplanar in all
+    // four top corners and flickered in the headset
+    { const aE = GR.W - 0.14, aS = GR.W - 0.66;
+      for (let a = -aE + 0.04; a <= aS - 0.035 + 1e-6; a += 0.3) grLBox(k, a - 0.035, a + 0.035, GR.EV, GR.EV + 0.11, GR.W - 0.62, GR.W - 0.14, M.grCedar);
+      grLBox(k, -aE, aS, GR.EV + 0.11, GR.EV + 0.15, GR.W - 0.66, GR.W - 0.14, M.grCedarD); }
     { const L = 2 * (d0 + 0.62), n = Math.round(L / 0.19) * 6, pos = [], uv = [], idx = [], y0 = GR.EV + 0.15, y1 = GR.RY - 0.05, z0 = GR.W - 0.68, z1 = GR.W + 0.3;
       for (let i = 0; i <= n; i++) { const a = -L / 2 + i / n * L, w = Math.abs(Math.sin(i / 6 * PI)) * 0.045; for (const [t, zz] of [[0, z0], [1, z1]]) { pos.push(a, lerp(y0, y1, t) + w, zz); uv.push(a / 0.5, zz / 0.5); } }
       for (let i = 0; i < n; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
@@ -240,14 +244,15 @@ function grGalleries() {
 // ---------- the walls behind the arcades and galleries, the ceilings (cedar coffers), doors and windows ----------
 function grCoffers(k, a0, a1, d0, d1, y, nA, nD, B) { const M = MATS, wa = (a1 - a0) / nA, wd = (d1 - d0) / nD;
   for (let i = 0; i < nA; i++) for (let j = 0; j < nD; j++) { const g = new THREE.PlaneGeometry(wa - 0.06, wd - 0.06); g.rotateX(PI / 2); B.add(g, M.grCeil, grM(k).multiply(mtx(a0 + (i + 0.5) * wa, y - 0.001, d0 + (j + 0.5) * wd))); }
-  for (let i = 0; i <= nA; i++) grLBox(k, a0 + i * wa - 0.04, a0 + i * wa + 0.04, y - 0.1, y, d0, d1, M.grCedar, B);
+  // the last bar at a run's corner end (a1 = the arcade line) lies on the next side's first crossing bar, coplanar: leave it out (v58)
+  for (let i = 0; i <= nA; i++) { if (i === nA && Math.abs(a1 - (GR.W + GR.T / 2)) < 1e-3) continue; grLBox(k, a0 + i * wa - 0.04, a0 + i * wa + 0.04, y - 0.1, y, d0, d1, M.grCedar, B); }
   for (let j = 0; j <= nD; j++) grLBox(k, a0, a1, y - 0.11, y - 0.01, d0 + j * wd - 0.04, d0 + j * wd + 0.04, M.grCedar, B); }
 // a closed door (the carved cedar doors in Ollie's cut-out) on a wall in a side's frame, with a dark recess behind it
 function grClosedDoor(k, a, y0, sz, d, B) { const M = MATS; B.add(new THREE.PlaneGeometry(sz, sz), M.grDoor, grM(k).multiply(mtx(a, y0 + sz / 2 - 0.01, d - 0.03, 0, PI, 0))); }
 // a mashrabiya window: dark recess, the screen, a cedar frame; glow = a warm backing that lights up at night (the salon behind)
 function grWindow(k, a, y0, w, h, d, glow, B) { const M = MATS; grLPlane(k, a - w / 2, a + w / 2, y0, y0 + h, d - 0.005, -1, glow ? M.grWinGlow : M.grDark, B);
   const g = new THREE.PlaneGeometry(w, h), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * w / 0.36, u.getY(i) * h / 0.38); B.add(g, M.grMashr, grM(k).multiply(mtx(a, y0 + h / 2, d - 0.05, 0, PI, 0)));
-  for (const s of [-1, 1]) { grLBox(k, a + s * (w / 2 + 0.03) - 0.04, a + s * (w / 2 + 0.03) + 0.04, y0 - 0.06, y0 + h + 0.06, d - 0.09, d, M.grCedar, B); grLBox(k, a - w / 2 - 0.07, a + w / 2 + 0.07, s < 0 ? y0 - 0.1 : y0 + h, s < 0 ? y0 : y0 + h + 0.1, d - 0.09, d, M.grCedar, B); } }
+  for (const s of [-1, 1]) { grLBox(k, a + s * (w / 2 + 0.03) - 0.04, a + s * (w / 2 + 0.03) + 0.04, y0 - 0.06, y0 + h + 0.06, d - 0.09, d, M.grCedar, B); grLBox(k, a - w / 2 - 0.066, a + w / 2 + 0.066, s < 0 ? y0 - 0.1 : y0 + h, s < 0 ? y0 : y0 + h + 0.1, d - 0.095, d, M.grCedar, B); } }   // head and sill 5 mm proud, 4 mm short: they overlapped the jambs coplanar at every corner (v58)
 // the galleries, the iwan and the salon are under cover: their sky light is cut to what comes in sideways (site-map cover:
 // the ambient falls off from the arcade line into the arcades, everything below the eave beam counts as under the roof)
 function grCovers() { const E = 7.4, W = GR.W, Y = () => GR.UP;
@@ -264,7 +269,8 @@ function grWalls() {
     // ceilings of the arcade (cedar coffers) and the gallery floor above; the side owns the corner at its a < 0 end
     const runs = k === 0 ? [[-IN, -I.a - T], [I.a + T, d1]] : [[-IN, d1]];
     for (const [a0, a1] of runs) { const n = Math.max(1, Math.round((a1 - a0) / 0.8)); grCoffers(k, a0, a1, d1, IN, GR.FY, n, 2, B);
-      grLFlat(k, a0, a1, d1 - 0.02, IN, GR.UY, 1, M.grFloor);
+      // 1.5 mm above the arcade slab's top (they overlapped coplanar along the gallery's edge), and short of the corner the next side's floor covers (v58)
+      grLFlat(k, a0, Math.abs(a1 - d1) < 1e-3 ? d1 - 0.02 : a1, d1 - 0.02, IN, GR.UY + 0.0015, 1, M.grFloor);
       grLBox(k, a0, a1, GR.FY, GR.UY - 0.002, d1 + 0.02, IN - 0.02, M.grCedarD); }
     // upper gallery: back wall, ceiling
     const uruns = k === 0 ? [[-IN, -I.a - T], [I.a + T, IN]] : [[-IN, IN]];
@@ -339,10 +345,10 @@ function grMass() {
   bx(IN + O, X, -0.3, RY, Z0, IN + O); bx(-X, -IN - O, -0.3, RY, Z0, IN + O);
   // east range either side of the salon, and over it
   for (const s of [-1, 1]) bx(Math.min(s * (S.x + O), s * (IN + O)), Math.max(s * (S.x + O), s * (IN + O)), -0.3, RY, Z0, S.z0 - O * 0);
-  bx(-IN - O, IN + O, S.h + O, RY, Z0, -IN - O);
+  bx(-IN - O + 0.01, IN + O - 0.01, S.h + O, RY - 0.003, Z0 + 0.01, -IN - O);   // tucked 1 cm / 3 mm inside the side boxes: their outer faces and tops were coplanar (v58)
   // the salon wing pushing into the garden: side walls and its lower roof; the arcade's upper storey back walls sit over the salon's (z -5.3)
   for (const s of [-1, 1]) bx(Math.min(s * (S.x + O), s * S.wx), Math.max(s * (S.x + O), s * S.wx), -0.3, 7.2, S.wz, Z0);
-  bx(-S.wx, S.wx, S.h + O, 7.2, S.wz, Z0);
+  bx(-S.wx + 0.01, S.wx - 0.01, S.h + O, 7.2, S.wz + 0.01, Z0);   // inside the wing's side walls (their outer faces were coplanar, v58)
 }
 // ---------- the roof: parapets (crenellated on the south and east, where the terrace looks out), the terrace floor ----------
 function grRoof() {

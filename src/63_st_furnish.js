@@ -118,10 +118,28 @@ function buildStTerraceFurniture() {
 function stMatsTable() {
   const ok = k => !!PH_IMG[k], im = (k) => { const t = kitImgTex(PH_IMG[k], false); t.generateMipmaps = true; return t; };
   const [tx, tz] = ST.table, gx = tx + 0.2, gz = tz + 0.08; ST.glassAt = [gx, ST.TY, gz];
-  // the tall glass: clear, misted low down, with condensation beads catching the light
-  stdMat('stFreddoGlass', { color: 0xf2fbff, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0, envMapIntensity: 2.0, depthWrite: false, tile: 1, cast: false }, { noWet: true, key: 'stfg', fragPars: GLSL_NOISE,
-    mapFrag: '#include <map_fragment>\n{ vec2 q = vec2(atan(vWPos.x - ' + gx.toFixed(4) + ', vWPos.z - ' + gz.toFixed(4) + ') * 0.042, vWPos.y) * 900.0; vec2 id = floor(q); vec2 f = fract(q) - 0.5; float h = h21(id); vec2 o = vec2(h21(id + 3.7), h21(id + 9.1)) - 0.5; float d = length(f - o * 0.5);\n  float yy = vWPos.y - ' + ST.TY.toFixed(4) + '; float drop = step(0.42, h) * smoothstep(0.32, 0.16, d) * smoothstep(0.15, 0.1, yy) * step(0.012, yy);\n  diffuseColor.a = mix(diffuseColor.a + 0.12 * smoothstep(0.14, 0.02, yy), 0.62, drop); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), drop * 0.5); }',
-    afterEmissive: '{ vec2 q = vec2(atan(vWPos.x - ' + gx.toFixed(4) + ', vWPos.z - ' + gz.toFixed(4) + ') * 0.042, vWPos.y) * 900.0; float h = h21(floor(q)); vec3 Vw = normalize(vWPos - cameraPosition); float gl = pow(max(dot(reflect(Vw, normalize((vec4(normal, 0.0) * viewMatrix).xyz)), uSunDir), 0.0), 60.0); totalEmissiveRadiance += uSunCol * gl * step(0.78, h) * 0.6; }' });
+  // the tall glass: clear, misted low down, with condensation beads catching the light. v58: the beads were 1 mm cells, smaller
+  // than a headset pixel at the table, so they read as grain that crawled with every head movement (and the glints sparkled
+  // per pixel). Now two scattered layers of beads 2-5 mm across (big enough to resolve at the seat), anti-aliased edges, each
+  // fading to its average once a bead gets near a pixel, a glint only on a bead's lit side; the curved lip gets specular
+  // anti-aliasing so its highlight doesn't flicker
+  const STB = `
+float stBead(vec2 qm, float sc, float sd, float fwm, float occ, out float hl) {
+  vec2 q = qm * sc + sd, id = floor(q), f = fract(q) - 0.5; float h = h21(id + sd), r = 0.14 + 0.16 * h21(id + 5.3 + sd);
+  vec2 o = (vec2(h21(id + 3.7), h21(id + 9.1)) - 0.5) * (0.9 - 2.0 * r), dv = (f - o) * vec2(1.0, 0.85);
+  float fw = fwm * sc, ew = max(fw * 0.75, 0.03), aa = 1.0 - smoothstep(0.18, 0.45, fw), on = step(occ, h);
+  float cov = on * (1.0 - smoothstep(r - ew, r + ew, length(dv)));
+  hl = on * (1.0 - smoothstep(0.0, r * 0.45 + ew, length(dv - vec2(-0.35, 0.35) * r))) * aa;
+  return mix((1.0 - occ) * 0.15, cov, aa); }
+`;
+  const glQ = (gx, gz) => 'vec2 qm = vec2(atan(vWPos.x - ' + gx.toFixed(4) + ', vWPos.z - ' + gz.toFixed(4) + ') * 0.042, vWPos.y); float fwm = length(fwidth(vWPos));'
+    + ' float yy = vWPos.y - ' + ST.TY.toFixed(4) + ', zone = (1.0 - smoothstep(0.1, 0.15, yy)) * step(0.012, yy), h1, h2;'
+    + ' float b = max(stBead(qm, 165.0, 0.0, fwm, 0.6, h1), stBead(mat2(0.8, 0.6, -0.6, 0.8) * qm, 240.0, 17.0, fwm, 0.7, h2)) * zone, hl = max(h1, h2) * zone;';
+  stdMat('stFreddoGlass', { color: 0xf2fbff, transparent: true, opacity: 0.2, roughness: 0.05, metalness: 0, envMapIntensity: 2.0, depthWrite: false, tile: 1, cast: false }, { noWet: true, key: 'stfg', fragPars: GLSL_NOISE + GLSL_SPECAA + STB,
+    mapFrag: '#include <map_fragment>\n{ ' + glQ(gx, gz) + '\n  diffuseColor.a += 0.1 * (1.0 - smoothstep(0.02, 0.14, yy)) * step(0.004, yy); diffuseColor.a = mix(diffuseColor.a, 0.42, b); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0), b * 0.25 + hl * 0.45); }',
+    afterRough: '{ roughnessFactor = sqrt(min(1.0, roughnessFactor * roughnessFactor + specVar(normalize(vNormal)))); }',
+    afterEmissive: '{ ' + glQ(gx, gz) + ' vec3 Vw = normalize(vWPos - cameraPosition); float gl = pow(max(dot(reflect(Vw, normalize((vec4(normal, 0.0) * viewMatrix).xyz)), uSunDir), 0.0), 24.0); totalEmissiveRadiance += uSunCol * gl * hl * 0.5; }' });
+  MATS.stFreddoGlass.extensions = Object.assign(MATS.stFreddoGlass.extensions || {}, { derivatives: true });
   if (TEX.stFSideT) kitTM('stFreddo', 'stFSideT', { tile: 1, roughness: 0.25 }, { key: 'stfrd', noWet: true, trans: 0.7 }, 0x6a3e1c); else stdMat('stFreddo', { color: 0x5a3214, roughness: 0.3, tile: 1 }, { key: 'stfrd', noWet: true });
   stdMat('stFoam', { map: ok('fTop') ? im('fTop') : null, color: ok('fTop') ? 0xffffff : 0xe8cfa2, transparent: true, alphaTest: 0.3, roughness: 0.75, tile: 1 }, { key: 'stfoam', noWet: true, trans: 0.5 });
   stdMat('stYog', { map: ok('yog') ? im('yog') : null, color: ok('yog') ? 0xffffff : 0xf4f0e6, transparent: true, alphaTest: 0.3, roughness: 0.6, tile: 1 }, { key: 'styog', noWet: true });

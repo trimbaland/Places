@@ -58,3 +58,58 @@ manifest = '// ---------- the places: each one loads from its own file when it i
 js = engsrc + gen + manifest + ''.join(boot)
 open('dist/app.js', 'w', encoding='utf-8').write(js); open('dist/bar-da-praia.html', 'w', encoding='utf-8').write(ui.replace('/*__APP__*/', js))
 print('built dist/bar-da-praia.html', len(js.encode()) // 1024, 'KB;', tf, len(tj) // 1024, 'KB;', ', '.join(f"{k} {os.path.getsize('dist/' + f) // 1024} KB" for k, f in files.items()))
+# ---------- the installable offline app (v58): dist/index.html + manifest + service worker + icons, for a static host ----------
+# The artifact viewer refuses service workers, so the artifact can't work offline. The same build, served from any static HTTPS
+# host (Cloudflare Pages builds this repo: build command `python3 build.py`, output `dist`), installs from the Quest Browser
+# and keeps every place, three.js and the pictures in its cache. Same page as the artifact apart from three.js served locally,
+# the manifest and the worker. The worker's version is a hash of every file it caches, so a new build replaces the old cache.
+CDN3 = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
+page = open('dist/bar-da-praia.html', encoding='utf-8').read(); assert page.count(CDN3) == 1 and page.count('</head>') == 1 and page.count('</body>') == 1
+shutil.copy('vendor/three.min.js', 'dist/three.min.js')
+for n in ('icon-192.png', 'icon-512.png', 'icon-maskable-512.png'): shutil.copy('app/' + n, 'dist/' + n)
+json.dump({'name': 'Places', 'short_name': 'Places', 'description': 'Explorable places to sit in, in VR or on a phone. Works offline once installed.',
+           'id': './', 'start_url': './', 'scope': './', 'display': 'standalone', 'orientation': 'any', 'background_color': '#0d1324', 'theme_color': '#0d1324',
+           'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'}, {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
+                     {'src': 'icon-maskable-512.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}, open('dist/manifest.webmanifest', 'w'), indent=1)
+head = ('<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0d1324"><link rel="icon" href="icon-192.png">'
+        '<link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">\n</head>')
+reg = ('<script>/* offline app (v58) */ if (\'serviceWorker\' in navigator && window.isSecureContext) { window.__APP = true;\n'
+       '  navigator.serviceWorker.addEventListener(\'message\', e => { const m = e.data || {}; if (m.type === \'places-cached\') { try { localStorage.setItem(\'places-offline\', m.v); } catch (x) { }\n'
+       '    if (typeof toast === \'function\') toast(m.first ? \'Saved for offline: every place now works without Wi-Fi\' : \'Updated: the newest version is saved for offline\'); } });\n'
+       '  addEventListener(\'load\', () => navigator.serviceWorker.register(\'sw.js\').catch(() => { })); }</script>\n</body>')
+app = page.replace(CDN3, '<script src="three.min.js"></script>').replace('</head>', head).replace('</body>', reg)
+open('dist/index.html', 'w', encoding='utf-8').write(app)
+cache = ['./', 'three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', tf] + sorted(files.values())
+hv = hashlib.sha1()
+for f in ['index.html'] + cache[1:]: hv.update(f.encode()); hv.update(open('dist/' + f, 'rb').read())
+ver = hv.hexdigest()[:10]
+sw = '''// Places offline worker (v58), written by build.py. Caches the page, three.js, the pictures and every place at install;
+// the page itself comes from the network when there is one (so a new build shows), otherwise from the cache.
+const V = 'places-' + %s, FILES = %s;
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const first = !(await caches.keys()).some(k => k.startsWith('places-'));
+  const c = await caches.open(V); await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
+  await self.skipWaiting();
+  for (const w of await self.clients.matchAll({ includeUncontrolled: true, type: 'window' })) w.postMessage({ type: 'places-cached', v: V, first });
+})()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('places-') && k !== V) await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', e => {
+  const r = e.request; if (r.method !== 'GET') return; const u = new URL(r.url); if (u.origin !== location.origin) return;
+  if (r.mode === 'navigate') {
+    e.respondWith((async () => {
+      const c = await caches.open(V), net = fetch(r).then(res => { if (res.ok && !res.redirected) c.put('./', res.clone()); return res; });
+      // offline or a slow connection: the cached page after 2.5 s (or at once if the network fails)
+      const cached = c.match('./'), late = new Promise(res => setTimeout(res, 2500)).then(() => cached);
+      try { return await Promise.race([net, late.then(m => m || net)]); } catch (x) { return (await cached) || Response.error(); }
+    })());
+    return;
+  }
+  e.respondWith(caches.match(r, { ignoreSearch: true }).then(m => m || fetch(r)));
+});
+''' % (json.dumps(ver), json.dumps(cache))
+open('dist/sw.js', 'w').write(sw)
+open('dist/_headers', 'w').write('/sw.js\n  Cache-Control: no-cache\n/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/places/*\n  Cache-Control: public, max-age=31536000, immutable\n/thumbs.*\n  Cache-Control: public, max-age=31536000, immutable\n')
+print('built the offline app: dist/index.html, sw.js', ver, '(' + str(len(cache)) + ' files, ' + str(sum(os.path.getsize('dist/' + (f if f != './' else 'index.html')) for f in cache) // 1048576) + ' MB)')

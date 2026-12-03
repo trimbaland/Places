@@ -91,8 +91,13 @@ float bmShadow(vec3 p){ vec4 c = mSh * vec4(p, 1.0); c.xyz /= c.w; float inF = s
 float bmExit(vec3 p, vec3 d){ vec3 iv = 1.0 / (d + vec3(1e-6)); vec3 t1 = (uRa - p) * iv, t2 = (uRb - p) * iv, tm = max(t1, t2); return max(min(min(tm.x, tm.y), tm.z), 0.0); }
 `;
 const BEAM_VS = `#include <packing>
-` + GLSL_BEAM_COMMON + `attribute vec3 aB; varying vec3 vW;
-void main(){ vec3 p0 = uO + uU * aB.x + uV * aB.y; vec3 p = p0 + uD * max(bmExit(p0 + uD * 0.02, uD) - 0.03, 0.0) * aB.z; vW = p;
+` + GLSL_BEAM_COMMON + `attribute vec3 aB; uniform vec3 uNi; varying vec3 vW;
+// the near cap sits 2.5 cm inside the room: on the window's own plane it was coplanar with the inner wall face round the
+// opening (an arch's corners inside the window's rectangle) and z-fought there, a flickering patch round the arch in the headset (v58)
+void main(){ vec3 p0 = uO + uU * aB.x + uV * aB.y + uNi * 0.025; vec3 pe = p0 + uD * 0.02, iv = 1.0 / (uD + vec3(1e-6)), tm = max((uRa - pe) * iv, (uRb - pe) * iv);
+  // the far cap stops short of the wall it reaches by at least 1.5 cm measured square to that wall (3 cm along a grazing light was a few mm)
+  float te = max(min(min(tm.x, tm.y), tm.z), 0.0), dn = tm.x <= min(tm.y, tm.z) ? abs(uD.x) : (tm.y <= tm.z ? abs(uD.y) : abs(uD.z));
+  vec3 p = p0 + uD * max(te + 0.02 - max(0.05, 0.015 / max(dn, 0.05)), 0.0) * aB.z; vW = p;
   gl_Position = uK > 1e-5 ? projectionMatrix * viewMatrix * vec4(p, 1.0) : vec4(0.0, 0.0, -2.0, 1.0); }`;
 const BEAM_FS = `#include <packing>
 ` + GLSL_BEAM_COMMON + `uniform vec3 uSunCol; uniform float uTime; uniform float uSteps; varying vec3 vW;
@@ -136,7 +141,7 @@ void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.
 }`;
 function rmBeam(w, box, R) {
   const U = Object.assign({}, SHU, { uO: { value: rmV3(w.o) }, uU: { value: rmV3(w.u) }, uV: { value: rmV3(w.v) }, uD: { value: new THREE.Vector3(0, -1, 0) }, uRa: { value: rmV3(box.a) }, uRb: { value: rmV3(box.b) },
-    uMi: { value: new THREE.Matrix3() }, tSh: { value: null }, mSh: { value: sunLight.shadow.matrix }, uShOn: { value: 0 }, uK: { value: 2e-5 }, uSteps: { value: 8 }, uScale: HALO_SCALE, uLen: { value: R.moteLen || 4.5 } });
+    uMi: { value: new THREE.Matrix3() }, uNi: { value: (() => { const n = rmV3(w.u).cross(rmV3(w.v)).normalize(); if (n.dot(rmV3(box.a).add(rmV3(box.b)).multiplyScalar(0.5).sub(rmV3(w.o))) < 0) n.negate(); return n; })() }, tSh: { value: null }, mSh: { value: sunLight.shadow.matrix }, uShOn: { value: 0 }, uK: { value: 2e-5 }, uSteps: { value: 8 }, uScale: HALO_SCALE, uLen: { value: R.moteLen || 4.5 } });
   // the beam's volume: the window's rectangle (aB.z = 0) and the same corners carried along the light to where it leaves the room (aB.z = 1)
   const c = [[0, 0], [1, 0], [1, 1], [0, 1]], pos = [], ab = [], idx = [];
   for (let z = 0; z < 2; z++) for (const [a, b] of c) { pos.push(0, 0, 0); ab.push(a, b, z); }
