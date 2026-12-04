@@ -35,6 +35,7 @@ class Builder {
   }
 }
 const STATS = { tris: 0, draws: 0 };
+const MERGE_ATTRS = ['aTip'];   // the country house's tapering garland (drGarRun)
 function mergeGeos(list) {
   if (!list.length) return null;
   let nv = 0, ni = 0, hasC = false, hasW = false;
@@ -42,6 +43,9 @@ function mergeGeos(list) {
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
   const colA = hasC ? new Float32Array(nv * 3) : null, wA = hasW ? new Float32Array(nv * 2) : null, pA = hasW ? new Float32Array(nv) : null;
   const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  // extra attributes named in MERGE_ATTRS are carried across too, zero where a geometry lacks them (v59; everything else is dropped as before)
+  const ex = {};
+  for (const g of list) for (const k of MERGE_ATTRS) if (g.attributes[k] && !ex[k]) ex[k] = { sz: g.attributes[k].itemSize, a: new Float32Array(nv * g.attributes[k].itemSize) };
   let vo = 0, io = 0;
   for (const g of list) {
     const p = g.attributes.position, n = p.count;
@@ -49,6 +53,7 @@ function mergeGeos(list) {
     nor.set(g.attributes.normal.array, vo * 3); uv.set(g.attributes.uv.array, vo * 2);
     if (colA) { if (g.attributes.color && g.attributes.color.itemSize === 3) colA.set(g.attributes.color.array, vo * 3); else colA.fill(1, vo * 3, (vo + n) * 3); }
     if (wA) { if (g.attributes.aWind) { wA.set(g.attributes.aWind.array, vo * 2); pA.set(g.attributes.aPhase.array, vo); } }
+    for (const k in ex) { const at = g.attributes[k]; if (at && at.itemSize === ex[k].sz) ex[k].a.set(at.array.length === n * at.itemSize ? at.array : at.array.slice(0, n * at.itemSize), vo * at.itemSize); }
     if (g.index) { const ia = g.index.array; for (let k = 0; k < ia.length; k++) idx[io + k] = ia[k] + vo; io += ia.length; }
     else { for (let k = 0; k < n; k++) idx[io + k] = vo + k; io += n; }
     vo += n;
@@ -57,6 +62,7 @@ function mergeGeos(list) {
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   if (colA) geo.setAttribute('color', new THREE.BufferAttribute(colA, 3));
   if (wA) { geo.setAttribute('aWind', new THREE.BufferAttribute(wA, 2)); geo.setAttribute('aPhase', new THREE.BufferAttribute(pA, 1)); }
+  for (const k in ex) geo.setAttribute(k, new THREE.BufferAttribute(ex[k].a, ex[k].sz));
   geo.setIndex(new THREE.BufferAttribute(idx, 1)); geo.computeBoundingSphere(); geo.computeBoundingBox();
   return geo;
 }

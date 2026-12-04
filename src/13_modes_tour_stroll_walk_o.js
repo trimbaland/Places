@@ -336,6 +336,7 @@ function initUI() {
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => setWeather(b.dataset.w));
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { QUALITY.level = b.dataset.q; RES.scale = 1; applyQuality(); document.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === QUALITY.level)); });
   document.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === QUALITY.level));
+  { const rc = document.getElementById('reflChk'); if (rc) { rc.checked = seaReflOn(); rc.onchange = () => seaReflOn(rc.checked); } }
   { const fc = document.getElementById('fpsChk'), hud = document.getElementById('fpsHud'); if (fc && hud) { const set = on => { fc.checked = on; hud.style.display = on ? 'block' : 'none'; if (on) hud.textContent = 'measuring…'; try { localStorage.setItem('fpsHud', on ? '1' : '0'); } catch (e) {} }; let on0 = false; try { on0 = localStorage.getItem('fpsHud') === '1'; } catch (e) {} set(on0); fc.onchange = () => set(fc.checked); } }
   document.querySelectorAll('[data-th]').forEach(b => b.onclick = () => { if (b.dataset.th === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = b.dataset.th; document.querySelectorAll('[data-th]').forEach(x => x.classList.toggle('on', x === b)); });
   $('fsBtn').onclick = toggleFullscreen; $('photoBtn').onclick = () => { closeSheets(); setTimeout(takePhoto, 60); };

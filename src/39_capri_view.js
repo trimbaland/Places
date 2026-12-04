@@ -141,7 +141,7 @@ function buildCpDistant() {
       const hh = h0 * (0.35 + 0.65 * cpFbm(i * 0.05 + seed, seed, 4)) * Math.min(1, Math.min(i, N - i) / 14 + 0.25); pos.push(x, CP.SEA - drop - 40, z, x, CP.SEA - drop + hh, z); }
     for (let i = 0; i < N; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); g.setIndex(idx); g.computeVertexNormals(); parts.push(g); };
   ridge(-1.95, -1.25, 7500, 320, 1); ridge(-2.25, -1.05, 26000, 1250, 5); ridge(-0.9, -0.5, 42000, 900, 9);
-  const m = new THREE.Mesh(mergeGeos(parts), M); m.frustumCulled = false; scene.add(m);
+  const m = new THREE.Mesh(mergeGeos(parts), M); m.frustumCulled = false; scene.add(m); CP.far = m;
   const lp = []; for (let i = 0; i < 160; i++) { const a = rnd(-2.2, -1.1), d = rnd(6500, 27000), drop = d * d / 12.72e6; lp.push(Math.sin(a) * d, CP.SEA - drop + rnd(2, 60) * (d > 9000 ? 3 : 1), -Math.cos(a) * d); }
   for (const v of (CP.villageSpots || [])) if (Math.random() < 0.55) lp.push(v[0], v[1], v[2]);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
@@ -170,11 +170,12 @@ function buildCpSea() {
   for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const BP = [], BQ = []; for (let i = 0; i < 10; i++) { BP.push(new THREE.Vector4(0, 0, 0, 0)); BQ.push(new THREE.Vector4(0, 0, 0, 0)); }
-  CP.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tCoast: { value: CP.coastTex }, uCoastR: { value: new THREE.Vector4(...CP.coastRect) }, uSeaY: { value: CP.SEA }, uBP: { value: BP }, uBQ: { value: BQ } });
+  CP.landR = seaReflInit(CP.SEA, 256);   // v59: the stacks, cliffs, coasts and boats reflected in the sea
+  CP.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tCoast: { value: CP.coastTex }, uCoastR: { value: new THREE.Vector4(...CP.coastRect) }, uSeaY: { value: CP.SEA }, uBP: { value: BP }, uBQ: { value: BQ } }, seaReflU(CP.landR));
   const mat = new THREE.ShaderMaterial({ uniforms: CP.seaU,
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = vec3(wp.x, uSeaY, wp.z); vW.y = wp.y; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + CP_SEA_FRAG,
-    depthWrite: true, extensions: { derivatives: true } });
+    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_SEAREFL + CP_SEA_FRAG,
+    depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); CP.sea = m; }
 const CP_SEA_FRAG = `
 // travelling swell: deep-water waves move at c = sqrt(g L / 2 pi), so a 40 m swell rolls in at ~8 m/s and 7 m chop at ~3 m/s.
@@ -202,7 +203,7 @@ void main(){
   float sv = specVar(N);                                            // how much the normal swings inside this pixel
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.002; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = (0.02 + 0.98 * pow(1.0 - cosI, 5.0)) * 0.82;
-  vec3 refl = skyFull(R, false);
+  vec3 refl = seaLand(skyFull(R, false), vW, V, R);
   // sun glitter: a rough-ish lobe for the broad sheen and a tight one for the sparkles
   vec3 H = normalize(uSunDir - V); float nh = max(dot(N, H), 0.0); float rgh = mix(0.035, 0.12, 1.0 - det); float a2 = rgh * rgh + sv; float dd = nh * nh * (a2 - 1.0) + 1.0; float ggx = a2 / (3.14159 * dd * dd);
   float sunUp = smoothstep(-0.02, 0.03, uSunDir.y); refl += uSunCol * ggx * 0.012 * sunUp * (1.0 - uCloud * 0.6);

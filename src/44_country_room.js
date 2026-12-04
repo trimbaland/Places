@@ -145,7 +145,17 @@ function drMats() {
   const alpha = (name, t, extra, key) => stdMat(name, Object.assign({ map: t || null, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.8, tile: 1, cast: false }, extra || {}), { noWet: true, key });
   alpha('drOak', DR.img.oak, { roughness: 1, envMapIntensity: 0.05 }, 'drak'); alpha('drLime', DR.img.lime, { roughness: 1, envMapIntensity: 0.05 }, 'drli'); alpha('drCedar', DR.img.cedar, { roughness: 1, envMapIntensity: 0.05 }, 'drce');
   alpha('drFlW', DR.img.flW, { roughness: 0.6 }, 'drfw'); alpha('drFlR', DR.img.flR, { roughness: 0.6 }, 'drfr'); alpha('drHolly', DR.img.holly, { roughness: 0.4 }, 'drho');
-  alpha('drGarland', DR.img.garland, { roughness: 0.55 }, 'drga'); alpha('drSpruce', DR.img.spruce, { roughness: 0.8, alphaTest: 0.5 }, 'drsp');
+  alpha('drGarland', DR.img.garland, { roughness: 0.55 }, 'drga');
+  // v59: the garland's free ends (the drops beside the chimneypiece, the run along the shelf) thin out instead of ending in a cut:
+  // aTip runs 1 → 0 over the last 14 cm and raises a threshold on the foliage's local density, so the sparse sprigs at the edges
+  // go first and the dense core last (drGarRun, 47).
+  stdMat('drGarlandT', { map: DR.img.garland || null, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.55, tile: 1, cast: false }, { noWet: true, key: 'drgt',
+    vertPars: 'attribute float aTip; varying float vTip;\n', vertMain: 'vTip = aTip;\n', fragPars: 'varying float vTip;\n',
+    afterMap: `#ifdef USE_MAP
+    { vec2 o = vec2(0.028, 0.06); float dn = (texture2D(map, vUv + vec2(o.x, 0.0)).a + texture2D(map, vUv - vec2(o.x, 0.0)).a + texture2D(map, vUv + vec2(0.0, o.y)).a + texture2D(map, vUv - vec2(0.0, o.y)).a) * 0.25;
+      dn = mix(dn, diffuseColor.a, 0.4) * (1.2 - 1.1 * abs(vUv.y - 0.5)); float th = (1.0 - vTip) * 1.08;
+      diffuseColor.a *= mix(1.0, smoothstep(-0.03, 0.03, dn - th), clamp(th * 25.0, 0.0, 1.0)); }
+    #endif\n` }); alpha('drSpruce', DR.img.spruce, { roughness: 0.8, alphaTest: 0.5 }, 'drsp');
   if (MATS.drSpruce) MATS.drSpruce.color.setRGB(1.45, 1.7, 1.45);
   alpha('drRose', DR.img.rose, { roughness: 0.9, side: THREE.FrontSide, color: 0xfff8ee, alphaTest: 0.3 }, 'drro');
   drGardenMats();

@@ -102,7 +102,7 @@ function stMats() {
 // ---------- the pool: lining with caustics and the colour of the water over it, the surface, the overflow ----------
 ST.poolU = { uPoolN: { value: 0 } };
 const ST_POOL_GLSL = `
-float stCaus(vec2 p, float t){ vec2 q = p * 2.4; float a = 1.0 - abs(vn(q + vec2(t * 0.31, t * 0.17)) - vn(q * 1.37 + vec2(-t * 0.23, t * 0.29) + 3.7));
+float stCaus(vec2 p, float t){ vec2 q = p * 4.4; /* v59: 4.4 (was 2.4: 40 cm swirls that read as marble veins; pool caustics are a 10-20 cm net) */ float a = 1.0 - abs(vn(q + vec2(t * 0.31, t * 0.17)) - vn(q * 1.37 + vec2(-t * 0.23, t * 0.29) + 3.7));
   float b = 1.0 - abs(vn(q * 1.9 + vec2(t * 0.19, -t * 0.27) + 7.1) - vn(q * 2.3 + vec2(-t * 0.33, -t * 0.11) + 1.3)); return pow(a, 10.0) * 1.3 + pow(b, 12.0) * 0.8; }
 `;
 function stMatsPool() {
@@ -112,7 +112,7 @@ function stMatsPool() {
 vec3 stT = vec3(1.0); float stD = max(${WL} - vWPos.y, 0.0);
 { vec3 Vd = normalize(vWPos - cameraPosition); float L = stD / max(-Vd.y, 0.12) + stD; stT = exp(-vec3(0.72, 0.085, 0.032) * L); diffuseColor.rgb *= stT; }`,
     afterEmissive: `{ float sunUp = smoothstep(-0.02, 0.1, uSunDir.y); float ca = stCaus(vWPos.xz + vWPos.y * vec2(0.3, 0.2), uTime) * smoothstep(0.02, 0.25, stD);
-  totalEmissiveRadiance += diffuseColor.rgb * uSunCol * ca * 0.32 * sunUp * max(uSunDir.y, 0.15);
+  totalEmissiveRadiance += diffuseColor.rgb * uSunCol * ca * 0.26 * sunUp * max(uSunDir.y, 0.15);
   vec3 sc = vec3(0.02, 0.36, 0.52) * (uAmbCol * 1.45 + uSunCol * max(uSunDir.y, 0.0) * 0.22); totalEmissiveRadiance += sc * (1.0 - stT.b * 0.6) * 1.1;
   float lamp = exp(-dot(vWPos - vec3(2.9, -0.75, -1.8), vWPos - vec3(2.9, -0.75, -1.8)) / 1.6) * 0.9 + 0.35;
   totalEmissiveRadiance += vec3(0.06, 0.5, 0.6) * uPoolN * lamp * (0.35 + 0.65 * stT.g) * smoothstep(0.0, 0.1, stD) * 0.55; }` }, 0xdfe8e8);
@@ -121,9 +121,12 @@ vec3 stT = vec3(1.0); float stD = max(${WL} - vWPos.y, 0.0);
     vertexShader: 'varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: 'uniform float uTime; uniform sampler2D tN; uniform float uPoolN; uniform vec3 uAmbCol; varying vec3 vW;\n' + N + GLSL_SKY + GLSL_DITHER + `
 void main(){ vec3 V = vW - cameraPosition; float dist = length(V); V /= dist; vec2 p = vW.xz; float t = uTime;
-  vec3 n1 = texture2D(tN, p * 0.42 + vec2(t * 0.021, t * 0.016)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p * 1.15 - vec2(t * 0.033, t * 0.041)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p * 3.1 + vec2(t * 0.06, -t * 0.05)).xzy * 2.0 - 1.0;
+  // v59: wind ripples at 12-75 cm instead of 0.9-2.4 m (the big slopes swirled the sky into marble veins at a glance across the
+  // pool); the finest layer fades by pixel footprint so it never sparkles
+  float fwp = length(fwidth(p)), fine = 1.0 - smoothstep(0.012, 0.04, fwp);
+  vec3 n1 = texture2D(tN, p * 1.35 + vec2(t * 0.05, t * 0.04)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p * 3.6 - vec2(t * 0.09, t * 0.11)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p * 8.3 + vec2(t * 0.16, -t * 0.13)).xzy * 2.0 - 1.0;
   float gust = 0.6 + 0.4 * sin(t * 0.21) * sin(t * 0.077 + 1.3);
-  vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n1.x + n2.x * 0.7 + n3.x * 0.35, 0.0, n1.z + n2.z * 0.7 + n3.z * 0.35) * 0.075 * gust);
+  vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n1.x * 0.6 + n2.x * 0.5 + n3.x * 0.35 * fine, 0.0, n1.z * 0.6 + n2.z * 0.5 + n3.z * 0.35 * fine) * 0.07 * gust);
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.01; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = 0.02 + 0.98 * pow(1.0 - cosI, 5.0);
   vec3 refl = skyFull(R, false) * 0.92;

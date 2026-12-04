@@ -6,10 +6,14 @@ function boatsHammocks(dt) {
 }
 const _fw = new THREE.Vector3(), _sc = new THREE.Vector3(), _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3();
 function shadowFollow() {
-  camera.getWorldDirection(_fw); _fw.y = 0; if (_fw.lengthSq() < 1e-4) _fw.set(0, 0, -1); _fw.normalize();
-  const R = MODE.cur === 'orbit' ? clamp(ORB.dist * 0.55, 26, 80) : (LOC.shadowR || 24), sc = sunLight.shadow.camera;
+  // The sun's shadow window is centred on the viewer and never follows the head's direction: it used to sit 0.45 R ahead of
+  // the look direction, so every head turn swung its edge across the scene and shadows near it came and went (v59, Ollie:
+  // "the shadows follow me"). It is 1.25 x the place's radius to keep the reach ahead, and the shadows fade out over its
+  // outer tenth (shadowmap_pars_fragment, 03) so the edge never shows as a line.
+  const orb = MODE.cur === 'orbit', R = orb ? clamp(ORB.dist * 0.55, 26, 80) : (LOC.shadowR || 24) * 1.25, sc = sunLight.shadow.camera;
   if (sc.right !== R) { sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 1; sc.far = 300; sc.updateProjectionMatrix(); }
-  const base = MODE.cur === 'orbit' ? ORB.target : camera.position, tx = 2 * R / sunLight.shadow.mapSize.x;
+  const base = orb ? ORB.target : camera.position, tx = 2 * R / sunLight.shadow.mapSize.x;
+  if (orb) { camera.getWorldDirection(_fw); _fw.y = 0; if (_fw.lengthSq() < 1e-4) _fw.set(0, 0, -1); _fw.normalize(); } else _fw.set(0, 0, 0);
   const ld = ENV.el > -2.5 ? SHU.uSunDir.value : SHU.uMoonDir.value; _sc.set(base.x + _fw.x * R * 0.45, 2, base.z + _fw.z * R * 0.45);
   _sz.copy(ld).normalize(); _sx.set(0, 1, 0).cross(_sz);
   if (_sx.lengthSq() > 1e-6) { _sx.normalize(); _sy.copy(_sz).cross(_sx); const a = _sc.dot(_sx), b = _sc.dot(_sy); _sc.addScaledVector(_sx, Math.round(a / tx) * tx - a).addScaledVector(_sy, Math.round(b / tx) * tx - b); }

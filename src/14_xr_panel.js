@@ -140,7 +140,8 @@ function xuiLayout() {
     xuiRow(B, P + 220, y0, cw - 220, 74, [['auto', 'Automatic'], ['sit', 'Sitting'], ['stand', 'Standing']].map(([k, l]) => ({ id: 'pos:' + k, label: l, on: XR.posture === k })));
     xuiRow(B, P + 220, y0 + 96, cw - 220, 74, [{ id: 'adj:-2', label: 'Lower 2 cm' }, { id: 'adj:2', label: 'Raise 2 cm' }, { id: 'recentre', label: 'Recentre me' }]);
     xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'drafts', label: showDrafts() ? 'Draft places shown' : 'Draft places hidden', on: showDrafts() },
-      { id: 'edge', label: XR.fovMax === 0 ? 'Sharpest edges: on' : 'Sharpest edges: off', sub: XR.fovMax === 0 ? 'never lowers edge detail' : 'lowers it only if frames run late', on: XR.fovMax === 0, fs: 22 }]);
+      { id: 'edge', label: XR.fovMax === 0 ? 'Sharpest edges: on' : 'Sharpest edges: off', sub: XR.fovMax === 0 ? 'never lowers edge detail' : 'lowers it only if frames run late', on: XR.fovMax === 0, fs: 22 },
+      { id: 'refl', label: seaReflOn() ? 'Sea reflections: on' : 'Sea reflections: off', sub: 'land in the sea (Santorini, Capri)', on: seaReflOn(), fs: 22 }]);
     B.push({ id: 'exit', label: 'Exit VR', x: P + 220, y: y0 + 300, w: 260, h: 74 });
   }
   XUI.btns = B;
@@ -190,6 +191,7 @@ function xuiPress(b) {
   else if (k === 'drafts') showDrafts(!showDrafts());
   else if (k === 'edge') { XR.fovMax = XR.fovMax === 0 ? 0.5 : 0; try { localStorage.setItem('xr-edge', XR.fovMax === 0 ? 'sharp' : 'auto'); } catch (e) { }
     if (XR.fov > XR.fovMax) { XR.fov = XR.fovMax; XR.fovFloor = Math.min(XR.fovFloor, XR.fovMax); xrSetFov(XR.fov); } }
+  else if (k === 'refl') seaReflOn(!seaReflOn());
   else if (k === 'duck') sndDuck(a);
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }

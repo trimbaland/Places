@@ -196,6 +196,18 @@ function drPictures() {
   drFrame(B, DR_WS, 3.65, 2.15, 0.55, 0.68, 0.07, MATS.drPVic, [0.09, 0, 0.91, 1]);
   DR.frameTops = [[fx, 2.66 + 0.61 + 0.1, -3.43, 0], [-2.2, 2.2 + 0.46 + 0.085, 3.43, PI], [0, 2.18 + 0.45 + 0.09, 3.43, PI], [3.65, 2.15 + 0.34 + 0.07, 3.43, PI]];
 }
+// A garland run along pts ([x, y, dz]) in the plane z = zc, w0 wide; at the ends flagged in tips [start, end] it narrows to 40 %
+// over 22 cm and thins out over the last 14 cm (aTip, MATS.drGarlandT). base: pts are the run's bottom edge (it stands on a shelf).
+function drGarRun(pts, w0, zc, tips, tileL, base) {
+  const n = pts.length, L = [0], ss = x => x * x * (3 - 2 * x); for (let i = 1; i < n; i++) L.push(L[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const tot = L[n - 1], pos = [], uv = [], tip = [], idx = [];
+  for (let i = 0; i < n; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)]; let tx = b[0] - a[0], ty = b[1] - a[1]; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+    const d = Math.min(tips[0] ? L[i] : 1e9, tips[1] ? tot - L[i] : 1e9), wk = 0.4 + 0.6 * ss(clamp(d / 0.22, 0, 1)), t = clamp(d / 0.14, 0, 1);
+    for (const s of [1, -1]) { const o = base ? (s > 0 ? w0 * wk : 0) : s * w0 * wk / 2; pos.push(pts[i][0] - ty * o, pts[i][1] + tx * o, zc + (pts[i][2] || 0)); uv.push(L[i] / tileL, s > 0 ? 1 : 0); tip.push(t); } }
+  for (let i = 0; i < n - 1; i++) { const a = 2 * i; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('aTip', new THREE.Float32BufferAttribute(tip, 1)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
 // ---------- Christmas: the tree, presents, greenery on the mantel and the pictures, oranges and spice ----------
 function drXmas() {
   const B = XB, [tx, tz] = DR.tree, y0 = 0.42, y1 = 2.22, R0 = 0.66, coneR = y => R0 * Math.pow(clamp((y1 - y) / (y1 - y0), 0, 1), 0.92) + 0.03;
@@ -232,8 +244,10 @@ function drXmas() {
         for (const row of [0, 1]) { const k = row * (n + 1) + i; p.setXYZ(k, x, y + (row ? -w / 2 : w / 2), zf + 0.03 * Math.sin(PI * t)); uv.setXY(k, len / (w * 2.18), row ? 0 : 1); } }
       g.computeVertexNormals(); B.add(g, MATS.drGarland, null); };
     swag(xa, fx - 0.2, 0.17); swag(fx + 0.2, xb, 0.17);
-    for (const x of [xa - 0.01, xb + 0.01]) { const g = new THREE.PlaneGeometry(0.2, 0.5), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i) * 0.5 / 0.44, uv.getX(i)); B.add(g, MATS.drGarland, mtx(x, Y - 0.25, zf + 0.01)); }
-    { const L = xb - xa - 0.1, g = drStripG(L, 0.16, 0.16 * 2.18); B.add(g, MATS.drGarland, mtx(fx, Y + 0.075, -3.28)); } }
+    // the drops beside the chimneypiece hang a little further and thin out at the bottom; the run along the shelf thins out at both ends
+    for (const [x, sx] of [[xa - 0.01, -1], [xb + 0.01, 1]]) { const pts = []; for (let i = 0; i <= 18; i++) { const t = i / 18; pts.push([x + sx * 0.012 * Math.sin(t * PI * 0.9), Y - 0.02 - 0.6 * t, 0.006 * Math.sin(PI * t)]); }
+      B.add(drGarRun(pts, 0.2, zf + 0.01, [true, true], 0.2 * 2.18), MATS.drGarlandT, null); }   // the top starts inside the swag, thinned too so no edge shows above it
+    { const L = xb - xa - 0.1, pts = []; for (let i = 0; i <= 24; i++) pts.push([fx - L / 2 + L * i / 24, Y - 0.005, 0]); B.add(drGarRun(pts, 0.16, -3.28, [true, true], 0.16 * 2.18, true), MATS.drGarlandT, null); } }
   const holly = (x, y, z, s, ry, rx) => { if (!MATS.drHolly.map) return; const g = new THREE.PlaneGeometry(s, s); B.add(g, MATS.drHolly, mtx(x, y, z, rx || 0, ry || 0, 0)); };
   for (const x of [xa + 0.04, fx - 0.2, fx + 0.2, xb - 0.04]) holly(x, Y - 0.04, zf + 0.04, 0.2, 0, -0.2);
   for (const [x, y, z, ry] of DR.frameTops) { holly(x - 0.1, y + 0.06, z + (ry ? -0.06 : 0.06), 0.24, ry + 0.4, 0); holly(x + 0.1, y + 0.06, z + (ry ? -0.06 : 0.06), 0.24, ry - 0.4, 0); }

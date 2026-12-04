@@ -1,4 +1,9 @@
 // ===================== 03 RENDER =====================
+
+// v59: shadows fade out over the outer tenth of the sun's shadow window instead of stopping at a hard line (shadowFollow, 15).
+(function () { const k = 'shadowmap_pars_fragment', s = THREE.ShaderChunk[k], i = s.indexOf('float getShadow('), j = s.indexOf('return shadow;', i);
+  if (i >= 0 && j > i) THREE.ShaderChunk[k] = s.slice(0, j) + 'vec2 shE = min(shadowCoord.xy, 1.0 - shadowCoord.xy); return mix(1.0, shadow, clamp(min(shE.x, shE.y) * 10.0, 0.0, 1.0));' + s.slice(j + 14);
+  else console.warn('shadow edge fade: chunk not found'); })();
 let renderer, scene, camera, sunLight, hemi, skyMesh, skyMat, skyScene, pmrem, envRT = null, GL2 = false;
 const MATS = {};
 const QUALITY = { level: IS_MOBILE ? 'standard' : 'high' };
@@ -397,6 +402,10 @@ function patchStd(mat, opt) {
     let fs = (rooms ? '#define ROOMS\n' : '') + 'uniform float uCanyon; uniform float uYOff;\n' + PATCH_FRAG_PARS + (rooms ? GLSL_ROOMS_PARS : '') + (opt.fragPars || '') + sh.fragmentShader;
     if (opt.afterMap) fs = fs.replace('#include <map_fragment>', '#include <map_fragment>\n' + opt.afterMap);
     if (opt.afterRough) fs = fs.replace('#include <metalnessmap_fragment>', opt.afterRough + '\n#include <metalnessmap_fragment>');
+    // specular anti-aliasing (R&D v59): Toksvig from the normal map's own mip (the averaged normal shortens where its bumps go below
+    // a pixel) plus the geometric term from the shading normal's screen derivatives. Both widen the highlight where detail is too fine
+    // to show, instead of letting it sparkle as the head moves. Opt out with noSpecAA.
+    if (!opt.noSpecAA && !window.__noSpecAA) fs = fs.replace('#include <metalnessmap_fragment>', '#if defined( USE_NORMALMAP ) && defined( USE_UV ) && !defined( FLAT_SHADED )\n{ vec3 tnA = texture2D(normalMap, vUv).xyz * 2.0 - 1.0; float La = clamp(length(tnA), 0.05, 1.0), tvar = (1.0 - La) / La * normalScale.x * normalScale.x;\n  vec3 nG = normalize(vNormal), dnx = dFdx(nG), dny = dFdy(nG); float gvar = min(2.0 * max(dot(dnx, dnx), dot(dny, dny)), 0.18);\n  roughnessFactor = sqrt(clamp(roughnessFactor * roughnessFactor + tvar * 0.5 + gvar, 0.0, 1.0)); }\n#endif\n#include <metalnessmap_fragment>');
     if (opt.afterEmissive) fs = fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + opt.afterEmissive);
     fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + PATCH_SITE);
     if (opt.mapFrag) fs = fs.replace('#include <map_fragment>', opt.mapFrag);

@@ -213,11 +213,12 @@ function buildStSea() {
   for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const BP = [], BQ = []; for (let i = 0; i < 10; i++) { BP.push(new THREE.Vector4(0, 0, 0, 0)); BQ.push(new THREE.Vector4(0, 0, 0, 0)); }
-  ST.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tCoast: { value: ST.coastTex }, uCoastR: { value: new THREE.Vector4(...ST.coastRect) }, uSeaY: { value: ST.SEA }, uBP: { value: BP }, uBQ: { value: BQ } });
+  ST.landR = seaReflInit(ST.SEA, 256);   // v59: the caldera, Therasia, the villages and the boats reflected in the sea
+  ST.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tCoast: { value: ST.coastTex }, uCoastR: { value: new THREE.Vector4(...ST.coastRect) }, uSeaY: { value: ST.SEA }, uBP: { value: BP }, uBQ: { value: BQ } }, seaReflU(ST.landR));
   const mat = new THREE.ShaderMaterial({ uniforms: ST.seaU,
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + ST_SEA_FRAG,
-    depthWrite: true, extensions: { derivatives: true } });
+    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + GLSL_SEAREFL + ST_SEA_FRAG,
+    depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); ST.sea = m; }
 const ST_SEA_FRAG = `
 vec2 stSwell(vec2 p, float t, float L, vec2 d, float s, float fw){ float k = 6.2832 / L, w = sqrt(9.81 * k), ph = k * dot(d, p) - w * t; return -d * (s * cos(ph) * (1.0 - smoothstep(L / 12.0, L / 4.0, fw))); }
@@ -242,7 +243,7 @@ void main(){
   float sv = specVar(N);
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.002; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = (0.02 + 0.98 * pow(1.0 - cosI, 5.0)) * 0.85;
-  vec3 refl = skyFull(R, false);
+  vec3 refl = seaLand(skyFull(R, false), vW, V, R);
   vec3 H = normalize(uSunDir - V); float nh = max(dot(N, H), 0.0); float rgh = mix(0.03, 0.11, 1.0 - det); float a2 = rgh * rgh + sv; float dd = nh * nh * (a2 - 1.0) + 1.0; float ggx = a2 / (3.14159 * dd * dd);
   float sunUp = smoothstep(-0.02, 0.03, uSunDir.y); refl += uSunCol * ggx * 0.012 * sunUp * (1.0 - uCloud * 0.6);
   { vec3 Hm = normalize(uMoonDir - V); float nm = max(dot(N, Hm), 0.0); float rm = mix(0.045, 0.13, 1.0 - det); float am = rm * rm + sv; float dm = nm * nm * (am - 1.0) + 1.0;

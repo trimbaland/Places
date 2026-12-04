@@ -50,7 +50,7 @@ function stEnvPost(el, sd, dt) {
 // ---------- per-frame life ----------
 function stUpdate(dt) {
   const t = ENV.time; ST.u.uGust.value = clamp(0.5 + 0.5 * Math.sin(t * 0.21) * Math.sin(t * 0.077 + 1.3) + 0.35 * Math.max(0, Math.sin(t * 0.53 + 2.0)) ** 6, 0, 1.2);
-  stBoatsUpdate(dt);
+  stBoatsUpdate(dt); seaReflStep(ST.landR);
   if (ST.auto && !ENV.sunset && ENV.hour > 23.0) ENV.rate = 0;
 }
 // ---------- sound: cicadas, the breeze, the pool's overflow, gulls, a boat far below, now and then a chapel bell; muffled inside the cave ----------
@@ -123,7 +123,12 @@ defineLoc({
     ['Filling the caldera', 6, () => { buildStSea(); buildStBoats(); buildStClouds(); }]],
   afterMerge: () => { }, update: dt => stUpdate(dt), spots: () => stSpots(),
   seats: () => [{ id: 'main', label: 'The terrace table', spot: 'st-table' }, { id: 'lounger', label: 'The sun lounger', spot: 'st-lounger' }],
-  start: () => { camera.far = 60000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = ST.table[0] + 0.6; WALK.z = ST.table[1] + 1.2; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; ST.auto = true; stCleanUI();
+  start: () => { camera.far = 60000; camera.updateProjectionMatrix();
+    // only the far scenery goes into the sea's mirror: the suite and its neighbours stand 300 m up on the cliff, so their reflections
+    // would fall at the foot of it, out of sight; leaving them out keeps the capture to a handful of materials (v59)
+    if (ST.landR) { const bx = new THREE.Box3(), sp = new THREE.Sphere(); seaReflAdd(ST.landR, ...scene.children.filter(o => o !== ST.sea && o !== ST.clouds && o !== skyMesh && o !== ST.farLights && !o.isPoints && !o.isSprite && !o.isLight && !o.isCamera && !(o.material && o.material.transparent)
+      && (bx.setFromObject(o), !bx.isEmpty() && (bx.getBoundingSphere(sp), sp.radius > 400 || Math.hypot(sp.center.x, sp.center.z) - sp.radius > 120)))); seaReflAll(ST.landR); }
+    setMode('walk'); WALK.x = ST.table[0] + 0.6; WALK.z = ST.table[1] + 1.2; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; ST.auto = true; stCleanUI();
     if (!SCENV.QA) { sitAt(stSpots()[0]); ENV.sunset = null; ENV.hour = 18.0; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: '', groupNames: { string: 'Cave lights', lanterns: 'Lanterns', barlamps: 'Bedside lamps' },
   sunsetLede: 'Sit at the terrace table with a cold freddo and watch the caldera turn gold, then pink, then deep blue.', music: 'none', ambience: 'santorini', quiet: true,
