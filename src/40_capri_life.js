@@ -96,7 +96,7 @@ function cpEnvPost(el, sd, dt) {
 function cpUpdate(dt) {
   const t = ENV.time; CP.u.uGust.value = clamp(0.5 + 0.5 * Math.sin(t * 0.21) * Math.sin(t * 0.077 + 1.3) + 0.35 * Math.max(0, Math.sin(t * 0.53 + 2.0)) ** 6, 0, 1.2);
   for (const m of CP.steamM) m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
-  cpBoatsUpdate(dt);
+  cpBoatsUpdate(dt); seaReflStep(CP.landR, XR.on ? 3 : 2);
   if (CP.auto && !ENV.sunset && ENV.hour > 22.3) { ENV.rate = 0; }
 }
 // ---------- sound: cicadas, the sea far below, gulls, the espresso machine, a boat across the bay ----------
@@ -157,7 +157,9 @@ defineLoc({
     ['Building the terrace', 10, () => { buildCpAll(); buildCpSlopes(); buildCpHouses(); cpEffects(); }]],
   afterMerge: () => { }, update: dt => cpUpdate(dt), spots: () => cpSpots(),
   seats: () => [{ id: 'main', label: 'Your table under the pergola', spot: 'cp-table' }],
-  start: () => { camera.far = 50000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = CP.table[0]; WALK.z = CP.table[1] + 1.15; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; cpCleanUI();
+  start: () => { camera.far = 50000; camera.updateProjectionMatrix();
+    if (CP.landR) { seaReflAdd(CP.landR, CP.land, CP.stacks, CP.west, CP.far, CP.yacht, ...(CP.boats || []).map(b => b.m), ...scene.children.filter(o => o.isMesh && (o.material === MATS.cpVillage || o.material === MATS.cpVillageR))); seaReflAll(CP.landR); }
+    setMode('walk'); WALK.x = CP.table[0]; WALK.z = CP.table[1] + 1.15; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; cpCleanUI();
     if (!SCENV.QA) { sitAt({ p: [CP.table[0], CP.table[1] + 0.62], y: 1.28, look: [-8, -62, -480], walk: [CP.table[0], CP.table[1] + 1.15] }); ENV.sunset = null; ENV.hour = 16.75; ENV.rate = 0.0052; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: '', groupNames: { string: 'Festoon lights', lanterns: 'Table lamps', barlamps: 'Wall lanterns' },
   sunsetLede: 'Sit under the pergola and watch the light turn gold over the Faraglioni.', music: 'none', ambience: 'capri',
