@@ -36,13 +36,36 @@ function buildCpCoastTex() {
 const CP_ROCK_FRAG = `
 vec3 cpTri(sampler2D t, vec3 p, vec3 n, float s){ vec3 b = pow(abs(n), vec3(4.0)); b /= (b.x + b.y + b.z); vec3 c = texture2D(t, p.zy * s).rgb * b.x + texture2D(t, p.xz * s).rgb * b.y + texture2D(t, p.xy * s).rgb * b.z; return pow(max(c, vec3(0.0)), vec3(2.2)); } // the photo tiles are stored in sRGB
 `;
+// v61: triplanar noise for the land (simplex for relief, value noise for colour), as Santorini's cliffs got in v43. The land's
+// old noises were 2D noises of sheared domains (xz + y): on the steep ground right of the terrace they drew rows of parallel
+// ridges along the slope, which Ollie saw as the ground's "stitching". The stacks keep their own (jointed) look.
+const CP_TNOISE = `
+vec3 cpSnP(vec3 x){ return mod(((x * 34.0) + 1.0) * x, 289.0); }
+float cpSn(vec2 v){ const vec4 C = vec4(0.211324865405187, 0.366025403784439, -0.577350269189626, 0.024390243902439);
+  vec2 i = floor(v + dot(v, C.yy)); vec2 x0 = v - i + dot(i, C.xx); vec2 i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
+  vec4 x12 = x0.xyxy + C.xxzz; x12.xy -= i1; i = mod(i, 289.0);
+  vec3 p = cpSnP(cpSnP(i.y + vec3(0.0, i1.y, 1.0)) + i.x + vec3(0.0, i1.x, 1.0));
+  vec3 m = max(0.5 - vec3(dot(x0, x0), dot(x12.xy, x12.xy), dot(x12.zw, x12.zw)), 0.0); m = m * m; m = m * m;
+  vec3 x = 2.0 * fract(p * C.www) - 1.0; vec3 h = abs(x) - 0.5; vec3 ox = floor(x + 0.5); vec3 a0 = x - ox;
+  m *= 1.79284291400159 - 0.85373472095314 * (a0 * a0 + h * h);
+  vec3 g; g.x = a0.x * x0.x + h.x * x0.y; g.yz = a0.yz * x12.xz + h.yz * x12.yw; return 130.0 * dot(m, g); }
+float cpTN(vec3 p, vec3 b, float f){ return cpSn(p.zy * f) * b.x + cpSn(p.xz * f + 17.3) * b.y + cpSn(p.xy * f + 41.7) * b.z; }
+float cpTV(vec3 p, vec3 b, float f){ return vn(p.zy * f) * b.x + vn(p.xz * f + 17.3) * b.y + vn(p.xy * f + 41.7) * b.z; }
+`;
 function makeCpRockMat(name, veg, vc) {
   const U = { tRock: { value: TEX.phCliff ? TEX.phCliff.map : null }, uHasT: { value: TEX.phCliff ? 1 : 0 }, uSea: { value: CP.SEA }, uVeg: { value: +veg || 0 }, tCliff2: { value: TEX.cpPhCliff2 ? TEX.cpPhCliff2.map : null }, uHasC2: { value: TEX.cpPhCliff2 ? 1 : 0 }, tHill: { value: TEX.cpPhHill ? TEX.cpPhHill.map : null }, uHasH: { value: TEX.cpPhHill ? 1 : 0 }, tVeg: { value: TEX.cpPhVeg ? TEX.cpPhVeg.map : null }, uHasV: { value: TEX.cpPhVeg ? 1 : 0 } };
   (CP.rockU = CP.rockU || {})[name] = U;
-  return stdMat(name, { color: 0xffffff, roughness: 0.9, tile: 1, vertexColors: !!vc }, { key: 'cprk' + name, extraUniforms: U, fragPars: GLSL_NOISE + 'uniform sampler2D tRock, tVeg, tCliff2, tHill; uniform float uHasT, uSea, uVeg, uHasV, uHasC2, uHasH;\n' + CP_ROCK_FRAG,
+  const tri = name !== 'cpStack', TB = tri ? ' vec3 tb = pow(abs(wn), vec3(4.0)); tb /= (tb.x + tb.y + tb.z); float pxw = length(fwidth(p));' : '';
+  const N1 = tri ? 'cpTV(p, tb, 0.045)' : 'vn(p.xz * 0.045 + p.y * 0.03)', N2 = tri ? 'cpTV(p + 5.0, tb, 0.21)' : 'vn(p.xy * 0.21 + p.z * 0.13)';
+  const VK = tri ? 'cpTV(p + 2.0, tb, 0.11)' : 'vn(p.xz * 0.11)', VK2 = tri ? 'cpTV(p, tb, 0.009)' : 'vn(p.xz * 0.009)';
+  const VC1 = tri ? 'mix(cpTV(p + 3.0, tb, 0.6), 0.5, max(fdv, smoothstep(0.18, 0.55, pxw)))' : 'mix(vn(p.xz * 0.6), 0.5, fdv)', VC2 = tri ? 'mix(cpTV(p + 9.0, tb, 2.3), 0.5, max(fdv, smoothstep(0.05, 0.15, pxw)))' : 'mix(vn(p.xz * 2.3), 0.5, fdv)';
+  const BUMP = tri ? `vec3 wn2 = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 tb2 = pow(abs(wn2), vec3(4.0)); tb2 /= (tb2.x + tb2.y + tb2.z); float px = length(fwidth(vWPos));
+  float h = cpTN(vWPos, tb2, 0.12) * 2.4 * (0.4 + 0.6 * fd) * (1.0 - smoothstep(1.4, 4.5, px)) + cpTN(vWPos + 7.0, tb2, 0.9) * 0.3 * (1.0 - fd) * (1.0 - smoothstep(0.17, 0.55, px)) + cpTN(vWPos + 13.0, tb2, 2.7) * 0.15 * (1.0 - fd) * (1.0 - smoothstep(0.05, 0.17, px));`
+    : 'float h = vn(vWPos.xz * 0.12 + vWPos.y * 0.09) * 5.0 * (0.4 + 0.6 * fd) + vn(vWPos.xz * 0.9 + vWPos.y * 0.7) * 0.6 * (1.0 - fd) + vn(vWPos.zy * 2.7 + vWPos.x * 1.9) * 0.3 * (1.0 - fd);';
+  return stdMat(name, { color: 0xffffff, roughness: 0.9, tile: 1, vertexColors: !!vc }, { key: 'cprk' + name, extraUniforms: U, fragPars: GLSL_NOISE + 'uniform sampler2D tRock, tVeg, tCliff2, tHill; uniform float uHasT, uSea, uVeg, uHasV, uHasC2, uHasH;\n' + CP_ROCK_FRAG + (tri ? CP_TNOISE : ''),
     mapFrag: `#include <map_fragment>
 { vec3 wn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 p = vWPos; float hy = p.y - uSea;
-  float fdv = clamp(length(vViewPosition) / 380.0, 0.0, 1.0); float n1 = vn(p.xz * 0.045 + p.y * 0.03), n2 = mix(vn(p.xy * 0.21 + p.z * 0.13), 0.5, fdv), n3 = mix(vn(vec2(p.x + p.z, p.y * 0.12) * 0.35), 0.5, fdv);
+  float fdv = clamp(length(vViewPosition) / 380.0, 0.0, 1.0);${TB} float n1 = ${N1}, n2 = mix(${N2}, 0.5, fdv), n3 = mix(vn(vec2(p.x + p.z, p.y * 0.12) * 0.35), 0.5, fdv);
   vec3 lime = mix(vec3(0.36, 0.31, 0.235), vec3(0.47, 0.42, 0.33), n1); lime = mix(lime, vec3(0.26, 0.25, 0.235), smoothstep(0.55, 0.8, n2) * 0.55);
   lime = mix(lime, vec3(0.42, 0.24, 0.12), smoothstep(0.62, 0.85, vn(p.xy * 0.06 + 3.0)) * 0.45);
   { float sk = vn(vec2((p.x + p.z) * 0.19, p.y * 0.011)), sg = vn(vec2((p.x - p.z) * 0.27 + 5.0, p.y * 0.016)); float vert = 1.0 - abs(wn.y);
@@ -51,13 +74,13 @@ function makeCpRockMat(name, veg, vc) {
   float fdm = smoothstep(90.0, 420.0, length(vViewPosition)); if (uHasC2 > 0.5) { vec3 tm = cpTri(tCliff2, p, wn, 1.0 / 150.0); lime = mix(lime, tm * vec3(1.55, 1.45, 1.22), 0.72 * fdm); }
   float wet = 1.0 - smoothstep(0.6, 1.8, hy + 0.4 * sin(p.x * 0.3 + uTime * 0.6)); float salt = smoothstep(1.2, 2.2, hy) * (1.0 - smoothstep(2.6, 5.0, hy));
   lime = mix(lime, lime * vec3(1.06, 1.04, 0.98) + 0.05, salt * 0.6); lime = mix(lime, vec3(0.05, 0.045, 0.035), wet * 0.85);
-  float vlo = mix(0.5, 0.26, clamp((uVeg - 0.45) / 0.55, 0.0, 1.0)); float vegK = smoothstep(vlo, vlo + 0.28, wn.y + (n1 - 0.5) * 0.5) * smoothstep(0.35, 0.6, mix(vn(p.xz * 0.11), vn(p.xz * 0.009) * 0.7 + 0.25, fdv) + 0.3 * uVeg - 0.08) * smoothstep(3.0, 9.0, hy);
-  vec3 veg = mix(vec3(0.035, 0.05, 0.018), vec3(0.08, 0.09, 0.035), mix(vn(p.xz * 0.6), 0.5, fdv)) * (0.7 + 0.5 * mix(vn(p.xz * 2.3), 0.5, fdv));
+  float vlo = mix(0.5, 0.26, clamp((uVeg - 0.45) / 0.55, 0.0, 1.0)); float vegK = smoothstep(vlo, vlo + 0.28, wn.y + (n1 - 0.5) * 0.5) * smoothstep(0.35, 0.6, mix(${VK}, ${VK2} * 0.7 + 0.25, fdv) + 0.3 * uVeg - 0.08) * smoothstep(3.0, 9.0, hy);
+  vec3 veg = mix(vec3(0.035, 0.05, 0.018), vec3(0.08, 0.09, 0.035), ${VC1}) * (0.7 + 0.5 * ${VC2});
   if (uHasV > 0.5) { vec3 vt = cpTri(tVeg, p, wn, 0.032); veg = mix(veg, vt * vec3(1.0, 1.02, 0.95), 0.85); }
   { float mac = vn(p.xz * 0.0019 + 7.0) * 0.6 + vn(p.xz * 0.0061) * 0.4; veg *= mix(vec3(0.52, 0.6, 0.5), vec3(1.25, 1.18, 1.0), smoothstep(0.3, 0.75, mac)); }
   if (uHasH > 0.5) { vec3 th = cpTri(tHill, p, wn, 1.0 / 360.0); veg = mix(veg, th * vec3(1.05, 1.08, 1.0), smoothstep(180.0, 850.0, length(vViewPosition))); }
   lime *= 1.0 - 0.16 * uVeg; diffuseColor.rgb = mix(lime, veg, vegK * (0.55 + 0.45 * min(uVeg, 1.0))); }`,
-    afterNormal: `{ vec3 vp = -vViewPosition; float fd = clamp(length(vp) / 120.0, 0.0, 1.0); float h = vn(vWPos.xz * 0.12 + vWPos.y * 0.09) * 5.0 * (0.4 + 0.6 * fd) + vn(vWPos.xz * 0.9 + vWPos.y * 0.7) * 0.6 * (1.0 - fd) + vn(vWPos.zy * 2.7 + vWPos.x * 1.9) * 0.3 * (1.0 - fd);
+    afterNormal: `{ vec3 vp = -vViewPosition; float fd = clamp(length(vp) / 120.0, 0.0, 1.0); ${BUMP}
   vec3 dpx = dFdx(vp), dpy = dFdy(vp); float hx = dFdx(h), hyy = dFdy(h); vec3 bn1 = cross(dpy, normal), bn2 = cross(normal, dpx); float bdet = dot(dpx, bn1); vec3 bgr = sign(bdet) * (hx * bn1 + hyy * bn2); normal = normalize(abs(bdet) * normal - bgr * 1.6 / (1.0 + length(vp) * 0.04) * (1.0 - smoothstep(250.0, 700.0, length(vp)))); }` }); }
 // ---------- terrain ----------
 function buildCpTerrain() {

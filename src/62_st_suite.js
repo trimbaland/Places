@@ -151,9 +151,11 @@ void main(){ vec3 V = vW - cameraPosition; float dist = length(V); V /= dist; ve
   stdMat('stSpill', { color: 0xdff4f6, transparent: true, opacity: 0.5, roughness: 0.04, metalness: 0, envMapIntensity: 1.6, depthWrite: false, side: THREE.DoubleSide, tile: 1, cast: false }, { key: 'stspill', noWet: true, fragPars: N,
     afterEmissive: '{ float s = vn(vec2((vWPos.x + vWPos.z) * 24.0, vWPos.y * 9.0 + uTime * 3.2)); totalEmissiveRadiance += vec3(0.6, 0.8, 0.82) * smoothstep(0.62, 0.9, s) * (0.15 + 0.6 * max(uSunDir.y, 0.0)); }' });
 }
-// the parasol's canopy breathes in the breeze (more at the rim)
-const ST_PARASOL = `{ float t = uTime, g = 0.45 + 0.55 * uGust; float r = length(position.xz); float w = sin(t * 1.7 + position.x * 2.0) * 0.5 + sin(t * 2.9 + position.z * 3.1) * 0.3;
-  transformed.y += w * 0.018 * g * smoothstep(0.3, 1.3, r); transformed.xz += normalize(position.xz + vec2(1e-4)) * sin(t * 2.3 + atan(position.z, position.x) * 3.0) * 0.012 * g * smoothstep(0.6, 1.3, r); }`;
+// the parasol's canopy breathes in the breeze (more at the rim), lifting between the ribs and pinned along them (v61: the ribs
+// follow the cloth 1.2 cm under it, so the cloth must not dip onto them)
+const ST_PARASOL = `{ float t = uTime, g = 0.45 + 0.55 * uGust; vec2 q = position.xz + vec2(1e-4, 0.0); float r = length(q), th = atan(q.y, q.x), pin = abs(sin((th - 0.3927) * 4.0));
+  float w = sin(t * 1.7 + position.x * 2.0) * 0.5 + sin(t * 2.9 + position.z * 3.1) * 0.3;
+  transformed.y += (0.6 + w) * 0.016 * g * smoothstep(0.3, 1.3, r) * pin; transformed.xz += normalize(q) * sin(t * 2.3 + th * 3.0) * 0.01 * g * smoothstep(0.6, 1.3, r) * pin; }`;
 // ---------- geometry helpers ----------
 // a wall frame: n points out of the face towards the viewer; local u runs to the viewer's right, v up, d out of the face
 function stFrame(o, n) { const N = new THREE.Vector3(n[0], n[1], n[2]).normalize(), Y = new THREE.Vector3(0, 1, 0), U = new THREE.Vector3().crossVectors(Y, N), O = new THREE.Vector3(o[0], o[1], o[2]);
@@ -303,14 +305,14 @@ function buildStPool() {
   // lining: floor, three walls up to the coping (the right one meets the low wall), the front knife-edge wall up to the water
   B.add(planeM(w, d), PI_, mtx((X0 + X1) / 2, F, (Z0 + Z1) / 2, -PI / 2, 0, 0));
   B.add(planeM(d, -F), PI_, mtx(X0, F / 2, (Z0 + Z1) / 2, 0, PI / 2, 0)); B.add(planeM(w, -F), PI_, mtx((X0 + X1) / 2, F / 2, Z1, 0, PI, 0)); B.add(planeM(d, -F), PI_, mtx(X1, F / 2, (Z0 + Z1) / 2, 0, -PI / 2, 0));
-  B.add(planeM(w, WL - 0.012 - F), PI_, mtx((X0 + X1) / 2, (F + WL - 0.012) / 2, Z0, 0, 0, 0));
+  B.add(planeM(w, WL - 0.042 - F), PI_, mtx((X0 + X1) / 2, (F + WL - 0.042) / 2, Z0, 0, 0, 0)); // v61: stops under the knife-edge lip (its top 3 cm lay on the lip's inner face, under the water)
   // pale stone steps in the back-left corner
   [[-0.32, 0.3], [-0.62, 0.6], [-0.92, 0.9]].forEach(([y, dz]) => { const zc = Z1 - dz + 0.15; B.add(boxF(1.1, y - F, 0.3), MATS.stStone, mtx(X0 + 0.55, (y + F) / 2, zc)); });
   // the knife edge: a thin stone lip just under the water, the overflow sheet, the gutter below and its outer lip
   B.add(boxF(w, 0.03, 0.04), MATS.stStone, mtx((X0 + X1) / 2, WL - 0.027, Z0 - 0.02));
-  B.add(planeM(w, 0.4), MATS.stSpill, mtx((X0 + X1) / 2, WL - 0.22, Z0 - 0.045, 0, PI, 0));
+  B.add(planeM(w, 0.37), MATS.stSpill, mtx((X0 + X1) / 2, WL - 0.205, Z0 - 0.045, 0, PI, 0)); // v61: ends at the gutter's top (its foot lay on the gutter's back face)
   B.add(boxF(w + 0.3, 0.06, 0.35), MATS.stStone, mtx((X0 + X1) / 2 + 0.1, -0.48, Z0 - 0.22));
-  B.add(boxF(w + 0.3, 1.4, 0.08), W, mtx((X0 + X1) / 2 + 0.1, -1.05, Z0 - 0.42)); B.add(planeM(w, 0.45), W, mtx((X0 + X1) / 2, -0.28, Z0 - 0.06, 0, PI, 0));
+  B.add(boxF(w + 0.28, 1.4, 0.08), W, mtx((X0 + X1) / 2 + 0.1, -1.05, Z0 - 0.42)); B.add(planeM(w, 0.45), W, mtx((X0 + X1) / 2, -0.28, Z0 - 0.06, 0, PI, 0));
   // the surface
   const g = new THREE.PlaneGeometry(w + 0.03, d + 0.03); g.rotateX(-PI / 2); const m = new THREE.Mesh(g, ST.waterMat); m.position.set((X0 + X1) / 2 + 0.015, WL, (Z0 + Z1) / 2 - 0.015); m.renderOrder = 3; m.frustumCulled = false; scene.add(m); ST.water = m;
   // no walking into the water

@@ -93,13 +93,42 @@ function stLounger(x, zc, ry) { const P = kitP(SB, x, 0, zc, ry), T = MATS.stTea
   { const g = new THREE.CylinderGeometry(0.075, 0.075, 0.6, 16); g.rotateZ(PI / 2); P(g, C, 0, 0.88, -0.9); }
   P(roundBoxG(0.46, 0.06, 0.3, 0.025, 2), MATS.stStripe, 0.04, 0.46, 0.78, 0, 0.12, 0);
   colRect(x, zc, 0.37, 1.0, ry, 'lounger'); }
-function stParasol(x, z) { const T = MATS.stTeak, top = 2.32;
-  SB.add(cylG(0.17, 0.2, 0.08, 20), MATS.stStone, mtx(x, 0.04, z)); SB.add(cylG(0.024, 0.026, top, 10), T, mtx(x, top / 2, z)); SB.add(new THREE.SphereGeometry(0.035, 10, 8), T, mtx(x, top + 0.06, z));
-  for (let k = 0; k < 8; k++) { const a = k * PI / 4 + PI / 8; addRod(SB, T, [x, top - 0.02, z], [x + Math.cos(a) * 1.12, top - 0.28, z + Math.sin(a) * 1.12], 0.009, 5); addRod(SB, T, [x, top - 0.75, z], [x + Math.cos(a) * 0.62, top - 0.17, z + Math.sin(a) * 0.62], 0.007, 4); }
-  // canopy and valance as one moving mesh (the shader breathes it at the rim)
-  const can = new THREE.CylinderGeometry(0.04, 1.15, 0.3, 8, 4, true); can.translate(0, -0.16, 0); const val = new THREE.CylinderGeometry(1.15, 1.16, 0.11, 8, 1, true); val.translate(0, -0.38, 0);
-  const uvs = g => { const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 0.35, p.getZ(i) / 0.35 + p.getY(i) / 0.35); };
-  uvs(can); uvs(val); const g = mergeGeos([can, val]); const m = new THREE.Mesh(g, MATS.stCanvas); m.position.set(x, top + 0.02, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); ST.parasol = m;
+// v61: a market parasol built like the real thing. Eight ribs follow the canopy's curve just under the cloth, the cloth is
+// eight taut panels from rib to rib (a slight sag between them), the valance hangs from the canopy's own rim vertices (the old
+// one started 1.5 cm below a separate cone, and the sky showed through the gap all the way round), and a vent cap covers the
+// apex. The old straight ribs also poked through the octagonal cone near the rim.
+const ST_PAR = { R: 1.18, drop: 0.34, top: 2.32 };
+function stParH(r) { const u = r / ST_PAR.R; return -ST_PAR.drop * (0.55 * u + 0.45 * u * u); } // the canopy's fall from the apex (local y)
+function stParasolG() { const R = ST_PAR.R, NR = 12, NA = 8, r0 = 0.018, pos = [], uv = [], idx = [], ang = k => k * PI / 4 + PI / 8;
+  const rib = (k, r) => [Math.cos(ang(k)) * r, stParH(r), Math.sin(ang(k)) * r];
+  const sag = (r, t) => 0.016 * (r / R) * 4 * t * (1 - t);
+  const vtx = (p, u, v) => { pos.push(p[0], p[1], p[2]); uv.push(u, v); return pos.length / 3 - 1; };
+  for (let k = 0; k < 8; k++) { // the panel between rib k and rib k + 1: rows out from the apex, columns across
+    const base = pos.length / 3, rim = [];
+    for (let i = 0; i <= NR; i++) { const r = r0 + (R - r0) * Math.pow(i / NR, 0.9);
+      for (let j = 0; j <= NA; j++) { const t = j / NA, a = rib(k, r), b = rib(k + 1, r), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag(r, t), a[2] + (b[2] - a[2]) * t];
+        vtx(p, p[0] / 0.35, p[2] / 0.35 + p[1] / 0.35); if (i === NR) rim.push(p); } }
+    for (let i = 0; i < NR; i++) for (let j = 0; j < NA; j++) { const a = base + i * (NA + 1) + j, b = a + 1, c = a + NA + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+    // the valance: from the rim's own points straight down, scalloped (two scallops a panel), flaring out a touch
+    const vb = pos.length / 3, chord = Math.hypot(rim[NA][0] - rim[0][0], rim[NA][2] - rim[0][2]);
+    for (let j = 0; j <= NA; j++) { const t = j / NA, p = rim[j], dr = 0.1 + 0.03 * Math.abs(Math.sin(2 * PI * t)), rr = Math.hypot(p[0], p[2]), fx = p[0] / rr * 0.012, fz = p[2] / rr * 0.012, s = (k * chord + t * chord) / 0.35;
+      vtx(p, s, p[1] / 0.35); vtx([p[0] + fx, p[1] - dr, p[2] + fz], s, (p[1] - dr) / 0.35); }
+    for (let j = 0; j < NA; j++) { const a = vb + j * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, c, d, b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  // the vent cap over the apex: a shallow cone of the same cloth with a short skirt
+  const cap = new THREE.CylinderGeometry(0.03, 0.17, 0.075, 16, 1, false); cap.translate(0, 0.055, 0); const skirt = new THREE.CylinderGeometry(0.17, 0.176, 0.06, 16, 1, true); skirt.translate(0, -0.005, 0);
+  for (const q of [cap, skirt]) { const p = q.attributes.position, u = q.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / 0.35, p.getZ(i) / 0.35 + p.getY(i) / 0.35); }
+  return mergeGeos([g, cap.toNonIndexed(), skirt.toNonIndexed()].map(q => q.index ? q.toNonIndexed() : q)); }
+function stParasol(x, z) { const T = MATS.stTeak, top = ST_PAR.top, Y = top + 0.02, R = ST_PAR.R;
+  SB.add(cylG(0.17, 0.2, 0.08, 20), MATS.stStone, mtx(x, 0.04, z)); SB.add(cylG(0.024, 0.026, top, 10), T, mtx(x, 0.05 + top / 2, z)); SB.add(new THREE.SphereGeometry(0.03, 10, 8), T, mtx(x, Y + 0.115, z));
+  // hubs: the top notch under the apex and the runner the struts push up from
+  SB.add(cylG(0.045, 0.045, 0.06, 12), T, mtx(x, Y - 0.04, z)); const ry = top - 0.74; SB.add(cylG(0.04, 0.04, 0.1, 12), T, mtx(x, ry, z));
+  const ribPt = (a, r, dn) => [x + Math.cos(a) * r, Y + stParH(r) - dn, z + Math.sin(a) * r];
+  for (let k = 0; k < 8; k++) { const a = k * PI / 4 + PI / 8, rs = [0.04, 0.3, 0.6, 0.9, R - 0.015];
+    for (let i = 0; i < rs.length - 1; i++) addRod(SB, T, ribPt(a, rs[i], 0.012), ribPt(a, rs[i + 1], 0.012), 0.009, 5);
+    addRod(SB, T, [x + Math.cos(a) * 0.04, ry + 0.03, z + Math.sin(a) * 0.04], ribPt(a, 0.6, 0.026), 0.007, 4); }
+  // cloth (canopy, valance, vent cap) as one moving mesh (the shader breathes it at the rim)
+  const m = new THREE.Mesh(stParasolG(), MATS.stCanvas); m.position.set(x, Y, z); m.castShadow = true; m.receiveShadow = true; scene.add(m); ST.parasol = m;
   colCirc(x, z, 0.12, 'parasol'); }
 function buildStTerraceFurniture() {
   const [tx, tz] = ST.table, Y = ST.TY, B = SB;

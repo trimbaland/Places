@@ -124,7 +124,11 @@ function stHouse(x, z, o) {
   if (td > 0) { P(boxF(w + 0.3, 9, td), W, 0, y - 4.5, d / 2 + td / 2, 0, 0, 0, 1, 1, 1, op);
     const f = d / 2 + td - 0.14, sw = w / 2 + 0.01, path = [wp(-sw, d / 2 + 0.2), wp(-sw, f), wp(sw, f), wp(sw, d / 2 + 0.2)].map(p => [p[0], p[1], y + 0.92]);
     if (o.open) path.splice(0, 1); stRoundWall(SB, W, path, 0.26, y - 0.6);
-    if (o.pool) { const pw = Math.min(w - 1.2, 3.2), pd = Math.min(td - 0.7, 1.9); P(planeM(pw, pd), MATS.stNPool, o.pool, y + 0.01, d / 2 + td - 0.35 - pd / 2, -PI / 2, 0, 0); P(boxF(pw + 0.2, 0.05, pd + 0.2), MATS.stCope, o.pool, y - 0.015, d / 2 + td - 0.35 - pd / 2); }
+    // v61: the water sits 3.5 cm below a coping frame round it. It used to lie exactly on the top of a solid coping slab
+    // (both at y + 0.01) and flickered whenever you looked down at a neighbour's terrace.
+    if (o.pool) { const pw = Math.min(w - 1.2, 3.2), pd = Math.min(td - 0.7, 1.9), cz = d / 2 + td - 0.35 - pd / 2, c = 0.12, px = o.pool;
+      P(planeM(pw, pd), MATS.stNPool, px, y + 0.03, cz, -PI / 2, 0, 0);
+      for (const s of [-1, 1]) { P(boxF(pw + 2 * c, 0.07, c), MATS.stCope, px, y + 0.03, cz + s * (pd + c) / 2); P(boxF(c, 0.07, pd - 0.002), MATS.stCope, px + s * (pw + c) / 2, y + 0.03, cz); } }
     if (o.lng) for (const lx of o.lng) { P(roundBoxG(0.62, 0.12, 1.8, 0.05, 1), MATS.stLinen, lx, y + 0.34, d / 2 + td * 0.5); P(boxF(0.6, 0.28, 1.7), MATS.stTeak, lx, y + 0.14, d / 2 + td * 0.5); }
     if (o.tbl !== undefined) { P(cylG(0.32, 0.32, 0.03, 18), MATS.stMarble, o.tbl, y + 0.74, d / 2 + td - 0.6); P(cylG(0.03, 0.03, 0.72, 8), MATS.stWhitePaint, o.tbl, y + 0.37, d / 2 + td - 0.6); } }
   if (o.boug && ST.nbCards) { const [bx, bz] = wp(o.boug, d / 2 + 0.06); for (let i = 0; i < 4; i++) stCard(ST.nbCards, bx + rnd(-0.6, 0.6), y + h + 0.1, bz, rnd(0.8, 1.2), rnd(1.0, 1.5), rnd(-0.2, 0), ry + rnd(-0.3, 0.3), 0, true, [rnd(0.88, 1), 1, 1]); }
@@ -183,8 +187,13 @@ function buildStVillages() {
       if (placed.some(p => Math.abs(p[0] - x) < sp + p[2] && Math.abs(p[1] - z) < sp + p[2])) continue; placed.push([x, z, s * 0.5]);
       const ry = Math.atan2(-gx, -gz) + rnd(-0.25, 0.25), w = s * rnd(0.8, 1.3), d = s * rnd(0.7, 1.0), h = rnd(2.8, 4.2) + (Math.random() < 0.2 ? 2.6 : 0), drop = g * d + 3, mat = Math.random() < 0.12 ? C : M;
       SB.add(boxF(w, h + drop, d), mat, mtx(x, y + (h - drop) / 2, z, 0, ry, 0));
-      if (Math.random() < 0.3) { const g2 = new THREE.CylinderGeometry(w / 2, w / 2, d, 10, 1, false, -PI / 2, PI); g2.rotateX(PI / 2); g2.scale(1, 0.4, 1); SB.add(g2, mat, mtx(x, y + h, z, 0, ry, 0)); }
-      if (o && o.pool && Math.random() < o.pool) SB.add(new THREE.PlaneGeometry(w * 0.6, 1.2).rotateX(-PI / 2), MATS.stNPool, mtx(x - Math.sin(ry) * (d / 2 + 0.8), y + 0.05, z - Math.cos(ry) * (d / 2 + 0.8), 0, ry, 0));
+      if (Math.random() < 0.3) { const g2 = new THREE.CylinderGeometry(w / 2, w / 2, d, 10, 1, false, -PI / 2, PI); g2.rotateX(-PI / 2); g2.scale(1, 0.4, 1); SB.add(g2, mat, mtx(x, y + h, z, 0, ry, 0)); } // v61: the vault pointed down into the box (hidden, its end caps coplanar with the walls)
+      // v61: a pool on its own little terrace in front (downhill) of the house: a rim of four wash boxes standing on the slope, the
+      // water 4 cm under the rim's top. It used to be a bare plane laid at the house's ground height on the uphill side, half
+      // buried and a few centimetres off the terrain wherever it showed, so it flickered.
+      if (o && o.pool && Math.random() < o.pool) { const pw = w * 0.6, pd = 1.2, c = 0.22, cz = d / 2 + c + pd / 2 - 0.003, top = y + 0.3, dn = g * (d / 2 + pd + 2 * c) + 1.2, bh = top - (y - dn), by = (top + y - dn) / 2, MM = mtx(x, 0, z, 0, ry, 0), P = (gg, m, lx, ly, lz) => SB.add(gg, m, MM.clone().multiply(mtx(lx, ly, lz)));
+        P(new THREE.PlaneGeometry(pw, pd).rotateX(-PI / 2), MATS.stNPool, 0, top - 0.04, cz);
+        for (const sd of [-1, 1]) { P(boxF(pw + 2 * c, bh, c), mat, 0, by, cz + sd * (pd + c) / 2); P(boxF(c, bh, pd - 0.002), mat, sd * (pw + c) / 2, by, cz); } }
       if (o && o.dome && Math.random() < o.dome) { SB.add(new THREE.SphereGeometry(w * 0.32, 14, 7, 0, TAU, 0, PI / 2), MATS.stDome, mtx(x, y + h + 0.6, z)); SB.add(cylG(w * 0.33, w * 0.33, 0.6, 14), mat, mtx(x, y + h + 0.3, z)); }
       lights.push(x + Math.sin(ry) * (d / 2 + 0.3), y + 1.6, z + Math.cos(ry) * (d / 2 + 0.3)); k++; } };
   const near = (x, z) => Math.abs(x) < 62 && z > -36 && z < 30;
