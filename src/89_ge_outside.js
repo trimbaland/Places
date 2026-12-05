@@ -9,6 +9,13 @@ function geGround(u, s) {
   if (s >= 0) { let y = s < 88 ? GE.QY + 0.1 : s < 175 ? lerp(GE.QY + 0.1, -31, sstep(88, 175, s)) : s < 188 ? -31 : s < 248 ? -27.2 : lerp(-26, -21, sstep(248, 600, s));
     const [x, z] = geP(u, s); y += 17 * Math.exp(-(Math.pow(x - 441, 2) + Math.pow(z + 114, 2)) / (2 * 190 * 190)) * sstep(95, 160, s); return y; }
   return lerp(GE.QY + 0.1, -36.6, sstep(-100, -140, s)); }
+const GE_VN = `float geHh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float geVN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(geHh(i), geHh(i + vec2(1.0, 0.0)), f.x), mix(geHh(i + vec2(0.0, 1.0)), geHh(i + vec2(1.0, 1.0)), f.x), f.y); }
+`;
+const GE_VN3 = `float geH3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+float geVN3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(geH3(i), geH3(i + vec3(1, 0, 0)), f.x), mix(geH3(i + vec3(0, 1, 0)), geH3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(geH3(i + vec3(0, 0, 1)), geH3(i + vec3(1, 0, 1)), f.x), mix(geH3(i + vec3(0, 1, 1)), geH3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+`;
 // ---------- outside materials and cut-outs ----------
 function geMatsO() {
   const nw = { noWet: true, key: 'geo' }, S = (n, c, r, x) => stdMat(n, Object.assign({ color: c, roughness: r === undefined ? 0.85 : r, metalness: 0, tile: 1, envMapIntensity: 0.05 }, x || {}), nw);
@@ -20,14 +27,36 @@ function geMatsO() {
   S('geBronze', 0x5a4632, 0.4, { metalness: 0.7 }); S('geZincP', 0x9aa3a8, 0.45, { metalness: 0.55, envMapIntensity: 0.3 }); S('geGlassR', 0xd8e6e2, 0.03, { transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.0 }); S('geSoil', 0x3a2c22, 0.95); S('geWinDark', 0x1c2228, 0.12, { envMapIntensity: 0.4 });
   S('geMacF', 0xf4ead6, 0.7); S('geCarB', 0x1a1c20, 0.3, { metalness: 0.4 }); S('geCarW', 0xd8d8d6, 0.35, { metalness: 0.3 }); S('geLampG', 0xfff2d8, 0.4, { emissive: col(0xffcf8a), emissiveIntensity: 0, cast: false });
   S('geTerrL', 0xfff2d8, 0.4, { emissive: col(0xffc070), emissiveIntensity: 0, cast: false, transparent: true, opacity: 0.85 });
+  // the ground (v63): no tiled lawn. Paving and asphalt in the city, the beige "stabilisé" gravel of Paris gardens in the parks, with
+  // lawn panels in the tower's gardens, the Champ de Mars and the Trocadéro; all procedural in world space, mottled at three scales
+  const gpar = 'uniform float uTimeX;\n' + GE_VN;
+  stdMat('geGroundU', { color: 0xffffff, roughness: 0.95, tile: 1, envMapIntensity: 0.03 }, { noWet: true, key: 'geground', fragPars: gpar, extraUniforms: { uTimeX: SHU.uTime },
+    afterMap: `{ vec2 q = vWPos.xz; float s = 0.1503 * q.x + 0.9886 * (q.y + 251.05), u = 0.9886 * q.x - 0.1503 * (q.y + 251.05);
+      float n1 = geVN(q * 0.05), n2 = geVN(q * 0.37 + 3.1), n3 = geVN(q * 2.3 + 7.7), fd = clamp(length(vWPos - cameraPosition) / 500.0, 0.0, 1.0);
+      vec3 pave = mix(vec3(0.16, 0.155, 0.148), vec3(0.24, 0.225, 0.2), n1) * mix(0.85 + 0.3 * n3, 1.0, fd);
+      vec3 grav = mix(vec3(0.46, 0.38, 0.25), vec3(0.56, 0.47, 0.32), n2) * mix(0.88 + 0.24 * n3, 1.0, fd);
+      vec3 lawn = mix(vec3(0.07, 0.13, 0.035), vec3(0.12, 0.19, 0.05), n2 * 0.7 + n1 * 0.3) * mix(0.85 + 0.3 * n3, 1.0, fd);
+      float cen = step(95.0, s) * step(s, 174.0) * step(-75.0, u) * step(u, 145.0);
+      vec2 ch = q - vec2(441.0, -114.0); float fx = dot(ch, vec2(-0.663, -0.749)), troc = step(45.0, fx) * step(length(q - vec2(361.4, -203.9)), 165.0) * step(92.0, s);
+      float twr = step(length(q - vec2(0.0, -612.0)), 340.0) * step(s, -95.0), cdm = step(abs(dot(q - vec2(0.0, -612.0), vec2(0.602, 0.799))), 120.0) * step(abs(dot(q - vec2(0.0, -612.0), vec2(0.799, -0.602))), 900.0) * step(s, -300.0);
+      float park = max(max(cen, troc), max(twr, cdm));
+      vec2 pg = abs(fract(vec2(u, s) / vec2(26.0, 18.0)) - 0.5); float panel = step(pg.x, 0.36) * step(pg.y, 0.33) * max(max(troc, twr), cdm); vec2 pc = abs(fract(vec2(u - 35.0, s - 134.0) / vec2(34.0, 22.0)) - 0.5); panel = max(panel, step(pc.x, 0.4) * step(pc.y, 0.34) * cen);
+      diffuseColor.rgb = mix(pave, mix(grav, lawn, panel), park); }` });
+  stdMat('geLawnP', { color: 0xffffff, roughness: 0.95, tile: 1, envMapIntensity: 0.03 }, { noWet: true, key: 'gelawnp', fragPars: gpar, extraUniforms: { uTimeX: SHU.uTime },
+    afterMap: `{ vec2 q = vWPos.xz; float n1 = geVN(q * 0.21), n2 = geVN(q * 1.7 + 2.0), n3 = geVN(q * 9.0); float fd = clamp(length(vWPos - cameraPosition) / 120.0, 0.0, 1.0);
+      diffuseColor.rgb = mix(vec3(0.075, 0.14, 0.04), vec3(0.13, 0.21, 0.06), n1 * 0.6 + n2 * 0.4) * mix(0.82 + 0.36 * n3, 1.0, fd); }` });
+  stdMat('geLeafy', { color: 0xffffff, roughness: 0.9, tile: 1, envMapIntensity: 0.03 }, { noWet: true, key: 'geleafy', fragPars: gpar + GE_VN3, extraUniforms: { uTimeX: SHU.uTime },
+    afterMap: `{ vec3 q = vWPos; float n1 = geVN3(q * 0.9), n2 = geVN3(q * 4.0 + 1.3), fd = clamp(length(vWPos - cameraPosition) / 150.0, 0.0, 1.0);
+      diffuseColor.rgb = mix(vec3(0.05, 0.11, 0.03), vec3(0.14, 0.24, 0.06), n1 * 0.55 + n2 * 0.45 * (1.0 - fd)) * (0.75 + 0.5 * n2 * (1.0 - fd) + 0.25 * fd); }` });
   // façade strips: one tile is three bays and one storey (7.2 x 3.4 m; geFacade writes the UVs). After dusk some windows light up
   // (warm, a few cooler), picked per bay and storey from the façade's own position, so neighbours differ.
   GE.winU = { value: 0 };
   const WIN = (r0) => { const rects = r0.map(v => v.toFixed(3)); return `{ vec2 q = vUv; vec2 c = floor(q * vec2(3.0, 1.0)); vec2 f = fract(q * vec2(3.0, 1.0)); float h = fract(sin(dot(c + floor(vWPos.xz / 23.0) * 7.13, vec2(12.9898, 78.233))) * 43758.5453);
     float m = step(${rects[0]}, f.x) * step(f.x, ${rects[1]}) * step(${rects[2]}, f.y) * step(f.y, ${rects[3]}); float on = step(0.58, h) * m * uWin;
     totalEmissiveRadiance += mix(vec3(1.0, 0.55, 0.24), vec3(0.75, 0.72, 0.66), step(0.92, h)) * on * 0.22 * (0.6 + 0.8 * fract(h * 7.0)); }`; };
-  for (const [n, t, r, fb] of [['geHF', 'geHFT', [0.3, 0.7, 0.27, 0.76], 0xd8c8a8], ['geHB', 'geHBT', [0.3, 0.7, 0.27, 0.76], 0xd8c8a8], ['geDecoF', 'geDecoT', [0.15, 0.85, 0.2, 0.8], 0xd8ccb0], ['geGrd', 'geGrT', [0.0, 0.0, 0.0, 0.0], 0xc8b898]]) {
-    const T = TEX[t]; const o = { tile: 1, envMapIntensity: 0.05 }; if (T) Object.assign(o, { map: T.map, normalMap: T.normal, roughnessMap: T.rough, roughness: 1 }); else o.color = fb;
+  const FV = [['geHF', 'geHFT', 0xffffff], ['geHFw', 'geHFT', 0xfff0dc], ['geHFg', 'geHFT', 0xe4e2de], ['geHB', 'geHBT', 0xffffff], ['geHBw', 'geHBT', 0xfff0dc], ['geHBg', 'geHBT', 0xe4e2de]];
+  for (const [n, t, r, fb, tint] of FV.map(v => [v[0], v[1], [0.3, 0.7, 0.27, 0.76], 0xd8c8a8, v[2]]).concat([['geDecoF', 'geDecoT', [0.15, 0.85, 0.2, 0.8], 0xd8ccb0, 0xffffff], ['geGrd', 'geGrT', [0.0, 0.0, 0.0, 0.0], 0xc8b898, 0xffffff]])) {
+    const T = TEX[t]; const o = { tile: 1, envMapIntensity: 0.05, color: tint }; if (T) Object.assign(o, { map: T.map, normalMap: T.normal, roughnessMap: T.rough, roughness: 1 }); else o.color = fb;
     stdMat(n, o, { noWet: true, key: 'gefac' + n, fragPars: 'uniform float uWin;\n', extraUniforms: { uWin: GE.winU }, afterEmissive: WIN(r) }); }
   // cut-outs (alpha-to-coverage, so the ironwork and leaves keep a clean edge in the headset)
   const CUT = (n, k, o, opt) => { const im = GEI[k]; if (!im) return null; const t = kitImgTex(im, !!(o && o.rep)); if (o && o.rep) t.wrapS = THREE.RepeatWrapping;
@@ -43,29 +72,44 @@ function geMatsO() {
 function geQuad(B, x0, z0, x1, z1, y0, y1, mat, tw, uo, vr, v0) { const L = Math.hypot(x1 - x0, z1 - z0), u1 = (uo || 0) + L / tw, va = v0 || 0, vb = va + (vr === undefined ? 1 : vr);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([x0, y0, z0, x1, y0, z1, x1, y1, z1, x0, y1, z0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([uo || 0, va, u1, va, u1, vb, uo || 0, vb], 2));
   g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); B.add(g, mat, null); return g; }
-// a Haussmann front: ground floor, the balcony storeys (2nd and 5th), plain storeys, a cornice, then the mansard and chimneys.
-// p0 -> p1 with the street on the right of travel; yg = the pavement; nf = storeys above the ground floor
-function geFacade(B, x0, z0, x1, z1, yg, nf, o) { o = o || {}; const M = MATS, L = Math.hypot(x1 - x0, z1 - z0), tx = (x1 - x0) / L, tz = (z1 - z0) / L, nx = -tz, nz = tx, uo = o.uo || 0;
-  const GH = 4.4, SH = 3.4; geQuad(B, x0, z0, x1, z1, yg, yg + GH, o.deco ? M.geDecoF : M.geGrd, 6.6, uo);
-  for (let k = 0; k < nf; k++) { const y = yg + GH + k * SH, m = o.deco ? M.geDecoF : (k === 0 || k === 3) ? M.geHB : M.geHF; geQuad(B, x0, z0, x1, z1, y, y + SH, m, 7.2, uo + k * 0.37); }
-  const yc = yg + GH + nf * SH;
-  const cb = boxG(L, 0.45, 0.5); B.add(cb, M.geLimeF, (() => { const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(tx, 0, tz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, nz)); m.setPosition((x0 + x1) / 2 + nx * 0.15, yc + 0.22, (z0 + z1) / 2 + nz * 0.15); return m; })());
-  if (o.mansard !== false) { // the mansard: a steep slope with dormers (Ollie's cut-out without its chimneys) over a zinc backing, a low zinc top
-    const ins = 1.1, mh = 3.4, a0 = [x0 + nx * 0.0, yc + 0.45, z0 + nz * 0.0], b0 = [x1, yc + 0.45, z1], a1 = [x0 - nx * ins, yc + 0.45 + mh, z0 - nz * ins], b1 = [x1 - nx * ins, yc + 0.45 + mh, z1 - nz * ins];
-    const g = new THREE.BufferGeometry(), ur = L / 7.2; g.setAttribute('position', new THREE.Float32BufferAttribute([...a0, ...b0, ...b1, ...a1], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([uo, 0.146, uo + ur, 0.146, uo + ur, 0.64, uo, 0.64], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals();
-    if (M.geMansC) B.add(g, M.geMansC, null); const g2 = g.clone(); const p = g2.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) - nx * 0.12, p.getY(i), p.getZ(i) - nz * 0.12); B.add(g2, M.geZinc, null); }
-  return yc; }
-// a city block: a footprint (x0..x1, z0..z1, axis-aligned in the river frame is not needed: world-aligned here), fronts on the listed sides,
-// a zinc roof with chimney stacks. sides: string of 'n' (+z), 's' (-z), 'e' (-x), 'w' (+x)
-function geBlock(B, x0, x1, z0, z1, yg, nf, sides, seed, o) { o = o || {}; const R = geRng(seed), M = MATS, tops = [];
-  const F = (ax0, az0, ax1, az1) => tops.push(geFacade(B, ax0, az0, ax1, az1, yg, nf, { uo: R() * 3, deco: o.deco, mansard: o.mansard }));
-  if (sides.includes('s')) F(x1, z0, x0, z0); if (sides.includes('n')) F(x0, z1, x1, z1); if (sides.includes('e')) F(x0, z0, x0, z1); if (sides.includes('w')) F(x1, z1, x1, z0);
-  const yc = yg + 4.4 + nf * 3.4 + 0.45, ins = o.mansard === false ? 0 : 1.1, yt = yc + (o.mansard === false ? 0.3 : 3.4);
-  // the plain walls (party walls, backs) in limestone, the roof deck in zinc
-  geBox(x0 + 0.02, x1 - 0.02, yg, yc, z0 + 0.02, z1 - 0.02, M.geLimeF, B); geBox(x0 + ins, x1 - ins, yc, yt, z0 + ins, z1 - ins, M.geZinc, B);
-  const nch = Math.max(2, Math.round((x1 - x0) * (z1 - z0) / (o.far ? 420 : 160))); for (let k = 0; k < nch; k++) { const cx = lerp(x0 + 2, x1 - 2, R()), cz = lerp(z0 + 2, z1 - 2, R()), w = 1.2 + R() * 2.2, d = 0.5 + R() * 0.3, h = 1.2 + R() * 1.4;
-    geBox(cx - w / 2, cx + w / 2, yt - 0.2, yt + h, cz - d / 2, cz + d / 2, M.geLimeF, B); const np = o.far ? 0 : Math.round(w / 0.36); for (let j = 0; j < np; j++) GE.pots.push([cx - w / 2 + 0.16 + j * (w - 0.32) / Math.max(1, np - 1), yt + h, cz]); }
-  if (o.col !== false) colRect((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 0, 'block'); return yt; }
+// a Paris block (v63): each side is a row of separate buildings 11-19 m wide, each with its own storeys (5-7), stone tint, balcony
+// storeys, cornice, a mansard (Ollie's dormer cut-out over zinc) with a flat zinc top and a back slope to the courtyard, and a chimney
+// stack on its party wall. Heights step from building to building, so the party walls show, and from above you see into the courtyards.
+// Corners go pinwheel-fashion (each run owns its start corner). sides: 's' (-z), 'e' (-x), 'n' (+z), 'w' (+x)
+function geBasisM(tx, tz, nx, nz, cx, cy, cz) { const m = new THREE.Matrix4().makeBasis(new THREE.Vector3(tx, 0, tz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(nx, 0, nz)); m.setPosition(cx, cy, cz); return m; }
+function geRoofG(L, D, H, ov) {   // a mansard roof's prism in its own frame: x along the front (0..L), z inwards from the front (0..D), y up
+  const f = 1.1, P = [[0, 0, -ov], [L, 0, -ov], [L, H, f], [0, H, f], [0, H, D - f], [L, H, D - f], [L, 0, D], [0, 0, D]];
+  const tri = [[3, 2, 1, 0], [4, 5, 2, 3], [7, 6, 5, 4], [0, 7, 4, 3], [1, 2, 5, 6]], pos = [];
+  for (const q of tri) { const [a, b, c, d] = q.map(i => P[i]); pos.push(...a, ...b, ...c, ...a, ...c, ...d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+  const uv = []; for (let i = 0; i < pos.length / 3; i++) uv.push(pos[i * 3] / 2.2, (pos[i * 3 + 1] + pos[i * 3 + 2]) / 2.2); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); return g; }
+function geBlock(B, x0, x1, z0, z1, yg, nf, sides, seed, o) {
+  o = o || {}; const R = geRng(seed), M = MATS, D = Math.max(6, Math.min(13, Math.min(x1 - x0, z1 - z0) / 2 - 0.6)), order = ['s', 'e', 'n', 'w'];
+  const RUN = { s: [x1, z0, x0, z0], e: [x0, z0, x0, z1], n: [x0, z1, x1, z1], w: [x1, z1, x1, z0] }, tints = [['geHF', 'geHB'], ['geHFw', 'geHBw'], ['geHFg', 'geHBg']];
+  let top = yg;
+  for (let k = 0; k < 4; k++) { const sd = order[k]; if (!sides.includes(sd)) continue; const nxt = order[(k + 1) % 4], prv = order[(k + 3) % 4], [ax, az, bx, bz] = RUN[sd];
+    const Lr = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / Lr, tz = (bz - az) / Lr, nx = -tz, nz = tx, L = Lr - (sides.includes(nxt) ? D : 0);
+    const cuts = [0]; while (cuts[cuts.length - 1] < L) { const w = 11 + R() * 8; cuts.push(Math.min(L, cuts[cuts.length - 1] + w)); } if (cuts.length > 2 && L - cuts[cuts.length - 2] < 7) cuts.splice(cuts.length - 2, 1);
+    for (let i = 0; i < cuts.length - 1; i++) { const a = cuts[i], b = cuts[i + 1], w = b - a, p0 = [ax + tx * a, az + tz * a], p1 = [ax + tx * b, az + tz * b], uo = R() * 3;
+      const SH = 3.25 + R() * 0.3, GH = 4.3 + R() * 0.4, n = Math.max(3, Math.min(nf + (R() < 0.3 ? 1 : 0) - (R() < 0.2 ? 1 : 0), o.maxTop === undefined ? 99 : Math.floor((o.maxTop - yg - GH - 4.3) / SH))), ti = Math.floor(R() * 3), deco = o.deco || R() < 0.07, yc = yg + GH + n * SH;
+      geQuad(B, p0[0], p0[1], p1[0], p1[1], yg, yg + GH, deco ? M.geDecoF : M.geGrd, 6.6, uo);
+      for (let k2 = 0; k2 < n; k2++) { const y = yg + GH + k2 * SH, m = deco ? M.geDecoF : M[tints[ti][(k2 === 0 || k2 === 3) ? 1 : 0]]; geQuad(B, p0[0], p0[1], p1[0], p1[1], y, y + SH, m, 7.2 * SH / 3.4, uo + k2 * 0.37); }
+      const cx = (p0[0] + p1[0]) / 2, cz = (p0[1] + p1[1]) / 2;
+      if (i === 0 && sides.includes(prv)) { const ex = ax - nx * D, ez = az - nz * D;   // the corner's other face runs from D back along the previous side to the corner
+        geQuad(B, ex, ez, ax, az, yg, yg + GH, deco ? M.geDecoF : M.geGrd, 6.6, uo + 0.5);
+        for (let k2 = 0; k2 < n; k2++) { const y = yg + GH + k2 * SH, m = deco ? M.geDecoF : M[tints[ti][(k2 === 0 || k2 === 3) ? 1 : 0]]; geQuad(B, ex, ez, ax, az, y, y + SH, m, 7.2 * SH / 3.4, uo + 0.5 + k2 * 0.37); }
+        B.add(boxG(D + 0.39, 0.42, 0.5), M.geLimeF, geBasisM(nx, nz, -tx, -tz, (ex + ax) / 2 + nx * 0.195 - tx * 0.14, yc + 0.214, (ez + az) / 2 + nz * 0.195 - tz * 0.14)); }
+      B.add(boxG(w - 0.04, yc - yg, D - 0.12), M.geLimeF, geBasisM(tx, tz, nx, nz, cx - nx * (D / 2 + 0.04), (yg + yc) / 2, cz - nz * (D / 2 + 0.04)));
+      B.add(boxG(w, 0.42, 0.5), M.geLimeF, geBasisM(tx, tz, nx, nz, cx + nx * 0.14, yc + 0.21, cz + nz * 0.14));
+      if (o.mansard !== false) { const H = 3.2 + R() * 0.6, rm = geBasisM(tx, tz, -nx, -nz, p0[0], yc + 0.42, p0[1]); const rg = geRoofG(w, D, H, 0.0); rg.applyMatrix4(geBasisM(1, 0, 0, 1, 0, 0, 0)); B.add(rg, M.geZinc, rm);
+        // the dormers: Ollie's mansard cut-out on the front slope, 3 cm proud of the zinc
+        if (M.geMansC) { const g = new THREE.BufferGeometry(), sl = Math.hypot(1.1, H), oz = 0.03 * H / sl, oy = -0.03 * 1.1 / sl, ur = w / 7.2;
+          g.setAttribute('position', new THREE.Float32BufferAttribute([0, oy, -oz, w, oy, -oz, w, H + oy, 1.1 - oz, 0, H + oy, 1.1 - oz], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([uo, 0.146, uo + ur, 0.146, uo + ur, 0.64, uo, 0.64], 2)); g.setIndex([0, 2, 1, 0, 3, 2]); g.computeVertexNormals(); B.add(g, M.geMansC, rm); }
+        // a chimney stack on the party wall at the building's start, pots on it near the hotel
+        const ch = 0.5 + R() * 0.8, cw = 0.6, pz = [p0[0] - nx * (D * 0.42), p0[1] - nz * (D * 0.42)]; B.add(boxG(cw, H + ch, D * 0.42), M.geLimeF, geBasisM(tx, tz, nx, nz, pz[0], yc + 0.42 + (H + ch) / 2 - 0.1, pz[1]));
+        if (!o.far) { const np = 3 + Math.floor(R() * 4); for (let j = 0; j < np; j++) { const f = (j + 0.5) / np - 0.5; GE.pots.push([pz[0] - nx * f * D * 0.5, yc + 0.32 + H + ch, pz[1] - nz * f * D * 0.5]); } }
+        top = Math.max(top, yc + 0.42 + H); } else top = Math.max(top, yc); } }
+  if (GE.blk) GE.blk.push([x0, x1, z0, z1]); if (o.col !== false) colRect((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, 0, 'block'); return top; }
 // ---------- the terrace: teak deck, a stone kerb and Art Deco iron railing, the façades round it, planters, furniture, lanterns ----------
 function geTerrace() {
   const B = SB, M = MATS, T = GE.TER, ty = GE.TY, H = GE.H;
@@ -107,7 +151,7 @@ function geTerrace() {
   { const d = GE.winB, w = d[1] - d[0] + 0.1; if (M.geIronC) B.add(planeUV(w, 0.72, [0.002, 0.134, 0.994, 0.841]), M.geIronC, mtx((d[0] + d[1]) / 2, 0.42, fz - 0.16)); geBox(d[0] - 0.08, d[1] + 0.08, 0.78, 0.81, fz - 0.19, fz - 0.13, M.geIronS); geBox(d[0] - 0.1, d[1] + 0.1, -0.06, 0.04, fz - 0.24, fz, M.geLimeF); }
   // the hotel below the terrace: the palace's stone fronts down to the street (south and west)
   { const yb = GE.GY; geFacadeStack(B, T.x1 + 0.2, T.z0 - 0.2, -40, T.z0 - 0.2, yb, -0.65); geFacadeStack(B, T.x1 + 0.2, 40, T.x1 + 0.2, T.z0 - 0.2, yb, -0.65);
-    geBox(-40, T.x1 + 0.2, yb, -0.66, T.z0 - 0.19, 40, M.geLimeF); geBox(-40.5, T.x1 + 0.45, -1.1, -0.65, T.z0 - 0.45, T.z0, M.geLimeF); geBox(T.x1 + 0.2, T.x1 + 0.45, -1.1, -0.65, T.z0, 40, M.geLimeF); }
+    geBox(-40, T.x1 + 0.17, yb, -0.66, T.z0 - 0.17, 40, M.geLimeF); geBox(-40.5, T.x1 + 0.45, -1.1, -0.65, T.z0 - 0.45, T.z0, M.geLimeF); geBox(T.x1 + 0.2, T.x1 + 0.45, -1.1, -0.65, T.z0, 40, M.geLimeF); }
   // planters: zinc boxes with box balls at the corners, hydrangeas along the south kerb, an olive tree in the inside corner
   const zincBox = (x, z, w, d, h) => { geBox(x - w / 2, x + w / 2, ty, ty + h, z - d / 2, z + d / 2, M.geZincP); geBox(x - w / 2 - 0.02, x + w / 2 + 0.02, ty + h - 0.04, ty + h, z - d / 2 - 0.02, z + d / 2 + 0.02, M.geZincP); geBox(x - w / 2 + 0.03, x + w / 2 - 0.03, ty + h - 0.06, ty + h - 0.03, z - d / 2 + 0.03, z + d / 2 - 0.03, M.geSoil); colRect(x, z, w / 2 + 0.03, d / 2 + 0.03, 0, 'planter'); };
   const cards = (x, y, z, w, h, m, rect, n) => { if (!m) return; for (let k = 0; k < (n || 3); k++) { const g = planeUV(w, h, rect); g.translate(0, h / 2, 0); B.add(g, m, mtx(x, y, z, 0, k * PI / (n || 3) + 0.3, 0)); } };
@@ -119,11 +163,11 @@ function geTerrace() {
     geLeg(B, M.geBronze, [x, ty, z], [x, ty + 0.7, z], 0.05, 0.035, 12); for (let k = 0; k < 4; k++) { const a = k * PI / 2 + PI / 4; geLeg(B, M.geBronze, [x, ty + 0.12, z], [x + Math.cos(a) * 0.32, ty + 0.01, z + Math.sin(a) * 0.32], 0.025, 0.02, 6); }
     const yt = ty + 0.745; geTerrTable(B, x, yt, z); colCirc(x, z, R + 0.02, 'table');
     // the champagne bucket on its stand beside the table
-    { const bx = 6.45, bz = -1.62; geLeg(B, M.geSilver, [bx, ty, bz], [bx, ty + 0.62, bz], 0.012, 0.012, 6); geCyl(bx, bz, ty, ty + 0.012, 0.16, 0.16, M.geSilver, 20);
+    { const bx = 6.22, bz = -1.42; geLeg(B, M.geSilver, [bx, ty, bz], [bx, ty + 0.62, bz], 0.012, 0.012, 6); geCyl(bx, bz, ty, ty + 0.012, 0.16, 0.16, M.geSilver, 20);
       B.add(latheG([[0, 0], [0.09, 0], [0.11, 0.02], [0.12, 0.2], [0.13, 0.22], [0.125, 0.23], [0.11, 0.22], [0.1, 0.03], [0, 0.03]], 24), M.geSilver, mtx(bx, ty + 0.62, bz));
       B.add(latheG([[0, 0], [0.04, 0], [0.042, 0.2], [0.03, 0.26], [0.014, 0.3], [0.014, 0.34], [0, 0.34]], 14), M.geBottle, mtx(bx, ty + 0.68, bz, 0.25, 0, 0)); B.add(cylG(0.018, 0.018, 0.05, 10), M.geGold, mtx(bx, ty + 0.98, bz + 0.08, 0.25, 0, 0)); colCirc(bx, bz, 0.17, 'bucket'); } }
-  // the second chair, turned to the view
-  geTeakChair(B, GE.seatT[0], GE.seatT[1], PI); geTeakChair(B, 6.5, -2.28, PI + 1.3);
+  // the second chair beside it, turned to the table and the tower
+  geTeakChair(B, GE.seatT[0], GE.seatT[1], PI); geTeakChair(B, 6.62, -2.02, PI - 0.55);
   // two loungers on the west run facing the sunset over Chaillot, a side table between them
   for (const z of [2.45, 3.55]) geLounger(B, 6.45, z); { const x = 6.62, z = 3.0; geCyl(x, z, ty + 0.42, ty + 0.45, 0.2, 0.2, M.geTeak, 24); geLeg(B, M.geBronze, [x, ty, z], [x, ty + 0.42, z], 0.03, 0.025, 8); geCyl(x, z, ty, ty + 0.01, 0.15, 0.15, M.geBronze, 16);
     geGlass(B, x + 0.05, ty + 0.45, z - 0.04, 0xf0b0a0); colCirc(x, z, 0.21, 'table'); }
@@ -169,11 +213,11 @@ function geWallLantern(B, x, y, z, ry) { const M = MATS, P = kitP(B, x, y, z, ry
 // ---------- the hotel's garden: a French parterre below the terrace, gravel walks, clipped box, a pair of chestnuts ----------
 function geGarden(B) { const M = MATS, y = -27.15;
   geFloor(-60, 40, -62, -3.5, M.geGravel, y, B);
-  for (const [x0, x1] of [[-46, -12], [-6, 26]]) for (const [z0, z1] of [[-56, -34], [-28, -9]]) { geFloor(x0, x1, z0, z1, M.geLawn, y + 0.03, B);
-    for (const [a0, a1, b0, b1] of [[x0, x1, z0, z0 + 0.5], [x0, x1, z1 - 0.5, z1], [x0, x0 + 0.5, z0, z1], [x1 - 0.5, x1, z0, z1]]) geBox(a0, a1, y, y + 0.55, b0, b1, M.geHedge, B);
+  for (const [x0, x1] of [[-46, -12], [-6, 26]]) for (const [z0, z1] of [[-56, -34], [-28, -9]]) { geFloor(x0, x1, z0, z1, M.geLawnP, y + 0.03, B);
+    for (const [a0, a1, b0, b1] of [[x0, x1, z0, z0 + 0.5], [x0, x1, z1 - 0.5, z1], [x0, x0 + 0.5, z0, z1], [x1 - 0.5, x1, z0, z1]]) geBox(a0, a1, y, y + 0.55, b0, b1, M.geLeafy, B);
     // a scroll of box inside each lawn and topiary cones at the corners
-    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, r = Math.min(x1 - x0, z1 - z0) * 0.32; geBox(cx + Math.cos(a) * r * 1.3 - 0.35, cx + Math.cos(a) * r * 1.3 + 0.35, y, y + 0.4, cz + Math.sin(a) * r - 0.35, cz + Math.sin(a) * r + 0.35, M.geHedge, B); }
-    for (const [px, pz] of [[x0 + 1, z0 + 1], [x1 - 1, z0 + 1], [x0 + 1, z1 - 1], [x1 - 1, z1 - 1]]) B.add(new THREE.ConeGeometry(0.7, 2.6, 10), M.geHedge, mtx(px, y + 1.3, pz)); }
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, r = Math.min(x1 - x0, z1 - z0) * 0.32; geBox(cx + Math.cos(a) * r * 1.3 - 0.35, cx + Math.cos(a) * r * 1.3 + 0.35, y, y + 0.4, cz + Math.sin(a) * r - 0.35, cz + Math.sin(a) * r + 0.35, M.geLeafy, B); }
+    for (const [px, pz] of [[x0 + 1, z0 + 1], [x1 - 1, z0 + 1], [x0 + 1, z1 - 1], [x1 - 1, z1 - 1]]) B.add(new THREE.SphereGeometry(0.75, 12, 8), M.geLeafy, mtx(px, y + 0.72, pz)); }
   // the basin in the middle walk, the garden wall and railing along the street
   B.add(cylG(3.0, 3.0, 0.5, 40), M.geLimeF, mtx(-9, y + 0.25, -31)); B.add(new THREE.CircleGeometry(2.8, 40).rotateX(-PI / 2), MATS.geWaterS || M.geWinDark, mtx(-9, y + 0.42, -31));
   geBox(-60, 40, y - 4, y + 0.6, -62.6, -62, M.geLimeF, B); for (let x = -59; x < 40; x += 0.16) geBox(x - 0.012, x + 0.012, y + 0.6, y + 2.4, -62.33, -62.29, M.geIronS, B);
@@ -226,7 +270,7 @@ function geTerrain() {
     const pos = [], uv = [], idx = [], NU = us.length; for (let j = 0; j < ss.length; j++) for (let i = 0; i < NU; i++) { const [x, z] = geP(us[i], ss[j]); pos.push(x, geGround(us[i], ss[j]), z); uv.push(x / 4, z / 4); }
     for (let j = 0; j < ss.length - 1; j++) for (let i = 0; i < NU - 1; i++) { const a = j * NU + i, b = a + 1, c = a + NU, d = c + 1; if (sd > 0) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
-  const mat = MATS.geLawn; for (const [a, b, sd] of [[90, 3200, 1], [-92, -3200, -1]]) { const m = new THREE.Mesh(mk(a, b, sd), mat); m.receiveShadow = true; m.name = 'geGround'; m.userData.noEnv = true; scene.add(m); STATS.draws++; }
+  const mat = MATS.geGroundU; for (const [a, b, sd] of [[90, 3200, 1], [-92, -3200, -1]]) { const m = new THREE.Mesh(mk(a, b, sd), mat); m.receiveShadow = true; m.name = 'geGround'; m.userData.noEnv = true; scene.add(m); STATS.draws++; }
 }
 // ---------- the city round the view: hand-placed blocks near, instanced blocks further out ----------
 function geCity() {
@@ -235,9 +279,15 @@ function geCity() {
   const near = [[262, 320, -40, 8, 'nsew'], [190, 240, -2, 40, 'nsew'], [-150, -70, -60, -12, 'nsw'], [-150, -82, -125, -72, 'nsw'], [-236, -160, -60, -12, 'ns'], [-236, -160, -128, -72, 'ns'], [-330, -246, -65, -10, 'ns'], [-330, -246, -140, -76, 'nsw'],
     [-420, -340, -150, -80, 'ns'], [-420, -340, -66, -8, 'ns'], [-520, -432, -160, -84, 'ns'], [-520, -432, -70, -6, 'ns'],
     ];
-  for (let x = 40; x < 600; x += 66) for (let z = 50; z < 600; z += 58) { if (Math.hypot(x + 25 - 441, z + 20 + 114) < 200 || (x < 70 && z < 80)) continue; const w = 46 + R() * 8, d = 38 + R() * 8;
-    near.push([x, x + w, z, z + d, 'se', Math.hypot(x, z) > 260]); }
-  for (const [x0, x1, z0, z1, sd, far] of near) { const [u, s] = geUS((x0 + x1) / 2, (z0 + z1) / 2); geBlock(B, x0, x1, z0, z1, geGround(u, s) - 0.5, 5 + Math.round(R()), sd, (x0 * 7 + z0) | 0, { col: false, far: !!far }); }
+  for (let x = 40; x < 600; x += 66) for (let z = 50; z < 600; z += 58) { if (Math.hypot(x + 25 - 441, z + 20 + 114) < 200) continue; const w = 46 + R() * 8, d = 38 + R() * 8;
+    near.push([x, x + w, z, z + d, 'nsew', Math.hypot(x, z) > 260]); }
+  { const hit = (a) => near.some(b => a[0] < b[1] + 6 && a[1] > b[0] - 6 && a[2] < b[3] + 6 && a[3] > b[2] - 6);
+    for (const [x0, z0, w, d] of [[18, 0, 44, 40], [74, -6, 50, 44], [136, -8, 46, 40], [74, -66, 50, 48], [136, -62, 46, 42], [198, -70, 44, 46], [74, -130, 50, 52], [136, -124, 50, 50], [46, -130, 22, 56], [46, -62, 22, 50]]) {
+      const c = [[x0, z0], [x0 + w, z0], [x0, z0 + d], [x0 + w, z0 + d]]; if (c.some(([x, z]) => geUS(x, z)[1] < 106 || (x < 42 && z < -1) || Math.hypot(x - 416, z + 134) < 205)) continue;
+      const a = [x0, x0 + w, z0, z0 + d, 'nsew', false]; if (!hit(a)) near.push(a); } }
+  GE.blk = [];
+  for (const [x0, x1, z0, z1, sd, far] of near) { const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, [u, s] = geUS(cx, cz), dd = Math.hypot(cx, cz);
+    geBlock(B, x0, x1, z0, z1, geGround(u, s) - 0.5, 5 + Math.round(R()), sd, (x0 * 7 + z0) | 0, { col: false, far: !!far, maxTop: dd < 260 ? -1.6 + Math.max(0, dd - 80) * 0.02 : undefined }); }
   // the left bank along the quai Branly, either side of the tower's gardens, and the Musée du quai Branly's long low galleries
   const far = []; for (const [u0, u1] of [[-1100, -430], [250, 1100]]) for (let u = u0; u < u1; u += 70 + R() * 30) for (let s = -140; s > -560; s -= 60 + R() * 20) far.push([u, s]);
   for (const [u, s] of far) { const [x, z] = geP(u, s), w = 44 + R() * 20, d = 38 + R() * 14; geBlock(B, x - w / 2, x + w / 2, z - d / 2, z + d / 2, geGround(u, s), 5 + Math.round(R() * 1.4), 'nsew', (u * 13 + s) | 0, { col: false, far: Math.hypot(x, z) > 420 }); }
@@ -257,8 +307,12 @@ function geFarBlocks() {
   const m = stdMat('geFarB', o, T ? { noWet: true, key: 'gefarb', fragPars: 'uniform float uWin; varying float vSeed;\n', extraUniforms: { uWin: GE.winU }, vertPars: 'varying float vSeed;\n',
     vertMain: '{ vec3 sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vUv = uv * vec2(abs(objectNormal.x) > 0.5 ? sc.z : sc.x, sc.y) / vec2(7.2, 3.4); vSeed = fract(sin(dot(instanceMatrix[3].xz, vec2(12.9898, 78.233))) * 43758.5453); if (abs(objectNormal.y) > 0.5) vUv = vec2(0.5, 0.3); }',
     afterEmissive: '{ vec2 c = floor(vUv * vec2(3.0, 1.0)); vec2 f = fract(vUv * vec2(3.0, 1.0)); float h = fract(sin(dot(c + vSeed * 91.0, vec2(12.9898, 78.233))) * 43758.5453); float on = step(0.62, h) * step(0.3, f.x) * step(f.x, 0.7) * step(0.27, f.y) * step(f.y, 0.76) * uWin; totalEmissiveRadiance += vec3(1.0, 0.58, 0.28) * on * 0.35; }' } : { noWet: true, key: 'gefarb0' });
-  const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, 0.5, 0); const im = new THREE.InstancedMesh(g, m, list.length), rt = new THREE.InstancedMesh((() => { const q = new THREE.CylinderGeometry(0.62, 0.72, 1, 4, 1); q.rotateY(PI / 4); q.translate(0, 0.5, 0); return q; })(), kitTM('geZincI', 'geZincT', { tile: 1, color: 0xe4ecf2, roughness: 0.6, metalness: 0.25, envMapIntensity: 0.05 }, { noWet: true, key: 'geoi' }, 0x8a949c), list.length), d = new THREE.Object3D();
-  list.forEach((b, i) => { d.position.set(b[0], b[1], b[2]); d.rotation.set(0, b[6], 0); d.scale.set(b[3], b[4], b[5]); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, new THREE.Color(b[7], b[7] * 0.97, b[7] * 0.93)); rt.setColorAt(i, new THREE.Color(0.55 + b[7] * 0.3, 0.6 + b[7] * 0.3, 0.68 + b[7] * 0.3)); d.position.y = b[1] + b[4]; d.scale.set(b[3] * 1.02, 5.0, b[5] * 1.02); d.updateMatrix(); rt.setMatrixAt(i, d.matrix); });
+  const g = new THREE.BoxGeometry(1, 1, 1); g.translate(0, 0.5, 0); const im = new THREE.InstancedMesh(g, m, list.length), rt = new THREE.InstancedMesh((() => { const P = [], t = 0.22, h = 1, c = (x, y, z) => P.push(x, y, z);
+    const lo = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]], hi = lo.map(([x, z]) => [x * (1 - 2 * t), z * (1 - 2 * t)]);
+    for (let k = 0; k < 4; k++) { const a = lo[k], b = lo[(k + 1) % 4], A = hi[k], Bq = hi[(k + 1) % 4]; c(a[0], 0, a[1]); c(A[0], h, A[1]); c(b[0], 0, b[1]); c(b[0], 0, b[1]); c(A[0], h, A[1]); c(Bq[0], h, Bq[1]); }
+    c(hi[0][0], h, hi[0][1]); c(hi[2][0], h, hi[2][1]); c(hi[1][0], h, hi[1][1]); c(hi[0][0], h, hi[0][1]); c(hi[3][0], h, hi[3][1]); c(hi[2][0], h, hi[2][1]);
+    const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); q.computeVertexNormals(); q.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(P.length / 3 * 2).fill(0.5), 2)); return q; })(), kitTM('geZincI', 'geZincT', { tile: 1, color: 0xe4ecf2, roughness: 0.6, metalness: 0.25, envMapIntensity: 0.05 }, { noWet: true, key: 'geoi' }, 0x8a949c), list.length), d = new THREE.Object3D();
+  list.forEach((b, i) => { d.position.set(b[0], b[1], b[2]); d.rotation.set(0, b[6], 0); d.scale.set(b[3], b[4], b[5]); d.updateMatrix(); im.setMatrixAt(i, d.matrix); { const w = (i * 7919) % 3, k = b[7]; im.setColorAt(i, w === 0 ? new THREE.Color(k, k * 0.96, k * 0.9) : w === 1 ? new THREE.Color(k * 0.93, k * 0.93, k * 0.92) : new THREE.Color(k * 1.02, k * 0.95, k * 0.86)); } { const g = 0.36 + b[7] * 0.22; rt.setColorAt(i, new THREE.Color(g, g * 1.05, g * 1.12)); } d.position.y = b[1] + b[4]; d.scale.set(b[3] * 1.03, 3.6, b[5] * 1.03); d.updateMatrix(); rt.setMatrixAt(i, d.matrix); });
   for (const x of [im, rt]) { x.frustumCulled = false; x.castShadow = false; x.receiveShadow = false; x.userData.noEnv = true; scene.add(x); STATS.draws++; }
 }
 // ---------- the Trocadéro: the Palais de Chaillot's two curved wings and its pavilions, the gardens' trees ----------
@@ -290,7 +344,7 @@ function geLandmarks() {
 function geCardMesh(list, img, key, thr) {
   const N = list.length; if (!N || !img) return null; const t = thr || 0.4;
   const tex = alphaMipTex(img, t), g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0);
-  const m = new THREE.MeshStandardMaterial({ map: tex, alphaTest: 0.02, roughness: 0.95, metalness: 0, envMapIntensity: 0.05 }); m.alphaToCoverage = true; m.name = 'geCard_' + key; m.extensions = { derivatives: true };
+  const m = new THREE.MeshStandardMaterial({ map: tex, color: 0xd6dcc8, alphaTest: 0.02, roughness: 0.95, metalness: 0, envMapIntensity: 0.05 }); m.alphaToCoverage = true; m.name = 'geCard_' + key; m.extensions = { derivatives: true };
   patchStd(m, { key: 'gecard' + key, noWet: true, vertPars: 'attribute float aAsp;\n',
     vertMain: '{ vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vec3 tc = cameraPosition - ip; float a = atan(tc.x, tc.z); float x = transformed.x * aAsp; transformed = vec3(x * cos(a), transformed.y, -x * sin(a)); }',
     mapFrag: 'vec4 texelColor = mapTexelToLinear(texture2D(map, vUv)); texelColor.a = clamp((texelColor.a - ' + t.toFixed(2) + ') / max(fwidth(texelColor.a), 1e-4) + 0.5, 0.0, 1.0); diffuseColor *= texelColor;',
@@ -303,7 +357,7 @@ function geCardMesh(list, img, key, thr) {
 }
 function geTrees() {
   const L = [], R = geRng(19), taken = [], free = (x, z, r) => { for (const t of taken) if (Math.hypot(t[0] - x, t[1] - z) < r) return false; taken.push([x, z]); return true; };
-  const tree = (u, s, h, jit) => { const [x, z] = geP(u + (R() - 0.5) * (jit || 0), s + (R() - 0.5) * (jit || 0)); if (!free(x, z, 2.6)) return; L.push([x, geGround(...geUS(x, z)) - 0.3, z, h * (0.85 + R() * 0.3)]); };
+  const tree = (u, s, h, jit) => { const [x, z] = geP(u + (R() - 0.5) * (jit || 0), s + (R() - 0.5) * (jit || 0)); if ((GE.blk || []).some(b => x > b[0] - 1.5 && x < b[1] + 1.5 && z > b[2] - 1.5 && z < b[3] + 1.5)) return; if (!free(x, z, 2.6)) return; L.push([x, geGround(...geUS(x, z)) - 0.3, z, h * (0.85 + R() * 0.3)]); };
   // the far bank: a double row of big planes all along the quai Branly, open where Pont d'Iéna lands
   for (let u = -1400; u <= 1400; u += 9) { if (Math.abs(u - 112) < 22) continue; tree(u, -96, 21, 2); tree(u + 4.5, -108, 22, 2); }
   // the near bank: the avenue's rows, kept out of the middle of the view so the river shows
@@ -313,6 +367,9 @@ function geTrees() {
   // the Trocadéro gardens: only between Chaillot's wings and the river (in front of the palace, clear of the wings), plus the slope towards the hotel
   for (let k = 0; k < 320; k++) { const x = 40 + R() * 520, z = -330 + R() * 330, [u, s] = geUS(x, z); if (s < 92 || (x < 60 && z > -70)) continue; if (Math.abs(u - 146) < 26 && s < 120) continue;
     const fx = (x - 441) * -0.663 + (z + 114) * -0.749, dW = Math.abs(Math.hypot(x - 361.4, z + 203.9) - 150); if (x > 170 && (fx < 45 || dW < 28)) continue; tree(u, s, 12 + R() * 8, 0); }
+  // the 16th's avenues behind the hotel: plane trees down the streets between the blocks (every other street each way)
+  for (let x = 40; x < 560; x += 132) for (let z = 50; z < 560; z += 9.5) { if (Math.hypot(x - 441, z + 114) < 210) continue; for (const o of [-3.5, 3.5]) { const xx = x - 6.5 + o; if (Math.hypot(xx, z) > 470) continue; const [u, s] = geUS(xx, z); tree(u, s, 9.5 + R() * 2, 0.5); } }
+  for (let z = 50; z < 560; z += 116) for (let x = 40; x < 560; x += 9.5) { if (Math.hypot(x - 441, z + 114) < 210 || (x < 70 && z < 80)) continue; for (const o of [-3.5, 3.5]) { const zz = z - 6.5 + o; if (Math.hypot(x, zz) > 470) continue; const [u, s] = geUS(x, zz); tree(u, s, 9.5 + R() * 2, 0.5); } }
   for (const [x, z] of [[-52, -14], [-55, -40], [32, -18], [35, -46], [-20, -70], [12, -72]]) { const [u, s] = geUS(x, z); tree(u, s, 19, 0); }
   for (let k = 0; k < 40; k++) { const u = -260 + R() * 220, s = 100 + R() * 70; if (u > -80 && u < 140) continue; tree(u, s, 12 + R() * 5, 0); }
   GE.trees = geCardMesh(L, GEI.plane, 'plane', 0.42);

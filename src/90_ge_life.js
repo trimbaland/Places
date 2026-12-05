@@ -39,7 +39,7 @@ function geEnvPost(el, sd, dt) {
   U.uHazeCol.value.setRGB(hA[0] + 0.006 * night, hA[1] + 0.005 * night, hA[2] + 0.006 * night); U.uHazeSun.value.setRGB(hT[0], hT[1], hT[2]); U.uHazeSunAmt.value = 1; U.uHazeDen.value = 0.00026 * (1 + ENV.dark * 1.5); U.uHazeY0.value = -40; U.uHazeK.value = 1 / 900; U.uHazeInt.value = 1;
   // inside, the eye opens up a little by day (the rooms are darker than the terrace)
   const cp = camera.position, inK = cp.z > 0.05 && cp.x < GE.L.x1 && cp.x > GE.B.x0 && cp.y < 3.2 ? 1 : 0, snap = (typeof QA_STATE !== 'undefined' && QA_STATE.freeze) || !!SCENV.QA; GE.inK = snap || GE.inK === undefined ? inK : GE.inK + (inK - GE.inK) * Math.min(1, dt * 1.5);
-  renderer.toneMappingExposure = (el > 0 ? lerp(0.6, 0.47, sstep(0, 14, el)) : lerp(0.6, 2.0, sstep(0, -10, el))) * LK.ex * lerp(1, 1.3, GE.inK * sstep(-6, 2, el)) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
+  renderer.toneMappingExposure = (el > 0 ? lerp(0.6, 0.47, sstep(0, 14, el)) : lerp(0.6, 2.0, sstep(0, -10, el))) * LK.ex * lerp(1, 1.55, GE.inK * sstep(-6, 2, el)) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
   { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(140 + (h - 22) * 12, clamp(14 + (h - 22) * 5, 6, 35)); U.uMoonDir.value.copy(md); if (el < -2.5) { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.62, 0.7, 1.0); sunLight.intensity = 0.12 * night; } }
   // the suite's lights
   const S = ENV.sw, dark = clamp(1 - sstep(-3, 7, el), 0, 1), fl = 0.9 + 0.1 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0);
@@ -51,7 +51,7 @@ function geEnvPost(el, sd, dt) {
   if (M.geCrysH) M.geCrysH.emissiveIntensity = 0.04 + 0.5 * chand; if (M.geFlame) M.geFlame.emissiveIntensity = 3.0 * fl; if (M.geWax) M.geWax.emissiveIntensity = 0.1 + 0.2 * dark;
   if (M.geTerrL) M.geTerrL.emissiveIntensity = 0.1 + 2.0 * terr * fl; if (M.geLampG) M.geLampG.emissiveIntensity = 2.2 * terr; if (M.geVoile) M.geVoile.emissiveIntensity = 0.18 * sstep(-4, 6, el);
   if (M.geTv) M.geTv.emissiveIntensity = GE.tvOn ? 0.9 : 0;
-  if (GE.dayL) GE.dayL.intensity = 0.42 * sstep(-5, 8, el); if (GE.dayB) GE.dayB.intensity = 0.3 * sstep(-5, 8, el);
+  if (GE.dayL) GE.dayL.intensity = 0.8 * sstep(-5, 8, el); if (GE.dayB) GE.dayB.intensity = 0.62 * sstep(-5, 8, el);
   // the city: lit windows from dusk, the bands darkening to blue then night with their own scatter of windows, the Invalides' dome floodlit
   const day = sstep(-1, 6, el), blue = sstep(1, -4, el) * (1 - sstep(-6, -12, el)), nk = sstep(-6, -13, el);
   GE.winU.value = sstep(-1, -7, el); if (GE.domeM) GE.domeM.emissiveIntensity = 0.45 * sstep(-1, -5, el); if (M.geBoatC) M.geBoatC.emissiveIntensity = 0.9 * sstep(0, -4, el);
@@ -64,7 +64,7 @@ function geEnvPost(el, sd, dt) {
 // ---------- per frame: the tower's beacon and glow, the boats, the bathroom mirror, holding the night ----------
 function geAfterMerge() {
   SCENV.ok = true; SCENV.key = '';
-  GE.dayL = new THREE.PointLight(0xe8eef8, 0, 8, 2); GE.dayL.position.set(3.0, 2.2, 1.2); scene.add(GE.dayL); GE.dayB = new THREE.PointLight(0xe8eef8, 0, 6, 2); GE.dayB.position.set(-2.8, 2.2, 1.0); scene.add(GE.dayB);
+  GE.dayL = new THREE.PointLight(0xf2f2f4, 0, 9, 1.4); GE.dayL.position.set(2.8, 2.3, 1.6); scene.add(GE.dayL); GE.dayB = new THREE.PointLight(0xf2f2f4, 0, 7, 1.4); GE.dayB.position.set(-2.8, 2.3, 1.4); scene.add(GE.dayB);
   GE.mir = kitMirror(scene.getObjectByName('static:geMirrorB'), [-4.6, 1.6, 5.65], { far: 12, every: 10, res: 320 }); if (GE.mir) GE.mir.update(true);
   hitBox('The Eiffel Tower', GE.TWR.x, 120, GE.TWR.z, 140, 300, 140, 'geSparkle'); hitBox('TV', -5.38, 1.75, 5.65, 0.1, 0.5, 0.7, 'geTv');
   geBoats(); GE.ready = true; }
@@ -142,7 +142,7 @@ defineLoc({
   rooms: { boxes: [{ a: [0, 0, 0], b: [5.6, 3.05, 5.8], walls: 'xXyYzZ', ref: [2.8, 1.1, 2.6] }, { a: [-5.4, 0, 0], b: [-0.2, 3.05, 4.4], walls: 'xXyYzZ', ref: [-2.8, 1.1, 2.0] }],
     windows: [{ room: 0, o: [0.55, 0, 0], u: [1.4, 0, 0], v: [0, 2.78, 0], k: 1, beam: true }, { room: 0, o: [3.3, 0, 0], u: [1.4, 0, 0], v: [0, 2.78, 0], k: 1, beam: true },
       { room: 0, o: [5.6, 0, 0.5], u: [0, 0, 1.4], v: [0, 2.78, 0], k: 1, beam: true }, { room: 1, o: [-3.5, 0, 0], u: [1.4, 0, 0], v: [0, 2.78, 0], k: 0.9, beam: true }],
-    gamma: 0.6, lo: 0.42, hi: 1.6, ao: 0.4, aoR: 0.32, aoMin: 0.5, beamK: 0.55 },
+    gamma: 0.45, lo: 0.66, hi: 1.45, ao: 0.28, aoR: 0.3, aoMin: 0.68, beamK: 0.55 },
   site: { x0: -6, z0: -4, x1: 9.5, z1: 8 }, nav: { x0: -5.6, z0: -3.2, res: 0.1, nx: 146, nz: 112, R: 0.24 }, plan: { x0: -6.2, z0: -4.0, x1: 9.6, z1: 8.2 },
   spotIds: ['ge-living', 'ge-terrace', 'ge-corner', 'ge-lounger', 'ge-sofa', 'ge-bed', 'ge-bath'], surfaceY: (x, z) => (z < -0.05 || x > GE.L.x1 + 0.05) ? GE.TY : 0, walkable: (x, z) => geWalk(x, z),
   stages: [['Unpacking the silk and the marquetry', 8, () => geTexLoad()],
