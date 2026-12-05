@@ -66,7 +66,7 @@ function geAfterMerge() {
   SCENV.ok = true; SCENV.key = '';
   GE.dayL = new THREE.PointLight(0xf2f2f4, 0, 9, 1.4); GE.dayL.position.set(2.8, 2.3, 1.6); scene.add(GE.dayL); GE.dayB = new THREE.PointLight(0xf2f2f4, 0, 7, 1.4); GE.dayB.position.set(-2.8, 2.3, 1.4); scene.add(GE.dayB);
   GE.mir = kitMirror(scene.getObjectByName('static:geMirrorB'), [-4.6, 1.6, 5.65], { far: 12, every: 10, res: 320 }); if (GE.mir) GE.mir.update(true);
-  hitBox('The Eiffel Tower', GE.TWR.x, 120, GE.TWR.z, 140, 300, 140, 'geSparkle'); hitBox('TV', -5.38, 1.75, 5.65, 0.1, 0.5, 0.7, 'geTv');
+  hitBox('The Eiffel Tower', GE.TWR.x, 120, GE.TWR.z, 140, 300, 140, 'geSparkle'); hitBox('TV', -5.38, 1.75, 5.65, 0.1, 0.5, 0.7, 'geTv'); if (GE.fire) hitBox('The fire', 0.2, 0.4, 2.35, 0.4, 0.8, 1.1, 'geFire');
   geBoats(); GE.ready = true; }
 function geBoats() {
   GE.boats = []; const M = MATS; if (!M.geBoatC) return;
@@ -77,7 +77,7 @@ function geBoats() {
     B.build(g, 'geBoat'); g.traverse(o => { if (o.isMesh) o.userData.noEnv = true; }); scene.add(g); GE.boats.push({ g, u: u0, s, dir, v: 3.6 + Math.random() * 0.8 }); }
 }
 function geUpdate(dt) {
-  if (GE.eif) GE.eif.update(dt); if (GE.sparkT > 0) GE.sparkT -= dt;
+  if (GE.eif) GE.eif.update(dt); if (GE.sparkT > 0) GE.sparkT -= dt; if (GE.fire) GE.fire.update(dt);
   for (const b of GE.boats || []) { b.u += b.dir * b.v * dt; if (b.u > 1600) b.u = -1600; if (b.u < -1600) b.u = 1600; const [x, z] = geP(b.u, b.s); b.g.position.set(x, GE.WY + 0.05, z); b.g.rotation.y = Math.atan2(GER.tz, GER.tx) * -1 + (b.dir > 0 ? 0 : PI); }
   if (GE.boatTop) GE.boatTop.emissiveIntensity = 0.9 * sstep(1, -4, ENV.el);
   { const cp = camera.position; if (GE.mir && cp.x < -3.5 && cp.x > -5.5 && cp.z > 4.5 && cp.z < 7.7) GE.mir.update(); }
@@ -91,7 +91,9 @@ function geSoundInit(c, loop) {
   { const s = loop(SND.pink), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; const gg = c.createGain(); gg.gain.value = 0; s.connect(f); f.connect(gg); gg.connect(out([10, -30, -200], 40)); GES.hum = gg; }
   { const s = loop(SND.noise), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.5; const gg = c.createGain(); gg.gain.value = 0; s.connect(f); f.connect(gg); gg.connect(out([7, 2, -2], 6)); GES.breeze = gg; GES.bf = f; }
   { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 52; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 140; const gg = c.createGain(); gg.gain.value = 0; o.connect(f); f.connect(gg); GES.engP = sndPanner(0, -43, -250, 30); gg.connect(GES.engP); GES.engP.connect(GES.bus); o.start(); GES.eng = gg; }
-  GES.next = { swift: c.currentTime + rnd(3, 8), horn: c.currentTime + rnd(60, 150) }; GES.lastHr = Math.floor(ENV.hour); GES.sparkOn = false;
+  // the fire: a low roar and pops, close to the chimneypiece only
+  if (GE.fire) { const fp = GE.fire.at, s = loop(SND.pink), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 280; const gg = c.createGain(); gg.gain.value = 0.05; s.connect(f); f.connect(gg); GES.fireP = out([fp[0], fp[1] + 0.3, fp[2]], 1.0); gg.connect(GES.fireP); }
+  GES.next = { swift: c.currentTime + rnd(3, 8), horn: c.currentTime + rnd(60, 150), pop: c.currentTime + 1 }; GES.lastHr = Math.floor(ENV.hour); GES.sparkOn = false;
 }
 function geSwift(t) { const c = GES.c, n = 2 + Math.floor(Math.random() * 4), a = Math.random() * TAU, r = 20 + Math.random() * 60, p = GES.out([7 + Math.cos(a) * r, 25 + Math.random() * 30, -10 + Math.sin(a) * r], 12);
   for (let k = 0; k < n; k++) { const t0 = t + k * (0.25 + Math.random() * 0.3), d = 0.18 + Math.random() * 0.3, o = c.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(4200 + Math.random() * 1500, t0); o.frequency.linearRampToValueAtTime(5200 + Math.random() * 1800, t0 + d);
@@ -106,14 +108,18 @@ function geSoundUpdate(t) { if (!GES.hum) return; const cp = camera.position, in
   GES.hum.gain.setTargetAtTime(0.06 * (0.6 + 0.4 * day), t, 1); GES.breeze.gain.setTargetAtTime(0.012 * (0.7 + 0.3 * Math.sin(t * 0.13)), t, 1.5); GES.bf.frequency.setTargetAtTime(600 + 250 * Math.sin(t * 0.21), t, 1);
   let near = null, dmin = 1e9; for (const b of GE.boats || []) { const d = Math.hypot(b.g.position.x - cp.x, b.g.position.z - cp.z); if (d < dmin) { dmin = d; near = b; } }
   if (near && GES.engP.positionX) { GES.engP.positionX.setTargetAtTime(near.g.position.x, t, 0.5); GES.engP.positionZ.setTargetAtTime(near.g.position.z, t, 0.5); } GES.eng.gain.setTargetAtTime(near ? 0.035 * clamp(1 - (dmin - 200) / 600, 0, 1) : 0, t, 1); }
+// a log crackling in the fire
+function geFirePop(t) { const c = SND.ctx, b = c.createBufferSource(); b.buffer = SND.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(1400, 4200); bp.Q.value = 1.4; const g = c.createGain(); env(g, t, 0.001, rnd(0.02, 0.06), rnd(0.03, 0.1)); b.connect(bp); bp.connect(g); g.connect(GES.fireP); b.start(t, rnd(0, 2)); b.stop(t + 0.15); }
 function geSoundTick(t) { const N = GES.next; if (!N) return; const el = ENV.el;
   if (t > N.swift) { if (el > -4 && el < 12) geSwift(t + 0.05); N.swift = t + rnd(2.5, 9) * (el > -2 ? 1 : 2.5); }
   if (t > N.horn) { geHorn(t + 0.05); N.horn = t + rnd(120, 300); }
+  if (GES.fireP && t > N.pop) { geFirePop(t + 0.02); N.pop = t + rnd(0.12, 1.4); }
   const hr = Math.floor(ENV.hour); if (hr !== GES.lastHr) { if (ENV.rate > 0 && hr > GES.lastHr) geBell(t + 0.3, ((hr + 11) % 12) + 1); GES.lastHr = hr; }
   const on = GE.spark > 0.5; if (on && !GES.sparkOn) geCrowd(t + 0.4); GES.sparkOn = on; }
 // ---------- taps ----------
 function geAction(act) {
   if (act === 'geSparkle') { if (ENV.el < -1) { GE.sparkT = 300; toast('The tower sparkles for five minutes'); } else toast('The tower sparkles on the hour after dark: tap it then, or pick "The sparkle" in Time'); if (typeof xrPanelDirty === 'function') xrPanelDirty(); return true; }
+  if (act === 'geFire') { if (GE.fire) GE.fire.kick(0.9, 6); if (SND.ctx && GES.fireP) for (let k = 0; k < 4; k++) geFirePop(SND.ctx.currentTime + 0.05 + k * rnd(0.05, 0.2)); return true; }
   if (act === 'geTv') { GE.tvOn = !GE.tvOn; toast(GE.tvOn ? 'The mirror TV on' : 'The mirror TV off'); return true; }
   return false; }
 // ---------- viewpoints ----------
@@ -126,7 +132,7 @@ function geSpots() { const [tx, tz] = GE.seatT; return [
   { id: 'ge-bed', name: 'Sitting up in bed', cap: 'Propped on the pillows under the damask headboard: the tower in the French window at the foot of the bed.', p: [GE.seatBed[0], 3.62], y: 1.4, look: [-2.8, 30, -612], walk: [-1.35, 3.3], seat: true },
   { id: 'ge-bath', name: 'The bathroom', cap: 'Calacatta marble, a deep soaking tub, the double vanity and the TV hidden in the mirror.', p: [-4.65, 4.95], look: [-4.4, 0.9, 7.4] }]; }
 function geWalk(x, z) { const R = (x0, x1, z0, z1) => x > x0 && x < x1 && z > z0 && z < z1, T = GE.TER;
-  return R(0.12, 5.48, 0.12, 5.68) || R(0.12, 1.88, 5.6, 7.45) || R(-0.35, 0.25, 4.82, 5.68) || R(-3.28, -0.32, 4.72, 5.88) || R(-5.28, -0.32, 0.12, 4.28) || R(-1.33, -0.72, 4.2, 4.8) || R(-5.12, -4.53, 4.2, 4.8) || R(-5.28, -3.72, 4.72, 7.48)
+  return R(0.12, 5.48, 0.12, 5.68) || R(0.12, 1.88, 5.6, 7.45) || R(-0.35, 0.25, 4.82, 5.68) || R(-3.28, -0.32, 4.72, 5.88) || R(-5.28, -0.32, 0.12, 4.28) || R(GE.bedDoor[0] + 0.12, GE.bedDoor[1] - 0.12, 4.2, 4.8) || R(-0.35, 0.25, GE.enf[0] + 0.12, GE.enf[1] - 0.12) || R(-5.12, -4.53, 4.2, 4.8) || R(-5.28, -3.72, 4.72, 7.48)
     || R(T.x0 + 0.12, T.x1 - 0.3, T.z0 + 0.35, T.zS - 0.08) || R(T.xW + 0.08, T.x1 - 0.3, T.zS - 0.3, T.z1 - 0.12)
     || GE.doorsS.some(d => R(d[0] + 0.1, d[1] - 0.1, -0.6, 0.2)) || R(5.4, 6.2, GE.doorW[0] + 0.1, GE.doorW[1] - 0.1); }
 function gePlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm];

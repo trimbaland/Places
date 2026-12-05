@@ -9,7 +9,7 @@
 const GE = { BEAR: 173, H: 3.05, WT: 0.5, TY: -0.12, DH: 2.78,
   L: { x0: 0, x1: 5.6, z0: 0, z1: 5.8 }, B: { x0: -5.4, x1: -0.2, z0: 0, z1: 4.4 }, hall: { x0: -3.4, x1: -0.2, z0: 4.6, z1: 6.0 },
   bath: { x0: -5.4, x1: -3.6, z0: 4.6, z1: 7.6, H: 2.7 }, foy: { x0: 0, x1: 2.0, z0: 5.8, z1: 7.6 },
-  doorsS: [[0.55, 1.95], [3.3, 4.7]], doorW: [0.5, 1.9], winB: [-3.5, -2.1], hallDoor: [4.75, 5.75], bedDoor: [-1.45, -0.6], bathDoor: [-5.2, -4.45],
+  doorsS: [[0.55, 1.95], [3.3, 4.7]], doorW: [0.5, 1.9], winB: [-3.5, -2.1], hallDoor: [4.75, 5.75], bedDoor: [-1.1, -0.32], enf: [0.5, 1.4], bathDoor: [-5.2, -4.45],
   TER: { x0: -0.6, x1: 8.7, z0: -3.1, zS: -0.5, xW: 6.1, z1: 4.4 },
   // the outside: the Seine's water, the quais, the hotel's street; the tower's base (the Champ de Mars)
   WY: -43.4, QY: -37.4, GY: -26, TWR: { x: 0, y: -36.5, z: -612, ry: 37 * Math.PI / 180 },
@@ -78,6 +78,17 @@ function geMats() {
   S('geFlame', 0xffd080, 0.5, { emissive: col(0xffa040), emissiveIntensity: 0, cast: false }); S('geWax', 0xf6efe2, 0.55, { emissive: col(0xffb060), emissiveIntensity: 0.1, cast: false });
   S('gePorc', 0xf8f7f4, 0.1, { envMapIntensity: 0.9 }); S('geTowel', 0xfbfaf6, 1); S('geBlack', 0x1c1b1a, 0.4); S('geTvS', 0x0a0b0d, 0.15, { envMapIntensity: 0.8 });
   stdMat('geTv', { color: col(0x0a0b0d), roughness: 0.12, emissive: col(0xffffff), emissiveMap: TEX.geTv, emissiveIntensity: 0, envMapIntensity: 0.8, tile: 1 }, { noWet: true, key: 'gep' });
+  // the fireplace and the clock
+  S('geIronF', 0x2b2927, 0.55, { metalness: 0.35 }); S('geBrick', 0x5c3a2c, 0.92); S('geLog', 0x3d2c20, 0.95); S('geEmber', 0x1a0c06, 0.9, { emissive: 0xff5a1a, emissiveIntensity: 1.3 }); S('geMarbleW', 0xe4dfd6, 0.34, { envMapIntensity: 0.6 });
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 512; const g = cv.getContext('2d'), c = 256; const gr = g.createRadialGradient(c, c, 40, c, c, 256); gr.addColorStop(0, '#fffdf8'); gr.addColorStop(1, '#efe9de'); g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+    g.strokeStyle = '#222'; g.lineWidth = 3; g.beginPath(); g.arc(c, c, 236, 0, TAU); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(c, c, 206, 0, TAU); g.stroke(); g.beginPath(); g.arc(c, c, 196, 0, TAU); g.stroke();
+    for (let k = 0; k < 60; k++) { const a = k / 60 * TAU, r0 = k % 5 ? 198 : 194; g.lineWidth = k % 5 ? 1.5 : 3; g.beginPath(); g.moveTo(c + Math.sin(a) * r0, c - Math.cos(a) * r0); g.lineTo(c + Math.sin(a) * 206, c - Math.cos(a) * 206); g.stroke(); }
+    g.fillStyle = '#1c1c1c'; g.font = '600 46px Georgia, "Times New Roman", serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const RN = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+    for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; g.save(); g.translate(c + Math.sin(a) * 160, c - Math.cos(a) * 160); g.rotate(a); g.fillText(RN[k], 0, 0); g.restore(); }
+    g.font = 'italic 24px Georgia, serif'; g.fillText('à Paris', c, c + 70);
+    const hand = (a, L, w, col) => { g.save(); g.translate(c, c); g.rotate(a); g.fillStyle = col; g.beginPath(); g.moveTo(-w, 18); g.lineTo(-w * 0.6, -L * 0.7); g.lineTo(0, -L); g.lineTo(w * 0.6, -L * 0.7); g.lineTo(w, 18); g.closePath(); g.fill(); g.beginPath(); g.arc(0, -L * 0.62, w * 1.6, 0, TAU); g.fill(); g.restore(); };
+    hand(TAU * (10.15 / 12), 110, 7, '#1d2a52'); hand(TAU * (9 / 60), 175, 5, '#1d2a52'); g.fillStyle = '#b8892c'; g.beginPath(); g.arc(c, c, 10, 0, TAU); g.fill();
+    const tex = new THREE.CanvasTexture(cv); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4; stdMat('geDial', { map: tex, roughness: 0.22, tile: 1, envMapIntensity: 0.6 }, { noWet: true, key: 'geo' }); }
   S('geLeaf', 0x4f6a3e, 0.7); S('geStem', 0x5a6b3a, 0.8); S('geCham', 0xf0d890, 0.08, { transparent: true, opacity: 0.55, depthWrite: false, cast: false }); S('geBottle', 0x1e3a24, 0.15);
   S('geMacP', 0xe8b4c0, 0.75); S('geMacG', 0xc8dca0, 0.75); S('geMacY', 0xf0e0a8, 0.75); S('geSilver', 0xd8d8d6, 0.2, { metalness: 0.9 });
   // the pictures: the chinoiserie panel and the ink landscape, the rug
@@ -113,7 +124,8 @@ function geBead(W, a0, a1, y0, y1, fw, mat, off) { const o = off || 0.008, am = 
 function geCornice(W, a0, a1, H, sk) { const am = (a0 + a1) / 2, L = a1 - a0, w = 0.27, p = kitOnWall(W, am, (H || GE.H) - 0.095, 0.095), T = TEX.geCornT;
   const g = new THREE.PlaneGeometry(L, w), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * L / (w * 1.83));
   SB.add(g, T ? MATS.geCorn : MATS.geCeil, mtx(p.x, p.y, p.z, PI / 4, p.ry, 0));
-  if (sk !== false) { const q = kitOnWall(W, am, 0.09, 0.01); SB.add(W.ax === 'z' ? boxG(L, 0.18, 0.02) : boxG(0.02, 0.18, L), MATS.geIvory, mtx(q.x, q.y, q.z)); } }
+  if (sk !== false) { const ops = Array.isArray(sk) ? sk.slice().sort((p, q) => p[0] - q[0]) : [], segs = []; let c = a0; for (const d of ops) { segs.push([c, d[0] - (d[2] || 0.08)]); c = d[1] + (d[2] || 0.08); } segs.push([c, a1]);
+    for (const [s0, s1] of segs) { if (s1 - s0 < 0.02) continue; const Ls = s1 - s0, q = kitOnWall(W, (s0 + s1) / 2, 0.09, 0.01); SB.add(W.ax === 'z' ? boxG(Ls, 0.18, 0.02) : boxG(0.02, 0.18, Ls), MATS.geIvory, mtx(q.x, q.y, q.z)); } } }
 // reverse a geometry's faces
 function geFlip(g) { const ix = g.index; if (ix) { const a = ix.array; for (let i = 0; i < a.length; i += 3) { const t = a[i + 1]; a[i + 1] = a[i + 2]; a[i + 2] = t; } ix.needsUpdate = true; } const n = g.attributes.normal; if (n) { for (let i = 0; i < n.count; i++) n.setXYZ(i, -n.getX(i), -n.getY(i), -n.getZ(i)); } return g; }
 // ---------- the shell: outer walls with the French doors, partitions, floors, ceilings, cornices, finishes ----------
@@ -128,7 +140,7 @@ function geShell() {
   geWallRun('z', L.z1, L.z1 + T, Fo.x1, L.x1 + T, [], H); geWallRun('x', Fo.x1, Fo.x1 + T, L.z1 + T, Fo.z1, [], H);
   geWallRun('z', Fo.z1, Fo.z1 + T, Bd.x0 - T, Fo.x1 + T, [{ a: 0.55, b: 1.45, y0: 0, y1: 2.3 }], H);
   // partitions: living | bedroom-hall (with the hall door), bedroom | hall-bath (bedroom and bath doors), hall | WC-dressing, hall end | bath
-  geWallRun('x', -0.2, 0, 0, Fo.z1, [{ a: GE.hallDoor[0], b: GE.hallDoor[1], y0: 0, y1: 2.45 }], H);
+  geWallRun('x', -0.2, 0, 0, Fo.z1, [{ a: GE.enf[0], b: GE.enf[1], y0: 0, y1: 2.45 }, { a: GE.hallDoor[0], b: GE.hallDoor[1], y0: 0, y1: 2.45 }], H);
   geWallRun('z', 4.4, 4.6, Bd.x0, -0.2, [{ a: GE.bedDoor[0], b: GE.bedDoor[1], y0: 0, y1: 2.3 }, { a: GE.bathDoor[0], b: GE.bathDoor[1], y0: 0, y1: 2.3 }], H);
   geWallRun('z', 6.0, 6.2, -3.4, -0.2, [{ a: -1.35, b: -0.65, y0: 0, y1: 2.2 }, { a: -3.05, b: -2.35, y0: 0, y1: 2.2 }], H);
   geWallRun('x', -3.6, -3.4, 4.6, Ba.z1, [], H); geWallRun('x', -1.95, -1.75, 6.2, Ba.z1, [], H);
@@ -137,39 +149,39 @@ function geShell() {
   geBox(Ba.x0, Ba.x1, Ba.H, H, Ba.z0, Ba.z1, M.geCeil); geBox(Hl.x0, Hl.x1, 2.75, H, Hl.z0, Hl.z1, M.geCeil);
   // floors: chevron in the living room, the hall and the foyer's edge; carpet in the bedroom; marble in the foyer; mosaic in the bath; thresholds in marble
   geFloor(L.x0, L.x1, L.z0, L.z1, M.geChev); geFloor(Hl.x0, Hl.x1, Hl.z0, Hl.z1, M.geChev); geFloor(Bd.x0, Bd.x1, Bd.z0, Bd.z1, M.geCarpet); geFloor(Fo.x0, Fo.x1, Fo.z0, Fo.z1, M.geCalac);
-  geFloor(Ba.x0, Ba.x1, Ba.z0, Ba.z1, M.geMosaic); geFloor(-0.2, 0, GE.hallDoor[0], GE.hallDoor[1], M.geMarble, 0.004);
+  geFloor(Ba.x0, Ba.x1, Ba.z0, Ba.z1, M.geMosaic); geFloor(-0.2, 0, GE.hallDoor[0], GE.hallDoor[1], M.geMarble, 0.004); geFloor(-0.2, 0, GE.enf[0], GE.enf[1], M.geMarble, 0.004);
   geFloor(GE.bedDoor[0], GE.bedDoor[1], 4.4, 4.6, M.geMarble, 0.004); geFloor(GE.bathDoor[0], GE.bathDoor[1], 4.4, 4.6, M.geMarble, 0.004);
   for (const d of GE.doorsS) geFloor(d[0], d[1], -GE.WT, 0, M.geMarble, 0.006); geFloor(L.x1, L.x1 + GE.WT, GE.doorW[0], GE.doorW[1], M.geMarble, 0.006); geFloor(GE.winB[0], GE.winB[1], -GE.WT, 0, M.geMarble, 0.006);
   // finishes: silk wallpaper above a painted skirting, gilt-beaded panels; textured panels behind the bed; marble in the bath
   const Ws = kitWall('z', 0, 1), Ww = kitWall('x', L.x1, -1), We = kitWall('x', 0, 1), Wn = kitWall('z', L.z1, -1);
   geFinish(Ws, L.x0, L.x1, 0.18, H - 0.18, M.geSilk, GE.doorsS.map(d => ({ a: d[0], b: d[1], y0: 0, y1: DH })));
   geFinish(Ww, 0, L.z1, 0.18, H - 0.18, M.geSilk, [{ a: GE.doorW[0], b: GE.doorW[1], y0: 0, y1: DH }]);
-  geFinish(We, 0, L.z1, 0.18, H - 0.18, M.geSilk, [{ a: GE.hallDoor[0], b: GE.hallDoor[1], y0: 0, y1: 2.45 }]);
+  geFinish(We, 0, L.z1, 0.18, H - 0.18, M.geSilk, [{ a: GE.enf[0], b: GE.enf[1], y0: 0, y1: 2.45 }, { a: GE.hallDoor[0], b: GE.hallDoor[1], y0: 0, y1: 2.45 }]);
   geFinish(Wn, Fo.x1, L.x1, 0.18, H - 0.18, M.geSilk, []);
   const gaps = (a0, a1, ops) => { const r = []; let c = a0; for (const d of ops.slice().sort((p, q) => p[0] - q[0])) { r.push([c, d[0]]); c = d[1]; } r.push([c, a1]); return r; };
-  for (const [W, a0, a1, ops] of [[Ws, 0, 5.6, GE.doorsS], [Ww, 0, 5.8, [GE.doorW]], [We, 0, 5.8, [GE.hallDoor]], [Wn, 2.0, 5.6, []]]) {
-    geCornice(W, a0, a1);
+  for (const [W, a0, a1, ops, sk] of [[Ws, 0, 5.6, GE.doorsS.map(d => [d[0], d[1], 0])], [Ww, 0, 5.8, [[GE.doorW[0], GE.doorW[1], 0]]], [We, 0, 5.8, [GE.enf, [1.5, 3.2], GE.hallDoor], [GE.enf, GE.hallDoor]], [Wn, 2.0, 5.6, []]]) {
+    geCornice(W, a0, a1, undefined, sk || ops);
     for (const [g0, g1] of gaps(a0, a1, ops)) { if (g1 - g0 > 0.7) { geBead(W, g0 + 0.16, g1 - 0.16, 0.32, 0.82, 0.016); geBead(W, g0 + 0.16, g1 - 0.16, 1.1, H - 0.42, 0.016); }
       if (g1 - g0 > 0.05) { const p = kitOnWall(W, (g0 + g1) / 2, 0.95, 0.012); SB.add(W.ax === 'z' ? boxG(g1 - g0, 0.045, 0.024) : boxG(0.024, 0.045, g1 - g0), M.geIvory, mtx(p.x, p.y, p.z)); } } }
   // the bedroom: silk walls, the panelled wall behind the bed
   const Bs = kitWall('z', 0, 1), Bw = kitWall('x', Bd.x0, 1), Be = kitWall('x', -0.2, -1), Bn = kitWall('z', 4.4, -1);
-  geFinish(Bs, Bd.x0, Bd.x1, 0.18, H - 0.18, M.geSilk, [{ a: GE.winB[0], b: GE.winB[1], y0: 0, y1: DH }]); geFinish(Bw, 0, 4.4, 0.18, H - 0.18, M.geSilk, []); geFinish(Be, 0, 4.4, 0.18, H - 0.18, M.geSilk, []);
+  geFinish(Bs, Bd.x0, Bd.x1, 0.18, H - 0.18, M.geSilk, [{ a: GE.winB[0], b: GE.winB[1], y0: 0, y1: DH }]); geFinish(Bw, 0, 4.4, 0.18, H - 0.18, M.geSilk, []); geFinish(Be, 0, 4.4, 0.18, H - 0.18, M.geSilk, [{ a: GE.enf[0], b: GE.enf[1], y0: 0, y1: 2.45 }]);
   geFinish(Bn, Bd.x0, Bd.x1, 0.18, H - 0.18, M.gePanel, [{ a: GE.bedDoor[0], b: GE.bedDoor[1], y0: 0, y1: 2.3 }, { a: GE.bathDoor[0], b: GE.bathDoor[1], y0: 0, y1: 2.3 }]);
-  for (const [W, a0, a1] of [[Bs, Bd.x0, Bd.x1], [Bw, 0, 4.4], [Be, 0, 4.4], [Bn, Bd.x0, Bd.x1]]) geCornice(W, a0, a1);
-  geBead(Bn, -4.2, -1.65, 0.3, H - 0.35, 0.02, M.geGoldM); geBead(Bw, 0.6, 3.8, 0.32, H - 0.4, 0.016); geBead(Be, 0.4, 4.0, 0.32, H - 0.4, 0.016);
+  for (const [W, a0, a1, ops] of [[Bs, Bd.x0, Bd.x1, [[GE.winB[0], GE.winB[1], 0]]], [Bw, 0, 4.4, []], [Be, 0, 4.4, [GE.enf]], [Bn, Bd.x0, Bd.x1, [GE.bedDoor, GE.bathDoor]]]) geCornice(W, a0, a1, undefined, ops);
+  geBead(Bn, -4.2, -1.65, 0.3, H - 0.35, 0.02, M.geGoldM); geBead(Bw, 0.6, 3.8, 0.32, H - 0.4, 0.016); geBead(Be, 1.68, 4.0, 0.32, H - 0.4, 0.016);
   // the hall and the foyer: silk walls, a lower ceiling in the hall
-  geFinish(kitWall('z', 4.6, 1), Hl.x0, Hl.x1, 0.18, 2.75, M.geSilk, []); geFinish(kitWall('z', 6.0, -1), Hl.x0, Hl.x1, 0.18, 2.75, M.geSilk, [{ a: -1.35, b: -0.65, y0: 0, y1: 2.2 }, { a: -3.05, b: -2.35, y0: 0, y1: 2.2 }]);
-  geFinish(kitWall('x', -3.4, 1), Hl.z0, Hl.z1, 0.18, 2.75, M.geSilk, []); geFinish(kitWall('x', -0.2, -1), Hl.z0, Hl.z1, 0.18, 2.75, M.geSilk, []);
-  for (const [W, a0, a1] of [[kitWall('z', 4.6, 1), Hl.x0, Hl.x1], [kitWall('z', 6.0, -1), Hl.x0, Hl.x1], [kitWall('x', -3.4, 1), Hl.z0, Hl.z1], [kitWall('x', -0.2, -1), Hl.z0, Hl.z1]]) geCornice(W, a0, a1, 2.75);
+  geFinish(kitWall('z', 4.6, 1), Hl.x0, Hl.x1, 0.18, 2.75, M.geSilk, [{ a: GE.bedDoor[0], b: GE.bedDoor[1], y0: 0, y1: 2.3 }]); geFinish(kitWall('z', 6.0, -1), Hl.x0, Hl.x1, 0.18, 2.75, M.geSilk, [{ a: -1.35, b: -0.65, y0: 0, y1: 2.2 }, { a: -3.05, b: -2.35, y0: 0, y1: 2.2 }]);
+  geFinish(kitWall('x', -3.4, 1), Hl.z0, Hl.z1, 0.18, 2.75, M.geSilk, []); geFinish(kitWall('x', -0.2, -1), Hl.z0, Hl.z1, 0.18, 2.75, M.geSilk, [{ a: GE.hallDoor[0], b: GE.hallDoor[1], y0: 0, y1: 2.45 }]);
+  for (const [W, a0, a1, ops] of [[kitWall('z', 4.6, 1), Hl.x0, Hl.x1, [GE.bedDoor]], [kitWall('z', 6.0, -1), Hl.x0, Hl.x1, [[-1.35, -0.65], [-3.05, -2.35]]], [kitWall('x', -3.4, 1), Hl.z0, Hl.z1, []], [kitWall('x', -0.2, -1), Hl.z0, Hl.z1, [GE.hallDoor]]]) geCornice(W, a0, a1, 2.75, ops);
   geFinish(kitWall('x', 0, 1), Fo.z0, Fo.z1, 0.18, H - 0.18, M.geSilk, []); geFinish(kitWall('x', Fo.x1, -1), Fo.z0 + 0.2, Fo.z1, 0.18, H - 0.18, M.geSilk, []); geFinish(kitWall('z', Fo.z1, -1), Fo.x0, Fo.x1, 0.18, H - 0.18, M.geSilk, [{ a: 0.55, b: 1.45, y0: 0, y1: 2.3 }]);
-  for (const [W, a0, a1] of [[kitWall('x', 0, 1), Fo.z0, Fo.z1], [kitWall('x', Fo.x1, -1), Fo.z0 + 0.2, Fo.z1], [kitWall('z', Fo.z1, -1), Fo.x0, Fo.x1]]) geCornice(W, a0, a1);
+  for (const [W, a0, a1, ops] of [[kitWall('x', 0, 1), Fo.z0, Fo.z1, []], [kitWall('x', Fo.x1, -1), Fo.z0 + 0.2, Fo.z1, []], [kitWall('z', Fo.z1, -1), Fo.x0, Fo.x1, [[0.55, 1.45]]]]) geCornice(W, a0, a1, undefined, ops);
   // the bathroom: Calacatta walls (no skirting), the vanity wall in a lighter vein
   for (const [W, a0, a1, ops] of [[kitWall('z', 4.6, 1), Ba.x0, Ba.x1, [{ a: GE.bathDoor[0], b: GE.bathDoor[1], y0: 0, y1: 2.3 }]], [kitWall('z', Ba.z1, -1), Ba.x0, Ba.x1, []], [kitWall('x', Ba.x0, 1), Ba.z0, Ba.z1, []], [kitWall('x', -3.6, -1), Ba.z0, Ba.z1, []]])
     geFinish(W, a0, a1, 0, Ba.H, W.ax === 'x' && W.c === Ba.x0 ? M.geCalacV : M.geCalac, ops, 0.003);
   // door cases: painted architraves round every opening
-  const arch = (W, a0, a1, y1) => { const s = 0.08, am = (a0 + a1) / 2; for (const a of [a0 - s / 2, a1 + s / 2]) SB.add(W.ax === 'z' ? boxG(s, y1 + s, 0.025) : boxG(0.025, y1 + s, s), M.geIvory, (() => { const p = kitOnWall(W, a, (y1 + s) / 2, 0.012); return mtx(p.x, p.y, p.z); })());
+  const arch = (W, a0, a1, y1) => { const s = 0.08, am = (a0 + a1) / 2; for (const a of [a0 - s / 2, a1 + s / 2]) SB.add(W.ax === 'z' ? boxG(s, y1, 0.025) : boxG(0.025, y1, s), M.geIvory, (() => { const p = kitOnWall(W, a, y1 / 2, 0.012); return mtx(p.x, p.y, p.z); })());
     const p = kitOnWall(W, am, y1 + s / 2, 0.012); SB.add(W.ax === 'z' ? boxG(a1 - a0 + s * 2, s, 0.025) : boxG(0.025, s, a1 - a0 + s * 2), M.geIvory, mtx(p.x, p.y, p.z)); };
-  arch(We, GE.hallDoor[0], GE.hallDoor[1], 2.45); arch(kitWall('x', -0.2, -1), GE.hallDoor[0], GE.hallDoor[1], 2.45);
+  arch(We, GE.hallDoor[0], GE.hallDoor[1], 2.45); arch(kitWall('x', -0.2, -1), GE.hallDoor[0], GE.hallDoor[1], 2.45); arch(We, GE.enf[0], GE.enf[1], 2.45); arch(Be, GE.enf[0], GE.enf[1], 2.45);
   for (const d of [GE.bedDoor, GE.bathDoor]) { arch(Bn, d[0], d[1], 2.3); arch(kitWall('z', 4.6, 1), d[0], d[1], 2.3); }
   arch(kitWall('z', 6.0, -1), -1.35, -0.65, 2.2); arch(kitWall('z', 6.0, -1), -3.05, -2.35, 2.2); arch(kitWall('z', Fo.z1, -1), 0.55, 1.45, 2.3);
   // the closed doors: the powder room, the dressing room, the entrance; the open bedroom and bathroom doors (panelled, ivory, brass handles)
@@ -177,12 +189,15 @@ function geShell() {
     for (const [py0, py1] of [[0.2, y1 * 0.45], [y1 * 0.5, y1 - 0.2]]) { const W = kitWall('z', z + nz * 0.022, nz); geBead(W, x0 + 0.13, x1 - 0.13, py0, py1, 0.018, M.geIvory, 0.006); }
     geCyl(x1 - 0.08, z + nz * 0.04, 1.02, 1.04, 0.011, 0.011, M.geBrass, 10); geBox(x1 - 0.14, x1 - 0.06, 1.025, 1.035, z + nz * 0.05, z + nz * 0.06, M.geBrass); };
   leaf(-1.35, -0.65, 6.1, 2.2, -1); leaf(-3.05, -2.35, 6.1, 2.2, -1); leaf(0.55, 1.45, Fo.z1 + 0.1, 2.3, -1);
-  const openLeaf = (hx, hz, w, h, ang, nm) => { const g = new THREE.Group(); g.position.set(hx, 0, hz); g.rotation.y = ang; const B2 = new Builder();
-    geBox(0.004, w - 0.004, 0.004, h - 0.004, -0.02, 0.02, M.geIvory, B2); for (const s of [-1, 1]) { geBox(w - 0.1, w - 0.07, 1.0, 1.05, s * 0.03, s * 0.055, M.geBrass, B2); }
-    B2.build(g, nm); scene.add(g); };
-  openLeaf(GE.bedDoor[1] - 0.02, 4.38, 0.82, 2.28, PI / 2 + 0.08, 'geBedDoor'); openLeaf(GE.bathDoor[0] + 0.02, 4.38, 0.72, 2.28, PI / 2 - 0.08, 'geBathDoor');
+  const openLeaf = (hx, hz, w, h, ang, nm) => { const g = new THREE.Group(); g.position.set(hx, 0, hz); g.rotation.y = ang; const B2 = new Builder(); geDoorLeaf(B2, w, h); B2.build(g, nm); scene.add(g); };
+  openLeaf(GE.bedDoor[1] - 0.02, 4.38, GE.bedDoor[1] - GE.bedDoor[0] - 0.03, 2.28, PI / 2 + 0.08, 'geBedDoor'); openLeaf(GE.bathDoor[0] + 0.02, 4.38, 0.72, 2.28, PI / 2 - 0.08, 'geBathDoor');
+  { const w = (GE.enf[1] - GE.enf[0]) / 2 - 0.012; openLeaf(0.035, GE.enf[0] + 0.02, w, 2.43, 0.05, 'geEnfA'); openLeaf(0.035, GE.enf[1] - 0.02, w, 2.43, -0.05, 'geEnfB'); }
   cover(Bd.x0 - 0.2, -0.05, L.x1 + 0.05, Fo.z1 + 0.2, () => H - 0.05, 0.3);
 }
+function geDoorLeaf(B2, w, h) { const M = MATS, fw = 0.022; geBox(0.004, w - 0.004, 0.004, h - 0.004, -0.02, 0.02, M.geIvory, B2);
+  for (const s of [-1, 1]) { for (const [p0, p1] of [[0.2, h * 0.42], [h * 0.47, h - 0.17]]) { const x0 = 0.09, x1 = w - 0.09, z0 = s > 0 ? 0.02 : -0.027, z1 = z0 + 0.007;
+      geBox(x0, x1, p0, p0 + fw, z0, z1, M.geIvory, B2); geBox(x0, x1, p1 - fw, p1, z0, z1, M.geIvory, B2); geBox(x0, x0 + fw, p0 + fw, p1 - fw, z0, z1, M.geIvory, B2); geBox(x1 - fw, x1, p0 + fw, p1 - fw, z0, z1, M.geIvory, B2); }
+    const zh = s * 0.02; B2.add(cylG(0.024, 0.024, 0.008, 16).rotateX(PI / 2), M.geBrass, mtx(w - 0.07, 1.02, zh + s * 0.004)); B2.add(cylG(0.008, 0.008, 0.05, 8).rotateX(PI / 2), M.geBrass, mtx(w - 0.07, 1.02, zh + s * 0.03)); geBox(w - 0.19, w - 0.07, 1.012, 1.028, zh + s * 0.05 - 0.008, zh + s * 0.05 + 0.008, M.geBrass, B2); } }
 // ---------- French doors and the bedroom window: painted frames, glazing bars, brass espagnolettes; the living room's doors stand open ----------
 // a leaf in its own frame: hinge at the origin, width w along +x, local +z = the room side
 function geLeafB(B, w, h, bars) { const M = MATS, F = M.geIvory, s = 0.065, r = 0.1;

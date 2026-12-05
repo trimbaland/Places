@@ -68,7 +68,7 @@ function geLiving() {
     P(boxG(0.3, 0.035, 0.22), M.geBlack, 0.0, 0.455, 0.18, 0, 0.12, 0); P(boxG(0.28, 0.03, 0.21), M.geLinenW, 0.0, 0.487, 0.18, 0, 0.05, 0);
     aoBlob(x, z, 0.7, 0.42, 0.35); colRect(x, z, 0.6, 0.33, 0, 'table'); }
   // the bergères either side
-  geBergere(B, 2.05, 0, 4.05, PI / 2 + 0.2, { uph: M.geDamask, cushion: M.geVelvet }); geBergere(B, 5.25, 0, 4.0, -PI / 2 - 0.15, { uph: M.geDamask, cushion: M.geVelvet });
+  geBergere(B, 2.05, 0, 4.05, PI / 2 + 0.2, { uph: M.geDamask, cushion: M.geVelvet }); geBergere(B, 5.02, 0, 4.05, -PI / 2 - 0.15, { uph: M.geDamask, cushion: M.geVelvet });
   // two gueridons flanking the sofa, each with a lamp
   for (const gx of [2.68, 5.33]) { const z = 5.42; geCyl(gx, z, 0.6, 0.625, 0.24, 0.24, M.geMarble, 32); geCyl(gx, z, 0.58, 0.6, 0.25, 0.25, M.geGold, 32, true); geTurned(B, gx, 0, z, 0.58, 0.035);
     geCyl(gx, z, 0.0, 0.03, 0.18, 0.2, M.geGold, 20); geLamp(B, gx, 0.625, z, gx < 3 ? 'geLampA' : 'geLampB', 1, 0.95); PL.geLampS = [4.0, 1.55, 5.0]; colCirc(gx, z, 0.25, 'gueridon'); }
@@ -76,14 +76,34 @@ function geLiving() {
   { const W = kitWall('x', 0, 1), zc = 2.35, w = 1.56, h = 1.16, d = 0.36, P = (g, m, a, y, off) => SB.add(g, m, kitWM(W, zc + a, y, off));
     P(boxG(w, 0.06, d + 0.06), M.geMarble, 0, h - 0.03, (d + 0.06) / 2); P(boxG(w - 0.08, 0.05, d), M.geMarble, 0, h - 0.085, d / 2);
     for (const s of [-1, 1]) { P(boxG(0.22, h - 0.11, d), M.geMarble, s * (w / 2 - 0.11), (h - 0.11) / 2, d / 2); P(geRB(0.06, h - 0.25, 0.05, 0.02), M.geMarble, s * (w / 2 - 0.12), (h - 0.11) / 2, d + 0.02); }
-    P(boxG(w - 0.44, 0.24, d), M.geMarble, 0, h - 0.23, d / 2); P(boxG(w - 0.44, 0.7, 0.02), M.geBlack, 0, 0.35, 0.03);
-    P(boxG(w - 0.44, 0.012, d - 0.05), M.geBlack, 0, 0.006, d / 2); P(boxG(w - 0.36, 0.06, 0.02), M.geBrass, 0, 0.04, d + 0.12);
+    P(boxG(w - 0.44, 0.24, d), M.geMarble, 0, h - 0.23, d / 2); P(boxG(w - 0.36, 0.06, 0.02), M.geBrass, 0, 0.04, d + 0.12);
+    { const ih = h - 0.35, iw = w / 2 - 0.22;   // the opening: 2*iw wide, ih high, d deep
+      P(boxG(2 * iw - 0.12, ih - 0.02, 0.03), M.geIronF, 0, (ih - 0.02) / 2 + 0.02, 0.015); P(geRB(0.62, 0.44, 0.012, 0.05, 3), M.geIronF, 0, 0.36, 0.035);
+      for (const sd of [-1, 1]) { const a0 = sd * (iw - 0.06), a1 = sd * (iw - 0.002), L = Math.hypot(a1 - a0, d - 0.03), g = boxG(0.02, ih, L).rotateY(Math.atan2(a1 - a0, d - 0.03)); P(g, M.geBrick, (a0 + a1) / 2, ih / 2, 0.03 + (d - 0.03) / 2); }
+      P(boxG(2 * iw - 0.02, 0.008, d - 0.02), M.geBrick, 0, 0.018, d / 2);
+      // the basket grate on its legs, three logs, embers under them
+      P(boxG(0.48, 0.012, 0.2), M.geIronF, 0, 0.1, 0.17); for (const lx of [-0.21, 0.21]) { P(boxG(0.025, 0.1, 0.025), M.geIronF, lx, 0.05, 0.09); P(boxG(0.025, 0.1, 0.025), M.geIronF, lx, 0.05, 0.25); }
+      for (let k = 0; k < 6; k++) P(cylG(0.007, 0.007, 0.12, 6), M.geIronF, -0.2 + k * 0.08, 0.16, 0.275); P(cylG(0.009, 0.009, 0.5, 8).rotateZ(PI / 2), M.geIronF, 0, 0.215, 0.276);
+      for (const sd of [-1, 1]) P(new THREE.SphereGeometry(0.022, 10, 8), M.geBrass, sd * 0.25, 0.235, 0.28);
+      P(boxG(0.44, 0.004, 0.17), M.geEmber, 0, 0.11, 0.17);
+      for (const [lx, ly, lz, r, rz] of [[-0.02, 0.155, 0.13, 0.05, 0.05], [0.03, 0.15, 0.215, 0.045, -0.06], [0, 0.225, 0.17, 0.042, 0.12]]) { P(cylG(r, r * 0.92, 0.46, 10).rotateZ(PI / 2 + rz), M.geLog, lx, ly, lz); }
+      const fa = kitOnWall(W, zc, 0.16, 0.18), fl = kitOnWall(W, zc, 0.55, 0.9);
+      GE.fire = kitFire([fa.x, fa.y, fa.z], { flames: [[0.0, -0.15, 0.15, 0.24, 0.1], [0.01, -0.04, 0.19, 0.32, 0.37], [-0.01, 0.07, 0.17, 0.28, 0.71], [0.0, 0.17, 0.12, 0.19, 0.93], [0.02, 0.0, 0.22, 0.18, 0.55]],
+        light: { pos: [fl.x, fl.y, fl.z], color: 0xff8a3c, intensity: 0.75, range: 4.2 }, sparkTop: ih - 0.04 }); }
     P(boxG(w + 0.3, 0.02, 0.6), M.geMarble, 0, 0.004, 0.3);
     P(planeUV(1.24, 1.32, [0, 0, 1, 1]), M.geMirror, 0, h + 0.82, 0.02);
     for (const s of [-1, 1]) { P(geRB(1.4, 0.08, 0.05, 0.015, 2), M.geGild, 0, h + 0.82 + s * 0.7, 0.03); P(geRB(0.08, 1.32, 0.05, 0.015, 2), M.geGild, s * 0.66, h + 0.82, 0.03); }
     P(geRB(0.3, 0.14, 0.06, 0.02, 2), M.geGild, 0, h + 1.56, 0.03);
-    const pc = kitOnWall(W, zc, h, 0.2); B.add(latheG([[0, 0], [0.11, 0], [0.11, 0.03], [0.08, 0.05], [0.07, 0.24], [0.09, 0.26], [0, 0.3]], 16), M.geGold, mtx(pc.x, pc.y, pc.z));
-    B.add(new THREE.CircleGeometry(0.055, 24), M.gePorc, mtx(pc.x + 0.075, pc.y + 0.17, pc.z, 0, PI / 2, 0));
+    // the clock: a Louis XVI pendule in white marble and ormolu, an enamel dial with Roman hours and blued hands, columns, an urn on top
+    { const y = h, o = 0.2; P(boxG(0.38, 0.035, 0.15), M.geGold, 0, y + 0.0175, o); P(boxG(0.34, 0.03, 0.13), M.geMarbleW, 0, y + 0.05, o); P(boxG(0.35, 0.008, 0.14), M.geGold, 0, y + 0.069, o);
+      P(boxG(0.22, 0.25, 0.1), M.geMarbleW, 0, y + 0.198, o); P(boxG(0.24, 0.012, 0.12), M.geGold, 0, y + 0.329, o); P(boxG(0.2, 0.03, 0.09), M.geMarbleW, 0, y + 0.35, o);
+      P(new THREE.CircleGeometry(0.07, 48), M.geDial, 0, y + 0.205, o + 0.0505); P(new THREE.TorusGeometry(0.073, 0.009, 8, 48), M.geGold, 0, y + 0.205, o + 0.051);
+      P(new THREE.TorusGeometry(0.081, 0.004, 6, 48), M.geGold, 0, y + 0.205, o + 0.05);
+      for (const sd of [-1, 1]) { P(cylG(0.013, 0.015, 0.24, 14), M.geGold, sd * 0.145, y + 0.193, o + 0.03); P(boxG(0.04, 0.012, 0.04), M.geGold, sd * 0.145, y + 0.079, o + 0.03); P(boxG(0.04, 0.012, 0.04), M.geGold, sd * 0.145, y + 0.317, o + 0.03);
+        P(new THREE.SphereGeometry(0.012, 10, 8), M.geGold, sd * 0.17, y + 0.012, o + 0.06); P(new THREE.SphereGeometry(0.012, 10, 8), M.geGold, sd * 0.17, y + 0.012, o - 0.06);
+      }
+      P(latheG([[0, 0], [0.025, 0], [0.018, 0.012], [0.012, 0.02], [0.032, 0.05], [0.036, 0.07], [0.028, 0.09], [0.014, 0.1], [0.018, 0.11], [0.006, 0.125], [0, 0.13]], 16), M.geGold, 0, y + 0.365, o);
+      P(geRB(0.16, 0.05, 0.012, 0.004, 2), M.geGold, 0, y + 0.115, o + 0.052); }
     for (const s of [-1, 1]) { const q = kitOnWall(W, zc + s * 0.55, h, 0.18); B.add(latheG([[0, 0], [0.06, 0], [0.05, 0.02], [0.018, 0.05], [0.014, 0.22], [0.03, 0.25], [0.01, 0.26], [0, 0.26]], 12), M.geGold, mtx(q.x, q.y, q.z)); geCyl(q.x, q.z, q.y + 0.26, q.y + 0.36, 0.011, 0.011, M.geWax, 8); geCyl(q.x, q.z, q.y + 0.36, q.y + 0.38, 0.004, 0.007, M.geFlame, 6); }
     colRect(d / 2 + 0.05, zc, d / 2 + 0.08, w / 2 + 0.02, 0, 'fireplace'); }
   // the chinoiserie panel over the sofa, between a pair of gilt sconces
@@ -138,16 +158,14 @@ function geBedroom() {
   for (const s of [-1, 1]) { const x = bx + s * 1.3; geCase(B, x, zw - 0.27, PI, 0.52, 0.4, 0.62, { drawers: 2 }); geLamp(B, x, 0.62, zw - 0.27, s < 0 ? 'geBedL0' : 'geBedR', 3, 0.9); } PL.geBedL = [bx, 1.05, zw - 0.55];
   { const z = zw - 2.3, P = kitP(B, bx, 0, z, 0); P(geRB(1.36, 0.14, 0.44, 0.05, 3), M.geStripe, 0, 0.44, 0); P(boxG(1.34, 0.05, 0.42), M.geGold, 0, 0.35, 0);
     for (const [lx, lz] of [[-0.62, 0.17], [0.62, 0.17], [-0.62, -0.17], [0.62, -0.17]]) geCabLeg(B, bx + lx, 0.35, z + lz, lx, lz, 0.33, 0.024); colRect(bx, z, 0.7, 0.24, 0, 'bench'); }
-  // the writing desk against the living room wall, with its chair, a leather blotter, a lamp and the welcome card
-  { const x = -0.62, z = 1.55, P = kitP(B, x, 0, z, -PI / 2); P(boxG(1.4, 0.035, 0.7), M.geMarq, 0, 0.755, 0); P(geRB(1.44, 0.03, 0.74, 0.01, 2), M.geGold, 0, 0.73, 0);
+  // the writing desk on the west wall beside the window, with its chair; the chest and the ink landscape on the east wall
+  { const x = GE.B.x0 + 0.37, z = 1.15, P = kitP(B, x, 0, z, PI / 2), W2 = (lx, lz) => [x + lz, z - lx]; P(boxG(1.4, 0.035, 0.7), M.geMarq, 0, 0.755, 0); P(geRB(1.44, 0.03, 0.74, 0.01, 2), M.geGold, 0, 0.73, 0);
     P(boxG(1.36, 0.1, 0.66), M.geOak, 0, 0.67, 0); for (const lx of [-0.4, 0.4]) { P(planeUV(0.5, 0.07, [0.2, 0.4, 0.8, 0.6]), M.geMarq, lx, 0.67, 0.332); P(new THREE.SphereGeometry(0.015, 10, 8), M.geCrysH, lx, 0.67, 0.35); }
-    for (const [lx, lz] of [[-0.65, 0.3], [0.65, 0.3], [-0.65, -0.3], [0.65, -0.3]]) { const px = x - lz, pz = z + lx; geTurned(B, px, 0, pz, 0.62, 0.024); }
-    P(boxG(0.6, 0.006, 0.42), MATS.geBlack, 0, 0.776, 0.04); geLamp(B, x + 0.1, 0.773, z - 0.5, 'geDeskL', 3, 0.75); colRect(x, z, 0.36, 0.72, 0, 'desk');
-    geBergere(B, -1.42, 0, 1.55, PI / 2, { uph: M.geStripe }); }
-  // a bergère by the window, turned towards the tower; a chest on the west wall under the ink landscape... the chinoiserie stays in the salon
-  geBergere(B, -4.55, 0, 0.95, PI * 0.82, { uph: M.geVelvet, cushion: M.geDamask });
-  { geCase(B, -5.12, 2.25, PI / 2, 1.2, 0.5, 0.86, { drawers: 3 }); geFlowers(B, -5.12, 0.86, 2.65, 1.0);
-    const W = kitWall('x', GE.B.x0, 1); gePicture(W, 2.25, 1.75, 0.95, 0.95, M.geInk, 0.06); }
+    for (const [lx, lz] of [[-0.65, 0.3], [0.65, 0.3], [-0.65, -0.3], [0.65, -0.3]]) { const [px, pz] = W2(lx, lz); geTurned(B, px, 0, pz, 0.62, 0.024); }
+    P(boxG(0.6, 0.006, 0.42), MATS.geBlack, 0, 0.776, 0.04); { const [lx, lz] = W2(0.5, -0.12); geLamp(B, lx, 0.773, lz, 'geDeskL', 3, 0.75); } colRect(x, z, 0.36, 0.72, 0, 'desk');
+    geBergere(B, x + 0.8, 0, z, -PI / 2, { uph: M.geStripe }); }
+  { geCase(B, -0.48, 2.6, -PI / 2, 1.2, 0.5, 0.86, { drawers: 3 }); geFlowers(B, -0.48, 0.86, 3.0, 1.0);
+    const W = kitWall('x', -0.2, -1); gePicture(W, 2.6, 1.75, 0.95, 0.95, M.geInk, 0.06); }
 }
 // ---------- the bathroom: the deep tub under the back wall, double vanity with the mirror TV, the walk-in shower ----------
 function geBath() {
@@ -173,8 +191,10 @@ function geBath() {
 }
 // ---------- the foyer and the hall ----------
 function geFoyer() {
-  const B = SB, M = MATS; { const x = 1.0, z = 7.36, P = kitP(B, x, 0, z, PI); P(boxG(1.1, 0.03, 0.36), M.geMarble, 0, 0.86, 0); P(boxG(1.06, 0.1, 0.32), M.geMarq, 0, 0.79, 0);
-    for (const [lx, lz] of [[-0.5, 0.13], [0.5, 0.13], [-0.5, -0.13], [0.5, -0.13]]) geCabLeg(B, x + lx, 0.74, z + lz, lx, lz, 0.74, 0.024); geFlowers(B, x - 0.3, 0.875, z, 1.1); colRect(x, z, 0.56, 0.2, 0, 'console'); }
+  const B = SB, M = MATS; { const x = GE.foy.x1 - 0.19, z = 6.85, P = kitP(B, x, 0, z, -PI / 2); P(boxG(1.1, 0.03, 0.36), M.geMarble, 0, 0.86, 0); P(boxG(1.06, 0.1, 0.32), M.geMarq, 0, 0.79, 0);
+    for (const [lx, lz] of [[-0.5, 0.13], [0.5, 0.13], [-0.5, -0.13], [0.5, -0.13]]) geCabLeg(B, x + lz, 0.74, z + lx, lz, lx, 0.74, 0.024); geFlowers(B, x, 0.875, z + 0.3, 1.1); colRect(x, z, 0.2, 0.56, 0, 'console');
+    const W = kitWall('x', GE.foy.x1, -1), Q = (g, m, a, y, off) => SB.add(g, m, kitWM(W, a, y, off)); Q(planeUV(0.66, 0.9, [0, 0, 1, 1]), M.geMirror, z, 1.58, 0.02);
+    for (const sd of [-1, 1]) { Q(geRB(0.78, 0.06, 0.04, 0.012, 2), M.geGild, z, 1.58 + sd * 0.48, 0.03); Q(geRB(0.06, 0.9, 0.04, 0.012, 2), M.geGild, z + sd * 0.36, 1.58, 0.03); } Q(geRB(0.24, 0.12, 0.05, 0.02, 2), M.geGild, z, 2.08, 0.03); }
   // a lantern in the foyer, downlights in the hall
   for (const [x, z] of [[1.0, 6.7], [-1.0, 5.3], [-2.6, 5.3]]) { geCyl(x, z, (x > 0 ? GE.H : 2.75) - 0.012, x > 0 ? GE.H : 2.75, 0.06, 0.06, M.geBulb, 16); }
 }

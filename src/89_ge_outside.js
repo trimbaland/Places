@@ -114,7 +114,7 @@ function geBlock(B, x0, x1, z0, z1, yg, nf, sides, seed, o) {
 function geTerrace() {
   const B = SB, M = MATS, T = GE.TER, ty = GE.TY, H = GE.H;
   geFloor(T.x0, T.x1, T.z0, T.zS, M.geTeakF, ty); geFloor(T.xW, T.x1, T.zS, T.z1, M.geTeakF, ty);
-  geBox(T.x0 - 0.2, T.x1 + 0.2, -0.65, ty - 0.002, T.z0 - 0.2, T.zS, M.geSlab); geBox(T.xW, T.x1 + 0.2, -0.65, ty - 0.002, T.zS, T.z1 + 0.2, M.geSlab);
+  geBox(T.x0 - 0.19, T.x1 + 0.19, -0.64, ty - 0.002, T.z0 - 0.19, T.zS, M.geSlab); geBox(T.xW, T.x1 + 0.19, -0.64, ty - 0.002, T.zS, T.z1 + 0.19, M.geSlab);
   // the kerb: limestone, 0.32 above the deck, its outer face flush with the façade below; the south run owns the corner
   geBox(T.x0 - 0.2, T.x1 + 0.2, -0.65, 0.2, T.z0 - 0.2, T.z0 + 0.16, M.geLimeF); geBox(T.x1 - 0.16, T.x1 + 0.2, -0.65, 0.2, T.z0 + 0.16, T.z1 + 0.2, M.geLimeF);
   geBox(T.x0 - 0.22, T.x1 + 0.22, 0.2, 0.24, T.z0 - 0.22, T.z0 + 0.18, M.geLimeF); geBox(T.x1 - 0.18, T.x1 + 0.22, 0.2, 0.24, T.z0 + 0.18, T.z1 + 0.22, M.geLimeF);
@@ -137,11 +137,11 @@ function geTerrace() {
   geBox(GE.B.x0 - 0.2, fx, ty, 0.1, fz - 0.03, fz, M.geLimeF); geBox(fx, fx + 0.03, ty, 0.1, fz, 4.4, M.geLimeF);
   for (const d of GE.doorsS.concat([GE.winB])) { geBox(d[0] - 0.16, d[0], 0, GE.DH + 0.16, fz - 0.06, fz, M.geLimeF); geBox(d[1], d[1] + 0.16, 0, GE.DH + 0.16, fz - 0.06, fz, M.geLimeF); geBox(d[0] - 0.22, d[1] + 0.22, GE.DH, GE.DH + 0.24, fz - 0.08, fz, M.geLimeF); }
   { const d = GE.doorW; geBox(fx, fx + 0.06, 0, GE.DH + 0.16, d[0] - 0.16, d[0], M.geLimeF); geBox(fx, fx + 0.06, 0, GE.DH + 0.16, d[1], d[1] + 0.16, M.geLimeF); geBox(fx, fx + 0.08, GE.DH, GE.DH + 0.24, d[0] - 0.22, d[1] + 0.22, M.geLimeF); }
-  geBox(-40, fx + 0.3, H + 0.02, H + 0.5, fz - 0.32, fz + 0.3, M.geLimeF); geBox(fx - 0.3, fx + 0.32, H + 0.02, H + 0.5, fz - 0.32, 40, M.geLimeF);
+  geBox(-40, fx + 0.3, H + 0.02, H + 0.5, fz - 0.32, fz + 0.3, M.geLimeF); geBox(fx - 0.3, fx + 0.3, H + 0.02, H + 0.5, fz + 0.3, 40, M.geLimeF);
   geBox(-40, fx + 0.22, H + 0.5, H + 0.6, fz - 0.26, 2.2, M.geSlab);
   if (M.geBalC) { const by0 = H + 0.6, by1 = H + 1.45, ym = (by0 + by1) / 2; for (let k = 0; k * 1.3 < 46; k++) { const x = fx - 0.65 - k * 1.3; B.add(planeUV(1.3, by1 - by0, [0, 0.133, 1, 0.809]), M.geBalC, mtx(x, ym, fz - 0.15)); }
     for (let k = 0; k * 1.3 < 40; k++) { const z = fz + 0.5 + k * 1.3; B.add(planeUV(1.3, by1 - by0, [0, 0.133, 1, 0.809]), M.geBalC, mtx(fx + 0.15, ym, z, 0, PI / 2, 0)); } }
-  geBox(-40, fx + 0.22, H + 1.45, H + 1.55, fz - 0.26, fz - 0.04, M.geLimeF); geBox(fx - 0.04, fx + 0.22, H + 1.45, H + 1.55, fz - 0.26, 40, M.geLimeF);
+  geBox(-40, fx + 0.22, H + 1.45, H + 1.55, fz - 0.26, fz - 0.04, M.geLimeF); geBox(fx - 0.04, fx + 0.22, H + 1.45, H + 1.55, fz - 0.04, 40, M.geLimeF);
   // the 7th floor: a mansard in zinc with dormers, set back over our living room
   { const y0 = H + 0.6, z7 = 1.6, x7 = fx - 2.1; geQuad(B, x7, z7, -40, z7, y0, y0 + 3.6, M.geMansC || M.geZinc, 7.2, 0, 0.494, 0.146); geQuad(B, x7, 40, x7, z7, y0, y0 + 3.6, M.geMansC || M.geZinc, 7.2, 0.3, 0.494, 0.146);
     geBox(-40, x7 - 0.1, y0, y0 + 3.5, z7 + 0.1, 40, M.geZinc); geBox(-40, x7 + 0.5, y0 + 3.6, y0 + 3.8, z7 - 0.4, 40, M.geZinc); }
@@ -153,7 +153,8 @@ function geTerrace() {
   { const yb = GE.GY; geFacadeStack(B, T.x1 + 0.2, T.z0 - 0.2, -40, T.z0 - 0.2, yb, -0.65); geFacadeStack(B, T.x1 + 0.2, 40, T.x1 + 0.2, T.z0 - 0.2, yb, -0.65);
     geBox(-40, T.x1 + 0.17, yb, -0.66, T.z0 - 0.17, 40, M.geLimeF); geBox(-40.5, T.x1 + 0.45, -1.1, -0.65, T.z0 - 0.45, T.z0, M.geLimeF); geBox(T.x1 + 0.2, T.x1 + 0.45, -1.1, -0.65, T.z0, 40, M.geLimeF); }
   // planters: zinc boxes with box balls at the corners, hydrangeas along the south kerb, an olive tree in the inside corner
-  const zincBox = (x, z, w, d, h) => { geBox(x - w / 2, x + w / 2, ty, ty + h, z - d / 2, z + d / 2, M.geZincP); geBox(x - w / 2 - 0.02, x + w / 2 + 0.02, ty + h - 0.04, ty + h, z - d / 2 - 0.02, z + d / 2 + 0.02, M.geZincP); geBox(x - w / 2 + 0.03, x + w / 2 - 0.03, ty + h - 0.06, ty + h - 0.03, z - d / 2 + 0.03, z + d / 2 - 0.03, M.geSoil); colRect(x, z, w / 2 + 0.03, d / 2 + 0.03, 0, 'planter'); };
+  const zincBox = (x, z, w, d, h) => { const x0 = x - w / 2, x1 = x + w / 2, z0 = z - d / 2, z1 = z + d / 2, yt = ty + h, r = 0.025; geBox(x0, x1, ty, yt - 0.05, z0, z1, M.geZincP); geBox(x0 + 0.003, x1 - 0.003, yt - 0.05, yt - 0.03, z0 + 0.003, z1 - 0.003, M.geSoil);
+    geBox(x0 - 0.015, x1 + 0.015, yt - 0.05, yt, z0 - 0.015, z0 + r, M.geZincP); geBox(x0 - 0.015, x1 + 0.015, yt - 0.05, yt, z1 - r, z1 + 0.015, M.geZincP); geBox(x0 - 0.015, x0 + r, yt - 0.05, yt, z0 + r, z1 - r, M.geZincP); geBox(x1 - r, x1 + 0.015, yt - 0.05, yt, z0 + r, z1 - r, M.geZincP); colRect(x, z, w / 2 + 0.03, d / 2 + 0.03, 0, 'planter'); };
   const cards = (x, y, z, w, h, m, rect, n) => { if (!m) return; for (let k = 0; k < (n || 3); k++) { const g = planeUV(w, h, rect); g.translate(0, h / 2, 0); B.add(g, m, mtx(x, y, z, 0, k * PI / (n || 3) + 0.3, 0)); } };
   for (const [x, z] of [[8.25, 3.95], [-0.25, -0.95], [6.42, 0.15]]) { zincBox(x, z, 0.5, 0.5, 0.5); cards(x, ty + 0.44, z, 0.62, 0.62, M.geBoxC, [0.133, 0.42, 0.841, 0.99], 3); }
   for (const x of [0.6, 2.75]) { zincBox(x, -2.7, 1.2, 0.36, 0.42); cards(x, ty + 0.34, -2.7, 1.3, 0.62, M.gePlantC, [0, 0.4, 1, 0.78], 2); }
@@ -199,11 +200,22 @@ function geTeakChair(B, x, z, ry) { const M = MATS, P = kitP(B, x, GE.TY, z, ry)
   P(geRB(0.54, 0.08, 0.52, 0.03, 3), M.geCanvas, 0, 0.42, 0.02); P(geRB(0.5, 0.36, 0.08, 0.035, 3), M.geCanvas, 0, 0.67, -0.23, -0.18, 0, 0);
   aoBlob(x, z, 0.36, 0.34, 0.4, ry); colCirc(x, z, 0.33, 'chair'); }
 // a teak lounger along +x (the head end at x), the back raised, a canvas mattress
-function geLounger(B, x, z) { const M = MATS, P = kitP(B, x, GE.TY, z, PI / 2), L = 1.95;
-  for (const s of [-1, 1]) P(boxG(0.05, 0.08, L), M.geTeak, s * 0.33, 0.28, L / 2);
-  for (const [lz] of [[0.12], [L - 0.12]]) for (const s of [-1, 1]) P(boxG(0.05, 0.26, 0.05), M.geTeak, s * 0.33, 0.13, lz);
-  P(boxG(0.66, 0.03, L - 0.5), M.geTeak, 0, 0.31, 0.5 + (L - 0.5) / 2); P(geRB(0.62, 0.07, L - 0.62, 0.03, 3), M.geCanvas, 0, 0.36, 0.62 + (L - 0.62) / 2);
-  P(boxG(0.64, 0.03, 0.72), M.geTeak, 0, 0.55, 0.3, -0.85, 0, 0); P(geRB(0.6, 0.06, 0.68, 0.03, 3), M.geCanvas, 0, 0.58, 0.33, -0.85, 0, 0); P(geRB(0.42, 0.14, 0.24, 0.06, 3), M.geLinenW, 0, 0.78, 0.22, -0.85, 0, 0);
+function geLounger(B, x, z) { const M = MATS, ty = GE.TY, P = kitP(B, x, ty, z, PI / 2), L = 1.95, zh = 0.66, bl = 0.74, ang = 0.75, yb = 0.326, ca = Math.cos(ang), sa = Math.sin(ang);
+  // the frame: side rails, end rails, legs (local z runs from the head end to the feet, towards the railing)
+  for (const s of [-1, 1]) P(boxG(0.05, 0.08, L), M.geTeak, s * 0.31, 0.27, L / 2);
+  for (const lz of [0.025, L - 0.025]) P(boxG(0.57, 0.08, 0.05), M.geTeak, 0, 0.27, lz);
+  for (const lz of [0.1, L - 0.1]) for (const s of [-1, 1]) P(boxG(0.05, 0.229, 0.05), M.geTeak, s * 0.31, 0.1145, lz);
+  for (let zz = zh + 0.05; zz < L - 0.05; zz += 0.075) P(boxG(0.6, 0.016, 0.055), M.geTeak, 0, yb - 0.008, zz);
+  P(geRB(0.6, 0.07, L - zh - 0.03, 0.03, 3), M.geCanvas, 0, yb + 0.037, zh + 0.015 + (L - zh - 0.03) / 2);
+  // the back: hinged at zh, rising towards the head
+  const bk = (g, m, lx, h, d) => P(g, m, lx, yb + h * ca + d * sa, zh + h * sa - d * ca, ang, 0, 0);
+  for (const s of [-1, 1]) bk(boxG(0.045, 0.045, bl), M.geTeak, s * 0.27, -0.032, bl / 2);
+  for (let d = 0.05; d < bl - 0.02; d += 0.075) bk(boxG(0.6, 0.016, 0.055), M.geTeak, 0, -0.002, d);
+  bk(geRB(0.6, 0.07, bl - 0.03, 0.03, 3), M.geCanvas, 0, 0.042, bl / 2 + 0.01); bk(geRB(0.44, 0.11, 0.27, 0.05, 3), M.geLinenW, 0, 0.13, bl - 0.17);
+  // the struts from under the back to notches in the rails, and a folded towel at the foot
+  const Wp = (lx, ly, lz) => [x + lz, ty + ly, z - lx];
+  for (const s of [-1, 1]) { const dA = bl * 0.62, hA = -0.05; geLeg(B, M.geTeak, Wp(s * 0.27, yb + hA * ca + dA * sa, zh + hA * sa - dA * ca), Wp(s * 0.27, 0.31, zh - 0.34), 0.014, 0.014, 6); }
+  P(geRB(0.48, 0.045, 0.3, 0.015, 2), M.geLinenW, 0, yb + 0.072 + 0.022, L - 0.27);
   colRect(x + L / 2 + 0.4, z, L / 2 - 0.4, 0.36, 0, 'lounger'); aoBlob(x + L / 2, z, L / 2 + 0.05, 0.4, 0.35); }
 // a bronze wall lantern with a glass box and a candle bulb; faces ry
 function geWallLantern(B, x, y, z, ry) { const M = MATS, P = kitP(B, x, y, z, ry);
