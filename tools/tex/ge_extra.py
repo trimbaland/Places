@@ -51,3 +51,14 @@ pano('/mnt/user-data/uploads/9d668b27-image.png', [0, 120, 2172, 724], 110, True
 pano('/mnt/user-data/uploads/eceae9b4-image.png', [0, 140, 2172, 724], 130, True, 2048, 'out_skyGold.webp', mirror=False)
 rekey_cut('boxballR', 'out_boxball.webp', 384)
 rekey_cut('planeR', 'out_plane.webp', 448)
+
+# v65: the Venetian mirror border keyed against its black backdrop (alpha from brightness, so the etched glass lies over the mirror),
+# and the pine and the mixed planter re-keyed like the plants above
+def key_black(name, out, w=1024):
+    a = np.asarray(Image.open(f'raw_{name}.png').convert('RGB')).astype(np.float32)[4:-4, 4:-4] / 255   # off the white gutter
+    L = a.max(2); A = np.clip((L - 0.07) / 0.35, 0, 1); C = np.clip(a / np.maximum(A[..., None], 0.2), 0, 1)
+    rows = np.where(A.max(1) > 0.2)[0]; a0, a1 = rows.min(), rows.max() + 1; C, A = C[a0:a1], A[a0:a1]
+    h = int(round(w * C.shape[0] / C.shape[1])); save_rgba(out, rs(C, w, h), rs(np.dstack([A] * 3), w, h)[..., 0]); print(out, w, h)
+key_black('veniceR', 'out_venice.webp')
+rekey_cut('pineR', 'out_pine.webp', 448)
+rekey_cut('plantMR', 'out_plantM.webp', 448)

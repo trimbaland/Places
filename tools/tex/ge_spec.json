@@ -1,7 +1,7 @@
 {
  "out": "/home/claude/places/src/86_ge_tex_data.js",
  "var": "GE_TEXP",
- "title": "86 SUITE GUSTAVE EIFFEL PHOTO TILES (Ollie's three sheets: silk-threaded wallpaper, shagreen panel, pale marquetry, chevron parquet, ecru carpet, champagne velvet, Empire damask, gold stripe, Calacatta Oro; chinoiserie panel, ink landscape, Empire rug, outdoor canvas, Art Deco balustrade, box ball, hydrangea planter, bateau-mouche, basketweave mosaic; Haussmann storey, balcony storey, ground floor, mansard, quai wall, plane tree, Art Deco storey, stone balustrade, lit window; his rooftop panoramas keyed by ge_extra.py (run sheet.py, then ge_extra.py, then sheet.py again); plus tiles copied from Paris, the riad, the library, the country house, Exeter and Santorini)",
+ "title": "86 SUITE GUSTAVE EIFFEL PHOTO TILES (Ollie's five sheets (v65 adds the real suite's carpet, Aubusson rug, blush and mustard velvets, curtain damask, ochre silk, ivory leather, ginger-jar porcelain, gilt mounts; Emperador marble, peach damask, Venetian mirror border, grey stone tiles, mint check, iron railing, pebbles, a pine, a planter): silk-threaded wallpaper, shagreen panel, pale marquetry, chevron parquet, ecru carpet, champagne velvet, Empire damask, gold stripe, Calacatta Oro; chinoiserie panel, ink landscape, Empire rug, outdoor canvas, Art Deco balustrade, box ball, hydrangea planter, bateau-mouche, basketweave mosaic; Haussmann storey, balcony storey, ground floor, mansard, quai wall, plane tree, Art Deco storey, stone balustrade, lit window; his rooftop panoramas keyed by ge_extra.py (run sheet.py, then ge_extra.py, then sheet.py again); plus tiles copied from Paris, the riad, the library, the country house, Exeter and Santorini)",
  "sheets": [
   {
    "file": "/mnt/user-data/uploads/673df9ae-image.png",
@@ -43,6 +43,34 @@
     "deco",
     "balus",
     "litWin"
+   ]
+  },
+  {
+   "file": "/mnt/user-data/uploads/9a650814-image.png",
+   "tiles": [
+    "carpetG",
+    "aubusson",
+    "velBlush",
+    "velMust",
+    "damaskC",
+    "silkO",
+    "leatherI",
+    "porc",
+    "mounts"
+   ]
+  },
+  {
+   "file": "/mnt/user-data/uploads/71ab1327-image.png",
+   "tiles": [
+    "emper",
+    "dmskP",
+    "veniceR",
+    "stoneT",
+    "checkM",
+    "railing",
+    "pebbles",
+    "pineR",
+    "plantMR"
    ]
   }
  ],
@@ -218,6 +246,87 @@
    "mode": "cutout",
    "size": 448,
    "tol": 0.025
+  },
+  "carpetG": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.4
+  },
+  "aubusson": {
+   "mode": "raw",
+   "trim": true,
+   "w": 512,
+   "h": 512
+  },
+  "velBlush": {
+   "mode": "seamless",
+   "flat": 0.45
+  },
+  "velMust": {
+   "mode": "seamless",
+   "flat": 0.45
+  },
+  "damaskC": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.4
+  },
+  "silkO": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "leatherI": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "porc": {
+   "mode": "seamless",
+   "flat": 0.4
+  },
+  "mounts": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.05
+  },
+  "emper": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "dmskP": {
+   "mode": "seamless",
+   "px": true,
+   "flat": 0.4
+  },
+  "veniceR": {
+   "mode": "rawonly"
+  },
+  "stoneT": {
+   "mode": "seamless",
+   "flat": 0.3
+  },
+  "checkM": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.4
+  },
+  "railing": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.06,
+   "minhole": 20
+  },
+  "pebbles": {
+   "mode": "seamless",
+   "flat": 0.3
+  },
+  "pineR": {
+   "mode": "rawonly"
+  },
+  "plantMR": {
+   "mode": "rawonly"
   }
  },
  "copy": {
@@ -272,6 +381,10 @@
   "bedlin": [
    "src/61_st_tex_data.js",
    "bedlin"
+  ],
+  "cmarble": [
+   "src/76_lb_tex_data.js",
+   "cmarble"
   ]
  },
  "extra": {
@@ -279,6 +392,9 @@
   "skyMid": "/tmp/ge/out_skyMid.webp",
   "skyGold": "/tmp/ge/out_skyGold.webp",
   "boxball": "/tmp/ge/out_boxball.webp",
-  "plane": "/tmp/ge/out_plane.webp"
+  "plane": "/tmp/ge/out_plane.webp",
+  "venice": "/tmp/ge/out_venice.webp",
+  "pine": "/tmp/ge/out_pine.webp",
+  "plantM": "/tmp/ge/out_plantM.webp"
  }
 }

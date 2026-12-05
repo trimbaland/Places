@@ -127,7 +127,7 @@ function geSpots() { const [tx, tz] = GE.seatT; return [
   { id: 'ge-living', name: 'The salon', cap: 'Ecru, gold and white: the chinoiserie panel over the sofa, the marble chimneypiece, and the tower through the open French doors.', p: [3.3, 2.4], look: [2.2, 6, -120] },
   { id: 'ge-terrace', name: 'The table on the terrace', cap: 'Your table for two at the corner of the terrace, champagne poured, the tower straight ahead across the Seine.', p: [tx, tz], y: 1.11, look: [0, 34, -612], walk: [tx - 0.05, tz + 0.6], seat: true },
   { id: 'ge-corner', name: 'The corner of the terrace', cap: 'At the railing: the Seine below, Pont d\'Iéna leading to the tower, the Trocadéro on the right.', p: [8.22, -2.5], look: [60, -30, -280] },
-  { id: 'ge-lounger', name: 'The lounger', cap: 'Stretched out on the west terrace as the sun goes down behind La Défense, the Palais de Chaillot ahead.', p: [6.85, 2.45], y: 0.95, look: [70, 4, 40], walk: [6.2, 1.55], seat: true },
+  { id: 'ge-lounger', name: 'The terrace sofa', cap: 'On the iron sofa at the end of the west terrace, mint check cushions, the tower straight ahead past the breakfast table.', p: [7.0, 3.86], y: 1.1, look: [0, 40, -612], walk: [6.55, 2.2], seat: true },
   { id: 'ge-sofa', name: 'The sofa', cap: 'Sunk into the champagne velvet, the tower framed in the open French door.', p: [GE.seatS[0], 5.28], y: 1.25, look: [3.95, 22, -612], walk: [GE.seatS[0], 4.62], seat: true },
   { id: 'ge-bed', name: 'Sitting up in bed', cap: 'Propped on the pillows under the damask headboard: the tower in the French window at the foot of the bed.', p: [GE.seatBed[0], 3.62], y: 1.4, look: [-2.8, 30, -612], walk: [-1.35, 3.3], seat: true },
   { id: 'ge-bath', name: 'The bathroom', cap: 'Calacatta marble, a deep soaking tub, the double vanity and the TV hidden in the mirror.', p: [-4.65, 4.95], look: [-4.4, 0.9, 7.4] }]; }
@@ -156,7 +156,7 @@ defineLoc({
     ['Dressing the suite', 12, () => { geShell(); geWindows(); geFurnish(); }],
     ['The terrace, the Seine and the tower', 14, () => { geOutside(); }]],
   afterMerge: () => geAfterMerge(), update: dt => geUpdate(dt), spots: () => geSpots(), tourDwell: 16,
-  seats: () => [{ id: 'main', label: 'The terrace table', spot: 'ge-terrace' }, { id: 'sofa', label: 'The sofa', spot: 'ge-sofa' }, { id: 'bed', label: 'The bed', spot: 'ge-bed' }, { id: 'lounger', label: 'The lounger', spot: 'ge-lounger' }],
+  seats: () => [{ id: 'main', label: 'The terrace table', spot: 'ge-terrace' }, { id: 'sofa', label: 'The sofa', spot: 'ge-sofa' }, { id: 'bed', label: 'The bed', spot: 'ge-bed' }, { id: 'lounger', label: 'The terrace sofa', spot: 'ge-lounger' }],
   start: () => { camera.far = 14000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 3.3; WALK.z = 2.4; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 1; GE.auto = true; GE.sparkT = 0; geUI();
     if (!SCENV.QA) { sitAt(geSpots()[1]); ENV.sunset = null; ENV.hour = 20.7; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look and tap the floor to walk. Tap the chandelier, a lamp or the bedside lamps, the mirror TV, or the tower itself after dark to make it sparkle.',
