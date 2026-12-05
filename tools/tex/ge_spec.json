@@ -1,0 +1,284 @@
+{
+ "out": "/home/claude/places/src/86_ge_tex_data.js",
+ "var": "GE_TEXP",
+ "title": "86 SUITE GUSTAVE EIFFEL PHOTO TILES (Ollie's three sheets: silk-threaded wallpaper, shagreen panel, pale marquetry, chevron parquet, ecru carpet, champagne velvet, Empire damask, gold stripe, Calacatta Oro; chinoiserie panel, ink landscape, Empire rug, outdoor canvas, Art Deco balustrade, box ball, hydrangea planter, bateau-mouche, basketweave mosaic; Haussmann storey, balcony storey, ground floor, mansard, quai wall, plane tree, Art Deco storey, stone balustrade, lit window; his rooftop panoramas keyed by ge_extra.py (run sheet.py, then ge_extra.py, then sheet.py again); plus tiles copied from Paris, the riad, the library, the country house, Exeter and Santorini)",
+ "sheets": [
+  {
+   "file": "/mnt/user-data/uploads/673df9ae-image.png",
+   "tiles": [
+    "silkW",
+    "panel",
+    "marqP",
+    "chevron",
+    "carpet",
+    "velvetC",
+    "damaskG",
+    "stripeG",
+    "calac"
+   ]
+  },
+  {
+   "file": "/mnt/user-data/uploads/520a8c88-image.png",
+   "tiles": [
+    "chinois",
+    "ink",
+    "rug",
+    "canvas",
+    "iron",
+    "boxballR",
+    "planter",
+    "bateau",
+    "mosaic"
+   ]
+  },
+  {
+   "file": "/mnt/user-data/uploads/a6608e3a-image.png",
+   "tiles": [
+    "haussF",
+    "haussB",
+    "ground",
+    "mansard",
+    "quai",
+    "planeR",
+    "deco",
+    "balus",
+    "litWin"
+   ]
+  }
+ ],
+ "tiles": {
+  "silkW": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "panel": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "marqP": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512
+  },
+  "chevron": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.4
+  },
+  "carpet": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.4
+  },
+  "velvetC": {
+   "mode": "seamless",
+   "flat": 1.0
+  },
+  "damaskG": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.4
+  },
+  "stripeG": {
+   "mode": "seamless",
+   "px": true,
+   "flat": 0.6
+  },
+  "calac": {
+   "mode": "seamless",
+   "flat": 0.3
+  },
+  "chinois": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512
+  },
+  "ink": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512
+  },
+  "rug": {
+   "mode": "raw",
+   "trim": true,
+   "w": 512,
+   "h": 512
+  },
+  "canvas": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "iron": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.06,
+   "minhole": 20
+  },
+  "boxballR": {
+   "mode": "rawonly"
+  },
+  "bateau": {
+   "mode": "cutout",
+   "size": 768,
+   "tol": 0.04,
+   "crop": [
+    0,
+    170,
+    404,
+    300
+   ]
+  },
+  "mosaic": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.3
+  },
+  "haussF": {
+   "mode": "strip",
+   "crop": [
+    0,
+    0,
+    404,
+    404
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "flat": 0.15
+  },
+  "haussB": {
+   "mode": "strip",
+   "crop": [
+    0,
+    0,
+    404,
+    404
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "flat": 0.15
+  },
+  "ground": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512
+  },
+  "mansard": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.05
+  },
+  "quai": {
+   "mode": "seamless",
+   "crop": [
+    0,
+    0,
+    404,
+    325
+   ],
+   "wrap": "x",
+   "flat": 0.3
+  },
+  "planeR": {
+   "mode": "rawonly"
+  },
+  "deco": {
+   "mode": "strip",
+   "crop": [
+    0,
+    0,
+    404,
+    404
+   ],
+   "size": [
+    512,
+    512
+   ],
+   "flat": 0.15
+  },
+  "balus": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.05,
+   "minhole": 30
+  },
+  "litWin": {
+   "mode": "raw",
+   "w": 384,
+   "h": 384
+  },
+  "planter": {
+   "mode": "cutout",
+   "size": 448,
+   "tol": 0.025
+  }
+ },
+ "copy": {
+  "lime": [
+   "src/32_paris_tex_data.js",
+   "lime"
+  ],
+  "zinc": [
+   "src/32_paris_tex_data.js",
+   "zinc"
+  ],
+  "cobble": [
+   "src/32_paris_tex_data.js",
+   "cobble"
+  ],
+  "asphalt": [
+   "src/32_paris_tex_data.js",
+   "asphalt"
+  ],
+  "voile": [
+   "src/81_gr_tex_data.js",
+   "voile"
+  ],
+  "olive": [
+   "src/81_gr_tex_data.js",
+   "olive"
+  ],
+  "pleat": [
+   "src/76_lb_tex_data.js",
+   "pleat"
+  ],
+  "throw": [
+   "src/76_lb_tex_data.js",
+   "throw"
+  ],
+  "hydW": [
+   "src/76_lb_tex_data.js",
+   "hydW"
+  ],
+  "gilding": [
+   "src/76_lb_tex_data.js",
+   "gilding"
+  ],
+  "cornice": [
+   "src/45_country_tex_data.js",
+   "cornice"
+  ],
+  "oak": [
+   "src/66_ro_tex_data.js",
+   "oak"
+  ],
+  "bedlin": [
+   "src/61_st_tex_data.js",
+   "bedlin"
+  ]
+ },
+ "extra": {
+  "skyFar": "/tmp/ge/out_skyFar.webp",
+  "skyMid": "/tmp/ge/out_skyMid.webp",
+  "skyGold": "/tmp/ge/out_skyGold.webp",
+  "boxball": "/tmp/ge/out_boxball.webp",
+  "plane": "/tmp/ge/out_plane.webp"
+ }
+}
