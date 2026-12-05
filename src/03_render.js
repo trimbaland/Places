@@ -10,7 +10,7 @@ const QUALITY = { level: IS_MOBILE ? 'standard' : 'high' };
 const RES = { scale: 1, cap: 1, lastChange: 0, frames: 0, acc: 0, slow: 0, fast: 0 };
 // shared uniforms (same objects referenced by every patched material)
 const SHU = {
-  uTime: { value: 0 }, uSite: { value: null }, uSiteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uLightMap: { value: null },
+  uTime: { value: 0 }, uSoft: { value: 1 }, uSite: { value: null }, uSiteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uLightMap: { value: null },
   uLightOn: { value: new THREE.Vector4() }, uCoverAmb: { value: 0.42 }, uCoverSpec: { value: 0.35 }, uWet: { value: 0 },
   uPoolCol: { value: new THREE.Color(1.0, 0.55, 0.24) }, uPT0: { value: new THREE.Color(1, 1, 1) }, uPT1: { value: new THREE.Color(1, 1, 1) }, uPT2: { value: new THREE.Color(1, 1, 1) }, uPT3: { value: new THREE.Color(1, 1, 1) }, uHazeCol: { value: new THREE.Color(0.5, 0.6, 0.7) }, uHazeSun: { value: new THREE.Color(0.8, 0.6, 0.4) },
   uHazeDen: { value: 0.0011 }, uHazeY0: { value: 0 }, uHazeK: { value: 0.01 }, uHazeInt: { value: 0 }, uHazeSunAmt: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uWind: { value: new THREE.Vector2(0.45, 0.89) }, uWindStr: { value: 1 },

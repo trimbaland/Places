@@ -54,9 +54,12 @@ function seaReflStep(R) {
 // GLSL: P the water point, V the view direction, R the rippled reflection. The land over the sky, uLandK fades it (0 = sky only);
 // the cube's alpha is the land's coverage (its colour is premultiplied by it in the blurred mips).
 const GLSL_SEAREFL = `
-uniform samplerCube tLand; uniform float uLandK; uniform vec3 uLandO;
+uniform samplerCube tLand; uniform float uLandK; uniform vec3 uLandO; uniform float uSoft;
 // The mip comes from the calm ray's footprint (a touch wider), not the rippled one: rippled directions jump from pixel to pixel,
 // so implicit derivatives picked the 1-texel mip and the land faded to its average over the whole face (nothing showed).
 vec3 seaLand(vec3 sky, vec3 P, vec3 V, vec3 R) { vec3 Rf = reflect(V, vec3(0.0, 1.0, 0.0)), d0 = normalize(P - uLandO), d = normalize(d0 + (R - Rf));
-  vec4 l = textureCubeGradEXT(tLand, d, dFdx(d0) * 1.6, dFdy(d0) * 1.6); return mix(sky, l.rgb / max(l.a, 1e-3), clamp(l.a, 0.0, 1.0) * uLandK); }
+  // v60: two taps a little above and below, a soft vertical smear like real reflections on water: a cube texel covers several
+  // headset pixels, and a single bilinear tap showed its blocks along the land's edge (wider in the headset, SHU.uSoft)
+  vec3 gx = dFdx(d0) * 1.6 * uSoft, gy = dFdy(d0) * 1.6 * uSoft, dv = vec3(0.0, 0.0015 + 0.0035 * uSoft, 0.0);
+  vec4 l = (textureCubeGradEXT(tLand, normalize(d + dv), gx, gy) + textureCubeGradEXT(tLand, normalize(d - dv), gx, gy)) * 0.5; return mix(sky, l.rgb / max(l.a, 1e-3), clamp(l.a, 0.0, 1.0) * uLandK); }
 `;

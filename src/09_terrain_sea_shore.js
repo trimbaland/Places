@@ -169,17 +169,17 @@ function buildSea() {
     uniforms: WATER.uni, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: 'uniform float uTime; varying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + waveGLSL() + '\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float cr; wp.y+=waveH(wp.xz,uTime,cr); vW=wp.xyz; vCrest=cr; gl_Position=projectionMatrix*viewMatrix*wp; }',
     extensions: { derivatives: true },
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol,uHazeSun,uAmbCol; uniform float uHazeDen,uHazeSunAmt,uRain;\nuniform sampler2D tN,tDepth,tDepthN,tHor; uniform vec4 uDepthRect,uDepthRectN; uniform vec4 uLP[16]; uniform vec3 uLC[16]; uniform int uNL;\nvarying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + waveGLSL() + `
+    fragmentShader: 'uniform float uTime; uniform float uSoft; uniform vec3 uHazeCol,uHazeSun,uAmbCol; uniform float uHazeDen,uHazeSunAmt,uRain;\nuniform sampler2D tN,tDepth,tDepthN,tHor; uniform vec4 uDepthRect,uDepthRectN; uniform vec4 uLP[16]; uniform vec3 uLC[16]; uniform int uNL;\nvarying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + waveGLSL() + `
 void main(){
   vec2 p=vW.xz; float t=uTime; float cr;
   float e=0.15; float h0=waveH(p,t,cr); float hx=waveH(p+vec2(e,0.0),t,cr); float hz=waveH(p+vec2(0.0,e),t,cr);
   vec3 N=normalize(vec3(-(hx-h0)/e,1.0,-(hz-h0)/e));
   vec3 V=vW-cameraPosition; float dist=length(V); V/=dist;
-  float fw=length(fwidth(p)); float detail=1.0/(1.0+dist*0.015)*(1.0-smoothstep(0.08,0.5,fw));
+  float fw=length(fwidth(p))*uSoft; float detail=1.0/(1.0+dist*0.015)*(1.0-smoothstep(0.08,0.5,fw));
   vec3 n1=texture2D(tN,p/7.0+vec2(t*0.012,t*0.008)).xzy*2.0-1.0; vec3 n2=texture2D(tN,p/2.7-vec2(t*0.02,-t*0.015)).xzy*2.0-1.0;
   N=normalize(N+vec3(n1.x+n2.x,0.0,n1.z+n2.z)*0.30*detail);
   if(uRain>0.01){ vec2 c=p*1.6; vec2 id=floor(c); vec2 f=fract(c)-0.5; float hh=h21(id); float ph=fract(t*0.9+hh); vec2 off=vec2(h21(id+1.7),h21(id+3.1))*0.5-0.25; float r=length(f-off); float ring=sin((r-ph*0.45)*70.0)*exp(-abs(r-ph*0.45)*30.0)*(1.0-ph); vec2 dir=(f-off)/max(r,1e-3); N=normalize(N+vec3(dir.x,0.0,dir.y)*ring*0.6*uRain*detail); }
-  float sv=specVar(N);
+  float sv=specVar(N)*uSoft;
   vec3 R=reflect(V,N); R.y=abs(R.y)+0.002; R=normalize(R);
   float cosI=max(dot(-V,N),0.0); float F=0.02+0.98*pow(clamp(1.0-cosI,0.0,1.0),5.0);
   vec3 refl=skyFull(R,false);

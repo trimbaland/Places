@@ -170,7 +170,7 @@ function buildCpSea() {
   for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
   const BP = [], BQ = []; for (let i = 0; i < 10; i++) { BP.push(new THREE.Vector4(0, 0, 0, 0)); BQ.push(new THREE.Vector4(0, 0, 0, 0)); }
-  CP.landR = seaReflInit(CP.SEA, 256);   // v59: the stacks, cliffs, coasts and boats reflected in the sea
+  CP.landR = seaReflInit(CP.SEA, 512);   // v59: the stacks, cliffs, coasts and boats reflected in the sea
   CP.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tCoast: { value: CP.coastTex }, uCoastR: { value: new THREE.Vector4(...CP.coastRect) }, uSeaY: { value: CP.SEA }, uBP: { value: BP }, uBQ: { value: BQ } }, seaReflU(CP.landR));
   const mat = new THREE.ShaderMaterial({ uniforms: CP.seaU,
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = vec3(wp.x, uSeaY, wp.z); vW.y = wp.y; gl_Position = projectionMatrix * viewMatrix * wp; }',
@@ -191,16 +191,17 @@ float cpWake(vec2 p, out float trail){ float w = 0.0; trail = 0.0;
 void main(){
   vec2 p = vW.xz; float t = uTime; vec3 V = vW - cameraPosition; float dist = length(V); V /= dist;
   vec2 cu = (p - uCoastR.xy) / uCoastR.zw; vec4 co = (cu.x > 0.0 && cu.x < 1.0 && cu.y > 0.0 && cu.y < 1.0) ? texture2D(tCoast, cu) : vec4(1.0, 1.0, 0.0, 1.0); float dRock = co.g * co.g * 220.0;
-  float fw = length(fwidth(p));                                     // metres of sea under one pixel
+  float fw = length(fwidth(p)) * uSoft;   // v60: in the headset every detail fades as if its pixels were 1.9x bigger (SHU.uSoft)
+  float nb = (uSoft - 1.0) * 1.1;          // and the ripple normals are read a mip softer                                     // metres of sea under one pixel
   float det = 1.0 / (1.0 + dist * 0.0035) * (1.0 - smoothstep(0.35, 1.6, fw)), det2 = 1.0 / (1.0 + dist * 0.012) * (1.0 - smoothstep(0.08, 0.45, fw));
-  vec3 n1 = texture2D(tN, p / 23.0 + vec2(t * 0.022, -t * 0.03)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 7.3 - vec2(t * 0.04, t * 0.052)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 2.1 + vec2(t * 0.07, -t * 0.09)).xzy * 2.0 - 1.0;
-  vec3 n4 = texture2D(tN, p / 71.0 - vec2(t * 0.006, t * 0.011)).xzy * 2.0 - 1.0;
+  vec3 n1 = texture2D(tN, p / 23.0 + vec2(t * 0.022, -t * 0.03), nb).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 7.3 - vec2(t * 0.04, t * 0.052), nb).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 2.1 + vec2(t * 0.07, -t * 0.09), nb).xzy * 2.0 - 1.0;
+  vec3 n4 = texture2D(tN, p / 71.0 - vec2(t * 0.006, t * 0.011), nb).xzy * 2.0 - 1.0;
   float trail; float wk = cpWake(p, trail);
   vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n4.x, 0.0, n4.z) * 0.22 + vec3(n1.x + n2.x * det, 0.0, n1.z + n2.z * det) * 0.32 * (0.35 + 0.65 * det) + vec3(n3.x, 0.0, n3.z) * 0.22 * det2);
   N = normalize(N + vec3(sin(p.x * 0.9 + t * 3.0), 0.0, cos(p.y * 0.8 - t * 2.6)) * (wk * 0.25 + trail * 0.35) * det);
   { vec2 sw = cpSwell(p, t, 43.0, vec2(0.34, 0.94), 0.055, fw) + cpSwell(p, t, 24.0, vec2(-0.3, 0.95), 0.045, fw) + cpSwell(p, t, 12.5, vec2(0.7, 0.71), 0.04, fw) + cpSwell(p, t, 6.8, vec2(-0.55, 0.83), 0.035, fw);
     N = normalize(N + vec3(sw.x, 0.0, sw.y)); }
-  float sv = specVar(N);                                            // how much the normal swings inside this pixel
+  float sv = specVar(N) * uSoft;                                            // how much the normal swings inside this pixel
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.002; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = (0.02 + 0.98 * pow(1.0 - cosI, 5.0)) * 0.82;
   vec3 refl = seaLand(skyFull(R, false), vW, V, R);

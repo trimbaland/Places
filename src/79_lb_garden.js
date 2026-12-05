@@ -177,12 +177,13 @@ function lbReflFace(i) { const R = LBG.refl; if (!R) return; const prev = render
 function lbReflAll() { for (let i = 0; i < 6; i++) lbReflFace(i); }
 function lbReflStep() { const R = LBG.refl; if (!R) return; lbReflFace(R.face); R.face = (R.face + 1) % 6; }
 function lbReflInclude() { const R = LBG.refl; if (!R) return; for (const o of [LBG.terrain, LBG.band, LBG.big, LBG.cyp, LBG.wil, typeof skyMesh !== 'undefined' ? skyMesh : null]) if (o) R.inc.add(o); }
-const LB_LAKE_FRAG = `
+const LB_LAKE_FRAG = `uniform float uSoft;
+
 uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol, uSunCol, uSunDir; uniform float uHazeDen; uniform sampler2D tN; uniform samplerCube tRefl; uniform float uHasR; uniform float uGust;
 varying vec3 vW;
 void main(){
   vec2 p = vW.xz; float t = uTime; vec3 V = vW - cameraPosition; float dist = length(V); V /= dist;
-  float fw = length(fwidth(p)); float det = 1.0 / (1.0 + dist * 0.003) * (1.0 - smoothstep(0.4, 2.0, fw)), det2 = 1.0 / (1.0 + dist * 0.01) * (1.0 - smoothstep(0.08, 0.5, fw));
+  float fw = length(fwidth(p)) * uSoft; float det = 1.0 / (1.0 + dist * 0.003) * (1.0 - smoothstep(0.4, 2.0, fw)), det2 = 1.0 / (1.0 + dist * 0.01) * (1.0 - smoothstep(0.08, 0.5, fw));
   // a calm October lake: a long slow swell, fine ripples, and brighter cat's-paws where the breeze touches it
   float paw = smoothstep(0.42, 0.8, vn(p * 0.004 + vec2(t * 0.01, -t * 0.007)) * 0.7 + vn(p * 0.015 - t * 0.02) * 0.3) * (0.5 + 0.8 * uGust);
   vec3 n1 = texture2D(tN, p / 21.0 + vec2(t * 0.012, -t * 0.017)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 6.3 - vec2(t * 0.025, t * 0.03)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 2.1 + vec2(t * 0.05, -t * 0.06)).xzy * 2.0 - 1.0; vec3 n4 = texture2D(tN, p / 90.0 - vec2(t * 0.004, t * 0.006)).xzy * 2.0 - 1.0;

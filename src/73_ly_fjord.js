@@ -113,13 +113,14 @@ function lyReflFace(i) { const R = LY.refl; if (!R) return; const prev = rendere
   finally { renderer.setRenderTarget(prev); renderer.shadowMap.autoUpdate = sa; renderer.shadowMap.needsUpdate = nu; renderer.toneMapping = tm; hid.forEach(o => o.visible = true); } }
 function lyReflAll() { for (let i = 0; i < 6; i++) lyReflFace(i); }
 function lyReflStep() { const R = LY.refl; if (!R) return; lyReflFace(R.face); R.face = (R.face + 1) % 6; }
-const LY_SEA_FRAG = `
+const LY_SEA_FRAG = `uniform float uSoft;
+
 uniform float uTime; uniform vec3 uHazeCol, uAmbCol; uniform float uHazeDen; uniform sampler2D tN, tCoast; uniform samplerCube tRefl; uniform float uHasR; uniform vec4 uCoastR; uniform float uGust; uniform vec3 uWarm; uniform vec3 uWarmP;
 varying vec3 vW;
 void main(){
   vec2 p = vW.xz; float t = uTime; vec3 V = vW - cameraPosition; float dist = length(V); V /= dist;
   vec2 cu = (p - uCoastR.xy) / uCoastR.zw; float inR = step(0.0, cu.x) * step(cu.x, 1.0) * step(0.0, cu.y) * step(cu.y, 1.0); vec4 co = texture2D(tCoast, clamp(cu, vec2(0.001), vec2(0.999))); float dSh = mix(60.0, co.r * 60.0, inR);
-  float fw = length(fwidth(p)); float det = 1.0 / (1.0 + dist * 0.004) * (1.0 - smoothstep(0.4, 2.0, fw)), det2 = 1.0 / (1.0 + dist * 0.01) * (1.0 - smoothstep(0.08, 0.5, fw));
+  float fw = length(fwidth(p)) * uSoft; float det = 1.0 / (1.0 + dist * 0.004) * (1.0 - smoothstep(0.4, 2.0, fw)), det2 = 1.0 / (1.0 + dist * 0.01) * (1.0 - smoothstep(0.08, 0.5, fw));
   // a calm fjord: long low swell, fine ripples, and darker cat's-paws where the breeze touches the water
   float paw = smoothstep(0.45, 0.8, vn(p * 0.0045 + vec2(t * 0.012, -t * 0.008)) * 0.7 + vn(p * 0.017 - t * 0.02) * 0.3) * (0.5 + 0.8 * uGust);
   vec3 n1 = texture2D(tN, p / 19.0 + vec2(t * 0.012, -t * 0.017)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 5.7 - vec2(t * 0.025, t * 0.03)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 1.9 + vec2(t * 0.05, -t * 0.06)).xzy * 2.0 - 1.0; vec3 n4 = texture2D(tN, p / 83.0 - vec2(t * 0.004, t * 0.006)).xzy * 2.0 - 1.0;

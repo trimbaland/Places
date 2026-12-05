@@ -100,38 +100,47 @@ function stMats() {
   stMatsPool();
 }
 // ---------- the pool: lining with caustics and the colour of the water over it, the surface, the overflow ----------
-ST.poolU = { uPoolN: { value: 0 } };
+ST.poolU = { uPoolN: { value: 0 }, uSoft: SHU.uSoft };
 const ST_POOL_GLSL = `
-float stCaus(vec2 p, float t){ vec2 q = p * 4.4; /* v59: 4.4 (was 2.4: 40 cm swirls that read as marble veins; pool caustics are a 10-20 cm net) */ float a = 1.0 - abs(vn(q + vec2(t * 0.31, t * 0.17)) - vn(q * 1.37 + vec2(-t * 0.23, t * 0.29) + 3.7));
-  float b = 1.0 - abs(vn(q * 1.9 + vec2(t * 0.19, -t * 0.27) + 7.1) - vn(q * 2.3 + vec2(-t * 0.33, -t * 0.11) + 1.3)); return pow(a, 10.0) * 1.3 + pow(b, 12.0) * 0.8; }
+float stCaus(vec2 p, float t, float fw){
+  // v60: the caustic net is lines where two noise fields are equal; each line is a gaussian of the fields' difference whose width
+  // grows with the pixel's footprint (fw, metres) and whose strength drops to match, so the lines soften instead of breaking up
+  // into crawling pixels in the headset (they were pow(1 - |a - b|, 10..12): about 1 cm wide, sharp-crested).
+  vec2 q = p * 4.4; float fq = fw * 4.4;   /* 4.4 since v59 (2.4 drew 40 cm swirls that read as marble veins; pool caustics are a 10-20 cm net) */
+  float a = abs(vn(q + vec2(t * 0.31, t * 0.17)) - vn(q * 1.37 + vec2(-t * 0.23, t * 0.29) + 3.7));
+  float b = abs(vn(q * 1.9 + vec2(t * 0.19, -t * 0.27) + 7.1) - vn(q * 2.3 + vec2(-t * 0.33, -t * 0.11) + 1.3));
+  float sa = max(0.075, fq * 1.6), sb = max(0.06, fq * 3.2);
+  return exp(-a * a / (sa * sa)) * 1.3 * (0.075 / sa) + exp(-b * b / (sb * sb)) * 0.8 * (0.06 / sb); }
 `;
 function stMatsPool() {
   const WL = ST.WL.toFixed(3), N = GLSL_NOISE;
-  kitTM('stPoolIn', 'stPoolT', { tile: 1.1, color: 0xf0f9fb, envMapIntensity: 0.1 }, { key: 'stpoolin', noWet: true, extraUniforms: ST.poolU, fragPars: N + ST_POOL_GLSL + 'uniform float uPoolN; uniform vec3 uAmbCol;\n',
+  kitTM('stPoolIn', 'stPoolT', { tile: 1.1, color: 0xf0f9fb, envMapIntensity: 0.1 }, { key: 'stpoolin', noWet: true, extraUniforms: ST.poolU, fragPars: N + 'uniform float uSoft;\n' + ST_POOL_GLSL + 'uniform float uPoolN; uniform vec3 uAmbCol;\n',
     mapFrag: `#include <map_fragment>
 vec3 stT = vec3(1.0); float stD = max(${WL} - vWPos.y, 0.0);
 { vec3 Vd = normalize(vWPos - cameraPosition); float L = stD / max(-Vd.y, 0.12) + stD; stT = exp(-vec3(0.72, 0.085, 0.032) * L); diffuseColor.rgb *= stT; }`,
-    afterEmissive: `{ float sunUp = smoothstep(-0.02, 0.1, uSunDir.y); float ca = stCaus(vWPos.xz + vWPos.y * vec2(0.3, 0.2), uTime) * smoothstep(0.02, 0.25, stD);
+    afterEmissive: `{ float sunUp = smoothstep(-0.02, 0.1, uSunDir.y); vec2 cp = vWPos.xz + vWPos.y * vec2(0.3, 0.2); float ca = stCaus(cp, uTime, length(fwidth(cp)) * uSoft) * smoothstep(0.02, 0.25, stD);
   totalEmissiveRadiance += diffuseColor.rgb * uSunCol * ca * 0.26 * sunUp * max(uSunDir.y, 0.15);
   vec3 sc = vec3(0.02, 0.36, 0.52) * (uAmbCol * 1.45 + uSunCol * max(uSunDir.y, 0.0) * 0.22); totalEmissiveRadiance += sc * (1.0 - stT.b * 0.6) * 1.1;
   float lamp = exp(-dot(vWPos - vec3(2.9, -0.75, -1.8), vWPos - vec3(2.9, -0.75, -1.8)) / 1.6) * 0.9 + 0.35;
   totalEmissiveRadiance += vec3(0.06, 0.5, 0.6) * uPoolN * lamp * (0.35 + 0.65 * stT.g) * smoothstep(0.0, 0.1, stD) * 0.55; }` }, 0xdfe8e8);
+  MATS.stPoolIn.extensions = Object.assign(MATS.stPoolIn.extensions || {}, { derivatives: true });   // fwidth for the caustics (v60)
   ST.waterU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, uPoolN: ST.poolU.uPoolN });
   ST.waterMat = new THREE.ShaderMaterial({ uniforms: ST.waterU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, extensions: { derivatives: true },
     vertexShader: 'varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: 'uniform float uTime; uniform sampler2D tN; uniform float uPoolN; uniform vec3 uAmbCol; varying vec3 vW;\n' + N + GLSL_SKY + GLSL_DITHER + `
+    fragmentShader: 'uniform float uTime; uniform sampler2D tN; uniform float uPoolN; uniform vec3 uAmbCol; uniform float uSoft; varying vec3 vW;\n' + N + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + `
 void main(){ vec3 V = vW - cameraPosition; float dist = length(V); V /= dist; vec2 p = vW.xz; float t = uTime;
   // v59: wind ripples at 12-75 cm instead of 0.9-2.4 m (the big slopes swirled the sky into marble veins at a glance across the
   // pool); the finest layer fades by pixel footprint so it never sparkles
-  float fwp = length(fwidth(p)), fine = 1.0 - smoothstep(0.012, 0.04, fwp);
-  vec3 n1 = texture2D(tN, p * 1.35 + vec2(t * 0.05, t * 0.04)).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p * 3.6 - vec2(t * 0.09, t * 0.11)).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p * 8.3 + vec2(t * 0.16, -t * 0.13)).xzy * 2.0 - 1.0;
+  float fwp = length(fwidth(p)) * uSoft, fine = 1.0 - smoothstep(0.012, 0.04, fwp), mid = 1.0 - 0.6 * smoothstep(0.03, 0.1, fwp), nb = (uSoft - 1.0) * 1.1;
+  vec3 n1 = texture2D(tN, p * 1.35 + vec2(t * 0.05, t * 0.04), nb).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p * 3.6 - vec2(t * 0.09, t * 0.11), nb).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p * 8.3 + vec2(t * 0.16, -t * 0.13), nb).xzy * 2.0 - 1.0;
   float gust = 0.6 + 0.4 * sin(t * 0.21) * sin(t * 0.077 + 1.3);
-  vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n1.x * 0.6 + n2.x * 0.5 + n3.x * 0.35 * fine, 0.0, n1.z * 0.6 + n2.z * 0.5 + n3.z * 0.35 * fine) * 0.07 * gust);
+  vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n1.x * 0.6 + n2.x * 0.5 * mid + n3.x * 0.35 * fine, 0.0, n1.z * 0.6 + n2.z * 0.5 * mid + n3.z * 0.35 * fine) * 0.07 * gust);
+  float sv = specVar(N) * uSoft;   // v60: the sun's glint widens where the ripples swing inside a pixel, instead of sparkling
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.01; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = 0.02 + 0.98 * pow(1.0 - cosI, 5.0);
   vec3 refl = skyFull(R, false) * 0.92;
   float sunUp = smoothstep(-0.02, 0.04, uSunDir.y); float sg = max(dot(R, uSunDir), 0.0);
-  vec3 spec = uSunCol * (pow(sg, 900.0) * 9.0 + pow(sg, 90.0) * 0.18) * sunUp;
+  vec3 spec = uSunCol * (powAA(sg, 900.0, sv * 4.0) * 9.0 + powAA(sg, 90.0, sv) * 0.18) * sunUp;
   vec3 body = vec3(0.02, 0.21, 0.32) * (uAmbCol * 0.7 + uSunCol * max(uSunDir.y, 0.0) * 0.25) + vec3(0.02, 0.3, 0.33) * uPoolN * 0.18;
   float a = clamp(F * 0.95 + 0.06, 0.0, 1.0); vec3 c = (refl * F + spec + body * 0.06) / a;
   gl_FragColor = vec4(c, 1.0);

@@ -173,7 +173,7 @@ function cpWindow(x, y, z, nx, nz, w, h, shut) { // frame, sill, dark glass and 
   const ux = -nz, uz = nx, ry = Math.atan2(nx, nz), P = (du, dy, dn) => [x + ux * du + nx * dn, y + dy, z + uz * du + nz * dn];
   const Bx = (gw, gh, gd, M, du, dy, dn) => { const p = P(du, dy, dn); SB.add(boxF(Math.abs(nx) > 0.5 ? gd : gw, gh, Math.abs(nx) > 0.5 ? gw : gd), M, mtx(p[0], p[1], p[2])); };
   Bx(w + 0.3, 0.1, 0.16, MATS.cpCap, 0, -h / 2 - 0.05, 0.06); Bx(w + 0.24, 0.12, 0.1, MATS.cpCap, 0, h / 2 + 0.06, 0.03);
-  for (const s of [-1, 1]) Bx(0.12, h + 0.12, 0.1, MATS.cpCap, s * (w / 2 + 0.06), 0, 0.03);
+  for (const s of [-1, 1]) Bx(0.12, h, 0.1, MATS.cpCap, s * (w / 2 + 0.06), 0, 0.03);   // v60: jambs stop under the head (they ran into it, front faces coplanar)
   { const p = P(0, 0, 0.012); SB.add(planeUV(w, h, [0, 0, 1, 1]), MATS.cpWindowG, mtx(p[0], p[1], p[2], 0, ry, 0), { color: new THREE.Color(w / 4, h / 4, cpHash(x * 3.1 + y, z * 1.7 - y)) }); }
   const hu = s => TEX.cpPhShutter ? (s < 0 ? [0, 0, 0.5, 1] : [0.5, 0, 1, 1]) : [0, 0, 1, 1];
   if (shut === 'closed') for (const s of [-1, 1]) { const p = P(s * w / 4, 0, 0.03); SB.add(planeUV(w / 2, h, hu(s)), MATS.cpShutter, mtx(p[0], p[1], p[2], 0, ry, 0)); }
@@ -184,7 +184,8 @@ function buildCpVilla() {
   // left block (façade at x = -7.2), with a doorway into a dim room at z ~ 1.6
   cpB(4.3, 7.6, 7.35, PL0, -9.35, 3.8, -2.725); cpB(4.3, 7.6, 7.95, PL0, -9.35, 3.8, 6.225); cpB(4.3, 5.1, 1.3, PL0, -9.35, 5.05, 1.6);
   { const fl = planeM(4.0, 1.3); fl.rotateX(-PI / 2); SB.add(fl, MATS.cpTerra, mtx(-9.3, 0.005, 1.6)); SB.add(new THREE.PlaneGeometry(1.3, 2.5), MATS.cpInterior, mtx(-11.2, 1.25, 1.6, 0, PI / 2, 0)); }
-  cpB(0.12, 2.6, 0.14, ST, -7.16, 1.3, 0.88); cpB(0.12, 2.6, 0.14, ST, -7.16, 1.3, 2.32); cpB(0.12, 0.2, 1.58, ST, -7.16, 2.6, 1.6);
+  // door surround (v60: the jambs stop under the head, and both stand on the façade instead of 2 cm into it, where they shared faces with the reveal and soffit)
+  cpB(0.10, 2.5, 0.14, ST, -7.15, 1.25, 0.88); cpB(0.10, 2.5, 0.14, ST, -7.15, 1.25, 2.32); cpB(0.10, 0.2, 1.58, ST, -7.15, 2.6, 1.6);
   for (const [z, y, sh] of [[-3.8, 1.55, 'open'], [4.4, 1.55, 'open'], [-3.8, 4.9, 'open'], [1.6, 4.9, 'closed'], [4.4, 4.9, 'open']]) cpWindow(-7.2, y, z, 1, 0, 1.0, 1.45, sh);
   cpB(0.06, 0.32, 16.4, ST, -7.17, 0.16, 1.8); cpB(0.12, 0.16, 16.6, ST, -7.14, 7.55, 1.8); cpB(4.6, 0.5, 16.6, PL0, -9.35, 7.85, 1.8);
   // back block (façade at z = 6.2): café doorway, a window and the counter recess
@@ -226,7 +227,9 @@ function buildCpTerrace() {
   { const fl = planeM(14.8, 12.6); fl.rotateX(-PI / 2); SB.add(fl, MATS.cpTerra, mtx(0.2, 0, -0.1)); }
   // low stone parapet with a smooth cap, along the sea (front) and the sunset side (right)
   cpB(15.2, 0.7, 0.5, MATS.cpStone, 0.3, 0.35, -6.4); cpB(15.4, 0.08, 0.62, MATS.cpCap, 0.3, 0.74, -6.4);
-  cpB(0.5, 0.7, 12.6, MATS.cpStone, 7.65, 0.35, -0.1); cpB(0.62, 0.08, 12.8, MATS.cpCap, 7.65, 0.74, -0.1);
+  // v60: the front run owns the corner and the side run starts 2 mm inside it (both used to reach past the corner, so their
+  // caps' tops overlapped coplanar there and flickered in the headset)
+  cpB(0.5, 0.7, 6.2 + 6.148, MATS.cpStone, 7.65, 0.35, (6.2 - 6.148) / 2); cpB(0.62, 0.08, 6.3 + 6.088, MATS.cpCap, 7.65, 0.74, (6.3 - 6.088) / 2);
   colRect(0.3, -6.4, 7.6, 0.3, 0, 'wall'); colRect(7.65, -0.1, 0.3, 6.4, 0, 'wall');
   // pergola: two pairs of pale limestone piers with moulded bases and capitals, set wide so they frame the view rather than cut it,
   // carrying heavy weathered timber beams (the left ends bear on the villa wall) and a run of rafters under the bougainvillea
