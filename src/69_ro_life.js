@@ -218,7 +218,11 @@ function roChime(t) { const c = ROS.c, p = ROS.out([2, -6, -30], 10); [523.25, 6
 function roSoundUpdate(t) { if (!ROS.hum) return; const day = sstep(-6, 6, ENV.el), cp = camera.position, inBath = cp.x < 1.9 && cp.z > 4.07 ? 1 : 0;
   if (SND.murmurBus) SND.murmurBus.gain.setTargetAtTime(0, t, 0.4);
   ROS.hum.gain.setTargetAtTime(0.05 * (0.65 + 0.35 * day), t, 1); ROS.busG.gain.setTargetAtTime(inBath ? 0.35 : 1, t, 0.3); ROS.fan.gain.setTargetAtTime(ENV.sw.string ? 0.03 * inBath + 0.004 : 0, t, 0.5); }
-function roSoundTick(t) { const N = ROS.next; if (!N) return; if (t > N.train) { roTrain(t + 0.05); N.train = t + rnd(140, 320); } if (t > N.chime) { roChime(t + 0.05); N.chime = t + rnd(160, 380); } }
+function roSoundTick(t) { const N = ROS.next; if (!N) return; if (t > N.train) { roTrain(t + 0.05); N.train = t + rnd(140, 320); } if (t > N.chime) { roChime(t + 0.05); N.chime = t + rnd(160, 380); }
+  // (v67) the cathedral's great bell striking the hours over the rooftops, herring gulls, a siren now and then out on Sidwell Street
+  const c = SND.ctx; { const h = Math.floor(ENV.hour); if (h !== N.hour) { if (N.hour !== undefined) kitBell(c, ROS.out([-220, 40, 300], 200), t + 0.4, 147, ((h + 11) % 12) + 1, 3.0, 0.035); N.hour = h; } }
+  if (t > (N.gull || 0)) { if (N.gull && ENV.el > -5) kitGull(c, ROS.out([rnd(-40, 40), 20, rnd(-40, 10)], 25), t + 0.1, 0.02); N.gull = t + rnd(30, 90); }
+  if (t > (N.siren || 0)) { if (N.siren) kitSiren(c, ROS.out([rnd(-300, 300), 0, rnd(-300, -100)], 120), t + 0.1, 0.012); N.siren = t + rnd(300, 700); } }
 // ---------- light through a late-November afternoon (grey-blue daylight, then lamps and sodium-warm street light) ----------
 const RO_LOOK = [
   { el: 14, ex: 1.0, gain: [1.0, 1.0, 1.0], lift: [0.004, 0.004, 0.006], gam: [1, 1, 1], sat: 1.02, con: 1.03 },
@@ -232,12 +236,14 @@ function roLightInit() {
   pool(1.85, 1.95, 2.2, 0.4, 0);
 }
 function roEnvPost(el, sd, dt) {
+  if (RO.tdG) RO.tdG.visible = (ENV.tdn || 0) > 0.5;
   const D = sstep(-4, 9, el), U = SHU, S = ENV.sw, gloom = clamp(ENV.cloud * 0.7 + (ENV.rain || 0) * 0.5, 0, 1);
   const dark = clamp(1 - D + 0.45 * gloom * D, 0, 1), street = 1 - sstep(-1.5, 4, el) * (1 - 0.6 * gloom);
   const ceil = (S.string ? 1 : 0) * dark, inner = S.string ? 1 : 0, lamps = (S.lanterns ? 1 : 0) * (0.45 + 0.55 * dark), bed = (S.barlamps ? 1 : 0) * (0.45 + 0.55 * dark);
   U.uLightOn.value.set(ceil * 0.7, lamps * 0.6, street * 0.8, bed * 0.6); U.uPT0.value.setRGB(1.0, 0.93, 0.84); U.uPT1.value.setRGB(1.0, 0.9, 0.78); U.uPT2.value.setRGB(1, 0.82, 0.6); U.uPT3.value.setRGB(1.0, 0.9, 0.78);
   HALO_GRP.value.set(ceil * 0.4, lamps * 0.8, street * 0.9, bed * 0.85);
-  for (const P of PLIGHTS) { const on = (P.k === 'roBathL' || P.k === 'roHall') ? inner : P.grp === 0 ? ceil : P.grp === 1 ? lamps : bed; P.L.intensity = on * P.mult; }
+  const td = ENV.tdn || 0;   // v67 turn-down: the ceiling lights and the corridor low, the lamps lower and amber
+  for (const P of PLIGHTS) { const on = (P.k === 'roBathL' || P.k === 'roHall') ? inner * lerp(1, 0.45, td) : P.grp === 0 ? ceil * lerp(1, 0.2, td) : P.grp === 1 ? lamps * lerp(1, 0.75, td) : bed * lerp(1, 0.8, td); P.L.intensity = on * P.mult; if (!P.c0) P.c0 = P.L.color.clone(); P.L.color.copy(P.c0).lerp(_tdWarm, 0.5 * td); }
   const Ms = MATS; if (Ms.roShade) Ms.roShade.emissiveIntensity = 0.04 + Math.max(lamps, bed) * 0.75; if (Ms.roBulb) Ms.roBulb.emissiveIntensity = 0.2 + 2.0 * Math.max(lamps, bed);
   if (Ms.roDiff) Ms.roDiff.emissiveIntensity = 0.05 + 1.4 * Math.max(ceil, inner * 0.6); if (Ms.roLed) Ms.roLed.emissiveIntensity = 0.1 + 1.6 * inner;
   if (Ms.roSheer) Ms.roSheer.emissiveIntensity = 0.32 * D * (1 - 0.4 * gloom) + 0.03;
@@ -277,7 +283,7 @@ defineLoc({
   rooms: { boxes: [{ a: [0, 0, 3.95], b: [1.9, 2.4, 6.15] }, { a: [0, 0, 0], b: [3.4, 3.0, 6.15], ref: [1.9, 1.1, 2.0] }], windows: [{ room: 1, o: [1.525, 0.74, 0], u: [1.15, 0, 0], v: [0, 1.88, 0], k: 0.9 }],
     gamma: 0.85, lo: 0.3, hi: 1.9, ao: 0.46, aoR: 0.32, aoMin: 0.4 }, autoAO: { str: 0.42, r: 0.18 },
   site: { x0: -1, z0: -3, x1: 4.5, z1: 7 }, nav: { x0: -0.2, z0: -0.3, res: 0.1, nx: 38, nz: 66, R: 0.2 }, plan: { x0: -0.6, z0: -1.0, x1: 4.0, z1: 6.7 },
-  spotIds: ['ro-room', 'ro-chair', 'ro-bed', 'ro-desk', 'ro-window', 'ro-bath'], surfaceY: () => 0, walkable: (x, z) => roWalk(x, z),
+  spotIds: ['ro-room', 'ro-chair', 'ro-bed', 'ro-desk', 'ro-window', 'ro-bath'], turnDown: { msg: 'Turn-down: the ceiling lights low, the lamps warm, the bed turned down' }, surfaceY: () => 0, walkable: (x, z) => roWalk(x, z),
   stages: [['Unpacking the photo textures', 6, () => roTexLoad()],
     ['Mixing the paint', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); roCanvasTex(); roMats(); roCanvasO(); roMatsO(); }],
     ['Making up the room', 12, () => { roShell(); roWindow(); roBath(); roFurnish(); psBuild(); }],

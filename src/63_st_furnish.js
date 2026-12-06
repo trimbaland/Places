@@ -39,7 +39,7 @@ function buildStInterior() {
   B.add(roundBoxG(1.98, 0.024, 0.52, 0.012, 2), MATS.stWeave, mtx(bx, 0.632, bz0 + 0.3)); for (const s of [-1, 1]) B.add(roundBoxG(0.02, 0.26, 0.52, 0.01, 1), MATS.stWeave, mtx(bx + s * 0.99, 0.51, bz0 + 0.3));
   colRect(bx, bzc, 1.0, (bz1 - bz0) / 2, 0, 'bed');
   // turn-down (v67): the duvet's corner folded back, two loukoumi on a saucer and a card on the pillow, slippers on a mat by the bed
-  { const T = new Builder(); T.add(roundBoxG(0.66, 0.03, 0.66, 0.012, 2), MATS.stBed, mtx(bx - 0.45, 0.635, bz0 + 1.18, 0, PI / 4, 0));
+  { const T = new Builder(); kitFold(T, MATS.stBed, [bx - 0.95, 3.57], [bx - 0.4, 4.12], [bx - 0.4, 3.57], 0.62, 0.02);
     T.add(cylG(0.055, 0.045, 0.012, 20), MATS.stPorc, mtx(bx + 0.42, 0.86, 4.5, 0.78, 0, 0)); for (const dx of [-0.02, 0.02]) T.add(roundBoxG(0.025, 0.02, 0.025, 0.008, 1), MATS.stLinen, mtx(bx + 0.42 + dx, 0.875, 4.49, 0.78, 0.3, 0));
     T.add(boxG(0.09, 0.003, 0.06), MATS.stLinen, mtx(bx - 0.38, 0.86, 4.5, 0.78, 0.15, 0));
     T.add(boxG(0.42, 0.006, 0.3), MATS.stWeave, mtx(bx - 1.3, 0.003, bz0 + 0.9, 0, 0.1, 0)); for (const dx of [-0.07, 0.07]) T.add(roundBoxG(0.1, 0.04, 0.26, 0.018, 2), MATS.stLinen, mtx(bx - 1.3 + dx, 0.026, bz0 + 0.9, 0, 0.1 + PI / 2 * 0, 0));

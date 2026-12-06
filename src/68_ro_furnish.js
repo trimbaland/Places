@@ -28,6 +28,11 @@ function roBed() {
   SB.add(roRB(0.05, 0.3, Wd + 0.1, 0.02), M.roLinen, mtx(dx0 - 0.005, 0.5, zc)); SB.add(roRB(0.3, 0.035, Wd + 0.1, 0.015, 2), M.roLinen, mtx(dx1 - 0.16, 0.703, zc));
   // pillows: two leaning on the headboard, two in front
   for (const z of [zc - 0.37, zc + 0.37]) { SB.add(roPillowG(0.2, 0.5, 0.7), M.roLinen, mtx(3.2, 0.88, z, 0, 0, -0.32)); SB.add(roPillowG(0.18, 0.44, 0.68), M.roLinenS, mtx(3.03, 0.83, z, 0, 0, -0.42)); }
+  // turn-down (v67): the duvet's corner folded back on the window side, two chocolates and a card on the pillow, slippers on a mat
+  { const T = new Builder(); { const cx = dx1 - 0.32, cz = B.z0 - 0.05; kitFold(T, M.roLinenS, [cx - 0.55, cz], [cx, cz + 0.55], [cx - 0.55, cz + 0.55], 0.69, 0.02); }
+    for (const dz of [-0.03, 0.03]) T.add(boxG(0.035, 0.012, 0.035), M.roMatte, mtx(3.0, 0.93, zc - 0.37 + dz, 0, 0.3, -0.42)); T.add(boxG(0.06, 0.003, 0.09), M.roLinenS, mtx(3.0, 0.93, zc + 0.37, 0, 0.15, -0.42));
+    T.add(boxG(0.3, 0.006, 0.42), M.roLinen, mtx(2.3, 0.003, B.z1 + 0.32)); for (const dz of [-0.07, 0.07]) T.add(roRB(0.26, 0.04, 0.1, 0.018, 2), M.roLinenS, mtx(2.3, 0.026, B.z1 + 0.32 + dz));
+    const g = new THREE.Group(); g.name = 'roTurnDown'; T.build(g, 'roTD'); scene.add(g); RO.tdG = g; }
   // the paisley runner, straight across the foot and down both sides
   { const r0 = 1.62, r1 = 2.12; roBox(r0, r1, 0.69, 0.702, B.z0 - 0.06, B.z1 + 0.06, M.roPais); for (const s of [-1, 1]) { const z = zc + s * (Wd / 2 + 0.064); roBox(r0, r1, 0.36, 0.7, z - 0.004, z + 0.004, M.roPais); } }
   // the collider covers the foot of the bed only, so the sitting-up seat by the pillows is clear

@@ -341,7 +341,7 @@ function buildLyBed() {
   B.add(roundBoxG(0.72, 0.035, 1.05, 0.016, 2), M.lySheep, mtx(X0 - 1.12, 0.018, Z0 - 0.15, 0, 0.12, 0));
   aoBlob(X0, Z0, 0.95, 1.15, 0.5); colRect(X0, Z0, 0.86, 1.08, 0, 'bed');
   // turn-down
-  { const T = new Builder(); T.add(roundBoxG(0.62, 0.03, 0.62, 0.012, 2), M.lyLinenW, mtx(X0 - 0.42, 0.605, Z0 + 0.18, 0, PI / 4, 0)); 
+  { const T = new Builder(); kitFold(T, M.lyLinenW, [X0 - 0.85, Z0 - 0.26], [X0 - 0.3, Z0 + 0.29], [X0 - 0.3, Z0 - 0.26], 0.6, 0.02); 
     T.add(kitPillowG(0.22, 0.3, 0.07), M.lyKnit, mtx(X0 - 0.5, 0.64, Z0 - 0.06, -PI / 2 + 0.08, 0.5, 0));
     for (const [dx, ry] of [[-0.06, 0.2], [0.03, -0.25]]) { T.add(boxG(0.035, 0.012, 0.035), M.lyCocoa, mtx(X0 - 0.38 + dx, 0.81, Z0 + 0.6, 0.72, PI + ry, 0)); }
     T.add(boxG(0.09, 0.003, 0.06), M.lyLinenW, mtx(X0 + 0.36, 0.8, Z0 + 0.6, 0.72, PI - 0.15, 0));

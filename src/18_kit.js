@@ -243,6 +243,9 @@ function kitShrub(B, x, y, z, o) { kitFlMats(); const M = MATS, G = [], L = [], 
     for (let i = 0; i < n; i++) { const a = Math.acos(1 - 2 * rn()), az = rn() * TAU, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], rr = r * (0.9 + rn() * 0.12); if (d[1] < -0.75) continue;
       leaf([x + d[0] * rr, cy + d[1] * rr, z + d[2] * rr], [d[0] + (rn() - 0.5), d[1] + (rn() - 0.5), d[2] + (rn() - 0.5)], 0.03, 0.8, [0.08, 0.2, 0.06], [0.16, 0.32, 0.1]); } }
   for (const g of G) B.add(g, M.kitLeafV, null); for (const g of L) B.add(g, M.kitFlowerV, null); }
+// a turned-down duvet's corner: the folded flap, a thin triangle lying on the duvet at height y (A, Bp: the fold line's ends, C: where the corner now points)
+function kitFold(B, mat, A, Bp, C, y, t) { const s = new THREE.Shape([new THREE.Vector2(A[0], -A[1]), new THREE.Vector2(Bp[0], -Bp[1]), new THREE.Vector2(C[0], -C[1])]);
+  const g = new THREE.ExtrudeGeometry(s, { depth: t || 0.025, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2 }); g.rotateX(-PI / 2); g.translate(0, y, 0); B.add(g, mat, null); }
 // a puffy pillow (w wide, h tall, t thick), from a sphere pushed into a squircle with thin seams
 function kitPillowG(w, h, t) { const g = new THREE.SphereGeometry(1, 28, 18), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), sx = Math.sign(x) * Math.pow(Math.abs(x), 0.3), sy = Math.sign(y) * Math.pow(Math.abs(y), 0.3), e = 1 - 0.5 * Math.pow(Math.max(Math.abs(sx), Math.abs(sy)), 5);
