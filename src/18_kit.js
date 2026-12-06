@@ -5,7 +5,8 @@
 //   kitFrame (picture in a bevelled frame), kitLamp (table lamp with light, halo, pool and tap), kitRoundTable, kitChair.
 // Effects (each returns an object with update(...)): kitFire, kitSteam, kitSnow, kitSkyDome, kitMirror.
 // 3-D flowers and plants (v67, from the Paris suite): kitBouquet (heads on a dome over a vase), kitFlowers (vase + bouquet: s = size, kind 'grand' | 'blush' | white roses),
-//   kitOrchid, kitKentia (a palm in a jardinière), kitBloom (rose, peony, hydrangea), kitPillowG (a puffy pillow). Turn-down: kitTD(id) (see below).
+//   kitOrchid, kitKentia (a palm in a jardinière), kitBloom (rose, peony, hydrangea), kitShrub (olive, citrus, rosemary, lavender, box ball in 3-D),
+//   kitPillowG (a puffy pillow). Turn-down: kitTD(id) (see below).
 const kitCv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 function kitImg(url) { return new Promise(res => { if (!url) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; }); }
 function kitImgTex(im, rep) { const t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(4, MAXANISO); t.wrapS = rep ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; return t; }
@@ -160,7 +161,8 @@ function kitColG(g, m, c0, c1, jit) { const q = g.clone(); q.applyMatrix4(m); co
 function kitHeadM(p, dir, s, spin) { _kv.set(dir[0], dir[1], dir[2]).normalize(); _kq.setFromUnitVectors(_ku, _kv); const m = new THREE.Matrix4().compose(new THREE.Vector3(p[0], p[1], p[2]), _kq, new THREE.Vector3(s, s, s));
   return m.multiply(new THREE.Matrix4().makeRotationY(spin || 0)); }
 const KIT_FCOL = { white: [[0.78, 0.8, 0.66], [0.98, 0.97, 0.92]], ivory: [[0.8, 0.74, 0.55], [0.98, 0.93, 0.82]], blush: [[0.86, 0.6, 0.58], [0.99, 0.86, 0.84]], pink: [[0.8, 0.42, 0.5], [0.97, 0.7, 0.76]],
-  peach: [[0.9, 0.62, 0.42], [0.99, 0.84, 0.7]], lav: [[0.62, 0.62, 0.86], [0.86, 0.86, 0.98]], cream: [[0.86, 0.8, 0.5], [0.99, 0.96, 0.8]] };
+  peach: [[0.9, 0.62, 0.42], [0.99, 0.84, 0.7]], lav: [[0.62, 0.62, 0.86], [0.86, 0.86, 0.98]], cream: [[0.86, 0.8, 0.5], [0.99, 0.96, 0.8]],
+  magenta: [[0.55, 0.06, 0.32], [0.9, 0.24, 0.58]], red: [[0.55, 0.06, 0.06], [0.88, 0.16, 0.12]], orange: [[0.85, 0.42, 0.06], [0.98, 0.62, 0.16]] };
 // petals of one bloom into L (kind: rose, peony, hyd), head frame m
 function kitBloom(L, m, kind, colr) { const C = KIT_FCOL[colr] || KIT_FCOL.white, tmp = new THREE.Matrix4(), ring = (n, th, len, r0, yb, rf, ph, wd) => {
     for (let i = 0; i < n; i++) { const f = (i + ph) / n * TAU + (Math.random() - 0.5) * 0.3, l = len * (0.9 + Math.random() * 0.2), w = (wd || 0.8) * l;
@@ -214,6 +216,33 @@ function kitKentia(B, x, z, h) { kitFlMats(); const M = MATS, G = [];
     for (let i = 1; i < 10; i++) for (let hf = 0; hf < 2; hf++) { const p = hf ? pts[i].map((v, j) => (v + pts[i + 1][j]) / 2) : pts[i], q = pts[i + 1], dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], ll = Math.hypot(dx, dz) || 1;
       for (const sd of [-1, 1]) { const d = [dx * 0.4 - dz / ll * sd * 0.9, dy * 0.4 - 0.25, dz * 0.4 + dx / ll * sd * 0.9]; G.push(kitColG(kitLeafG(3), kitHeadM(p, d, 0.24 * h * (1 - Math.abs(i - 5.5) / 8), az).multiply(new THREE.Matrix4().makeScale(0.16, 1, 1)), [0.1, 0.2, 0.07], [0.2, 0.36, 0.13], 0.15)); } } }
   for (const g of G) B.add(g, M.kitLeafV, null); colCirc(x, z, 0.26, 'plant'); aoBlob(x, z, 0.3, 0.3, 0.45); }
+// (v67) potted shrubs and small trees in 3-D, for anything close enough to walk round (Ollie: no flat cards up close). kitShrub(B, x, y, z, o):
+// x, y, z = the soil's centre; o.kind 'olive' (twisted trunk, a loose crown of narrow silver leaves), 'citrus' (round glossy crown with fruit),
+// 'rosemary' (upright needled stems), 'box' (a clipped ball), 'lavender' (grey tufts with purple spikes); o.h height, o.r crown radius, o.n leaves
+function kitShrub(B, x, y, z, o) { kitFlMats(); const M = MATS, G = [], L = [], k = o.kind, h = o.h || 1, r = o.r || h * 0.4, rn = Math.random, bark = [[0.24, 0.2, 0.16], [0.36, 0.31, 0.25]];
+  const rod = (a, b, rad, c) => { const q = beamM(a[0], a[1], a[2], b[0], b[1], b[2]), g = cylG(rad * 0.8, rad, q.L, 6, true); g.rotateZ(-PI / 2); G.push(kitColG(g, q.m || q, (c || bark)[0], (c || bark)[1], 0.1)); };
+  const leaf = (p, d, s, w, c0, c1) => G.push(kitColG(kitLeafG(2), kitHeadM(p, d, s, rn() * TAU).multiply(new THREE.Matrix4().makeScale(w, 1, 1)), c0, c1, 0.3));
+  if (k === 'olive' || k === 'citrus') { const ol = k === 'olive', cy = y + h - r * 0.95, tops = [];
+    let p = [x, y, z]; for (let i = 1; i <= 3; i++) { const q = [x + Math.sin(i * 2.1 + (o.seed || 0)) * r * 0.12, y + (cy - y) * 0.62 * i / 3, z + Math.cos(i * 1.7 + (o.seed || 0)) * r * 0.12]; rod(p, q, (ol ? 0.05 : 0.035) * h * (1.15 - i * 0.18)); p = q; }
+    const nb = ol ? 6 : 5; for (let i = 0; i < nb; i++) { const az = i * 2.39996 + (o.seed || 0), e = [x + Math.cos(az) * r * 0.62, cy + (rn() - 0.3) * r * 0.5, z + Math.sin(az) * r * 0.62], m = [(p[0] + e[0]) / 2, (p[1] + e[1]) / 2 + r * 0.12, (p[2] + e[2]) / 2]; rod(p, m, 0.02 * h); rod(m, e, 0.012 * h); tops.push(e); }
+    const n = o.n || (ol ? 1500 : 800); for (let i = 0; i < n; i++) { const t = rn(), a = Math.acos(1 - 2 * rn()) , az = rn() * TAU, rr = r * (0.55 + 0.45 * Math.cbrt(t)), sy = ol ? 0.78 : 0.9;
+      const d = [Math.sin(a) * Math.cos(az), Math.cos(a) * sy, Math.sin(a) * Math.sin(az)], q = [x + d[0] * rr, cy + d[1] * rr, z + d[2] * rr]; if (q[1] < y + (cy - y) * 0.55) continue;
+      const dl = [d[0] + (rn() - 0.5) * 1.2, d[1] + (rn() - 0.5) * 1.2 + 0.2, d[2] + (rn() - 0.5) * 1.2];
+      if (ol) leaf(q, dl, 0.075 * (0.8 + rn() * 0.4), 0.55, [0.26, 0.32, 0.2], [0.52, 0.58, 0.46]); else leaf(q, dl, 0.07 * (0.8 + rn() * 0.4), 0.85, [0.06, 0.2, 0.05], [0.14, 0.34, 0.1]); }
+    if (ol) for (let i = 0; i < 26; i++) { const e = tops[i % tops.length]; rod(e, [e[0] + (rn() - 0.5) * r * 0.7, e[1] + (rn() - 0.2) * r * 0.5, e[2] + (rn() - 0.5) * r * 0.7], 0.004 * h); }
+    if (!ol) { const fr = o.fruit === undefined ? 14 : o.fruit; for (let i = 0; i < fr; i++) { const a = 0.6 + rn() * 1.6, az = rn() * TAU, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], g = new THREE.SphereGeometry(0.035 * (o.fs || 1), 8, 6);
+      L.push(kitColG(g, new THREE.Matrix4().makeTranslation(x + d[0] * r * 0.93, cy + d[1] * r * 0.9, z + d[2] * r * 0.93), [0.85, 0.38, 0.04], [0.98, 0.58, 0.1], 0.15)); } } }
+  else if (k === 'rosemary' || k === 'lavender') { const lv = k === 'lavender', ns = o.stems || (lv ? 46 : 52);
+    for (let i = 0; i < ns; i++) { const az = rn() * TAU, sp = rn(), top = [x + Math.cos(az) * r * (0.35 + 0.65 * sp), y + h * (0.7 + 0.3 * rn()) * (1 - 0.25 * sp), z + Math.sin(az) * r * (0.35 + 0.65 * sp)], base = [x + Math.cos(az) * r * 0.12 * sp, y, z + Math.sin(az) * r * 0.12 * sp];
+      const mid = [(base[0] + top[0]) / 2, (base[1] + top[1]) / 2 - h * 0.05, (base[2] + top[2]) / 2]; rod(base, mid, 0.004, lv ? [[0.32, 0.36, 0.26], [0.42, 0.46, 0.34]] : bark); rod(mid, top, 0.003, lv ? [[0.36, 0.42, 0.3], [0.46, 0.52, 0.38]] : [[0.2, 0.26, 0.14], [0.28, 0.34, 0.2]]);
+      const nl = lv ? 6 : 24; for (let j = 0; j < nl; j++) { const t = (lv ? 0.05 : 0.3) + (lv ? 0.4 : 0.68) * j / nl, b = t < 0.5 ? base : mid, e = t < 0.5 ? mid : top, u = t < 0.5 ? t * 2 : t * 2 - 1, q = [b[0] + (e[0] - b[0]) * u, b[1] + (e[1] - b[1]) * u, b[2] + (e[2] - b[2]) * u], a2 = rn() * TAU;
+        leaf(q, [Math.cos(a2), lv ? 0.5 : 0.7, Math.sin(a2)], lv ? 0.05 : 0.034, lv ? 0.35 : 0.3, lv ? [0.4, 0.46, 0.38] : [0.1, 0.2, 0.12], lv ? [0.6, 0.66, 0.56] : [0.22, 0.34, 0.24]); }
+      if (lv) { for (let j = 0; j < 8; j++) { const q = [top[0], top[1] + 0.012 * j, top[2]], g = new THREE.SphereGeometry(0.008, 5, 4); L.push(kitColG(g, new THREE.Matrix4().makeTranslation(q[0] + (rn() - 0.5) * 0.01, q[1], q[2] + (rn() - 0.5) * 0.01), [0.32, 0.22, 0.55], [0.5, 0.36, 0.72], 0.2)); } rod(mid, [top[0], top[1] + 0.1, top[2]], 0.002, [[0.36, 0.42, 0.3], [0.46, 0.52, 0.38]]); }
+      else if (rn() < 0.3) for (let j = 0; j < 3; j++) { const q = [top[0] + (rn() - 0.5) * 0.03, top[1] - 0.03 - rn() * 0.05, top[2] + (rn() - 0.5) * 0.03], g = new THREE.SphereGeometry(0.005, 5, 4); L.push(kitColG(g, new THREE.Matrix4().makeTranslation(q[0], q[1], q[2]), [0.55, 0.6, 0.8], [0.7, 0.75, 0.92], 0.1)); } } }
+  else if (k === 'box') { const n = o.n || 1400, cy = y + r * 0.95; rod([x, y, z], [x, cy - r * 0.5, z], 0.025);
+    for (let i = 0; i < n; i++) { const a = Math.acos(1 - 2 * rn()), az = rn() * TAU, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], rr = r * (0.9 + rn() * 0.12); if (d[1] < -0.75) continue;
+      leaf([x + d[0] * rr, cy + d[1] * rr, z + d[2] * rr], [d[0] + (rn() - 0.5), d[1] + (rn() - 0.5), d[2] + (rn() - 0.5)], 0.03, 0.8, [0.08, 0.2, 0.06], [0.16, 0.32, 0.1]); } }
+  for (const g of G) B.add(g, M.kitLeafV, null); for (const g of L) B.add(g, M.kitFlowerV, null); }
 // a puffy pillow (w wide, h tall, t thick), from a sphere pushed into a squircle with thin seams
 function kitPillowG(w, h, t) { const g = new THREE.SphereGeometry(1, 28, 18), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), sx = Math.sign(x) * Math.pow(Math.abs(x), 0.3), sy = Math.sign(y) * Math.pow(Math.abs(y), 0.3), e = 1 - 0.5 * Math.pow(Math.max(Math.abs(sx), Math.abs(sy)), 5);

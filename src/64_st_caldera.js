@@ -127,7 +127,7 @@ function stHouse(x, z, o) {
     // v61: the water sits 3.5 cm below a coping frame round it. It used to lie exactly on the top of a solid coping slab
     // (both at y + 0.01) and flickered whenever you looked down at a neighbour's terrace.
     if (o.pool) { const pw = Math.min(w - 1.2, 3.2), pd = Math.min(td - 0.7, 1.9), cz = d / 2 + td - 0.35 - pd / 2, c = 0.12, px = o.pool;
-      P(planeM(pw, pd), MATS.stNPool, px, y + 0.03, cz, -PI / 2, 0, 0);
+      P(stNPoolG(pw, pd), MATS.stNPool, px, y + 0.03, cz, -PI / 2, 0, 0);
       for (const s of [-1, 1]) { P(boxF(pw + 2 * c, 0.07, c), MATS.stCope, px, y + 0.03, cz + s * (pd + c) / 2); P(boxF(c, 0.07, pd - 0.002), MATS.stCope, px + s * (pw + c) / 2, y + 0.03, cz); } }
     if (o.lng) for (const lx of o.lng) { P(roundBoxG(0.62, 0.12, 1.8, 0.05, 1), MATS.stLinen, lx, y + 0.34, d / 2 + td * 0.5); P(boxF(0.6, 0.28, 1.7), MATS.stTeak, lx, y + 0.14, d / 2 + td * 0.5); }
     if (o.tbl !== undefined) { P(cylG(0.32, 0.32, 0.03, 18), MATS.stMarble, o.tbl, y + 0.74, d / 2 + td - 0.6); P(cylG(0.03, 0.03, 0.72, 8), MATS.stWhitePaint, o.tbl, y + 0.37, d / 2 + td - 0.6); } }
@@ -146,8 +146,33 @@ function stChapel(x, z, ry) {
     SB.add(latheG([[0, 0], [0.18, 0], [0.16, 0.06], [0.11, 0.22], [0.06, 0.3], [0, 0.31]], 14), MATS.stBrass, Fr.clone().multiply(mtx(0, 0.7, -0.15))); }
   P(new THREE.PlaneGeometry(2.0, 2.0), MATS.stDoor, -0.2, y + 0.98, d / 2 + 0.012); P(boxF(w + 1.6, 9, 2.2), W, 0, y - 4.5, d / 2 + 1.1, 0, 0, 0, 1, 1, 1, op);
   ST.chapelAt = [x, y + h + 1.2, z]; ST.hr.push([x, z, 5.5]); }
+// v67 (Ollie: looking down over the edge, the pool is a horrible block of colour): the neighbours' pools were one flat cyan plane. Now
+// each is a real basin drawn inside its surface (interior mapping): the view ray is refracted into a box 1.25 m deep, and where it meets
+// the floor or a wall the lining shows, with grout lines and the caustic net, tinted by the path through the water. The pool's size rides
+// in its UVs (stNPoolG: whole part = size in decimetres x 4, fraction = position), so one material serves every pool
+function stNPoolG(w, d) { const g = new THREE.PlaneGeometry(w, d), uv = g.attributes.uv, kw = Math.round(w * 10) * 4, kd = Math.round(d * 10) * 4;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, kw + 0.02 + uv.getX(i) * 1.96, kd + 0.02 + uv.getY(i) * 1.96); return g; }
+function stNPoolMat() {
+  const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat); t.needsUpdate = true;
+  stdMat('stNPool', { map: t, roughness: 0.05, metalness: 0, envMapIntensity: 0.9, tile: 1, cast: false }, { key: 'stnp3', noWet: true, extraUniforms: ST.poolU, fragPars: GLSL_NOISE + 'uniform float uSoft; uniform float uPoolN;\n' + ST_POOL_GLSL,
+    afterMap: `{ vec2 cell = floor(vUv / 4.0), eW = cell * 0.4, lp = ((vUv - cell * 4.0) - 1.0) * eW * 0.5;
+  vec3 dpx = dFdx(vWPos), dpy = dFdy(vWPos); vec2 dlx = dFdx(lp), dly = dFdy(lp); float det = dlx.x * dly.y - dlx.y * dly.x; det = abs(det) < 1e-12 ? 1e-12 : det;
+  vec3 Tg = normalize((dpx * dly.y - dpy * dlx.y) / det + vec3(1e-6)), Bg = normalize((dpy * dlx.x - dpx * dly.x) / det + vec3(1e-6));
+  vec3 R = refract(normalize(vWPos - cameraPosition), vec3(0.0, 1.0, 0.0), 0.75); vec3 r = vec3(dot(R, Tg), dot(R, Bg), min(R.y, -0.04));
+  vec2 hb = eW * 0.5; float tf = 1.25 / -r.z; vec2 tw = max(hb - lp * sign(r.xy), vec2(0.0)) / max(abs(r.xy), vec2(1e-4)); float tm = min(tw.x, tw.y), tt = min(tf, tm);
+  vec3 hp = vec3(lp + r.xy * tt, -r.z * tt); vec2 gq = tf < tm ? hp.xy : (tw.x < tw.y ? vec2(hp.y, hp.z) : vec2(hp.x, hp.z));
+  vec2 gl = abs(fract(gq / 0.2 + 0.5) - 0.5) * 0.2; float gw = fwidth(gq.x) + fwidth(gq.y) + 0.001, grout = (1.0 - smoothstep(0.003, 0.003 + gw, min(gl.x, gl.y))) * (1.0 - smoothstep(0.02, 0.06, gw));
+  float sunUp = smoothstep(-0.02, 0.1, uSunDir.y), ca = stCaus(gq + cell * 3.7, uTime, length(fwidth(gq)) * uSoft) * (tf < tm ? 1.0 : smoothstep(0.2, 1.0, hp.z));
+  vec3 Di = refract(-uSunDir, vec3(0.0, 1.0, 0.0), 0.75); vec2 dl = vec2(dot(Di, Tg), dot(Di, Bg)); vec2 sp = hp.xy - dl * hp.z / max(-Di.y, 0.05), so = abs(sp) - hb;
+  float lit = (1.0 - smoothstep(-0.03, 0.03, max(so.x, so.y))) * sunUp;   /* the sunny side's wall shades the basin */
+  vec3 lin = vec3(0.84, 0.93, 0.95) * (1.0 - 0.22 * grout) * (0.5 + 0.5 * lit + 0.45 * ca * lit) * (tf < tm ? 1.0 : 0.82) * (tf < tm ? 1.0 : 0.75 + 0.25 * smoothstep(0.02, 0.1, hp.z));
+  vec3 ab = exp(-vec3(0.55, 0.08, 0.045) * (tt + hp.z)); diffuseColor.rgb = lin * ab + vec3(0.02, 0.2, 0.28) * (1.0 - ab.g); }`,
+    afterNormal: `{ vec2 rq = vWPos.xz * 3.1 + vec2(uTime * 0.21, uTime * 0.13); float fw = length(fwidth(vWPos.xz)) * uSoft, fk = 1.0 - smoothstep(0.02, 0.12, fw);
+  vec2 rg = vec2(vn(rq) - vn(rq + vec2(0.37, 0.0)), vn(rq) - vn(rq + vec2(0.0, 0.37))) * 0.6 * fk; normal = normalize(normal + (viewMatrix * vec4(rg.x, 0.0, rg.y, 0.0)).xyz); }`,
+    afterEmissive: `totalEmissiveRadiance += diffuseColor.rgb * vec3(0.25, 0.95, 1.0) * uPoolN * 0.55;` });
+}
 function buildStNeighbours() {
-  ST.winSpots = []; ST.hr = []; ST.nbCards = stCards(); MATS.stNPool || stdMat('stNPool', { color: 0x37b9c6, roughness: 0.06, metalness: 0, envMapIntensity: 1.1, emissive: col(0x0a5a64), emissiveIntensity: 0.3, tile: 1, cast: false }, { key: 'stnp', noWet: true });
+  ST.winSpots = []; ST.hr = []; ST.nbCards = stCards(); MATS.stNPool || stNPoolMat();
   stdMat('stDome', { color: 0x2058b0, roughness: 0.32, tile: 1, envMapIntensity: 0.7 }, { key: 'stplain', noWet: true });
   // left: next door behind the privacy wall, then terraces stepping down towards the chapel
   stHouse(-9.6, 0.6, { w: 5.2, d: 4.6, roof: 'barrel', td: 2.6, lng: [-1.2, -0.3], boug: 1.6, dy: 1.6 });
@@ -192,7 +217,7 @@ function buildStVillages() {
       // water 4 cm under the rim's top. It used to be a bare plane laid at the house's ground height on the uphill side, half
       // buried and a few centimetres off the terrain wherever it showed, so it flickered.
       if (o && o.pool && Math.random() < o.pool) { const pw = w * 0.6, pd = 1.2, c = 0.22, cz = d / 2 + c + pd / 2 - 0.003, top = y + 0.3, dn = g * (d / 2 + pd + 2 * c) + 1.2, bh = top - (y - dn), by = (top + y - dn) / 2, MM = mtx(x, 0, z, 0, ry, 0), P = (gg, m, lx, ly, lz) => SB.add(gg, m, MM.clone().multiply(mtx(lx, ly, lz)));
-        P(new THREE.PlaneGeometry(pw, pd).rotateX(-PI / 2), MATS.stNPool, 0, top - 0.04, cz);
+        P(stNPoolG(pw, pd).rotateX(-PI / 2), MATS.stNPool, 0, top - 0.04, cz);
         for (const sd of [-1, 1]) { P(boxF(pw + 2 * c, bh, c), mat, 0, by, cz + sd * (pd + c) / 2); P(boxF(c, bh, pd - 0.002), mat, sd * (pw + c) / 2, by, cz); } }
       if (o && o.dome && Math.random() < o.dome) { SB.add(new THREE.SphereGeometry(w * 0.32, 14, 7, 0, TAU, 0, PI / 2), MATS.stDome, mtx(x, y + h + 0.6, z)); SB.add(cylG(w * 0.33, w * 0.33, 0.6, 14), mat, mtx(x, y + h + 0.3, z)); }
       lights.push(x + Math.sin(ry) * (d / 2 + 0.3), y + 1.6, z + Math.cos(ry) * (d / 2 + 0.3)); k++; } };

@@ -23,6 +23,7 @@ function stArtSkyJS(v, pc, L, sd) { if (L.k < 0.001) return pc; const vy = Math.
   return o.map(c => c * kn); }
 // ---------- the light: sun, sky and haze from the physical atmosphere; lanterns, the pool's glow and the cave's lamps after sunset ----------
 function stEnvPost(el, sd, dt) {
+  if (ST.tdG) ST.tdG.visible = (ENV.tdn || 0) > 0.5;
   physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb;
   const T = physSunJS(s, turb), sunI = 3.1, sky = stSkyline(sd), up = sstep(-1.2, 0.6, el) * sstep(sky - 0.25, sky + 0.3, el);
   SHU.uSunCol.value.setRGB(T[0] * sunI * up, T[1] * sunI * up, T[2] * sunI * up);
@@ -88,7 +89,18 @@ function stBell(t) { const c = SND.ctx, at = ST.chapelAt || [-24, -12, -27], p =
       o.connect(g); g.connect(p); o.start(t0); o.stop(t0 + d + 0.05); } } }
 function stSoundTick(t) { const N = STS.next; if (!N) return;
   if (t > N.gull && ENV.el > -4) { const a = rnd(-1.5, 1.5); stGull(t + 0.05, Math.sin(a) * rnd(30, 90), rnd(-60, 10), -Math.cos(a) * rnd(30, 110)); N.gull = t + rnd(18, 50); }
-  if (t > N.bell) { if (N.bell) stBell(t + 0.05); N.bell = t + rnd(150, 330); } }
+  if (t > N.bell) { if (N.bell) stBell(t + 0.05); N.bell = t + rnd(150, 330); }
+  // (v67) rarer things: a scooter on the path above, a dog in Firostefani, a ferry's horn far below in the caldera, a neighbour's bouzouki after dark
+  const c = SND.ctx, out = (x, y, z, r) => { const p = sndPanner(x, y, z, r); p.connect(STS.bus); return p; };
+  if (t > (N.moto || 0)) { if (N.moto) { const p = out(-40, 12, 30, 20); kitMoped(c, p, t + 0.1, [[-60, 30], [-10, 26], [40, 30]], rnd(8, 12), 0.025); } N.moto = t + rnd(110, 300); }
+  if (t > (N.dog || 0)) { if (N.dog) kitDog(c, out(rnd(-200, -80), 30, rnd(60, 160), 60), t + 0.1, 0.02); N.dog = t + rnd(160, 420); }
+  if (t > (N.horn || 0)) { if (N.horn) stHorn(t + 0.1); N.horn = t + rnd(300, 700); }
+  if (t > (N.pluck || 0)) { if (N.pluck && ENV.el < -3) kitPluck(c, out(-14, -3, -12, 12), t + 0.2, 0.02); N.pluck = t + rnd(90, 240); } }
+// a ferry's horn far down in the caldera, echoing off the cliffs
+function stHorn(t) { const c = SND.ctx, p = sndPanner(rnd(-1500, 500), -300, -2500, 600); p.connect(STS.bus);
+  for (const [dt, v] of [[0, 1], [1.4, 0.25]]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 98; const o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = 147; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(0.05 * v, t + dt + 0.25); g.gain.setValueAtTime(0.05 * v, t + dt + 2.2); g.gain.linearRampToValueAtTime(0, t + dt + 3.0);
+    o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(p); o.start(t + dt); o2.start(t + dt); o.stop(t + dt + 3.1); o2.stop(t + dt + 3.1); } }
 // ---------- viewpoints ----------
 function stSpots() { const [tx, tz] = ST.table; return [
   { id: 'st-table', name: 'The terrace table', cap: 'A cold freddo cappuccino, figs and yoghurt, and the whole caldera in front of you.', p: [tx, tz + 0.66], y: 1.29, look: [tx + 120, -60, tz - 600], walk: [tx + 0.6, tz + 1.2], seat: true },
@@ -115,7 +127,7 @@ defineLoc({
   rooms: { boxes: [{ a: [-2.44, 0, 0.35], b: [2.44, 3.0, 4.35], walls: 'xXyzZ', ref: [0.2, 1.1, 2.4] }], windows: [{ room: 0, o: [-1.6, 0, 0.35], u: [1.7, 0, 0], v: [0, 2.45, 0], k: 1, beam: true }, { room: 0, o: [1.18, 0.82, 0.35], u: [0.74, 0, 0], v: [0, 1.0, 0], k: 0.9, beam: true }],
     gamma: 0.75, lo: 0.34, hi: 1.8, ao: 0.4, aoR: 0.32, aoMin: 0.45, beamK: 0.85 }, autoAO: { str: 0.34, r: 0.2 },
   site: { x0: -8, z0: -8, x1: 8, z1: 8 }, nav: { x0: -4.2, z0: -5.2, nx: 36, nz: 40 }, plan: { x0: -5, z0: -6, x1: 5, z1: 5.5 },
-  spotIds: ['st-table', 'st-pool', 'st-lounger', 'st-cave'], surfaceY: () => 0, walkable: (x, z) => stWalk(x, z),
+  spotIds: ['st-table', 'st-pool', 'st-lounger', 'st-cave'], turnDown: { msg: 'Turn-down: the cave lights low, the lamps warm, the bed turned down' }, surfaceY: () => 0, walkable: (x, z) => stWalk(x, z),
   stages: [['Unpacking the photo textures', 4, () => stTexLoad()],
     ['Mixing the lime wash', 8, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); genRattan(); makeMaterials(); stMats(); stMatsTable(); physSkyInit(); }],
     ['Carving the cave', 10, () => { buildStCave(); buildStFacade(); buildStTerrace(); buildStPool(); buildStInterior(); buildStTerraceFurniture(); buildStBreakfast(); buildStPlants(); }],

@@ -32,12 +32,18 @@ function buildStInterior() {
   for (const s of [-1, 1]) B.add(roundBoxG(0.025, 0.25, 1.45, 0.012, 1), MATS.stBed, mtx(bx + s * 0.94, 0.47, bz0 + 0.72));
   B.add(roundBoxG(1.9, 0.25, 0.025, 0.012, 1), MATS.stBed, mtx(bx, 0.47, bz0 - 0.012));
   B.add(roundBoxG(1.92, 0.05, 0.26, 0.025, 2), MATS.stBed, mtx(bx, 0.632, bz0 + 1.42));
-  for (const s of [-1, 1]) { B.add(roundBoxG(0.74, 0.17, 0.44, 0.075, 3), MATS.stBed, mtx(bx + s * 0.42, 0.67, 4.62, -0.35, 0, 0));
-    B.add(roundBoxG(0.62, 0.52, 0.15, 0.065, 3), MATS.stLinenK, mtx(bx + s * 0.4, 0.88, 4.84, 0.14, 0, 0));
+  for (const s of [-1, 1]) { B.add(kitPillowG(0.72, 0.48, 0.17), MATS.stBed, mtx(bx + s * 0.4, 0.75, 4.6, 0.78, PI, s * 0.03));   // v67: puffy pillows leaning on upright shams
+    B.add(kitPillowG(0.66, 0.56, 0.18), MATS.stLinenK, mtx(bx + s * 0.4, 0.9, 4.84, 0.14, PI, 0));
     B.add(roundBoxG(0.42, 0.38, 0.12, 0.05, 3), MATS.stWeave, mtx(bx + s * 0.27, 0.8, 4.52, 0.32, s * 0.08, 0)); }
   { const g = new THREE.CylinderGeometry(0.085, 0.085, 0.92, 18); g.rotateZ(PI / 2); B.add(g, MATS.stLinenB, mtx(bx, 0.68, 4.36)); }
   B.add(roundBoxG(1.98, 0.024, 0.52, 0.012, 2), MATS.stWeave, mtx(bx, 0.632, bz0 + 0.3)); for (const s of [-1, 1]) B.add(roundBoxG(0.02, 0.26, 0.52, 0.01, 1), MATS.stWeave, mtx(bx + s * 0.99, 0.51, bz0 + 0.3));
   colRect(bx, bzc, 1.0, (bz1 - bz0) / 2, 0, 'bed');
+  // turn-down (v67): the duvet's corner folded back, two loukoumi on a saucer and a card on the pillow, slippers on a mat by the bed
+  { const T = new Builder(); T.add(roundBoxG(0.66, 0.03, 0.66, 0.012, 2), MATS.stBed, mtx(bx - 0.45, 0.635, bz0 + 1.18, 0, PI / 4, 0));
+    T.add(cylG(0.055, 0.045, 0.012, 20), MATS.stPorc, mtx(bx + 0.42, 0.86, 4.5, 0.78, 0, 0)); for (const dx of [-0.02, 0.02]) T.add(roundBoxG(0.025, 0.02, 0.025, 0.008, 1), MATS.stLinen, mtx(bx + 0.42 + dx, 0.875, 4.49, 0.78, 0.3, 0));
+    T.add(boxG(0.09, 0.003, 0.06), MATS.stLinen, mtx(bx - 0.38, 0.86, 4.5, 0.78, 0.15, 0));
+    T.add(boxG(0.42, 0.006, 0.3), MATS.stWeave, mtx(bx - 1.3, 0.003, bz0 + 0.9, 0, 0.1, 0)); for (const dx of [-0.07, 0.07]) T.add(roundBoxG(0.1, 0.04, 0.26, 0.018, 2), MATS.stLinen, mtx(bx - 1.3 + dx, 0.026, bz0 + 0.9, 0, 0.1 + PI / 2 * 0, 0));
+    const g = new THREE.Group(); g.name = 'stTurnDown'; T.build(g, 'stTD'); scene.add(g); ST.tdG = g; }
   // bedside shelves built into the alcove, a small brass lamp on each (the bedside lamps group)
   for (const [x, k] of [[-0.24, 'stBedL'], [2.04, 'stBedR']]) { stSoftBox(B, PL_, x, 0.31, 4.7, 0.3, 0.62, 0.48, 0.05);
     kitLamp(B, x, 0.62, 4.74, k, 3, 0.62, { base: MATS.stBrass, shade: MATS.lampShade, trim: MATS.stBrass, bulb: MATS.bulbBar }); }
@@ -214,9 +220,9 @@ function buildStPlants() {
   const O = stCards(), R = stCards(), Bc = stCards(), S = stCards();
   // olive trees in big pots: one in the left corner by the suite, one behind the pool by the right wall
   for (const [x, z, s, a0] of [[-3.55, -0.75, 1.0, 0.3], [3.55, -0.45, 0.92, 1.1]]) { stPot(x, z, 0.3, 0.58, 0.53); const w = 1.55 * s, h = w * (PH_IMG.olive ? PH_IMG.olive.height / PH_IMG.olive.width : 1);
-    for (let k = 0; k < 3; k++) stCard(O, x, 0.5, z, w, h, 0, a0 + k * PI / 3, 0, false, [rnd(0.9, 1.0), 1, rnd(0.9, 1)], null, 0.45, 0.0); }
+    void w; void h; kitShrub(SB, x, 0.53, z, { kind: 'olive', h: 1.55 * s, r: 0.58 * s, seed: a0 }); }   // v67: 3-D (they were three crossed cards)
   // rosemary in smaller pots along the left wall and either side of the door
-  for (const [x, z] of [[-3.7, -1.62], [-3.7, -2.3], [0.62, -0.42], [2.62, -0.36]]) { stPot(x, z, 0.17, 0.3, 0.27); for (let k = 0; k < 3; k++) stCard(R, x, 0.26, z, 0.5, 0.55, 0, k * PI / 3 + rnd(0, 1), 0, false, [rnd(0.85, 1), 1, rnd(0.85, 1)]); }
+  for (const [x, z] of [[-3.7, -1.62], [-3.7, -2.3], [0.62, -0.42], [2.62, -0.36]]) { stPot(x, z, 0.17, 0.3, 0.27); kitShrub(SB, x, 0.27, z, { kind: 'rosemary', h: 0.48, r: 0.2 }); }
   // the bougainvillea: a planter at the foot of the façade left of the door, a twisting trunk up the wall, and cascades hanging
   // from the roof edge and over the privacy wall, in a few layers so it has depth
   stSoftBox(SB, MATS.stWash, -3.15, 0.22, -0.3, 0.72, 0.44, 0.46, 0.06); SB.add(new THREE.PlaneGeometry(0.62, 0.36).rotateX(-PI / 2), MATS.stSoil, mtx(-3.15, 0.43, -0.3)); colRect(-3.15, -0.3, 0.38, 0.25, 0, 'planter');
@@ -231,7 +237,7 @@ function buildStPlants() {
       stCard(S, x, yt - s * 0.5, -0.08 - rnd(0, 0.22), s, s, rnd(-0.6, 0.6), rnd(TAU), rnd(-0.6, 0.6), false, [rnd(0.9, 1.05), rnd(0.9, 1), 1], null, 0.7, 0.3); }
     for (let i = 0; i < 12; i++) { const z = -1.3 + rnd(0, 1.4), x = -3.86 + rnd(-0.02, 0.12), s = rnd(0.35, 0.5); stCard(S, x, 1.6 + (z + 1.4) * 0.45 + rnd(-0.1, 0.3), z, s, s, rnd(-0.6, 0.6), rnd(TAU), rnd(-0.5, 0.5), false, null, null, 0.7, 0.3); }
     // and a few sprigs in the vase on the table
-    if (ST.vaseAt) { const [x, y, z] = ST.vaseAt; for (let i = 0; i < 5; i++) stCard(S, x + rnd(-0.01, 0.01), y - 0.02, z + rnd(-0.01, 0.01), 0.13, 0.15, rnd(-0.35, 0.35), i * 1.3, rnd(-0.35, 0.35), false, [1.02, 0.98, 1], null, 0.35, 0.0); } }
+    if (ST.vaseAt) { const [x, y, z] = ST.vaseAt; kitBouquet(SB, x, y, z, { R: 0.045, h: 0.03, n: 6, s: 0.016, th: 1.1, lv: 7, mix: [['hyd', 'magenta', 1]] }); } }   // v67: 3-D sprigs (they were cards)
   ST.olives = stCardsMesh(O, Mo); ST.rose = stCardsMesh(R, Mr); ST.boug = stCardsMesh(Bc, Mb); ST.bougS = stCardsMesh(S, Ms);
   // lanterns on the parapet, by the door and by the loungers
   stLantern(-3.72, 0.82, -5.15, 1.15, 'stParL'); stLantern(1.28, 0.64, -5.15, 1.15, null); stLantern(2.42, 1.86, -0.07, 1.1, 'stDoorL'); { SB.add(boxF(0.06, 0.12, 0.08), MATS.stIron, mtx(2.42, 1.98, -0.03)); }
