@@ -215,6 +215,34 @@ void main(){
   });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 1; m.name = 'sea'; scene.add(m); WATER.mesh = m; STATS.draws++; STATS.tris += idx.length / 3;
 }
+// v67 (Ollie: waves and surf breaking on the shore, even gently): the sea's own wave train (waveH: 16.5 m apart, 2.2 m/s, in step with the
+// swash) now breaks in the last few metres. A fine strip over the shallows, displaced with the same waveH, draws only white water: the crest's
+// front face turning to foam from about 9 m out, a lacy trail spilling behind it, the glassy lip before it breaks; the swash takes over at the sand
+function buildBreakers() {
+  const pos = [], idx = [], NX = 281, NR = 44; for (let i = 0; i < NX; i++) { const x = -70 + i * 0.5; for (let r = 0; r <= NR; r++) { const ds = -0.8 + 15 * Math.pow(r / NR, 1.15); pos.push(x, 0, (-24 - 0.0036 * x * x) - ds); if (i < NX - 1 && r < NR) { const a = i * (NR + 1) + r; idx.push(a, a + 1, a + NR + 1, a + 1, a + NR + 2, a + NR + 1); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const mat = new THREE.ShaderMaterial({ uniforms: SHU, transparent: true, depthWrite: false, extensions: { derivatives: true },
+    vertexShader: 'uniform float uTime; varying vec3 vW;\nconst float SWT=7.5;\n' + waveGLSL() + '\nvoid main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float cr; wp.y += waveH(wp.xz, uTime, cr) + 0.025; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
+    fragmentShader: 'uniform float uTime; uniform float uSoft; uniform vec3 uSunCol, uSunDir, uAmbCol; varying vec3 vW;\nconst float SWT=7.5;\n' + GLSL_NOISE + waveGLSL() + GLSL_DITHER + `
+void main(){
+  vec2 p = vW.xz; float ds = shoreD(p), x = p.x, w = fract(uTime / SWT - x * 0.0035 + 0.08 * sin(x * 0.05) + ds / (2.2 * SWT)), q = w > 0.5 ? w - 1.0 : w;
+  float fp = length(fwidth(p)) * uSoft, fq = fwidth(q) + 1e-4;
+  float brk = smoothstep(9.5, 5.5, ds) * smoothstep(-0.6, 0.6, ds) * (1.0 - smoothstep(66.0, 72.0, abs(x)));
+  float front = smoothstep(-0.075 - fq, -0.02, q) * (1.0 - smoothstep(-0.004, 0.012 + fq, q));
+  float trail = smoothstep(-0.004, 0.02, q) * (1.0 - smoothstep(0.03, 0.2 + 0.05 * sin(x * 0.3), q));
+  float fn = vn(p * vec2(1.6, 2.4) + vec2(0.0, uTime * 0.5)) * 0.6 + mix(vn(p * 6.0 + uTime * 0.3), 0.5, smoothstep(0.03, 0.12, fp)) * 0.4;
+  float foam = brk * (front * (0.7 + 0.3 * fn) + trail * smoothstep(0.42, 0.78, fn + 0.35 * (1.0 - q / 0.2)) * 0.8);
+  float lip = smoothstep(15.0, 8.0, ds) * (1.0 - brk) * smoothstep(-0.06, -0.01, q) * (1.0 - smoothstep(-0.01, 0.01, q)) * (1.0 - smoothstep(66.0, 72.0, abs(x)));
+  vec3 lightC = uSunCol * max(uSunDir.y, 0.0) * 0.8 + uAmbCol * 1.2;
+  vec3 c = mix(vec3(0.16, 0.62, 0.56) * lightC, vec3(0.9) * lightC * 0.78, clamp(foam * 1.4, 0.0, 1.0)); float a = max(clamp(foam, 0.0, 1.0) * 0.92, lip * 0.28);
+  if (a < 0.004) discard;
+  gl_FragColor = vec4(c, a);
+  #include <tonemapping_fragment>
+  #include <encodings_fragment>
+  gl_FragColor.rgb = ditherOut(gl_FragColor.rgb);
+}` });
+  const m = new THREE.Mesh(g, mat); m.renderOrder = 2; m.frustumCulled = false; m.name = 'breakers'; scene.add(m); STATS.draws++;
+}
 function buildSwash() {
   // the run-up edge is where the swash level crosses the interpolated sand, so the mesh must be fine (it was 0.5 m, and
   // the edge showed the triangles as a jagged, blocky line); the edge is also anti-aliased with fwidth

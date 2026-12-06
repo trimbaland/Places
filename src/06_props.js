@@ -161,19 +161,15 @@ function propBasket(x, z, ytop, ybask) {
   const B = SB;
   for (let k = 0; k < 3; k++) { const a = k * TAU / 3; addRod(B, MATS.metal, [x, ytop, z], [x + Math.cos(a) * 0.16, ybask + 0.13, z + Math.sin(a) * 0.16], 0.003, 4); }
   B.add(latheG([[0.0, 0.0], [0.08, 0.005], [0.15, 0.05], [0.17, 0.13], [0.16, 0.13], [0.14, 0.055], [0.0, 0.01]], 16), MATS.rattan, mtx(x, ybask, z));
-  const ph = rnd(TAU);
-  for (let k = 0; k < 13; k++) {
-    const a = k * 2.4 + rnd(0.3), L = rnd(0.35, 0.85), W = rnd(0.1, 0.16), n = 6, pos = [], uvs = [], idx = [], wnd = [], phs = [];
-    for (let i = 0; i <= n; i++) {
-      const t = i / n, r = 0.14 + t * 0.12, yy = ybask + 0.12 + 0.08 * Math.sin(t * PI) - t * L;
-      const cx = x + Math.cos(a) * r, cz = z + Math.sin(a) * r, lx = -Math.sin(a) * W / 2, lz = Math.cos(a) * W / 2;
-      pos.push(cx - lx, yy, cz - lz, cx + lx, yy, cz + lz); uvs.push(0.05 + 0.4 * (k % 3) / 3, t, 0.18 + 0.4 * (k % 3) / 3, t);
-      wnd.push(0, 0.25 * t, 0, 0.25 * t); phs.push(ph, ph);
-      if (i < n) { const b = i * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
-    }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g.setAttribute('aWind', new THREE.Float32BufferAttribute(wnd, 2)); g.setAttribute('aPhase', new THREE.Float32BufferAttribute(phs, 1)); g.setIndex(idx); g.computeVertexNormals();
-    B.add(g, MATS.leafVC, null, { color: col(pick([0xffffff, 0xe8f0d8, 0xd8e8c8])) });
-  }
+  // v67: trailing stems in 3-D (Ollie: no flat plants up close; they were strips with a leaf photo): stems falling over the rim with leaves along
+  // them and clusters of petunias, built with the kit's leaves and florets
+  if (typeof kitFlMats === 'function') { kitFlMats(); const G = [], Lf = [];
+    for (let k = 0; k < 22; k++) { const a = k * 2.4 + rnd(0.3), L = rnd(0.3, 0.8), pts = [];
+      for (let i = 0; i <= 8; i++) { const t = i / 8, r = 0.13 + t * 0.1 + 0.03 * Math.sin(t * 5 + k), yy = ybask + 0.13 + 0.07 * Math.sin(t * PI) - t * t * L; pts.push([x + Math.cos(a) * r, yy, z + Math.sin(a) * r]); }
+      for (let i = 0; i < 8; i++) kitStem(G, pts[i], pts[i + 1], 0.0025, 0);
+      for (let i = 1; i <= 8; i++) { for (let j = 0; j < 3; j++) { const az = rnd(TAU); G.push(kitColG(kitLeafG(2), kitHeadM(pts[i], [Math.cos(az), 0.3 + rnd(0.5), Math.sin(az)], rnd(0.045, 0.075), rnd(TAU)).multiply(new THREE.Matrix4().makeScale(1.6, 1, 1)), [0.08, 0.24, 0.06], [0.2, 0.42, 0.12], 0.25)); }
+        if (i % 3 === 2 || i === 8) { const cl = pick(['pink', 'magenta', 'white', 'lav']); kitBloom(Lf, kitHeadM(pts[i], [Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6], 0.03, rnd(TAU)), 'hyd', cl); } } }
+    for (const g of G) B.add(g, MATS.kitLeafV, null); for (const g of Lf) B.add(g, MATS.kitFlowerV, null); }
   for (let k = 0; k < 9; k++) { const a = rnd(TAU), r = rnd(0.05, 0.17); B.add(ellG(0.022, 0.016, 0.022, 6, 4), MATS.plainVC, mtx(x + Math.cos(a) * r, ybask + 0.15 + rnd(0.04), z + Math.sin(a) * r), { color: col(pick([0xe0407a, 0xb04ad0, 0xf2f0f0, 0xe85030])) }); }
 }
 // ---------- hammocks (swing on tap) ----------
