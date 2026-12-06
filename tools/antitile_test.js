@@ -33,3 +33,16 @@ function weights(x,y){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j, raw=u+v
 function close(a,b){for(const k of new Set([...Object.keys(a),...Object.keys(b)]))assert.ok(Math.abs((a[k]||0)-(b[k]||0))<1e-5,k);}
 for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(const t of [.1,.3,.5,.7,.9]){const e=1e-7;close(weights(i+t,j+1-t-e),weights(i+t,j+1-t+e));close(weights(i-e,j+t),weights(i+e,j+t));close(weights(i+t,j-e),weights(i+t,j+e));}
 console.log('PASS: shader hooks, opt-in guard, stable program key, uniform switching, exclusions, and lattice edge continuity. No GPU test.');
+
+ // Experiment 02: texture selection, device limits and restoration.
+ const testTex=(a=4)=>({isTexture:true,minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,anisotropy:a,needsUpdate:false});
+ const a=testTex(),b=testTex(2),excluded=testTex(),unrelated=testTex(); excluded.generateMipmaps=false;
+ const chosen=ctx.labFilterTargets({stPave:{map:a,normalMap:b,roughnessMap:excluded},stPlas:{map:a},other:{map:unrelated}},THREE);
+ assert.equal(chosen.length,2);
+ const original=new WeakMap();
+ assert.equal(ctx.labFilterApply(chosen,original,'max',8).changed,2);
+ assert.equal(a.anisotropy,8);assert.equal(b.anisotropy,8);
+ ctx.labFilterApply(chosen,original,'4',2);assert.equal(a.anisotropy,2);
+ ctx.labFilterApply(chosen,original,'original',8);assert.equal(a.anisotropy,4);assert.equal(b.anisotropy,2);
+ assert.equal(excluded.needsUpdate,false);assert.equal(unrelated.needsUpdate,false);
+ console.log('PASS: anisotropy target scope, deduplication, cap and reversible defaults (CPU only).');
