@@ -1,4 +1,31 @@
-# Places Graphics Lab 01 — material anti-tiling
+# Places Graphics Lab — handover and research log
+
+**Start here, Claude or ChatGPT. Updated 6 Dec 2026, Lab 1.3.**
+- Branch: `graphics-lab-v1`, based on main v66 `9e227abdeba479207e7830b54bd77ce2017b4984`. Experimental only, do not merge automatically.
+- Phone/desktop test: https://places-graphics-lab.ojtrimble.workers.dev/?lab=1&antitile=0&v=13#santorini
+- Lab Worker is connected to this branch (not main); Cloudflare builds with `python3 build.py`. Lab 1.2 deployment and controls confirmed by Ollie's screenshots. Lab 1.3 source is committed; live deployment and device results are unverified.
+- Source: `src/18_antitile_lab.js` (only opt-in lab helper/UI), two existing integration lines in `src/62_st_suite.js`, CPU tests in `tools/antitile_test.js`. No production engine, geometry, texture asset, lighting, night mode or location redesign changes. Do not copy the old full Santorini file over Claude's next release.
+- Production ownership: Claude owns turn-down, colour/tone, night sky, markers, audio, TV, plants, water/location fixes. ChatGPT owns isolated material/filtering/profiling experiments. Read this branch directly from GitHub (e.g. `git fetch origin graphics-lab-v1 && git show origin/graphics-lab-v1:GRAPHICS_LAB.md`). No merge needed to read findings.
+- **Action for Claude:** investigate Santorini's horizontal shading seam, not the anti-tiling code. In existing `ST_CAVE_AO` in `src/62_st_suite.js`, `float dV = p.y > 1.75 ? max(1.0 - ev, 0.0) * 1.1 : 9.0;` has a hard discontinuity; test a smooth transition in production after reviewing your own changes. Same-view phone A/B/C lit screenshots show the line; C raw colour does not visibly show it. This supports shading, but does not prove the exact expression is the sole cause. ChatGPT has NOT changed it.
+- **Do not promote experiments yet:** mode B (stochastic UV) and mode C (triplanar) both render on phone, no winner; B/C performance unmeasured. A inside lab measured 60.0 FPS / 16.7 ms median / 16.8 ms p95 rAF. This is not GPU time nor Quest performance. Do not infer VR readiness. Lab 1.3 adds reversible filtering; results pending.
+
+## Experiment register (current)
+| ID | Technique | Status | Next decision |
+|---|---|---|---|
+| 01A | Stochastic UV offset blending | Phone renders; not approved | Same-view performance and texture-repeat comparisons |
+| 01B | World-space triplanar projection | Phone renders; seam persists when lit | Compare texture continuity only; don't treat as shading fix |
+| 01C | Horizontal seam diagnosis | Strong shading evidence; exact cause unconfirmed | Claude owns AO investigation |
+| 02 | Anisotropic filtering | Implemented, CPU verified, device test pending | Default vs 1x vs 4x vs max on grazing floor |
+| 03 | Specular shimmer | Research only | Evaluate existing Toksvig/derivative AA before proposing additional changes |
+| 04 | Texture memory / GPU timing | Research only | Measure actual texture allocation and supported timer-query path; no assumptions |
+
+## Lab 1.3 — experiment 02: anisotropic filtering
+Existing `dtex` in 02_textures.js sets mipmapped textures to trilinear minification and anisotropy capped at 4 by default (`MAXANISO` initialized from renderer capabilities). No global changes. New UI buttons Default / 1× / 4× / Max select texture anisotropy on the active Santorini materials stPave, stCaveFloor, stPlas and stPlasShell only. Eligible maps are repeat-wrapped, mip-generating trilinear textures. The helper deduplicates shared textures, changes the texture object's sampler setting, flags needsUpdate only when changed, clamps to supported device max, and retains original values in WeakMap. Other materials sharing the same maps (e.g. plaster-backed surfaces) can also reflect the change during the lab session; this is intentional and limited to the lab. No cloned textures or new assets. Default restores each original value; a fresh page starts at default. Use only on phone/desktop, not while immersed; reload before another location. Updating a Three r128 texture may reupload mip data, so wait for warm-up before comparing, and don't switch settings in XR. The existing mode A/B/C controls remain independent.
+ 
+Test: open link above, use mode A and Raw colour off, look along the terrace floor at a shallow angle. Compare Default, 1×, 4× and Max with identical camera and quality; report actual applied level and device max shown in panel. After textures settle, tap Measure 8s per setting; capture rAF FPS, median, p95, and subjective clarity/shimmer. Mode A is inside the lab shader, not an unpatched baseline; use ordinary URL for separate baseline. No claim of extra resolution: anisotropic filtering improves oblique texture sampling, not source texture quality. No guarantee of improvement if Max=4 or if limited by foveation/display. Only advance if clarity improves without unacceptable cost; actual Quest testing remains required. 
+Validation this round: loaded actual vendored Three.js r128 in V8 and executed checked-in test assertions using real Texture/MeshStandardMaterial objects for shader hooks, mocked renderer/window, plus mock texture objects for sampler target/cap/restore. Passed JS parse, shader text checks, mode/guard checks, 735 lattice edge comparisons, filter selection, deduplication, cap and reset. Did not run Node CLI, DOM UI, full build, GPU compilation of Lab 1.3 or Quest benchmark here.
+
+## Historical research log
 
 Status: experimental, NOT approved for merge. Baseline v66 (9e227abdeba479207e7830b54bd77ce2017b4984). Keep main untouched and reconcile with Claude's next release before merging.
 
