@@ -346,7 +346,9 @@ function cpOrcio(x, z, k) { // a tall bellied terracotta jar with a rolled lip; 
   { const c = new THREE.CircleGeometry(0.19 * k, 16); c.rotateX(-PI / 2); SB.add(c, MATS.cpSoil || MATS.cpWood, mtx(x, 0.86 * k, z)); } return 0.86 * k; }
 function buildCpPlants() {
   const C = cpCards(), lem = [];
-  const tree = (x, z, hgt, y0, rr0) => { SB.add(cylG(0.035, 0.05, hgt * 0.55, 6), MATS.cpWood, mtx(x, y0 + hgt * 0.27, z)); const cy = y0 + hgt * 0.62, R = rr0 || 1;
+  // v67: the lemon trees in 3-D (they were clusters of leaf cards)
+  const tree = (x, z, hgt, y0, rr0) => { kitShrub(SB, x, y0, z, { kind: 'citrus', h: hgt, r: 0.62 * (rr0 || 1), n: 1500, lemon: true, fruit: 22 }); };
+  const treeOld = (x, z, hgt, y0, rr0) => { SB.add(cylG(0.035, 0.05, hgt * 0.55, 6), MATS.cpWood, mtx(x, y0 + hgt * 0.27, z)); const cy = y0 + hgt * 0.62, R = rr0 || 1;
     for (let i = 0; i < 150 * R; i++) { const a = rnd(TAU), b = Math.acos(rnd(-0.9, 1)), rr = rnd(0.25, 0.62) * R, px = x + Math.sin(b) * Math.cos(a) * rr, py = cy + Math.cos(b) * rr * 0.85, pz = z + Math.sin(b) * Math.sin(a) * rr; cpCard(C, px, py, pz, rnd(0.22, 0.32), rnd(0.22, 0.32), 3, rnd(-1, 1), rnd(TAU), rnd(-1, 1), false, [rnd(0.85, 1.05), rnd(0.9, 1.05), 1]); }
     for (let i = 0; i < 34 * R; i++) { const a = rnd(TAU), b = Math.acos(rnd(-0.6, 0.8)), rr = rnd(0.42, 0.64) * R; lem.push([x + Math.sin(b) * Math.cos(a) * rr, cy + Math.cos(b) * rr * 0.85 - 0.05, z + Math.sin(b) * Math.sin(a) * rr]); } };
   for (const [x, z, hgt] of [[-6.25, 2.6, 2.3], [-6.3, 4.6, 2.0], [-4.7, 5.45, 2.15]]) { cpPot(x, z, 0.36, 0.62); tree(x, z, hgt, 0.62); }
@@ -355,11 +357,11 @@ function buildCpPlants() {
   { const g = new THREE.SphereGeometry(0.037, 12, 9); g.scale(1, 1.3, 1); for (const p of lem) SB.add(g, MATS.cpLemon, mtx(p[0], p[1], p[2], rnd(-0.4, 0.4), 0, rnd(-0.4, 0.4))); }
   // rosemary in a long planter along the villa wall, jasmine on a trellis by the doorway
   cpB(0.45, 0.42, 1.8, MATS.cpTerraPot, -6.85, 0.21, -0.6); colRect(-6.85, -0.6, 0.25, 0.9, 0, 'pot');
-  for (let i = 0; i < 40; i++) cpCard(C, -6.85 + rnd(-0.15, 0.15), 0.62 + rnd(0, 0.25), -0.6 + rnd(-0.8, 0.8), rnd(0.3, 0.45), rnd(0.35, 0.5), 4, rnd(-0.2, 0.2), rnd(TAU), rnd(-0.2, 0.2));
+  for (const dz of [-0.55, 0, 0.55]) kitShrub(SB, -6.85, 0.42, -0.6 + dz, { kind: 'rosemary', h: 0.5, r: 0.24 });   // v67: 3-D (were cards)
   for (let i = 0; i < 70; i++) { const zz = rnd(2.65, 3.6), yy = rnd(0.3, 2.9); cpCard(C, -7.12 + rnd(0, 0.12), yy, zz, rnd(0.3, 0.45), rnd(0.3, 0.45), 5, rnd(-0.4, 0.4), PI / 2 + rnd(-0.5, 0.5), rnd(-0.6, 0.6)); }
   cpPot(-6.9, 3.15, 0.2, 0.32);
   // geraniums by the parapet corner
-  for (const [x, z] of [[7.22, -6.0], [7.25, -3.3], [7.22, -2.75]]) { cpPot(x, z, 0.2, 0.3); for (let i = 0; i < 10; i++) cpCard(C, x + rnd(-0.12, 0.12), 0.42 + rnd(0, 0.12), z + rnd(-0.12, 0.12), 0.22, 0.22, i % 3 === 0 ? 0 : 3, rnd(-0.6, 0.6), rnd(TAU), rnd(-0.6, 0.6), false, i % 3 === 0 ? [1, 0.45, 0.5] : [0.8, 1, 0.8]); }
+  for (const [x, z] of [[7.22, -6.0], [7.25, -3.3], [7.22, -2.75]]) { cpPot(x, z, 0.2, 0.3); kitShrub(SB, x, 0.28, z, { kind: 'geranium', h: 0.22, r: 0.2, fl: 6 }); }   // v67: 3-D geraniums (were cards)
   // bougainvillea: a mat over the rafters with gaps, cascades from the front beam, climbing two columns and the villa wall
   const P = CP.perg; for (let i = 0; i < 420; i++) { const x = rnd(P.x0, P.x1), z = rnd(P.z0, P.z1), d = pfbm((x + 20) / 14, (z + 20) / 14, 4, 4, 3, 301); if (d < 0.42 + 0.1 * Math.random()) continue;
     cpCard(C, x, P.y + rnd(0.0, 0.18), z, rnd(0.55, 0.85), rnd(0.55, 0.85), rndi(0, 1), -PI / 2 + rnd(-0.55, 0.55), rnd(TAU), rnd(-0.4, 0.4)); }
