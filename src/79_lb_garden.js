@@ -13,7 +13,9 @@ const lbShoreF = x => -1400 - 160 * Math.sin(x / 650 + 0.5) - 80 * Math.sin(x / 
 // ground height everywhere: the terrace, the garden, the wooded banks, the shore, the lake bed, the far hills
 function lbH(x, z) {
   const WL = LB.WL, zn = lbShoreN(x), zf = lbShoreF(x);
-  if (z < zf) { const d = zf - z; return WL + 0.6 + Math.min(d, 8) * 0.25 + 290 * (1 - Math.exp(-d / 650)) * (0.55 + 0.7 * lbFbm(x / 900, z / 900, 3)) + 55 * (lbFbm(x / 240, z / 240, 4) - 0.5) * sstep(0, 300, d); }
+  if (z < zf) { const d = zf - z, mu = Math.hypot((x + 2600) / 2500, (d - 5300) / 1600) + 0.34 * (lbFbm(x / 1100, z / 1100, 3) - 0.5), core = 1 - sstep(0.42, 0.9, mu), skirt = 1 - sstep(0.65, 1.75, mu), gul = 1 - Math.abs(2 * lbFbm(x / 230, z / 230, 3) - 1),
+      mm = core * 1050 * (0.82 + 0.36 * lbFbm(x / 600, z / 600, 3)) + skirt * 420 * (0.6 + 0.8 * lbFbm(x / 320, z / 320, 3)) - 260 * gul * core * (1 - core) * 4 * (0.5 + lbFbm(x / 500, z / 500, 2));   // v67: a limestone massif across the lake, after the Untersberg over Leopoldskron in The Sound of Music
+    return WL + 0.6 + Math.min(d, 8) * 0.25 + 290 * (1 - Math.exp(-d / 650)) * (0.55 + 0.7 * lbFbm(x / 900, z / 900, 3)) + 55 * (lbFbm(x / 240, z / 240, 4) - 0.5) * sstep(0, 300, d) + mm; }
   if (z < zn) { const d = Math.min(zn - z, z - zf); return WL - 0.4 - Math.min(d, 40) * 0.12; }
   const d = z - zn, ax = Math.abs(x);
   // the garden: flat lawn inside the clipped hedges, the banks rise into woods beyond 17 m, everything slopes to the water near the shore
@@ -42,12 +44,14 @@ function lbMatsO() {
     vertPars: 'attribute vec2 aMix; varying vec2 vMix;\n', vertMain: 'vMix = aMix;',
     fragPars: 'varying vec2 vMix; uniform sampler2D tLawn, tCan, tSand;\n',
     mapFrag: `{ vec2 p = vWPos.xz; float dist = length(vWPos - cameraPosition);
-      vec3 lw = mapTexelToLinear(texture2D(tLawn, p / 3.2)).rgb * mix(1.0, 0.86, smoothstep(0.4, 0.6, fract(p.x / 2.4 + 0.25)) * (1.0 - smoothstep(0.6, 0.8, fract(p.x / 2.4 + 0.25))) * step(abs(p.x), 15.0));
+      vec3 lw = mapTexelToLinear(texture2D(tLawn, p / 3.2)).rgb * mix(1.0, 0.86, smoothstep(0.4, 0.6, fract(p.x / 2.4 + 0.25)) * (1.0 - smoothstep(0.6, 0.8, fract(p.x / 2.4 + 0.25))) * step(abs(p.x), 15.0) * step(-2.3, vWPos.y));
       vec3 lw2 = mapTexelToLinear(texture2D(tLawn, p / 23.0)).rgb; lw = mix(lw, lw2, smoothstep(20.0, 90.0, dist));
       vec3 cn = mapTexelToLinear(texture2D(tCan, p / 22.0)).rgb, cf = mapTexelToLinear(texture2D(tCan, p / 160.0)).rgb, cff = mapTexelToLinear(texture2D(tCan, p / 700.0)).rgb;
       cn = mix(cn, cf, smoothstep(60.0, 300.0, dist)); cn = mix(cn, cff, smoothstep(900.0, 2600.0, dist));
       vec3 sd = mapTexelToLinear(texture2D(tSand, p / 3.0)).rgb * vec3(0.78, 0.74, 0.66);
-      vec3 c = mix(lw, cn * 0.92, vMix.x); c = mix(c, sd, vMix.y); diffuseColor.rgb *= c; }`,
+      vec3 c = mix(lw, cn * 0.92, vMix.x); c = mix(c, sd, vMix.y);
+      vec3 wn = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float rk = max(1.0 - smoothstep(0.5, 0.78, abs(wn.y)), smoothstep(650.0, 1050.0, vWPos.y) * 0.85) * smoothstep(250.0, 700.0, dist);
+      c = mix(c, mapTexelToLinear(texture2D(tSand, p / 140.0)).rgb * vec3(0.86, 0.86, 0.9), rk); diffuseColor.rgb *= c; }`,
   });
   MATS.lbTerrain = m;
   // a fixed cut-out card material (statues, boughs, borders, reeds)
@@ -220,4 +224,35 @@ function lbLake() {
         '  vec3 V = normalize(vW - cameraPosition); vec3 hz = mix(uHazeCol, uHazeSun, pow(max(dot(V, normalize(vec3(uSunDir.x, 0.0, uSunDir.z))), 0.0), 3.0)); c = mix(c, hz, 0.72); gl_FragColor = vec4(c, t.a);\n  #include <tonemapping_fragment>\n  #include <encodings_fragment>\n}' });
     const band = new THREE.Mesh(bg, bm); band.frustumCulled = false; band.renderOrder = -2; band.name = 'lbBand'; scene.add(band); LBG.band = band; STATS.draws++; }
 }
-function lbOutside() { lbTerrain(); lbTerrace(); lbParterre(); lbTrees(); lbLake(); lbReflInclude(); }
+// ---------- v67, after The Sound of Music: the glass gazebo at the end of the garden above the lake, swans, a rowing boat at the shore ----------
+function lbGazebo() {
+  const B = new Builder(), x = 16.5, z = -48.2, y = lbH(x, z) + 0.02, R = 2.1, H = 3.2, N = 8;
+  stdMat('lbGzW', { color: 0xf6f3ec, roughness: 0.55, tile: 1 }, { key: 'lbplain', noWet: true }); stdMat('lbGzR', { color: 0x5a6068, roughness: 0.6, tile: 1 }, { key: 'lbplain', noWet: true });
+  stdMat('lbGzG', { color: 0x1a2228, roughness: 0.08, metalness: 0.2, emissive: col(0xffc884), emissiveIntensity: 0, envMapIntensity: 1.2, tile: 1 }, { key: 'lbplain', noWet: true }); LB.gz = MATS.lbGzG;
+  const W = MATS.lbGzW, G = MATS.lbGzG, Rf = MATS.lbGzR;
+  B.add(cylG(R + 0.35, R + 0.45, 0.32, N), W, mtx(x, y + 0.16, z)); B.add(cylG(R + 0.6, R + 0.7, 0.16, N), W, mtx(x, y + 0.02, z));
+  for (let i = 0; i < N; i++) { const a0 = (i + 0.5) / N * TAU, a1 = (i + 1.5) / N * TAU, p0 = [x + Math.cos(a0) * R, z + Math.sin(a0) * R], p1 = [x + Math.cos(a1) * R, z + Math.sin(a1) * R], cx = (p0[0] + p1[0]) / 2, cz = (p0[1] + p1[1]) / 2, w = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]), ry = -Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
+    B.add(boxG(0.12, H, 0.12), W, mtx(p0[0], y + 0.32 + H / 2, p0[1]));
+    const door = i === 5; if (!door) { B.add(boxG(w - 0.1, 0.6, 0.08), W, mtx(cx, y + 0.62, cz, 0, ry, 0)); B.add(boxG(w - 0.14, H - 1.0, 0.02), G, mtx(cx, y + 0.92 + (H - 1.0) / 2, cz, 0, ry, 0)); }
+    else B.add(boxG(w - 0.14, H - 0.4, 0.02), G, mtx(cx, y + 0.32 + (H - 0.4) / 2, cz, 0, ry, 0));
+    for (const t of [0.33, 0.66]) { const q = [p0[0] + (p1[0] - p0[0]) * t, p0[1] + (p1[1] - p0[1]) * t]; B.add(boxG(0.04, H - (door ? 0.4 : 1.0), 0.05), W, mtx(q[0], y + (door ? 0.32 : 0.92) + (H - (door ? 0.4 : 1.0)) / 2, q[1], 0, ry, 0)); }
+    for (const hh of [1.55, 2.25]) B.add(boxG(w - 0.1, 0.04, 0.05), W, mtx(cx, y + 0.32 + hh, cz, 0, ry, 0));
+    B.add(boxG(w + 0.05, 0.22, 0.14), W, mtx(cx, y + 0.32 + H + 0.11, cz, 0, ry, 0)); }
+  B.add(cylG(0.25, R + 0.55, 1.5, N, true), Rf, mtx(x, y + 0.32 + H + 0.22 + 0.75, z)); B.add(cylG(R + 0.55, R + 0.55, 0.08, N), W, mtx(x, y + 0.32 + H + 0.26, z));
+  B.add(cylG(0.06, 0.25, 0.5, N), W, mtx(x, y + 0.32 + H + 1.72, z)); B.add(new THREE.SphereGeometry(0.1, 12, 8), W, mtx(x, y + 0.32 + H + 2.05, z));
+  for (let k = 0; k < 4; k++) B.add(boxG(1.0, 0.16, 0.42), W, mtx(x + Math.cos(5.5 / N * TAU) * (R + 0.95 + k * 0.3), y - 0.05 - k * 0.15, z + Math.sin(5.5 / N * TAU) * (R + 0.95 + k * 0.3), 0, -5.5 / N * TAU, 0));
+  B.add(cylG(R - 0.1, R - 0.1, 0.02, N), MATS.lbParq || W, mtx(x, y + 0.33, z));
+  B.build(scene, 'lbGazebo');
+}
+function lbSwans() {
+  stdMat('lbSwan', { color: 0xf8f7f2, roughness: 0.7, tile: 1 }, { key: 'lbplain', noWet: true }); stdMat('lbBeak', { color: 0xe06a1a, roughness: 0.5, tile: 1 }, { key: 'lbplain', noWet: true });
+  LBG.swans = []; for (let i = 0; i < 3; i++) { const g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(0.42, 14, 10), MATS.lbSwan); b.scale.set(0.65, 0.45, 1.0); b.position.y = 0.12; g.add(b);
+    const c = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 0.25, -0.3), new THREE.Vector3(0, 0.55, -0.42), new THREE.Vector3(0, 0.82, -0.38), new THREE.Vector3(0, 0.9, -0.5)]), n = new THREE.Mesh(new THREE.TubeGeometry(c, 12, 0.055, 6, false), MATS.lbSwan); g.add(n);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), MATS.lbSwan); h.position.set(0, 0.9, -0.52); g.add(h); const bk = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.12, 8), MATS.lbBeak); bk.rotation.x = -PI / 2 - 0.3; bk.position.set(0, 0.88, -0.62); g.add(bk);
+    g.position.y = LB.WL; scene.add(g); LBG.swans.push({ g, ph: i * 2.1, r: 18 + i * 6, cx: 22 - i * 9, cz: -82 - i * 7 }); } }
+function lbSwansUpdate(dt) { if (!LBG.swans) return; const t = ENV.time; for (const s of LBG.swans) { const a = t * 0.012 * (1 + s.ph * 0.1) + s.ph; s.g.position.set(s.cx + Math.cos(a) * s.r, LB.WL + 0.01 * Math.sin(t * 1.3 + s.ph), s.cz + Math.sin(a) * s.r * 0.5); s.g.rotation.y = -a + PI; } }
+function lbRowBoat() { const B = new Builder(), x = 9.0, z = -64.5, y = LB.WL + 0.02; stdMat('lbBoat', { color: 0x6a4a30, roughness: 0.6, tile: 1 }, { key: 'lbplain', noWet: true });
+  const sh = new THREE.Shape(); sh.moveTo(0, -1.6); sh.quadraticCurveTo(0.65, -0.6, 0.6, 1.4); sh.lineTo(-0.6, 1.4); sh.quadraticCurveTo(-0.65, -0.6, 0, -1.6);
+  const hull = new THREE.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }); hull.rotateX(-PI / 2); B.add(hull, MATS.lbBoat, mtx(x, y - 0.1, z, 0, 0.4, 0));
+  for (const dz of [-0.2, 0.6]) B.add(boxG(1.15, 0.04, 0.25), MATS.lbGzW, mtx(x + Math.sin(0.4) * dz, y + 0.26, z + Math.cos(0.4) * dz, 0, 0.4, 0)); B.build(scene, 'lbBoat'); }
+function lbOutside() { lbTerrain(); lbTerrace(); lbParterre(); lbTrees(); lbGazebo(); lbSwans(); lbRowBoat(); lbLake(); lbReflInclude(); }

@@ -6,8 +6,8 @@ const LB_LOOK = [
   { el: 30, ex: 1.0, gain: [1.06, 1.0, 0.9], lift: [0.008, 0.005, 0.001], gam: [0.97, 0.97, 0.99], sat: 1.1, con: 0.98, hz: 0.00022 },
   { el: 12, ex: 1.0, gain: [1.08, 1.0, 0.88], lift: [0.008, 0.005, 0.001], gam: [0.97, 0.97, 0.99], sat: 1.12, con: 0.98, hz: 0.00026 },
   { el: 3, ex: 0.85, gain: [1.1, 0.99, 0.86], lift: [0.01, 0.005, 0.002], gam: [0.97, 0.97, 0.99], sat: 1.12, con: 1.0, hz: 0.00032 },
-  { el: -3, ex: 1.05, gain: [1.06, 0.99, 0.93], lift: [0.008, 0.006, 0.012], gam: [1, 1, 1], sat: 1.1, con: 1.05, hz: 0.0003 },
-  { el: -10, ex: 1.55, gain: [1.04, 1.0, 0.96], lift: [0.004, 0.005, 0.012], gam: [1, 1, 1], sat: 1.06, con: 1.06, hz: 0.00025 }];
+  { el: -3, ex: 1.0, gain: [1.05, 0.99, 0.94], lift: [0.008, 0.006, 0.012], gam: [1, 1, 1], sat: 1.04, con: 1.04, hz: 0.0003 },
+  { el: -10, ex: 1.2, gain: [1.0, 0.98, 0.98], lift: [0.004, 0.005, 0.014], gam: [1.02, 1.02, 1.0], sat: 0.96, con: 1.05, hz: 0.00025 }];   // v67: the night was garish (Ollie)
 function lbLookAt(el) { const K = LB_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t);
   const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, j) => v + (b[k][j] - v) * f) : a[k] + (b[k] - a[k]) * f; return o; }
 function lbEnvPost(el, sd, dt) {
@@ -18,8 +18,12 @@ function lbEnvPost(el, sd, dt) {
   HALO_GRP.value.set(cand * 0.9 * fl, lamps * 0.9, 0, gal * 0.9);
   // how much direct sun comes in: the sun in front of the windows (they look along -Z) and high enough to clear the trees
   const sunIn = sstep(0.12, 0.55, -sd.z) * sstep(1, 9, el) * (1 - gloom), dayFill = D * (1 - 0.45 * sunIn) * (1 - 0.3 * gloom);
-  for (const P of PLIGHTS) { const on = P.grp === 9 ? dayFill : P.grp === 0 ? cand * fl : P.grp === 1 ? lamps : gal; P.L.intensity = on * P.mult; }
-  const M = MATS; if (M.lbShade) M.lbShade.emissiveIntensity = 0.05 + Math.max(lamps, gal) * 0.8; if (M.lbBulb) M.lbBulb.emissiveIntensity = 0.2 + 2.2 * Math.max(lamps, gal);
+  // v67 turn-down (Ollie: the night was garish and over-bright): the chandelier down to a glow, the sconces and lamps low and amber, so the room
+  // falls into warm pools of light with dark corners and the moonlit lake shows through the glass
+  const td = ENV.tdn || 0, tdK = { lbChand: lerp(0.75, 0.16, td), lbAlc: lerp(0.8, 0.5, td), lbPierL: lerp(0.8, 0.42, td), lbPierR: lerp(0.8, 0.42, td), lbDesk: lerp(0.9, 0.7, td), lbGal: lerp(0.85, 0.5, td) };
+  for (const P of PLIGHTS) { const on = P.grp === 9 ? dayFill : P.grp === 0 ? cand * fl : P.grp === 1 ? lamps : gal; P.L.intensity = on * P.mult * (P.grp === 9 ? 1 : lerp(1, tdK[P.k] || 1, dark)); if (P.grp !== 9) { if (!P.c0) P.c0 = P.L.color.clone(); P.L.color.copy(P.c0).lerp(_tdWarm, 0.15 * dark + 0.45 * td); } }
+  HALO_GRP.value.multiplyScalar(lerp(1, 0.75, td)); if (LB.gz) LB.gz.emissiveIntensity = 0.9 * sstep(-2, -7, el);
+  const M = MATS; if (M.lbShade) M.lbShade.emissiveIntensity = (0.05 + Math.max(lamps, gal) * 0.8) * lerp(1, 0.6, td); if (M.lbBulb) M.lbBulb.emissiveIntensity = (0.2 + 2.2 * Math.max(lamps, gal)) * lerp(1, 0.45, td);
   if (M.lbFlame) M.lbFlame.emissiveIntensity = (S.string ? 1 : 0) * 4.0 * fl; if (M.lbWax) M.lbWax.emissiveIntensity = cand * 0.25;
   const LK = lbLookAt(el); U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
   U.uHazeDen.value = LK.hz * (1 + ENV.dark * 3);
@@ -28,6 +32,7 @@ function lbEnvPost(el, sd, dt) {
 // ---------- per frame: the globe, the breeze on the lake, its reflection, holding the evening ----------
 function lbUpdate(dt) {
   const t = ENV.time; if (LBG.u) LBG.u.uGust.value = clamp(0.5 + 0.5 * Math.sin(t * 0.17) * Math.sin(t * 0.061 + 1.3) + 0.3 * Math.max(0, Math.sin(t * 0.43 + 2.0)) ** 6, 0, 1.2);
+  lbSwansUpdate(dt);
   if (LB.globe) { LB.globeV *= Math.exp(-dt * 0.35); LB.globe.rotation.y += (0.02 + LB.globeV) * dt; }
   if (LBG.refl && (!XR.on || (LB.fc = (LB.fc || 0) + 1) % 2 === 0)) lbReflStep();
   if (LB.auto && !ENV.sunset && ENV.hour > 21.5) ENV.rate = 0;
@@ -53,7 +58,11 @@ function lbSoundUpdate(t) { if (!LBS.fount) return; const day = sstep(-6, 6, ENV
 function lbSoundTick(t) { const N = LBS.next; if (!N) return;
   while (N.tick < t + 0.3) { lbClick(N.tick, N.k % 2 === 0); N.k++; N.tick += 1.0; }
   if (ENV.el > -4 && Math.random() < 0.1 * 0.45 * sstep(-4, 4, ENV.el)) { const a = rnd(-1.2, 1.2), r = rnd(10, 40); birdCall(t + 0.05, Math.sin(a) * r, rnd(1, 9), -4 - Math.cos(a) * r); }
-  if (ENV.el < -5 && t > N.owl) { lbOwl(t + 0.05); N.owl = t + rnd(50, 120); } }
+  if (ENV.el < -5 && t > N.owl) { lbOwl(t + 0.05); N.owl = t + rnd(50, 120); }
+  // (v67) the village church across the lake striking the hours, cowbells on the far slopes by day, the lake steamer's horn now and then
+  const c = LBS.c; { const h = Math.floor(ENV.hour); if (h !== N.hour) { if (N.hour !== undefined) { const p = sndPanner(900, 40, -1500, 400); p.connect(LBS.out); kitBell(c, p, t + 0.4, 262, ((h + 11) % 12) + 1, 2.8, 0.045); } N.hour = h; } }
+  if (ENV.el > 0 && t > (N.cow || 0)) { if (N.cow) { const p = sndPanner(rnd(-900, 900), 120, rnd(-1600, -1300), 300); p.connect(LBS.out); for (let i = 0; i < 4; i++) kitBell(c, p, t + 0.1 + i * rnd(0.3, 0.9), rnd(700, 1100), 1, 1, 0.012); } N.cow = t + rnd(12, 40); }
+  if (t > (N.horn || 0)) { if (N.horn) { const p = sndPanner(rnd(-1500, 1500), 0, -1000, 500); p.connect(LBS.out); const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 185; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; const g = c.createGain(); env(g, t + 0.1, 0.2, 0.03, 2.6); o.connect(lp); lp.connect(g); g.connect(p); o.start(t + 0.1); o.stop(t + 3.0); } N.horn = t + rnd(300, 700); } }
 // ---------- viewpoints ----------
 function lbSeatOf(S) { const l = Math.hypot(S.dx, S.dz), ux = S.dx / l, uz = S.dz / l; return { x: S.x - ux * 0.06, z: S.z - uz * 0.06, ux, uz }; }
 function lbSpots() { const bl = lbSeatOf(LB.seatBlue), ro = lbSeatOf(LB.seatRose), db = { x: -5.59, z: 3.85, top: 0.53 }; return [
@@ -89,6 +98,7 @@ defineLoc({
     if (!SCENV.QA) { ENV.sunset = null; ENV.hour = 16.0; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look and tap the floor to walk. Tap the candles or a lamp to switch them, and the globe to spin it. ',
   groupNames: { string: 'Chandelier and candles', lanterns: 'Desk lamp', barlamps: 'Gallery lamp' }, sunsetLede: 'Sit in the blue bergère at the centre window and watch the October sun go down over the lake.', music: 'none', ambience: 'garden', quiet: true,
+  turnDown: { msg: 'Turn-down: the chandelier low, the lamps amber, candles' },
   soundInit: (c, loop) => lbSoundInit(c, loop), soundUpdate: t => lbSoundUpdate(t), soundTick: t => lbSoundTick(t), action: act => lbAction(act),
   plights: [['lbDay1', 12, 9, 0.36, 0xfff1dc], ['lbDay2', 11, 9, 0.26, 0xfff1dc], ['lbChand', 11, 0, 1.3, 0xffc078], ['lbAlc', 4.2, 0, 0.7, 0xffb868], ['lbPierL', 3.4, 0, 0.55, 0xffb868], ['lbPierR', 3.4, 0, 0.55, 0xffb868], ['lbDesk', 4.0, 1, 0.65, 0xffc890], ['lbGal', 3.8, 3, 0.65, 0xffc890]],
   envPost: (el, sd, dt) => lbEnvPost(el, sd, dt), qaKeys: [['hall', [0, 10.9]], ['window', [1.4, 2.7]], ['daybed', [-4.4, 4.1]], ['study', [-0.7, 8.7]]], qaWalk: [0, 10.9],
