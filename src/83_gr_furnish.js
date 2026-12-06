@@ -1,16 +1,23 @@
 // ===================== 83 THE GRAND RIAD: FURNISHING (the iwan's banquette, tea tray and lanterns, the citrus trees, the hanging lanterns and their light, the salon, the roof terrace) =====================
 // ---------- small pieces ----------
 function grCushion(B, mat, x, y, z, w, h, d, ry, rx, rz) { B.add(grRB(w, h, d, Math.min(h, d) * 0.45, 3), mat, mtx(x, y, z, rx || 0, ry || 0, rz || 0)); }
+// v67 (Ollie: cushions sometimes sink into the sofas): a cushion that rests on a seat (top sy) and leans back by lean (radians) against a backrest
+// whose front is the vertical plane dot(P, back) = bp (back = unit [x, z] towards the backrest). Its pose is worked out from its own vertices:
+// the lowest sits 6 mm into the seat, the furthest back 4 mm short of the backrest, so nothing passes through. w wide, h tall, d thick
+function grRest(B, mat, x, z, w, h, d, sy, back, bp, lean, spin, puffy) {
+  const g = puffy ? kitPillowG(w, h, d) : grRB(w, h, d, Math.min(h, d) * 0.45, 3), m = new THREE.Matrix4().makeRotationY(Math.atan2(back[0], back[1]) + (spin || 0)).multiply(new THREE.Matrix4().makeRotationX(lean));
+  const p = g.attributes.position, v = new THREE.Vector3(); let lo = 1e9, far = -1e9;
+  for (let i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i).applyMatrix4(m); lo = Math.min(lo, v.y); far = Math.max(far, v.x * back[0] + v.z * back[1]); }
+  const k = bp === null ? 0 : bp - 0.004 - far - (x * back[0] + z * back[1]); m.setPosition(x + back[0] * k, sy - 0.006 - lo, z + back[1] * k); B.add(g, mat, m); }
 // a citrus tree in a big green Tamegroute pot: lathe pot, bark trunk, a crown of small leaf cards cut from Ollie's orange tree, real oranges
 function grCitrus(B, x, y, z, s, seed) { const M = MATS, R = grRng(seed || 7), P = kitP(B, x, y, z, R() * TAU);
   // the pot: open at the top, its inner wall going down to the soil (a closed lathe top sat on the soil and z-fought)
   P(latheG([[0, 0], [0.22, 0], [0.26, 0.04], [0.33, 0.2], [0.36, 0.38], [0.34, 0.52], [0.3, 0.58], [0.34, 0.6], [0.35, 0.64], [0.3, 0.645], [0.285, 0.6], [0.275, 0.5]].map(p => [p[0] * s, p[1] * s]), 28), M.grGlaze, 0, 0, 0);
   P(new THREE.CircleGeometry(0.282 * s, 24).rotateX(-PI / 2), M.grSoil || M.grDark, 0, 0.545 * s, 0);
-  const th = 0.55 * s, top = th + 0.95 * s; P(lbTubeLike([[0, th, 0], [0.02 * s, th + 0.45 * s, 0.01 * s], [-0.01 * s, top, 0.02 * s]], [0.045 * s, 0.03 * s]), M.grBark, 0, 0, 0);
-  // the crown: Ollie's orange tree's whole crown (its natural cut-out edge) on four crossed planes, 45 degrees apart
-  const w = 1.36 * s, h = 0.93 * s, cy = top - 0.2 * s + h / 2;
-  for (let i = 0; i < 4; i++) P(planeUV(w, h, [0.03, 0.355, 0.97, 0.995]), M.grOrangeC, 0, cy, 0, 0, i * PI / 4 + R() * 0.2, 0);
-  aoBlob(x, z, 0.42 * s, 0.42 * s, 0.5); return { x, z, top: cy + h / 2 }; }
+  // v67: the tree in 3-D (Ollie: no flat plants up close; it was Ollie's orange tree's crown on four crossed planes): trunk, branches,
+  // a round crown of glossy leaves and oranges
+  const sy = 0.545 * s, h = 1.69 * s, cy = sy + h - 0.6 * s; kitShrub(B, x, y + sy, z, { kind: 'citrus', h, r: 0.6 * s, n: 1500, fs: s, seed: R() * 6 });
+  aoBlob(x, z, 0.42 * s, 0.42 * s, 0.5); return { x, z, top: y + sy + h }; }
 function lbTubeLike(pts, r, seg, rad) { const c = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(p[0], p[1], p[2]))), n = seg || 16, k = rad || 8, g = new THREE.TubeGeometry(c, n, 1, k, false);
   const p = g.attributes.position; for (let i = 0; i <= n; i++) { const t = i / n, rr = Array.isArray(r) ? lerp(r[0], r[1], t) : r, cp = c.getPointAt(t); for (let j = 0; j <= k; j++) { const q = i * (k + 1) + j; p.setXYZ(q, cp.x + (p.getX(q) - cp.x) * rr, cp.y + (p.getY(q) - cp.y) * rr, cp.z + (p.getZ(q) - cp.z) * rr); } }
   g.computeVertexNormals(); return g; }
@@ -97,13 +104,13 @@ function grIwanFurnish() {
     B.add(grRB(x1 - x0, 0.16, z1 - z0, 0.05, 3), M.grSabra, mtx((x0 + x1) / 2, 0.345, (z0 + z1) / 2)); };
   run(-I.a, I.a, zb - sd, zb); for (const s of [-1, 1]) run(Math.min(s * I.a, s * (I.a - 0.62)), Math.max(s * I.a, s * (I.a - 0.62)), d1 + 0.5, zb - sd);
   // back cushions along the back wall and the sides
-  for (let i = 0; i < 4; i++) { const x = -I.a + 0.36 + i * (2 * I.a - 0.72) / 3; grCushion(B, M.grDam, x, 0.7, zb - 0.13, 0.6, 0.52, 0.2, 0, -0.12, 0); }
-  for (const s of [-1, 1]) for (const z of [d1 + 0.85, d1 + 1.35]) grCushion(B, M.grDam, s * (I.a - 0.13), 0.7, z, 0.2, 0.5, 0.58, 0, 0, s * 0.1);
+  const st = 0.425;   // the mattresses' top
+  for (let i = 0; i < 4; i++) { const x = -I.a + 0.36 + i * (2 * I.a - 0.72) / 3; grRest(B, M.grDam, x, zb - 0.2, 0.6, 0.52, 0.2, st, [0, 1], zb, 0.12, 0); }
+  for (const s of [-1, 1]) for (const z of [d1 + 0.85, d1 + 1.35]) grRest(B, M.grDam, s * (I.a - 0.2), z, 0.58, 0.5, 0.2, st, [s, 0], I.a, 0.1, 0);
   // hero cushions: ivory silk with gold, oxblood velvet, the sabra stripe, propped in front of the back cushions and at the corners
-  const hc = [[M.grSilk, -0.55, 0.62, zb - 0.32, 0.44, 0.44, 0.13, 0.15, -0.3], [M.grVel, 0.52, 0.62, zb - 0.32, 0.44, 0.44, 0.13, -0.2, -0.28], [M.grSabra, -1.0, 0.6, zb - 0.36, 0.38, 0.38, 0.12, 0.5, -0.25],
-    [M.grVel, 1.02, 0.6, zb - 0.36, 0.38, 0.38, 0.12, -0.5, -0.25], [M.grSilk, 0.0, 0.58, zb - 0.38, 0.36, 0.3, 0.12, 0.05, -0.2]];
-  for (const [m, x, y, z, w, h, d, ry, rx] of hc) grCushion(B, m, x, y, z, w, h, d, ry, rx, 0);
-  for (const s of [-1, 1]) grCushion(B, s < 0 ? M.grVel : M.grSilk, s * (I.a - 0.3), 0.58, d1 + 1.1, 0.36, 0.36, 0.12, s * 1.25, -0.25, 0);
+  const hc = [[M.grSilk, -0.55, 0.44, 0.44, 0.15, -0.15], [M.grVel, 0.52, 0.44, 0.44, 0.15, 0.2], [M.grSabra, -1.0, 0.38, 0.38, 0.13, -0.5], [M.grVel, 1.02, 0.38, 0.38, 0.13, 0.5], [M.grSilk, 0.0, 0.36, 0.3, 0.13, -0.05]];
+  for (const [m, x, w, h, d, sp] of hc) grRest(B, m, x, zb - 0.4, w, h, d, st, [0, 1], zb - 0.205 - Math.abs(sp) * 0.12, 0.3, sp, true);
+  for (const s of [-1, 1]) grRest(B, s < 0 ? M.grVel : M.grSilk, s * (I.a - 0.4), d1 + 1.1, 0.36, 0.36, 0.13, st, [s, 0], I.a - 0.205, 0.28, -s * 0.3, true);
   // a bolster at each end of the back run
   for (const s of [-1, 1]) { const g = cylG(0.11, 0.11, 0.55, 18); g.rotateZ(PI / 2); grUV(g); B.add(g, M.grDam, mtx(s * (I.a - 0.36), 0.54, zb - 0.6, 0, s * 0.25, 0)); }
   // the Rabat carpet, the tray table on its folding cedar stand, the tea service, candles
@@ -169,7 +176,7 @@ function grSalon() {
     grBox(x - 0.42, x + 0.42, 0.06, 0.3, z - L / 2, z + L / 2, M.grCedar); B.add(grRB(0.8, 0.16, L, 0.05), M.grDam, mtx(x, 0.38, z));
     B.add(grRB(0.2, 0.55, L, 0.07), M.grDam, mtx(x + s * 0.32, 0.72, z, 0, 0, -s * 0.12));
     for (const e of [-1, 1]) B.add(grRB(0.8, 0.3, 0.16, 0.06), M.grDam, mtx(x, 0.58, z + e * (L / 2 - 0.08)));
-    for (const [dz, m, ry] of [[-0.8, M.grVel, 0.15], [-0.2, M.grSilk, -0.1], [0.42, M.grSabra, 0.1], [0.95, M.grVel, -0.18]]) grCushion(B, m, x + s * 0.18, 0.68, z + dz, 0.14, 0.42, 0.42, ry, 0, s * 0.25);
+    for (const [dz, m, ry] of [[-0.8, M.grVel, 0.15], [-0.2, M.grSilk, -0.1], [0.42, M.grSabra, 0.1], [0.95, M.grVel, -0.18]]) grRest(B, m, x, z + dz, 0.42, 0.42, 0.15, 0.46, [s, 0], s * x + 0.205, 0.3, ry, true);
     colRect(x, z, 0.45, L / 2, 0, 'sofa'); aoBlob(x, z, 0.5, L / 2 + 0.1, 0.5); }
   { const g = new THREE.PlaneGeometry(2.4, 3.2); g.rotateX(-PI / 2); B.add(g, M.grKilim, mtx(0, 0.006, zc)); }
   // a brass tray table in the middle, a bowl of oranges on it

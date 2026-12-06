@@ -129,7 +129,19 @@ function grSoundTick(t) { const N = GRS.next; if (!N || GR.listen) return; const
   if (t > N.swift && el > -3 && GR.swiftP) { const p = GR.swiftP[Math.floor(Math.random() * GR.swiftP.length)], a = p.ph + ENV.time * p.w; const n = 1 + Math.floor(Math.random() * 3);
     for (let i = 0; i < n; i++) grSwift(t + 0.05 + i * (0.15 + Math.random() * 0.3), p.cx + Math.cos(a) * p.r, p.h, p.cz + Math.sin(a) * p.r); N.swift = t + 4 + Math.random() * 9; }
   if (t > N.bird && el > 0 && el < 40) { const tr = GR.trees && GR.trees[Math.floor(Math.random() * 2)]; if (tr && Math.random() < 0.7) birdCall(t + 0.05, tr.x, tr.top - 0.3, tr.z); N.bird = t + 3 + Math.random() * 7; }
-  if (t > N.cricket && el < -4) { grCricket(t + 0.05); N.cricket = t + 0.7 + Math.random() * 1.6; } }
+  if (t > N.cricket && el < -4) { grCricket(t + 0.05); N.cricket = t + 0.7 + Math.random() * 1.6; }
+  // (v67) rarer things beyond the walls: a moped down a derb, a dog, a neighbour's oud after dark, a far-off wedding's drums and ululation
+  const c = GRS.c, out = (x, y, z, r) => { const p = sndPanner(x, y, z, r); p.connect(SND.amb); return p; };
+  if (t > (N.moto || 0)) { if (N.moto) { const a = rnd(0, TAU), p = out(Math.cos(a) * 40, 2, Math.sin(a) * 40, 25); kitMoped(c, p, t + 0.1, [[Math.cos(a) * 60, Math.sin(a) * 60], [Math.cos(a + 0.8) * 35, Math.sin(a + 0.8) * 35], [Math.cos(a + 1.6) * 60, Math.sin(a + 1.6) * 60]], rnd(7, 11), 0.02); } N.moto = t + rnd(70, 200); }
+  if (t > (N.dog || 0)) { if (N.dog) kitDog(c, out(rnd(-150, 150), 8, rnd(-150, 150), 60), t + 0.1, 0.015); N.dog = t + rnd(150, 400); }
+  if (t > (N.oud || 0)) { if (N.oud && el < -4) kitPluck(c, out(rnd(-30, 30), 9, rnd(25, 45), 15), t + 0.2, 0.018); N.oud = t + rnd(100, 260); }
+  if (t > (N.drum || 0)) { if (N.drum && el < -6) grDrums(t + 0.2); N.drum = t + rnd(400, 900); } }
+// a wedding somewhere across the medina: frame drums in a 6/8 lilt for half a minute, a burst of ululation
+function grDrums(t) { const c = GRS.c, a = rnd(0, TAU), p = sndPanner(Math.cos(a) * 400, 20, Math.sin(a) * 400, 200); p.connect(SND.amb); const D = 28;
+  for (let i = 0, tt = t; tt < t + D; i++) { const acc = i % 6 === 0 ? 1 : i % 3 === 0 ? 0.7 : 0.4, o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(110, tt); o.frequency.exponentialRampToValueAtTime(60, tt + 0.12);
+    const g = c.createGain(); env(g, tt, 0.004, 0.05 * acc, 0.16); o.connect(g); g.connect(p); o.start(tt); o.stop(tt + 0.2); tt += 0.19; }
+  for (let k = 0; k < 3; k++) { const t0 = t + 6 + k * 0.3, o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 1150; const l = c.createOscillator(); l.frequency.value = 14; const lg = c.createGain(); lg.gain.value = 160; l.connect(lg); lg.connect(o.frequency);
+    const g = c.createGain(); env(g, t0, 0.05, 0.008, 2.2); o.connect(g); g.connect(p); o.start(t0); o.stop(t0 + 2.4); l.start(t0); l.stop(t0 + 2.4); } }
 // ---------- viewpoints and the tour (about 20 s a stop; the gallery and the roof are reached by a cut) ----------
 function grSpots() { const S = GR.seat, b = GR.bed, ey = GR.RY + 0.47 + 0.75; return [
   { id: 'gr-court', name: 'The courtyard', cap: 'Standing in the courtyard in front of the iwan: the fountain, the arcades and the cedar galleries all round, the open sky above.', p: [0, 2.55], look: [0, 1.5, -4] },
@@ -163,7 +175,7 @@ defineLoc({
       { room: 2, o: [-1.0, 0, -5.8], u: [2.0, 0, 0], v: [0, 3.6, 0], k: 0.6 }],
     gamma: 0.7, lo: 0.36, hi: 1.7, ao: 0.42, aoR: 0.34, aoMin: 0.45 },
   site: { x0: -6, z0: -13, x1: 6, z1: 7 }, nav: { x0: -5.3, z0: -12.5, res: 0.1, nx: 106, nz: 190 }, plan: { x0: -11, z0: -34.5, x1: 11, z1: 11 },
-  spotIds: ['gr-court', 'gr-seat', 'gr-fountain', 'gr-gallery', 'gr-salon', 'gr-roof'], surfaceY: () => 0, walkable: (x, z) => grWalk(x, z),
+  spotIds: ['gr-court', 'gr-seat', 'gr-fountain', 'gr-gallery', 'gr-salon', 'gr-roof'], turnDown: { el0: -8, el1: -11, msg: 'Turn-down: the chandelier low, the lanterns soft and warm' }, surfaceY: () => 0, walkable: (x, z) => grWalk(x, z),
   stages: [['Unpacking the zellige', 8, () => grTexLoad()],
     ['Carving the plaster', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); grMats(); physSkyInit(); }],
     ['Raising the arcades', 12, () => { grCovers(); grArcades(); grGalleries(); grWalls(); grIwan(); grSalonWall(); grFountain(); grMass(); grRoof(); grColliders(); }],

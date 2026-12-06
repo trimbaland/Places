@@ -228,7 +228,7 @@ function kitShrub(B, x, y, z, o) { kitFlMats(); const M = MATS, G = [], L = [], 
     const n = o.n || (ol ? 1500 : 800); for (let i = 0; i < n; i++) { const t = rn(), a = Math.acos(1 - 2 * rn()) , az = rn() * TAU, rr = r * (0.55 + 0.45 * Math.cbrt(t)), sy = ol ? 0.78 : 0.9;
       const d = [Math.sin(a) * Math.cos(az), Math.cos(a) * sy, Math.sin(a) * Math.sin(az)], q = [x + d[0] * rr, cy + d[1] * rr, z + d[2] * rr]; if (q[1] < y + (cy - y) * 0.55) continue;
       const dl = [d[0] + (rn() - 0.5) * 1.2, d[1] + (rn() - 0.5) * 1.2 + 0.2, d[2] + (rn() - 0.5) * 1.2];
-      if (ol) leaf(q, dl, 0.075 * (0.8 + rn() * 0.4), 0.55, [0.26, 0.32, 0.2], [0.52, 0.58, 0.46]); else leaf(q, dl, 0.07 * (0.8 + rn() * 0.4), 0.85, [0.06, 0.2, 0.05], [0.14, 0.34, 0.1]); }
+      if (ol) leaf(q, dl, 0.075 * (0.8 + rn() * 0.4), 0.55, [0.26, 0.32, 0.2], [0.52, 0.58, 0.46]); else leaf(q, dl, 0.085 * (0.8 + rn() * 0.4), 0.95, [0.05, 0.18, 0.04], [0.13, 0.33, 0.09]); }
     if (ol) for (let i = 0; i < 26; i++) { const e = tops[i % tops.length]; rod(e, [e[0] + (rn() - 0.5) * r * 0.7, e[1] + (rn() - 0.2) * r * 0.5, e[2] + (rn() - 0.5) * r * 0.7], 0.004 * h); }
     if (!ol) { const fr = o.fruit === undefined ? 14 : o.fruit; for (let i = 0; i < fr; i++) { const a = 0.6 + rn() * 1.6, az = rn() * TAU, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], g = new THREE.SphereGeometry(0.035 * (o.fs || 1), 8, 6);
       L.push(kitColG(g, new THREE.Matrix4().makeTranslation(x + d[0] * r * 0.93, cy + d[1] * r * 0.9, z + d[2] * r * 0.93), [0.85, 0.38, 0.04], [0.98, 0.58, 0.1], 0.15)); } } }
