@@ -3,7 +3,7 @@
 # spec: { "out": "/home/claude/places/src/50_x_tex_data.js", "var": "XX_TEXP", "title": "50 X PHOTO TILES (...)",
 #         "sheets": [ { "file": "/mnt/user-data/uploads/abc-image.png", "tiles": ["a", "b", ... nine names, null to skip], ["cols"/"rows": [[0,416],[419,835],[838,1254]] to override the gutter search] } ],
 #         "tiles": { "a": { "mode": "seamless", ... }, ... } }
-# per sheet, "boxes": [[x0, y0, x1, y1], ...] (one per tile) instead of the 3x3 gutter search; spec "copy" / "extra" add tiles (see the end)
+# per sheet, "inset": px trimmed off each cell (default 3; 10 if the tiles show a light line at their edges), "boxes": [[x0, y0, x1, y1], ...] (one per tile) instead of the 3x3 gutter search; spec "copy" / "extra" add tiles (see the end)
 # modes (keys in brackets are optional):
 #   seamless  tileable in both directions          [size 512, px/py true or period, plo 30, flat 0.5, wrap both|x|y|none, crop, q 80]
 #   raw       used as it is (paintings, a whole rug) [crop, trim (cut a white margin), w, h, q 82]
@@ -50,7 +50,8 @@ def split(sheet):
     for j, (y0, y1) in enumerate(ys):
         for i, (x0, x1) in enumerate(xs):
             n = sheet['tiles'][j * 3 + i]
-            if n: im.crop((x0 + 3, y0 + 3, x1 - 3, y1 - 3)).save(f'raw_{n}.png')
+            k = sheet.get('inset', 3)   # px cut off each cell's sides: AI sheets' gutters bleed a light line into the tiles (v66: 10)
+            if n: im.crop((x0 + k, y0 + k, x1 - k, y1 - k)).save(f'raw_{n}.png')
     print(os.path.basename(sheet['file']), 'cols', xs, 'rows', ys)
 def seamless(n, o):
     a, info = process(n, size=o.get('size', 512), crop=o.get('crop'), px=o.get('px'), py=o.get('py'), plo=o.get('plo', 30), flat=o.get('flat', 0.5), wrap=o.get('wrap', 'both'))

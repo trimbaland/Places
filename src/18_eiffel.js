@@ -51,15 +51,15 @@ float eMask(vec2 p, float hw, float kind) {
   float arch = 1.0 - eAA(length(vec2((fract(um / 4.6) - 0.5) * 4.6, max(yb - 0.6, 0.0) * 1.2)), 1.5, fa + 1e-4) * (1.0 - step(2.2, yb));
   float rail = mix(1.0, 0.45 + 0.55 * eBars(um, 0.9, 0.08, fu), step(hb - 1.1, yb));
   float band = 0.96 * mix(1.0, arch, step(80.0, 200.0 - y) * step(y, 90.0)) * rail;
-  return kind < 0.5 ? lattice : (kind < 1.5 ? band : (kind < 2.5 ? 0.95 : 0.98));
+  return kind < 0.5 ? lattice : (kind < 1.5 ? band : (kind < 2.5 ? 0.95 : (kind < 3.5 ? 0.98 : 1.0)));
 }
 // the sparkle: a scatter of small white flashes over the whole ironwork, re-dealt ten times a second
 float eSpark(vec2 p, float hw) { vec2 q = vec2(p.x * hw, p.y) / 1.6, c = floor(q), f = fract(q) - 0.5; float h = eHash(c + floor(uTimeX * 10.0) * 0.731);
   float fq = max(fwidth(q.x), fwidth(q.y)), r = length(f), dot1 = 1.0 - smoothstep(0.3 - fq, 0.3 + fq, r); dot1 = mix(0.4, dot1, smoothstep(0.6, 1.6, 1.0 / max(fq, 1e-4)));
   return step(0.94, h) * dot1; }
 `;
-const EIF_EMIT = `{ float yy = clamp(vUv.y / 300.0, 0.0, 1.0), band = step(0.5, vKind) * step(vKind, 1.5);
-  totalEmissiveRadiance += vec3(1.0, 0.46, 0.12) * uGold * (0.2 + 0.18 * (1.0 - yy) + 0.16 * band);
+const EIF_EMIT = `{ float yy = clamp(vUv.y / 300.0, 0.0, 1.0), band = step(0.5, vKind) * step(vKind, 1.5), gz = step(3.5, vKind), gum = vUv.x * vHW, mul = eBars(gum, 1.6, 0.07, fwidth(gum)) + eBars(vUv.y, 2.6, 0.06, fwidth(vUv.y));
+  totalEmissiveRadiance += vec3(1.0, 0.46, 0.12) * uGold * (0.2 + 0.18 * (1.0 - yy) + 0.16 * band) * (1.0 - gz) + vec3(1.0, 0.7, 0.4) * uGold * gz * clamp(1.0 - mul, 0.0, 1.0) * 1.1;
   float spk = eSpark(vUv, vHW) * uSpark; totalEmissiveRadiance += vec3(9.0, 9.0, 10.0) * spk; diffuseColor.a = max(diffuseColor.a, spk * 0.95); }`;
 function eiffelTower(o) {
   const pos = [], uv = [], hwA = [], kA = [], idx = [];
@@ -70,12 +70,20 @@ function eiffelTower(o) {
       quad(P(r0, -1), P(r0, 1), P(r1, 1), P(r1, -1), -1, 1, r0.y, r1.y, r0.hw, r1.hw, kind); } } };
   const LC = y => eifInterp(EIF.ly, EIF.lc, y), LH = y => eifInterp(EIF.ly, EIF.lh, y), SH = y => eifInterp(EIF.sy, EIF.sh, y);
   const legY = []; for (let y = 0; y < 116; y += (y < 57.6 ? 4.8 : 5.8)) legY.push(Math.min(y, 116)); if (legY[legY.length - 1] !== 116) legY.push(116);
+  // (v66) solid parts first, so the ironwork blends over them: the glazed pavilions and restaurants inside the platforms (kind 4: glass with
+  // mullions, lit warm after dark), the platforms' undersides (seen from below the first floor), the enclosed top deck
+  const floor = (y, ho, hi) => { for (let f = 0; f < 4; f++) { const a = f * PI / 2, nx = Math.cos(a), nz = Math.sin(a), tx = -nz, tz = nx, P = (h, sd) => [nx * h + tx * h * sd, y, nz * h + tz * h * sd]; quad(P(hi, -1), P(hi, 1), P(ho, 1), P(ho, -1), -1, 1, y, y, hi, ho, 3); } };
+  column([{ y: 57.9, x: 0, z: 0, hw: 30.5 }, { y: 63.4, x: 0, z: 0, hw: 30.5 }], 4); floor(57.6, 35.4, 15.5);
+  column([{ y: 116.0, x: 0, z: 0, hw: 17.4 }, { y: 121.2, x: 0, z: 0, hw: 17.4 }], 4); floor(115.7, 20.6, 8.5);
+  column([{ y: 276.3, x: 0, z: 0, hw: 8.3 }, { y: 280.6, x: 0, z: 0, hw: 8.3 }], 4);
   // the legs (they lean in along the curve), the shaft, the platform bands, the campanile
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) column(legY.map(y => ({ y, x: sx * LC(y), z: sz * LC(y), hw: LH(y) })), 0);
   const shY = []; for (let y = 116; y <= 276; y += 8) shY.push(y); if (shY[shY.length - 1] !== 276) shY.push(276);
   column(shY.map(y => ({ y, x: 0, z: 0, hw: SH(y) })), 0);
   column([{ y: 57.6, x: 0, z: 0, hw: 35.4 }, { y: 64.0, x: 0, z: 0, hw: 35.4 }], 1); column([{ y: 115.7, x: 0, z: 0, hw: 20.6 }, { y: 120.5, x: 0, z: 0, hw: 20.6 }], 1);
   column([{ y: 276, x: 0, z: 0, hw: 9.3 }, { y: 280.8, x: 0, z: 0, hw: 9.3 }], 1);
+  // railings round the first and second floors and the open deck at the top
+  column([{ y: 64.0, x: 0, z: 0, hw: 34.9 }, { y: 66.3, x: 0, z: 0, hw: 34.9 }], 1); column([{ y: 120.5, x: 0, z: 0, hw: 20.3 }, { y: 122.6, x: 0, z: 0, hw: 20.3 }], 1); column([{ y: 280.8, x: 0, z: 0, hw: 9.8 }, { y: 283.4, x: 0, z: 0, hw: 9.8 }], 1);
   column([{ y: 280.8, x: 0, z: 0, hw: 4.6 }, { y: 288, x: 0, z: 0, hw: 4.1 }, { y: 293, x: 0, z: 0, hw: 3.0 }, { y: 300, x: 0, z: 0, hw: 1.3 }], 3);
   // the four arches under the first floor, on the legs' outer faces, with lattice spandrels up to the platform
   for (let f = 0; f < 4; f++) { const a = f * PI / 2, nx = Math.cos(a), nz = Math.sin(a), tx = -nz, tz = nx, N = 20, ay = t => 10 + 29 * Math.sin(t), au = t => -34 * Math.cos(t);
@@ -91,11 +99,15 @@ function eiffelTower(o) {
   const m = stdMat('eif2', { color: 0x5e4a36, roughness: 0.7, metalness: 0.15, envMapIntensity: 0.06, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: wt, tile: 1, cast: false, receive: false },
     { noWet: true, key: 'eif2', vertPars: 'attribute float aHW; attribute float aKind; varying float vHW; varying float vKind;\n', vertMain: 'vHW = aHW; vKind = aKind;', fragPars: EIF_GLSL,
       extraUniforms: { uTimeX: SHU.uTime, uGold: U.gold, uSpark: U.spark, uHazeMul: { value: o.haze === undefined ? 0.5 : o.haze } },
-      afterMap: 'diffuseColor.a *= eMask(vUv, vHW, vKind); diffuseColor.rgb *= mix(0.86, 1.14, clamp(vUv.y / 280.0, 0.0, 1.0)) * (vKind > 0.5 && vKind < 1.5 ? 0.85 : 1.0);', afterEmissive: EIF_EMIT });
+      afterMap: 'diffuseColor.a *= eMask(vUv, vHW, vKind); diffuseColor.rgb *= mix(0.86, 1.14, clamp(vUv.y / 280.0, 0.0, 1.0)) * (vKind > 0.5 && vKind < 1.5 ? 0.85 : 1.0); { float gz = step(3.5, vKind), gum = vUv.x * vHW, mul = clamp(eBars(gum, 1.6, 0.07, fwidth(gum)) + eBars(vUv.y, 2.6, 0.06, fwidth(vUv.y)), 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.07, 0.085, 0.1), vec3(0.3, 0.25, 0.2), mul), gz); }', afterEmissive: EIF_EMIT });
   m.extensions = { derivatives: true };
   const root = new THREE.Group(); root.position.set(o.x, o.y, o.z); root.rotation.y = o.ry || 0; root.name = 'eiffel';
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 2; mesh.frustumCulled = false; mesh.name = 'eiffelTower'; mesh.userData.noEnv = true; root.add(mesh);
-  const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.3, 30, 8), stdMat('eif2Ant', { color: 0x8a8580, roughness: 0.5, tile: 1, cast: false }, { noWet: true })); ant.position.set(0, 315, 0); ant.userData.noEnv = true; root.add(ant);
+  // the masts at the top: the main antenna and a cluster of thinner ones, a ring of dishes on the campanile
+  { const L = [], c = (r0, r1, h, x, y, z) => { const q = new THREE.CylinderGeometry(r0, r1, h, 8); q.translate(x, y + h / 2, z); L.push(q); };
+    c(0.5, 1.3, 30, 0, 300, 0); c(0.18, 0.3, 11, 1.5, 300, 0.8); c(0.15, 0.25, 8, -1.3, 300, 1.2); c(0.15, 0.25, 9.5, -0.9, 300, -1.4); c(0.12, 0.2, 6, 1.2, 300, -1.3); c(2.2, 2.2, 0.5, 0, 300, 0);
+    for (let k = 0; k < 6; k++) { const a = k / 6 * TAU, q = new THREE.CylinderGeometry(0.55, 0.55, 0.18, 10); q.rotateZ(PI / 2); q.rotateY(-a); q.translate(Math.cos(a) * 2.6, 289 + (k % 2) * 3, Math.sin(a) * 2.6); L.push(q); }
+    const ant = new THREE.Mesh(mergeGeos(L), stdMat('eif2Ant', { color: 0x8a8580, roughness: 0.5, tile: 1, cast: false }, { noWet: true })); ant.userData.noEnv = true; root.add(ant); }
   // the lighthouse at the top: a warm lamp house, and the beacon's two beams (each two crossed planes) sweeping round
   const lampM = stdMat('eif2Lamp', { color: 0xfff2d8, emissive: col(0xffd9a0), emissiveIntensity: 0, roughness: 0.4, tile: 1, cast: false }, { noWet: true });
   const lamp = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 3.2, 12), lampM); lamp.position.set(0, 296, 0); lamp.userData.noEnv = true; root.add(lamp);

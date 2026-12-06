@@ -15,7 +15,8 @@
     "damaskG",
     "stripeG",
     "calac"
-   ]
+   ],
+   "inset": 10
   },
   {
    "file": "/mnt/user-data/uploads/520a8c88-image.png",
@@ -29,7 +30,8 @@
     "planter",
     "bateau",
     "mosaic"
-   ]
+   ],
+   "inset": 10
   },
   {
    "file": "/mnt/user-data/uploads/a6608e3a-image.png",
@@ -43,7 +45,8 @@
     "deco",
     "balus",
     "litWin"
-   ]
+   ],
+   "inset": 10
   },
   {
    "file": "/mnt/user-data/uploads/9a650814-image.png",
@@ -57,7 +60,8 @@
     "leatherI",
     "porc",
     "mounts"
-   ]
+   ],
+   "inset": 10
   },
   {
    "file": "/mnt/user-data/uploads/71ab1327-image.png",
@@ -71,7 +75,8 @@
     "pebbles",
     "pineR",
     "plantMR"
-   ]
+   ],
+   "inset": 10
   }
  ],
  "tiles": {

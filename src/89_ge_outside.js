@@ -4,10 +4,10 @@
 const GER = { tx: 0.9886, tz: -0.1503, nx: 0.1503, nz: 0.9886, cz: -251.05, BANK: 62 };
 const geUS = (x, z) => [x * GER.tx + (z - GER.cz) * GER.tz, x * GER.nx + (z - GER.cz) * GER.nz];
 const geP = (u, s) => [u * GER.tx + s * GER.nx, GER.cz + u * GER.tz + s * GER.nz];
-// the ground: the avenue along the near bank, a garden slope up to the street, the hotel's garden, the Trocadéro hill to the west
+// the ground: the avenue along the near bank, a garden slope up to the avenue under the hotel (s 196..222), the hotel's garden, the Trocadéro hill to the west
 function geGround(u, s) {
-  if (s >= 0) { let y = s < 88 ? GE.QY + 0.1 : s < 175 ? lerp(GE.QY + 0.1, -31, sstep(88, 175, s)) : s < 188 ? -31 : s < 248 ? -27.2 : lerp(-26, -21, sstep(248, 600, s));
-    const [x, z] = geP(u, s); y += 17 * Math.exp(-(Math.pow(x - 441, 2) + Math.pow(z + 114, 2)) / (2 * 190 * 190)) * sstep(95, 160, s); return y; }
+  if (s >= 0) { let y = s < 88 ? GE.QY + 0.1 : s < 196 ? lerp(GE.QY + 0.1, -31, sstep(88, 196, s)) : s < 222 ? -31 : s < 248 ? -27.2 : lerp(-26, -21, sstep(248, 600, s));
+    const [x, z] = geP(u, s), dh = Math.hypot(Math.max(0, x - 60, -80 - x), Math.max(0, -95 - z, z - 5)); y += 17 * Math.exp(-(Math.pow(x - 441, 2) + Math.pow(z + 114, 2)) / (2 * 190 * 190)) * sstep(95, 160, s) * sstep(5, 60, dh); return y; }
   return lerp(GE.QY + 0.1, -36.6, sstep(-100, -140, s)); }
 const GE_VN = `float geHh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float geVN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(geHh(i), geHh(i + vec2(1.0, 0.0)), f.x), mix(geHh(i + vec2(0.0, 1.0)), geHh(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -28,7 +28,9 @@ function geMatsO() {
   TM('geTeak', 'geTeakT', 1.4, { envMapIntensity: 0.15 }, 0x9a6a3e); TM('geTeakF', 'geTeakT', 0.9, { envMapIntensity: 0.2, color: 0xe8d0b0 }, 0xa8784a);
   TM('geLimeF', 'geLimeT', 1.8, { color: 0xfff4e6 }, 0xd8ccb4); TM('geZinc', 'geZincT', 2.2, { color: 0xe4ecf2, roughness: 0.6, metalness: 0.25 }, 0x8a949c);
   TM('geQuai', 'geQuaiT', 6.5, { color: 0xa8a090 }, 0xa89c84); TM('geAsph', 'geAsphT', 5, { color: 0xc8c8c8 }, 0x4a4a4c); TM('geCob', 'geCobT', 2.4, { color: 0xe8e0d4 }, 0x9a9284);
-  TM('geLawn', 'geLawnT', 3.5, { color: 0xc4d8a0 }, 0x5a7a3a); S('geGravel', 0xc8bca4, 0.95); S('geHedge', 0x3e5a2e, 0.85); S('geIronS', 0x1e1d1c, 0.45, { metalness: 0.4 });
+  TM('geLawn', 'geLawnT', 3.5, { color: 0xc4d8a0 }, 0x5a7a3a); S('geGravel', 0xc8bca4, 0.95); TM('gePave', 'geAsphT', 3, { color: 0xeae6e0 }, 0x8e8a84); S('geKerb', 0xa4a098, 0.75); S('geMarkW', 0xe6e6e0, 0.7); S('geIronG', 0x23382c, 0.55, { metalness: 0.3 }); S('geBinG', 0x4a6a3a, 0.6, { side: THREE.DoubleSide });
+  { const [c, g] = kitCv(512, 128); const cols = ['#e8d8a8', '#c83a2a', '#24345a', '#f2efe6', '#d8a030', '#2c4a3a', '#8a2a3a', '#e8e0d0']; for (let k = 0; k < 14; k++) { g.fillStyle = cols[k % cols.length]; g.fillRect(k * 37, 6 + (k % 3) * 6, 34, 110 - (k % 3) * 8); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(k * 37 + 4, 30 + (k % 3) * 6, 24, 4); g.fillRect(k * 37 + 4, 44 + (k % 3) * 6, 18, 3); }
+    const t = canvasTex(c); t.wrapS = THREE.RepeatWrapping; stdMat('geMorris', { color: 0xffffff, map: t, roughness: 0.85, tile: 1, envMapIntensity: 0.05 }, { noWet: true, key: 'geo' }); } S('geHedge', 0x3e5a2e, 0.85); S('geIronS', 0x1e1d1c, 0.45, { metalness: 0.4 });
   S('geBronze', 0x5a4632, 0.4, { metalness: 0.7 }); S('geZincP', 0x1e1f20, 0.55, { metalness: 0.2, envMapIntensity: 0.15 }); S('geGlassR', 0xd8e6e2, 0.03, { transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.0 }); S('geSoil', 0x3a2c22, 0.95); S('geWinDark', 0x1c2228, 0.12, { envMapIntensity: 0.4 });
   S('geMacF', 0xf4ead6, 0.7); S('geCarB', 0x1a1c20, 0.3, { metalness: 0.4 }); S('geCarW', 0xd8d8d6, 0.35, { metalness: 0.3 }); S('geLampG', 0xfff2d8, 0.4, { emissive: col(0xffcf8a), emissiveIntensity: 0, cast: false });
   S('geTerrL', 0xfff2d8, 0.4, { emissive: col(0xffc070), emissiveIntensity: 0, cast: false, transparent: true, opacity: 0.85 });
@@ -263,19 +265,100 @@ function geWallLantern(B, x, y, z, ry) { const M = MATS, P = kitP(B, x, y, z, ry
   P(boxG(0.12, 0.2, 0.03), M.geBronze, 0, 0, 0); P(boxG(0.02, 0.02, 0.2), M.geBronze, 0, 0.05, 0.1); P(boxG(0.18, 0.26, 0.18), M.geTerrL, 0, -0.02, 0.2); P(boxG(0.21, 0.025, 0.21), M.geBronze, 0, 0.12, 0.2); P(boxG(0.19, 0.02, 0.19), M.geBronze, 0, -0.16, 0.2);
   for (const [lx, lz] of [[-0.09, 0.11], [0.09, 0.11], [-0.09, 0.29], [0.09, 0.29]]) P(boxG(0.012, 0.28, 0.012), M.geBronze, lx, -0.02, lz);
   const c = Math.cos(ry), s = Math.sin(ry); halo(x + s * 0.2, y - 0.02, z + c * 0.2, 0.42, [1, 0.72, 0.42], 2); }
-// ---------- the hotel's garden: a French parterre below the terrace, gravel walks, clipped box, a pair of chestnuts ----------
-function geGarden(B) { const M = MATS, y = -27.15;
-  geFloor(-60, 40, -62, -3.5, M.geGravel, y, B);
-  for (const [x0, x1] of [[-46, -12], [-6, 26]]) for (const [z0, z1] of [[-56, -34], [-28, -9]]) { geFloor(x0, x1, z0, z1, M.geLawnP, y + 0.03, B);
-    for (const [a0, a1, b0, b1] of [[x0, x1, z0, z0 + 0.5], [x0, x1, z1 - 0.5, z1], [x0, x0 + 0.5, z0, z1], [x1 - 0.5, x1, z0, z1]]) geBox(a0, a1, y, y + 0.55, b0, b1, M.geLeafy, B);
-    // a scroll of box inside each lawn and topiary cones at the corners
+// ---------- the hotel's garden: a French parterre below the terrace, from the façade to the retaining wall over the avenue (v66: it used to run
+// 60 m to a far wall, and the Trocadéro hill's slope rose over it and hid the lawns) ----------
+function geGarden(B) { const M = MATS, y = -27.15, zw = x => (GE_ST.k1 - 0.05 - x * GER.nx) / GER.nz + GER.cz, X0 = -45, X1 = 36, Z0 = -3.4;
+  { const P = [[X0, Z0], [X1, Z0], [X1, zw(X1)], [X0, zw(X0)]], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P.flatMap(p => [p[0], y, p[1]]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(P.flatMap(p => [p[0] / 3, p[1] / 3]), 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) geFlip(g); B.add(g, M.geGravel, null); }
+  // the two lawns either side of the central walk, each edged in clipped box with a scroll inside and box balls at the corners
+  for (const [x0, x1, z0, z1] of [[-37, -7, -19.5, -7.5], [2, 30, -24, -7.5]]) { geFloor(x0, x1, z0, z1, M.geLawnP, y + 0.03, B);
+    for (const [a0, a1, b0, b1] of [[x0, x1 - 0.5, z0, z0 + 0.5], [x1 - 0.5, x1, z0, z1 - 0.5], [x0 + 0.5, x1, z1 - 0.5, z1], [x0, x0 + 0.5, z0 + 0.5, z1]]) geBox(a0, a1, y, y + 0.55, b0, b1, M.geLeafy, B);
     const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2; for (let k = 0; k < 24; k++) { const a = k / 24 * TAU, r = Math.min(x1 - x0, z1 - z0) * 0.32; geBox(cx + Math.cos(a) * r * 1.3 - 0.35, cx + Math.cos(a) * r * 1.3 + 0.35, y, y + 0.4, cz + Math.sin(a) * r - 0.35, cz + Math.sin(a) * r + 0.35, M.geLeafy, B); }
     for (const [px, pz] of [[x0 + 1, z0 + 1], [x1 - 1, z0 + 1], [x0 + 1, z1 - 1], [x1 - 1, z1 - 1]]) B.add(new THREE.SphereGeometry(0.75, 12, 8), M.geLeafy, mtx(px, y + 0.72, pz)); }
-  // the basin in the middle walk, the garden wall and railing along the street
-  B.add(cylG(3.0, 3.0, 0.5, 40), M.geLimeF, mtx(-9, y + 0.25, -31)); B.add(new THREE.CircleGeometry(2.8, 40).rotateX(-PI / 2), MATS.geWaterS || M.geWinDark, mtx(-9, y + 0.42, -31));
-  geBox(-60, 40, y - 4, y + 0.6, -62.6, -62, M.geLimeF, B); for (let x = -59; x < 40; x += 0.16) geBox(x - 0.012, x + 0.012, y + 0.6, y + 2.4, -62.33, -62.29, M.geIronS, B);
-  geBox(-60, 40, y + 2.35, y + 2.42, -62.36, -62.26, M.geIronS, B);
+  // the basin in the middle walk, stone benches facing it
+  B.add(cylG(2.4, 2.4, 0.5, 40), M.geLimeF, mtx(-2.5, y + 0.25, -15)); B.add(new THREE.CircleGeometry(2.25, 40).rotateX(-PI / 2), MATS.geWaterS || M.geWinDark, mtx(-2.5, y + 0.42, -15));
+  for (const bz of [-9.5, -20.5]) { geBox(-4.2, -0.8, y + 0.4, y + 0.48, bz - 0.25, bz + 0.25, M.geLimeF, B); for (const bx of [-3.8, -1.2]) geBox(bx - 0.15, bx + 0.15, y, y + 0.4, bz - 0.2, bz + 0.2, M.geLimeF, B); }
+  // the garden's side walls; the retaining wall, coping and railing over the avenue are built with the street
+  for (const x of [X0, X1]) geBox(x - 0.25, x + 0.25, y - 0.1, y + 2.8, Math.min(zw(x), Z0) - 0.1, Z0, M.geLimeF, B);
 }
+// ---------- the avenue under the hotel (v66, Ollie: "if you look down over the railing there are no streets"): it runs with the river at the
+// foot of the hotel garden's retaining wall. Granite kerbs, asphalt with a dashed centre line and zebra crossings, parking both sides,
+// pavements with Paris lamp posts (their pools of light at night), plane trees along the far side, a Morris column, benches, bins;
+// parked cars, and moving cars on both the avenue and the avenue de New York far below (four instanced meshes for all of them) ----------
+const GE_ST = { s0: 196, a0: 205, a1: 217, k1: 222, Y: -31, U0: -440, U1: 440 };
+function geStreet() {
+  const B = new Builder(), M = MATS, T = GE_ST, Y = T.Y, U0 = T.U0, U1 = T.U1;
+  const strip = (s0, s1, y, mat, tw, u0, u1) => { const n = 44, pos = [], uv = [], idx = []; u0 = u0 === undefined ? U0 : u0; u1 = u1 === undefined ? U1 : u1;
+    for (let i = 0; i <= n; i++) { const u = lerp(u0, u1, i / n); for (const s of [s0, s1]) { const [x, z] = geP(u, s); pos.push(x, y, z); uv.push(u / tw, s / tw); } if (i < n) { const q = i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) geFlip(g); B.add(g, mat, null); };
+  const wall = (s, y0, y1, mat, face, tw) => { const n = 44; for (let i = 0; i < n; i++) { const ua = lerp(U0, U1, i / n), ub = lerp(U0, U1, (i + 1) / n), [ax, az] = geP(ua, s), [bx, bz] = geP(ub, s); if (face > 0) geQuad(B, ax, az, bx, bz, y0, y1, mat, tw || 2.5, ua / (tw || 2.5), (y1 - y0) / (tw || 2.5)); else geQuad(B, bx, bz, ax, az, y0, y1, mat, tw || 2.5, ub / (tw || 2.5), (y1 - y0) / (tw || 2.5)); } };
+  // the pavements, the kerbs and the road
+  strip(T.s0, T.a0 - 0.2, Y + 0.13, M.gePave, 3); strip(T.a0 - 0.2, T.a0, Y + 0.14, M.geKerb, 1.2); wall(T.a0, Y + 0.012, Y + 0.14, M.geKerb, 1, 1.2);
+  strip(T.a1, T.a1 + 0.2, Y + 0.14, M.geKerb, 1.2); wall(T.a1, Y + 0.012, Y + 0.14, M.geKerb, -1, 1.2); strip(T.a1 + 0.2, T.k1, Y + 0.13, M.gePave, 3);
+  strip(T.a0, T.a1, Y + 0.012, M.geAsph, 6);
+  // the markings: a dashed centre line, the parking lanes' edge lines, zebra crossings
+  const mark = (u0, u1, s0, s1) => { const [ax, az] = geP(u0, s0), [bx, bz] = geP(u1, s0), [cx, cz] = geP(u1, s1), [dx, dz] = geP(u0, s1), g = new THREE.BufferGeometry(), y = Y + 0.018;
+    g.setAttribute('position', new THREE.Float32BufferAttribute([ax, y, az, bx, y, bz, cx, y, cz, dx, y, dz], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) geFlip(g); B.add(g, M.geMarkW, null); };
+  const ZEB = [-150, 62, 236], nearZ = u => ZEB.some(z => Math.abs(u - z) < 9);
+  for (let u = U0; u < U1; u += 7) if (!nearZ(u)) mark(u, u + 3, 210.94, 211.06);
+  for (const s of [207.2, 214.8]) for (let u = U0; u < U1; u += 1.6) if (!nearZ(u)) mark(u, u + 0.8, s - 0.05, s + 0.05);
+  for (const z of ZEB) for (let s = T.a0 + 0.4; s < T.a1 - 0.5; s += 1.0) mark(z - 2, z + 2, s, s + 0.5);
+  // the retaining wall under the hotel garden, its coping and railing; the low wall and railing at the top of the garden slope
+  wall(T.k1 - 0.04, Y + 0.12, -26.55, M.geLimeF, -1, 2.5); strip(T.k1 - 0.04, T.k1 + 0.4, -26.55, M.geLimeF, 1.5);
+  wall(T.s0 + 0.04, Y - 2.5, Y + 0.75, M.geLimeF, 1, 2.5); strip(T.s0 - 0.35, T.s0 + 0.04, Y + 0.75, M.geLimeF, 1.5);
+  // the bars are single quads facing the hotel (the only side they are seen from), over the stretch you can see from the terrace
+  for (const [s, y0, h] of [[T.k1 + 0.18, -26.55, 1.75], [T.s0 - 0.15, Y + 0.75, 0.95]]) { const bp = [], bi = []; for (let u = -300; u < 330; u += 0.15) { const [x, z] = geP(u, s), ox = GER.tx * 0.011, oz = GER.tz * 0.011, b = bp.length / 3;
+      bp.push(x - ox, y0, z - oz, x + ox, y0, z + oz, x + ox, y0 + h, z + oz, x - ox, y0 + h, z - oz); bi.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+    { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(bp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(bp.length / 3 * 2), 2)); g.setIndex(bi); g.computeVertexNormals(); if (g.attributes.normal.getZ(0) * GER.nz + g.attributes.normal.getX(0) * GER.nx < 0) geFlip(g); B.add(g, M.geIronS, null); }
+    const n = 30; for (let i = 0; i < n; i++) { const ua = lerp(U0, U1, i / n), ub = lerp(U0, U1, (i + 1) / n), [ax, az] = geP(ua, s), [bx, bz] = geP(ub, s), L = Math.hypot(bx - ax, bz - az), m = new THREE.Matrix4().makeBasis(new THREE.Vector3(GER.tx, 0, GER.tz), new THREE.Vector3(0, 1, 0), new THREE.Vector3(GER.nx, 0, GER.nz)); m.setPosition((ax + bx) / 2, y0 + h - 0.03, (az + bz) / 2); B.add(boxG(L, 0.05, 0.05), M.geIronS, m); } }
+  // lamp posts both sides (their pools of light on the road at night), a Morris column, benches and bins on the far pavement
+  const pools = [], lamp = (u, s, ry) => { const [x, z] = geP(u, s), P = kitP(B, x, Y + 0.13, z, ry);
+    P(latheG([[0, 0], [0.2, 0], [0.19, 0.08], [0.12, 0.14], [0.13, 0.3], [0.08, 0.42], [0.075, 0.9], [0.055, 1.0], [0.05, 3.5], [0.07, 3.6], [0.06, 3.75], [0, 3.75]], 8), M.geIronS, 0, 0, 0);
+    P(latheG([[0, 0], [0.09, 0], [0.2, 0.12], [0.24, 0.5], [0.0, 0.5]], 8), M.geLampG, 0, 3.78, 0); P(latheG([[0, 0], [0.28, 0], [0.2, 0.08], [0.06, 0.2], [0.03, 0.3], [0, 0.32]], 8), M.geIronS, 0, 4.28, 0);
+    for (let k = 0; k < 4; k++) { const a = k * PI / 2 + PI / 4; P(boxG(0.015, 0.5, 0.015), M.geIronS, Math.cos(a) * 0.205, 4.03, Math.sin(a) * 0.205); }
+    halo(x, Y + 4.05, z, 1.3, [1, 0.78, 0.5], 2); pools.push([x, z]); };
+  for (let u = -300; u < 330; u += 26) { lamp(u, T.a0 - 0.75, 0); lamp(u + 13, T.a1 + 0.75, 0); }
+  { const [x, z] = geP(18, 200.6); B.add(cylG(0.6, 0.6, 3.0, 24), M.geMorris, mtx(x, Y + 0.13 + 1.5, z)); B.add(latheG([[0, 0], [0.72, 0], [0.68, 0.12], [0.5, 0.35], [0.2, 0.55], [0.06, 0.7], [0, 0.75]], 20), M.geIronG, mtx(x, Y + 3.13, z)); B.add(cylG(0.68, 0.7, 0.3, 24), M.geIronG, mtx(x, Y + 0.28, z)); }
+  for (const u of [-96, -40, 104, 168]) { const [x, z] = geP(u, 199.4), P = kitP(B, x, Y + 0.13, z, Math.atan2(GER.tx, GER.tz) + PI);
+    P(boxG(1.8, 0.05, 0.42), M.geIronG, 0, 0.45, 0); P(boxG(1.8, 0.4, 0.05), M.geIronG, 0, 0.7, -0.2, -0.15, 0, 0); for (const lx of [-0.8, 0.8]) P(boxG(0.05, 0.45, 0.4), M.geIronG, lx, 0.22, 0); }
+  for (const u of [-70, 40, 140, -180]) { const [x, z] = geP(u, 203.6); B.add(cylG(0.012, 0.012, 1.0, 6), M.geIronG, mtx(x, Y + 0.63, z)); B.add(cylG(0.2, 0.18, 0.5, 14, true), M.geBinG, mtx(x, Y + 0.85, z)); }
+  B.build(scene, 'geStreet').forEach(m => { m.userData.noEnv = true; m.receiveShadow = true; });
+  // the lamps' pools: soft warm discs on the road and pavement, brighter at night
+  { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 4, 64, 64, 64); gr.addColorStop(0, 'rgba(255,200,140,1)'); gr.addColorStop(0.35, 'rgba(255,180,110,0.45)'); gr.addColorStop(1, 'rgba(255,170,100,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const m = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, color: 0xffffff }); const PB = new Builder();
+    for (const [x, z] of pools) PB.add(new THREE.PlaneGeometry(9, 9).rotateX(-PI / 2), m, mtx(x, Y + 0.16, z)); PB.build(scene, 'gePools').forEach(q => { q.userData.noEnv = true; q.renderOrder = 2; }); GE.poolM = m; }
+  geCars(); }
+// a generic car facing +x (about 4.3 m long, 1.48 high), split into paint, glass, dark parts and lights; instanced
+function geCarGeos() {
+  const ex = (pts, w, y0) => { const sh = new THREE.Shape(); pts.forEach((p, i) => i ? sh.lineTo(p[0], p[1]) : sh.moveTo(p[0], p[1])); const g = new THREE.ExtrudeGeometry(sh, { depth: w, bevelEnabled: false, curveSegments: 2 }); g.translate(0, 0, -w / 2); return g; };
+  const paint = mergeGeos([ex([[-2.15, 0.28], [-2.18, 0.72], [-1.95, 0.93], [1.15, 0.96], [2.02, 0.8], [2.14, 0.56], [2.12, 0.28]], 1.76), ex([[-1.42, 1.4], [-1.32, 1.47], [0.34, 1.48], [0.42, 1.42]], 1.64)]);
+  const glass = ex([[-1.78, 0.93], [-1.4, 1.41], [0.38, 1.43], [1.08, 0.96]], 1.6);
+  const parts = []; for (const sx of [-1.32, 1.32]) for (const sz of [-0.78, 0.78]) { const t = new THREE.CylinderGeometry(0.32, 0.32, 0.22, 7); t.rotateX(PI / 2); t.translate(sx, 0.32, sz); parts.push(t); }
+  for (const sx of [-2.18, 2.16]) { const b = new THREE.BoxGeometry(0.12, 0.18, 1.8); b.translate(sx, 0.38, 0); parts.push(b); } { const b = new THREE.BoxGeometry(3.2, 0.12, 1.78); b.translate(0, 0.3, 0); parts.push(b); }
+  const dark = mergeGeos(parts), L = [], lc = [];
+  for (const sz of [-0.62, 0.62]) { const h = new THREE.BoxGeometry(0.05, 0.1, 0.28); h.translate(2.13, 0.66, sz); L.push([h, [1, 0.96, 0.85]]); const t = new THREE.BoxGeometry(0.05, 0.1, 0.24); t.translate(-2.18, 0.8, sz); L.push([t, [1, 0.08, 0.04]]); }
+  for (const [g, c] of L) { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new THREE.Float32BufferAttribute(a, 3)); lc.push(g); }
+  return { paint, glass, dark, lights: mergeGeos(lc) }; }
+function geCars() {
+  const T = GE_ST, R = geRng(66), G = geCarGeos(), list = [], PAL = [0x1a1c1e, 0x2b2e33, 0x6e7378, 0xa9adb1, 0xe8e8e6, 0x1f2d4a, 0x5a1a1e, 0x8a2a22, 0x2f3d33, 0xb8b0a0, 0x3a3e44, 0xd8d8d4];
+  const add = (u, s, dir, y, mv) => { const r = R(), sx = r < 0.4 ? 0.93 : r < 0.75 ? 1.06 : r < 0.9 ? 1.04 : 1.1, sy = r < 0.75 ? 1 : r < 0.9 ? 1.14 : 1.32; list.push({ u, s, dir, y, sx, sy, sz: 0.97 + R() * 0.07, c: PAL[Math.floor(R() * PAL.length)], mv, v: 8 + R() * 5, wait: 0 }); };
+  // parked both sides of the avenue, gaps here and there, none on the crossings
+  for (const [s, dir] of [[206.1, 1], [215.9, -1]]) for (let u = -230; u < 280;) { const L = 4.2 + R() * 0.9; if (R() > 0.12 && ![-150, 62, 236].some(z => Math.abs(u - z) < 8)) add(u, s, dir, T.Y + 0.012, false); u += L + 0.8 + R() * 1.2 + (R() < 0.08 ? 6 : 0); }
+  // moving: the avenue's two lanes and the avenue de New York's
+  for (let k = 0; k < 7; k++) { add(lerp(T.U0, T.U1, R()), 209.1, 1, T.Y + 0.012, true); add(lerp(T.U0, T.U1, R()), 212.9, -1, T.Y + 0.012, true); }
+  for (let k = 0; k < 9; k++) { add(lerp(-900, 900, R()), 72, 1, GE.QY + 0.05, true); add(lerp(-900, 900, R()), 78, -1, GE.QY + 0.05, true); }
+  const N = list.length, mk = (g, m, col) => { const im = new THREE.InstancedMesh(g, m, N); im.frustumCulled = false; im.castShadow = col === 'cast'; im.receiveShadow = true; im.userData.noEnv = true; scene.add(im); return im; };
+  stdMat('geCarP', { color: 0xffffff, roughness: 0.3, metalness: 0.45, envMapIntensity: 0.7, tile: 1 }, { noWet: true, key: 'gecar1' }); stdMat('geCarG', { color: 0x10151a, roughness: 0.06, metalness: 0.2, envMapIntensity: 1.0, tile: 1 }, { noWet: true, key: 'gecar2' });
+  stdMat('geCarD', { color: 0x161616, roughness: 0.8, tile: 1 }, { noWet: true, key: 'gecar3' }); const lm = new THREE.MeshBasicMaterial({ vertexColors: true, color: 0x888888 });
+  const P = mk(G.paint, MATS.geCarP, 'cast'), Gl = mk(G.glass, MATS.geCarG), D = mk(G.dark, MATS.geCarD, 'cast'), Li = mk(G.lights, lm); const c = new THREE.Color();
+  for (let i = 0; i < N; i++) { c.setHex(list[i].c); P.setColorAt(i, c); } P.instanceColor.needsUpdate = true;
+  GE.cars = { list, meshes: [P, Gl, D, Li], lm, m: new THREE.Matrix4(), q: new THREE.Quaternion(), p: new THREE.Vector3(), sc: new THREE.Vector3(), e: new THREE.Euler() }; geCarsUpdate(0, true); }
+function geCarsUpdate(dt, all) { const C = GE.cars; if (!C) return; const dense = 0.35 + 0.65 * sstep(-12, -2, ENV.el);
+  for (let i = 0; i < C.list.length; i++) { const k = C.list[i]; if (!k.mv && !all) continue;
+    let show = 1; if (k.mv) { const far = k.s < 100, U0 = far ? -900 : GE_ST.U0, U1 = far ? 900 : GE_ST.U1;
+      if (k.wait > 0) { k.wait -= dt; show = 0; } else { k.u += k.dir * k.v * dt; if ((k.dir > 0 && k.u > U1) || (k.dir < 0 && k.u < U0)) { k.u = k.dir > 0 ? U0 : U1; k.wait = Math.random() * 14 / dense; k.v = 8 + Math.random() * 5; show = 0; } } }
+    const [x, z] = geP(k.u, k.s); C.e.set(0, Math.atan2(-GER.tz, GER.tx) + (k.dir < 0 ? PI : 0), 0); C.q.setFromEuler(C.e); C.p.set(x, k.y, z); C.sc.set(k.sx * show, k.sy * show, k.sz * show); C.m.compose(C.p, C.q, C.sc);
+    for (let j = 0; j < 3; j++) C.meshes[j].setMatrixAt(i, C.m); if (!k.mv) C.m.scale(C.sc.set(0, 0, 0).addScalar(1e-4)); C.meshes[3].setMatrixAt(i, C.m); }
+  for (const im of C.meshes) im.instanceMatrix.needsUpdate = true; }
 // ---------- the river: the Seine, its quai walls, the avenues along both banks, Pont d'Iéna and the Passerelle Debilly ----------
 function geRiver() {
   const B = new Builder(), M = MATS, U0 = -2600, U1 = 2600, WY = GE.WY, QY = GE.QY;
@@ -320,6 +403,7 @@ function geRiver() {
 function geTerrain() {
   const mk = (sA, sB, sd) => { const us = [], ss = []; let u = 0, du = 6; us.push(-40); for (let a = -40; a < 3000;) { a += du; us.push(a); du *= 1.07; } for (let a = -40, d = 6; a > -3000;) { a -= d; us.unshift(a); d *= 1.07; }
     let s = sA, ds = 3; ss.push(s); while (Math.abs(s) < Math.abs(sB)) { s += sd * ds; ss.push(s); ds *= 1.06; }
+    if (sd > 0) { for (const b of [196, 199, 205, 211, 217, 221.96, 222.02, 230, 240, 248]) ss.push(b); ss.sort((p, q) => p - q); for (let j = ss.length - 1; j > 0; j--) if (ss[j] - ss[j - 1] < 0.01) ss.splice(j, 1); }
     const pos = [], uv = [], idx = [], NU = us.length; for (let j = 0; j < ss.length; j++) for (let i = 0; i < NU; i++) { const [x, z] = geP(us[i], ss[j]); pos.push(x, geGround(us[i], ss[j]), z); uv.push(x / 4, z / 4); }
     for (let j = 0; j < ss.length - 1; j++) for (let i = 0; i < NU - 1; i++) { const a = j * NU + i, b = a + 1, c = a + NU, d = c + 1; if (sd > 0) idx.push(a, c, b, b, c, d); else idx.push(a, b, c, b, d, c); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; };
@@ -423,7 +507,8 @@ function geTrees() {
   // the 16th's avenues behind the hotel: plane trees down the streets between the blocks (every other street each way)
   for (let x = 40; x < 560; x += 132) for (let z = 50; z < 560; z += 9.5) { if (Math.hypot(x - 441, z + 114) < 210) continue; for (const o of [-3.5, 3.5]) { const xx = x - 6.5 + o; if (Math.hypot(xx, z) > 470) continue; const [u, s] = geUS(xx, z); tree(u, s, 9.5 + R() * 2, 0.5); } }
   for (let z = 50; z < 560; z += 116) for (let x = 40; x < 560; x += 9.5) { if (Math.hypot(x - 441, z + 114) < 210 || (x < 70 && z < 80)) continue; for (const o of [-3.5, 3.5]) { const zz = z - 6.5 + o; if (Math.hypot(x, zz) > 470) continue; const [u, s] = geUS(x, zz); tree(u, s, 9.5 + R() * 2, 0.5); } }
-  for (const [x, z] of [[-52, -14], [-55, -40], [32, -18], [35, -46], [-20, -70], [12, -72]]) { const [u, s] = geUS(x, z); tree(u, s, 19, 0); }
+  for (const [x, z] of [[-41.5, -8], [-41.5, -17], [33, -10], [33, -24]]) { const [u, s] = geUS(x, z); tree(u, s, 17, 0); }
+  for (let u = GE_ST.U0 + 5; u < GE_ST.U1; u += 12.5) { if (Math.abs(u - 18) < 5) continue; tree(u, 200.8, 12.5, 0.6); }
   for (let k = 0; k < 40; k++) { const u = -260 + R() * 220, s = 100 + R() * 70; if (u > -80 && u < 140) continue; tree(u, s, 12 + R() * 5, 0); }
   GE.trees = geCardMesh(L, GEI.plane, 'plane', 0.42);
 }
@@ -476,4 +561,4 @@ function geWaterMat() {
 }
 // ---------- the tower itself, from the shared engine module ----------
 function geTower() { const T = GE.TWR; GE.eif = eiffelTower({ x: T.x, y: T.y, z: T.z, ry: T.ry, haze: 0.42 }); }
-function geOutside() { GE.pots = []; GE.wl = []; geTerrace(); { const B = new Builder(); geGarden(B); B.build(scene, 'geGarden').forEach(m => m.userData.noEnv = true); } geRiver(); geTerrain(); geCity(); geFarBlocks(); geChaillot(); geLandmarks(); geTrees(); geBands(); geTower(); }
+function geOutside() { GE.pots = []; GE.wl = []; geTerrace(); { const B = new Builder(); geGarden(B); B.build(scene, 'geGarden').forEach(m => m.userData.noEnv = true); } geStreet(); geRiver(); geTerrain(); geCity(); geFarBlocks(); geChaillot(); geLandmarks(); geTrees(); geBands(); geTower(); }
