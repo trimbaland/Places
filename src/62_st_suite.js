@@ -97,6 +97,8 @@ function stMats() {
   ST.glowU = { uGlowN: { value: 0 } };
   stdMat('stGlowWall', { color: 0xfff6ea, roughness: 0.92, tile: 1, map: TEX.stPlasterT ? TEX.stPlasterT.map : null }, { key: 'stglw', noWet: true, extraUniforms: ST.glowU, fragPars: 'uniform float uGlowN;\n',
     afterEmissive: '{ float k = exp(-max(vWPos.y - 0.45, 0.0) * 2.4) * (0.6 + 0.4 * smoothstep(4.95, 4.6, vWPos.z)); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.7, 0.42) * k * uGlowN * 0.5; }' });
+  // Graphics Lab 01: isolated opt-in experiment on the organic cave plaster only.
+  labATInstall(MATS.stPlas); labATInstall(MATS.stPlasShell);
   stMatsPool();
 }
 // ---------- the pool: lining with caustics and the colour of the water over it, the surface, the overflow ----------
