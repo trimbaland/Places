@@ -123,16 +123,33 @@ function lsLookAt(el) { const K = LS_LOOK; let i = 0; while (i < K.length - 2 &&
   const o = {}; for (const k in a) o[k] = Array.isArray(a[k]) ? a[k].map((v, j) => v + (b[k][j] - v) * f) : a[k] + (b[k] - a[k]) * f; return o; }
 function lsEnvPost(el, sd, dt) {
   const D = sstep(-4, 9, el), U = SHU, S = ENV.sw, gloom = clamp(ENV.cloud * 0.7 + (ENV.rain || 0) * 0.5, 0, 1);
-  const dark = clamp(1 - D + 0.4 * gloom * D, 0, 1), ceil = (S.string ? 1 : 0) * dark, lamps = (S.lanterns ? 1 : 0) * dark, bed = (S.barlamps ? 1 : 0) * dark;
-  U.uLightOn.value.set(ceil * 0.7, lamps * 0.6, 0, bed * 0.6); U.uPT0.value.setRGB(1.0, 0.9, 0.78); U.uPT1.value.setRGB(1.0, 0.88, 0.72); U.uPT2.value.setRGB(1, 1, 1); U.uPT3.value.setRGB(1.0, 0.82, 0.66);
+  // the turn-down (v67): after dark the ceiling lights dim, the lamps go low and warm, the bed is turned down
+  if (!LS.td) { LS.td = kitTD('lisbon', { msg: 'Turn-down: the lamps low and warm, the bed turned down' }); LOC._td = LS.td; LS.td.ui(); } const td = LS.td.update(el, dt, !(dt > 0)); if (LS.tdG) LS.tdG.visible = td > 0.5;
+  const dark = clamp(1 - D + 0.4 * gloom * D, 0, 1), ceil = (S.string ? 1 : 0) * dark * (1 - 0.8 * td), lamps = (S.lanterns ? 1 : 0) * dark * (1 - 0.25 * td), bed = (S.barlamps ? 1 : 0) * dark * (1 - 0.2 * td);
+  U.uLightOn.value.set(ceil * 0.7, lamps * 0.6, 0, bed * 0.6); U.uPT0.value.setRGB(1.0, 0.9, 0.78); U.uPT1.value.setRGB(1.0, 0.88 - 0.1 * td, 0.72 - 0.18 * td); U.uPT2.value.setRGB(1, 1, 1); U.uPT3.value.setRGB(1.0, 0.82 - 0.08 * td, 0.66 - 0.14 * td);
   HALO_GRP.value.set(ceil * 0.5, lamps * 0.9, 0, bed * 0.9);
   for (const P of PLIGHTS) { const on = P.grp === 0 ? ceil : P.grp === 1 ? lamps : bed; P.L.intensity = on * P.mult; }
   if (MATS.lsShade) MATS.lsShade.emissiveIntensity = 0.05 + lamps * 0.7; if (MATS.lsDome) MATS.lsDome.emissiveIntensity = 0.05 + lamps * 0.8; if (MATS.lsBulb) MATS.lsBulb.emissiveIntensity = 0.2 + 2.2 * Math.max(ceil, bed); if (MATS.lsLed) MATS.lsLed.emissiveIntensity = 0.1 + 1.4 * ceil;
   if (LS.dayL) { LS.dayL.intensity = 0.34 * D * (1 - 0.3 * gloom); LS.dayB.intensity = 0.2 * D * (1 - 0.3 * gloom); }
   if (LS.litMat) LS.litMat.opacity = clamp(1 - D, 0, 1) * 0.95;
   const LK = lsLookAt(el); U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
-  renderer.toneMappingExposure = lerp(0.9, 1.0, D) * LK.ex * (LOC.exposure || 1);
+  renderer.toneMappingExposure = lerp(0.9, 1.0, D) * LK.ex * lerp(1, 0.86, td) * (LOC.exposure || 1);
 }
+// ---------- sound (v67): gulls over the rooftops, a tram's bell and squeal below, planes on the approach to the airport, a church bell on
+// the hour, mopeds, a dog, a Portuguese guitar from an open window across the avenue in the evening, all through the closed glass ----------
+const LSS = {};
+function lsSoundInit(c, loop) { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; const g = c.createGain(); g.gain.value = 1; lp.connect(g); g.connect(SND.amb); LSS.bus = lp; LSS.c = c;
+  LSS.out = (x, y, z, ref) => { const p = sndPanner(x, y, z, ref); p.connect(LSS.bus); return p; }; const n = c.currentTime;
+  LSS.next = { gull: n + rnd(4, 12), tram: n + rnd(30, 90), jet: n + rnd(60, 200), moto: n + rnd(15, 50), dog: n + rnd(90, 300), guitar: n + rnd(30, 120), siren: n + rnd(200, 500) }; LSS.hour = -1; }
+function lsSoundTick(t) { if (!LSS.c) return; const c = LSS.c, N = LSS.next, el = ENV.el, st = (x) => LSS.out(x, -13.5, -15, 22);
+  if (t > N.gull) { if (el > -4) kitGull(c, LSS.out(rnd(-10, 25), 12 + rnd(0, 20), -rnd(5, 40), 30), t + 0.1, 0.035); N.gull = t + rnd(18, 55); }
+  if (t > N.tram) { kitTramBell(c, st(rnd(-20, 30)), t + 0.1, 0.03); N.tram = t + rnd(150, 360); }
+  if (t > N.jet) { if (ENV.hour > 6 && ENV.hour < 24) kitJet(c, LSS.out(rnd(-200, 200), 400, -300, 300), t + 0.1, 0.03); N.jet = t + rnd(220, 480); }
+  if (t > N.moto) { const d = Math.random() < 0.5 ? 1 : -1, p = LSS.out(0, -13.5, -15, 14); kitMoped(c, p, t + 0.1, [[-60 * d, -14], [80 * d, -16]], 8, 0.03); N.moto = t + rnd(45, 130) * (el > -3 ? 1 : 2); }
+  if (t > N.dog) { kitDog(c, LSS.out(rnd(-30, 40), -12, -rnd(20, 60), 20), t + 0.1, 0.02); N.dog = t + rnd(240, 600); }
+  if (t > N.guitar) { if (el < 3) kitPluck(c, LSS.out(rnd(0, 12), 6, -24, 14), t + 0.1, 0.035); N.guitar = t + rnd(240, 420); }
+  if (t > N.siren) { kitSiren(c, LSS.out(rnd(-400, 400), -10, -rnd(200, 600), 120), t + 0.1, 0.012); N.siren = t + rnd(420, 900); }
+  { const h = Math.floor(ENV.hour); if (h !== LSS.hour) { if (LSS.hour >= 0 && ENV.rate !== 0 || LSS.hour >= 0) kitBell(c, LSS.out(-120, 30, -260, 120), t + 0.3, 196, ((h + 11) % 12) + 1, 2.6, 0.03); LSS.hour = h; } } }
 // ---------- viewpoints ----------
 function lsSeatPose(c, look, walk, y) { return { p: c, y: y || 1.24, look, walk }; }
 function lsSpots() { return [
@@ -151,7 +168,7 @@ function lsWalkable(x, z) { const y = -z, R = (x0, x1, y0, y1) => x > x0 && x < 
 // (box indices match LSW.WINS[].room), each window an area light on the façade's inner face
 function lsRooms() {
   const F = -LSW.FIN, H = LSW.H, K = [0.85, 0.85, 0.8, 0.7];
-  return { boxes: [{ a: [0, 0, F], b: [6.8, H, 0], ref: [3.4, 1.1, -2.6] }, { a: [6.95, 0, F], b: [9.35, H, -1.75] }, { a: [6.95, 0, -1.6], b: [9.35, H, -0.5] }, { a: [9.5, 0, F], b: [12.9, H, -0.5] }],
+  return { boxes: [{ a: [0, 0, F], b: [6.875, H, 0], ref: [3.4, 1.1, -2.6] }, { a: [6.875, 0, F], b: [9.425, H, -1.675] }, { a: [6.875, 0, -1.675], b: [9.425, H, -0.5] }, { a: [9.425, 0, F], b: [12.9, H, -0.5] }] /* (v67) the boxes meet at the partitions' middles: a doorway's threshold in no box missed the falloff and showed as a line of light */,
     windows: LSW.WINS.map((w, i) => ({ room: w.room, o: [w.x0, w.sill, F], u: [w.w, 0, 0], v: [0, w.head - w.sill, 0], k: K[i], beam: true })),
     gamma: 0.7, lo: 0.32, hi: 1.4, ao: 0.46, aoR: 0.34, aoMin: 0.4, beamK: 1 };
 }
@@ -180,6 +197,6 @@ defineLoc({
   groupNames: { string: 'Ceiling lights', lanterns: 'Lamps', barlamps: 'Bedside lamps' }, sunsetLede: 'Sit at the table by the window and watch a late-February afternoon turn to evening over the avenue.', music: 'none', ambience: 'city', quiet: false,
   action: act => lsAction(act),
   plights: [['lsLiv', 5.5, 0, 0.55, 0xffc68c], ['lsHall', 5.0, 0, 0.5, 0xffc68c], ['lsBath', 4.5, 0, 0.5, 0xffc68c], ['lsKit', 2.6, 0, 0.3, 0xffd4a0], ['lsPend', 4.2, 1, 0.5, 0xffc080], ['lsFloor', 4.2, 1, 0.45, 0xffc080], ['lsBed1', 3.0, 3, 0.4, 0xffc888], ['lsBed2', 3.0, 3, 0.4, 0xffc888]],
-  envPost: (el, sd, dt) => lsEnvPost(el, sd, dt), qaKeys: [['desk', [2.32, -3.3]], ['kitchen', [1.65, -1.25]], ['bedroom', [10.1, -1.0]], ['window', [4.1, -3.0]]], qaWalk: [2.7, -3.3],
+  envPost: (el, sd, dt) => lsEnvPost(el, sd, dt), soundInit: (c, loop) => lsSoundInit(c, loop), soundTick: t => lsSoundTick(t), qaKeys: [['desk', [2.32, -3.3]], ['kitchen', [1.65, -1.25]], ['bedroom', [10.1, -1.0]], ['window', [4.1, -3.0]]], qaWalk: [2.7, -3.3],
   rainCover: () => [-0.25, -5.2, 13.15, 0.25, 3.1], planImage: () => lsPlanImage(), recenterYaw: PI / 2, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: 3.4, sceneEnvZ: -2.5, shadowR: 9
 });

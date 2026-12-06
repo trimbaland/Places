@@ -46,14 +46,19 @@ function lsCanvasTex() {
 function lsMats() {
   const nw = { noWet: true }, S = (n, c, r, x) => stdMat(n, Object.assign({ color: c, roughness: r === undefined ? 0.85 : r, metalness: 0, tile: 1 }, x || {}), nw);
   const TM = (n, t, tile, x, fb) => kitTM(n, t, Object.assign({ tile }, x || {}), nw, fb);
-  S('lsWall', 0xefede7, 0.93); S('lsCeil', 0xffffff, 1, { envMapIntensity: 0.3, emissive: col(0x2a2926), emissiveIntensity: 0.5 }); S('lsSlab', 0x3b3d36, 0.9); S('lsCab', 0xf2f1ed, 0.45); S('lsFrame', 0xf6f6f3, 0.4); S('lsSkirt', 0xf1f0ec, 0.5);
+  S('lsWall', 0xefede7, 0.93); MATS.lsWall.shadowSide = THREE.DoubleSide; /* (v67) the wall's near face goes into the sun's shadow map: no strip of sun at the foot of walls or under door jambs */ S('lsCeil', 0xffffff, 1, { envMapIntensity: 0.3, emissive: col(0x2a2926), emissiveIntensity: 0.5 }); S('lsSlab', 0x3b3d36, 0.9); S('lsCab', 0xf2f1ed, 0.45); S('lsFrame', 0xf6f6f3, 0.4); S('lsSkirt', 0xf1f0ec, 0.5);
   TM('lsPine', 'lsPineT', 2.25, { envMapIntensity: 0.7 }, 0xd4a060); TM('lsTile', 'lsFTileT', 1.2, { envMapIntensity: 0.8 }, 0x55595b); TM('lsZel', 'lsZelT', 0.5, { envMapIntensity: 0.9 }, 0xb8c4b4);
   S('lsOak', 0xc49866, 0.6); S('lsOakLight', 0xd4b182, 0.62); TM('lsCane', 'lsCaneT', 0.12, { side: THREE.DoubleSide }, 0xd8b878);
   TM('lsJute', 'lsSisalT', 0.4, {}, 0xb39c78); TM('lsMarble', 'lsMarbT', 0.6, { envMapIntensity: 0.9 }, 0xe8e8e4); TM('lsStone', 'lsStoneT', 0.6, {}, 0xd8c6a0);
   TM('lsSofa', 'lsSofaT', 0.3, { color: 0xe4e1da }, 0xb9b6af); TM('lsSofaL', 'lsSofaT', 0.3, { color: 0xf3f0e9 }, 0xc9c6bf); TM('lsHead', 'lsSofaT', 0.3, { color: 0xeeebe4 }, 0xd1cec7);
   S('lsSeat', 0xdacfc1, 0.96); S('lsMustard', 0xc2861d, 0.96); S('lsGreen', 0x2d7a3a, 0.9); TM('lsOlive', 'lsWaffleT', 0.22, {}, 0x4c5133); S('lsCushion', 0x4b4334, 0.95);
   S('lsLinen', 0xf7f6f2, 0.9); S('lsTowel', 0xfbfbf9, 1); S('lsBlack', 0x1d1d1d, 0.45); S('lsMatte', 0x232321, 0.8); S('lsSteel', 0xc4c6c8, 0.35, { metalness: 0.3 }); S('lsChrome', 0xe2e4e6, 0.2, { metalness: 0.35 });
-  S('lsBrass', 0xb88a48, 0.35, { metalness: 0.8 }); S('lsTv', 0x0c0d0f, 0.14); S('lsOven', 0x141618, 0.15); S('lsHob', 0x0f1012, 0.12);
+  S('lsBrass', 0xb88a48, 0.35, { metalness: 0.8 }); S('lsTv', 0x0c0d0f, 0.14); S('lsOrange', 0xe07a1c, 0.5); S('lsLemon', 0xe8c838, 0.5);
+  { const [c, g] = kitCv(512, 288); const gr = g.createLinearGradient(0, 0, 0, 288); gr.addColorStop(0, '#16233c'); gr.addColorStop(0.55, '#c8704a'); gr.addColorStop(0.72, '#e8a868'); gr.addColorStop(0.73, '#24303c'); gr.addColorStop(1, '#101820'); g.fillStyle = gr; g.fillRect(0, 0, 512, 288);
+    g.fillStyle = '#0c1218'; g.fillRect(0, 196, 512, 6); for (const x of [150, 362]) { g.fillRect(x - 4, 92, 8, 110); g.fillRect(x - 12, 96, 24, 8); } g.strokeStyle = '#0c1218'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 150); g.quadraticCurveTo(150, 96, 256, 140); g.quadraticCurveTo(362, 96, 512, 150); g.stroke();
+    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,214,150,' + (0.3 + Math.random() * 0.6) + ')'; g.fillRect(Math.random() * 512, 205 + Math.random() * 20, 2, 1); }
+    g.fillStyle = 'rgba(255,255,255,0.92)'; g.font = '600 30px Georgia, serif'; g.textAlign = 'center'; g.fillText('Bem-vindo a Lisboa', 256, 246); g.font = '18px Helvetica, Arial, sans-serif'; g.fillStyle = 'rgba(255,255,255,0.7)'; g.fillText('Welcome, Ollie  ·  Liberdade 4B', 256, 272);
+    const t = canvasTex(c); stdMat('lsTvS', { color: 0x050607, emissive: col(0xffffff), emissiveMap: t, emissiveIntensity: 0.32, roughness: 0.12, tile: 1 }, { noWet: true, key: 'lstvs' }); } S('lsOven', 0x141618, 0.15); S('lsHob', 0x0f1012, 0.12);
   S('lsGlass', 0xdce8ee, 0.05, { transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.2 });
   S('lsBottle', 0xcfe3f0, 0.1, { transparent: true, opacity: 0.45, depthWrite: false, cast: false }); S('lsMirror', 0xd5dde0, 0.06, { metalness: 0.9 });
   S('lsSheer', 0xfbfbf8, 1, { transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false, cast: false });
@@ -73,7 +78,29 @@ function lsMats() {
 }
 // ---------- helpers in plan coordinates ----------
 const lsE = (x, y, z) => [x, z, -y];
-function lsBox(x0, x1, y0, y1, z0, z1, mat, rx, ry, rz) { SB.add(boxG(Math.max(x1 - x0, 1e-3), Math.max(z1 - z0, 1e-3), Math.max(y1 - y0, 1e-3)), mat, mtx((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2, rx, ry, rz)); }
+function lsBoxP(x0, x1, y0, y1, z0, z1, mat, rx, ry, rz) { SB.add(boxG(Math.max(x1 - x0, 1e-3), Math.max(z1 - z0, 1e-3), Math.max(y1 - y0, 1e-3)), mat, mtx((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2, rx, ry, rz)); }
+const LS_PLAIN = new Set(['lsWall', 'lsCeil', 'lsSlab', 'lsSkirt', 'lsPine', 'lsTile', 'lsZel', 'lsGrille', 'lsLed', 'lsMatte', 'lsTv', 'lsHob', 'lsHobSteel', 'lsGlass', 'lsGlassB']);
+function lsBox(x0, x1, y0, y1, z0, z1, mat, rx, ry, rz) { const w = Math.max(x1 - x0, 1e-3), h = Math.max(z1 - z0, 1e-3), d = Math.max(y1 - y0, 1e-3), mn = Math.min(w, h, d);
+  if (!mat || LS_PLAIN.has(mat.name) || mn < 0.012 || Math.max(w, h, d) > 2.6) return lsBoxP(x0, x1, y0, y1, z0, z1, mat, rx, ry, rz);
+  SB.add(lsChamferG(w, h, d, Math.min(0.009, mn * 0.22)), mat, mtx((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2, rx, ry, rz)); }
+// a box with chamfered edges and corners (flat-shaded: 6 faces, 12 edge strips, 8 corner triangles), metric UVs like boxG
+function lsChamferG(w, h, d, r) { const a = w / 2, b = h / 2, c = d / 2, P = [], N = [], U = [], I = [], V = (x, y, z) => [x, y, z];
+  const quad = (p0, p1, p2, p3) => { const e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], e2 = [p3[0] - p0[0], p3[1] - p0[1], p3[2] - p0[2]], n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(...n) || 1, k = P.length / 3;
+    const ax = Math.abs(n[0]) / l, ay = Math.abs(n[1]) / l; for (const q of [p0, p1, p2, p3]) { P.push(...q); N.push(n[0] / l, n[1] / l, n[2] / l); U.push(ax > 0.6 ? q[2] : q[0], ax > 0.6 || ay < 0.6 ? q[1] : q[2]); } I.push(k, k + 1, k + 2, k, k + 2, k + 3); };
+  const tri = (p0, p1, p2) => { const k = P.length / 3, e1 = [p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]], e2 = [p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]], n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]], l = Math.hypot(...n) || 1;
+    for (const q of [p0, p1, p2]) { P.push(...q); N.push(n[0] / l, n[1] / l, n[2] / l); U.push(q[0], q[1]); } I.push(k, k + 1, k + 2); };
+  const ar = a - r, br = b - r, cr = c - r;
+  quad(V(ar, br, c), V(-ar, br, c), V(-ar, -br, c), V(ar, -br, c)); quad(V(-ar, br, -c), V(ar, br, -c), V(ar, -br, -c), V(-ar, -br, -c));
+  quad(V(a, br, -cr), V(a, br, cr), V(a, -br, cr), V(a, -br, -cr)); quad(V(-a, br, cr), V(-a, br, -cr), V(-a, -br, -cr), V(-a, -br, cr));
+  quad(V(ar, b, -cr), V(-ar, b, -cr), V(-ar, b, cr), V(ar, b, cr)); quad(V(ar, -b, cr), V(-ar, -b, cr), V(-ar, -b, -cr), V(ar, -b, -cr));
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) { const f = sx * sy < 0;
+    const q1 = [V(sx * ar, sy * b, cr), V(sx * ar, sy * b, -cr), V(sx * a, sy * br, -cr), V(sx * a, sy * br, cr)]; f ? quad(...q1) : quad(q1[3], q1[2], q1[1], q1[0]); }
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const f = sx * sz < 0;
+    const q2 = [V(sx * ar, br, sz * c), V(sx * a, br, sz * cr), V(sx * a, -br, sz * cr), V(sx * ar, -br, sz * c)]; f ? quad(...q2) : quad(q2[3], q2[2], q2[1], q2[0]); }
+  for (const sy of [-1, 1]) for (const sz of [-1, 1]) { const f = sy * sz > 0;
+    const q3 = [V(ar, sy * b, sz * cr), V(-ar, sy * b, sz * cr), V(-ar, sy * br, sz * c), V(ar, sy * br, sz * c)]; f ? quad(...q3) : quad(q3[3], q3[2], q3[1], q3[0]); }
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) { const t = [V(sx * a, sy * br, sz * cr), V(sx * ar, sy * b, sz * cr), V(sx * ar, sy * br, sz * c)]; sx * sy * sz > 0 ? tri(t[0], t[1], t[2]) : tri(t[0], t[2], t[1]); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); return g; }
 function lsCyl(cx, cy, z0, z1, rt, rb, mat, seg, open) { SB.add(cylG(rt, rb, z1 - z0, seg || 16, open), mat, mtx(cx, (z0 + z1) / 2, -cy)); }
 function lsRod(a, b, r, mat) { addRod(SB, mat, lsE(...a), lsE(...b), r, 8); }
 function lsBall(x, y, z, rx, ry, rz, mat) { SB.add(ellG(rx, ry === undefined ? rx : ry, rz === undefined ? rx : rz, 16, 10), mat, mtx(x, z, -y)); }
@@ -83,9 +110,10 @@ function lsFloor(x0, x1, y0, y1, mat, z) {
 }
 function lsDisc(cx, cy, r, z, mat) { const g = new THREE.CircleGeometry(r, 64); g.rotateX(-PI / 2); const uv = g.attributes.uv, p = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i), -p.getZ(i)); g.userData.metric = true; SB.add(g, mat, mtx(cx, z, -cy), { uvOff: [0, 0] }); }
 // a vertical panel: face 'S' faces towards the back wall (plan -y), 'N' the façade, 'W' plan -x, 'E' plan +x. a0..a1 run along the wall.
-function lsVP(a0, a1, fixed, z0, z1, mat, face) {
-  const w = a1 - a0, h = z1 - z0; if (w < 1e-3 || h < 1e-3) return; const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, a0 + uv.getX(i) * w, z0 + uv.getY(i) * h); g.userData.metric = true;
-  const c = (a0 + a1) / 2, zc = (z0 + z1) / 2, M = face === 'S' ? mtx(c, zc, -fixed) : face === 'N' ? mtx(c, zc, -fixed, 0, PI) : face === 'W' ? mtx(fixed, zc, -c, 0, -PI / 2) : mtx(fixed, zc, -c, 0, PI / 2); SB.add(g, mat, M, { uvOff: [0, 0] });
+// full: a picture (the whole canvas once; v67: the prints used metric UVs and showed a blank corner of their canvas)
+function lsVP(a0, a1, fixed, z0, z1, mat, face, full) {
+  const w = a1 - a0, h = z1 - z0; if (w < 1e-3 || h < 1e-3) return; const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; if (!full) { for (let i = 0; i < uv.count; i++) uv.setXY(i, a0 + uv.getX(i) * w, z0 + uv.getY(i) * h); g.userData.metric = true; }
+  const c = (a0 + a1) / 2, zc = (z0 + z1) / 2, M = face === 'S' ? mtx(c, zc, -fixed) : face === 'N' ? mtx(c, zc, -fixed, 0, PI) : face === 'W' ? mtx(fixed, zc, -c, 0, -PI / 2) : mtx(fixed, zc, -c, 0, PI / 2); SB.add(g, mat, M, full ? undefined : { uvOff: [0, 0] });
 }
 const lsG = (x, y, fx, fy) => kitP(SB, x, 0, -y, Math.atan2(fx, -fy));
 const lsLb = (P, w, h, d, x, y, z, mat, rx, ry, rz) => P(boxG(w, h, d), mat, x, y, z, rx || 0, ry || 0, rz || 0);
@@ -94,8 +122,14 @@ const lsLc = (P, rt, rb, h, x, y, z, mat, seg, open) => P(cylG(rt, rb, h, seg ||
 function lsShell() {
   const H = LSW.H, FIN = LSW.FIN, FOUT = LSW.FOUT, M = MATS, W = LSW.WINS;
   function wallRun(axis, f0, f1, from, to, ops) {
-    const E = 0.004, mk = (a, b, z0, z1) => { if (b - a < 1e-3 || z1 - z0 < 1e-3) return; if (axis === 'x') lsBox(a, b, f0, f1, z0, z1, M.lsWall); else lsBox(f0, f1, a, b, z0, z1, M.lsWall); }; let cur = from;
-    (ops || []).slice().sort((p, q) => p.a - q.a).forEach(o => { mk(cur, o.a, 0, H); mk(o.a - E, o.b + E, -E, o.z0); mk(o.a - E, o.b + E, o.z1, H + E); cur = o.b; }); mk(cur, to, 0, H);
+    // v67: three draws a single-sided wall's back faces into the sun's shadow map, so the depth it stores is the wall's far face, only a few
+    // centimetres from the floor at the wall's foot: with the low morning sun behind the building the bias let a 10-15 cm strip of sun
+    // through along the base of the back wall (Ollie's line of light from the entrance to the bedroom). Two thin cores just inside each
+    // face of every wall give the shadow map a face near the lit side, so the shadow reaches the wall's foot.
+    const E = 0.004, mk = (a, b, z0, z1) => { if (b - a < 1e-3 || z1 - z0 < 1e-3) return; const t = f1 - f0, k0 = f0 + Math.min(0.006, t * 0.1), k1 = f1 - Math.min(0.006, t * 0.1), c = Math.min(0.01, t * 0.1);
+      if (axis === 'x') { lsBoxP(a, b, f0, f1, z0, z1, M.lsWall); lsBoxP(a + 0.003, b - 0.003, k0, k0 + c, z0 + 0.003, z1 - 0.003, M.lsWall); lsBoxP(a + 0.003, b - 0.003, k1 - c, k1, z0 + 0.003, z1 - 0.003, M.lsWall); }
+      else { lsBoxP(f0, f1, a, b, z0, z1, M.lsWall); lsBoxP(k0, k0 + c, a + 0.003, b - 0.003, z0 + 0.003, z1 - 0.003, M.lsWall); lsBoxP(k1 - c, k1, a + 0.003, b - 0.003, z0 + 0.003, z1 - 0.003, M.lsWall); } }; let cur = from;
+    (ops || []).slice().sort((p, q) => p.a - q.a).forEach(o => { mk(cur, o.a, -0.3, H); mk(o.a - E, o.b + E, -0.3, o.z0); mk(o.a - E, o.b + E, o.z1, H + E); cur = o.b; }); mk(cur, to, -0.3, H);
   }
   wallRun('x', FIN, FOUT, -0.25, 13.15, W.map(w => ({ a: w.x0, b: w.x1, z0: w.sill, z1: w.head })));
   wallRun('y', -0.25, 0, -0.25, FIN + 0.01, []); wallRun('x', -0.25, 0, -0.25, 6.81, [{ a: 3.2, b: 4.1, z0: 0, z1: 2.22 }]); wallRun('x', 0.25, 0.5, 6.8, 13.15, []); wallRun('y', 12.9, 13.15, 0.25, FIN + 0.01, []);
@@ -147,18 +181,32 @@ function lsKitchen() {
   B(0.6, 2.4, 0, 0.34, 1.5, 2.22, km); B(0, 3.0, 0, 0.6, 2.5, H, km); B(0.62, 2.38, 0.26, 0.3, 1.488, 1.5, M.lsLed);
   [0.6, 1.2, 1.8, 2.4].forEach(x => B(x - 0.002, x + 0.002, 0.58, 0.6, 0.1, 0.86, M.lsMatte)); [1.2, 1.8].forEach(x => B(x - 0.002, x + 0.002, 0.34, 0.345, 1.5, 2.22, M.lsMatte));
   B(0.3 - 0.002, 0.3 + 0.002, 0.6, 0.605, 0.1, 2.5, M.lsMatte); B(0, 0.6, 0.6, 0.605, 1.3, 1.304, M.lsMatte); B(2.4, 3.0, 0.6, 0.605, 0.95, 0.954, M.lsMatte);
-  B(1.83, 2.37, 0.58, 0.6, 0.2, 0.82, M.lsSteel); B(1.86, 2.34, 0.6, 0.61, 0.3, 0.74, M.lsOven); lsRod([1.88, 0.64, 0.77], [2.32, 0.64, 0.77], 0.008, M.lsSteel); B(2.0, 2.08, 0.6, 0.62, 0.4, 0.72, M.lsLinen);
+  B(1.83, 2.37, 0.58, 0.6, 0.2, 0.82, M.lsSteel); B(1.86, 2.34, 0.6, 0.61, 0.3, 0.74, M.lsOven); lsRod([1.88, 0.64, 0.77], [2.32, 0.64, 0.77], 0.008, M.lsSteel); B(1.96, 2.14, 0.6, 0.615, 0.42, 0.775, M.lsLinen); B(1.96, 2.14, 0.6, 0.618, 0.47, 0.49, M.lsOrange);
   B(1.82, 2.38, 0.05, 0.56, 0.9, 0.906, M.lsHob); B(0.68, 1.12, 0.14, 0.52, 0.896, 0.902, M.lsHobSteel);
   lsCyl(0.9, 0.07, 0.9, 1.22, 0.012, 0.015, M.lsChrome); lsRod([0.9, 0.07, 1.22], [0.9, 0.24, 1.22], 0.009, M.lsChrome); lsCyl(0.62, 0.08, 0.9, 1.06, 0.025, 0.025, M.lsAmber); lsCyl(1.72, 0.45, 0.9, 1.21, 0.04, 0.04, M.lsBottle);
   B(1.52, 1.66, 0.36, 0.52, 0.9, 1.08, M.lsBlack); lsBall(1.4, 0.45, 1.02, 0.085, 0.106, 0.085, M.lsBlack); B(1.33, 1.47, 0.36, 0.54, 0.9, 0.92, M.lsBlack);
   lsCyl(1.25, 0.45, 0.9, 1.13, 0.07, 0.08, M.lsGloss); lsRod([1.33, 0.45, 1.0], [1.36, 0.45, 1.1], 0.01, M.lsGloss); B(1.12, 1.17, 0.47, 0.55, 0.9, 1.15, M.lsBlack);
   colRect(1.5, -0.3, 1.5, 0.32, 0, 'kitchen'); colRect(0.3, -0.3, 0.3, 0.32, 0, 'kitchen'); colRect(2.7, -0.3, 0.3, 0.32, 0, 'kitchen');
   PL.lsKit = [1.5, 1.4, -0.3]; LSW.lamps.push(['led']);
+  // (v67, Ollie: the kitchen had no detail) green zellige between the worktop and the wall cupboards, steel bar handles, the sink's basin and
+  // drain, a dish rack, a rail of utensils, espresso cups by the machine, a cookbook, a pot of basil, a bowl of lemons and oranges
+  if (!MATS.lsSinkIn) stdMat('lsSinkIn', { color: 0x5e6266, roughness: 0.32, metalness: 0.9, tile: 1 }, { noWet: true, key: 'lssink' });
+  B(0.6, 2.4, 0.0, 0.012, 0.9, 1.488, M.lsZel); B(0.6, 2.4, 0.012, 0.03, 0.9, 0.93, M.lsGloss);
+  for (const x of [0.9, 1.5]) B(x - 0.13, x + 0.13, 0.6, 0.62, 0.8, 0.814, M.lsSteel); for (const x of [0.528, 2.472]) B(x - 0.007, x + 0.007, 0.6, 0.62, 0.95, 1.55, M.lsSteel);
+  for (const x of [0.9, 1.5, 2.1]) B(x - 0.1, x + 0.1, 0.34, 0.356, 1.512, 1.524, M.lsSteel); B(2.0, 2.24, 0.6, 0.62, 0.79, 0.8, M.lsSteel);
+  B(0.72, 1.08, 0.17, 0.49, 0.9025, 0.9035, M.lsSinkIn); lsCyl(0.9, 0.33, 0.9036, 0.9042, 0.028, 0.028, M.lsChrome, 16);
+  { const x0 = 0.62, y0 = 0.3; B(x0, x0 + 0.005, y0, y0 + 0.26, 0.9, 1.06, M.lsChrome); for (let k = 0; k < 3; k++) SB.add(cylG(0.11, 0.11, 0.012, 24).rotateX(PI / 2), M.lsGloss, mtx(x0 + 0.09, 1.01, -(y0 + 0.06 + k * 0.08))); }
+  lsRod([1.15, 0.035, 1.42], [1.82, 0.035, 1.42], 0.006, M.lsSteel); for (const [x, L] of [[1.26, 0.28], [1.4, 0.32], [1.55, 0.26], [1.7, 0.3]]) { lsRod([x, 0.04, 1.42], [x, 0.045, 1.42 - L], 0.005, M.lsSteel); lsBall(x, 0.05, 1.42 - L - 0.03, 0.035, 0.03, 0.012, M.lsSteel); }
+  for (const dx of [-0.05, 0.05]) { lsCyl(1.59 + dx, 0.56, 0.9, 0.95, 0.024, 0.02, M.lsCup, 16); lsCyl(1.59 + dx, 0.56, 0.9, 0.903, 0.045, 0.045, M.lsCup, 20); }
+  lsCyl(0.64, 0.46, 0.9, 1.0, 0.045, 0.036, M.lsCup, 16); if (typeof kitBouquet === 'function') kitBouquet(SB, 0.64, 1.0, -0.46, { R: 0.04, h: 0.03, n: 0, s: 0.02, th: 1.2, lv: 26, mix: [['rose', 'white', 1]] });
 }
 function lsDining() {
   const M = MATS, T = LSW.TBL, H = LSW.H;
   lsCyl(T.x, T.y, 0, 0.72, 0.19, 0.33, M.lsCab); lsCyl(T.x, T.y, 0.72, 0.75, 0.55, 0.55, M.lsGloss, 48); lsDisc(T.x, T.y, 0.95, 0.012, M.lsJute);
   lsCyl(T.x - 0.24, T.y + 0.27, 0.75, 0.756, 0.13, 0.13, M.lsJute); lsCyl(T.x - 0.24, T.y + 0.27, 0.756, 0.98, 0.045, 0.06, M.lsBottle);
+  // (v67) ranunculus-like blooms in the bottle vase, a bowl of lemons and oranges
+  if (typeof kitBouquet === 'function') kitBouquet(SB, T.x - 0.24, 0.98, -(T.y + 0.27), { R: 0.06, h: 0.09, n: 6, s: 0.03, th: 1.0, lv: 6, mix: [['rose', 'peach', 2], ['rose', 'cream', 1]] });
+  { const bx = T.x - 0.32, by = T.y - 0.18; lsCyl(bx, by, 0.75, 0.8, 0.12, 0.07, M.lsOakLight, 24); for (let k = 0; k < 6; k++) { const a = k * 1.05, r = k < 5 ? 0.06 : 0; lsBall(bx + Math.cos(a) * r, by + Math.sin(a) * r, 0.835 + (k === 5 ? 0.05 : 0), 0.038, 0.034, 0.034, k % 2 ? M.lsOrange : M.lsLemon); } }
   const chair = (x, y, fx, fy) => { const P = lsG(x, y, fx, fy), O = M.lsOakLight;
     [[-0.19, 0.17], [0.19, 0.17], [-0.19, -0.17], [0.19, -0.17]].forEach(p => lsLb(P, 0.035, 0.38, 0.035, p[0], 0.19, p[1], O)); lsLb(P, 0.44, 0.04, 0.42, 0, 0.39, 0, O); lsLb(P, 0.45, 0.05, 0.43, 0, 0.435, 0.01, M.lsSeat);
     lsLb(P, 0.03, 0.03, 0.36, -0.19, 0.15, 0, O); lsLb(P, 0.03, 0.03, 0.36, 0.19, 0.15, 0, O); for (const sx of [-0.19, 0.19]) lsLb(P, 0.035, 0.45, 0.035, sx, 0.63, -0.2, O, -0.12);
@@ -190,11 +238,13 @@ function lsLiving() {
     for (let i = 0; i < 4; i++) { const a = i * 1.57; lsLb(P, 0.018, 0.16, 0.018, Math.cos(a) * 0.05, 1.62, Math.sin(a) * 0.05, M.lsOakLight, -Math.sin(a) * 0.6, 0, Math.cos(a) * 0.6); } colCirc(0.45, -4.33, 0.22, 'tree'); }
   { const P = lsG(0.24, 1.0, 1, 0); lsLb(P, 0.4, 0.025, 0.25, 0, 0.23, 0.06, M.lsOakLight); lsLb(P, 0.4, 0.025, 0.25, 0, 0.48, -0.07, M.lsOakLight); for (const sx of [-0.19, 0.19]) { lsLb(P, 0.025, 0.5, 0.04, sx, 0.25, -0.17, M.lsOakLight); lsLb(P, 0.025, 0.25, 0.04, sx, 0.12, 0.17, M.lsOakLight); } colCirc(0.24, -1.0, 0.3, 'stool'); }
   lsCyl(0.22, 1.48, 0, 0.6, 0.145, 0.145, M.lsBin); lsCyl(0.22, 1.48, 0.6, 0.64, 0.145, 0.13, M.lsCup); colCirc(0.22, -1.48, 0.17, 'bin');
-  lsBox(0, 0.03, 2.2, 2.72, 1.32, 1.96, M.lsOak); lsVP(2.24, 2.68, 0.032, 1.36, 1.92, M.lsAbs, 'E'); lsBox(0, 0.012, 4.05, 4.13, 1.12, 1.2, M.lsFrame);
+  lsBox(0, 0.03, 2.2, 2.72, 1.32, 1.96, M.lsOak); lsVP(2.24, 2.68, 0.032, 1.36, 1.92, M.lsAbs, 'E', true); lsBox(0, 0.012, 4.05, 4.13, 1.12, 1.2, M.lsFrame);
   lsDisc(5.56, 2.78, 1.35, 0.008, M.lsJute);   // the sisal rug under the sofa and coffee table (a rectangle in the photos, a soft shape here)
   { const x0 = 2.75, x1 = 3.95; lsBox(x0, x1, 4.27, 4.66, 0.06, 0.44, M.lsOak); for (let x = x0 + 0.03; x < x1 - 0.02; x += 0.045) lsBox(x, x + 0.022, 4.255, 4.27, 0.08, 0.42, M.lsOakLight);
     [x0 + 0.05, x1 - 0.05].forEach(x => { lsBox(x - 0.02, x + 0.02, 4.3, 4.34, 0, 0.06, M.lsOak); lsBox(x - 0.02, x + 0.02, 4.6, 4.64, 0, 0.06, M.lsOak); });
-    lsBox(3.25, 3.45, 4.42, 4.56, 0.44, 0.46, M.lsBlack); lsBox(3.33, 3.37, 4.48, 4.52, 0.46, 0.52, M.lsBlack); lsBox(2.87, 3.83, 4.47, 4.52, 0.52, 1.08, M.lsTv); colRect(3.35, -4.47, 0.62, 0.22, 0, 'tv'); }
+    lsBox(3.25, 3.45, 4.42, 4.56, 0.44, 0.46, M.lsBlack); lsBox(3.33, 3.37, 4.48, 4.52, 0.46, 0.52, M.lsBlack); lsBox(2.87, 3.83, 4.47, 4.52, 0.52, 1.08, M.lsTv); colRect(3.35, -4.47, 0.62, 0.22, 0, 'tv');
+    // (v67) never a black box: a welcome screen, glowing faintly
+    if (M.lsTvS) SB.add(new THREE.PlaneGeometry(0.92, 0.52), M.lsTvS, mtx(3.35, 0.8, -4.468)); }
   { const P = lsG(4.35, 3.92, 0.3, -1), O = M.lsOakLight;
     for (const sx of [-0.3, 0.3]) { lsLb(P, 0.04, 0.7, 0.04, sx, 0.33, 0.12, O, 0.42); lsLb(P, 0.04, 0.7, 0.04, sx, 0.33, -0.12, O, -0.42); lsLb(P, 0.05, 0.035, 0.62, sx, 0.6, 0.02, O); }
     lsLb(P, 0.58, 0.03, 0.5, 0, 0.38, 0.05, M.lsCane, -0.08); lsLb(P, 0.58, 0.05, 0.5, 0, 0.36, 0.05, O, -0.08); lsLb(P, 0.54, 0.42, 0.03, 0, 0.66, -0.24, M.lsCane, -0.3); lsLb(P, 0.44, 0.36, 0.11, 0, 0.68, -0.18, M.lsGreen, -0.3); colCirc(4.35, -3.92, 0.42, 'armchair'); }
@@ -204,7 +254,7 @@ function lsLiving() {
     [[-1.15, 0.4], [1.15, 0.4], [-1.15, -0.4], [1.15, -0.4]].forEach(p => lsLc(P, 0.02, 0.02, 0.09, p[0], 0.045, p[1], M.lsSteel, 8));
     lsLb(P, 0.42, 0.42, 0.12, -0.85, 0.67, -0.12, M.lsSofa, -0.25, 0, 0.12); lsLb(P, 0.4, 0.4, 0.12, 0.15, 0.66, -0.1, M.lsSofa, -0.25, 0, -0.1);
     lsLb(P, 0.34, 0.03, 0.96, 1.12, 0.665, 0, M.lsMustard); lsLb(P, 0.03, 0.42, 0.96, 1.205, 0.46, 0, M.lsMustard); lsLb(P, 0.4, 0.03, 0.6, 0.75, 0.485, 0.18, M.lsMustard); colRect(6.32, -2.8, 0.5, 1.25, 0, 'sofa'); aoBlob(6.1, -2.8, 0.7, 1.4, 0.35); }
-  lsBox(6.765, 6.8, 2.03, 3.57, 1.26, 1.86, M.lsOakLight); lsVP(2.07, 3.53, 6.764, 1.3, 1.82, M.lsLand, 'W');
+  lsBox(6.765, 6.8, 2.03, 3.57, 1.26, 1.86, M.lsOakLight); lsVP(2.07, 3.53, 6.764, 1.3, 1.82, M.lsLand, 'W', true);
   { const cx = 5.3, cy = 2.8; lsCyl(cx, cy, 0.4, 0.43, 0.4, 0.4, M.lsMarble, 48); lsCyl(cx, cy, 0.33, 0.4, 0.37, 0.37, M.lsRoundTop, 40, true); lsCyl(cx, cy, 0.06, 0.08, 0.33, 0.33, M.lsOakLight, 40); lsCyl(cx, cy, 0.06, 0.13, 0.335, 0.335, M.lsRoundTop, 40, true);
     for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; lsBox(cx + Math.cos(a) * 0.35 - 0.02, cx + Math.cos(a) * 0.35 + 0.02, cy + Math.sin(a) * 0.35 - 0.02, cy + Math.sin(a) * 0.35 + 0.02, 0.02, 0.4, M.lsOakLight); }
     lsCyl(cx - 0.1, cy + 0.05, 0.43, 0.63, 0.06, 0.05, M.lsGloss); lsRod([cx - 0.1, cy + 0.05, 0.6], [cx - 0.25, cy + 0.1, 1.0], 0.004, M.lsOak); lsRod([cx - 0.1, cy + 0.05, 0.6], [cx, cy - 0.05, 1.05], 0.004, M.lsOak);
@@ -238,10 +288,18 @@ function lsBed() {
   const M = MATS, H = LSW.H, B = lsBox;
   lsDisc(11.3, 2.5, 1.2, 0.008, M.lsJute);
   B(12.82, 12.9, 1.6, 3.4, 0.25, 1.24, M.lsHead); B(10.86, 12.82, 1.7, 3.3, 0.12, 0.38, M.lsHead); [[10.92, 1.76], [10.92, 3.24], [12.76, 1.76], [12.76, 3.24]].forEach(p => lsCyl(p[0], p[1], 0, 0.12, 0.025, 0.02, M.lsOak, 10));
-  B(10.88, 12.8, 1.72, 3.28, 0.38, 0.6, M.lsLinen); B(10.86, 12.55, 1.69, 3.31, 0.6, 0.66, M.lsLinen); B(12.32, 12.76, 1.82, 2.46, 0.62, 0.79, M.lsTowel); B(12.32, 12.76, 2.54, 3.18, 0.62, 0.79, M.lsTowel);
-  B(12.16, 12.3, 1.88, 2.42, 0.62, 1.06, M.lsCushion, 0, 0, -0.2); B(12.16, 12.3, 2.58, 3.12, 0.62, 1.06, M.lsCushion, 0, 0, -0.2);
+  B(10.88, 12.8, 1.72, 3.28, 0.38, 0.6, M.lsLinen); B(10.86, 12.55, 1.69, 3.31, 0.6, 0.66, M.lsLinen);
+  { const pm = (x, y, z, rx) => new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationY(-PI / 2)).multiply(new THREE.Matrix4().makeRotationX(rx));
+    for (const py of [2.14, 2.86]) { SB.add(kitPillowG(0.66, 0.62, 0.19), M.lsCushion, pm(12.67, 0.93, -py, -0.12)); SB.add(kitPillowG(0.68, 0.46, 0.18), M.lsTowel, pm(12.45, 0.83, -py, -0.52)); } }
   B(10.84, 11.58, 1.67, 3.33, 0.66, 0.69, M.lsOlive); B(10.82, 10.85, 1.67, 3.33, 0.32, 0.69, M.lsOlive); B(11.05, 11.42, 2.0, 2.36, 0.69, 0.79, M.lsTowel); B(11.05, 11.42, 2.7, 3.06, 0.69, 0.79, M.lsTowel);
   colRect(11.85, -2.5, 1.05, 0.85, 0, 'bed');
+  if (typeof kitKentia === 'function') kitKentia(SB, 12.4, -4.3, 1.25);   // (v67) a kentia palm in the corner by the window
+  // the turn-down (v67, shown at night): the duvet's corner folded back on the door side, two chocolates on it, slippers on a towel on the floor
+  { const B2 = new Builder(), tri = (pts, y, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(q => [q[0], y, -q[1]]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2)); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) g.index ? 0 : g.setAttribute('position', new THREE.Float32BufferAttribute(pts.slice().reverse().flatMap(q => [q[0], y, -q[1]]), 3)); g.computeVertexNormals(); B2.add(g, m, null); };
+    tri([[12.55, 1.685], [11.85, 1.685], [12.55, 2.385]], 0.664, M.lsCup); tri([[11.85, 1.688], [12.55, 2.388], [11.85, 2.388]], 0.69, M.lsLinen);
+    for (const [x, y] of [[12.0, 2.22], [12.07, 2.27]]) { B2.add(boxG(0.04, 0.012, 0.04), M.lsBlack, mtx(x, 0.697, -y, 0, 0.3, 0)); B2.add(boxG(0.03, 0.002, 0.03), M.lsBrass, mtx(x, 0.704, -y, 0, 0.3, 0)); }
+    B2.add(boxG(0.4, 0.006, 0.55), M.lsTowel, mtx(11.55, 0.011, -1.3, 0, 0.1, 0)); for (const dx of [-0.07, 0.07]) B2.add(boxG(0.1, 0.035, 0.27), M.lsTowel, mtx(11.55 + dx, 0.032, -1.3, 0, 0.1 + PI / 2, 0));
+    const g = new THREE.Group(); g.name = 'lsTurnDown'; B2.build(g, 'lsTD'); scene.add(g); LS.tdG = g; }
   const side = (x, y) => { lsCyl(x, y, 0.54, 0.56, 0.23, 0.23, M.lsMarble, 36); lsCyl(x, y, 0.52, 0.56, 0.235, 0.235, M.lsBlack, 36, true); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785; lsRod([x + Math.cos(a) * 0.22, y + Math.sin(a) * 0.22, 0], [x + Math.cos(a) * 0.22, y + Math.sin(a) * 0.22, 0.53], 0.008, M.lsBlack); }
     lsRod([x - 0.155, y - 0.155, 0.03], [x + 0.155, y + 0.155, 0.03], 0.007, M.lsBlack); lsRod([x - 0.155, y + 0.155, 0.03], [x + 0.155, y - 0.155, 0.03], 0.007, M.lsBlack); colCirc(x, -y, 0.26, 'side'); };
   side(12.6, 1.3); side(12.6, 3.7);

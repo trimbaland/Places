@@ -234,3 +234,47 @@ function kitTD(id, o) { o = o || {}; const T = { id, mode: 'auto', v: 0, el0: o.
     document.querySelectorAll('[data-ktd]').forEach(b => { b.onclick = () => T.set(b.dataset.ktd); }); T.chips(); };
   T.opt = () => ({ id: 'td', label: 'Turn-down', on: T.v > 0.5 });
   return T; }
+
+// ---------- sound events (v67, Ollie: layered, authentic soundscapes with rare events in every place). Each schedules one event at time t
+// into dest (a panner or bus): kitGull, kitBell(f0, strikes, gap), kitTramBell, kitSiren (two-tone, far), kitMoped (dest moves: pass a panner
+// and a path [[x, z]...] over dur), kitDog, kitOwl, kitCoo (a pigeon), kitTick (a clock), kitPluck (a Portuguese guitar phrase), kitJet ----------
+function kitEnv(g, t, a, peak, d) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
+function kitGull(c, dest, t, v) { const n = 2 + Math.floor(Math.random() * 4), f0 = 1150 + Math.random() * 350;
+  for (let k = 0; k < n; k++) { const t0 = t + k * (0.32 + Math.random() * 0.1), o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f0 * 1.25, t0); o.frequency.exponentialRampToValueAtTime(f0 * 0.75, t0 + 0.24);
+    const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 2.2; const g = c.createGain(); kitEnv(g, t0, 0.02, (v || 0.03) * (k === 0 ? 1 : 0.8), 0.24); o.connect(bp); bp.connect(g); g.connect(dest); o.start(t0); o.stop(t0 + 0.3); } }
+function kitBell(c, dest, t, f0, strikes, gap, v) { for (let s = 0; s < (strikes || 1); s++) { const t0 = t + s * (gap || 2.4);
+    for (const [r, a, d] of [[0.5, 0.5, 6], [1, 1, 4.2], [1.19, 0.6, 3.4], [1.5, 0.45, 2.6], [2.0, 0.4, 2.0], [2.61, 0.25, 1.4], [3.0, 0.2, 1.1], [4.2, 0.1, 0.7]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f0 * r * (1 + (Math.random() - 0.5) * 0.002);
+      const g = c.createGain(); kitEnv(g, t0, 0.004, (v || 0.04) * a, d); o.connect(g); g.connect(dest); o.start(t0); o.stop(t0 + d + 0.1); } } }
+function kitTramBell(c, dest, t, v) { for (let s = 0; s < 2; s++) { const t0 = t + s * 0.28; for (const [f, a, d] of [[1760, 1, 0.9], [2420, 0.6, 0.6], [3310, 0.35, 0.4], [4690, 0.2, 0.25]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+      const g = c.createGain(); kitEnv(g, t0, 0.002, (v || 0.03) * a, d); o.connect(g); g.connect(dest); o.start(t0); o.stop(t0 + d + 0.05); } }
+  // the wheels' squeal on a curve, a little after the bell
+  const b = c.createBufferSource(); b.buffer = SND.noise; b.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 18; bp.frequency.setValueAtTime(3200, t + 1.2); bp.frequency.linearRampToValueAtTime(3900, t + 3.6);
+  const g = c.createGain(); g.gain.setValueAtTime(0, t + 1.2); g.gain.linearRampToValueAtTime((v || 0.03) * 0.35, t + 1.8); g.gain.linearRampToValueAtTime(0, t + 4.0); b.connect(bp); bp.connect(g); g.connect(dest); b.start(t + 1.2); b.stop(t + 4.1); }
+function kitSiren(c, dest, t, v) { const o = c.createOscillator(); o.type = 'square'; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400; const g = c.createGain(), D = 14 + Math.random() * 8;
+  for (let k = 0; k * 0.62 < D; k++) o.frequency.setValueAtTime(k % 2 ? 580 : 435, t + k * 0.62); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v || 0.012, t + D * 0.45); g.gain.linearRampToValueAtTime(0, t + D);
+  o.connect(lp); lp.connect(g); g.connect(dest); o.start(t); o.stop(t + D + 0.1); }
+function kitMoped(c, pan, t, path, dur, v) { const D = dur || 9; if (pan.positionX && path) path.forEach((q, k) => { pan.positionX.setValueAtTime(q[0], t + D * k / (path.length - 1)); pan.positionZ.setValueAtTime(q[1], t + D * k / (path.length - 1)); });
+  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(92, t); o.frequency.linearRampToValueAtTime(128, t + 2.5); o.frequency.linearRampToValueAtTime(118, t + D);
+  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 31; lg.gain.value = 6; lfo.connect(lg); lg.connect(o.frequency);
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 1.2; const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v || 0.03, t + 1); g.gain.setValueAtTime(v || 0.03, t + D - 1.5); g.gain.linearRampToValueAtTime(0, t + D);
+  o.connect(bp); bp.connect(g); g.connect(pan); o.start(t); o.stop(t + D + 0.1); lfo.start(t); lfo.stop(t + D + 0.1); }
+function kitDog(c, dest, t, v) { const n = 2 + Math.floor(Math.random() * 3); for (let k = 0; k < n; k++) { const t0 = t + k * (0.38 + Math.random() * 0.2), o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(420, t0); o.frequency.exponentialRampToValueAtTime(260, t0 + 0.14);
+    const b = c.createBufferSource(); b.buffer = SND.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 850; bp.Q.value = 1.4; const g = c.createGain(); kitEnv(g, t0, 0.01, v || 0.03, 0.16);
+    o.connect(bp); b.connect(bp); bp.connect(g); g.connect(dest); o.start(t0); o.stop(t0 + 0.2); b.start(t0, Math.random()); b.stop(t0 + 0.2); } }
+function kitOwl(c, dest, t, v) { for (const [dt, d, f] of [[0, 0.5, 410], [1.2, 0.18, 395], [1.75, 0.16, 400], [2.1, 1.1, 405]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f, t + dt); o.frequency.linearRampToValueAtTime(f * 0.9, t + dt + d);
+    const vb = c.createOscillator(), vg = c.createGain(); vb.frequency.value = 7; vg.gain.value = d > 0.6 ? 9 : 0; vb.connect(vg); vg.connect(o.frequency); const g = c.createGain(); g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(v || 0.02, t + dt + 0.06); g.gain.linearRampToValueAtTime(0, t + dt + d);
+    o.connect(g); g.connect(dest); o.start(t + dt); o.stop(t + dt + d + 0.05); vb.start(t + dt); vb.stop(t + dt + d + 0.05); } }
+function kitCoo(c, dest, t, v) { for (const [dt, f0, d] of [[0, 330, 0.28], [0.36, 300, 0.22], [0.66, 380, 0.5]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t + dt); o.frequency.linearRampToValueAtTime(f0 * 0.82, t + dt + d);
+    const vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = 22; vg.gain.value = 12; vib.connect(vg); vg.connect(o.frequency); const g = c.createGain(); g.gain.setValueAtTime(0, t + dt); g.gain.linearRampToValueAtTime(v || 0.02, t + dt + 0.05); g.gain.linearRampToValueAtTime(0, t + dt + d);
+    o.connect(g); g.connect(dest); o.start(t + dt); o.stop(t + dt + d + 0.05); vib.start(t + dt); vib.stop(t + dt + d + 0.05); } }
+function kitTick(c, dest, t, hi, v) { const b = c.createBufferSource(); b.buffer = SND.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = hi ? 3600 : 2900; bp.Q.value = 6; const g = c.createGain(); kitEnv(g, t, 0.0005, v || 0.012, 0.02);
+  b.connect(bp); bp.connect(g); g.connect(dest); b.start(t, Math.random()); b.stop(t + 0.05); }
+// a plucked string (Karplus-Strong), cached per pitch; kitPluck plays a short phrase in a minor key, as from a neighbour's open window
+const KIT_KS = {};
+function kitKS(c, f) { const k = Math.round(f); if (KIT_KS[k]) return KIT_KS[k]; const sr = c.sampleRate, N = Math.floor(sr * 1.6), P = Math.max(2, Math.round(sr / f)), b = c.createBuffer(1, N, sr), d = b.getChannelData(0), ring = new Float32Array(P);
+  for (let i = 0; i < P; i++) ring[i] = Math.random() * 2 - 1; let j = 0; for (let i = 0; i < N; i++) { const a = ring[j], nx = ring[(j + 1) % P]; d[i] = a; ring[j] = 0.497 * (a + nx); j = (j + 1) % P; } return KIT_KS[k] = b; }
+function kitPluck(c, dest, t, v) { const root = [196, 220, 246.9][Math.floor(Math.random() * 3)], sc = [0, 2, 3, 5, 7, 8, 10, 12, 14, 15], n = 10 + Math.floor(Math.random() * 10); let i = 4 + Math.floor(Math.random() * 3), tt = t;
+  for (let k = 0; k < n; k++) { i = Math.max(0, Math.min(sc.length - 1, i + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)])); const f = root * Math.pow(2, sc[i] / 12), s = c.createBufferSource(); s.buffer = kitKS(c, f);
+    const g = c.createGain(); g.gain.value = (v || 0.03) * (0.7 + Math.random() * 0.3); s.connect(g); g.connect(dest); s.start(tt); s.stop(tt + 1.6); tt += [0.22, 0.22, 0.33, 0.44, 0.66][Math.floor(Math.random() * 5)]; } return tt - t; }
+function kitJet(c, dest, t, v) { const b = c.createBufferSource(); b.buffer = SND.pink || SND.noise; b.loop = true; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 380; const g = c.createGain(), D = 28;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v || 0.02, t + D * 0.5); g.gain.linearRampToValueAtTime(0, t + D); b.connect(lp); lp.connect(g); g.connect(dest); b.start(t); b.stop(t + D + 0.1); }
