@@ -141,7 +141,7 @@ function lyAction(act) {
 function lyAfterMerge() {
   lyReflInclude(); if (LY.aurMesh) { LY.refl.inc.add(LY.aurMesh); LY.refl.inc.add(LY.glowMesh); }
   try { const m = localStorage.getItem('ly-aurora'); if (m && LY_AUR_HOLD[m] || m === 'auto') LY.aur.mode = m; } catch (e) { }
-  SHU.uGalPole.value.set(0.339, 0.122, -0.933).normalize(); SHU.uMwK.value = 0.8;
+  SHU.uMwK.value = 0.8;   // (v67: the Milky Way's pole is now set by the engine from the real sky)
   // the capture's shader variants (tone mapping off) compile now, the aurora's included even if the sky is still light
   LY.warm = 4; if (LY.aurMesh) { LY.aurMesh.visible = true; LY.glowMesh.visible = true; } lyAurState(0, true); lyReflAll(); }
 defineLoc({

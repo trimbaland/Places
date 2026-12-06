@@ -66,6 +66,7 @@ function xrBuildRig() {
   const probe = new THREE.Mesh(XR.jointG, XR.jointM); rig.add(probe);
   try { const objs = []; rig.traverse(o => { if (o.material) objs.push(o); }); compileOnly(objs, camera); } catch (e) { } finally { rig.remove(probe); }
 }
+function xrMarkMode(v) { if (v) { XR.markMode = v; try { localStorage.setItem('xr-marks', v); } catch (e) { } } if (!XR.markMode) { try { XR.markMode = localStorage.getItem('xr-marks') || 'faint'; } catch (e) { XR.markMode = 'faint'; } } return XR.markMode; }
 // a ring and a soft column at every viewpoint (rebuilt when the place changes)
 function xrBuildMarks() {
   for (const m of XR.marks) { XR.rig.remove(m.g); m.ring.geometry.dispose(); m.ring.material.dispose(); m.col.material.dispose(); }
@@ -230,8 +231,12 @@ function xrUpdate(dt) {
   if (typeof xrUiUpdate === 'function') xrUiUpdate(dt);
   for (const m of XR.marks) m.hi = 0;
   for (const a of XR.aims) { xrAim(a); if (a.tgt && a.tgt.m) a.tgt.m.hi = 1; }
-  for (const m of XR.marks) { const near = Math.hypot(m.x - camera.position.x, m.z - camera.position.z) < 0.7, k = m.hi ? 1 : 0;
-    m.g.visible = !near; m.ring.material.opacity = 0.55 + 0.4 * k; m.ring.scale.setScalar(1 + 0.25 * k); m.col.material.uniforms.uA.value = 0.4 + 0.35 * k; }
+  // (v67, Ollie: the marker by the Orient Express seat blocked the view) markers: 'on', 'faint' (rings only; a marker within 2.2 m of a
+  // seated eye keeps out of the way) or 'aim' (only the one the ray points at); remembered as xr-marks, set on the panel's Settings tab
+  const mm = xrMarkMode(), seated = !!WALK.seat;
+  for (const m of XR.marks) { const dd = Math.hypot(m.x - camera.position.x, m.z - camera.position.z), near = dd < 0.7, k = m.hi ? 1 : 0, close = seated && dd < 2.2;
+    m.g.visible = !near && (mm === 'on' || k || (mm === 'faint' && !close)); m.col.visible = mm === 'on' && !close || k > 0;
+    m.ring.material.opacity = (mm === 'on' ? 0.55 : 0.32) + (mm === 'on' ? 0.4 : 0.6) * k; m.ring.scale.setScalar(1 + 0.25 * k); m.col.material.uniforms.uA.value = 0.4 + 0.35 * k; }
   XR.fade = Math.max(0, XR.fade - dt * 3.5); XR.veil.visible = XR.fade > 0.01; XR.veil.material.opacity = XR.fade; XR.veil.position.copy(camera.position);
 }
 function xrGlide(ax, ay, dt) {

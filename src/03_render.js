@@ -15,7 +15,7 @@ const SHU = {
   uPoolCol: { value: new THREE.Color(1.0, 0.55, 0.24) }, uPT0: { value: new THREE.Color(1, 1, 1) }, uPT1: { value: new THREE.Color(1, 1, 1) }, uPT2: { value: new THREE.Color(1, 1, 1) }, uPT3: { value: new THREE.Color(1, 1, 1) }, uHazeCol: { value: new THREE.Color(0.5, 0.6, 0.7) }, uHazeSun: { value: new THREE.Color(0.8, 0.6, 0.4) },
   uHazeDen: { value: 0.0011 }, uHazeY0: { value: 0 }, uHazeK: { value: 0.01 }, uHazeInt: { value: 0 }, uHazeSunAmt: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uWind: { value: new THREE.Vector2(0.45, 0.89) }, uWindStr: { value: 1 },
   uPhys: { value: 0 }, tPhysSky: { value: null }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uDayF: { value: 1 }, uSetF: { value: 0 }, uNightF: { value: 0 }, uCloud: { value: 0.15 }, uCloudDark: { value: 0 },
-  uMoonDir: { value: new THREE.Vector3(0, 0.5, -1).normalize() }, uGalPole: { value: new THREE.Vector3(0.5, 0.25, 0.83).normalize() }, uMwK: { value: 0.35 }, uFlash: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uRain: { value: 0 }, uAmbCol: { value: new THREE.Color() }, uBounce: { value: new THREE.Color() }, uCloudSun: { value: new THREE.Color() }, uCloudStreak: { value: 0.5 }, tCloudN: { value: null }, uCirrus: { value: 1 }, uPlanet: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
+  uMoonDir: { value: new THREE.Vector3(0, 0.5, -1).normalize() }, uCel: { value: new THREE.Matrix3() }, uStarTex: { value: null }, uStarK: { value: 1.8 }, uGalPole: { value: new THREE.Vector3(0.5, 0.25, 0.83).normalize() }, uMwK: { value: 0.35 }, uFlash: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uRain: { value: 0 }, uAmbCol: { value: new THREE.Color() }, uBounce: { value: new THREE.Color() }, uCloudSun: { value: new THREE.Color() }, uCloudStreak: { value: 0.5 }, tCloudN: { value: null }, uCirrus: { value: 1 }, uPlanet: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
   uGrOn: { value: 0 }, uGrLift: { value: new THREE.Vector3() }, uGrGain: { value: new THREE.Vector3(1, 1, 1) }, uGrGam: { value: new THREE.Vector3(1, 1, 1) }, uGrSat: { value: 1 }, uGrCon: { value: 1 },
   uArtK: { value: 0 }, uArtA: { value: new THREE.Color() }, uArtB: { value: new THREE.Color() }, uArtC: { value: new THREE.Color() }, uArtD: { value: new THREE.Color() }, uArtLb: { value: 0 }, uArtGc: { value: 0 }, uArtEx: { value: 1 }, uArtBw: { value: 0.09 }, uArtZr: { value: 0.55 }, uArtUp: { value: 0 }, uSunR: { value: 0.0058 }, uSunGl: { value: 0 }, uArtTi: { value: 0 }, uArtKn: { value: 0.35 },
   // rooms (18_rooms_light, v50): boxes, windows, the reference vector form factor per room, daylight and AO parameters
@@ -60,7 +60,7 @@ const GLSL_SKY = `
 #define SKY_D 1
 #endif
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uDayF; uniform float uSetF; uniform float uNightF; uniform float uCloud; uniform float uCloudDark;
-uniform vec3 uMoonDir; uniform float uFlash; uniform vec2 uCloudOff; uniform vec3 uCloudSun; uniform float uCloudStreak; uniform vec3 uPlanet; uniform vec3 uGalPole; uniform float uMwK;
+uniform vec3 uMoonDir; uniform mat3 uCel; uniform sampler2D uStarTex; uniform float uStarK; uniform float uFlash; uniform vec2 uCloudOff; uniform vec3 uCloudSun; uniform float uCloudStreak; uniform vec3 uPlanet; uniform vec3 uGalPole; uniform float uMwK;
 uniform float uPhys; uniform sampler2D tPhysSky;
 uniform float uArtK; uniform vec3 uArtA; uniform vec3 uArtB; uniform vec3 uArtC; uniform vec3 uArtD; uniform float uArtLb; uniform float uArtGc; uniform float uArtEx; uniform float uArtBw; uniform float uArtZr; uniform float uArtUp; uniform float uSunR; uniform float uSunGl; uniform float uArtTi; uniform float uArtKn;
 // the physical sky texture is sampled with a 4-tap cubic B-spline: bilinear on a coarse sky texture showed as square
@@ -201,6 +201,24 @@ vec3 skyCirrus(vec3 v, vec3 c, bool hq){
   vec3 cl = uCloudSun * (0.32 + 0.5 * pow(mu, 5.0)) + mix(vec3(dot(c, lw)), c, 0.5) * 0.9 + vec3(0.015, 0.016, 0.02) * uDayF;
   return mix(c, cl, d * 0.72);
 }
+// the moon's face (v67): highlands, the maria as ragged soft ellipses where they really lie (as seen from the northern hemisphere),
+// and the bright young craters with Tycho's rays
+float moonAlb(vec2 q){
+  float m=0.0;
+  m+=smoothstep(1.15,0.3,length((q-vec2(-0.35,0.45))/vec2(0.360,0.312))); m+=smoothstep(1.15,0.3,length((q-vec2(0.2,0.42))/vec2(0.204,0.192)));
+  m+=smoothstep(1.15,0.3,length((q-vec2(0.36,0.12))/vec2(0.252,0.204))); m+=smoothstep(1.15,0.3,length((q-vec2(0.7,0.3))/vec2(0.132,0.108)));
+  m+=smoothstep(1.15,0.3,length((q-vec2(0.6,-0.14))/vec2(0.144,0.192))); m+=smoothstep(1.15,0.3,length((q-vec2(0.42,-0.3))/vec2(0.108,0.096)));
+  m+=smoothstep(1.15,0.3,length((q-vec2(-0.62,0.05))/vec2(0.33,0.52))); m+=smoothstep(1.15,0.3,length((q-vec2(-0.18,-0.36))/vec2(0.204,0.156)));
+  m+=smoothstep(1.15,0.3,length((q-vec2(-0.52,-0.4))/vec2(0.108,0.096))); m+=smoothstep(1.15,0.3,length((q-vec2(0.02,0.76))/vec2(0.504,0.084)));
+  m+=smoothstep(1.15,0.3,length((q-vec2(0.04,0.24))/vec2(0.096,0.072)));
+  m=clamp(m,0.0,1.0); m=clamp(m+(vn(q*7.0+3.0)-0.5)*2.0*m*(1.0-m),0.0,1.0);
+  float a=mix(0.98,0.6,m)*(0.9+0.2*vn(q*13.0+1.7))+(vn(q*42.0)-0.5)*0.07;
+  vec2 ty=q-vec2(-0.12,-0.72); float rt=length(ty);
+  a+=0.35*exp(-rt*rt*900.0)+0.13*exp(-rt*2.4)*pow(abs(sin(atan(ty.y,ty.x)*7.0+1.3)),12.0)*smoothstep(0.05,0.12,rt);
+  vec2 c1=q-vec2(-0.32,0.17), c2=q-vec2(-0.6,0.12), c3=q-vec2(-0.72,0.38);
+  a+=0.3*exp(-dot(c1,c1)*1400.0)+0.25*exp(-dot(c2,c2)*2500.0)+0.45*exp(-dot(c3,c3)*4000.0);
+  return a;
+}
 vec3 skyFull(vec3 v, bool hq){
   vec3 c=skyBase(v);
   if(v.y<0.0) c=mix(c,skyBase(vec3(v.x,0.0,v.z))*0.55,clamp(-v.y*5.0,0.0,1.0));
@@ -213,31 +231,49 @@ vec3 skyFull(vec3 v, bool hq){
 #endif
   if(uNightF>0.01&&v.y>0.0){
     // the Milky Way's plane (pole uGalPole): sb is the sine of the galactic latitude, gq a point round the galactic equator
-    vec3 gp=normalize(uGalPole); float sb=dot(v,gp); vec3 ga=normalize(cross(gp,vec3(0.0,0.0,1.0))+vec3(1e-4)); vec3 gb=cross(gp,ga); vec2 gq=vec2(dot(v,ga),dot(v,gb)); float band=exp(-sb*sb*30.0);
-    // stars (v48): random points on a grid over the six faces of a cube round the eye, brightness following the real counts and
-    // crowding into the Milky Way. v56: each star is at least about a pixel wide whatever the pixel's size (pfw), with its
-    // light spread to keep its brightness, so stars don't flicker or turn into hard single pixels in a headset; where pixels get
-    // so big that a star would spill out of its cell (the lenses' low-resolution edges) it fades instead of turning square.
-    vec3 av=abs(v); vec2 fu; float fid;
-    if(av.x>=av.y&&av.x>=av.z){fu=v.zy/av.x;fid=1.0+step(v.x,0.0);} else if(av.y>=av.z){fu=v.xz/av.y;fid=3.0+step(v.y,0.0);} else {fu=v.xy/av.z;fid=5.0+step(v.z,0.0);}
+    // v67: the stars and the Milky Way live in the celestial frame (uCel turns the view into RA/Dec for this place, date and hour),
+    // so the sky wheels round the pole through the night and the real constellations stand where they are
+    vec3 vc=uCel*v, dvxc=uCel*dvx, dvyc=uCel*dvy;
+    vec3 gp=normalize(uGalPole); float sb=dot(vc,gp); vec3 ga=normalize(cross(gp,vec3(0.0,0.0,1.0))+vec3(1e-4)); vec3 gb=cross(gp,ga); vec2 gq=vec2(dot(vc,ga),dot(vc,gb)); float band=exp(-sb*sb*30.0);
+    // the faint field (v48/v56): random points on a grid over the six faces of a cube, at least about a pixel wide whatever the pixel's
+    // size (pfw), fading where the lenses' low-resolution edges would make them spill out of their cells. v67: magnitudes 6 to about 2.8
+    // (they were all bright), the bright stars come from the real catalogue below
+    vec3 av=abs(vc); vec2 fu; float fid;
+    if(av.x>=av.y&&av.x>=av.z){fu=vc.zy/av.x;fid=1.0+step(vc.x,0.0);} else if(av.y>=av.z){fu=vc.xz/av.y;fid=3.0+step(vc.y,0.0);} else {fu=vc.xy/av.z;fid=5.0+step(vc.z,0.0);}
     vec2 g=fu*100.0; float rpc=0.00785/(1.0+0.6*dot(fu,fu)); vec2 id=floor(g); vec2 io=id+vec2(fid*37.0,-fid*23.0); float h=h21(io); float thr=0.035+0.07*band*min(uMwK,1.0); float u=h/thr;
     vec2 sp=id+0.25+0.5*vec2(h21(io+3.1),h21(io+7.3)); float d=length(g-sp)*rpc;
-    float sw0=0.00045, swp=max(sw0,pfw*0.62), sw=min(swp,rpc*0.11);
+    float sw0=0.00045, swp=max(sw0,pfw*0.62), sw=min(swp,rpc*0.11), px=(0.0011*0.0011)/(swp*swp);
     float tw=0.85+0.15*sin(uTime*(2.0+u*9.0)+h*500.0)*(1.0-0.6*v.y); vec3 tint=mix(vec3(0.72,0.82,1.0),vec3(1.0,0.84,0.66),h21(io+11.1));
-    vec3 st=tint*exp(-d*d/(sw*sw))*min(pow(max(u,0.0008),-0.8),400.0)*0.12*tw*step(h,thr)*(0.0011*0.0011)/(swp*swp);
+    vec3 st=tint*exp(-d*d/(sw*sw))*min(0.012*pow(max(u,1e-4),-0.88),0.23)*tw*step(h,thr)*px;
+    // the bright stars: one per cell from uStarTex (offset in the cell, magnitude, colour index), twinkling more near the horizon
+    vec4 rs=texture2D(uStarTex,vec2(((fid-1.0)*200.0+id.x+100.5)/1200.0,(id.y+100.5)/200.0)); float rc=rs.b*255.0;
+    vec2 rsp=id+0.15+0.7*rs.rg; float rd=length(g-rsp)*rpc, rmag=(rc-1.0)/40.0-1.5, rbv=rs.a*2.4-0.4, tb=clamp((rbv+0.3)/1.9,0.0,1.0);
+    vec3 rt=mix(mix(vec3(0.66,0.75,1.0),vec3(0.94,0.95,1.0),smoothstep(0.0,0.3,tb)),vec3(1.0,0.7,0.46),smoothstep(0.35,1.0,tb));
+    float rtw=1.0+(0.12+0.4*(1.0-smoothstep(0.04,0.45,v.y)))*sin(uTime*(9.0+5.0*h21(io+5.5))+h21(io+2.2)*60.0)*sin(uTime*3.7+h21(io+9.1)*40.0);
+    float rsw=min(swp*mix(1.0,1.6,smoothstep(1.5,-1.0,rmag)),rpc*0.11);
+    st+=rt*exp(-rd*rd/(rsw*rsw))*0.12*pow(10.0,-0.4*(rmag-3.5))*rtw*step(0.5,rc)*px*mix(1.0,0.55,smoothstep(1.5,-1.0,rmag));
+    st+=rt*exp(-rd*rd/(16.0*rsw*rsw))*0.004*pow(10.0,-0.4*(rmag-1.0))*step(0.5,rc)*smoothstep(1.6,0.2,rmag);   // a soft glow round the brightest
     // the Milky Way's glow: mottled star clouds and a soft dust lane, from the cloud texture's fbm (smooth when magnified)
     vec2 mq=gq*0.55+vec2(sb*0.9,-sb*1.3)+0.13;
     // mq is linear in v, so its screen derivatives come from v's (taken above, outside this branch)
-    vec2 mgx=vec2(0.55*dot(dvx,ga)+0.9*dot(dvx,gp),0.55*dot(dvx,gb)-1.3*dot(dvx,gp)), mgy=vec2(0.55*dot(dvy,ga)+0.9*dot(dvy,gp),0.55*dot(dvy,gb)-1.3*dot(dvy,gp));
+    vec2 mgx=vec2(0.55*dot(dvxc,ga)+0.9*dot(dvxc,gp),0.55*dot(dvxc,gb)-1.3*dot(dvxc,gp)), mgy=vec2(0.55*dot(dvyc,ga)+0.9*dot(dvyc,gp),0.55*dot(dvyc,gb)-1.3*dot(dvyc,gp));
     vec4 M1=CNT(mq,mgx,mgy); float cl=M1.a*0.55+CNT(mq*3.1+0.37,mgx*3.1,mgy*3.1).a*0.45; cl=clamp((cl-0.32)*1.9,0.0,1.0);
     float dust=smoothstep(0.38,0.62,M1.r)*exp(-pow((sb-0.01)*28.0,2.0))*0.6;
     float mw=(band*0.5+exp(-sb*sb*140.0)*0.5)*(0.3+0.9*cl)*(1.0-dust);
-    c+=(st+vec3(0.05,0.05,0.057)*mw*uMwK)*uNightF*smoothstep(-0.02,0.12,v.y);
-    float md=dot(v,uMoonDir); float mr=0.0135;
-    if(md>cos(mr)){vec3 mx=normalize(cross(uMoonDir,vec3(0.0,1.0,0.0)));vec3 my=cross(mx,uMoonDir);vec2 q=vec2(dot(v-uMoonDir,mx),dot(v-uMoonDir,my))/mr;
-      float z=sqrt(max(0.0,1.0-dot(q,q)));vec3 n=vec3(q,z);float lit=smoothstep(-0.1,0.2,dot(n,normalize(vec3(0.75,-0.25,0.55))));
-      float mare=vn(q*2.5+5.0)*0.35+vn(q*6.0)*0.1; c+=vec3(1.0,0.96,0.88)*(lit*(0.95-mare)+0.015)*2.2*uNightF;}
-    c+=vec3(0.45,0.5,0.62)*(pow(max(md,0.0),2000.0)*0.6+pow(max(md,0.0),60.0)*0.02)*uNightF;
+    c+=(st*uStarK*(1.0-0.75*smoothstep(0.18,0.0,v.y))+vec3(0.05,0.05,0.057)*mw*uMwK)*uNightF*smoothstep(-0.02,0.12,v.y);
+    // the moon (v67): a little bigger than life, lit from the sun's real direction (so its phase follows where it stands from the sun),
+    // the real maria and the bright rayed craters (Tycho, Copernicus, Kepler, Aristarchus), earthshine on the dark side of a crescent,
+    // a soft edge about a pixel wide, and an aureole that grows with the phase
+    float md=dot(v,uMoonDir); float mr=0.0078;
+    vec3 mx=normalize(cross(uMoonDir,vec3(0.0,1.0,0.0))); vec3 my=cross(mx,uMoonDir); vec3 Lm=normalize(vec3(dot(uSunDir,mx),dot(uSunDir,my),-dot(uSunDir,uMoonDir)));
+    float phase=0.5+0.5*Lm.z;
+    if(md>cos(mr*1.08)){ vec2 q=vec2(dot(v-uMoonDir,mx),dot(v-uMoonDir,my))/mr; float rq=length(q);
+      float z=sqrt(max(0.0,1.0-min(dot(q,q),1.0))); vec3 n=vec3(q,z); float ndl=dot(n,Lm);
+      float lit=smoothstep(-0.04,0.07,ndl)*(0.62+0.38*pow(max(ndl,0.0),0.3));
+      float alb=moonAlb(q); float es=0.035*smoothstep(0.1,-0.7,Lm.z)*(1.0-lit);
+      float edge=1.0-smoothstep(1.0-max(pfw/mr,0.03),1.0,rq);
+      c=mix(c,c*0.15,edge*step(0.0,v.y)*0.9); c+=vec3(1.0,0.97,0.9)*(lit*alb*0.42+es*alb*vec3(0.8,0.88,1.0)*0.5)*edge*uNightF; }
+    c+=vec3(0.45,0.5,0.62)*(pow(max(md,0.0),2400.0)*0.14+pow(max(md,0.0),70.0)*0.02)*uNightF*(0.25+0.75*phase)*smoothstep(0.8,1.0,length(vec2(dot(v-uMoonDir,mx),dot(v-uMoonDir,my))/mr));
   }
   { vec3 sr=normalize(cross(uSunDir,vec3(0.0,1.0,0.0))); vec3 su=cross(sr,uSunDir); vec3 dv=v-uSunDir; vec2 q=vec2(dot(dv,sr),dot(dv,su));
     q.y/=mix(1.0,0.8,smoothstep(0.03,0.0,uSunDir.y)); float r=length(q)/uSunR;

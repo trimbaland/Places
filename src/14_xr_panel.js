@@ -110,7 +110,10 @@ function xuiLayout() {
     const wx = LOC.xrWeather || (LOC.id === 'orient' ? [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowstorm']] : [['clear', 'Clear'], ['partly', 'Cloudy'], ['shower', 'Passing shower'], ['rain', 'Rain']]);
     xuiRow(B, P + 150, y0 + 300, cw - 150, 70, wx.map(([k, l]) => ({ id: 'w:' + k, label: l, on: ENV.weather === k })));
     // a place's own switches (the country house's Christmas decorations): LOC.xrOptions() -> [{id, label, on}], LOC.xrOption(id)
-    const opts = typeof LOC.xrOptions === 'function' ? LOC.xrOptions() : null; XUI.optLabel = opts && opts.length ? (LOC.xrOptionsLabel || 'This place') : '';
+    let opts = typeof LOC.xrOptions === 'function' ? LOC.xrOptions() : null;
+    // v67: a place with the engine's turn-down (LOC.turnDown) gets its switch here too, unless its own options already carry one
+    if (LOC._td && !(opts && opts.some(o => o.id === 'td'))) opts = (opts || []).concat([LOC._td.opt()]);
+    XUI.optLabel = opts && opts.length ? (LOC.xrOptionsLabel || (opts.length === 1 && opts[0].id === 'td' ? 'Evening' : 'This place')) : '';
     if (opts && opts.length) xuiRow(B, P + 150, y0 + 392, cw - 150, 66, opts.map(o => ({ id: 'opt:' + o.id, label: o.label, on: !!o.on })));
   } else if (XUI.tab === 'places') {
     // v56: collection chips, then pages of twelve picture tiles (4 x 3). The old list ran off the bottom of the panel once
@@ -142,7 +145,8 @@ function xuiLayout() {
     xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'drafts', label: showDrafts() ? 'Draft places shown' : 'Draft places hidden', on: showDrafts() },
       { id: 'edge', label: XR.fovMax === 0 ? 'Sharpest edges: on' : 'Sharpest edges: off', sub: XR.fovMax === 0 ? 'never lowers edge detail' : 'lowers it only if frames run late', on: XR.fovMax === 0, fs: 22 },
       { id: 'refl', label: seaReflOn() ? 'Sea reflections: on' : 'Sea reflections: off', sub: 'land in the sea (Santorini, Capri)', on: seaReflOn(), fs: 22 }]);
-    B.push({ id: 'exit', label: 'Exit VR', x: P + 220, y: y0 + 300, w: 260, h: 74 });
+    const mk = xrMarkMode(); xuiRow(B, P + 220, y0 + 288, cw - 220, 74, [['on', 'Markers: all'], ['faint', 'Markers: faint'], ['aim', 'Markers: when aimed']].map(([k, l]) => ({ id: 'marks:' + k, label: l, on: mk === k, fs: 22 })));
+    B.push({ id: 'exit', label: 'Exit VR', x: W - P - 260, y: XUI.H - 92, w: 260, h: 64 });
   }
   XUI.btns = B;
 }
@@ -153,7 +157,7 @@ function xuiDraw() {
   XUI.clock = fmtTime(ENV.hour); xuiLabel(c, XUI.clock, W - 30 - 130 - 12 - 190 - 20, 50, 30, '#e3b26b', 'right'); XUI.sndState = (SND.on ? 1 : 0) + (SND.ctx ? SND.ctx.state : '');
   const y0 = 180;
   if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); if (XUI.optLabel) xuiLabel(c, XUI.optLabel, 30, y0 + 425, 24); }
-  if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Options', 30, y0 + 229, 24);
+  if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Options', 30, y0 + 229, 24); xuiLabel(c, 'Viewpoints', 30, y0 + 325, 24);
     xuiLabel(c, 'Each seat sets your eyes at its height. Sitting lifts you to standing height elsewhere.', 30, H - 36, 20, 'rgba(244,239,228,0.45)');
     // how smoothly it is running: if "late" stays above a few per cent, turning your head shows black at the edges
     const st = XR.st; XUI.statTxt = st && st.ready ? Math.round(st.fps) + ' fps · ' + (st.latePct < 0.5 ? 'none' : Math.round(st.latePct) + '%') + ' late · edge detail ' + (['full', 'high', 'medium', 'low'][Math.round(XR.fov / 0.25)] || 'low') + (XR.depthBits > 0 ? ' · depth ' + XR.depthBits + '-bit' : '') : 'measuring…';
@@ -178,7 +182,7 @@ function xuiPress(b) {
   else if (k === 'p') { ENV.rate = 0; xuiSetHour(+a); }
   else if (k === 'flow') { if (a === 'sun') { runSunset(10); if (ENV.weather === 'shower') setWeather('partly'); } else { ENV.sunset = null; ENV.sunMode = null; ENV.rate = a === '1' ? 1 / 240 : 0; } }
   else if (k === 'w') setWeather(a);
-  else if (k === 'opt') { try { if (typeof LOC.xrOption === 'function') LOC.xrOption(a); } catch (e) { console.warn(e); } }
+  else if (k === 'opt') { try { if (a === 'td' && LOC._td && !(typeof LOC.xrOptions === 'function' && LOC.xrOptions().some(o => o.id === 'td'))) LOC._td.toggle(); else if (typeof LOC.xrOption === 'function') LOC.xrOption(a); } catch (e) { console.warn(e); } }
   else if (k === 'pl') { if (a === LOC.id) return; if (XUI.confirm === a && XUI.t < XUI.confirmT) { XUI.confirm = null; placeSwap(a); } else { XUI.confirm = a; XUI.confirmT = XUI.t + 3.5; } }
   else if (k === 'pf') { pickFilterSet(a); XUI.pplace = null; XUI.confirm = null; }
   else if (k === 'pp') { XUI.ppage = (XUI.ppage || 0) + (+a); XUI.confirm = null; }
@@ -192,6 +196,7 @@ function xuiPress(b) {
   else if (k === 'edge') { XR.fovMax = XR.fovMax === 0 ? 0.5 : 0; try { localStorage.setItem('xr-edge', XR.fovMax === 0 ? 'sharp' : 'auto'); } catch (e) { }
     if (XR.fov > XR.fovMax) { XR.fov = XR.fovMax; XR.fovFloor = Math.min(XR.fovFloor, XR.fovMax); xrSetFov(XR.fov); } }
   else if (k === 'refl') seaReflOn(!seaReflOn());
+  else if (k === 'marks') xrMarkMode(a);
   else if (k === 'duck') sndDuck(a);
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }

@@ -12,8 +12,57 @@ function solarPos(doy, hour) {
   return { el: el / DEG, az: (az + 360) % 360 };
 }
 function dirAzEl(az, el) { const rel = (az - SEA_BEARING) * DEG, ce = Math.cos(el * DEG); return new THREE.Vector3(Math.sin(rel) * ce, Math.sin(el * DEG), -Math.cos(rel) * ce); }
+// ---------- the bright stars (v67): ~150 real stars to about magnitude 3.4, so the constellations are where they really are for each
+// place's latitude, date and hour (the Plough, Cassiopeia, Orion, the Summer Triangle, Scorpius, the Southern Cross...). [RA h, Dec deg, mag, B-V]
+const STARS = [[6.752,-16.72,-1.46,0.0],[6.399,-52.70,-0.74,0.15],[14.261,19.18,-0.05,1.23],[14.660,-60.83,-0.27,0.71],[18.616,38.78,0.03,0.0],[5.278,46.00,0.08,0.80],
+[5.242,-8.20,0.13,-0.03],[7.655,5.22,0.34,0.42],[1.629,-57.24,0.46,-0.16],[5.919,7.41,0.50,1.85],[14.064,-60.37,0.61,-0.23],[19.846,8.87,0.76,0.22],[12.443,-63.10,0.76,-0.24],
+[4.599,16.51,0.86,1.54],[16.490,-26.43,0.96,1.83],[13.420,-11.16,0.97,-0.23],[7.755,28.03,1.14,1.0],[22.961,-29.62,1.16,0.09],[20.690,45.28,1.25,0.09],[12.795,-59.69,1.25,-0.23],
+[10.140,11.97,1.35,-0.11],[6.977,-28.97,1.50,-0.21],[7.577,31.89,1.58,0.03],[17.560,-37.10,1.62,-0.22],[12.519,-57.11,1.63,1.59],[5.419,6.35,1.64,-0.22],[5.438,28.61,1.65,-0.13],
+[9.220,-69.72,1.67,0.0],[5.604,-1.20,1.69,-0.18],[22.137,-46.96,1.74,-0.13],[5.679,-1.94,1.77,-0.21],[12.900,55.96,1.77,-0.02],[11.062,61.75,1.79,1.07],[3.405,49.86,1.79,0.48],
+[7.140,-26.39,1.83,0.68],[17.622,-43.00,1.86,0.40],[18.403,-34.38,1.85,-0.03],[8.375,-59.51,1.86,1.28],[13.792,49.31,1.86,-0.19],[5.992,44.95,1.90,0.08],[16.811,-69.03,1.91,1.44],
+[6.628,16.40,1.93,0.0],[20.427,-56.74,1.94,-0.20],[6.378,-17.96,1.98,-0.24],[9.460,-8.66,1.98,1.44],[2.530,89.26,1.98,0.60],[2.120,23.46,2.00,1.15],[0.726,-17.99,2.04,1.02],
+[18.921,-26.30,2.05,-0.13],[14.111,-36.37,2.06,1.01],[0.140,29.09,2.06,-0.11],[1.162,35.62,2.06,1.58],[5.796,-9.67,2.07,-0.17],[14.845,74.16,2.08,1.47],[17.582,12.56,2.08,0.15],
+[3.136,40.96,2.10,-0.05],[2.065,42.33,2.10,1.37],[11.818,14.57,2.13,0.09],[8.060,-40.00,2.21,-0.27],[15.578,26.71,2.23,-0.02],[13.399,54.93,2.23,0.02],[20.370,40.26,2.23,0.67],
+[0.675,56.54,2.24,1.17],[17.943,51.49,2.24,1.52],[5.533,-0.30,2.25,-0.22],[0.153,59.15,2.27,0.34],[16.006,-22.62,2.29,-0.12],[11.031,56.38,2.37,-0.02],[21.736,9.88,2.39,1.52],
+[0.438,-42.31,2.40,1.09],[11.897,53.69,2.44,0.0],[23.063,28.08,2.42,1.67],[21.310,62.59,2.45,0.22],[23.079,15.21,2.49,-0.04],[0.945,60.72,2.47,-0.15],[3.038,4.09,2.54,1.64],
+[11.235,20.52,2.56,0.12],[5.545,-17.82,2.58,0.21],[12.263,-17.54,2.59,-0.11],[15.283,-9.38,2.61,-0.11],[15.738,6.43,2.63,1.17],[1.911,20.81,2.64,0.13],[10.333,19.84,2.08,1.15],
+[12.257,57.03,3.31,0.08],[1.430,60.24,2.68,0.13],[19.512,27.96,3.08,1.13],[13.036,10.96,2.83,0.94],[19.771,10.61,2.72,1.52],[14.750,27.07,2.37,0.97],[13.911,18.40,2.68,0.58],
+[0.221,15.18,2.83,-0.23],[19.750,45.13,2.87,-0.03],[20.770,33.97,2.48,1.03],[3.791,24.11,2.87,-0.09],[3.819,24.05,3.62,-0.08],[3.748,24.11,3.70,-0.11],[3.763,24.37,3.87,-0.07],
+[16.090,-19.81,2.62,-0.07],[15.981,-26.11,2.89,-0.19],[16.836,-34.29,2.29,1.15],[17.512,-37.30,2.70,-0.22],[17.708,-39.03,2.39,-0.17],[12.252,-58.75,2.79,-0.23],[5.585,9.93,3.39,-0.18],
+[1.906,63.67,3.37,-0.15],[15.345,71.83,3.05,0.05],[18.982,32.69,3.25,-0.05],[11.237,15.43,3.33,0.0],[9.764,23.77,2.98,0.81],[19.044,-29.88,2.60,0.08],[18.350,-29.83,2.70,1.38],
+[18.466,-25.42,2.81,1.04],[18.761,-26.99,3.17,-0.11],[19.116,-27.67,3.32,1.19],[12.573,-23.40,2.65,-0.05],[12.498,-16.52,2.94,0.32],[12.169,-22.62,3.02,1.33],[4.330,15.63,3.65,0.98],
+[4.477,15.87,3.53,1.01],[4.382,17.54,3.76,0.95],[7.402,-29.30,2.45,-0.08],[6.338,-30.06,3.02,-0.17],[7.050,-23.83,3.02,-0.12],[16.619,-28.22,2.82,-0.20],[8.159,-47.34,1.83,-0.15],
+[9.133,-43.43,2.21,1.66],[9.285,-59.28,2.25,0.18],[8.745,-54.71,1.96,0.04],[10.716,-49.42,2.69,-0.07],[13.665,-53.47,2.30,-0.22],[14.592,-42.16,2.35,-0.20],[13.926,-47.29,2.55,-0.18],
+[12.692,-48.96,2.17,-0.02],[21.526,-5.57,2.90,0.83],[22.096,-0.32,2.95,0.98],[20.794,-9.50,3.77,0.0],[21.784,-16.13,2.87,0.18],[22.711,30.22,2.94,0.86],[22.691,10.83,3.40,0.43],
+[0.656,30.86,3.27,1.28],[3.715,47.79,3.01,-0.13],[3.964,40.01,2.89,-0.10],[3.080,53.51,2.93,-0.18],[2.904,52.76,3.76,0.0],[16.399,61.51,2.74,0.91],[17.507,52.30,2.79,0.98],
+[19.209,67.66,3.07,1.00],[15.415,58.97,3.29,1.17],[11.523,69.33,3.84,1.60],[17.150,36.81,3.16,0.0],[16.688,31.60,2.81,0.65],[16.715,38.92,3.53,1.44],[17.244,14.39,3.06,1.16],
+[16.239,-3.69,2.74,1.58],[16.305,-4.69,3.24,1.02],[17.173,-15.72,2.43,0.06],[18.355,-2.90,3.26,0.94],[20.188,-0.82,3.23,1.52],[19.425,3.11,3.36,0.32],[5.130,-5.09,2.79,0.13],
+[4.758,-3.25,3.19,0.10],[6.248,22.51,2.88,1.62],[6.383,22.51,3.06,1.60],[7.335,21.98,3.53,0.34],[6.732,25.13,2.98,0.79],[8.275,9.19,3.53,1.48],[10.123,16.76,3.48,1.03],
+[9.879,26.01,3.88,0.89],[2.833,27.26,3.61,-0.10],[1.892,19.29,3.88,-0.10]];
+function starTexInit() { if (SHU.uStarTex.value) return; const W = 1200, H = 200, d = new Uint8Array(W * H * 4);
+  for (const [ra, de, mag, bv] of STARS) { const a = ra * 15 * DEG, b = de * DEG, v = [Math.cos(b) * Math.cos(a), Math.sin(b), -Math.cos(b) * Math.sin(a)];
+    // the same cube cells as the sky shader: face, then 200 x 200 cells; the star's spot in its cell kept 15 % from the cell's edges
+    const ax = Math.abs(v[0]), ay = Math.abs(v[1]), az = Math.abs(v[2]); let fu, fid;
+    if (ax >= ay && ax >= az) { fu = [v[2] / ax, v[1] / ax]; fid = 1 + (v[0] <= 0 ? 1 : 0); } else if (ay >= az) { fu = [v[0] / ay, v[2] / ay]; fid = 3 + (v[1] <= 0 ? 1 : 0); } else { fu = [v[0] / az, v[1] / az]; fid = 5 + (v[2] <= 0 ? 1 : 0); }
+    const gx = fu[0] * 100, gy = fu[1] * 100, ix = Math.floor(gx), iy = Math.floor(gy), tx = (fid - 1) * 200 + ix + 100, ty = iy + 100; if (tx < 0 || tx >= W || ty < 0 || ty >= H) continue;
+    const k = (ty * W + tx) * 4, mc = Math.round(clamp((mag + 1.5) * 40 + 1, 1, 255)); if (d[k + 2] && d[k + 2] <= mc) continue;
+    d[k] = Math.round(clamp((gx - ix - 0.15) / 0.7, 0, 1) * 255); d[k + 1] = Math.round(clamp((gy - iy - 0.15) / 0.7, 0, 1) * 255); d[k + 2] = mc; d[k + 3] = Math.round(clamp((bv + 0.4) / 2.4, 0, 1) * 255); }
+  const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat); t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; SHU.uStarTex.value = t;
+  // the galactic pole in the celestial frame used by the sky (RA 12h51.4m, Dec +27.13)
+  const a = 12.857 * 15 * DEG, b = 27.13 * DEG; SHU.uGalPole.value.set(Math.cos(b) * Math.cos(a), Math.sin(b), -Math.cos(b) * Math.sin(a)); }
+// the rotation from the scene's world frame to the celestial frame (RA/Dec, the frame STARS are in) for this place, date and hour
+const _celM = new THREE.Matrix3();
+function celFrame() { const jd = 2461041.5 + (ENV.doy - 1) + (ENV.hour - TZ) / 24, d = jd - 2451545.0;   // 2461041.5 = 1 Jan 2026
+  const lst = (((280.46061837 + 360.98564736629 * d + LON) % 360) + 360) % 360 * DEG, lat = LAT * DEG;
+  // a celestial unit vector -> (alt, az) -> the world vector, for the three celestial axes
+  const w = (ra, dec) => { const H = lst - ra, sa = Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H), alt = Math.asin(clamp(sa, -1, 1));
+    const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)) / DEG + 180; return dirAzEl(az, alt / DEG); };
+  const X = w(0, 0), Y = w(0, PI / 2 - 1e-6), Z = w(PI / 2, 0);
+  // celestial axes in the shader's layout: x = (RA 0, Dec 0), y = the north pole, z = -(RA 6h); world = M * cel, so cel = M^T * world
+  _celM.set(X.x, Y.x, -Z.x, X.y, Y.y, -Z.y, X.z, Y.z, -Z.z); SHU.uCel.value.copy(_celM).transpose(); }
 function sunColorRGB(el) { const e = Math.max(el, 0.3), am = 1 / (Math.sin(e * DEG) + 0.50572 * Math.pow(e + 6.07995, -1.6364)); return [Math.exp(-0.085 * am), Math.exp(-0.165 * am), Math.exp(-0.34 * am)]; }
 function fmtTime(h) { h = ((h % 24) + 24) % 24; const hh = Math.floor(h), mm = Math.floor((h - hh) * 60); return String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0'); }
+const _tdWarm = new THREE.Color(1.0, 0.66, 0.38);
 let PLIGHTS = [], HALO_PTS = null, BOAT_HALO = null, RAIN = null;
 function haloMaterial(grpUniform) {
   return new THREE.ShaderMaterial({
@@ -78,6 +127,7 @@ function envUpdate(dt) {
   { const ec = el + 5, cs = sunColorRGB(ec), ci = 2.6 * sstep(-3, 4, ec) * (1 - 0.75 * ENV.dark); SHU.uCloudSun.value.setRGB(cs[0] * ci, cs[1] * ci * 0.92, cs[2] * ci); SHU.uPlanet.value.copy(dirAzEl(SEA_BEARING + 14, 21)); }
   const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, mk = clamp((h - 18.5) / 11, 0, 1);
   const md = dirAzEl(SEA_BEARING + 28 - (h - 18.5) * 7, 14 + 34 * Math.sin(PI * mk)); SHU.uMoonDir.value.copy(md);
+  starTexInit(); celFrame(); if (LOC.starK !== undefined) SHU.uStarK.value = LOC.starK; else SHU.uStarK.value = 1.8;
   // lights
   if (el > -2.5) { sunLight.position.copy(sd).multiplyScalar(80); sunLight.color.setRGB(sc[0], sc[1], sc[2]); sunLight.intensity = 2.3 * sstep(-2.5, 5, el) * (1 - 0.78 * ENV.dark) * (LOC.sunDim ? LOC.sunDim(ENV.time) : 1); }
   else { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.55, 0.65, 0.92); sunLight.intensity = 0.13 * nightF * (1 - 0.8 * ENV.dark); }
@@ -90,12 +140,15 @@ function envUpdate(dt) {
   camera.getWorldDirection(_fwE); const glare = sstep(0.72, 0.97, _fwE.dot(sd)) * sstep(-3, 2, el) * (1 - sstep(8, 24, el)) * (1 - ENV.dark);
   ENV.adapt += (1 - 0.4 * glare - ENV.adapt) * (ENV.adaptSnap > 0 ? 1 : Math.min(1, dt * 1.2)); if (ENV.adaptSnap > 0) ENV.adaptSnap--;
   renderer.toneMappingExposure = (lerp(1.25, 0.6, sstep(-10, 12, el)) + setF * 0.08 + ENV.dark * 0.15) * ENV.adapt * (LOC.exposure || 1);
+  // v67 turn-down for the places whose lights the engine runs (LOC.turnDown: true or kitTD options): after dark the ceiling lights dim
+  // to a glow, the lamps and wall lights go low and warm, the exposure eases. Places with their own envPost do their own (see kitTD)
+  let tdn = 0; if (LOC.turnDown) { if (!LOC._td) { LOC._td = kitTD(LOC.id, typeof LOC.turnDown === 'object' ? LOC.turnDown : {}); LOC._td.ui(); } tdn = LOC._td.update(el, dt, ENV.adaptSnap > 0); renderer.toneMappingExposure *= lerp(1, 0.86, tdn); }
   const hp = skyBaseJS(-sd.z, sd.x), hs = skyBaseJS(sd.x, sd.z);
   SHU.uHazeCol.value.setRGB(hp[0], hp[1], hp[2]); SHU.uHazeSun.value.setRGB(hs[0], hs[1], hs[2]); SHU.uHazeSunAmt.value = 1;
   SHU.uHazeDen.value = 0.0009 * (1 + ENV.dark * 2.5 + ENV.rain * 2);
   // night lights
   if (SHU.uGradeN) SHU.uGradeN.value = 1 - clamp((el + 6) / 10, 0, 1);
-  const lo = LOC.lightsEl || 0, strF = sstep(4 + lo, 1 + lo, el), lampF = sstep(2.5 + lo, -0.5 + lo, el), barF = LOC.barAlways ? 1 : sstep(1 + lo, -2 + lo, el), villageF = sstep(lo, -6 + lo, el), boatF = sstep(-1, -5, el); ENV.lampF = lampF; ENV.villageF = villageF;
+  const lo = LOC.lightsEl || 0, strF = sstep(4 + lo, 1 + lo, el) * (1 - 0.78 * tdn), lampF = sstep(2.5 + lo, -0.5 + lo, el) * (1 - 0.22 * tdn), barF = (LOC.barAlways ? 1 : sstep(1 + lo, -2 + lo, el)) * (1 - 0.45 * tdn), villageF = sstep(lo, -6 + lo, el), boatF = sstep(-1, -5, el); ENV.lampF = lampF; ENV.villageF = villageF;
   const S = ENV.sw;
   SHU.uLightOn.value.set((S.string ? 1 : 0) * strF * 0.85, (S.lanterns ? 1 : 0) * lampF * 0.85, villageF * 0.75, (S.barlamps ? 1 : 0) * barF * 0.9);
   const fl = 0.85 + 0.15 * Math.sin(ENV.time * 13.1) * Math.sin(ENV.time * 7.7 + 1);
@@ -104,7 +157,7 @@ function envUpdate(dt) {
   MATS.lampShade.emissiveIntensity = (S.barlamps ? 1 : 0) * barF * 1.3; MATS.bulbBar.emissiveIntensity = (S.barlamps ? 1 : 0) * barF * 5;
   MATS.window.emissiveIntensity = villageF * 1.6; MATS.boatLamp.emissiveIntensity = boatF * 5; MATS.dial.emissiveIntensity = S.radio ? 1.6 : 0;
   HALO_GRP.value.set(SHU.uLightOn.value.x * 1.2, SHU.uLightOn.value.y * 1.3 * fl, villageF, SHU.uLightOn.value.w * 1.1); BOAT_GRP.value.setScalar(boatF);
-  for (const P of PLIGHTS) { const on = P.grp === 0 ? (S.string ? strF : 0) : P.grp === 1 ? (S.lanterns ? lampF * fl : 0) : P.grp === 3 ? (S.barlamps ? barF : 0) : villageF; P.L.intensity = on * P.mult; }   // never .visible: a change in the number of lights recompiles every lit shader (v42)
+  for (const P of PLIGHTS) { const on = P.grp === 0 ? (S.string ? strF : 0) : P.grp === 1 ? (S.lanterns ? lampF * fl : 0) : P.grp === 3 ? (S.barlamps ? barF : 0) : villageF; P.L.intensity = on * P.mult; if (LOC._td) { if (!P.c0) P.c0 = P.L.color.clone(); P.L.color.copy(P.c0).lerp(_tdWarm, tdn * 0.6); } }   // never .visible: a change in the number of lights recompiles every lit shader (v42)
   if (BOAT_HALO) { const a = BOAT_HALO.geometry.attributes.position; BOAT_LAMPS.forEach((b, i) => { b.w.copy(b.local); b.boat.inner.localToWorld(b.w); a.setXYZ(i, b.w.x, b.w.y, b.w.z); }); a.needsUpdate = true; }
   // water light reflections
   WL_SORT_T -= dt;

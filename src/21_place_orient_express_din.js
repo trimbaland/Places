@@ -43,12 +43,12 @@ function genOrientTex() {
     for (let x = 0; x < 512; x += 51) { g.fillStyle = '#3a2c22'; g.fillRect(x + 8, 18, 22, 92); } g.fillStyle = 'rgba(240,244,250,0.55)'; for (let i = 0; i < 1400; i++) g.fillRect(Math.random() * 512, Math.random() * 128, 4, 2); TEX.ballastT = canvasTex(cv); TEX.ballastT.wrapS = TEX.ballastT.wrapT = THREE.RepeatWrapping; if (PH_IMG.ballast && PH_IMG.larch) TEX.ballastT = oeBallastCanvas(); }
 }
 // ---------- materials ----------
-const OE_MTN = `vec3 oeFn = normalize(cross(dFdx(vOP), dFdy(vOP))); float oeSl = 1.0 - abs(oeFn.y), oeHt = vOP.y + 1.36, oeNz = vnP(vOP.xz * 0.004) * 0.6 + vnP(vOP.xz * 0.02) * 0.4;
+const OE_MTN = `vec3 oeFn = normalize(vON + 0.25 * (vec3(vnP(vOP.xz * 0.02) , 0.0, vnP(vOP.zx * 0.02 + 5.0)) - 0.5)); float oeSl = 1.0 - abs(oeFn.y), oeHt = vOP.y + 1.36, oeNz = vnP(vOP.xz * 0.004) * 0.6 + vnP(vOP.xz * 0.02) * 0.4;
 float oeTree = (1.0 - smoothstep(480.0 + 200.0 * oeNz, 620.0 + 200.0 * oeNz, oeHt)) * (1.0 - smoothstep(0.36, 0.5, oeSl)) * smoothstep(0.25, 0.5, vnP(vOP.xz * 0.006 + 3.0));
 float oeCl = vnP(vec2(vOP.x * 0.018 + vOP.z * 0.004, vOP.y * 0.004));
 float oeRock = smoothstep(0.34 + 0.1 * oeNz, 0.48 + 0.1 * oeNz, oeSl) * (1.0 - 0.55 * smoothstep(0.58, 0.82, oeCl)) * (1.0 - 0.4 * smoothstep(0.55, 0.9, vnP(vOP.xz * 0.03 + 7.0)));
 float oeSnow = (1.0 - oeTree) * (1.0 - oeRock);
-{ vec3 sn = vec3(0.82, 0.86, 0.92), rk = mix(vec3(0.15, 0.14, 0.135), vec3(0.4, 0.37, 0.34), vnP(vec2(vOP.x * 0.012, oeHt * 0.04)) * 0.6 + vnP(vOP.xz * 0.09 + oeHt * 0.02) * 0.4) * (0.82 + 0.3 * smoothstep(0.4, 0.62, vnP(vOP.xz * 0.15))), fo = mix(vec3(0.012, 0.03, 0.018), vec3(0.6, 0.66, 0.72), 0.05 * vnP(vOP.xz * 0.05));
+{ vec3 sn = vec3(0.7, 0.74, 0.8) * (0.9 + 0.12 * vnP(vec2(vOP.x * 0.01, oeHt * 0.02))) * (1.0 - 0.18 * smoothstep(0.6, 0.85, vnP(vec2(vOP.x * 0.03, oeHt * 0.006)))), rk = mix(vec3(0.15, 0.14, 0.135), vec3(0.4, 0.37, 0.34), vnP(vec2(vOP.x * 0.012, oeHt * 0.04)) * 0.6 + vnP(vOP.xz * 0.09 + oeHt * 0.02) * 0.4) * (0.82 + 0.3 * smoothstep(0.4, 0.62, vnP(vOP.xz * 0.15))), fo = mix(vec3(0.012, 0.03, 0.018), vec3(0.6, 0.66, 0.72), 0.05 * vnP(vOP.xz * 0.05));
   if (uPh > 0.5) { vec2 mu = vec2(vOP.x * 0.8 + vOP.z * 0.6, oeHt) / 34.0; vec3 ck = phL(texture2D(tCliff, mu).rgb), gk = phL(texture2D(tGran, mu * 1.7 + 0.3).rgb); rk = mix(rk, mix(ck, gk, smoothstep(0.4, 0.7, oeNz + 0.3)) * 0.85, 0.8); sn *= mix(vec3(1.0), phL(texture2D(tSnowP, vOP.xz / 18.0).rgb) / 0.69, 0.35); }
   vec3 cc = mix(sn, fo, oeTree); cc = mix(cc, rk, oeRock); cc = mix(cc, cc * vec3(1.0, 0.8, 0.72), uGlow * oeSnow * smoothstep(200.0, 900.0, oeHt)); diffuseColor.rgb = cc; }
 `;
@@ -58,7 +58,15 @@ const OE_TER = `float oeSpark = 0.0; { vec2 q = vec2(vWPos.x + uScroll, vWPos.z)
   if (uPh > 0.5) { float wx = abs(fn.x) / (abs(fn.x) + abs(fn.z) + 0.001); vec3 ck = mix(phL(texture2D(tCliff, vec2(q.x, vWPos.y) * 0.11).rgb), phL(texture2D(tCliff, vec2(vWPos.z, vWPos.y) * 0.11).rgb), wx); vec3 gk = phL(texture2D(tGran, q * 0.14).rgb); rk = mix(ck, gk, smoothstep(0.35, 0.75, vnP(q * 0.04))) * (1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.025, abs(cr - 0.5)))); }
   diffuseColor.rgb = mix(diffuseColor.rgb, rk, rockT * (1.0 - 0.6 * smoothstep(0.62, 0.75, vnP(q * 0.9))));
   if (uPh > 0.5) diffuseColor.rgb *= mix(vec3(1.0), phL(texture2D(tSnowP, q * 0.3).rgb) / 0.69, 0.6 * (1.0 - rockT));
-  oeSpark = step(0.992, fract(sin(dot(floor(q * 14.0), vec2(12.9898, 78.233))) * 43758.5453)) * (1.0 - rockT) * (1.0 - smoothstep(8.0, 35.0, length(vWPos - cameraPosition))); }
+  oeSpark = step(0.992, fract(sin(dot(floor(q * 14.0), vec2(12.9898, 78.233))) * 43758.5453)) * (1.0 - rockT) * (1.0 - smoothstep(8.0, 35.0, length(vWPos - cameraPosition)));
+  // v67: snow at a real albedo (it clipped to blank white from inside the carriage), faintly blue, with drifted bands far off
+  diffuseColor.rgb *= mix(vec3(0.62, 0.65, 0.7), vec3(1.0), rockT) * (0.93 + 0.1 * vnP(q * 0.012 + 4.0)); }
+`;
+// v67: wind-carved relief on the snow near the track (sastrugi and ripples), faded out with distance, so the near field is never a blank plane
+const OE_TER_N = `{ vec2 q = vec2(vWPos.x + uScroll, vWPos.z); float fd = 1.0 - smoothstep(25.0, 140.0, length(vWPos - cameraPosition));
+  float e = 0.08, h0 = vnP(q * 0.7) * 0.6 + vnP(q * 2.6) * 0.25 + 0.15 * sin(q.x * 1.8 + q.y * 0.9 + vnP(q * 0.1) * 6.0), hx = vnP((q + vec2(e, 0.0)) * 0.7) * 0.6 + vnP((q + vec2(e, 0.0)) * 2.6) * 0.25 + 0.15 * sin((q.x + e) * 1.8 + q.y * 0.9 + vnP(q * 0.1) * 6.0),
+    hz = vnP((q + vec2(0.0, e)) * 0.7) * 0.6 + vnP((q + vec2(0.0, e)) * 2.6) * 0.25 + 0.15 * sin(q.x * 1.8 + (q.y + e) * 0.9 + vnP(q * 0.1) * 6.0);
+  vec3 gw = vec3(-(hx - h0) / e, 0.0, -(hz - h0) / e) * 0.22 * fd; normal = normalize(normal + mat3(viewMatrix) * gw); }
 `;
 const OE_MTN_EMIT = 'totalEmissiveRadiance += vec3(0.5, 0.28, 0.36) * uTw * oeSnow * smoothstep(350.0, 1100.0, oeHt);';
 const OE_VELVET = 'totalEmissiveRadiance += diffuseColor.rgb * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.5) * 0.3;';
@@ -105,10 +113,10 @@ function makeOrientMaterials() {
   stdMat('oeMid', { vertexColors: true, roughness: 0.92, tile: 1 }, { noWet: true, key: 'oem', extraUniforms: { uHazeMul: OE.hz.mid } });
   stdMat('oeFar', { vertexColors: true, roughness: 1, tile: 1, cast: false }, { noWet: true, key: 'oef', extraUniforms: { uHazeMul: { value: 0.1 } } });
   stdMat('chaletLit', { color: 0x2a2018, emissive: col(0xffb060), emissiveIntensity: 0, roughness: 0.5, tile: 1, cast: false }, { noWet: true });
-  stdMat('oeTer', { vertexColors: true, emissive: col(0x2a3446), emissiveIntensity: 0.5, roughness: 0.9, side: THREE.DoubleSide, tile: 1, cast: false }, { noWet: true, key: 'oet2', fragPars: NOISE_P + OE_PHP + 'uniform float uScroll; uniform float uSpark;\n', afterMap: OE_TER, afterEmissive: 'totalEmissiveRadiance += vec3(0.9, 0.95, 1.0) * oeSpark * uSpark;', extraUniforms: Object.assign({ uHazeMul: OE.hz.ter, uScroll: OE.scrollU, uSpark: OE.sparkU }, OE.phU) });
+  stdMat('oeTer', { vertexColors: true, emissive: col(0x2a3446), emissiveIntensity: 0.32, roughness: 0.9, side: THREE.DoubleSide, tile: 1, cast: false }, { noWet: true, key: 'oet3', fragPars: NOISE_P + OE_PHP + 'uniform float uScroll; uniform float uSpark;\n', afterMap: OE_TER, afterNormal: OE_TER_N, afterEmissive: 'totalEmissiveRadiance += vec3(0.9, 0.95, 1.0) * oeSpark * uSpark;', extraUniforms: Object.assign({ uHazeMul: OE.hz.ter, uScroll: OE.scrollU, uSpark: OE.sparkU }, OE.phU) });
   stdMat('stoneV', { map: TEX.masonryT, color: 0xd4cdc2, roughness: 0.95, tile: 1 }, { noWet: true, key: 'stv', extraUniforms: { uHazeMul: OE.hz.stone } });
   stdMat('oeIce', { vertexColors: true, roughness: 0.22, metalness: 0.05, side: THREE.DoubleSide, tile: 1, cast: false }, { noWet: true, key: 'oei', extraUniforms: { uHazeMul: OE.hz.ice } });
-  stdMat('oeMtn', { color: 0xffffff, roughness: 0.95, tile: 1, cast: false }, { noWet: true, key: 'mtn', vertPars: 'varying vec3 vOP;\n', vertMain: 'vOP = position;', fragPars: NOISE_P + OE_PHP + 'varying vec3 vOP; uniform float uGlow; uniform float uTw;\n', extraUniforms: Object.assign({ uHazeMul: OE.hz.mtn, uGlow: OE.glow, uTw: OE.tw }, OE.phU), afterMap: OE_MTN, afterEmissive: OE_MTN_EMIT });
+  stdMat('oeMtn', { color: 0xffffff, roughness: 0.95, tile: 1, cast: false }, { noWet: true, key: 'mtn2', vertPars: 'varying vec3 vOP; varying vec3 vON;\n', vertMain: 'vOP = position; vON = normal;', fragPars: NOISE_P + OE_PHP + 'varying vec3 vOP; varying vec3 vON; uniform float uGlow; uniform float uTw;\n', extraUniforms: Object.assign({ uHazeMul: OE.hz.mtn, uGlow: OE.glow, uTw: OE.tw }, OE.phU), afterMap: OE_MTN, afterEmissive: OE_MTN_EMIT });
   { const [cv, g] = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 256; return [c, c.getContext('2d')]; })(); g.fillStyle = '#5a5650'; g.fillRect(0, 0, 256, 256); for (let r = 0; r < 8; r++) for (let c2 = -1; c2 < 5; c2++) { const x = c2 * 64 + (r % 2) * 32, y = r * 32, v = 70 + Math.random() * 50; g.fillStyle = `rgb(${v + 10},${v + 6},${v})`; g.fillRect(x + 2, y + 2, 60, 28); } TEX.masonryT = canvasTex(cv); TEX.masonryT.wrapS = TEX.masonryT.wrapT = THREE.RepeatWrapping; TEX.masonryT.repeat.set(0.3, 0.3); }
   stdMat('tunIn', { color: 0x221e1a, roughness: 0.95, side: THREE.BackSide, tile: 1 }, { noWet: true }); stdMat('portalM', { map: TEX.masonryT, color: 0xd8d2ca, roughness: 0.95, side: THREE.DoubleSide, tile: 1 }, { noWet: true });
   stdMat('snowM', { color: 0xe2e8ef, map: TEX.snowT.map, normalMap: TEX.snowT.normal, roughnessMap: TEX.snowT.rough, roughness: 1, tile: 1, cast: false }, { noWet: true, key: 'snw', extraUniforms: { uHazeMul: { value: 0.35 } } });
@@ -173,6 +181,7 @@ function oeSetting(x, y, z, dir) { const fwd = dir; SB.add(latheG([[0, 0], [0.09
   for (const sd of [-1, 1]) { const zz = z + sd * 0.15 * fwd; oeBox(0.2, 0.004, 0.016, MATS.silver, x, y + 0.004, zz); if (sd < 0) for (let q = -1; q <= 1; q++) oeBox(0.04, 0.003, 0.003, MATS.silver, x + 0.11 * fwd, y + 0.004, zz + q * 0.006); }
   SB.add(latheG([[0, 0], [0.032, 0], [0.032, 0.004], [0.004, 0.01], [0.004, 0.09], [0.02, 0.1], [0.036, 0.13], [0.036, 0.17], [0.033, 0.17], [0.033, 0.13], [0.018, 0.103], [0, 0.1]], 16), MATS.crystal, mtx(x + 0.16 * fwd, y, z + 0.13 * fwd)); }
 function oeVase(x, y, z) { SB.add(latheG([[0, 0], [0.024, 0], [0.028, 0.04], [0.014, 0.1], [0.016, 0.11], [0.012, 0.11], [0.01, 0.1], [0, 0.005]], 12), MATS.crystal, mtx(x, y, z));
+  if (typeof kitBouquet === 'function') { kitBouquet(SB, x, y + 0.11, z, { R: 0.035, h: 0.07, n: 3, s: 0.026, th: 0.7, lv: 4, mix: [['rose', x > 0 ? 'blush' : 'white', 1]] }); return; }
   for (let k = 0; k < 3; k++) { const a = k * 2.2 + x * 3, ln = 0.03 + 0.015 * k, hx = x + Math.cos(a) * ln, hz = z + Math.sin(a) * ln, hy = y + 0.2 + 0.03 * k; addRod(SB, MATS.stemG || MATS.iron, [x, y + 0.02, z], [hx, hy, hz], 0.0025, 4);
     for (let p = 0; p < 6; p++) { const pa = p * TAU / 6 + a; SB.add(ellG(0.016, 0.004, 0.009, 6, 4), MATS.petalW, mtx(hx + Math.cos(pa) * 0.012, hy, hz + Math.sin(pa) * 0.012, 0, -pa, 0.3), { color: col(0xfbf8f0) }); } SB.add(ellG(0.007, 0.006, 0.007, 6, 4), MATS.petalW, mtx(hx, hy + 0.003, hz), { color: col(0xe8c040) }); } }
 function oeLamp(x, y, z) { SB.add(latheG([[0, 0], [0.055, 0], [0.055, 0.012], [0.03, 0.025], [0.012, 0.04], [0.01, 0.24], [0.018, 0.25], [0, 0.25]], 14), MATS.brass, mtx(x, y, z)); SB.add(new THREE.CylinderGeometry(0.055, 0.1, 0.13, 14, 1, true), MATS.shadeM, mtx(x, y + 0.3, z)); SB.add(new THREE.TorusGeometry(0.1, 0.004, 4, 20), MATS.brass, mtx(x, y + 0.235, z, PI / 2, 0, 0));
@@ -299,7 +308,7 @@ function oeChurchGeo() { const P = [], add = (g, c) => { vcolor(g, typeof c === 
   B(16, 9, 9, 0, 2.5, 0, 0xf2eee6); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(17, 0.6, 5.8); g.rotateX(s * 0.62); g.translate(0, 8.6, s * 2.3); add(g, (px, py) => py > 8.7 ? lin(0xf4f6fa) : lin(0x3a3028)); }
   B(5, 19, 5, -9.5, 6.5, 0, 0xf2eee6); B(5.2, 2.2, 5.2, -9.5, 14.6, 0, 0x8a8478); { const g = new THREE.ConeGeometry(3.5, 11, 8); g.translate(-9.5, 21.4, 0); add(g, (px, py) => py < 18 ? lin(0xe8ecf2) : lin(0x34302c)); } return mergeGeos(P); }
 function oeMountains(side) {
-  const LEN = 36000, NX = 900, NZ = 64, z0 = 1400, z1 = 5600, pos = new Float32Array((NX + 1) * (NZ + 1) * 3), idx = [], sd = side > 0 ? 0 : 7;
+  const LEN = 36000, NX = 1200, NZ = 80, z0 = 1400, z1 = 5600, pos = new Float32Array((NX + 1) * (NZ + 1) * 3), idx = [], sd = side > 0 ? 0 : 7;
   for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) { const k = j * (NX + 1) + i, x = -LEN / 2 + LEN * i / NX, v = j / NZ, zz = z0 + (z1 - z0) * v, u = (((x / 12000) % 1) + 1) % 1;
     const n = pfbm(u, v * 0.5 + sd * 0.07, 10, 3, 6, 301 + sd), r = 1 - Math.abs(2 * pfbm(u, v * 0.5 + 0.25, 22, 5, 5, 303 + sd) - 1), massif = pfbm(u, 0.3 + sd * 0.05, 3, 1, 2, 306 + sd), rise = Math.pow(sstep(0, 0.55, v), 1.2);
     let h = rise * (230 + 760 * massif * (0.55 + 0.45 * n) + 480 * r * r * (0.4 + massif)) + 20 * pfbm(u, v, 80, 8, 3, 305);
@@ -582,6 +591,7 @@ defineLoc({
   plights: [['ceil', 7, 0, 1.0], ['table', 3, 1, 0.8], ['sconce', 4, 3, 0.7]],
   rainCover: () => [-9.6, -1.42, 9.6, 1.42, 2.8], murmurPos: () => [9.4, 1.2, 0],
   clinkSpots: () => [[3.15, 0.8, -0.95], [-3.15, 0.8, 1.03], [5.25, 0.8, -0.95], [-1.05, 0.8, -0.95]],
+  turnDown: { msg: 'Turn-down: the ceiling lamps low, the table lamps warm' },
   recenterYaw: -PI / 2, barAlways: true, lightsEl: 60, qaWalk: [0, 0.1], sceneEnv: true, sceneEnvY: 1.4, shadowR: 12
 });
 
