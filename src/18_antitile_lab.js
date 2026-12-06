@@ -35,6 +35,31 @@ vec4 labATColor(sampler2D tex, vec2 uv, vec2 dx, vec2 dy, vec3 w, vec2 a, vec2 b
   if (uLabAT < 0.5) return mapTexelToLinear(texture2D(tex, uv));
   return w.x * mapTexelToLinear(textureGrad(tex, uv+a, dx, dy)) + w.y * mapTexelToLinear(textureGrad(tex, uv+b, dx, dy)) + w.z * mapTexelToLinear(textureGrad(tex, uv+c, dx, dy));
 }
+uniform float uLabTile;
+uniform float uLabRaw;
+vec4 labATTriData(sampler2D tex, vec3 p, vec3 dx, vec3 dy, vec3 w) {
+  return w.x*textureGrad(tex,p.yz,dx.yz,dy.yz) +
+         w.y*textureGrad(tex,p.zx,dx.zx,dy.zx) +
+         w.z*textureGrad(tex,p.xy,dx.xy,dy.xy);
+}
+vec4 labATTriColor(sampler2D tex, vec3 p, vec3 dx, vec3 dy, vec3 w) {
+  return w.x*mapTexelToLinear(textureGrad(tex,p.yz,dx.yz,dy.yz)) +
+         w.y*mapTexelToLinear(textureGrad(tex,p.zx,dx.zx,dy.zx)) +
+         w.z*mapTexelToLinear(textureGrad(tex,p.xy,dx.xy,dy.xy));
+}
+vec2 labATSlope(vec4 t) {
+  vec3 n=t.xyz*2.0-1.0;
+  return n.xy/max(n.z,0.15);
+}
+vec4 labATTriNormal(sampler2D tex, vec3 p, vec3 dx, vec3 dy, vec3 w, out vec3 slope) {
+  vec4 a=textureGrad(tex,p.yz,dx.yz,dy.yz);
+  vec4 b=textureGrad(tex,p.zx,dx.zx,dy.zx);
+  vec4 c=textureGrad(tex,p.xy,dx.xy,dy.xy);
+  vec2 sa=labATSlope(a), sb=labATSlope(b), sc=labATSlope(c);
+  slope=w.x*vec3(0.0,sa.x,sa.y)+w.y*vec3(sb.y,0.0,sb.x)+w.z*vec3(sc.x,sc.y,0.0);
+  return w.x*a+w.y*b+w.z*c;
+}
+
 `;
 
 function labATPatchShader(fs, chunks) {
@@ -54,25 +79,38 @@ function labATPatchShader(fs, chunks) {
   }
   const setup = 'vec2 labDx = dFdx(vUv), labDy = dFdy(vUv), labA, labB, labC;\n' +
     'vec3 labW;\nlabATBasis(vUv, labW, labA, labB, labC);\n' +
-    'vec4 labN = labATData(normalMap, ' + args + ');\n';
-  // Existing Toksvig sample in patchStd uses the same blended normal, without a second texture read.
+    'vec3 labP=vWPos/max(uLabTile,0.01), labPx=dFdx(labP), labPy=dFdy(labP);\n' +
+    'vec3 labGeo=normalize(inverseTransformDirection(normalize(vNormal),viewMatrix));\n' +
+    'vec3 labTriW=pow(abs(labGeo),vec3(4.0)); labTriW/=max(dot(labTriW,vec3(1.0)),1e-6);\n' +
+    'vec3 labSlope=vec3(0.0); vec4 labN;\n' +
+    'if (uLabAT>1.5) labN=labATTriNormal(normalMap,labP,labPx,labPy,labTriW,labSlope);\n' +
+    'else labN=labATData(normalMap, ' + args + ');\n';
+  const mapPatched=map.replace(mapRead, '(uLabAT>1.5 ? labATTriColor(map,labP,labPx,labPy,labTriW) : labATColor(map, ' + args + '))').replace(decode, '');
+  const roughPatched=rough.replace(roughRead, '(uLabAT>1.5 ? labATTriData(roughnessMap,labP,labPx,labPy,labTriW) : labATData(roughnessMap, ' + args + '))');
+  // Mode C: project the encoded height slopes into the shared world tangent plane.
+  // This preserves the true geometric normal when the source normal map is flat.
+  const normalPatched='if (uLabAT>1.5) {\n' +
+    '  vec3 g=labSlope-labGeo*dot(labGeo,labSlope);\n' +
+    '  normal=normalize(normal+mat3(viewMatrix)*g*normalScale.x);\n' +
+    '} else {\n'+normal.replace(normalRead, 'labN')+'\n}\n';
   fs = fs.replace(normalRead, 'labN');
-  fs = fs.replace('#include <map_fragment>', setup + map.replace(mapRead, 'labATColor(map, ' + args + ')').replace(decode, ''));
-  fs = fs.replace('#include <roughnessmap_fragment>', rough.replace(roughRead, 'labATData(roughnessMap, ' + args + ')'));
-  fs = fs.replace('#include <normal_fragment_maps>', normal.replace(normalRead, 'labN'));
+  fs = fs.replace('#include <map_fragment>', setup+mapPatched+'\nif (uLabRaw>0.5) { gl_FragColor=linearToOutputTexel(diffuseColor); return; }\n');
+  fs = fs.replace('#include <roughnessmap_fragment>', roughPatched);
+  fs = fs.replace('#include <normal_fragment_maps>', normalPatched);
   return fs;
 }
 function labATInstall(mat) {
   // On this branch, ordinary app loads remain unchanged. Use ?antitile=0 or ?antitile=1
   // before the place hash to opt in; both modes compile the same program before entering XR.
   const mode = new URLSearchParams(window.location.search).get('antitile');
-  if ((mode !== '0' && mode !== '1') || !renderer.capabilities.isWebGL2 || !mat ||
-      mat.transparent || mat.alphaTest > 0 || mat.normalMapType !== THREE.TangentSpaceNormalMap ||
+  if ((!['0','1','2'].includes(mode)) || !renderer.capabilities.isWebGL2 || !mat ||
+      mat.transparent || mat.flatShading || mat.side === THREE.DoubleSide || mat.alphaTest > 0 || mat.normalMapType !== THREE.TangentSpaceNormalMap ||
       ![mat.map, mat.normalMap, mat.roughnessMap].every(t => t && t.wrapS === THREE.RepeatWrapping && t.wrapT === THREE.RepeatWrapping)) return false;
   const state = window.__labAT || (window.__labAT = {
-    uniform: { value: Number(mode) },
-    set(on) { this.uniform.value = on ? 1 : 0; },
-    installed: []
+    uniform: { value: Number(mode) }, raw: {value:0},
+    set(on) { this.uniform.value = on ? 1 : 0; this.refresh?.(); },
+    mode(n) { if ([0,1,2].includes(n)) this.uniform.value=n; this.refresh?.(); },
+    installed: [], hooks: [], errors: []
   });
   if (mat.userData.labAT) return true;
   mat.userData.labAT = true;
@@ -82,14 +120,57 @@ function labATInstall(mat) {
     try {
       const fs = labATPatchShader(sh.fragmentShader, THREE.ShaderChunk);
       sh.uniforms.uLabAT = state.uniform;
+      sh.uniforms.uLabRaw = state.raw;
+      sh.uniforms.uLabTile = {value:mat.userData.tile || 1};
+      if (!state.hooks.includes(mat.name)) state.hooks.push(mat.name);
+      state.refresh?.();
       sh.fragmentShader = LAB_AT_GLSL + fs;
     } catch (e) {
-      console.error(e);
+      console.error(e); state.errors.push(String(e)); state.refresh?.();
       // Fail closed to the original shader, not a partially patched shader.
     }
   };
-  mat.customProgramCacheKey = function() { return key.call(this) + ':labAT1'; };
+  mat.customProgramCacheKey = function() { return key.call(this) + ':labAT2'; };
   mat.needsUpdate = true;
   if (!state.installed.includes(mat.name)) state.installed.push(mat.name);
+  if (typeof document !== 'undefined' && new URLSearchParams(window.location.search).get('lab') === '1') labATPanel(state);
+  state.refresh?.();
   return true;
+}
+
+// Phone/desktop lab controls. Nothing is attached on ordinary launches or in the XR renderer.
+function labATPanel(state) {
+  if (document.getElementById('places-lab-panel')) return;
+  const p=document.createElement('div'); p.id='places-lab-panel';
+  p.style.cssText='position:fixed;z-index:9;top:calc(env(safe-area-inset-top,0px) + 70px);left:8px;max-width:calc(100vw - 16px);font:12px system-ui;color:#fff;background:rgba(14,26,35,.91);border:1px solid #718c94;border-radius:10px;padding:7px;box-shadow:0 3px 12px #0004';
+  p.innerHTML='<button data-lab="expand" style="font-weight:bold">LAB 1.1</button><div data-lab="body"><div style="margin:5px 0">Same-view material comparison</div><div style="display:flex;gap:4px;flex-wrap:wrap"><button data-mode="0">A Original</button><button data-mode="1">B Anti-tile</button><button data-mode="2">C World</button></div><div style="display:flex;gap:4px;margin-top:5px"><button data-lab="raw">Raw colour</button><button data-lab="measure">Measure 8s</button></div><div data-lab="status" style="margin-top:5px;max-width:270px;overflow-wrap:anywhere"></div><div data-lab="result" style="max-width:270px;margin-top:3px"></div></div>';
+  for(const b of p.querySelectorAll('button')) b.style.cssText+=';background:#294653;color:white;border:1px solid #78949b;border-radius:5px;padding:8px 7px;font:600 12px system-ui;touch-action:manipulation';
+  for(const e of ['pointerdown','pointerup','touchstart','touchmove','touchend','wheel']) p.addEventListener(e,ev=>ev.stopPropagation(),{passive:true});
+  const body=p.querySelector('[data-lab=body]'), status=p.querySelector('[data-lab=status]'), result=p.querySelector('[data-lab=result]'), measure=p.querySelector('[data-lab=measure]'), raw=p.querySelector('[data-lab=raw]');
+  let run=0;
+  state.refresh=()=>{
+    for(const b of p.querySelectorAll('[data-mode]')) {const active=+b.dataset.mode===state.uniform.value;b.style.background=active?'#00877e':'#294653';b.setAttribute('aria-pressed',String(active));}
+    raw.style.background=state.raw.value?'#00877e':'#294653'; raw.setAttribute('aria-pressed',String(!!state.raw.value));
+    status.textContent=state.errors.length?'Shader patch error; check console':state.hooks.length?'Shader hooks: '+state.hooks.join(', '):'Waiting for material shader hooks…';
+  };
+  function stop(){run++;measure.disabled=false;}
+  for(const b of p.querySelectorAll('[data-mode]')) b.onclick=()=>{stop();result.textContent='';state.mode(+b.dataset.mode);};
+  raw.onclick=()=>{stop();result.textContent='';state.raw.value=1-state.raw.value;state.refresh();};
+  p.querySelector('[data-lab=expand]').onclick=()=>{body.hidden=!body.hidden;};
+  measure.onclick=()=>{
+    if(document.hidden || (typeof XR!=='undefined' && XR.on)){result.textContent='Phone/desktop only; not an XR benchmark.';return;}
+    const id=++run, intervals=[];let start=null,last=null;measure.disabled=true;result.textContent='Measuring… keep the view still.';
+    function frame(t){
+      if(id!==run)return;
+      if(document.hidden || (typeof XR!=='undefined'&&XR.on)){stop();result.textContent='Measurement cancelled.';return;}
+      if(start===null){start=t;last=t;}
+      else {intervals.push(t-last);last=t;}
+      if(t-start<8000){requestAnimationFrame(frame);return;}
+      measure.disabled=false;
+      const sorted=intervals.slice().sort((a,b)=>a-b), q=f=>sorted[Math.min(sorted.length-1,Math.floor(f*(sorted.length-1)))], avg=intervals.reduce((a,b)=>a+b,0)/intervals.length;
+      result.textContent='A/B/C '+['A','B','C'][state.uniform.value]+(state.raw.value?' raw':' lit')+': '+(1000/avg).toFixed(1)+' FPS • median '+q(.5).toFixed(1)+' ms • p95 '+q(.95).toFixed(1)+' ms (browser frame intervals, not GPU time)';
+    }
+    requestAnimationFrame(frame);
+  };
+  document.body.appendChild(p);state.refresh();
 }
