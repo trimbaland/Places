@@ -1,0 +1,27 @@
+# Places Graphics Lab 01 — material anti-tiling
+
+Status: experimental, NOT approved for merge. Baseline v66 (9e227abdeba479207e7830b54bd77ce2017b4984). Keep main untouched and reconcile with Claude's next release before merging.
+
+## Audit of the committed engine
+- Materials: src/02_textures.js creates repeating color, normal and roughness maps; src/18_photo_textures.js processes photo tiles; src/03_render.js patchStd supplies shared shading, site lighting, haze, grading and specular AA. Obvious periodic motifs remain a gap; CLAUDE.md explicitly lists anti-tiling as unbuilt.
+- Lighting: 18_rooms_light.js already provides analytic window falloff, room/corner AO, sunbeams and box-projected environment reflections. Incremental improvement is safer than replacing the tone mapper or adding full-screen GI.
+- Water: 18_sea_refl.js and place-specific shaders already use reflection scheduling and footprint fades; don't duplicate Claude's ongoing changes.
+- Sky/vegetation: existing physical sky, precomputed cloud noise and coverage-preserving cutout mipmaps are substantial work; prefer scoped improvements and close-up geometry only where needed.
+- XR: target 72 Hz (~13.9 ms/frame), aim below ~200 draws/eye, no new shader compilation mid-session. Existing tests are software-rendered proxies, not Quest GPU measurements.
+
+## Experiment 01
+src/18_antitile_lab.js wraps the existing material compile hook on two Santorini cave plaster materials only (stPlas, stPlasShell). URL query antitile=0 or antitile=1 enables the pilot; without either the ordinary production shader remains unchanged. Only WebGL2, opaque repeat-wrapped color/normal/roughness textures with tangent-space normals qualify. Three lattice vertices carry deterministic offsets, cubic normalized weights, explicit UV gradients; color is decoded before blending; normal/roughness use the same offsets; reuse blended normal in existing Toksvig calculation. No additional geometry, textures or draw calls expected; 3 reads instead of 1 per map in B (9 vs 3 for the three maps), and additional ALU. No rotation, histogram-preserving blending, or guarantee of improved appearance. Do not apply to patterned carpets, regular paving, directional grain or clamped images.
+
+## Reproduce
+From this branch in a full checkout:
+1. node tools/antitile_test.js
+2. bash tools/build.sh
+3. Serve dist over HTTPS (localhost for desktop testing). Open index.html?antitile=0#santorini and index.html?antitile=1#santorini. Check window.__labAT.installed includes stPlas and stPlasShell. Use window.__labAT.set(true/false) in the desktop console for same-program comparisons. No production URL has been published.
+4. Compare identical close and wide cave views at day, sunset and night. Inspect wall contrast, blur, lattice seams, normal highlights and flicker. Use 960px/36-degree renders to approximate headset density. Existing rv2.py hardcodes its query; a dedicated harness or manual URL comparison is needed. Check console and shader errors, then run existing layout/QA/XR session tests with the opt-in query enabled in their harness.
+5. Quest: compare ordinary baseline with A and B, same viewpoint and settings, after warm-up; record FPS, late-frame share, foveation and subjective shimmer. Aim for 72 Hz and no worse visible judder; reject if detail becomes muddy, repeats remain obvious, or late frames materially increase. A/B branch compiles the same shader for both settings; also measure unpatched baseline to account for experiment overhead.
+
+## Verification so far
+- V8 checked shader text patching against the actual vendored r128 chunks, single color decode, reused normal, missing include rejection; mocked material opt-in/program key/uniform/exclusion checks and 735 lattice edge comparisons passed.
+- The checked-in Node test is provided for a full checkout; it has not been executed with the real Three material objects in this session.
+- Local Chromium could launch but WebGL2 context creation failed with SwiftShader flags; no GPU shader compilation, rendered screenshots, full app build or Quest measurement completed here.
+- Main was independently checked at the v66 baseline after implementation. Do not call this a visual upgrade until A/B is seen.
