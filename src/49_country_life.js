@@ -133,6 +133,11 @@ function drSoundTick(t) { const N = DRS.next; if (!N || !DRS.roar) return;
   const rate = 6 + 10 * (DR.flare || 0); let s = t; for (let k = 0; k < 6; k++) { s += -Math.log(1 - Math.random()) / rate; if (s > t + 0.1) break; drCrackle(s, Math.random() < 0.12 ? rnd(0.5, 1) : rnd(0.08, 0.4)); }
   if (t > N.pop) { drPop(t + 0.02); N.pop = t + rnd(9, 28); }
   if (t > N.house) { (Math.random() < 0.7 ? drCreak : drDistantClock)(t + 0.05); N.house = t + rnd(70, 160); }
+  // (v67) outside, faint through the glass: a fox's bark across the park, a tawny owl after dark, the village church's bell ringing for evensong
+  { const c = SND.ctx, out = (x, y, z, r) => { const p = sndPanner(x, y, z, r); p.connect(SND.amb); return p; };
+    if (t > (N.fox || 0)) { if (N.fox) kitDog(c, out(-90, 2, rnd(-60, 60), 40), t + 0.1, 0.008); N.fox = t + rnd(200, 500); }
+    if (t > (N.owl || 0)) { if (N.owl && ENV.el < -6) kitOwl(c, out(-60, 10, rnd(-40, 40), 30), t + 0.1, 0.012); N.owl = t + rnd(90, 240); }
+    if (t > (N.evs || 0)) { if (N.evs) kitBell(c, out(-400, 20, -150, 200), t + 0.2, 294, 6, 1.6, 0.01); N.evs = t + rnd(400, 800); } }
   const hh = Math.floor(ENV.hour * 2), jump = Math.abs(ENV.hour - N.hour) > 0.05; N.hour = ENV.hour;
   if (N.half === null || jump) N.half = hh; else if (hh !== N.half) { N.half = hh; if (hh % 2 === 0) { const n = ((hh / 2) % 12) || 12; for (let i = 0; i < n; i++) drBong(t + 0.6 + i * 1.8, 1); } else drBong(t + 0.6, 0.6); }
   if (DR.music) drMusicTick(t); }
@@ -179,7 +184,7 @@ defineLoc({
   // headset panel: Christmas on/off and the house's own weather (no rain here, snow instead)
   xrOptionsLabel: 'Decorations', xrOptions: () => [{ id: 'classic', label: 'Classic', on: !DR.xmas }, { id: 'xmas', label: 'Christmas', on: !!DR.xmas }],
   xrOption: (id) => { if ((id === 'xmas') !== !!DR.xmas) drSetXmas(id === 'xmas'); }, xrWeather: [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowing']],
-  spotIds: ['dr-chair', 'dr-fire', 'dr-window', 'dr-corner'], surfaceY: () => 0, walkable: (x, z) => x > -4.28 && x < 4.3 && z > -3.28 && z < 3.28,
+  spotIds: ['dr-chair', 'dr-fire', 'dr-window', 'dr-corner'], turnDown: { el0: -10.5, el1: -13, msg: 'Turn-down: the ceiling lights low, the lamps and the fire' }, surfaceY: () => 0, walkable: (x, z) => x > -4.28 && x < 4.3 && z > -3.28 && z < 3.28,
   stages: [['Unpacking the photo textures', 6, () => drTexLoad()],
     ['Mixing the paint', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); drCanvasTex(); drMats(); }],
     ['Building the drawing room', 10, () => { drRoom(); drFireplace(); }],

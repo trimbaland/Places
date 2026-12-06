@@ -35,8 +35,9 @@ function drBust(B, x, y, z, ry, s) { const P = drP(B, x, y, z, ry);
   P(boxG(0.12 * s, 0.1 * s, 0.12 * s), MATS.drMarble, 0, 0.05 * s, 0); P(latheG([[0, 0], [0.04, 0], [0.03, 0.03], [0, 0.04]].map(q => [q[0] * s, q[1] * s]), 12), MATS.drBronze, 0, 0.1 * s, 0);
   P(ellG(0.11 * s, 0.07 * s, 0.06 * s, 14, 8), MATS.drBronze, 0, 0.18 * s, 0); P(cylG(0.025 * s, 0.03 * s, 0.07 * s, 10), MATS.drBronze, 0, 0.26 * s, 0); P(ellG(0.045 * s, 0.06 * s, 0.05 * s, 14, 10), MATS.drBronze, 0, 0.33 * s, 0.005 * s); }
 function drFlowers(B, x, y, z, mat, s, extra) { B.add(drLathe([[0, 0], [0.05, 0], [0.06, 0.02], [0.045, 0.12], [0.05, 0.2], [0.065, 0.24], [0.06, 0.245], [0.042, 0.2], [0.04, 0.12], [0, 0.03]], 18), MATS.drCrystal, mtx(x, y, z));
-  if (!mat.map) return; for (let k = 0; k < 3; k++) { const g = new THREE.PlaneGeometry(s, s); g.translate(0, s * 0.42, 0); B.add(g, mat, mtx(x, y + 0.2, z, (k - 1) * 0.12, k * PI / 3, 0)); }
-  if (extra && extra.map) for (let k = 0; k < 2; k++) { const g = new THREE.PlaneGeometry(s * 0.6, s * 0.6); g.translate(0, s * 0.2, 0); B.add(g, extra, mtx(x + (k ? 0.08 : -0.08), y + 0.22, z, 0.5, k * 1.4 + 0.3, k ? 0.7 : -0.7)); } }
+  // v67: a real bouquet (Ollie: flowers in vases in 3-D; they were three crossed photo cards): white roses, peonies and hydrangea, or at Christmas
+  // red roses with white hydrangea
+  kitBouquet(B, x, y + 0.245, z, { R: 0.3 * s, h: 0.03 * s, n: 15, s: 0.085 * s, th: 1.35, lv: 14, mix: extra ? [['rose', 'red', 5], ['hyd', 'white', 1]] : [['rose', 'white', 4], ['peony', 'ivory', 2], ['hyd', 'white', 1]] }); void mat; }
 // ---------- the fireside group ----------
 function drFurniture() {
   const B = SB, fx = DR.fx;
