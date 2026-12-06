@@ -150,16 +150,57 @@ function labATInstall(mat) {
   return true;
 }
 
+// Experiment 02: reversible filtering of existing Santorini texture objects, no shader or geometry edits.
+// Only explicit lab UI actions change settings; originals live in a WeakMap (no retained place textures).
+function labFilterTargets(mats, three) {
+  const result=new Set();
+  for (const name of ['stPave','stCaveFloor','stPlas','stPlasShell']) {
+    const m=mats[name]; if(!m) continue;
+    for(const key of ['map','normalMap','roughnessMap']) {
+      const t=m[key];
+      if(t && t.isTexture && t.minFilter===three.LinearMipmapLinearFilter &&
+         t.generateMipmaps && t.wrapS===three.RepeatWrapping && t.wrapT===three.RepeatWrapping) result.add(t);
+    }
+  }
+  return [...result];
+}
+function labFilterApply(textures, originals, requested, max) {
+  const cap=Math.max(1,Math.floor(max||1));
+  let changed=0;
+  const levels=new Set();
+  for(const t of textures) {
+    if(!originals.has(t)) originals.set(t,t.anisotropy);
+    const level=requested==='original'?originals.get(t):Math.min(cap,requested==='max'?cap:Number(requested));
+    if(!Number.isFinite(level)||level<1) continue;
+    if(t.anisotropy!==level){t.anisotropy=level;t.needsUpdate=true;changed++;}
+    levels.add(level);
+  }
+  return {count:textures.length,changed,levels:[...levels].sort((a,b)=>a-b),cap};
+}
+function labFilterSelect(state,mode) {
+  if(!['original','1','4','max'].includes(mode)) return false;
+  if(typeof XR!=='undefined' && XR.on) return false;
+  if(typeof renderer==='undefined'||!renderer||typeof MATS==='undefined') return false;
+  const targets=labFilterTargets(MATS,THREE);
+  if(!targets.length) return false;
+  state.filterOriginals=state.filterOriginals||new WeakMap();
+  state.filterInfo=labFilterApply(targets,state.filterOriginals,mode,renderer.capabilities.getMaxAnisotropy());
+  state.filterMode=mode;
+  state.filterChangedAt=performance.now();
+  state.refresh?.();
+  return true;
+}
+
 // Phone/desktop lab controls. Nothing is attached on ordinary launches or in the XR renderer.
 function labATPanel(state) {
   if (document.getElementById('places-lab-panel')) return;
   const p=document.createElement('div'); p.id='places-lab-panel';
   p.style.cssText='position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 12px);left:8px;max-width:calc(100vw - 16px);font:12px system-ui;color:#fff;background:rgba(14,26,35,.91);border:1px solid #718c94;border-radius:10px;padding:7px;box-shadow:0 3px 12px #0004';
-  p.innerHTML='<button data-lab="expand" style="font-weight:bold">LAB 1.2</button><div data-lab="body"><div style="margin:5px 0">Same-view material comparison</div><div style="display:flex;gap:4px;flex-wrap:wrap"><button data-mode="0">A Original</button><button data-mode="1">B Anti-tile</button><button data-mode="2">C World</button></div><div style="display:flex;gap:4px;margin-top:5px"><button data-lab="raw">Raw colour</button><button data-lab="measure">Measure 8s</button></div><div data-lab="status" style="margin-top:5px;max-width:270px;overflow-wrap:anywhere"></div><div data-lab="result" style="max-width:270px;margin-top:3px"></div></div>';
+  p.innerHTML='<button data-lab="expand" style="font-weight:bold">LAB 1.3</button><div data-lab="body"><div style="margin:5px 0">Same-view material comparison</div><div style="display:flex;gap:4px;flex-wrap:wrap"><button data-mode="0">A Original</button><button data-mode="1">B Anti-tile</button><button data-mode="2">C World</button></div><div style="display:flex;gap:4px;margin-top:5px"><button data-lab="raw">Raw colour</button><button data-lab="measure">Measure 8s</button></div><div style="margin-top:8px;border-top:1px solid #55717a;padding-top:6px">Texture filtering · floor + plaster</div><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><button data-filter="original">Default</button><button data-filter="1">1×</button><button data-filter="4">4×</button><button data-filter="max">Max</button></div><div data-lab="filterinfo" style="max-width:270px;margin-top:4px"></div><div data-lab="status" style="margin-top:5px;max-width:270px;overflow-wrap:anywhere"></div><div data-lab="result" style="max-width:270px;margin-top:3px"></div></div>';
   for(const b of p.querySelectorAll('button')) b.style.cssText+=';background:#294653;color:white;border:1px solid #78949b;border-radius:5px;padding:8px 7px;font:600 12px system-ui;touch-action:manipulation';
   for(const e of ['pointerdown','pointerup','touchstart','touchmove','touchend','wheel']) p.addEventListener(e,ev=>ev.stopPropagation(),{passive:true});
   const body=p.querySelector('[data-lab=body]'), status=p.querySelector('[data-lab=status]'), result=p.querySelector('[data-lab=result]'), measure=p.querySelector('[data-lab=measure]'), raw=p.querySelector('[data-lab=raw]');
-  let run=0;
+  let run=0; state.filterMode=state.filterMode||'original';
   state.refresh=()=>{
     for(const b of p.querySelectorAll('[data-mode]')) {const active=+b.dataset.mode===state.uniform.value;b.style.background=active?'#00877e':'#294653';b.setAttribute('aria-pressed',String(active));}
     raw.style.background=state.raw.value?'#00877e':'#294653'; raw.setAttribute('aria-pressed',String(!!state.raw.value));
@@ -167,13 +208,17 @@ function labATPanel(state) {
     const ready=state.installed.length>0 && !state.errors.length;
     for(const b of p.querySelectorAll('[data-mode]')) b.disabled=!ready;
     raw.disabled=!ready;
+    for(const b of p.querySelectorAll('[data-filter]')) {const active=b.dataset.filter===state.filterMode;b.style.background=active?'#00877e':'#294653';b.setAttribute('aria-pressed',String(active));}
+    const fi=state.filterInfo; p.querySelector('[data-lab=filterinfo]').textContent=fi?fi.count+' maps • '+fi.levels.join('/')+'× applied • device max '+fi.cap+'×':'Default sampler settings unchanged';
   };
   function stop(){run++;measure.disabled=false;}
   for(const b of p.querySelectorAll('[data-mode]')) b.onclick=()=>{stop();result.textContent='';state.mode(+b.dataset.mode);};
+  for(const b of p.querySelectorAll('[data-filter]')) b.onclick=()=>{stop();result.textContent='';if(!labFilterSelect(state,b.dataset.filter))result.textContent='Filtering unavailable: load Santorini on phone/desktop first.';else result.textContent='Filtering updated. Let textures settle before measuring.';};
   raw.onclick=()=>{stop();result.textContent='';state.raw.value=1-state.raw.value;state.refresh();};
   p.querySelector('[data-lab=expand]').onclick=()=>{body.hidden=!body.hidden;};
   measure.onclick=()=>{
     if(document.hidden || (typeof XR!=='undefined' && XR.on)){result.textContent='Phone/desktop only; not an XR benchmark.';return;}
+    if(state.filterChangedAt && performance.now()-state.filterChangedAt<1500){result.textContent='Textures settling; measure again after warm-up.';return;}
     const id=++run, intervals=[];let start=null,last=null;measure.disabled=true;result.textContent='Measuring… keep the view still.';
     function frame(t){
       if(id!==run)return;
@@ -183,7 +228,7 @@ function labATPanel(state) {
       if(t-start<8000){requestAnimationFrame(frame);return;}
       measure.disabled=false;
       const sorted=intervals.slice().sort((a,b)=>a-b), q=f=>sorted[Math.min(sorted.length-1,Math.floor(f*(sorted.length-1)))], avg=intervals.reduce((a,b)=>a+b,0)/intervals.length;
-      result.textContent='A/B/C '+['A','B','C'][state.uniform.value]+(state.raw.value?' raw':' lit')+': '+(1000/avg).toFixed(1)+' FPS • median '+q(.5).toFixed(1)+' ms • p95 '+q(.95).toFixed(1)+' ms (browser frame intervals, not GPU time)';
+      result.textContent='A/B/C '+['A','B','C'][state.uniform.value]+(state.raw.value?' raw':' lit')+' / filter '+(state.filterMode||'original')+': '+(1000/avg).toFixed(1)+' FPS • median '+q(.5).toFixed(1)+' ms • p95 '+q(.95).toFixed(1)+' ms (browser frame intervals, not GPU time)';
     }
     requestAnimationFrame(frame);
   };
