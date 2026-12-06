@@ -2,6 +2,17 @@
 
 Status: experimental, NOT approved for merge. Baseline v66 (9e227abdeba479207e7830b54bd77ce2017b4984). Keep main untouched and reconcile with Claude's next release before merging.
 
+## Collaboration boundary (Ollie, 6 Dec 2026)
+Claude owns the ongoing production improvement round. Do not duplicate or supersede its work on turn-down service, exposure/colour grades, night skies/moon/stars, markers, TV standby screens, close-up plants, soundscapes, or the individual location fixes listed in CLAUDE.md (including pool appearance, steam, surf and interior detailing). Do not modify main, publish the Claude artifact, or merge this lab branch until the production round is committed and reviewed. Never overwrite uncommitted Claude work or replace a production place file with a stale lab copy.
+
+Lab scope, in order:
+1. Diagnose the reported straight plaster line with same-view A/B (unpatched baseline, anti-tiling off/on); distinguish UV discontinuity, geometry join and lighting before choosing a fix. Keep changes isolated to the experimental shader/harness; no cave geometry edits while Claude's round is pending.
+2. Research opt-in texture anti-repetition, filtering and mip stability, and texture-memory efficiency using standalone test surfaces where possible.
+3. Build read-only graphics profiling and reproducible A/B tooling (frame pacing, draw calls, GPU timings if supported, shader variants). No engine-wide changes without measurements.
+4. Evaluate other rendering techniques in isolated test scenes after checking current main and CLAUDE.md for overlap; do not change production lighting, grading or water while ownership overlaps.
+
+Before integration: compare against latest main; review actual changed paths and conflicting functions with Claude's published work; port only the tested lab helper and minimal opt-in hook (never wholesale replace place files); run baseline/new build and render checks, obtain headset feedback, and request approval before merging. Lab preview deployment is separate from production. User's phone screenshots show the lab can open Santorini, but do not establish which shader mode compiled or whether the straight seam is a regression.
+
 ## Audit of the committed engine
 - Materials: src/02_textures.js creates repeating color, normal and roughness maps; src/18_photo_textures.js processes photo tiles; src/03_render.js patchStd supplies shared shading, site lighting, haze, grading and specular AA. Obvious periodic motifs remain a gap; CLAUDE.md explicitly lists anti-tiling as unbuilt.
 - Lighting: 18_rooms_light.js already provides analytic window falloff, room/corner AO, sunbeams and box-projected environment reflections. Incremental improvement is safer than replacing the tone mapper or adding full-screen GI.
