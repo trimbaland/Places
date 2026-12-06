@@ -805,6 +805,10 @@ function citySoundTick(t, p) {
   if (Math.random() < 0.1 * 0.25 * SND.dayF && PARIS.pigD) { const q = pick(PARIS.pigD); pigeonCoo(t + 0.05, q.c[0], 0.2, q.c[1]); }
   if (Math.random() < 0.1 * 0.3 * SND.dayF && PARIS.trees.length) { const tr = pick(PARIS.trees); sparrow(t + 0.05, tr[0], tr[1], tr[2]); }
   const hr = Math.floor(ENV.hour); if (hr !== SND.lastHour) { SND.lastHour = hr; for (let k = 0; k < 3; k++) churchBell(t + 0.5 + k * 2.4); }
+  // (v67) rarer things: a two-tone siren across the Left Bank, a scooter down the street, a neighbour's piano scales... kept to a few
+  { const out = (x, y, z, r) => { const pn = sndPanner(x, y, z, r); pn.connect(SND.amb); return pn; }; PARIS.rare = PARIS.rare || {}; const R = PARIS.rare;
+    if (t > (R.siren || 0)) { if (R.siren) kitSiren(c, out(rnd(-250, 250), 0, rnd(-250, 250), 100), t + 0.1, 0.012); R.siren = t + rnd(240, 600); }
+    if (t > (R.moto || 0)) { if (R.moto) { const d = Math.random() < 0.5 ? 1 : -1, pn = out(0, 0.5, -40 * d, 12); kitMoped(c, pn, t + 0.1, [[0.5, -40 * d], [0.5, 0], [0.5, 40 * d]], rnd(5, 8), 0.025); } R.moto = t + rnd(90, 240); } }
 }
 function bikeBell(t, x, y, z) { const c = SND.ctx, pn = sndPanner(x, y, z, 3); pn.connect(SND.master); for (const t0 of [t, t + 0.17]) for (const [f, v] of [[2950, 0.06], [4420, 0.035], [6100, 0.02]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f; o.connect(g); g.connect(pn); env(g, t0, 0.002, v, 0.6); o.start(t0); o.stop(t0 + 0.65); } }
 function pigeonCoo(t, x, y, z) { const c = SND.ctx, pn = sndPanner(x, y, z, 2); pn.connect(SND.amb); const o = c.createOscillator(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const g = c.createGain(); g.gain.value = 0; o.connect(lp); lp.connect(g); g.connect(pn); let tt = t; for (const [d, f] of [[0.22, 400], [0.42, 430], [0.3, 380]]) { o.frequency.setValueAtTime(f, tt); o.frequency.linearRampToValueAtTime(f * 0.88, tt + d); g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(0.06, tt + 0.05); g.gain.linearRampToValueAtTime(0, tt + d); tt += d + 0.06; } o.start(t); o.stop(tt + 0.05); }

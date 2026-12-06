@@ -536,6 +536,9 @@ function trainSoundTick(t) {
   if (Math.random() < 0.1 / 28) oeTing(t + 0.05);
   if (Math.random() < 0.1 / 75) { oeBurst(t + 0.05, 220, 0.7, 0.3, 0.3, 9.8, 1, 0, 'lowpass'); oeBurst(t + 0.32, 2600, 4, 0.08, 0.04, 9.7, 1, 0.3); }
   if (Math.random() < 0.1 / 60) for (let k = 0; k < 5; k++) oeBurst(t + 0.05 + k * 0.48, 650, 0.8, 0.06, 0.07, 9.9, 0, 0.3, 'lowpass');
+  // (v67) a level crossing's bells sweeping past outside, and the locomotive's whistle far ahead
+  if (Math.random() < 0.1 / 150 && !OE.tunK) { const c = SND.ctx, pn = sndPanner(9, 1, -2, 6); pn.connect(SND.amb); if (pn.positionX) { pn.positionX.setValueAtTime(30, t); pn.positionX.linearRampToValueAtTime(-30, t + 4); } kitBell(c, pn, t + 0.05, 1350, 8, 0.45, 0.02); }
+  if (Math.random() < 0.1 / 120) { const c = SND.ctx, pn = sndPanner(120, 4, -1, 60); pn.connect(SND.amb); for (const [dt, d] of [[0, 1.2], [1.5, 0.5]]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = 466; const o2 = c.createOscillator(); o2.type = 'triangle'; o2.frequency.value = 554; const g = c.createGain(); env(g, t + dt, 0.08, 0.02, d); o.connect(g); o2.connect(g); g.connect(pn); o.start(t + dt); o2.start(t + dt); o.stop(t + dt + d + 0.2); o2.stop(t + dt + d + 0.2); } }
 }
 // ---------- a 1930 menu, plan and place definition ----------
 function oeMenuCard() {
