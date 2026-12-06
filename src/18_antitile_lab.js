@@ -99,19 +99,31 @@ function labATPatchShader(fs, chunks) {
   fs = fs.replace('#include <normal_fragment_maps>', normalPatched);
   return fs;
 }
-function labATInstall(mat) {
-  // On this branch, ordinary app loads remain unchanged. Use ?antitile=0 or ?antitile=1
-  // before the place hash to opt in; both modes compile the same program before entering XR.
-  const mode = new URLSearchParams(window.location.search).get('antitile');
-  if ((!['0','1','2'].includes(mode)) || !renderer.capabilities.isWebGL2 || !mat ||
-      mat.transparent || mat.flatShading || mat.side === THREE.DoubleSide || mat.alphaTest > 0 || mat.normalMapType !== THREE.TangentSpaceNormalMap ||
-      ![mat.map, mat.normalMap, mat.roughnessMap].every(t => t && t.wrapS === THREE.RepeatWrapping && t.wrapT === THREE.RepeatWrapping)) return false;
-  const state = window.__labAT || (window.__labAT = {
-    uniform: { value: Number(mode) }, raw: {value:0},
+function labATState() {
+  const q=new URLSearchParams(window.location.search);
+  const mode=q.get('antitile');
+  if (!['0','1','2'].includes(mode) && q.get('lab') !== '1') return null;
+  return window.__labAT || (window.__labAT = {
+    uniform: { value: ['0','1','2'].includes(mode) ? Number(mode) : 1 }, raw: {value:0},
     set(on) { this.uniform.value = on ? 1 : 0; this.refresh?.(); },
     mode(n) { if ([0,1,2].includes(n)) this.uniform.value=n; this.refresh?.(); },
-    installed: [], hooks: [], errors: []
+    installed: [], hooks: [], errors: [], skipped: []
   });
+}
+function labATInstall(mat) {
+  const state=labATState();
+  if (!state) return false;
+  let why='';
+  if (!mat) why='material missing';
+  else if (!renderer.capabilities.isWebGL2) why='WebGL2 unavailable';
+  else if (mat.transparent || mat.flatShading || mat.side === THREE.DoubleSide || mat.alphaTest > 0 || mat.normalMapType !== THREE.TangentSpaceNormalMap) why='unsupported material type';
+  else if (![mat.map,mat.normalMap,mat.roughnessMap].every(t=>t && t.wrapS===THREE.RepeatWrapping && t.wrapT===THREE.RepeatWrapping)) why='missing or non-repeating texture map';
+  if (why) {
+    const msg=(mat?.name || 'plaster')+': '+why;
+    if(!state.skipped.includes(msg)) state.skipped.push(msg);
+    state.refresh?.();
+    return false;
+  }
   if (mat.userData.labAT) return true;
   mat.userData.labAT = true;
   const compile = mat.onBeforeCompile, key = mat.customProgramCacheKey;
@@ -142,8 +154,8 @@ function labATInstall(mat) {
 function labATPanel(state) {
   if (document.getElementById('places-lab-panel')) return;
   const p=document.createElement('div'); p.id='places-lab-panel';
-  p.style.cssText='position:fixed;z-index:9;top:calc(env(safe-area-inset-top,0px) + 70px);left:8px;max-width:calc(100vw - 16px);font:12px system-ui;color:#fff;background:rgba(14,26,35,.91);border:1px solid #718c94;border-radius:10px;padding:7px;box-shadow:0 3px 12px #0004';
-  p.innerHTML='<button data-lab="expand" style="font-weight:bold">LAB 1.1</button><div data-lab="body"><div style="margin:5px 0">Same-view material comparison</div><div style="display:flex;gap:4px;flex-wrap:wrap"><button data-mode="0">A Original</button><button data-mode="1">B Anti-tile</button><button data-mode="2">C World</button></div><div style="display:flex;gap:4px;margin-top:5px"><button data-lab="raw">Raw colour</button><button data-lab="measure">Measure 8s</button></div><div data-lab="status" style="margin-top:5px;max-width:270px;overflow-wrap:anywhere"></div><div data-lab="result" style="max-width:270px;margin-top:3px"></div></div>';
+  p.style.cssText='position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 12px);left:8px;max-width:calc(100vw - 16px);font:12px system-ui;color:#fff;background:rgba(14,26,35,.91);border:1px solid #718c94;border-radius:10px;padding:7px;box-shadow:0 3px 12px #0004';
+  p.innerHTML='<button data-lab="expand" style="font-weight:bold">LAB 1.2</button><div data-lab="body"><div style="margin:5px 0">Same-view material comparison</div><div style="display:flex;gap:4px;flex-wrap:wrap"><button data-mode="0">A Original</button><button data-mode="1">B Anti-tile</button><button data-mode="2">C World</button></div><div style="display:flex;gap:4px;margin-top:5px"><button data-lab="raw">Raw colour</button><button data-lab="measure">Measure 8s</button></div><div data-lab="status" style="margin-top:5px;max-width:270px;overflow-wrap:anywhere"></div><div data-lab="result" style="max-width:270px;margin-top:3px"></div></div>';
   for(const b of p.querySelectorAll('button')) b.style.cssText+=';background:#294653;color:white;border:1px solid #78949b;border-radius:5px;padding:8px 7px;font:600 12px system-ui;touch-action:manipulation';
   for(const e of ['pointerdown','pointerup','touchstart','touchmove','touchend','wheel']) p.addEventListener(e,ev=>ev.stopPropagation(),{passive:true});
   const body=p.querySelector('[data-lab=body]'), status=p.querySelector('[data-lab=status]'), result=p.querySelector('[data-lab=result]'), measure=p.querySelector('[data-lab=measure]'), raw=p.querySelector('[data-lab=raw]');
@@ -151,7 +163,10 @@ function labATPanel(state) {
   state.refresh=()=>{
     for(const b of p.querySelectorAll('[data-mode]')) {const active=+b.dataset.mode===state.uniform.value;b.style.background=active?'#00877e':'#294653';b.setAttribute('aria-pressed',String(active));}
     raw.style.background=state.raw.value?'#00877e':'#294653'; raw.setAttribute('aria-pressed',String(!!state.raw.value));
-    status.textContent=state.errors.length?'Shader patch error; check console':state.hooks.length?'Shader hooks: '+state.hooks.join(', '):'Waiting for material shader hooks…';
+    status.textContent=state.errors.length?'Shader patch error: '+state.errors[0]:state.hooks.length?'Shader hooks: '+state.hooks.join(', '):state.skipped.length?'Not active: '+state.skipped.join('; '):state.installed.length?'Waiting for shader compilation…':'Waiting for Santorini plaster materials…';
+    const ready=state.installed.length>0 && !state.errors.length;
+    for(const b of p.querySelectorAll('[data-mode]')) b.disabled=!ready;
+    raw.disabled=!ready;
   };
   function stop(){run++;measure.disabled=false;}
   for(const b of p.querySelectorAll('[data-mode]')) b.onclick=()=>{stop();result.textContent='';state.mode(+b.dataset.mode);};
@@ -173,4 +188,15 @@ function labATPanel(state) {
     requestAnimationFrame(frame);
   };
   document.body.appendChild(p);state.refresh();
+}
+
+// Mount the diagnostic independently of shader eligibility, so failures are visible.
+function labATBootPanel() {
+  if (new URLSearchParams(window.location.search).get('lab')!=='1') return;
+  const state=labATState();
+  if(state) labATPanel(state);
+}
+if (typeof document!=='undefined' && new URLSearchParams(window.location.search).get('lab')==='1') {
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',labATBootPanel,{once:true});
+  else labATBootPanel();
 }
