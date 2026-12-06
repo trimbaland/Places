@@ -5,7 +5,7 @@ const ctx = vm.createContext({ THREE, console, URLSearchParams, window: {locatio
 vm.runInContext(fs.readFileSync('src/18_antitile_lab.js','utf8'),ctx);
 const fixture = 'void main(){\n#include <map_fragment>\n#include <roughnessmap_fragment>\nvec3 tnA = texture2D(normalMap, vUv).xyz * 2.0 - 1.0;\n#include <normal_fragment_maps>\n}';
 const s = ctx.labATPatchShader(fixture,THREE.ShaderChunk);
-for(const key of ['labATColor(map','labATData(roughnessMap','vec3 mapN = labN.xyz','vec3 tnA = labN.xyz']) assert.ok(s.includes(key),key);
+for(const key of ['labATColor(map','labATData(roughnessMap','vec3 mapN = labN.xyz','vec3 tnA = labN.xyz','labATTriColor(map','labATTriData(roughnessMap','labATTriNormal(normalMap','linearToOutputTexel(diffuseColor)']) assert.ok(s.includes(key),key);
 assert.ok(!s.includes('mapTexelToLinear( texelColor )'));
 assert.throws(()=>ctx.labATPatchShader('invalid',THREE.ShaderChunk));
 const t = new THREE.Texture(); t.wrapS=t.wrapT=THREE.RepeatWrapping;
@@ -13,13 +13,20 @@ const m = new THREE.MeshStandardMaterial({map:t,normalMap:t,roughnessMap:t});
 m.name='test'; m.onBeforeCompile=()=>{};m.customProgramCacheKey=()=> 'original';
 assert.equal(ctx.labATInstall(m),true);
 assert.equal(ctx.labATInstall(m),true);
-assert.equal(m.customProgramCacheKey(),'original:labAT1');
+assert.equal(m.customProgramCacheKey(),'original:labAT2');
 const sh={fragmentShader:fixture,uniforms:{}};m.onBeforeCompile(sh);
 assert.ok(sh.fragmentShader.includes('uniform float uLabAT'));
 assert.equal(sh.uniforms.uLabAT.value,1);
 ctx.window.__labAT.set(false);assert.equal(sh.uniforms.uLabAT.value,0);
+ctx.window.__labAT.mode(2);assert.equal(sh.uniforms.uLabAT.value,2);
+ctx.window.__labAT.mode(5);assert.equal(sh.uniforms.uLabAT.value,2);
+assert.equal(sh.uniforms.uLabRaw.value,0);assert.equal(sh.uniforms.uLabTile.value,1);
+assert.ok(ctx.window.__labAT.hooks.includes('test'));
+assert.equal(ctx.window.__labAT.errors.length,0);
 const no = new THREE.MeshStandardMaterial({map:t,normalMap:t,roughnessMap:t,transparent:true});
 assert.equal(ctx.labATInstall(no),false);
+const double = new THREE.MeshStandardMaterial({map:t,normalMap:t,roughnessMap:t,side:THREE.DoubleSide});
+assert.equal(ctx.labATInstall(double),false);
 ctx.window.location.search='';assert.equal(ctx.labATInstall(new THREE.MeshStandardMaterial()),false);
 // Verify continuity across shared triangular edges using cell IDs and analytic weights.
 function weights(x,y){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j, raw=u+v<=1?[[i,j,1-u-v],[i+1,j,u],[i,j+1,v]]:[[i+1,j+1,u+v-1],[i+1,j,1-v],[i,j+1,1-u]];const sum=raw.reduce((a,b)=>a+Math.max(0,b[2])**3,0);return Object.fromEntries(raw.map(([a,b,w])=>[[a,b].join(','),Math.max(0,w)**3/sum]));}
