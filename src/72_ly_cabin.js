@@ -5,7 +5,7 @@
 // The tub: centre LY.TUB, inner radius 0.88, sunk into the deck (floor -0.45, rim +0.55, water 0.40); you sit on its bench at the cabin side,
 // facing the fjord. Its stove stands on the deck to your front right. The deck: x -3.4..3.6, z -2.5..3.0. The cabin: x -4..4, z 3..9.
 const LY = { WL: -2.3, BEAR: 340, TUB: [0.2, -0.75], TRI: 0.88, TRO: 0.925, RIM: 0.55, TF: -0.45, WY: 0.4, DX0: -3.4, DX1: 3.6, DZ0: -2.5, DZ1: 3.0,
-  CX: 4.0, CZ0: 3.0, CZ1: 9.0, EAVE: 2.7, RIDGE: 5.0, STOVE: [1.62, -1.32], u: { uGust: { value: 0 } }, aur: null, fires: [], steam: [] };
+  CX: 4.0, CZ0: 3.0, CZ1: 9.0, BED: [2.86, 4.95], EAVE: 2.7, RIDGE: 5.0, STOVE: [1.62, -1.32], u: { uGust: { value: 0 } }, aur: null, fires: [], steam: [] };
 const LYT = { ok: false, n: 0 };
 function lyTexLoad() {
   SEA_BEARING = LY.BEAR; LOC.bearing = LY.BEAR;
@@ -127,12 +127,25 @@ function lyMatsWater() {
   // steam: soft, slowly rolling vapour over the hot water, lit by the sky, the aurora and the fire
   LY.steamU = { uT: SHU.uTime, uL: { value: new THREE.Color(0.3, 0.3, 0.32) }, uF: { value: new THREE.Color(0, 0, 0) }, uFireP: LY.tubU.uFireP, uGust: LY.u.uGust, uA: { value: 1 } };
   for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN']) if (SHU[k]) LY.steamU[k] = SHU[k];
+  // (v67, Ollie: the steam was very blocky) ~90 soft puffs instead of nine sheets: each a round camera-facing card that rises, swells, drifts
+  // with the wind and fades, its density from the engine's smooth billow noise (SHU.tCloudN), so there are no edges and no blocks
+  LY.steamU.tN = SHU.tCloudN; LY.steamU.uC = { value: new THREE.Vector3(LY.TUB[0], LY.WY, LY.TUB[1]) };
   LY.steamMat = new THREE.ShaderMaterial({ uniforms: LY.steamU, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-    vertexShader: 'attribute vec2 aSeed; uniform float uT; uniform float uGust; varying vec2 vUv; varying vec3 vW; varying float vSeed; varying float vNear;\nvoid main(){ vUv = uv; vSeed = aSeed.x; vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; float rise = fract(uT * (0.045 + aSeed.y * 0.03) + aSeed.x); c.y += rise * 0.9; c.x += rise * (0.25 + 0.5 * uGust) + sin(uT * 0.3 + aSeed.x * 9.0) * 0.08;\n vec3 tc = cameraPosition - c; vec3 r = normalize(vec3(tc.z, 0.0, -tc.x) + vec3(1e-4, 0.0, 0.0)); vec3 sc = vec3(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz), 1.0); vec3 wp = c + r * position.x * sc.x * (1.0 + rise * 0.6) + vec3(0.0, position.y * sc.y * (1.0 + rise * 0.4), 0.0); vW = wp;\n vNear = smoothstep(0.35, 1.1, length(cameraPosition - wp)) * smoothstep(0.0, 0.2, rise) * (1.0 - smoothstep(0.55, 1.0, rise)); gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0); }',
-    fragmentShader: 'uniform float uT; uniform vec3 uL; uniform vec3 uF; uniform vec3 uFireP; uniform float uA; varying vec2 vUv; varying vec3 vW; varying float vSeed; varying float vNear;\n' + LY_STEAM_GLSL +
-      'void main(){ vec2 q = vUv - 0.5; float e = exp(-dot(q * vec2(2.2, 2.6), q * vec2(2.2, 2.6)) * 3.0); vec2 w = vec2(lsF(vUv * 2.2 + vec2(vSeed * 7.0, -uT * 0.12)), lsF(vUv * 2.6 + vec2(4.0 + vSeed, -uT * 0.09)));\n' +
-      ' float n = lsF(vUv * 3.0 + (w - 0.5) * 1.6 + vec2(vSeed * 13.0, -uT * 0.16)); float a = e * smoothstep(0.3, 0.85, n) * vNear * uA * 0.3;\n' +
-      ' float df = length(uFireP - vW); vec3 c = uL + uF / (1.0 + df * df * 0.9);\n gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor = vec4(gl_FragColor.rgb * a, a * 0.12);\n}' });
+    vertexShader: 'attribute vec4 aS; uniform float uT; uniform float uGust; uniform vec3 uC; varying vec2 vUv; varying vec3 vW; varying float vSeed; varying float vA;\n' +
+      'void main(){ float life = 6.5 + aS.y * 5.0, t = fract(uT / life + aS.x), ang = aS.z * 6.2832 + t * (aS.y - 0.5) * 1.4, r = aS.w * 0.8 * (1.0 + t * 0.3);\n' +
+      ' vec3 c = uC + vec3(sin(ang) * r, 0.03 + t * (0.75 + aS.y * 0.55), cos(ang) * r);\n' +
+      ' c += vec3(0.5 + 0.7 * uGust, 0.0, 0.2) * t * t * 0.85 + vec3(sin(uT * 0.37 + aS.x * 21.0), 0.0, cos(uT * 0.29 + aS.x * 13.0)) * 0.07 * t;\n' +
+      ' float sz = mix(0.16, 0.7, sqrt(t)) * (0.75 + 0.5 * fract(aS.x * 7.31));\n' +
+      ' vec3 f = normalize(cameraPosition - c), rt = normalize(cross(vec3(0.0, 1.0, 0.0), f) + vec3(1e-3, 0.0, 0.0)), up = cross(f, rt);\n' +
+      ' float ro = aS.x * 6.2832 + uT * 0.06 * (aS.y - 0.5); vec2 p = vec2(position.x * cos(ro) - position.y * sin(ro), position.x * sin(ro) + position.y * cos(ro));\n' +
+      ' vec3 wp = c + (rt * p.x + up * p.y) * sz; float dc = length(cameraPosition - c);\n' +
+      ' vA = smoothstep(0.0, 0.14, t) * (1.0 - smoothstep(0.4, 1.0, t)) * smoothstep(0.22, 0.75, dc) * (0.7 + 0.3 * aS.y);\n' +
+      ' vUv = uv; vW = wp; vSeed = aS.x; gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0); }',
+    fragmentShader: 'uniform float uT; uniform vec3 uL; uniform vec3 uF; uniform vec3 uFireP; uniform float uA; uniform sampler2D tN; varying vec2 vUv; varying vec3 vW; varying float vSeed; varying float vA;\n' +
+      'void main(){ vec2 q = vUv - 0.5; float r2 = dot(q, q) * 4.0, g = exp(-r2 * 2.6) * (1.0 - smoothstep(0.55, 1.0, r2));\n' +
+      ' vec2 u = vUv * 0.2 + vec2(vSeed * 3.71, vSeed * 1.93 - uT * 0.011); float n = texture2D(tN, u).r * 0.7 + texture2D(tN, u * 2.6 + 0.37).a * 0.45;\n' +
+      ' float a = g * smoothstep(0.28, 0.9, n) * vA * uA * 0.42;\n' +
+      ' float df = length(uFireP - vW); vec3 c = uL + uF / (1.0 + df * df * 0.9);\n gl_FragColor = vec4(c, 1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor = vec4(gl_FragColor.rgb * a, a * 0.8);\n}' });
 }
 // ---------- the deck: boards with snow between them, a hole for the tub, fascia, posts down to the rock, steps to the shore ----------
 function buildLyDeck() {
@@ -169,11 +182,11 @@ function buildLyTub() {
   const g = new THREE.CircleGeometry(ri + 0.004, 64); g.rotateX(-PI / 2); const m = new THREE.Mesh(g, LY.tubMat); m.position.set(tx, LY.WY, tz); m.frustumCulled = false; scene.add(m); LY.water = m;
   colCirc(tx, tz, ro + 0.05, 'tub');
   hitBox('The hot tub', tx, LY.WY + 0.1, tz, ri * 1.8, 0.3, ri * 1.8, 'lytub');
-  // steam: a handful of soft sheets that rise, drift and turn to face you
-  const sg = new THREE.PlaneGeometry(1, 1), seeds = [];
-  for (let i = 0; i < 9; i++) { const a = i / 9 * TAU + 0.3, r = 0.15 + (i % 3) * 0.22, w = 0.9 + (i % 4) * 0.22, h = 0.75 + (i % 3) * 0.2; seeds.push([i / 9 + 0.05 * Math.sin(i * 7), (i * 0.37) % 1]);
-    const geo = sg.clone(); geo.setAttribute('aSeed', new THREE.BufferAttribute(new Float32Array([0, 1, 2, 3].flatMap(() => seeds[i])), 2));
-    const ms = new THREE.Mesh(geo, LY.steamMat); ms.position.set(tx + Math.sin(a) * r, LY.WY + 0.3 + (i % 2) * 0.1, tz + Math.cos(a) * r); ms.scale.set(w, h, 1); ms.renderOrder = 4; ms.frustumCulled = false; scene.add(ms); LY.steam.push(ms); }
+  // steam: soft puffs rising off the water (the material is in lyMatsWater)
+  { const N = 120, pg = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry(), A = new Float32Array(N * 4); g.index = pg.index; g.setAttribute('position', pg.attributes.position); g.setAttribute('uv', pg.attributes.uv);
+    for (let i = 0; i < N; i++) A.set([((i * 0.618034) % 1), ((i * 0.3819 + 0.17) % 1), Math.random(), Math.sqrt(Math.random())], i * 4);
+    g.setAttribute('aS', new THREE.InstancedBufferAttribute(A, 4)); g.instanceCount = N;
+    const ms = new THREE.Mesh(g, LY.steamMat); ms.renderOrder = 4; ms.frustumCulled = false; ms.userData.noEnv = true; scene.add(ms); LY.steamM = ms; }
   // a little floating tray with two enamel mugs of hot chocolate, in reach on your right
   { const T = new Builder(), cx = tx + 0.36, cz = tz - 0.12, y0 = LY.WY;
     T.add(cylG(0.17, 0.165, 0.025, 32), MATS.lyLarch, mtx(cx, y0 + 0.005, cz)); T.add(new THREE.TorusGeometry(0.168, 0.012, 6, 40), MATS.lyLarchD, mtx(cx, y0 + 0.019, cz, PI / 2, 0, 0));
@@ -268,7 +281,7 @@ function buildLyCabin() {
   // a wall lamp by the door
   { const P = kitP(B, 0.25, 1.95, fz - 0.07, 0); P(boxG(0.1, 0.16, 0.06), MATS.lyFrame, 0, 0, 0); P(boxG(0.07, 0.11, 0.065), MATS.lyShade, 0, -0.005, 0.005); halo(0.25, 1.95, fz - 0.12, 0.6, [1, 0.72, 0.42], 0); PL.lyGlow = [0.2, 1.7, fz - 0.6]; }
   colSeg(-X, z0, -X, z1, 'wall'); colSeg(X, z0, X, z1, 'wall'); colSeg(-X, z1, X, z1, 'wall'); colSeg(-X, z0, -1.9, z0, 'wall'); colSeg(-0.05, z0, X, z0, 'wall');
-  buildLyInterior(); buildLyWoodpile();
+  buildLyInterior(); buildLyBed(); buildLyWoodpile();
 }
 // ---------- inside the cabin, seen through the glass: a sofa under sheepskins, a rag rug, a wood stove burning, a pendant lamp ----------
 function buildLyInterior() {
@@ -301,6 +314,39 @@ function buildLyInterior() {
   // a sheepskin chair by the stove
   { const P = kitChair(B, -2.6, 6.2, PI * 0.85, { uph: MATS.lyLeather, wood: MATS.lyPine, cushion: MATS.lySheep }); void P; }
   colRect(0.6, 6.9, 1.2, 0.5, 0, 'sofa'); colRect(0.6, 5.4, 0.58, 0.32, 0, 'table'); colRect(2.2, 8.55, 1.3, 0.32, 0, 'counter');
+}
+// ---------- the bed (v67, Ollie: the cabin has no bed): a low pine bed along the right-hand wall, its foot to the glass, so you can lie and watch the sky ----------
+// shams upright against the headboard, pillows leaning in front, a Selbu throw over the foot, a sheepskin on the floor, a birch table with a candle;
+// at turn-down (LY.tdG) the duvet's corner folds back, a hot-water bottle in a knitted cover, chocolates on the pillow, slippers on the sheepskin
+function buildLyBed() {
+  const B = SB, X0 = LY.BED[0], Z0 = LY.BED[1], P = kitP(B, X0, 0, Z0, 0), M = MATS;
+  P(roundBoxG(1.7, 0.26, 2.12, 0.025, 2), M.lyPine, 0, 0.17, 0);
+  P(roundBoxG(1.76, 0.95, 0.07, 0.02, 2), M.lyPine, 0, 0.78, 1.07); P(roundBoxG(1.84, 0.06, 0.11, 0.02, 2), M.lyPine, 0, 1.27, 1.07);
+  for (let i = -3; i <= 3; i++) P(boxG(0.006, 0.9, 0.004), M.lyLarchD, i * 0.24, 0.79, 1.033);
+  P(roundBoxG(1.6, 0.22, 2.0, 0.07, 3), M.lyLinenW, 0, 0.41, 0);
+  P(roundBoxG(1.7, 0.09, 1.58, 0.04, 3), M.lyLinenW, 0, 0.555, -0.22); for (const s of [-1, 1]) P(roundBoxG(0.035, 0.27, 1.58, 0.015, 2), M.lyLinenW, s * 0.845, 0.44, -0.22);
+  P(roundBoxG(1.7, 0.27, 0.035, 0.015, 2), M.lyLinenW, 0, 0.44, -1.0); P(roundBoxG(1.66, 0.055, 0.3, 0.025, 3), M.lyLinenW, 0, 0.6, 0.44);
+  P(roundBoxG(1.76, 0.03, 0.56, 0.012, 2), M.lyKnit, 0, 0.615, -0.68); for (const s of [-1, 1]) P(roundBoxG(0.02, 0.22, 0.56, 0.008, 2), M.lyKnit, s * 0.88, 0.5, -0.68);
+  for (const s of [-1, 1]) { B.add(kitPillowG(0.72, 0.56, 0.2), M.lyLinen, mtx(X0 + s * 0.4, 0.83, Z0 + 0.9, 0.2, PI, 0)); B.add(kitPillowG(0.68, 0.44, 0.17), M.lyLinenW, mtx(X0 + s * 0.38, 0.72, Z0 + 0.66, 0.72, PI, s * 0.04)); }
+  B.add(kitPillowG(0.42, 0.4, 0.13), M.lyKnit, mtx(X0 + 0.05, 0.69, Z0 + 0.47, 0.95, PI, 0.08));
+  // the bedside: a turned pine table with a candle in a glass, a paperback and a mug
+  { const bx = X0 - 1.06, bz = Z0 + 0.78, T = kitP(B, bx, 0, bz, 0); T(cylG(0.22, 0.22, 0.035, 28), M.lyPine, 0, 0.47, 0); T(cylG(0.035, 0.05, 0.44, 12), M.lyPine, 0, 0.23, 0); T(cylG(0.16, 0.18, 0.03, 20), M.lyPine, 0, 0.015, 0);
+    T(cylG(0.035, 0.035, 0.07, 14), M.lyWax, -0.07, 0.523, 0.04); T(new THREE.SphereGeometry(0.007, 6, 5), M.lyFlame, -0.07, 0.572, 0.04); T(cylG(0.045, 0.045, 0.09, 16, true), M.lyGlassS, -0.07, 0.533, 0.04);
+    halo(bx - 0.07, 0.575, bz + 0.04, 0.16, [1, 0.7, 0.35], 3);
+    T(boxG(0.13, 0.025, 0.19), M.lyLeather, 0.07, 0.5, -0.03, 0, 0.3, 0); T(boxG(0.122, 0.018, 0.182), M.lyLinenW, 0.07, 0.502, -0.03, 0, 0.3, 0);
+    B.add(latheG([[0, 0], [0.04, 0], [0.042, 0.004], [0.043, 0.085], [0.045, 0.088], [0.041, 0.088], [0.039, 0.006], [0, 0.006]], 20), M.lyEnamel, mtx(bx + 0.08, 0.488, bz + 0.12)); colCirc(bx, bz, 0.25, 'bedside'); }
+  // a little black reading light on the wall over the pillows
+  { const wx = LY.CX - 0.19, P2 = kitP(B, wx, 1.32, Z0 + 0.62, -PI / 2); P2(boxG(0.08, 0.12, 0.025), M.lyFrame, 0, 0, 0); P2(cylG(0.04, 0.03, 0.09, 16), M.lyFrame, 0, -0.01, 0.07, PI / 2 - 0.5, 0, 0); halo(wx - 0.09, 1.28, Z0 + 0.62, 0.32, [1, 0.74, 0.45], 3); }
+  // a sheepskin on the floor beside the bed
+  B.add(roundBoxG(0.72, 0.035, 1.05, 0.016, 2), M.lySheep, mtx(X0 - 1.12, 0.018, Z0 - 0.15, 0, 0.12, 0));
+  aoBlob(X0, Z0, 0.95, 1.15, 0.5); colRect(X0, Z0, 0.86, 1.08, 0, 'bed');
+  // turn-down
+  { const T = new Builder(); T.add(roundBoxG(0.62, 0.03, 0.62, 0.012, 2), M.lyLinenW, mtx(X0 - 0.42, 0.605, Z0 + 0.18, 0, PI / 4, 0)); 
+    T.add(kitPillowG(0.22, 0.3, 0.07), M.lyKnit, mtx(X0 - 0.5, 0.64, Z0 - 0.06, -PI / 2 + 0.08, 0.5, 0));
+    for (const [dx, ry] of [[-0.06, 0.2], [0.03, -0.25]]) { T.add(boxG(0.035, 0.012, 0.035), M.lyCocoa, mtx(X0 - 0.38 + dx, 0.81, Z0 + 0.6, 0.72, PI + ry, 0)); }
+    T.add(boxG(0.09, 0.003, 0.06), M.lyLinenW, mtx(X0 + 0.36, 0.8, Z0 + 0.6, 0.72, PI - 0.15, 0));
+    for (const dx of [-0.07, 0.07]) T.add(roundBoxG(0.1, 0.05, 0.26, 0.022, 2), M.lySheep, mtx(X0 - 1.0 + dx, 0.06, Z0 + 0.15, 0, 0.12, 0));
+    const g = new THREE.Group(); g.name = 'lyTurnDown'; T.build(g, 'lyTD'); scene.add(g); LY.tdG = g; }
 }
 // ---------- the woodpile under the right-hand eave, a chopping block with an axe ----------
 function buildLyWoodpile() {

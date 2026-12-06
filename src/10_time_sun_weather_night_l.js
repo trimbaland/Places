@@ -142,7 +142,7 @@ function envUpdate(dt) {
   renderer.toneMappingExposure = (lerp(1.25, 0.6, sstep(-10, 12, el)) + setF * 0.08 + ENV.dark * 0.15) * ENV.adapt * (LOC.exposure || 1);
   // v67 turn-down for the places whose lights the engine runs (LOC.turnDown: true or kitTD options): after dark the ceiling lights dim
   // to a glow, the lamps and wall lights go low and warm, the exposure eases. Places with their own envPost do their own (see kitTD)
-  let tdn = 0; if (LOC.turnDown) { if (!LOC._td) { LOC._td = kitTD(LOC.id, typeof LOC.turnDown === 'object' ? LOC.turnDown : {}); LOC._td.ui(); } tdn = LOC._td.update(el, dt, ENV.adaptSnap > 0); renderer.toneMappingExposure *= lerp(1, 0.86, tdn); }
+  let tdn = 0; if (LOC.turnDown) { if (!LOC._td) { LOC._td = kitTD(LOC.id, typeof LOC.turnDown === 'object' ? LOC.turnDown : {}); LOC._td.ui(); } tdn = LOC._td.update(el, dt, ENV.adaptSnap > 0); } ENV.tdn = tdn;
   const hp = skyBaseJS(-sd.z, sd.x), hs = skyBaseJS(sd.x, sd.z);
   SHU.uHazeCol.value.setRGB(hp[0], hp[1], hp[2]); SHU.uHazeSun.value.setRGB(hs[0], hs[1], hs[2]); SHU.uHazeSunAmt.value = 1;
   SHU.uHazeDen.value = 0.0009 * (1 + ENV.dark * 2.5 + ENV.rain * 2);
@@ -172,6 +172,7 @@ function envUpdate(dt) {
   SHU.uGrOn.value = 0; SHU.uArtK.value = 0; SHU.uArtLb.value = 0; SHU.uSunR.value = 0.0058; SHU.uSunGl.value = 0; SHU.uArtTi.value = 0; SHU.uArtKn.value = 0.35;
   roomsTick(el);
   if (LOC.envPost) LOC.envPost(el, sd, dt);
+  if (tdn > 0) renderer.toneMappingExposure *= lerp(1, 0.86, tdn);   // after envPost, which may set the exposure itself
   updateEnvMap(false);
 }
 function lightning() { ENV.flash = 1.2; ENV.flashT = 0.12 + Math.random() * 0.1; soundThunder(1.5 + Math.random() * 5, 0.6 + Math.random() * 0.4); }

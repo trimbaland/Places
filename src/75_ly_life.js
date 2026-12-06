@@ -57,6 +57,7 @@ function lyEnvPost(el, sd, dt) {
   if (LY.steamU) { const a = U.uAmbCol.value; LY.steamU.uL.value.setRGB(a.r * 1.6 + 0.002 + ak * 1.2 * LY_AUR_COL[0], a.g * 1.6 + 0.002 + ak * 1.2 * LY_AUR_COL[1], a.b * 1.6 + 0.003 + ak * 1.2 * LY_AUR_COL[2]); LY.steamU.uF.value.setRGB(0.16 * fI, 0.07 * fI, 0.025 * fI); }
   if (LY.seaU) { const cw = ENV.sw && ENV.sw.string ? 1 : 0; LY.seaU.uWarm.value.setRGB(0.9 * cw, 0.55 * cw, 0.25 * cw); }
   if (LY.houseU) LY.houseU.uLit.value = 0.6 + 0.4 * sstep(-3, -10, el); if (LY.farU) LY.farU.uOn.value = 0.5 + 0.5 * sstep(-3, -10, el);
+  if (LY.tdG) LY.tdG.visible = (ENV.tdn || 0) > 0.5;
   if (LY.emberU && F) LY.emberU.uEmb.value = 0.7 + 0.4 * F.flick + 0.6 * F.flare;
 }
 // ---------- per-frame life ----------
@@ -112,12 +113,28 @@ function lySoundTick(t) { const N = LYS.next; if (!N) return;
   if (t > N.pop) { if (N.pop) lyPop(t + 0.02); N.pop = t + rnd(0.6, 4.5); }
   if (t > N.bub) { if (N.bub) lyBubble(t + 0.02); N.bub = t + rnd(0.4, 2.6); }
   if (t > N.raven && ENV.el > -9) { if (N.raven) { const a = rnd(-2, 2); lyRaven(t + 0.05, Math.sin(a) * rnd(25, 80), rnd(3, 18), -Math.cos(a) * rnd(25, 80) + 20); } N.raven = t + rnd(25, 70); }
-  if (t > N.dog) { if (N.dog) lyDog(t + 0.05); N.dog = t + rnd(90, 240); } }
+  if (t > N.dog) { if (N.dog) lyDog(t + 0.05); N.dog = t + rnd(90, 240); }
+  // (v67) rarer things: the church across the fjord striking the hours, snow sliding off the roof, the cabin's timbers cracking in the cold,
+  // a fishing boat chugging up the fjord, a Tengmalm's owl in the birches after dark
+  const c = SND.ctx; { const h = Math.floor(ENV.hour); if (h !== N.hour) { if (N.hour !== undefined) { const p = sndPanner(-2600, 40, -3200, 600); p.connect(LYS.bus); kitBell(c, p, t + 0.4, 233, ((h + 11) % 12) + 1, 3.2, 0.05); } N.hour = h; } }
+  if (t > (N.roof || 0)) { if (N.roof) lyRoofSlide(t + 0.05); N.roof = t + rnd(240, 600); }
+  if (t > (N.crack || 0)) { if (N.crack) lyCrack(t + 0.05); N.crack = t + rnd(70, 260); }
+  if (t > (N.boat || 0)) { if (N.boat) lyBoat(t + 0.1); N.boat = t + rnd(420, 900); }
+  if (t > (N.owl || 0)) { if (N.owl && ENV.el < -11) { const p = sndPanner(rnd(-30, 30), 8, rnd(25, 60), 40); p.connect(LYS.bus); kitOwl(c, p, t + 0.1, 0.03); } N.owl = t + rnd(150, 420); } }
+function lyRoofSlide(t) { const c = SND.ctx, p = sndPanner(rnd(-3, 3), 3.2, 6, 6); p.connect(LYS.bus); const b = c.createBufferSource(); b.buffer = SND.pink || SND.noise; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(900, t); lp.frequency.linearRampToValueAtTime(260, t + 1.6);
+  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.5); g.gain.setValueAtTime(0.05, t + 1.0); g.gain.linearRampToValueAtTime(0.12, t + 1.25); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+  b.connect(lp); lp.connect(g); g.connect(p); b.start(t); b.stop(t + 2.3); }
+function lyCrack(t) { const c = SND.ctx, p = sndPanner(rnd(-3.8, 3.8), rnd(1, 4), rnd(3.5, 8.8), 3); p.connect(LYS.bus); const b = c.createBufferSource(); b.buffer = SND.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(900, 1800); bp.Q.value = 1.5;
+  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09); b.connect(bp); bp.connect(g); g.connect(p); b.start(t); b.stop(t + 0.12); }
+function lyBoat(t) { const c = SND.ctx, D = 110, p = sndPanner(-2400, 0, -1600, 500); p.connect(LYS.bus); if (p.positionX) { p.positionX.setValueAtTime(-2400, t); p.positionX.linearRampToValueAtTime(2600, t + D); p.positionZ.setValueAtTime(-1600, t); p.positionZ.linearRampToValueAtTime(-1900, t + D); }
+  const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = rnd(36, 44); const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 170; const am = c.createGain(); am.gain.value = 0.6; const lfo = c.createOscillator(); lfo.frequency.value = o.frequency.value / 6.5; const lg = c.createGain(); lg.gain.value = 0.4; lfo.connect(lg); lg.connect(am.gain);
+  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + D * 0.3); g.gain.setValueAtTime(0.16, t + D * 0.7); g.gain.linearRampToValueAtTime(0, t + D); o.connect(lp); lp.connect(am); am.connect(g); g.connect(p); o.start(t); o.stop(t + D + 0.1); lfo.start(t); lfo.stop(t + D + 0.1); }
 // ---------- viewpoints, walking, the plan ----------
 function lySpots() { const [tx, tz] = LY.TUB, b = LY.bench || [1.67, 2.62]; return [
   { id: 'ly-deck', name: 'The deck', cap: 'Snow on the boards, the tub steaming beside you and the whole fjord in front.', p: [-1.3, 0.9], y: 1.62, look: [-60, 30, -300], walk: [-1.3, 0.9] },
   { id: 'ly-tub', name: 'The hot tub', cap: 'Up to your shoulders in hot cedar water, a mug of cocoa by your hand, the sky wide open over the fjord.', p: [tx, tz + 0.42], y: 0.88, look: [tx - 70, 36, tz - 300], walk: [-1.05, 0.25], seat: true },
   { id: 'ly-bench', name: 'The bench by the glass', cap: 'Wrapped in a reindeer hide against the warm glass, the tub steaming in front of you.', p: [b[0], b[1] - 0.06], y: 1.2, look: [-40, 22, -300], walk: [b[0], 1.9], seat: true },
+  { id: 'ly-bed', name: 'In bed under the glass', cap: 'Propped on the pillows with the throw over your feet, the sky filling the glass gable.', p: [LY.BED[0] - 0.3, LY.BED[1] + 0.2], y: 1.16, look: [-30, 40, -300], walk: [LY.BED[0] - 1.15, LY.BED[1] - 0.2], seat: true },
   { id: 'ly-cabin', name: 'Inside the cabin', cap: 'By the wood stove, looking out through the glass at the steaming tub and the sky.', p: [-1.4, 5.6], y: 1.62, look: [0.2, 1.6, -10], walk: [-1.4, 5.6] }]; }
 function lyWalk(x, z) { if (x > LY.DX0 + 0.05 && x < LY.DX1 - 0.05 && z > LY.DZ0 + 0.05 && z < LY.DZ1 + 0.05) return true; if (x > -1.95 && x < 0.0 && z >= 2.9 && z < 3.35) return true; return x > -LY.CX + 0.22 && x < LY.CX - 0.22 && z > LY.CZ0 + 0.1 && z < LY.CZ1 - 0.22; }
 function lyPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm], R = (x0, z0, x1, z1, c) => { const [a, b] = T(x0, z0); g.fillStyle = c; g.fillRect(a, b, (x1 - x0) * PLAN.ppm, (z1 - z0) * PLAN.ppm); };
@@ -152,7 +169,7 @@ defineLoc({
   rooms: { boxes: [{ a: [-3.82, 0, 3.06], b: [3.82, 5.0, 8.82], walls: 'xXyZ', ref: [0, 1.1, 5.9] }], windows: [{ room: 0, o: [-3.9, 0.08, 3.06], u: [7.8, 0, 0], v: [0, 2.62, 0], k: 0.9 }, { room: 0, o: [-2.0, 2.75, 3.06], u: [4.0, 0, 0], v: [0, 1.5, 0], k: 0.55 }],
     gamma: 0.75, lo: 0.36, hi: 1.7, ao: 0.42, aoR: 0.34, aoMin: 0.45, dayEl: [-14, -4] }, autoAO: { str: 0.34, r: 0.22, max: 1.2 },
   site: { x0: -6, z0: -5, x1: 6, z1: 11 }, nav: { x0: -3.6, z0: -2.7, nx: 32, nz: 48 }, plan: { x0: -5, z0: -4, x1: 5.5, z1: 10 },
-  spotIds: ['ly-deck', 'ly-tub', 'ly-bench', 'ly-cabin'], surfaceY: () => 0, walkable: (x, z) => lyWalk(x, z),
+  spotIds: ['ly-deck', 'ly-tub', 'ly-bench', 'ly-bed', 'ly-cabin'], turnDown: { el0: -6, el1: -9, msg: 'Turn-down: the cabin lamp low, candles lit, the bed turned down' }, surfaceY: () => 0, walkable: (x, z) => lyWalk(x, z),
   xrOptionsLabel: 'Northern lights', xrOptions: () => LY_AUR_MODES.map(([id, label]) => ({ id, label, on: !!LY.aur && LY.aur.mode === id })), xrOption: id => lyAurMode(id),
   xrWeather: [['clear', 'Clear'], ['snow', 'Snowing']],
   xrTimes: () => [['Midday twilight', 12.0], ['Blue hour', 14.0], ['First aurora', 15.0], ['Aurora', 16.5], ['Late night', 21.5]],
@@ -165,7 +182,7 @@ defineLoc({
     ['Filling the fjord', 8, () => { buildLySea(); buildLyTrees(); buildLyFar(); LY.snow = kitSnow({ x0: -16, x1: 16, z0: -22, z1: 2.8, h: 12, G: LY.WL, n: 2400 }); }],
     ['Waiting for the aurora', 4, () => { buildLyAurora(); }]],
   afterMerge: () => lyAfterMerge(), update: dt => lyUpdate(dt), spots: () => lySpots(),
-  seats: () => [{ id: 'main', label: 'The hot tub', spot: 'ly-tub' }, { id: 'bench', label: 'The bench by the glass', spot: 'ly-bench' }],
+  seats: () => [{ id: 'main', label: 'The hot tub', spot: 'ly-tub' }, { id: 'bench', label: 'The bench by the glass', spot: 'ly-bench' }, { id: 'bed', label: 'In bed under the glass', spot: 'ly-bed' }],
   start: () => { camera.far = 150000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -1.3; WALK.z = 0.9; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; LY.auto = true; lyUI();
     if (!SCENV.QA) { sitAt(lySpots()[1]); ENV.sunset = null; ENV.hour = 12.25; ENV.rate = 0.012; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look and tap the deck to walk. Tap the stove to feed it, a lantern to light it, the water to feel it.',
