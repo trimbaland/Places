@@ -1,6 +1,6 @@
 # Places Graphics Lab — handover and research log
 
-**Start here, Claude or ChatGPT. Updated 7 Dec 2026, Lab 1.6 (offline material depth research; live preview remains 1.3).**
+**Start here, Claude or ChatGPT. Updated 7 Dec 2026, Lab 1.7 (software GLSL depth prototype; live preview remains 1.3).**
 - Branch: `graphics-lab-v1`, based on main v66 `9e227abdeba479207e7830b54bd77ce2017b4984`. Experimental only, do not merge automatically.
 - Phone/desktop test: https://places-graphics-lab.ojtrimble.workers.dev/?lab=1&antitile=0&v=13#santorini
 - Lab Worker is connected to this branch (not main); Cloudflare builds with `python3 build.py`. Lab 1.2 deployment and controls confirmed by Ollie's screenshots. Lab 1.3 source is committed; live deployment and device results are unverified.
@@ -26,7 +26,7 @@ Next recommended experiment: isolated material-depth and microstructure comparis
 | 04B | Constant roughness storage | CPU and software GLES3 sampler equivalence passed, 18 Santorini maps | Priority candidate; validate Three/WebGL and integrate only after approval |
 | 04C | RG roughness packing | CPU roundtrip and software GLES3 RG8 sampling passed | Confirm WebGL2 / r128 compatibility |
 | 04D | GPU timing | Research only | Read-only runtime measurements later |
-| 05 | Bounded parallax occlusion mapping | Synthetic CPU renders and step sweep complete | Prototype isolated GLSL, validate real height maps, mip/stereo and GPU cost |
+| 05 | Bounded parallax occlusion mapping | CPU and software GLES3 synthetic renders passed; exact zero-height fallback | Real asset art review, Three integration, stereo stability and target GPU timing |
 
 ## Lab 1.3 — experiment 02: anisotropic filtering
 Existing `dtex` in 02_textures.js sets mipmapped textures to trilinear minification and anisotropy capped at 4 by default (`MAXANISO` initialized from renderer capabilities). No global changes. New UI buttons Default / 1× / 4× / Max select texture anisotropy on the active Santorini materials stPave, stCaveFloor, stPlas and stPlasShell only. Eligible maps are repeat-wrapped, mip-generating trilinear textures. The helper deduplicates shared textures, changes the texture object's sampler setting, flags needsUpdate only when changed, clamps to supported device max, and retains original values in WeakMap. Other materials sharing the same maps (e.g. plaster-backed surfaces) can also reflect the change during the lab session; this is intentional and limited to the lab. No cloned textures or new assets. Default restores each original value; a fresh page starts at default. Use only on phone/desktop, not while immersed; reload before another location. Updating a Three r128 texture may reupload mip data, so wait for warm-up before comparing, and don't switch settings in XR. The existing mode A/B/C controls remain independent.
@@ -98,6 +98,28 @@ Measured RGB mean absolute error (8-bit output units) vs 96-step reference:
 Sweep reproduction: import material_depth as m, uv,path=m.camera(angle); ref=m.render(uv,path,96)[0].astype(float); for each n compute np.abs(m.render(uv,path,n)[0].astype(float)-ref).mean(). Run with OPENBLAS_NUM_THREADS=1 to limit CPU variability. Local run 12 steps 0.442/0.413s vs 96 steps 2.166/1.832s for 22/43 degrees respectively; vectorized CPU only, not indicative of Quest frame rate. 12-step uses 15 height reads for traversal (one initial, 12 march, two refine) vs 99 reference, plus same three final map reads; 84.85% fewer traversal reads vs reference, NOT vs normal mapping. 12-step reduces error vs normal-only by ~90.5% / 95.2% on this synthetic fixture. Consider 8 steps as cheaper candidate, 12 for higher quality; normal fallback for distance and shallow/grazing pathological views. No selected production variant. Reference itself is approximate and errors do not establish human-perceived quality or accuracy versus real geometry.
  
 Next technical gate: standalone shader with fixed bound loops, explicit UV gradients evaluated before control flow; view vector transformed in correct tangent frame independently per XR eye; clamp/fade displacement with projected footprint and grazing angle, no shader recompilation in XR. Sample aligned normal/albedo/roughness at hit UV and test existing Toksvig consistency. Preserve real material-specific height; do not assume albedo luminance is physical height, do not apply to fabric or polished surfaces blindly. A 512² one-channel R8 height texture with full mips has 349,525 bytes of theoretical pixel payload (~0.333 MiB), contingent on actual Three r128 RedFormat/WebGL2 support. The constant-roughness research could offset this storage, but it does not fund extra fragment reads or establish actual memory headroom. Compare unmodified normal baseline, 8/12-step and geometric reference under matching camera, stereo, motion and target GPU; reject if instability or timing unacceptable. Use only selected close-range masonry if approved. Keep all Claude-owned location, light/tone, water and geometry code untouched. No app/render changes in this round.
+ 
+## Lab 1.7 — compiled GLSL relief with mip stability guards (7 Dec 2026)
+New standalone tool: `tools/material_depth_gl.py`. Git blob SHA verified against locally executed script: 61b82ca22a601e4a46885b7942f3da7cd2ba2bfd. Uses previous `material_depth.py` synthetic fixture and `roughness_gl_test.py` EGL helpers (which rerun roughness tests on import); no engine or build changes. Requires Python, NumPy, Pillow, Mesa EGL/GL and DejaVu Sans. Run from repository root:
+```sh
+OPENBLAS_NUM_THREADS=1 python3 tools/material_depth_gl.py --out /tmp/depth-gl.png
+OPENBLAS_NUM_THREADS=1 python3 tools/material_depth_gl.py --photo src/61_st_tex_data.js --out /tmp/depth-santorini.png
+```
+Second command extracts the real ST_TEXP.paving WebP, creates a provisional brightness-based recess proxy and uses real albedo, NOT an authored/measured height map. Actual asset key and data URL verified in GitHub (30,324 base64 characters); private asset bytes not transferred into local software renderer, so actual Santorini rendering is untested. The photo path was tested with a locally generated WebP fixture. Don't use luminance height in production without art review. Comparison labels are the same for both fixtures, use filenames to distinguish.
+ 
+Compiled/linked GLSL ES 300 on Mesa 25.0.7-2 llvmpipe OpenGL ES 3.2. Mipmapped RGBA8 inputs; explicit textureGrad for all samples, gradients computed before divergent control flow. Ray-aligned offset bounded by 22 mm nominal depth and grazing/footprint fades; smoothstep(.12,.30,-normalize(ray).z) and 1-smoothstep(2.,8.,footprint in texels). Early exit for zero path and first hit, fixed upper bound 96, two refinements. Real candidate should use compile-time upper bound 8 or 12, benchmark coherence and GPU time; don't ship 96 loop bound without reviewing. Same angle/camera/lighting and mip rules in each mode; aligned normal/albedo/height sample. No silhouette, collision or self-shadow displacement; simple shared shading, not production PBR. Roughness not included in this isolated shader. Current shader uses RGBA8 height, optional R8 is future investigation. No texture memory reduction claimed here.
+
+Measured mean absolute RGB error (8-bit units), software GLSL synthetic fixture vs 96-step same-fade reference:
+| Steps | 22 degrees | 43 degrees |
+|---:|---:|---:|
+| 0 | 9.7448 | 9.6360 |
+| 4 | 1.7578 | 1.3352 |
+| 8 | 0.6564 | 0.5757 |
+| 12 | 0.4905 | 0.3794 |
+| 16 | 0.3649 | 0.3127 |
+12-step reduces error vs normal-only by 94.97%/96.06% on this specific fixture, not general photorealism score. Max traversal reads 15 vs 99 reference, plus three final reads for every mode (early exit reduces actual count; not measured on target). Single warmed software draw + readback observations: 22 degrees baseline 6.8 ms, 12 steps 10.7 ms, 96 steps 29.4 ms; 43 degrees 5.6/10.6/27.5 ms. No timing distribution or hardware GPU timings; not Quest FPS. 12-step zero-height outputs exactly equal normal-only at both angles (512,000 RGB pixels total); nonzero relief changes output; independent +/-32 mm eye offsets change output relative to centered camera and to each other. This proves separate camera positions are respected, NOT correct binocular disparity, stereo comfort or temporal stability. Regression roughness tests also passed. No GL errors. Actual synthetic render evidence generated as PNG locally, reproducible with script; PNG not checked in.
+ 
+Next: real paving with art-approved height map; test high-frequency detail, moving camera, geometric reference and per-eye tangent-space view transforms. Compare existing material PBR + Toksvig against a scoped parallax variant with aligned roughness and explicit gradients, then profile GPU timer queries on a real WebGL2 device. Consider 8 steps as candidate near-field, 12 as quality option, no traversal when faded. Preserve normal mapping fallback and Claude's ownership. Do not merge or modify existing production shaders, geometry, lighting or locations before gates and approval. No user headset test needed for this round.
  
 ## Historical research log
 
