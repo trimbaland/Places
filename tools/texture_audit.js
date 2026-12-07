@@ -56,6 +56,13 @@ function expandRoughnessRG(rg){
   for(let i=0,j=0;i<rg.length;i+=2,j+=4){rgba[j]=rg[i];rgba[j+1]=rg[i+1];rgba[j+2]=0;rgba[j+3]=255;}
   return rgba;
 }
+// Return an exact one-pixel representation only if every RGBA pixel is identical.
+// Caller must still verify that no consumer uses texture dimensions or derivatives of texels.
+function collapseConstantRGBA(rgba) {
+  if(rgba.length<4||rgba.length%4) throw Error('Invalid RGBA length');
+  for(let i=4;i<rgba.length;i++) if(rgba[i]!==rgba[i%4]) return null;
+  return rgba.slice(0,4);
+}
 function mipTexels(w,h) {
   if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1) throw Error('Invalid dimensions');
   let n=0;while(true){n+=w*h;if(w===1&&h===1)return n;w=Math.max(1,Math.floor(w/2));h=Math.max(1,Math.floor(h/2));}
@@ -65,4 +72,4 @@ if(require.main===module){
   const paths=files.length?files:fs.readdirSync('src').filter(x=>x.endsWith('.js')).sort().map(x=>'src/'+x);
   console.log(JSON.stringify(inventory(paths),null,2));
 }
-module.exports={inventory,webpDimensions,packRoughnessRG,expandRoughnessRG,mipTexels};
+module.exports={inventory,webpDimensions,packRoughnessRG,expandRoughnessRG,mipTexels,collapseConstantRGBA};
