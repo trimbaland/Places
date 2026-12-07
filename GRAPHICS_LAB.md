@@ -9,6 +9,11 @@
 - **Action for Claude:** investigate Santorini's horizontal shading seam, not the anti-tiling code. In existing `ST_CAVE_AO` in `src/62_st_suite.js`, `float dV = p.y > 1.75 ? max(1.0 - ev, 0.0) * 1.1 : 9.0;` has a hard discontinuity; test a smooth transition in production after reviewing your own changes. Same-view phone A/B/C lit screenshots show the line; C raw colour does not visibly show it. This supports shading, but does not prove the exact expression is the sole cause. ChatGPT has NOT changed it.
 - **Do not promote experiments yet:** mode B (stochastic UV) and mode C (triplanar) both render on phone, no winner; B/C performance unmeasured. A inside lab measured 60.0 FPS / 16.7 ms median / 16.8 ms p95 rAF. This is not GPU time nor Quest performance. Do not infer VR readiness. Lab 1.3 adds reversible filtering; results pending.
 
+## Mission correction — visual fidelity first (Ollie, 7 Dec 2026)
+The objective of Graphics Lab is a visibly more convincing Places, not optimization for its own sake. Treat memory and performance savings as a budget to spend on better imagery, detail and material response; combine quality and efficiency work in the same research milestone where possible. Previous memory findings remain useful but are not a visual improvement or a released budget until measured and integrated.
+
+Next recommended experiment: isolated material-depth and microstructure comparison, on a standalone test surface under identical camera, lighting and tone settings. Compare current normal-mapped baseline to bounded low-cost relief/parallax (or a cheaper microstructure alternative), with a grazing-angle view and an oblique view. Prefer clearly visible material-specific benefits in desktop/phone screenshots and automated software renders first; later verify stereo stability, shimmer, silhouette limitations, shader cost and headset frame pacing. Keep a normal-map fallback. Do not modify existing location geometry, lighting/tone, night/turn-down service, vegetation, water, or other Claude-owned work. Research variants are not approved for production. No blanket promise of parallax quality or Quest performance. Prioritize the best visual gain per resource spent; a pure optimization should explicitly enable a named visual improvement.
+
 ## Experiment register (current)
 | ID | Technique | Status | Next decision |
 |---|---|---|---|
