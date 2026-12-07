@@ -1,6 +1,6 @@
 # Places Graphics Lab — handover and research log
 
-**Start here, Claude or ChatGPT. Updated 6 Dec 2026, Lab 1.3.**
+**Start here, Claude or ChatGPT. Updated 7 Dec 2026, Lab 1.4 (offline research; live preview remains 1.3).**
 - Branch: `graphics-lab-v1`, based on main v66 `9e227abdeba479207e7830b54bd77ce2017b4984`. Experimental only, do not merge automatically.
 - Phone/desktop test: https://places-graphics-lab.ojtrimble.workers.dev/?lab=1&antitile=0&v=13#santorini
 - Lab Worker is connected to this branch (not main); Cloudflare builds with `python3 build.py`. Lab 1.2 deployment and controls confirmed by Ollie's screenshots. Lab 1.3 source is committed; live deployment and device results are unverified.
@@ -17,13 +17,45 @@
 | 01C | Horizontal seam diagnosis | Strong shading evidence; exact cause unconfirmed | Claude owns AO investigation |
 | 02 | Anisotropic filtering | Implemented, CPU verified, device test pending | Default vs 1x vs 4x vs max on grazing floor |
 | 03 | Specular shimmer | Research only | Evaluate existing Toksvig/derivative AA before proposing additional changes |
-| 04 | Texture memory / GPU timing | Research only | Measure actual texture allocation and supported timer-query path; no assumptions |
+| 04A | Texture inventory / duplicate assets | Six real modules audited; tool ready | Expand audit locally; weigh bundle tradeoffs |
+| 04B | Constant roughness storage | CPU byte-equivalence passed, 18 Santorini maps | Priority candidate; validate GPU and integrate only after approval |
+| 04C | RG roughness packing | CPU roundtrip passed | Confirm WebGL2 / r128 compatibility |
+| 04D | GPU timing | Research only | Read-only runtime measurements later |
 
 ## Lab 1.3 — experiment 02: anisotropic filtering
 Existing `dtex` in 02_textures.js sets mipmapped textures to trilinear minification and anisotropy capped at 4 by default (`MAXANISO` initialized from renderer capabilities). No global changes. New UI buttons Default / 1× / 4× / Max select texture anisotropy on the active Santorini materials stPave, stCaveFloor, stPlas and stPlasShell only. Eligible maps are repeat-wrapped, mip-generating trilinear textures. The helper deduplicates shared textures, changes the texture object's sampler setting, flags needsUpdate only when changed, clamps to supported device max, and retains original values in WeakMap. Other materials sharing the same maps (e.g. plaster-backed surfaces) can also reflect the change during the lab session; this is intentional and limited to the lab. No cloned textures or new assets. Default restores each original value; a fresh page starts at default. Use only on phone/desktop, not while immersed; reload before another location. Updating a Three r128 texture may reupload mip data, so wait for warm-up before comparing, and don't switch settings in XR. The existing mode A/B/C controls remain independent.
  
 Test: open link above, use mode A and Raw colour off, look along the terrace floor at a shallow angle. Compare Default, 1×, 4× and Max with identical camera and quality; report actual applied level and device max shown in panel. After textures settle, tap Measure 8s per setting; capture rAF FPS, median, p95, and subjective clarity/shimmer. Mode A is inside the lab shader, not an unpatched baseline; use ordinary URL for separate baseline. No claim of extra resolution: anisotropic filtering improves oblique texture sampling, not source texture quality. No guarantee of improvement if Max=4 or if limited by foveation/display. Only advance if clarity improves without unacceptable cost; actual Quest testing remains required. 
 Validation this round: loaded actual vendored Three.js r128 in V8 and executed checked-in test assertions using real Texture/MeshStandardMaterial objects for shader hooks, mocked renderer/window, plus mock texture objects for sampler target/cap/restore. Passed JS parse, shader text checks, mode/guard checks, 735 lattice edge comparisons, filter selection, deduplication, cap and reset. Did not run Node CLI, DOM UI, full build, GPU compilation of Lab 1.3 or Quest benchmark here.
+
+## Lab 1.4 — texture storage R&D (7 Dec 2026; no renderer changes)
+**Priority candidate for Claude: collapse verified constant roughness maps to a 1x1 RGBA8 texture.** Do not merge or change production now; this is a CPU-verified representation experiment, not deployed rendering code.
+
+### Source inventory
+Read-only `node tools/texture_audit.js` scans every src/*.js file in a checkout, or pass a subset of paths. It extracts contiguous embedded data:image base64 payloads, groups exact MIME/payload duplicates, reads WebP dimensions from headers and reports source bytes, compressed bytes and equivalent decoded RGBA8 bytes. Unknown formats counted separately. Does not measure resident CPU/GPU memory, fetch time, mip allocation, network compression or actual usage. No source rewritten.
+Measured at v66 / lab baseline: 36_lib_tex_data, 36_extra_tex_data, 61_st_tex_data, 76_lb_tex_data, 81_gr_tex_data, 86_ge_tex_data (six modules, not the entire repository).
+| Module | References | Encoded payload bytes | Compressed image bytes | Equivalent decoded RGBA bytes |
+|---|---:|---:|---:|---:|
+| 36_lib | 11 | 387812 | 290848 | 11534336 |
+| 36_extra | 9 | 423732 | 317788 | 9437184 |
+| 61_st | 29 | 1497432 | 1123048 | 32600064 |
+| 76_lb | 45 | 2463264 | 1847410 | 39032064 |
+| 81_gr | 36 | 2433380 | 1824994 | 36771328 |
+| 86_ge | 62 | 3869548 | 2902104 | 72982784 |
+| Total | 192 | 11075168 | 8306192 | 202357760 |
+177 unique payloads, 15 redundant copies in 15 groups; potential removal of 560964 base64 bytes (5.1% of measured payload), equivalent to 420710 compressed image bytes. Top repeats: GR olive/GE olive 111208 base64 bytes; ST boug2/GR bougC 83008; ST boug/GR boug 72016; LB gilding/GE gilding 59056; ST cloud/LB cloud 41244. Dedup only after checking lazy bundle dependencies, service worker offline cache and first-place startup cost; moving all assets into shared initial payload may harm initial load. No dedup implementation in engine.
+
+### Higher-value candidate: constant roughness
+02_textures.js roughTex currently writes every pixel as RGBA [255, quantized roughness, 0, 255], and dtex enables mipmaps. 62_st_suite.js stTexLoad supplies 18 fixed F(v) roughness callbacks (wash, poolp, strata, vrock, lava, bedlin, weave, door, ceram, fSide, plaster, pot, sisal, linen, rattan, marble, stripe, bark). Source WebP headers and actual ST/EX/LIB lookup show 17 at 512x512 and door at 384x384. Using the real roughTex source with a capture stub for dtex, the CPU test reproduced all 18 fields and verified each RGBA byte equals the corresponding byte of a one-pixel texture. Nonconstant maps rejected by collapseConstantRGBA.
+- Existing base-level pixel arrays: 18,415,616 bytes (17.5625 MiB).
+- Theoretical RGBA8 full mip chains: 24,554,124 bytes (23.4166 MiB).
+- Candidate separate 1x1 maps: 72 bytes of pixel payload total (not driver allocation).
+- Potential pixel storage reduction: 24,554,052 bytes (~23.42 MiB) for these roughness maps alone if all are uploaded with full mip chains. No measured VRAM or loading-time improvement; driver allocation overhead and actual upload/residency differ. CPU base payload saving is separate, not additive VRAM.
+- Integration suggestion: after reviewing latest Claude changes, check all roughness consumers for dimension-dependent sampling, format or mip assumptions. For verified constant inputs only, create 1x1 texture with same quantization, encoding, channel values and compatible wrap/filter, preserving per-material roughness multiplier. Avoid allocating full constant arrays in the first place if caller supplies explicit constant metadata; generic detector can establish correctness but costs a scan. Keep variable roughness and colour/normal maps unchanged. Test all affected places, raw samples, renderer memory and startup/teardown before enabling.
+- Secondary candidate: RG normalized texture storing existing R/G, with GL B=0 and A=1. CPU roundtrip covers all 256 roughness values; halves roughness pixel payload for nonconstant maps. Three r128 exports RGFormat, but actual sized internal format/upload compatibility is NOT verified; WebGL2-only prototype must verify real upload, sampling, mipmaps and custom shader consumers. Do not replace RGBA in production yet.
+
+### Reproduce / handover
+`node tools/texture_audit.js` (full repo inventory); optionally pass the six measured source paths. `node tools/texture_audit_test.js` checks the v66 roughTex representation and fixed fixture sizes; update fixture only after inspecting source if Claude changes it. Exact inventory functions executed in V8 with six actual GitHub source files through a readFileSync adapter; matched 192 refs, 177 unique, 560964 redundant bytes, zero unknown headers. Exact test assertion body executed in V8 with real roughTex source and mocked fs/assert/dtex. All 18 constant maps and all 256 RG values passed; varying map preserved. Node CLI/full build not run here. No headset or phone needed for these CPU checks. No deployed optimisation; GPU validation is required later. New files are under tools/ only, not included by build.py. Existing Lab 1.3 preview unchanged.
 
 ## Historical research log
 
