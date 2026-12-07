@@ -1,6 +1,6 @@
 # Places Graphics Lab — handover and research log
 
-**Start here, Claude or ChatGPT. Updated 7 Dec 2026, Lab 1.4 (offline research; live preview remains 1.3).**
+**Start here, Claude or ChatGPT. Updated 7 Dec 2026, Lab 1.5 (offline research; live preview remains 1.3).**
 - Branch: `graphics-lab-v1`, based on main v66 `9e227abdeba479207e7830b54bd77ce2017b4984`. Experimental only, do not merge automatically.
 - Phone/desktop test: https://places-graphics-lab.ojtrimble.workers.dev/?lab=1&antitile=0&v=13#santorini
 - Lab Worker is connected to this branch (not main); Cloudflare builds with `python3 build.py`. Lab 1.2 deployment and controls confirmed by Ollie's screenshots. Lab 1.3 source is committed; live deployment and device results are unverified.
@@ -18,8 +18,8 @@
 | 02 | Anisotropic filtering | Implemented, CPU verified, device test pending | Default vs 1x vs 4x vs max on grazing floor |
 | 03 | Specular shimmer | Research only | Evaluate existing Toksvig/derivative AA before proposing additional changes |
 | 04A | Texture inventory / duplicate assets | Six real modules audited; tool ready | Expand audit locally; weigh bundle tradeoffs |
-| 04B | Constant roughness storage | CPU byte-equivalence passed, 18 Santorini maps | Priority candidate; validate GPU and integrate only after approval |
-| 04C | RG roughness packing | CPU roundtrip passed | Confirm WebGL2 / r128 compatibility |
+| 04B | Constant roughness storage | CPU and software GLES3 sampler equivalence passed, 18 Santorini maps | Priority candidate; validate Three/WebGL and integrate only after approval |
+| 04C | RG roughness packing | CPU roundtrip and software GLES3 RG8 sampling passed | Confirm WebGL2 / r128 compatibility |
 | 04D | GPU timing | Research only | Read-only runtime measurements later |
 
 ## Lab 1.3 — experiment 02: anisotropic filtering
@@ -56,6 +56,25 @@ Measured at v66 / lab baseline: 36_lib_tex_data, 36_extra_tex_data, 61_st_tex_da
 
 ### Reproduce / handover
 `node tools/texture_audit.js` (full repo inventory); optionally pass the six measured source paths. `node tools/texture_audit_test.js` checks the v66 roughTex representation and fixed fixture sizes; update fixture only after inspecting source if Claude changes it. Exact inventory functions executed in V8 with six actual GitHub source files through a readFileSync adapter; matched 192 refs, 177 unique, 560964 redundant bytes, zero unknown headers. Exact test assertion body executed in V8 with real roughTex source and mocked fs/assert/dtex. All 18 constant maps and all 256 RG values passed; varying map preserved. Node CLI/full build not run here. No headset or phone needed for these CPU checks. No deployed optimisation; GPU validation is required later. New files are under tools/ only, not included by build.py. Existing Lab 1.3 preview unchanged.
+
+## Lab 1.5 — actual shader readback test (7 Dec 2026)
+**No user headset test required for this round.** No renderer or app files changed. Reproducible new script: `tools/roughness_gl_test.py`, tested locally with Python ctypes, surfaceless EGL 1.5, OpenGL ES 3.2 Mesa 25.0.7-2, llvmpipe LLVM 19.1.7 (256 bits). The checked-in Git blob matches the locally executed script. Chromium WebGL2 initialization still returned null, so this is software OpenGL ES validation, NOT Three.js/WebGL2 integration or actual Quest GPU timing.
+
+Test creates full-size RGBA8 textures matching the 18 source-derived constant roughness fixtures (17 at 512x512, one at 384x384), and equivalent 1x1 textures, generates mip chains, samples with explicit fractional LODs and UVs crossing texture boundaries in a GLSL ES 300 fragment shader, with trilinear minification and linear magnification, and reads an RGBA8 64x64 framebuffer. Tests both repeat and clamp-to-edge wrapping. Each output byte must equal the expected source pixel, not merely match the other texture. Also tests synthetic varying 128x128 roughness RGBA8 vs RG8, with mipmaps and both wrap settings.
+- Constant fixtures: 36 paired draws, 147,456 pixel comparisons, exact RGBA byte equality including expected constant value.
+- Variable RG8: 2 paired draws, 8,192 pixel comparisons, maximum channel difference 0.
+- No GL errors during uploads/readback. Shader compiled and linked. These are sample-output comparisons, not independent real-world visual frames, not physical GPU speed, and not a comprehensive sampling proof.
+- Existing theoretical Santorini saving remains 24,554,052 bytes (~23.42 MiB) of full mip-chain pixel payload, conditional on all 18 textures being uploaded. Not measured VRAM reduction. RG8 offers 50% smaller pixel payload for eligible nonconstant maps, but do not combine savings for maps already collapsed.
+
+### Claude integration recommendation (not approved for merge)
+Prefer constant-map optimisation before RG packing. Add explicit constant roughness metadata where F(v) is used; avoid allocating full roughness arrays and writing identical bytes when possible. Match existing Float32 then Uint8 quantization, keep RGBA channel semantics and sampler compatibility, and do not alter material roughness factors. Verify no custom shader reads texture dimensions or relies on map-specific state; retain separate texture objects unless ownership/disposal is proven safe. For RG8, separately verify real Three r128 WebGL2 sized internal format, mipmap generation, all channel consumers, browser compatibility and XR transitions. Run before/after pixel comparisons, complete app boot/layout tests, memory/profiling and repeated place-switch tests before considering production. Do not change colour/normal maps, appearance, lighting, geometry or Claude's unfinished work. No need for Ollie to manually inspect this research now.
+
+Reproduce from full checkout:
+```sh
+node tools/texture_audit_test.js
+EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 python3 tools/roughness_gl_test.py
+```
+New script has no Python package dependencies, but needs Linux Mesa EGL/GL libraries with GLES3 support. A failed EGL setup means test unavailable, not evidence of a texture failure.
 
 ## Historical research log
 
