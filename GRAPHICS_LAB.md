@@ -1,6 +1,6 @@
 # Places Graphics Lab — handover and research log
 
-**Start here, Claude or ChatGPT. Updated 7 Dec 2026, Lab 1.5 (offline research; live preview remains 1.3).**
+**Start here, Claude or ChatGPT. Updated 7 Dec 2026, Lab 1.6 (offline material depth research; live preview remains 1.3).**
 - Branch: `graphics-lab-v1`, based on main v66 `9e227abdeba479207e7830b54bd77ce2017b4984`. Experimental only, do not merge automatically.
 - Phone/desktop test: https://places-graphics-lab.ojtrimble.workers.dev/?lab=1&antitile=0&v=13#santorini
 - Lab Worker is connected to this branch (not main); Cloudflare builds with `python3 build.py`. Lab 1.2 deployment and controls confirmed by Ollie's screenshots. Lab 1.3 source is committed; live deployment and device results are unverified.
@@ -26,6 +26,7 @@ Next recommended experiment: isolated material-depth and microstructure comparis
 | 04B | Constant roughness storage | CPU and software GLES3 sampler equivalence passed, 18 Santorini maps | Priority candidate; validate Three/WebGL and integrate only after approval |
 | 04C | RG roughness packing | CPU roundtrip and software GLES3 RG8 sampling passed | Confirm WebGL2 / r128 compatibility |
 | 04D | GPU timing | Research only | Read-only runtime measurements later |
+| 05 | Bounded parallax occlusion mapping | Synthetic CPU renders and step sweep complete | Prototype isolated GLSL, validate real height maps, mip/stereo and GPU cost |
 
 ## Lab 1.3 — experiment 02: anisotropic filtering
 Existing `dtex` in 02_textures.js sets mipmapped textures to trilinear minification and anisotropy capped at 4 by default (`MAXANISO` initialized from renderer capabilities). No global changes. New UI buttons Default / 1× / 4× / Max select texture anisotropy on the active Santorini materials stPave, stCaveFloor, stPlas and stPlasShell only. Eligible maps are repeat-wrapped, mip-generating trilinear textures. The helper deduplicates shared textures, changes the texture object's sampler setting, flags needsUpdate only when changed, clamps to supported device max, and retains original values in WeakMap. Other materials sharing the same maps (e.g. plaster-backed surfaces) can also reflect the change during the lab session; this is intentional and limited to the lab. No cloned textures or new assets. Default restores each original value; a fresh page starts at default. Use only on phone/desktop, not while immersed; reload before another location. Updating a Three r128 texture may reupload mip data, so wait for warm-up before comparing, and don't switch settings in XR. The existing mode A/B/C controls remain independent.
@@ -81,6 +82,23 @@ EGL_PLATFORM=surfaceless LIBGL_ALWAYS_SOFTWARE=1 python3 tools/roughness_gl_test
 ```
 New script has no Python package dependencies, but needs Linux Mesa EGL/GL libraries with GLES3 support. A failed EGL setup means test unavailable, not evidence of a texture failure.
 
+## Lab 1.6 — visual-first material depth (7 Dec 2026)
+Standalone `tools/material_depth.py` (Python 3, NumPy, Pillow). Run from repo root: `python3 tools/material_depth.py /tmp/places-material-depth`. Outputs a six-panel PNG with same camera/lighting for A normal-only, B 12-step POM + 2 binary refinements, C 96-step + 2 refinements numerical reference; 640x400 each, two camera depressions (22°, 43°). Verified Git blob matches the locally executed script. Synthetic periodic 512² staggered paving height, albedo and normal from a common field, 0.8 m tile, max 22 mm depth. This is deliberately NOT a Places screenshot, shader integration, actual stone asset, ground truth geometry, or GPU benchmark. All variants use identical shading including height-based darkening. POM changes hit UV via first crossing of height field, so front edges can visually hide recessed mortar; no silhouette displacement, true shadows, collision change or stereo validation. CPU results reveal jaggies/repetition and near-horizon aliasing; texture sampling is bilinear only, no mip filtering. Angle-based fade and explicit texture gradients needed in real GPU implementation.
+ 
+Measured RGB mean absolute error (8-bit output units) vs 96-step reference:
+| March steps | 22° | 43° |
+|---:|---:|---:|
+| 0 | 15.496 | 9.828 |
+| 4 | 4.986 | 1.547 |
+| 6 | 2.900 | 0.898 |
+| 8 | 1.843 | 0.635 |
+| 12 | 1.472 | 0.473 |
+| 16 | 1.029 | 0.343 |
+| 24 | 0.661 | 0.209 |
+Sweep reproduction: import material_depth as m, uv,path=m.camera(angle); ref=m.render(uv,path,96)[0].astype(float); for each n compute np.abs(m.render(uv,path,n)[0].astype(float)-ref).mean(). Run with OPENBLAS_NUM_THREADS=1 to limit CPU variability. Local run 12 steps 0.442/0.413s vs 96 steps 2.166/1.832s for 22/43 degrees respectively; vectorized CPU only, not indicative of Quest frame rate. 12-step uses 15 height reads for traversal (one initial, 12 march, two refine) vs 99 reference, plus same three final map reads; 84.85% fewer traversal reads vs reference, NOT vs normal mapping. 12-step reduces error vs normal-only by ~90.5% / 95.2% on this synthetic fixture. Consider 8 steps as cheaper candidate, 12 for higher quality; normal fallback for distance and shallow/grazing pathological views. No selected production variant. Reference itself is approximate and errors do not establish human-perceived quality or accuracy versus real geometry.
+ 
+Next technical gate: standalone shader with fixed bound loops, explicit UV gradients evaluated before control flow; view vector transformed in correct tangent frame independently per XR eye; clamp/fade displacement with projected footprint and grazing angle, no shader recompilation in XR. Sample aligned normal/albedo/roughness at hit UV and test existing Toksvig consistency. Preserve real material-specific height; do not assume albedo luminance is physical height, do not apply to fabric or polished surfaces blindly. A 512² one-channel R8 height texture with full mips has 349,525 bytes of theoretical pixel payload (~0.333 MiB), contingent on actual Three r128 RedFormat/WebGL2 support. The constant-roughness research could offset this storage, but it does not fund extra fragment reads or establish actual memory headroom. Compare unmodified normal baseline, 8/12-step and geometric reference under matching camera, stereo, motion and target GPU; reject if instability or timing unacceptable. Use only selected close-range masonry if approved. Keep all Claude-owned location, light/tone, water and geometry code untouched. No app/render changes in this round.
+ 
 ## Historical research log
 
 Status: experimental, NOT approved for merge. Baseline v66 (9e227abdeba479207e7830b54bd77ce2017b4984). Keep main untouched and reconcile with Claude's next release before merging.
