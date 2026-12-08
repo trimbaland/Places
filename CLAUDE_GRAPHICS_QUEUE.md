@@ -7,7 +7,7 @@ Current base: main 389a194. Archived experiments remain on graphics-lab-v1; neve
 | R2 pre-flight | Parked | CLI + 8 synthetic candidate checks passed; 0/3 real regression scenes run (WebGL2 unavailable here). Claude run rd/R2/README.md acceptance commands; no Ollie test. |
 | R3 real-world data | Parked | Scheduled after R1/R2; no data yet. |
 | R4 sound recipes | Parked | Scheduled after texture/data pipelines; no recipes yet. |
-| R5 texture pipeline | Parked | Scheduled after R2; no tile evaluation yet. |
+| R5 texture pipeline | Parked | Offline processor + adapter passed synthetic tests (1.88s); 10/10 keys verified, 0/10 actual processed here. Claude run ten-tile spec and visual gate in rd/R5/README.md. |
 | R6 trees | Parked | Scheduled after R4; no prototype yet. |
 | R7 Quest browser | Parked | Scheduled after R6; no device numbers yet. |
 | R8 night bounce | Parked | Scheduled after R7; no prototype yet. |
