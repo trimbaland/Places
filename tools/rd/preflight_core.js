@@ -6,9 +6,9 @@
  const center=a=>a.hi.map((v,i)=>(v+a.lo[i])/2);
  const dist=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
  const mat=a=>String(a.mat||a.name||'');
- const wall=a=>/wall|shell|partition|plasterwall|facade/i.test(mat(a))&&size(a)[1]>1.2;
- const prop=a=>/cush|pillow|velvet|linen|damask|sabra|silk|chair|sofa|console|desk|case|table|bench|stool|vase|pot|book|lamp|seat|uphol/i.test(mat(a));
- const cushion=a=>/cush|pillow|velvet|linen|damask|sabra|silk/i.test(mat(a));
+ const wall=a=>/wall|shell|partition|plasterwall|facade|gePlaster|gePaint|stPlas/i.test(mat(a))&&size(a)[1]>1.2;
+ const prop=a=>/cush|pillow|velvet|linen|damask|sabra|silk|chair|sofa|console|desk|case|table|bench|stool|vase|pot|book|lamp|seat|uphol|grVel|grDam|geVel|geDam|stLin|grCedar|geMarq/i.test(mat(a));
+ const cushion=a=>/cush|pillow|velvet|linen|damask|sabra|silk|grVel|grDam|geVel|geDam|stLin/i.test(mat(a));
  function issue(kind,at,label,score,detail){return{kind,at,label,score,detail};}
  function geometry(parts){
   const out=[], supports=parts.filter(a=>{const d=size(a);return d[0]>.07&&d[2]>.07&&d[1]<1.5;});
@@ -25,11 +25,18 @@
     let best=null;
     for(const b of near){if(a===b||b.lo[1]>=a.lo[1]-.004||b.hi[1]>c[1]+.04)continue;
      const frac=overlap(a,b,0)*overlap(a,b,2)/(d[0]*d[2]);const gap=a.lo[1]-b.hi[1];
-     if(frac<.30||gap<-.16||gap>.18)continue;
+     if(frac<.30||gap<-.16||gap>.35)continue;
      if(!best||Math.abs(gap)<Math.abs(best.gap))best={b,gap,frac};
     }
     if(best&&(best.gap>.0051||best.gap<-.0151)){
      const k=best.gap>0?'floating':'sunk';out.push(issue(k,c,mat(a),cushion(a)?80:55,Math.round(best.gap*1000)+'mm vs '+mat(best.b)+' (bounds proxy)'));
+    }
+   }
+   if(cushion(a) && d[1]>.12 && d[1]<.85){
+    const near=bins.get(Math.floor(c[0])+','+Math.floor(c[2]))||[];
+    for(const b of near){if(a===b||!/back|seat|sofa|uphol/i.test(mat(b)))continue;const w=size(b);const axis=w[0]<w[2]?0:2,other=2-axis;
+      if(w[axis]>.35||w[1]<.30||w[1]<w[axis]*1.5||overlap(a,b,1)<.10||overlap(a,b,other)<.12)continue;
+      const pen=overlap(a,b,axis);if(pen>.0151)out.push(issue('cushion-back',c,mat(a),78,Math.round(pen*1000)+'mm bounds overlap with '+mat(b)+' (tilt review)'));
     }
    }
    for(const b of walls){const w=size(b),axis=w[0]<w[2]?0:2,other=2-axis,mid=center(b)[axis];
