@@ -41,6 +41,7 @@ const QA_STATE = { freeze: false, paused: false };
 function loadScript(src) { return new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => res(); s.onerror = () => rej(new Error('could not load ' + src)); document.head.appendChild(s); }); }
 async function boot() {
   const bar = document.getElementById('lBar'), txt = document.getElementById('lText');
+  if (typeof rdPerfInstall === 'function') rdPerfInstall(); // RD R1 opt-in, before engine snapshot
   swSnapshot();                                   // the engine as it is before any place runs (15_xr_switch)
   let pid = pickLocation(); if (!pid) pid = await showPicker();
   if (LOCS[pid] && LOCS[pid].stub && typeof PLACE_FILES !== 'undefined' && PLACE_FILES[pid]) {
