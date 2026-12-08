@@ -1,0 +1,52 @@
+[
+  {
+    "name": "st_paving",
+    "sourceBlob": "11e91a3a7231973156fed8844664288ec1b8580d",
+    "base64Chars": 30324
+  },
+  {
+    "name": "gr_zellige",
+    "sourceBlob": "c7f2924c4fddc7060376be27f8feb6c7cd542bc5",
+    "base64Chars": 53456
+  },
+  {
+    "name": "ls_limestone",
+    "sourceBlob": "bca649ee2749fb9c44004382acb1859182d8b38d",
+    "base64Chars": 37312
+  },
+  {
+    "name": "dr_flags",
+    "sourceBlob": "dd316a827a398939670abe7d2684ad88b81f052b",
+    "base64Chars": 61192
+  },
+  {
+    "name": "lb_marble",
+    "sourceBlob": "3042c3d61f71bd325f09964ad377ef107f813ba2",
+    "base64Chars": 17040
+  },
+  {
+    "name": "ge_stone",
+    "sourceBlob": "047b4de933bd61246e4defc71401315bbc6ffcb2",
+    "base64Chars": 38008
+  },
+  {
+    "name": "ro_carpet",
+    "sourceBlob": "3ff674bcee243a98c17033f592e5bb4657082f4e",
+    "base64Chars": 73920
+  },
+  {
+    "name": "cp_terra",
+    "sourceBlob": "a86c226d4c2ea3551bc37f1c5e069d8e698cf61e",
+    "base64Chars": 33396
+  },
+  {
+    "name": "oe_larch",
+    "sourceBlob": "0900986a283497cd9f6aece3e4b4d61ea4a83e50",
+    "base64Chars": 41692
+  },
+  {
+    "name": "pc_deck",
+    "sourceBlob": "803c530cc311ce302d5fa81af17ab4bdae3bf762",
+    "base64Chars": 16280
+  }
+]
