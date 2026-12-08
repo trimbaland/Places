@@ -20,7 +20,7 @@ def repetition(image):
     if a.std()<2:return None
     f=np.fft.rfft2(a,s=(512,512));cor=np.fft.irfft2(f*f.conj(),s=(512,512)).real
     norm=cor[0,0]
-    yy,xx=np.mgrid[0:256,0:256];best=None
+    best=None
     for dy in range(-100,101):
         for dx in range(-100,101):
             if (dy<0 or (dy==0 and dx<=0)) or not 16<=np.hypot(dx,dy)<=100:continue
@@ -30,7 +30,14 @@ def repetition(image):
 
 def decode(s):return Image.open(io.BytesIO(base64.b64decode(s.split(',',1)[1]))).convert('RGB')
 def main():
-    p=argparse.ArgumentParser();p.add_argument('place');p.add_argument('--out',default='/tmp/preflight');p.add_argument('--face-ms',type=int,default=45000);p.add_argument('--fixture',choices=['winding','cushion','door']);args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('place',nargs='?');p.add_argument('--self-test',action='store_true');p.add_argument('--out',default='/tmp/preflight');p.add_argument('--face-ms',type=int,default=45000);p.add_argument('--fixture',choices=['winding','cushion','door']);args=p.parse_args()
+    if args.self_test:
+      rng=np.random.default_rng(21);tile=rng.integers(0,256,(32,32),dtype=np.uint8)
+      peak=repetition(Image.fromarray(np.tile(tile,(8,8))))
+      noise=repetition(Image.fromarray(rng.integers(0,256,(256,256),dtype=np.uint8)))
+      assert peak[0]>.55 and noise[0]<.55 and repetition(Image.fromarray(np.full((256,256),120,dtype=np.uint8))) is None
+      print('PASS: repetition vs random and flat controls',peak,noise);return
+    if not args.place:p.error('PLACE required unless --self-test')
     out=Path(args.out)/args.place;out.mkdir(parents=True,exist_ok=True)
     html=Path(os.environ.get('HTML',ROOT/'dist/bar-da-praia.html')).resolve()
     src=html.read_text()
@@ -68,17 +75,20 @@ def main():
               const x=NAV.x0+(i+.5)*s,z=NAV.z0+(j+.5)*s;COLL.rect.push({x:x+.65,z,hw:.18,hd:.25,rot:0,tag:'RD_fixture_console'});
             }
           }""",args.fixture)
+        if not page.evaluate('renderer.capabilities.isWebGL2'):raise RuntimeError('WebGL2 required for diagnostic harness; no scene verdict')
         data=page.evaluate('window.__rdPreflight.collect()')
         face=page.evaluate('ms=>window.__rdPreflight.faces(ms)',args.face_ms)
         data['issues']+=face['issues']
         for e in face['evidence']:decode(e['png']).save(out/(e['key']+'.png'))
         # Use fixed day, camera and 36-degree FOV. Downward view only, not arbitrary scene images.
         page.set_viewport_size({'width':960,'height':720})
+        floor_scanned=0
         for s in data['spots']:
           if time.monotonic()-t>150:break
           try:
             x,y,z=s['at']
             img=decode(page.evaluate(r"""a=>{__qa.view({pos:a,look:[a[0],a[1]-2,a[2]-.01],hour:15,weather:'clear'});camera.fov=36;camera.updateProjectionMatrix();return __qa.render(2);}""",s['at']))
+            floor_scanned+=1
             w,h=img.size;crop=img.crop((w*.15,h*.15,w*.85,h*.85));peak=repetition(crop)
             if peak and peak[0]>.55:
               key='tiling-'+str(len(data['issues']));crop.save(out/(key+'.png'))
@@ -97,7 +107,7 @@ def main():
             w,h=img.size;img.crop((w*.08,h*.22,w*.92,h*.78)).save(out/(key+'.png'));a['evidence']=key
           except Exception as e:errors.append('crop '+str(e)[:150])
         stats=page.evaluate('__qa.stats()');browser.close()
-      report={'place':args.place,'fixture':args.fixture,'counts':data['counts'],'faceViews':[face['scanned'],face['expected']],'faceMs':face['ms'],'issues':ranked,'totalCandidates':len(data['issues']),'errors':errors[:12],'skips':data['skips'],'elapsed':round(time.monotonic()-t,2),'stats':stats}
+      report={'place':args.place,'fixture':args.fixture,'counts':data['counts'],'faceViews':[face['scanned'],face['expected']],'faceMs':face['ms'],'floorViews':[floor_scanned,len(data['spots'])],'issues':ranked,'totalCandidates':len(data['issues']),'errors':errors[:12],'skips':data['skips'],'elapsed':round(time.monotonic()-t,2),'stats':stats}
       (out/'report.json').write_text(json.dumps(report,indent=2))
       print(f"{args.place}: {len(ranked)}/{len(data['issues'])} candidates | face views {face['scanned']}/{face['expected']} | {report['elapsed']}s | {out}/report.json")
       for i,a in enumerate(ranked,1):
