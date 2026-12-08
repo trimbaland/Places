@@ -67,7 +67,7 @@ function rdPerfInstall() {
     const R=S.run;if(!R)return S.report;
     S.run=null;restoreStage(R);poll(R);clearQueries(R);
     try { ENV.rate=R.rate;ENV.sunset=R.sunset;ENV.sunMode=R.sunMode; }catch(e){R.notes.push('time restore failed');}
-    if(R.xr && XR.on && currentFov()!==null)xrSetFov(R.fov);
+    if(R.xr && XR.on && R.fov!==null && currentFov()!==null)xrSetFov(R.fov);
     S.last=R;S.report=format(R,reason);
     refresh();if(!XR.on)showReport();
     return S.report;
@@ -99,6 +99,7 @@ function rdPerfInstall() {
   wrap('step',(old,self,args)=>{
     const R=S.run;if(!R)return old.apply(self,args);
     const t=now();
+    if(R.stage>=0 && R.drain===null && camera.position.distanceTo && camera.quaternion.angleTo && (camera.position.distanceTo(R.pos)>.20 || camera.quaternion.angleTo(R.quat)>.30)){finish('view moved; repeat while still');return old.apply(self,args);}
     if(R.place!==LOC.id||R.xr!==!!XR.on||XR.loading||(!R.xr&&document.hidden)||renderer.getContext().isContextLost()){finish('view/session changed');return old.apply(self,args);}
     poll(R);
     if(R.drain!==null){if(!R.queries.length||t-R.drain>1000)finish('complete');return old.apply(self,args);}
