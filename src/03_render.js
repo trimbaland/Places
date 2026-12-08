@@ -311,6 +311,32 @@ function skyBaseJS(vx, vz) {
   return [lerp(hor[0], g * 0.74, cd), lerp(hor[1], g * 0.77, cd), lerp(hor[2], g * 0.8, cd)];
 }
 // ---------- shared material patch ----------
+// Parallax relief (v68, after ChatGPT's graphics lab P5): patchStd(mat, { pom: { h: heightTexture (R = height, 1 = top), d: depth in metres } }).
+// The view ray is followed into the height field (8 layers, then interpolated between the last two), using the screen-derivative
+// tangent frame three's normal maps already use, so it needs no tangents and is right per eye. Every map (colour, normal, roughness)
+// is read at the displaced UV with the undisplaced UV's gradients (no mip pops at the steps). It fades out where a texel gets smaller
+// than about a third of a pixel and at grazing angles; uPom (the Surface depth switch) turns it off without a recompile. WebGL2 only.
+function pomOn(v) {
+  if (window.__pom === undefined) { let on = true; try { on = localStorage.getItem('places-pom') !== 'off'; } catch (e) { } window.__pom = on; }
+  if (v !== undefined) { window.__pom = !!v; try { localStorage.setItem('places-pom', v ? 'on' : 'off'); } catch (e) { } }
+  if (SHU.uPom) SHU.uPom.value = window.__pom ? 1 : 0; return window.__pom;
+}
+const GLSL_POM_PRE = `
+vec2 pUv = vUv; vec2 pGx = dFdx(vUv), pGy = dFdy(vUv); float pAO = 0.0;
+{ vec3 q0 = dFdx(-vViewPosition), q1 = dFdy(-vViewPosition), Nv = normalize(vNormal), V = normalize(vViewPosition);
+  vec3 Tg = cross(q1, Nv) * pGx.x + cross(Nv, q0) * pGy.x, Bg = cross(q1, Nv) * pGx.y + cross(Nv, q0) * pGy.y;
+  float Dd = dot(Nv, cross(q0, q1)), vn = dot(V, Nv), tx = max(length(pGx), length(pGy)) * uPomTS;
+  float pk = uPom * uPomD * (1.0 - smoothstep(1.5, 4.0, tx)) * smoothstep(0.1, 0.3, vn) * step(1e-24, abs(Dd));
+  vec2 dU = -vec2(dot(Tg, V), dot(Bg, V)) / ((abs(Dd) < 1e-24 ? 1.0 : Dd) * max(vn, 0.1)) * pk;
+  if (pk > 1e-6) {
+    float L = 0.0; vec2 uvC = vUv; float hC = 1.0 - textureGrad(tPomH, uvC, pGx, pGy).r; vec2 uvP = uvC; float hP = hC, LP = 0.0;
+    for (int i = 0; i < 8; i++) { if (L >= hC) break; uvP = uvC; hP = hC; LP = L; L += 0.125; uvC = vUv + dU * L; hC = 1.0 - textureGrad(tPomH, uvC, pGx, pGy).r; }
+    float aft = hC - L, bef = hP - LP, w = clamp(aft / min(aft - bef, -1e-5), 0.0, 1.0); pUv = mix(uvC, uvP, w); pAO = mix(hC, hP, w) * pk / uPomD;
+  } }
+#define vUv pUv
+#undef texture2D
+#define texture2D(s, c) textureGrad(s, c, pGx, pGy)
+`;
 const PATCH_FRAG_PARS = `
 varying vec3 vWPos;
 uniform sampler2D uSite; uniform vec4 uSiteRect; uniform sampler2D uLightMap; uniform vec4 uLightOn;
@@ -425,8 +451,10 @@ function patchStd(mat, opt) {
   // one-pixel ramp that the MSAA samples turn into a clean edge. Where there is no MSAA it behaves like the old test.
   if (opt.a2c && !mat.userData.at0) { mat.userData.at0 = mat.alphaTest || 0.45; mat.alphaTest = 0.02; mat.alphaToCoverage = true; mat.extensions = Object.assign(mat.extensions || {}, { derivatives: true });
     if (mat.map && !mat.map.isDataTexture) { const nt = alphaMipTex(mat.map, mat.userData.at0, mat.map); if (nt) mat.map = nt; } }
+  const pom = opt.pom && opt.pom.h && renderer && renderer.capabilities && renderer.capabilities.isWebGL2 ? opt.pom : null; if (pom) { if (!SHU.uPom) SHU.uPom = { value: 1 }; pomOn(); }
   mat.onBeforeCompile = (sh) => {
     for (const k in SHU) sh.uniforms[k] = SHU[k];
+    if (pom) { sh.uniforms.tPomH = { value: pom.h }; sh.uniforms.uPomD = { value: pom.d }; sh.uniforms.uPomTS = { value: pom.h.image ? pom.h.image.width : 512 }; }
     if (opt.extraUniforms) for (const k in opt.extraUniforms) sh.uniforms[k] = opt.extraUniforms[k];
     let vs = 'varying vec3 vWPos;\nuniform float uYOff;\n' + (opt.wind ? WIND_PARS + (opt.wind === 'palm' ? 'attribute vec2 aWind; attribute float aPhase;\n' : '') : '') + (opt.vertPars || '') + sh.vertexShader;
     if (opt.wind) vs = vs.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + WIND_CODE[opt.wind]);
@@ -436,6 +464,8 @@ function patchStd(mat, opt) {
     sh.vertexShader = vs;
     const rooms = typeof LOC !== 'undefined' && LOC && LOC.rooms;
     let fs = (rooms ? '#define ROOMS\n' : '') + 'uniform float uCanyon; uniform float uYOff;\n' + PATCH_FRAG_PARS + (rooms ? GLSL_ROOMS_PARS : '') + (opt.fragPars || '') + sh.fragmentShader;
+    if (pom) { fs = 'uniform sampler2D tPomH; uniform float uPomD; uniform float uPomTS; uniform float uPom;\n' + fs; fs = fs.replace('#include <map_fragment>', GLSL_POM_PRE + '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - ' + (pom.ao || 0.2).toFixed(3) + ' * pAO;');
+      fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#undef texture2D\n#define texture2D texture\n'); }
     if (opt.afterMap) fs = fs.replace('#include <map_fragment>', '#include <map_fragment>\n' + opt.afterMap);
     if (opt.afterRough) fs = fs.replace('#include <metalnessmap_fragment>', opt.afterRough + '\n#include <metalnessmap_fragment>');
     // specular anti-aliasing (R&D v59): Toksvig from the normal map's own mip (the averaged normal shortens where its bumps go below
@@ -458,7 +488,7 @@ function patchStd(mat, opt) {
     fs = fs.replace('#include <fog_fragment>', PATCH_HAZE);
     sh.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '') + (typeof LOC !== 'undefined' && LOC && LOC.rooms ? 'R' : '') + (rmBoxOn(mat) ? 'B' : '');
+  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '') + (typeof LOC !== 'undefined' && LOC && LOC.rooms ? 'R' : '') + (rmBoxOn(mat) ? 'B' : '') + (pom ? 'P' : '');
   return mat;
 }
 function patchDepthWind(mat, kind) {

@@ -145,7 +145,7 @@ function xuiLayout() {
     xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'drafts', label: showDrafts() ? 'Draft places shown' : 'Draft places hidden', on: showDrafts() },
       { id: 'edge', label: XR.fovMax === 0 ? 'Sharpest edges: on' : 'Sharpest edges: off', sub: XR.fovMax === 0 ? 'never lowers edge detail' : 'lowers it only if frames run late', on: XR.fovMax === 0, fs: 22 },
       { id: 'refl', label: seaReflOn() ? 'Sea reflections: on' : 'Sea reflections: off', sub: 'land in the sea (Santorini, Capri)', on: seaReflOn(), fs: 22 }]);
-    const mk = xrMarkMode(); xuiRow(B, P + 220, y0 + 288, cw - 220, 74, [['on', 'Markers: all'], ['faint', 'Markers: faint'], ['aim', 'Markers: when aimed']].map(([k, l]) => ({ id: 'marks:' + k, label: l, on: mk === k, fs: 22 })));
+    const mk = xrMarkMode(); xuiRow(B, P + 220, y0 + 288, cw - 220, 74, [['on', 'Markers: all'], ['faint', 'Markers: faint'], ['aim', 'Markers: aimed']].map(([k, l]) => ({ id: 'marks:' + k, label: l, on: mk === k, fs: 20 })).concat([{ id: 'pom', label: pomOn() ? 'Surface depth: on' : 'Surface depth: off', sub: 'stone relief (Santorini)', on: pomOn(), fs: 20 }]));
     B.push({ id: 'exit', label: 'Exit VR', x: W - P - 260, y: XUI.H - 92, w: 260, h: 64 });
   }
   XUI.btns = B;
@@ -158,10 +158,10 @@ function xuiDraw() {
   const y0 = 180;
   if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); if (XUI.optLabel) xuiLabel(c, XUI.optLabel, 30, y0 + 425, 24); }
   if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Options', 30, y0 + 229, 24); xuiLabel(c, 'Viewpoints', 30, y0 + 325, 24);
-    xuiLabel(c, 'Each seat sets your eyes at its height. Sitting lifts you to standing height elsewhere.', 30, H - 36, 20, 'rgba(244,239,228,0.45)');
+    xuiLabel(c, 'Each seat sets your eyes at its height.', 30, H - 30, 18, 'rgba(244,239,228,0.45)');
     // how smoothly it is running: if "late" stays above a few per cent, turning your head shows black at the edges
     const st = XR.st; XUI.statTxt = st && st.ready ? Math.round(st.fps) + ' fps · ' + (st.latePct < 0.5 ? 'none' : Math.round(st.latePct) + '%') + ' late · edge detail ' + (['full', 'high', 'medium', 'low'][Math.round(XR.fov / 0.25)] || 'low') + (XR.depthBits > 0 ? ' · depth ' + XR.depthBits + '-bit' : '') : 'measuring…';
-    xuiLabel(c, 'Smoothness', 540, y0 + 322, 24); xuiLabel(c, XUI.statTxt, 540, y0 + 354, 22, st && st.ready && st.latePct >= 3 ? '#f0a070' : 'rgba(244,239,228,0.75)'); }
+    xuiLabel(c, 'Smoothness', 30, y0 + 412, 22); xuiLabel(c, XUI.statTxt, 170, y0 + 412, 20, st && st.ready && st.latePct >= 3 ? '#f0a070' : 'rgba(244,239,228,0.75)'); }
   if (XUI.tab === 'book') { xuiLabel(c, 'Place sound', 30, y0 + 42, 24); if (!SND.on) xuiLabel(c, 'Sound is off', 30, y0 + 72, 20, 'rgba(244,239,228,0.45)');
     let y = y0 + 132; const dot = yy => { c.fillStyle = '#e3b26b'; c.beginPath(); c.arc(40, yy, 5, 0, TAU); c.fill(); };
     for (const t of ['Your book plays in ElevenReader, in another tab of this browser window, and keeps going while you are in VR.',
@@ -196,6 +196,7 @@ function xuiPress(b) {
   else if (k === 'edge') { XR.fovMax = XR.fovMax === 0 ? 0.5 : 0; try { localStorage.setItem('xr-edge', XR.fovMax === 0 ? 'sharp' : 'auto'); } catch (e) { }
     if (XR.fov > XR.fovMax) { XR.fov = XR.fovMax; XR.fovFloor = Math.min(XR.fovFloor, XR.fovMax); xrSetFov(XR.fov); } }
   else if (k === 'refl') seaReflOn(!seaReflOn());
+  else if (k === 'pom') pomOn(!pomOn());
   else if (k === 'marks') xrMarkMode(a);
   else if (k === 'duck') sndDuck(a);
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }

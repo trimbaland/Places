@@ -19,7 +19,11 @@ function phTile(name, im, o) { const cv = document.createElement('canvas'); cv.w
   if (o.rows) for (let y = 0; y < H; y++) { let m = 0; for (let x = 0; x < W; x++) m += hf[y * W + x]; m /= W; for (let x = 0; x < W; x++) hf[y * W + x] = m * o.rows + hf[y * W + x] * (1 - o.rows); }
   if (o.alpha) { const A = new Float32Array(N); for (let i = 0; i < N; i++) A[i] = col[i * 4 + 3] / 255; const Ab = phBox(phBox(A, W, H, 2), W, H, 1); for (let i = 0; i < N; i++) hf[i] = Ab[i] * 0.9 + hf[i] * 0.12; }
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; rf[i] = o.rough(i, L[i], hf[i], col[i * 4] / 255, col[i * 4 + 1] / 255, col[i * 4 + 2] / 255, x / W, y / H, col, hf); }
-  texSet(name, col, hf, rf, W, H, o.k); if (o.clampT) for (const t of ['map', 'normal', 'rough']) { TEX[name][t].wrapT = THREE.ClampToEdgeWrapping; TEX[name][t].needsUpdate = true; } }
+  // o.height(L, W, H) -> 0..1 (1 = top) makes TEX[name].height for parallax relief; o.hNormal mixes it into the normal map, so the
+  // lighting agrees with the relief (luminance alone can be the wrong way round: Santorini's white mortar is bright but sunk)
+  let hh = null; if (o.height) { hh = o.height(L, W, H); if (o.hNormal) for (let i = 0; i < N; i++) hf[i] = hh[i] * o.hNormal + hf[i] * (o.hKeep === undefined ? 0.35 : o.hKeep); }
+  texSet(name, col, hf, rf, W, H, o.k); if (hh) { const d = new Uint8Array(N * 4); for (let i = 0; i < N; i++) { const v = clamp(hh[i], 0, 1) * 255; d[i * 4] = v; d[i * 4 + 1] = v; d[i * 4 + 2] = v; d[i * 4 + 3] = 255; } TEX[name].height = dtex(d, W, H); }
+  if (o.clampT) for (const t of ['map', 'normal', 'rough']) { TEX[name][t].wrapT = THREE.ClampToEdgeWrapping; TEX[name][t].needsUpdate = true; } }
 
 const PH_IMG = {};
 const phRough = (base, k) => (i, L, h) => clamp(base - h * k, 0.04, 1);

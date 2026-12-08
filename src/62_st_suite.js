@@ -7,13 +7,17 @@
 const ST = { SEA: -300, BEAR: 282, WL: -0.06, PF: -1.25, PX0: 1.75, PX1: 4.0, PZ0: -5.0, PZ1: -1.75, table: [-2.75, -4.32], TY: 0.745,
   u: { uGust: { value: 0 } }, boats: [], ready: false };
 const STT = { ok: false, n: 0 };
+// v68 relief for the crazy paving: the grey stones stand proud, slightly domed, and the white lime mortar lies sunk between them
+// (luminance alone would raise the mortar: it is the brightest thing in the tile)
+function stPaveH(L, W, H) { const N = W * H, b = phBox(L, W, H, 2), m = new Float32Array(N), o = new Float32Array(N); for (let i = 0; i < N; i++) m[i] = 1 - sstep(0.79, 0.855, b[i]);
+  const s = phBox(m, W, H, 2), d = phBox(phBox(m, W, H, 8), W, H, 8); for (let i = 0; i < N; i++) o[i] = s[i] * (0.62 + 0.38 * Math.min(1, d[i] * 1.5)); return o; }
 function stTexLoad() {
   SEA_BEARING = ST.BEAR; LOC.bearing = ST.BEAR; ST.sunsetAz = solarPos(ENV.doy, sunsetHour(ENV.doy)).az;
   if (typeof ST_TEXP === 'undefined') return null;
   const R = (b, k) => (i, L, h) => clamp(b - h * k, 0.05, 1), F = v => () => v, io = { imgOnly: true, keep: true };
   const D = Object.assign({}, ST_TEXP); if (typeof EX_TEXP !== 'undefined') { D.teak = EX_TEXP.planks || EX_TEXP.teak; D.stripe = EX_TEXP.stripe; }
   return phLoad(D, {
-    wash: ['stWashT', { k: 0.2, rough: F(0.93) }], paving: ['stPaveT', { k: 1.5, rough: R(0.86, 0.2) }], poolp: ['stPoolT', { k: 0.4, rough: F(0.55) }],
+    wash: ['stWashT', { k: 0.2, rough: F(0.93) }], paving: ['stPaveT', { k: 1.5, rough: R(0.86, 0.2), height: stPaveH, hNormal: 1.0 }], poolp: ['stPoolT', { k: 0.4, rough: F(0.55) }],
     strata: ['stStrataT', { k: 1.2, rough: F(0.9) }], vrock: ['stVRockT', { k: 2.0, rough: F(0.9) }], lava: ['stLavaT', { k: 1.8, rough: F(0.85) }],
     bedlin: ['stBedT', { k: 0.5, rough: F(0.95) }], weave: ['stWeaveT', { k: 1.1, rough: F(0.95) }], blueW: ['stBlueT', { k: 1.4, rough: R(0.7, 0.2) }],
     door: ['stDoorT', { k: 1.1, clampT: true, rough: F(0.75) }], ceram: ['stCeramT', { k: 0.3, rough: F(0.12) }], fSide: ['stFSideT', { k: 0.2, rough: F(0.15) }],
@@ -59,7 +63,7 @@ function stMats() {
   TM('stPlas', 'stPlasterT', { tile: 1.5, color: 0xfffcf6, envMapIntensity: 0.1 }, { key: 'stplas', noWet: true, fragPars: N + ST_SNOISE + ST_CAVE_AO + 'uniform vec3 uAmbCol;\n', mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.18) * vec3(1.04, 1.03, 1.0);\ndiffuseColor.rgb *= stCaveAO(vWPos);', afterEmissive: '\n  totalEmissiveRadiance += diffuseColor.rgb * (uAmbCol * 0.32 + uSunCol * max(uSunDir.y, 0.0) * 0.07) * (1.0 - 0.55 * smoothstep(0.6, 4.3, vWPos.z)) * step(0.3, vWPos.z) * step(abs(vWPos.x), 2.7);', afterNormal: ST_LUMPY(0.03) }, 0xf6efe2);
   TM('stPlasShell', 'stPlasterT', { tile: 1.5, color: 0xfffcf6, envMapIntensity: 0.1, cast: false }, { key: 'stplas', noWet: true, fragPars: N + ST_SNOISE + ST_CAVE_AO + 'uniform vec3 uAmbCol;\n', mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.18) * vec3(1.04, 1.03, 1.0);\ndiffuseColor.rgb *= stCaveAO(vWPos);', afterEmissive: '\n  totalEmissiveRadiance += diffuseColor.rgb * (uAmbCol * 0.32 + uSunCol * max(uSunDir.y, 0.0) * 0.07) * (1.0 - 0.55 * smoothstep(0.6, 4.3, vWPos.z)) * step(0.3, vWPos.z) * step(abs(vWPos.x), 2.7);', afterNormal: ST_LUMPY(0.03) }, 0xf6efe2);
   TM('stCaveFloor', 'stLimeT', { tile: 1.1, color: 0xfff6ec, envMapIntensity: 0.12, cast: false }, { key: 'stcfl', noWet: true, fragPars: ST_CAVE_AO + 'uniform vec3 uAmbCol;\n', mapFrag: '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 0.55);\ndiffuseColor.rgb *= stCaveAO(vWPos);', afterEmissive: '\n  totalEmissiveRadiance += diffuseColor.rgb * (uAmbCol * 0.32 + uSunCol * max(uSunDir.y, 0.0) * 0.07) * (1.0 - 0.55 * smoothstep(0.6, 4.3, vWPos.z)) * step(0.3, vWPos.z) * step(abs(vWPos.x), 2.7);' }, 0xe8dccb);
-  TM('stPave', 'stPaveT', { tile: 1.8, color: 0xf4f2ee, envMapIntensity: 0.1 }, { key: 'stpave', noWet: true }, 0xb8b4ae);
+  TM('stPave', 'stPaveT', { tile: 1.8, color: 0xf4f2ee, envMapIntensity: 0.1 }, { key: 'stpave', noWet: true, pom: TEX.stPaveT && TEX.stPaveT.height ? { h: TEX.stPaveT.height, d: 0.026, ao: 0.15 } : null }, 0xb8b4ae);
   TM('stCope', 'stPoolT', { tile: 0.9, color: 0xf7f2ea, envMapIntensity: 0.2 }, { key: 'sttex', noWet: true }, 0xece6dc);
   TM('stLinen', 'stLinenT', { tile: 0.22, color: 0xf4ecdc }, { key: 'stlin', noWet: true, trans: 0.3 }, 0xeee4d2);
   TM('stLinenS', 'stLinenT', { tile: 0.22, color: 0xe6d8c0 }, { key: 'sttex', noWet: true }, 0xe0d2bc);
