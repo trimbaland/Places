@@ -3,7 +3,7 @@
 Usage: python3 tools/preflight.py PLACE [--out DIR] [--fixture NAME]
 Dependencies: Playwright, NumPy, Pillow. Run after tools/build.sh.
 """
-import argparse, base64, io, json, os, tempfile, time
+import argparse, base64, io, json, os, re, tempfile, time
 from pathlib import Path
 import numpy as np
 from PIL import Image
@@ -29,8 +29,35 @@ def repetition(image):
     return best
 
 def decode(s):return Image.open(io.BytesIO(base64.b64decode(s.split(',',1)[1]))).convert('RGB')
+
+def regression_bundle(src,html,place):
+    """Reintroduce equivalent faults into a disposable copy of today's bundle.
+    These are targeted source mutations, not byte-for-byte old release checkouts.
+    """
+    manifest=re.search(r'const PLACE_FILES = (\{[^\n]+\});',src)
+    if not manifest:raise RuntimeError('place manifest missing')
+    rel=json.loads(manifest[1])[place]
+    original=html.parent/rel
+    js=original.read_text()
+    if place=='santorini':
+        start=js.index('function stRoundWallG(');end=js.index('function ',start+len('function '))
+        before='idx.push(a, c, b, b, c, d);';after='idx.push(a, b, c, b, d, c);'
+    elif place=='riad':
+        start=js.index('function grRest(');end=js.index('function ',start+len('function '))
+        before='sy - 0.006 - lo';after='sy - 0.045 - lo'
+    elif place=='eiffel':
+        start=js.index('function geFoyer(');end=js.index('function geFurnish(',start)
+        before='const x = F.x1 - 0.19, z = zc';after='const x = 0.55, z = (GE.hallDoor[0]+GE.hallDoor[1])/2'
+    else:raise ValueError('regression available for santorini, riad, eiffel')
+    block=js[start:end]
+    if block.count(before)!=1:raise RuntimeError('regression anchor changed: '+place)
+    js=js[:start]+block.replace(before,after,1)+js[end:]
+    with tempfile.NamedTemporaryFile(mode='w',suffix='.js',prefix='rd-regression-',dir=original.parent,delete=False,encoding='utf8') as tmp:tmp.write(js)
+    target=Path(tmp.name)
+    return src.replace(json.dumps(rel),json.dumps(target.relative_to(html.parent).as_posix()),1),target
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument('place',nargs='?');p.add_argument('--self-test',action='store_true');p.add_argument('--out',default='/tmp/preflight');p.add_argument('--face-ms',type=int,default=45000);p.add_argument('--fixture',choices=['winding','cushion','door']);args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('place',nargs='?');p.add_argument('--self-test',action='store_true');p.add_argument('--out',default='/tmp/preflight');p.add_argument('--face-ms',type=int,default=45000);p.add_argument('--fixture',choices=['winding','cushion','door']);p.add_argument('--regression',action='store_true');args=p.parse_args()
     if args.self_test:
       rng=np.random.default_rng(21);tile=rng.integers(0,256,(32,32),dtype=np.uint8)
       peak=repetition(Image.fromarray(np.tile(tile,(8,8))))
@@ -43,6 +70,9 @@ def main():
     src=html.read_text()
     anchor='  swSnapshot();'
     if anchor not in src:raise SystemExit('R2: build hook not found; rebuild from supported main')
+    if args.regression and args.fixture:p.error('choose one regression mode')
+    mutated=None
+    if args.regression:src,mutated=regression_bundle(src,html,args.place)
     injection=(ROOT/'tools/rd/preflight_core.js').read_text()+'\n'+(ROOT/'tools/rd/preflight_scene.js').read_text()
     # Do not inject raw script outside engine scope: Builder is lexical.
     tmp=tempfile.NamedTemporaryFile(mode='w',suffix='.html',prefix='rd-preflight-',dir=html.parent,delete=False,encoding='utf8')
@@ -107,10 +137,12 @@ def main():
             w,h=img.size;img.crop((w*.08,h*.22,w*.92,h*.78)).save(out/(key+'.png'));a['evidence']=key
           except Exception as e:errors.append('crop '+str(e)[:150])
         stats=page.evaluate('__qa.stats()');browser.close()
-      report={'place':args.place,'fixture':args.fixture,'counts':data['counts'],'faceViews':[face['scanned'],face['expected']],'faceMs':face['ms'],'floorViews':[floor_scanned,len(data['spots'])],'issues':ranked,'totalCandidates':len(data['issues']),'errors':errors[:12],'skips':data['skips'],'elapsed':round(time.monotonic()-t,2),'stats':stats}
+      report={'place':args.place,'fixture':'source-regression' if args.regression else args.fixture,'counts':data['counts'],'faceViews':[face['scanned'],face['expected']],'faceMs':face['ms'],'floorViews':[floor_scanned,len(data['spots'])],'issues':ranked,'totalCandidates':len(data['issues']),'errors':errors[:12],'skips':data['skips'],'elapsed':round(time.monotonic()-t,2),'stats':stats}
       (out/'report.json').write_text(json.dumps(report,indent=2))
       print(f"{args.place}: {len(ranked)}/{len(data['issues'])} candidates | face views {face['scanned']}/{face['expected']} | {report['elapsed']}s | {out}/report.json")
       for i,a in enumerate(ranked,1):
         print(f"{i:02} {a['kind']} {a['label']} near {a['spot']} {a['detail']} | {a.get('evidence','NO CROP')}")
-    finally:Path(tmp.name).unlink(missing_ok=True)
+    finally:
+      Path(tmp.name).unlink(missing_ok=True)
+      if mutated:mutated.unlink(missing_ok=True)
 if __name__=='__main__':main()
