@@ -9,6 +9,9 @@ const sunk=b('cushion',[.2,.367,.2],[.6,.567,.6]);
 assert.equal(C.geometry([seat,touching]).filter(x=>x.kind==='floating'||x.kind==='sunk').length,0);
 assert.ok(C.geometry([seat,raised]).some(x=>x.kind==='floating'&&x.label==='cushion'));
 assert.ok(C.geometry([seat,sunk]).some(x=>x.kind==='sunk'&&x.label==='cushion'));
+const backing=b('backrest',[.1,.4,.58],[.7,1.05,.76]);
+assert.ok(C.geometry([seat,touching,backing]).some(x=>x.kind==='cushion-back'));
+assert.ok(!C.geometry([seat,b('cushion',[.2,.4,.1],[.6,.6,.5]),backing]).some(x=>x.kind==='cushion-back'));
 const wall=b('wall',[1,0,-1],[1.15,2.5,2]),table=b('console',[.85,0,.2],[1.35,.8,.6]);
 assert.ok(C.geometry([wall,table]).some(x=>x.kind==='through-wall'));
 assert.ok(!C.geometry([wall,b('console',[.5,0,.2],[.99,.8,.6])]).some(x=>x.kind==='through-wall'));
@@ -30,4 +33,4 @@ assert.equal(C.doorway(grid,[b('far console',[5.7,0,5.7],[6,.8,6])]).issues.leng
 const many=Array.from({length:60},(_,i)=>C.issue('test',[i,0,0],'m',i,'test'));
 const ranked=C.rank(many,[{id:'a',at:[0,0,0]},{id:'b',at:[59,0,0]}]);
 assert.equal(ranked.length,39);assert.equal(ranked[0].score,59);assert.equal(ranked[0].spot,'b');
-console.log('PASS: 7 candidate classes, positive and negative controls, nearest spot and 39-row cap.');
+console.log('PASS: 8 candidate classes, positive and negative controls, nearest spot and 39-row cap.');
