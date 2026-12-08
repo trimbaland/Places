@@ -1,0 +1,76 @@
+{
+  "var": "RD_TEXP",
+  "tiles": [
+    {
+      "name": "st_paving",
+      "file": "src/61_st_tex_data.js",
+      "key": "paving",
+      "class": "paving",
+      "polarity": "bright",
+      "strength": 0.45
+    },
+    {
+      "name": "gr_zellige",
+      "file": "src/81_gr_tex_data.js",
+      "key": "zellige",
+      "class": "zellige",
+      "strength": 0.25
+    },
+    {
+      "name": "ls_limestone",
+      "file": "src/56_ls_tex_data.js",
+      "key": "limestone",
+      "class": "plaster",
+      "strength": 0.45
+    },
+    {
+      "name": "dr_flags",
+      "file": "src/60_country_tex2_data.js",
+      "key": "flags",
+      "class": "paving",
+      "strength": 0.45
+    },
+    {
+      "name": "lb_marble",
+      "file": "src/76_lb_tex_data.js",
+      "key": "cmarble",
+      "class": "marble",
+      "strength": 0.2
+    },
+    {
+      "name": "ge_stone",
+      "file": "src/86_ge_tex_data.js",
+      "key": "stoneT",
+      "class": "paving",
+      "strength": 0.45
+    },
+    {
+      "name": "ro_carpet",
+      "file": "src/66_ro_tex_data.js",
+      "key": "carpet",
+      "class": "carpet",
+      "strength": 0.35
+    },
+    {
+      "name": "cp_terra",
+      "file": "src/41_cp_tex_data.js",
+      "key": "terra",
+      "class": "paving",
+      "strength": 0.35
+    },
+    {
+      "name": "oe_larch",
+      "file": "src/30_oe_tex_data.js",
+      "key": "larch",
+      "class": "planks",
+      "strength": 0.35
+    },
+    {
+      "name": "pc_deck",
+      "file": "src/53_pc_tex_data.js",
+      "key": "deck",
+      "class": "planks",
+      "strength": 0.35
+    }
+  ]
+}
