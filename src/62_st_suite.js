@@ -30,7 +30,7 @@ function stImg(k, rep) { const im = PH_IMG[k]; return im ? kitImgTex(im, rep) : 
 const ST_CAVE_AO = `
 float stCaveAO(vec3 p){ float m = step(-2.7, p.x) * step(p.x, 2.7) * step(0.2, p.z) * step(p.z, 5.1) * step(p.y, 3.2) * step(-0.1, p.y); if (m < 0.5) return 1.0;
   float dF = max(p.y, 0.0), dS = max(2.44 - abs(p.x), 0.0), dB = max(4.35 - p.z, 0.0), dK = max(p.z - 0.35, 0.0);
-  float ev = length(vec2(p.x / 2.44, max(p.y - 1.9, 0.0) / 1.1)); float dV = p.y > 1.75 ? max(1.0 - ev, 0.0) * 1.1 : 9.0;
+  float ev = length(vec2(p.x / 2.44, max(p.y - 1.9, 0.0) / 1.1)); float dV = max(1.0 - ev, 0.0) * 1.1 + max(1.9 - p.y, 0.0) * 3.0;   /* v67: continuous (it jumped at 1.75 m: a faint line along the back and front walls, found by ChatGPT's graphics lab) */
   float o = (1.0 - 0.32 * exp(-(dF + dS) / 0.42)) * (1.0 - 0.3 * exp(-(dF + dB) / 0.42)) * (1.0 - 0.24 * exp(-(dS + dB) / 0.5)) * (1.0 - 0.16 * exp(-(dS + dK) / 0.45));
   o *= (1.0 - 0.22 * exp(-(dV + dB) / 0.55)) * (1.0 - 0.14 * exp(-(dV + dK) / 0.5)) * (1.0 - 0.1 * smoothstep(1.2, 3.8, p.z));
   return o; }

@@ -26,7 +26,11 @@ function normalTex(hf, w, h, k) {
   }
   return dtex(out, w, h);
 }
-function roughTex(rf, w, h) { const out = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { const v = clamp(rf[i], 0, 1) * 255; out[i * 4] = 255; out[i * 4 + 1] = v; out[i * 4 + 2] = 0; out[i * 4 + 3] = 255; } return dtex(out, w, h); }
+// v67 (from ChatGPT's graphics lab): a roughness map with one value everywhere (most photo tiles pass a constant F(v)) is a single texel,
+// same quantisation, same sampler settings: 1.4 MB of GPU memory saved per 512 px map, and no mip chain to build at load
+function roughTex(rf, w, h) { const n = w * h, v0 = (clamp(rf[0], 0, 1) * 255) | 0; let same = true; for (let i = 1; i < n; i++) if (((clamp(rf[i], 0, 1) * 255) | 0) !== v0) { same = false; break; }
+  if (same) return dtex(new Uint8Array([255, v0, 0, 255]), 1, 1);
+  const out = new Uint8Array(w * h * 4); for (let i = 0; i < w * h; i++) { const v = clamp(rf[i], 0, 1) * 255; out[i * 4] = 255; out[i * 4 + 1] = v; out[i * 4 + 2] = 0; out[i * 4 + 3] = 255; } return dtex(out, w, h); }
 function hex3(h) { return [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255]; }
 function mix3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 function put(c, i, r, g, b, a) { c[i] = clamp(r, 0, 1) * 255; c[i + 1] = clamp(g, 0, 1) * 255; c[i + 2] = clamp(b, 0, 1) * 255; c[i + 3] = a === undefined ? 255 : clamp(a, 0, 1) * 255; }
