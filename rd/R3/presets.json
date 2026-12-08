@@ -1,0 +1,54 @@
+[
+  {
+    "id": "santorini",
+    "lat": 36.4325,
+    "lon": 25.4227,
+    "bearing": 282,
+    "y0": 300,
+    "radius": 12000,
+    "osmRadius": 1500,
+    "note": "Engine origin and sea-level offset; exact suite elevation not surveyed."
+  },
+  {
+    "id": "eiffel",
+    "lat": 48.8637,
+    "lon": 2.2934,
+    "bearing": 173,
+    "y0": 70,
+    "radius": 4000,
+    "osmRadius": 1500,
+    "note": "Approximate suite floor altitude; geXZ z sign needs landmark validation."
+  },
+  {
+    "id": "capri",
+    "lat": 40.548,
+    "lon": 14.243,
+    "bearing": null,
+    "registryBearing": 222,
+    "y0": null,
+    "radius": 8000,
+    "osmRadius": 1500,
+    "note": "Capture final SEA_BEARING and scene sea y from boot; registry coordinate is approximate."
+  },
+  {
+    "id": "lyngen",
+    "lat": 69.73,
+    "lon": 20.42,
+    "bearing": 340,
+    "y0": 2.3,
+    "radius": 62000,
+    "osmRadius": 1500,
+    "note": "Engine deck datum; verify exact viewpoint. Coarse far polar spacing loses small peaks."
+  },
+  {
+    "id": "portocervo",
+    "lat": 41.135,
+    "lon": 9.535,
+    "bearing": null,
+    "registryBearing": 210,
+    "y0": 0,
+    "radius": 5000,
+    "osmRadius": 1500,
+    "note": "pcTexLoad sets bearing to sunset azimuth minus 125; verify yacht position and final bearing."
+  }
+]
