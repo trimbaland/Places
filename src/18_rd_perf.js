@@ -11,9 +11,9 @@ function rdPerfInstall() {
   const progIds = () => (renderer.info.programs || []).map(p=>p.id);
   const fovLayer = () => XR.session && XR.session.renderState.baseLayer;
   const currentFov = () => { const l = fovLayer(); return l && typeof l.fixedFoveation === 'number' ? l.fixedFoveation : null; };
-  const active = id => S.run && S.run.stage >= 0 && S.run.steps[S.run.stage].id === id;
+  const active = id => S.run && S.run.stage >= 0 && S.run.steps[S.run.stage]?.id === id;
   const dirty = () => { if (typeof XUI !== 'undefined') XUI.dirty = true; };
-  const status = () => S.run ? (S.run.stage < 0 ? 'Warming up' : S.run.steps[S.run.stage].label) : S.report ? 'Report ready' : 'Ready: keep the view still';
+  const status = () => S.run ? (S.run.stage < 0 ? 'Warming up' : (S.run.steps[S.run.stage]?.label || 'Collecting GPU results')) : S.report ? 'Report ready' : 'Ready: keep the view still';
   const refresh = () => {
     dirty();
     if (S.hud) { S.hud.hidden = !S.run; S.hud.textContent = status() + ' · stay still (tap to cancel)'; }
@@ -92,14 +92,14 @@ function rdPerfInstall() {
       ids:new Set(progIds()),newIds:new Set(),texCount:renderer.info.memory.textures,bootMs:STAGE_TIMES.reduce((s,a)=>s+Number(a[1]||0),0),
       gl:g,ext:null,queries:[],seaUniforms:new Map(),disjoint:false,frames:0,ms:opts.testMs||5000};
     try{if(renderer.capabilities.isWebGL2)R.ext=g.getExtension('EXT_disjoint_timer_query_webgl2');}catch(e){}
-    ENV.rate=0;ENV.sunset=null;ENV.sunMode=null;S.run=R;S.report='';
+    ENV.rate=0;ENV.sunset=null;ENV.sunMode=null;S.run=R;S.report='';S.copied='';
     if(!xr && typeof closeSheets==='function')closeSheets();
     refresh();return true;
   }
   wrap('step',(old,self,args)=>{
     const R=S.run;if(!R)return old.apply(self,args);
     const t=now();
-    if(R.place!==LOC.id||R.xr!==!!XR.on||XR.loading||document.hidden||renderer.getContext().isContextLost()){finish('view/session changed');return old.apply(self,args);}
+    if(R.place!==LOC.id||R.xr!==!!XR.on||XR.loading||(!R.xr&&document.hidden)||renderer.getContext().isContextLost()){finish('view/session changed');return old.apply(self,args);}
     poll(R);
     if(R.drain!==null){if(!R.queries.length||t-R.drain>1000)finish('complete');return old.apply(self,args);}
     if(t-R.since>=R.ms)next(R,t);
@@ -132,7 +132,7 @@ function rdPerfInstall() {
     if(XUI.tab==='rdperf') XUI.btns.push({id:'rdperf:start',label:S.run?'Cancel test':'Run test',x:30,y:594,w:250,h:52,fs:22},{id:'rdperf:copy',label:'Copy report',x:300,y:594,w:250,h:52,fs:22},{id:'rdperf:back',label:'Settings',x:570,y:594,w:210,h:52,fs:22});
   });
   wrap('xuiPress',(old,self,args)=>{
-    const b=args[0];if(!b||!b.id.startsWith('rdperf')){if(S.run)finish('panel interaction');return old.apply(self,args);}
+    const b=args[0];if(!b)return old.apply(self,args);if(!b.id.startsWith('rdperf')){if(S.run)finish('panel interaction');return old.apply(self,args);}
     if(XUI.t-XUI.lastPress<.28)return;XUI.lastPress=XUI.t;
     if(b.id==='rdperf'){XUI.tab='rdperf';}
     else if(b.id==='rdperf:start'){S.run?finish('cancelled'):start();}
