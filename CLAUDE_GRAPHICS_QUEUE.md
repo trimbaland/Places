@@ -4,7 +4,7 @@ Current base: main 389a194. Archived experiments remain on graphics-lab-v1; neve
 | Workstream | Status | Next step |
 |---|---|---|
 | R1 device probe | Needs Ollie | Switch lab Worker to rd-2 (<2 min); browser gate then device reports. See rd/R1/README.md. |
-| R2 pre-flight | Parked | Pending R1 first handover; no implementation or validation yet. |
+| R2 pre-flight | Parked | CLI + 8 synthetic candidate checks passed; 0/3 real regression scenes run (WebGL2 unavailable here). Claude run rd/R2/README.md acceptance commands; no Ollie test. |
 | R3 real-world data | Parked | Scheduled after R1/R2; no data yet. |
 | R4 sound recipes | Parked | Scheduled after texture/data pipelines; no recipes yet. |
 | R5 texture pipeline | Parked | Scheduled after R2; no tile evaluation yet. |
