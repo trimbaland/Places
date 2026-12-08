@@ -240,8 +240,8 @@ function lbGazebo() {
     B.add(boxG(w + 0.05, 0.22, 0.14), W, mtx(cx, y + 0.32 + H + 0.11, cz, 0, ry, 0)); }
   B.add(cylG(0.25, R + 0.55, 1.5, N, true), Rf, mtx(x, y + 0.32 + H + 0.22 + 0.75, z)); B.add(cylG(R + 0.55, R + 0.55, 0.08, N), W, mtx(x, y + 0.32 + H + 0.26, z));
   B.add(cylG(0.06, 0.25, 0.5, N), W, mtx(x, y + 0.32 + H + 1.72, z)); B.add(new THREE.SphereGeometry(0.1, 12, 8), W, mtx(x, y + 0.32 + H + 2.05, z));
-  for (let k = 0; k < 4; k++) B.add(boxG(1.0, 0.16, 0.42), W, mtx(x + Math.cos(5.5 / N * TAU) * (R + 0.95 + k * 0.3), y - 0.05 - k * 0.15, z + Math.sin(5.5 / N * TAU) * (R + 0.95 + k * 0.3), 0, -5.5 / N * TAU, 0));
-  B.add(cylG(R - 0.1, R - 0.1, 0.02, N), MATS.lbParq || W, mtx(x, y + 0.33, z));
+  for (let k = 0; k < 4; k++) B.add(boxG(1.0 + k * 0.03, 0.16, 0.42), W, mtx(x + Math.cos(5.5 / N * TAU) * (R + 0.95 + k * 0.3), y - 0.05 - k * 0.15, z + Math.sin(5.5 / N * TAU) * (R + 0.95 + k * 0.3), 0, -5.5 / N * TAU, 0));
+  B.add(cylG(R - 0.1, R - 0.1, 0.02, N), MATS.lbParq || W, mtx(x, y + 0.336, z));
   B.build(scene, 'lbGazebo');
 }
 function lbSwans() {

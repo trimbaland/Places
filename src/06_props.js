@@ -168,7 +168,7 @@ function propBasket(x, z, ytop, ybask) {
       for (let i = 0; i <= 8; i++) { const t = i / 8, r = 0.13 + t * 0.1 + 0.03 * Math.sin(t * 5 + k), yy = ybask + 0.13 + 0.07 * Math.sin(t * PI) - t * t * L; pts.push([x + Math.cos(a) * r, yy, z + Math.sin(a) * r]); }
       for (let i = 0; i < 8; i++) kitStem(G, pts[i], pts[i + 1], 0.0025, 0);
       for (let i = 1; i <= 8; i++) { for (let j = 0; j < 3; j++) { const az = rnd(TAU); G.push(kitColG(kitLeafG(2), kitHeadM(pts[i], [Math.cos(az), 0.3 + rnd(0.5), Math.sin(az)], rnd(0.045, 0.075), rnd(TAU)).multiply(new THREE.Matrix4().makeScale(1.6, 1, 1)), [0.08, 0.24, 0.06], [0.2, 0.42, 0.12], 0.25)); }
-        if (i % 3 === 2 || i === 8) { const cl = pick(['pink', 'magenta', 'white', 'lav']); kitBloom(Lf, kitHeadM(pts[i], [Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6], 0.03, rnd(TAU)), 'hyd', cl); } } }
+        if (i % 3 === 2 || i === 8) { const cl = pick(['pink', 'magenta', 'white', 'lav']); kitFloret(Lf, kitHeadM(pts[i], [Math.cos(a) * 0.6, 0.2, Math.sin(a) * 0.6], 0.032, rnd(TAU)), cl, 5); } } }
     for (const g of G) B.add(g, MATS.kitLeafV, null); for (const g of Lf) B.add(g, MATS.kitFlowerV, null); }
   for (let k = 0; k < 9; k++) { const a = rnd(TAU), r = rnd(0.05, 0.17); B.add(ellG(0.022, 0.016, 0.022, 6, 4), MATS.plainVC, mtx(x + Math.cos(a) * r, ybask + 0.15 + rnd(0.04), z + Math.sin(a) * r), { color: col(pick([0xe0407a, 0xb04ad0, 0xf2f0f0, 0xe85030])) }); }
 }

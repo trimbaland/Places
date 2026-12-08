@@ -339,7 +339,8 @@ function buildLyBed() {
   { const wx = LY.CX - 0.19, P2 = kitP(B, wx, 1.32, Z0 + 0.62, -PI / 2); P2(boxG(0.08, 0.12, 0.025), M.lyFrame, 0, 0, 0); P2(cylG(0.04, 0.03, 0.09, 16), M.lyFrame, 0, -0.01, 0.07, PI / 2 - 0.5, 0, 0); halo(wx - 0.09, 1.28, Z0 + 0.62, 0.32, [1, 0.74, 0.45], 3); }
   // a sheepskin on the floor beside the bed
   B.add(roundBoxG(0.72, 0.035, 1.05, 0.016, 2), M.lySheep, mtx(X0 - 1.12, 0.018, Z0 - 0.15, 0, 0.12, 0));
-  aoBlob(X0, Z0, 0.95, 1.15, 0.5); colRect(X0, Z0, 0.86, 1.08, 0, 'bed');
+  aoBlob(X0, Z0, 0.95, 1.15, 0.5);   // the collider leaves the sitting-up place by the pillows clear (the bed seat, ly-bed)
+  colRect(X0, Z0 - 0.64, 0.86, 0.44, 0, 'bed'); colRect(X0, Z0 + 0.86, 0.86, 0.22, 0, 'bed'); colRect(X0 + 0.48, Z0 + 0.22, 0.38, 0.42, 0, 'bed');
   // turn-down
   { const T = new Builder(); kitFold(T, M.lyLinenW, [X0 - 0.85, Z0 - 0.26], [X0 - 0.3, Z0 + 0.29], [X0 - 0.3, Z0 - 0.26], 0.6, 0.02); 
     T.add(kitPillowG(0.22, 0.3, 0.07), M.lyKnit, mtx(X0 - 0.5, 0.64, Z0 - 0.06, -PI / 2 + 0.08, 0.5, 0));

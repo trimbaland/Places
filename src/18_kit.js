@@ -247,6 +247,9 @@ function kitShrub(B, x, y, z, o) { kitFlMats(); const M = MATS, G = [], L = [], 
     for (let i = 0; i < n; i++) { const a = Math.acos(1 - 2 * rn()), az = rn() * TAU, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], rr = r * (0.9 + rn() * 0.12); if (d[1] < -0.75) continue;
       leaf([x + d[0] * rr, cy + d[1] * rr, z + d[2] * rr], [d[0] + (rn() - 0.5), d[1] + (rn() - 0.5), d[2] + (rn() - 0.5)], 0.03, 0.8, [0.08, 0.2, 0.06], [0.16, 0.32, 0.1]); } }
   for (const g of G) B.add(g, M.kitLeafV, null); for (const g of L) B.add(g, M.kitFlowerV, null); }
+// one small open flower (a petunia, a jasmine star): np petals round matrix m's +Y, in a KIT_FCOL colour; ~20 triangles
+function kitFloret(L, m, col, np) { const C = KIT_FCOL[col] || KIT_FCOL.white, n = np || 5, tmp = new THREE.Matrix4();
+  for (let k = 0; k < n; k++) { tmp.makeRotationY(k * TAU / n).multiply(new THREE.Matrix4().makeRotationX(1.25)).multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(new THREE.Matrix4().makeScale(0.8, 0.7, 0.8)); L.push(kitColG(kitPetalG(0, 1), m.clone().multiply(tmp), C[0], C[1], 0.08)); } }
 // a turned-down duvet's corner: the folded flap, a thin triangle lying on the duvet at height y (A, Bp: the fold line's ends, C: where the corner now points)
 function kitFold(B, mat, A, Bp, C, y, t) { const s = new THREE.Shape([new THREE.Vector2(A[0], -A[1]), new THREE.Vector2(Bp[0], -Bp[1]), new THREE.Vector2(C[0], -C[1])]);
   const g = new THREE.ExtrudeGeometry(s, { depth: t || 0.025, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2 }); g.rotateX(-PI / 2); g.translate(0, y, 0); B.add(g, mat, null); }
