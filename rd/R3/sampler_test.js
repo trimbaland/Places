@@ -1,0 +1,14 @@
+const assert=require('node:assert/strict'),{rdGeoSampler}=require('./geo_sampler.js');
+const vals=[0,10,20,0,20,40,0,30,60,0,40,80], raw=String.fromCharCode(...vals.flatMap(v=>[v&255,v>>8]));
+const d={height:raw,angles:4,rings:3,radius:100,offset:5,scale:.1,horizon:[0,10,20,30],features:[],attribution:[]};
+const g=rdGeoSampler(d,x=>x);
+assert.equal(g.geoH(0,0),5);
+assert.equal(g.geoH(0,-25),6);
+assert.equal(g.geoH(100,0),9);
+assert.equal(g.geoH(0,100),11);
+assert.equal(g.geoH(-100,0),13);
+assert.equal(g.geoH(0,-101),null);
+assert.ok(Math.abs(g.geoH(-Math.SQRT1_2*25,-Math.SQRT1_2*25)-7.5)<1e-9);
+assert.equal(g.horizonDeg(315),15);assert.equal(g.decodedBytes,24);
+assert.throws(()=>rdGeoSampler({...d,height:''},x=>x));
+console.log('PASS: radius, wrap, interpolation, bearing, horizon, byte order, invalid grid');
