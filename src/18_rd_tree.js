@@ -62,7 +62,7 @@ function rdTreeGeometry(species,h,seed=1,lod='near'){
  const rod=(a,b,ra,rb,k=1)=>{
    const d=b.clone().sub(a),len=d.length();if(len<1e-5)return;
    const g=new THREE.CylinderGeometry(rb,ra,len,sides,1,false);
-   g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(up,d.normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);
+   g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(up,d.normalize())));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);
    trunk.push(shade(g,bark,k));
  };
  const palm=s.shape==='date'||s.shape==='fan',bare=s.shape==='bare',snow=s.shape==='snow',spire=s.shape==='spire',umbrella=s.shape==='umbrella';
