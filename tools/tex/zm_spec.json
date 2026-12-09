@@ -1,0 +1,183 @@
+{
+ "out": "/home/claude/places/src/100_zm_tex_data.js",
+ "var": "ZM_TEXP",
+ "title": "100 ZERMATT PHOTO TILES (Ollie's two sheets: old larch logs, gneiss roof slabs, snowy rock face, snowy forest from above, a snowy larch, a snowy spruce, a chalet, a granary on stone stilts, a cut-out balustrade (balus, cut by tools/tex/zm_extra.py); stone-pine panelling, hewn beam, wide larch boards, gneiss wall, loden, red check, cowhide, a painted chest, cable knit; plus tiles copied from Lyngen and the country house)",
+ "sheets": [
+  {
+   "file": "/mnt/user-data/uploads/86674138-image.png",
+   "tiles": [
+    "logs",
+    "slabs",
+    "rockS",
+    "forestT",
+    "larchT",
+    "spruceT",
+    "chalet",
+    "stadel",
+    "balusR"
+   ],
+   "inset": 10
+  },
+  {
+   "file": "/mnt/user-data/uploads/d453f1e4-image.png",
+   "tiles": [
+    "zirbe",
+    "beam",
+    "floorL",
+    "gneiss",
+    "loden",
+    "check",
+    "cowhide",
+    "chest",
+    "cable"
+   ],
+   "inset": 10
+  }
+ ],
+ "tiles": {
+  "logs": {
+   "mode": "seamless",
+   "py": true,
+   "flat": 0.35
+  },
+  "slabs": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "rockS": {
+   "mode": "seamless",
+   "flat": 0.25
+  },
+  "forestT": {
+   "mode": "seamless",
+   "flat": 0.25
+  },
+  "larchT": {
+   "mode": "rawonly"
+  },
+  "spruceT": {
+   "mode": "rawonly"
+  },
+  "chalet": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.03
+  },
+  "stadel": {
+   "mode": "cutout",
+   "size": 384
+  },
+  "balusR": {
+   "mode": "rawonly"
+  },
+  "zirbe": {
+   "mode": "seamless",
+   "px": true,
+   "flat": 0.4
+  },
+  "beam": {
+   "mode": "seamless",
+   "flat": 0.4
+  },
+  "floorL": {
+   "mode": "seamless",
+   "py": true,
+   "flat": 0.4
+  },
+  "gneiss": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "loden": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "check": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.3
+  },
+  "cowhide": {
+   "mode": "cutout",
+   "size": 384
+  },
+  "chest": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512
+  },
+  "cable": {
+   "mode": "seamless",
+   "px": true,
+   "flat": 0.4
+  }
+ },
+ "copy": {
+  "sheep": [
+   "src/71_ly_tex_data.js",
+   "sheep"
+  ],
+  "sdeck": [
+   "src/71_ly_tex_data.js",
+   "sdeck"
+  ],
+  "icicle": [
+   "src/71_ly_tex_data.js",
+   "icicle"
+  ],
+  "charlog": [
+   "src/71_ly_tex_data.js",
+   "charlog"
+  ],
+  "embers": [
+   "src/71_ly_tex_data.js",
+   "embers"
+  ],
+  "logsB": [
+   "src/71_ly_tex_data.js",
+   "logs"
+  ],
+  "spruce2": [
+   "src/71_ly_tex_data.js",
+   "spruce"
+  ],
+  "tartan": [
+   "src/45_country_tex_data.js",
+   "tartan"
+  ],
+  "books": [
+   "src/45_country_tex_data.js",
+   "books"
+  ],
+  "wrapR": [
+   "src/45_country_tex_data.js",
+   "wrapR"
+  ],
+  "wrapH": [
+   "src/45_country_tex_data.js",
+   "wrapH"
+  ],
+  "garland": [
+   "src/45_country_tex_data.js",
+   "garland"
+  ],
+  "holly": [
+   "src/45_country_tex_data.js",
+   "holly"
+  ],
+  "snowF": [
+   "src/60_country_tex2_data.js",
+   "snowF"
+  ],
+  "boucle": [
+   "src/66_ro_tex_data.js",
+   "boucle"
+  ]
+ },
+ "extra": {
+  "larch": "/tmp/zmtex/x_larch.webp",
+  "spruce": "/tmp/zmtex/x_spruce.webp",
+  "balus": "/tmp/zmtex/x_balus.webp"
+ }
+}

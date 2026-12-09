@@ -21,8 +21,9 @@ VIEWS = {
     'riad': {'A': {'spot': 'gr-court', 'rel': 30}, 'B': {'spot': 'gr-seat', 'rel': 25}},
     'eiffel': {'A': {'seat': 'main', 'hour': 22.05}, 'B': {'spot': 'ge-sofa', 'hour': 22.05}},
     'venice': {'A': {'seat': 'main', 'rel': -25}, 'B': {'spot': 'vn-rail', 'rel': -5}, 'C': {'seat': 'main', 'rel': 32}},
+    'zermatt': {'A': {'seat': 'main', 'hour': 16.45}, 'B': {'spot': 'zm-sofa', 'hour': 17.05}, 'C': {'spot': 'zm-rail', 'hour': 15.4}},
 }
-PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B"}'))   # which candidate each place uses (default the first)
+PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "zermatt": "B"}'))   # which candidate each place uses (default the first)
 if sys.argv[1] == 'save':   # python3 tools/thumbs.py save paraty:B,capri:A  -> re-save an already rendered candidate
     for it in sys.argv[2].split(','):
         pid, k = it.split(':'); Image.open(f'/tmp/thumb_{pid}_{k}.jpg').resize((480, 300), Image.LANCZOS).save(f'{ROOT}/thumbs/{pid}.webp', 'WEBP', quality=72, method=6); print('saved', pid, k)

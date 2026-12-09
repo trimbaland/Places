@@ -8,14 +8,15 @@ DRAFTS = ['bangkok', 'portocervo']
 # A new place must be added here too, and given a thumbnail: python3 tools/thumbs.py <id> writes thumbs/<id>.webp (built into
 # dist/thumbs.<hash>.js; publish it with the place files).
 GROUP = {'paraty': 'sea', 'capri': 'sea', 'santorini': 'sea', 'portocervo': 'sea', 'lyngen': 'winter', 'country': 'winter', 'orient': 'winter',
-         'paris': 'city', 'lisbon': 'city', 'exeter': 'city', 'bangkok': 'city', 'library': 'grand', 'riad': 'grand', 'eiffel': 'grand', 'venice': 'grand'}
-PLACES = {'paraty': [19, 34, 35, 59], 'paris': [20, 32, 33], 'orient': [21, 30, 31], 'bangkok': list(range(22, 30)), 'capri': list(range(38, 44)), 'country': list(range(44, 50)) + [60], 'portocervo': list(range(50, 56)), 'lisbon': list(range(56, 59)), 'santorini': list(range(61, 66)), 'exeter': list(range(66, 71)), 'lyngen': list(range(71, 76)), 'library': list(range(76, 81)), 'riad': list(range(81, 86)), 'eiffel': [86, 87, 88, 89, 90], 'venice': [91, 92, 93, 94, 95]}
+         'paris': 'city', 'lisbon': 'city', 'exeter': 'city', 'bangkok': 'city', 'library': 'grand', 'riad': 'grand', 'eiffel': 'grand', 'venice': 'grand', 'zermatt': 'winter'}
+PLACES = {'paraty': [19, 34, 35, 59], 'paris': [20, 32, 33], 'orient': [21, 30, 31], 'bangkok': list(range(22, 30)), 'capri': list(range(38, 44)), 'country': list(range(44, 50)) + [60], 'portocervo': list(range(50, 56)), 'lisbon': list(range(56, 59)), 'santorini': list(range(61, 66)), 'exeter': list(range(66, 71)), 'lyngen': list(range(71, 76)), 'library': list(range(76, 81)), 'riad': list(range(81, 86)), 'eiffel': [86, 87, 88, 89, 90], 'venice': [91, 92, 93, 94, 95], 'zermatt': [100, 101, 102, 103, 104]}
 os.makedirs('dist', exist_ok=True); shutil.rmtree('dist/places', ignore_errors=True); os.makedirs('dist/places')
 for f in glob.glob('dist/thumbs*'): shutil.rmtree(f) if os.path.isdir(f) else os.remove(f)
 ui = open('src/00_ui.html', encoding='utf-8').read(); assert ui.count('/*__APP__*/') == 1
 owner = {n: k for k, l in PLACES.items() for n in l}; eng, boot, place = [], [], {k: [] for k in PLACES}
-for p in sorted(glob.glob('src/[0-9][0-9]_*.js')):
-    n = int(os.path.basename(p)[:2]); src = open(p, encoding='utf-8').read()
+# modules are NN_name.js or NNN_name.js (v71: places from 100 up, as 96-98 were the last two-digit numbers free), in number order
+for p in sorted(glob.glob('src/[0-9]*_*.js'), key=lambda p: (int(re.match(r'(\d+)_', os.path.basename(p)).group(1)), p)):
+    n = int(re.match(r'(\d+)_', os.path.basename(p)).group(1)); src = open(p, encoding='utf-8').read()
     (boot if n == 99 else place[owner[n]] if n in owner else eng).append(src)
 WINPROPS = set(json.load(open('tools/winprops.json')))
 def varify(src, where):
