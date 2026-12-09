@@ -1,0 +1,22 @@
+{
+  "lat": 69.73,
+  "lon": 20.42,
+  "radius": 62000.0,
+  "osmRadius": 1500.0,
+  "demFiles": [
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N69_00_E018_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N69_00_E019_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N69_00_E020_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N69_00_E021_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N69_00_E022_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N70_00_E018_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N70_00_E019_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N70_00_E020_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N70_00_E021_00_DEM.tif",
+    "rd/R3/source/lyngen/Copernicus_DSM_COG_10_N70_00_E022_00_DEM.tif"
+  ],
+  "missingTiles": [],
+  "osmFile": "rd/R3/source/lyngen/osm.json",
+  "acquiredUTC": "2026-12-09T01:20:15Z",
+  "warning": "Missing tile is not automatically sea. Verify coverage and provide documented ocean zeros or better DEM before bake."
+}

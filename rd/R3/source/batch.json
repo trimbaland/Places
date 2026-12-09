@@ -1,0 +1,32 @@
+[
+  {
+    "id": "santorini",
+    "status": "incomplete",
+    "files": 2,
+    "bytes": 3374553
+  },
+  {
+    "id": "eiffel",
+    "status": "complete",
+    "files": 4,
+    "bytes": 67549723
+  },
+  {
+    "id": "capri",
+    "status": "complete",
+    "files": 4,
+    "bytes": 17390839
+  },
+  {
+    "id": "lyngen",
+    "status": "complete",
+    "files": 13,
+    "bytes": 110169539
+  },
+  {
+    "id": "portocervo",
+    "status": "incomplete",
+    "files": 2,
+    "bytes": 15447442
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "lat": 48.8637,
+  "lon": 2.2934,
+  "radius": 4000.0,
+  "osmRadius": 1500.0,
+  "demFiles": [
+    "rd/R3/source/eiffel/Copernicus_DSM_COG_10_N48_00_E002_00_DEM.tif"
+  ],
+  "missingTiles": [],
+  "osmFile": "rd/R3/source/eiffel/osm.json",
+  "acquiredUTC": "2026-12-09T01:18:11Z",
+  "warning": "Missing tile is not automatically sea. Verify coverage and provide documented ocean zeros or better DEM before bake."
+}
