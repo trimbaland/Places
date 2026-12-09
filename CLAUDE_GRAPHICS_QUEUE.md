@@ -8,7 +8,7 @@ Current base: v69 39cc9b9; main v70 f668832 adds Venice. Connector cannot rebase
 | R3 real-world data | 3/5 previously acquired; retry failed | Paris, Capri, Lyngen complete manifests; Santorini/Porto Cervo DEM acquired, OSM failed 502/504. Run 48203450544 attempt 2 completed failure; inspect logs/manifests before another retry. Next: check manifests and bake; resolve Capri bearing/datum; independent map checks. Keep raw source cache off production main. |
 | R4 sound recipes | Needs Ollie; 32 variants + five room IRs and occlusion | Numeric tests passed; room/occlusion audition added. Next: real playback, device CPU and >=4/5 ratings; Claude owns placement. See rd/R4/README.md. |
 | R5 texture pipeline | Despeckle implemented; real rerun pending | Claude processed 10 tiles in 7.5 s; Capri terracotta, Porto Cervo deck and larch usable. New periodic component cleanup removes compact masonry pits, retains elongated joints; 256/512/1024 synthetic tests passed. Next (Claude): rerun ten tiles, inspect flags/Eiffel/Santorini; keep per-tile opt-out if detail lost. Capri pilot waits for R1. See rd/R5/README.md. |
-| R6 trees | Parked | Scheduled after R4; no prototype yet. |
+| R6 trees | Parked for visual acceptance; 22/22 geometry tests pass | Fresh v70 branch rd-2-r6: src/18_rd_tree.js, tools/rd/tree_test.js, tools/rd/tree_render.py, rd/R6/README.md. Eleven species, max near 2536 / mid 584 triangles. Claude run palm card comparison and species renders; actual WebGL2/shimmer/GPU costs unverified. Port named files only, no branch-wide merge. |
 | R7 Quest browser | Parked | Scheduled after R6; no device numbers yet. |
 | R8 night bounce | Parked | Scheduled after R7; no prototype yet. |
 
