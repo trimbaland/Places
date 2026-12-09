@@ -1,0 +1,18 @@
+{
+ "out": "/home/claude/places/src/91_vn_tex_data.js",
+ "var": "VN_TEXP",
+ "title": "91 VENICE PHOTO TILES (no sheets of its own: every tile is copied from another place's data by the spec's copy (tools/tex/vn_spec.json): damask and pink render from the riad; gilding, paintings, Crema Marfil, fringe, rococo ornaments and rose velvet from the library; the Venetian mirror border, gold damask, Calacatta and Emperador from the Paris suite; cornice, ceiling rose, brick and gilt from the country house; plaster, shutters from Capri; limestone from Santorini; ashlar and zinc from Paris; stucco, roof, rope, deck from Porto Cervo and varnish from its second sheet; weathered plaster and peeling pink from Bangkok; weathered limestone from the country house garden; a balustrade cut-out from the Paris suite; Paraty's roof)",
+ "sheets": [], "tiles": {},
+ "copy": {
+  "damask": ["src/81_gr_tex_data.js", "damask"], "render": ["src/81_gr_tex_data.js", "render"],
+  "gilding": ["src/76_lb_tex_data.js", "gilding"], "pastoral": ["src/76_lb_tex_data.js", "pastoral"], "portrait": ["src/76_lb_tex_data.js", "portrait"],
+  "lakeArt": ["src/76_lb_tex_data.js", "lakeArt"], "stillLife": ["src/76_lb_tex_data.js", "stillLife"], "cmarble": ["src/76_lb_tex_data.js", "cmarble"],
+  "fringe": ["src/76_lb_tex_data.js", "fringe"], "cartouche": ["src/76_lb_tex_data.js", "cartouche"], "corner": ["src/76_lb_tex_data.js", "corner"], "roseVel": ["src/76_lb_tex_data.js", "roseVel"],
+  "venice": ["src/86_ge_tex_data.js", "venice"], "damaskG": ["src/86_ge_tex_data.js", "damaskG"], "calac": ["src/86_ge_tex_data.js", "calac"], "emper": ["src/86_ge_tex_data.js", "emper"], "balus": ["src/86_ge_tex_data.js", "balus"],
+  "cornice": ["src/45_country_tex_data.js", "cornice"], "rose": ["src/45_country_tex_data.js", "rose"], "brick": ["src/45_country_tex_data.js", "brick"], "gilt": ["src/45_country_tex_data.js", "gilt"],
+  "plaster": ["src/41_cp_tex_data.js", "plaster"], "shutter": ["src/41_cp_tex_data.js", "shutter"],
+  "limestone": ["src/61_st_tex_data.js", "limestone"], "lime": ["src/32_paris_tex_data.js", "lime"], "zinc": ["src/32_paris_tex_data.js", "zinc"],
+  "stucco": ["src/53_pc_tex_data.js", "stucco"], "roof": ["src/53_pc_tex_data.js", "roof"], "rope": ["src/53_pc_tex_data.js", "rope"], "deck": ["src/53_pc_tex_data.js", "deck"], "varnish": ["src/54_pc_tex2_data.js", "varnish"],
+  "grime": ["src/28_bk_tex_data.js", "plaster"], "pink": ["src/28_bk_tex_data.js", "pink"], "limeS": ["src/60_country_tex2_data.js", "limeS"], "roofT": ["src/59_paraty_tex2_data.js", "roofT"]
+ }
+}

@@ -43,7 +43,8 @@ with sync_playwright() as p:
         open(f'/tmp/{pre}panel_{f}_{pgno}.png', 'wb').write(base64.b64decode(url.split(',')[1])); print('panel', f, 'page', pgno + 1, ids)
     print('shown', R['shown'], 'missing from the panel:', R['missing'], 'outside the panel:', R['outside'])
     # a poke on a tile: first press arms it ("Tap again to go"), and it draws that state
-    u = pg.evaluate('''() => { XUI.tab = 'places'; xuiDraw(); const b = XUI.btns.find(q => q.tile && q.tile.id !== LOC.id); XUI.t = 10; XUI.lastPress = 0; xuiPress(b); xuiDraw(); return [b.id, XUI.confirm, XUI.panel.cv.toDataURL('image/png')]; }''')
+    u = pg.evaluate('''() => { XUI.tab = 'places'; XUI.ppage = 0; XUI.pplace = 'all'; xuiDraw(); const b = XUI.btns.find(q => q.tile && q.tile.id !== LOC.id);   // page 1 of All: the current place's own page can hold it alone (v70: 13 places, Venice alone on page 2)
+    XUI.t = 10; XUI.lastPress = 0; xuiPress(b); xuiDraw(); return [b.id, XUI.confirm, XUI.panel.cv.toDataURL('image/png')]; }''')
     open(f'/tmp/{pre}panel_confirm.png', 'wb').write(base64.b64decode(u[2].split(',')[1])); print('armed', u[0], '->', u[1])
     u = pg.evaluate('''() => { XUI.tab = 'settings'; xuiDraw(); return XUI.panel.cv.toDataURL('image/png'); }''')
     open(f'/tmp/{pre}panel_settings.png', 'wb').write(base64.b64decode(u.split(',')[1]))
