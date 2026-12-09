@@ -1,0 +1,63 @@
+name: R3 acquire geography
+on:
+  workflow_dispatch:
+  push:
+    branches: [rd-2]
+    paths: ['.github/workflows/rd-geo-fetch.yml']
+permissions:
+  contents: write
+concurrency:
+  group: places-r3-acquisition
+  cancel-in-progress: false
+jobs:
+  acquire:
+    if: github.ref == 'refs/heads/rd-2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rd-2
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'requests>=2.32,<3' 'pyproj>=3.6,<4'
+      - name: Fetch source data
+        id: fetch
+        continue-on-error: true
+        run: python tools/rd/geo/fetch_presets.py
+      - name: Keep source files on rd-2 only
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git branch --show-current)" = rd-2
+          test -d rd/R3/source
+          find rd/R3/source -name '*.part' -delete
+          # GitHub rejects individual files >=100 MiB; cap aggregate repository growth.
+          python - <<'PY'
+          from pathlib import Path
+          files=[p for p in Path('rd/R3/source').rglob('*') if p.is_file()]
+          if not files: raise SystemExit('No source files acquired')
+          if any(p.stat().st_size>=95*1024**2 for p in files) or sum(p.stat().st_size for p in files)>600*1024**2:
+              raise SystemExit('Source exceeds repository safety cap; use retained artifact and review storage')
+          PY
+          git config user.name 'places-rd[bot]'
+          git config user.email 'places-rd[bot]@users.noreply.github.com'
+          git add -f rd/R3/source
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'R3: cache source terrain and OSM acquisition results'
+          git fetch origin rd-2
+          git rebase origin/rd-2
+          git push origin HEAD:refs/heads/rd-2
+      - name: Preserve acquisition source and manifest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rd-r3-source
+          path: rd/R3/source
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Flag incomplete acquisition
+        if: steps.fetch.outcome != 'success'
+        run: exit 1
