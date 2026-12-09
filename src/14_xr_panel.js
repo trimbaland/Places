@@ -143,8 +143,8 @@ function xuiLayout() {
     xuiRow(B, P + 220, y0, cw - 220, 74, [['auto', 'Automatic'], ['sit', 'Sitting'], ['stand', 'Standing']].map(([k, l]) => ({ id: 'pos:' + k, label: l, on: XR.posture === k })));
     xuiRow(B, P + 220, y0 + 96, cw - 220, 74, [{ id: 'adj:-2', label: 'Lower 2 cm' }, { id: 'adj:2', label: 'Raise 2 cm' }, { id: 'recentre', label: 'Recentre me' }]);
     xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'drafts', label: showDrafts() ? 'Draft places shown' : 'Draft places hidden', on: showDrafts() },
-      { id: 'edge', label: XR.fovMax === 0 ? 'Sharpest edges: on' : 'Sharpest edges: off', sub: XR.fovMax === 0 ? 'never lowers edge detail' : 'lowers it only if frames run late', on: XR.fovMax === 0, fs: 22 },
-      { id: 'refl', label: seaReflOn() ? 'Sea reflections: on' : 'Sea reflections: off', sub: 'land in the sea (Santorini, Capri)', on: seaReflOn(), fs: 22 }]);
+      { id: 'edge', label: XR.fovMax === 0 ? 'Sharpest edges: on' : 'Sharpest edges: off', sub: XR.fovMax === 0 ? 'never lowers detail' : 'only if frames run late', on: XR.fovMax === 0, fs: 22 },
+      { id: 'refl', label: seaReflOn() ? 'Sea reflections: on' : 'Sea reflections: off', sub: 'Santorini, Capri', on: seaReflOn(), fs: 22 }]);
     const mk = xrMarkMode(); xuiRow(B, P + 220, y0 + 288, cw - 220, 74, [['on', 'Markers: all'], ['faint', 'Markers: faint'], ['aim', 'Markers: aimed']].map(([k, l]) => ({ id: 'marks:' + k, label: l, on: mk === k, fs: 20 })).concat([{ id: 'pom', label: pomOn() ? 'Surface depth: on' : 'Surface depth: off', sub: 'stone relief (Santorini)', on: pomOn(), fs: 20 }]));
     B.push({ id: 'exit', label: 'Exit VR', x: W - P - 260, y: XUI.H - 92, w: 260, h: 64 });
   }

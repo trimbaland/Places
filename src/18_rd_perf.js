@@ -2,7 +2,7 @@
 // Install before swSnapshot() so wrappers survive in-headset place switches.
 const PERF_FEATURES = [];
 function rdPerfInstall() {
-  if (!new URLSearchParams(location.search).has('rdperf') || window.__rdPerf) return;
+  if (window.__rdPerf || new URLSearchParams(location.search).get('rdperf') === '0') return; // always installed since v69 (the live artifact can't take a query)
   const S = window.__rdPerf = { run: null, report: '', last: null, copied: '', installed: true };
   const wrap = (name, fn) => { const old = window[name]; if (typeof old === 'function') window[name] = function (...args) { return fn(old, this, args); }; };
   const now = () => performance.now();
@@ -129,7 +129,7 @@ function rdPerfInstall() {
   wrap('xrEnd',(old,self,args)=>{if(S.run)finish('XR ended');const result=old.apply(self,args);if(S.report&&!XR.on)showReport();return result;});
   wrap('xuiLayout',(old,self,args)=>{
     old.apply(self,args);
-    if(XUI.tab==='settings') XUI.btns.push({id:'rdperf',label:'Performance test',x:30,y:548,w:205,h:35,fs:18});
+    if(XUI.tab==='settings'){const row=['drafts','edge','refl'].map(id=>XUI.btns.find(b=>b.id===id));if(row.every(Boolean)){const x0=row[0].x,x1=row[2].x+row[2].w,g=12,bw=(x1-x0-3*g)/4;row.forEach((b,i)=>{b.x=x0+i*(bw+g);b.w=bw;b.fs=20;});XUI.btns.push({id:'rdperf',label:'Performance test',sub:'about a minute, keep still',x:x0+3*(bw+g),y:row[0].y,w:bw,h:row[0].h,fs:20});}else XUI.btns.push({id:'rdperf',label:'Performance test',x:30,y:548,w:205,h:35,fs:18});} // v69: fourth button in the Options row
     if(XUI.tab==='rdperf') XUI.btns.push({id:'rdperf:start',label:S.run?'Cancel test':'Run test',x:30,y:594,w:250,h:52,fs:22},{id:'rdperf:copy',label:'Copy report',x:300,y:594,w:250,h:52,fs:22},{id:'rdperf:back',label:'Settings',x:570,y:594,w:210,h:52,fs:22});
   });
   wrap('xuiPress',(old,self,args)=>{
@@ -144,7 +144,7 @@ function rdPerfInstall() {
   wrap('xuiDraw',(old,self,args)=>{
     old.apply(self,args);if(XUI.tab!=='rdperf')return;
     const c=XUI.panel.ctx;const lines=S.run?[status(),'Stay seated and look at the same view.','Each stage lasts 5 seconds.']:S.report?S.report.split('\n'):['Performance test','Keep the same view for the whole run.','Tap Run test; copy the report when it finishes.'];
-    if(S.copied)lines.push(S.copied);
+    if(S.copied)lines.push(S.copied);else if(S.report&&!S.run)lines.push('To send it: take a screenshot of this panel, or exit VR and copy it on the page.');
     lines.slice(0,21).forEach((s,i)=>xuiLabel(c,s.slice(0,111),30,177+i*19,16,'#f4efe4'));
     XUI.panel.tex.needsUpdate=true;
   });

@@ -1,13 +1,13 @@
 # Claude graphics queue — rd-2
-Current base: main 389a194. Archived experiments remain on graphics-lab-v1; never merge that branch. Specification: RD_BRIEF.md. Status is not authorization to merge or publish.
+Current base: main v69 (R1 and R2 integrated by Claude, 9 Dec 2026). Archived experiments remain on graphics-lab-v1; never merge that branch. Specification: RD_BRIEF.md. Status is not authorization to merge or publish.
 
 | Workstream | Status | Next step |
 |---|---|---|
-| R1 device probe | Needs Ollie | Switch lab Worker to rd-2 (<2 min); browser gate then device reports. See rd/R1/README.md. |
-| R2 pre-flight | Parked | CLI + 8 synthetic candidate checks passed; 0/3 real regression scenes run (WebGL2 unavailable here). Claude run rd/R2/README.md acceptance commands; no Ollie test. |
-| R3 real-world data | Parked | Offline baker/sampler passed synthetic tests (125.5 KB, 5 mm quantization); 0/5 real datasets acquired, network blocked. Use rd/R3/README.md. |
+| R1 device probe | Integrated in v69 (Claude, 9 Dec) | Always installed (no `?rdperf` needed; `?rdperf=0` turns it off); headset Settings → Options row → Performance test, phone More → Performance test. Browser gate passed in Santorini (phone + simulated XR: complete, 0 new programs, settings restored), boots and swaps clean. Waiting for Ollie's Quest reports (Santorini, Lyngen, Eiffel). The lab Worker switch is no longer needed. |
+| R2 pre-flight | Integrated as a tool in v69 (Claude, 9 Dec) | Ran on real scenes: 70-170 s a place. All 3 regressions caught (Santorini's walls as #1 with 3518 red px vs 12 clean; the riad's cushions as 11 new `sunk` rows; the Eiffel console as a new `doorway` row). Clean runs list 20-60 candidates, mostly bounds-proxy false positives (pillows, cushions, mattresses). Next (ChatGPT): `--baseline report.json` to print only candidates that are new since a saved run, and rank `sunk`/`doorway` changes above static noise. |
+| R3 real-world data | Parked: network blocked for Claude too | Claude's sandbox can't reach Copernicus or Overpass either (GitHub only). Next (ChatGPT): a `workflow_dispatch` GitHub Actions job that runs `tools/rd/geo/fetch.py` for the five presets on GitHub's runners and commits the source files to rd-2; then bake and check against maps. |
 | R4 sound recipes | Parked | Scheduled after texture/data pipelines; no recipes yet. |
-| R5 texture pipeline | Parked | Offline processor + adapter passed synthetic tests (1.88s); 10/10 keys verified, 0/10 actual processed here. Claude run ten-tile spec and visual gate in rd/R5/README.md. |
+| R5 texture pipeline | Ran on the ten real tiles (Claude, 9 Dec): 7.5 s | Colour before/after: no visible change at tile scale (the tiles were already seamless). Height maps: clean and usable for Capri's terracotta, Porto Cervo's deck and the larch planks; speckled with black pits on the country house's flags, the Eiffel terrace stone and (less) Santorini's paving. Next (ChatGPT): despeckle heights (drop small dark blobs, keep joints), then Claude pilots Capri's terracotta once R1 numbers allow surface depth to spread. Not integrated into any place. |
 | R6 trees | Parked | Scheduled after R4; no prototype yet. |
 | R7 Quest browser | Parked | Scheduled after R6; no device numbers yet. |
 | R8 night bounce | Parked | Scheduled after R7; no prototype yet. |
