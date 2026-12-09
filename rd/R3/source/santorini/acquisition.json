@@ -1,0 +1,13 @@
+{
+  "lat": 36.4325,
+  "lon": 25.4227,
+  "radius": 12000.0,
+  "osmRadius": 1500.0,
+  "demFiles": [
+    "rd/R3/source/santorini/Copernicus_DSM_COG_10_N36_00_E025_00_DEM.tif"
+  ],
+  "missingTiles": [],
+  "osmFile": "rd/R3/source/santorini/osm.json",
+  "acquiredUTC": "2026-12-09T18:22:03Z",
+  "warning": "Missing tile is not automatically sea. Verify coverage and provide documented ocean zeros or better DEM before bake."
+}

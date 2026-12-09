@@ -8,6 +8,6 @@
   ],
   "missingTiles": [],
   "osmFile": "rd/R3/source/eiffel/osm.json",
-  "acquiredUTC": "2026-12-09T01:18:11Z",
+  "acquiredUTC": "2026-12-09T18:22:18Z",
   "warning": "Missing tile is not automatically sea. Verify coverage and provide documented ocean zeros or better DEM before bake."
 }

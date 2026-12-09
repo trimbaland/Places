@@ -1,9 +1,9 @@
 [
   {
     "id": "santorini",
-    "status": "incomplete",
-    "files": 2,
-    "bytes": 3374553
+    "status": "complete",
+    "files": 4,
+    "bytes": 4107964
   },
   {
     "id": "eiffel",

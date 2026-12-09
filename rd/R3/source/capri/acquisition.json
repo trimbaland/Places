@@ -8,6 +8,6 @@
   ],
   "missingTiles": [],
   "osmFile": "rd/R3/source/capri/osm.json",
-  "acquiredUTC": "2026-12-09T01:19:08Z",
+  "acquiredUTC": "2026-12-09T18:22:33Z",
   "warning": "Missing tile is not automatically sea. Verify coverage and provide documented ocean zeros or better DEM before bake."
 }
