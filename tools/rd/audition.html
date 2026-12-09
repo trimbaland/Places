@@ -7,17 +7,18 @@
 <h1>Places / sound audition</h1>
 <p>Batches 1–2: listen at a comfortable volume, then rate realism. These are synthesized sounds, not recordings. Only one plays at a time.</p>
 <div class="sticky"><label>Volume <input id="volume" type="range" min="0" max=".5" value=".25" step=".01"></label><button id="stop">Stop sound</button><small id="status" role="status">Tap Play to unlock audio</small></div>
-<div id="recipes"></div>
+<section><h2>Room acoustics</h2><label>Room <select id="room"><option value="">Dry / no room</option><option>bedroom</option><option>cave</option><option>library</option><option>courtyard</option><option>bathroom</option></select></label><label>Sound transmission <select id="occ"><option value="clear">Unobstructed</option><option value="closedSash">Closed sash</option><option value="openDoor">Open doorway</option></select></label><button id="roomplay">Play footsteps for comparison</button><label>Realism <select id="roomrate"><option value="0">Unrated</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label></section><div id="recipes"></div>
 <section><h2>Export ratings</h2><p>Copy and paste into your Places chat. Unrated variants are left out.</p><button id="export">Prepare ratings</button><button id="copy">Copy text</button><textarea id="report" rows="8" readonly></textarea></section>
 <script src="../../src/18_rd_sound.js"></script>
+<script src="../../src/18_rd_acoustics.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let ctx,master,playing=null,token=0,ratings={};
+let ctx,master,bus,playing=null,token=0,ratings={};
 try{ratings=JSON.parse(localStorage.getItem('places-r4-b1')||'{}');if(!ratings||typeof ratings!=='object')ratings={};}catch(e){}
 const names={bell:'Church bells',surf:'Sea surf',rain:'Rain',fire:'Fire',footsteps:'Footsteps',car:'Car pass-by',moped:'Moped',jet:'Jet overhead',bird:'Bird calls',insect:'Insects',wind:'Wind in trees',crowd:'Distant crowd',tableware:'Glasses and cutlery'};
 function persist(){try{localStorage.setItem('places-r4-b1',JSON.stringify(ratings));}catch(e){}}
-function stop(){token++;if(playing){playing.stop();playing=null;}$('status').textContent='Stopped';}
+function stop(){token++;if(bus){bus.dispose();bus=null;}if(playing){playing.stop();playing=null;}$('status').textContent='Stopped';}
 $('stop').onclick=stop;
 $('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(+$('volume').value,ctx.currentTime,.04);};
 async function play(kind,variant,seed){
@@ -27,7 +28,8 @@ async function play(kind,variant,seed){
   await ctx.resume();if(t!==token)return;
   const start=performance.now(),pcm=rdSoundPCM(kind,{variant,seed});
   const ms=performance.now()-start;
-  playing=rdSoundPlay(ctx,master,kind,{pcm,gain:.8});
+  const room=$('room').value,occ=$('occ').value; if(room||occ!=='clear')bus=rdRoomBus(ctx,master,room||'bedroom',{wet:room ? .35 : 0,occlusion:occ});
+  playing=rdSoundPlay(ctx,bus?bus.input:master,kind,{pcm,gain:.8});
   const q=playing;const end=q.source.onended;q.source.onended=()=>{end();if(playing===q){playing=null;$('status').textContent='Finished '+kind+' / '+variant;}};
   $('status').textContent='Playing '+kind+' / '+variant+' · '+pcm.duration+'s · generated '+ms.toFixed(0)+'ms';
  }catch(e){$('status').textContent='Audio error: '+e.message;}
@@ -44,7 +46,10 @@ for(const [kind,variants] of Object.entries(RD_SOUND_VARIANTS)){
  }
  $('recipes').append(card);
 }
-function report(){const rows=['Places R4 batches 1–2 ratings'];for(const [kind,variants] of Object.entries(RD_SOUND_VARIANTS))for(const v of variants){const k=kind+'/'+v;if(ratings[k])rows.push(k+' '+ratings[k]+'/5');}$('report').value=rows.join('\n');}
+const roomkey=()=> 'room/'+($('room').value||'dry')+'/'+$('occ').value;
+function roomChanged(){stop();$('roomrate').value=ratings[roomkey()]||0;}
+$('room').onchange=roomChanged;$('occ').onchange=roomChanged;$('roomrate').onchange=()=>{ratings[roomkey()]=+$('roomrate').value;persist();};$('roomplay').onclick=()=>play('footsteps','stone',42);roomChanged();
+function report(){const rows=['Places R4 batches 1–2 ratings'];for(const [kind,variants] of Object.entries(RD_SOUND_VARIANTS))for(const v of variants){const k=kind+'/'+v;if(ratings[k])rows.push(k+' '+ratings[k]+'/5');}for(const [k,v] of Object.entries(ratings))if(k.startsWith('room/')&&v)rows.push(k+' '+v+'/5');$('report').value=rows.join('\n');}
 $('export').onclick=report;$('copy').onclick=async()=>{report();$('report').select();try{await navigator.clipboard.writeText($('report').value);$('status').textContent='Copied ratings';}catch(e){$('status').textContent='Select and copy the text manually';}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 </script></html>
