@@ -1,5 +1,5 @@
 # R3 — Real-world geography
-**Result: working offline baker and JS sampler; Parked (0/5 real datasets acquired; DNS/API access blocked).** Synthetic GeoTIFF and vector fixtures passed. No fabricated real geography, place changes, runtime fetching, publishing or main edits.
+**Result: offline baker validated on synthetic fixtures; GitHub-hosted acquisition job started (run 48203450544). Real source coverage and bake pending.**
 
 ## Quick start
 Python 3.11+, requests, NumPy, SciPy, rasterio, pyproj, Shapely 2, Pillow. Acquisition must run on a network-enabled machine; Claude can bake entirely offline with cached TIFFs and Overpass JSON. `presets.json` records actual engine registry positions/bearings, provisional radii and datum, not surveyed coordinates. Resolve nulls and check landmark alignment first. Example (Eiffel, provisional):
@@ -20,3 +20,6 @@ Actual synthetic tests: 360 angles × 128 quadratic radial rings (46,080 samples
 - Acceptance: acquire all five real sources; compare hillshade and footprints against independent map/satellite reference and measured spot heights; resolve bearing/datum, inspect clipping and omissions, measure new scene geometry and load; use existing harness for matching 412×860 / 960×720 36° screenshots. No device action now. Parked until real inputs are accessible.
 
 Sources: https://copernicus-dem-30m.s3.amazonaws.com/readme.html ; https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM ; https://www.openstreetmap.org/copyright ; https://wiki.openstreetmap.org/wiki/Overpass_API . 
+
+## v69 follow-up: network runner
+`.github/workflows/rd-geo-fetch.yml` (copy in rd/R3/geo-fetch.yml) supports workflow_dispatch and push of the workflow on rd-2; runs only on rd-2, fetches five existing presets sequentially using fetch_presets.py and existing fetch.py. Writes raw source + batch.json into rd/R3/source, commits only that directory to rd-2 (nonforce push, rebase if branch advanced), retains artifact for 14 days. Individual 95 MiB / aggregate 600 MiB safety caps; larger inputs stay in artifact for storage review. Missing coverage or Overpass errors do not become invented geography; job marks incomplete after preserving results. Run: https://github.com/trimbaland/Places/actions/runs/48203450544 . Initial status in_progress, no datasets yet verified. After acquisition verify acquisition.json per preset, resolve missing coastal tiles and null bearings/datums, bake and check real maps/known elevations; do not integrate partial data. If workflow_dispatch is unavailable until workflow reaches default branch, rerun the push-triggered job via Actions; do not merge main to enable it.
