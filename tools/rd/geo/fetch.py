@@ -37,9 +37,14 @@ def acquire(lat,lon,radius,osm_radius,out):
     q=query(bounds(lat,lon,osm_radius));(out/'overpass.ql').write_text(q)
     osm=out/'osm.json'
     if not osm.exists():
-        res=s.post(OVERPASS,data={'data':q},timeout=(20,150));res.raise_for_status();d=res.json()
-        if d.get('remark') or 'elements' not in d:raise RuntimeError('Overpass incomplete: '+str(d.get('remark')))
-        osm.write_text(json.dumps(d,separators=(',',':')))
+        for attempt in range(3):
+            try:
+                res=s.post(OVERPASS,data={'data':q},timeout=(20,150));res.raise_for_status();d=res.json()
+                if d.get('remark') or 'elements' not in d:raise RuntimeError('Overpass incomplete: '+str(d.get('remark')))
+                tmp=osm.with_suffix('.part');tmp.write_text(json.dumps(d,separators=(',',':')));tmp.replace(osm);break
+            except (requests.RequestException,ValueError,RuntimeError) as e:
+                if attempt==2:raise
+                print('Overpass retry',attempt+1,str(e),flush=True);time.sleep(30*(attempt+1))
     report={'lat':lat,'lon':lon,'radius':radius,'osmRadius':osm_radius,'demFiles':tiles,'missingTiles':missing,'osmFile':str(osm),'acquiredUTC':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'warning':'Missing tile is not automatically sea. Verify coverage and provide documented ocean zeros or better DEM before bake.'}
     (out/'acquisition.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
     if missing:raise SystemExit('Missing DEM tiles: resolve before baking (do not invent terrain)')
