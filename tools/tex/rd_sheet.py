@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
+from height_despeckle import despeckle
 
 CLASSES={ # class: relief metres (maximum), roughness, joint mode
  'paving':(.018,.86,'mortar'),'brick':(.010,.82,'mortar'),'cobbles':(.024,.85,'mortar'),
@@ -104,16 +105,19 @@ def seam(a):
   changes.append(bool(ok))
  return a,changes
 
-def relief(a,kind,polarity="dark"):
+def relief(a,kind,polarity="dark",clean=True):
  depth,r,mode=CLASSES[kind];L=lum(a);fine=nd.gaussian_filter(L,1,mode='wrap');local=nd.gaussian_filter(L,8,mode='wrap');v=fine-local
  detail=np.clip(v/max(.025,3*v.std()),-1,1);confidence='micro only; art review'
  if mode=='mortar':
   # Dark, narrow local valleys; contrast & area gate, not physical reconstruction.
   if polarity not in ('dark','bright'):raise ValueError('polarity must be dark or bright')
   sign=1 if polarity=='dark' else -1;f=sign*fine
-  valley=np.maximum(0,nd.maximum_filter(f,size=9,mode='wrap')-f);m=smooth(.035,.14,valley)*smooth(.012,.075,-sign*v);coverage=float((m>.5).mean())
+  valley=np.maximum(0,nd.maximum_filter(f,size=9,mode='wrap')-f);m=smooth(.035,.14,valley)*smooth(.012,.075,-sign*v);removed=0
+  if clean:
+   m,bad,stats=despeckle(m);removed=stats['removed_components']
+  coverage=float((m>.5).mean())
   if .015<=coverage<=.40:
-   H=.85-.70*nd.gaussian_filter(m,.8,mode='wrap')+.06*detail;confidence='candidate joints; verify against albedo'
+   H=.85-.70*nd.gaussian_filter(m,.8,mode='wrap')+.06*detail;confidence=f'candidate joints; {removed} isolated pits removed; verify against albedo'
   else:H=.72+.06*detail;confidence='joint confidence low: shallow micro only'
  elif mode=='linear':
   # Identify straight joint troughs by the strongest row/column average contrast.
@@ -134,10 +138,10 @@ def metrics(a):
  yy,xx=np.indices(ac.shape);d=np.hypot(np.minimum(yy,len(L)-yy),np.minimum(xx,L.shape[1]-xx));mask=(d>=12)&(d<=min(L.shape)/2)
  return {'seam':seam,'low_frequency_cv':g,'gradient':sharp,'internal_repeat':float(ac[mask].max()/ac[0,0]) if ac[0,0]>1e-9 and mask.any() else 0.0}
 
-def process(im,kind,size=512,strength=.65,polarity="dark"):
+def process(im,kind,size=512,strength=.65,polarity="dark",clean=True):
  if size<64 or size>1024 or size & (size-1):raise ValueError("size must be power of two 64..1024")
  if kind not in CLASSES:raise ValueError('unknown material class '+kind)
- before=linear(rgb(im.resize((size,size),Image.Resampling.LANCZOS)));a,edges=heal(before);a=delight(a,strength);a,cuts=seam(a);H,R,d,confidence=relief(a,kind,polarity)
+ before=linear(rgb(im.resize((size,size),Image.Resampling.LANCZOS)));a,edges=heal(before);a=delight(a,strength);a,cuts=seam(a);H,R,d,confidence=relief(a,kind,polarity,clean)
  return srgb(before),srgb(a),H,R,{'class':kind,'polarity':polarity,'before':metrics(before),'after':metrics(a),'edge_rows_cols':edges,'quilt_xy':cuts,'depth_m_max':d,'height_convention':'1=top; linear','confidence':confidence}
 
 def uri(im,lossless=False):
@@ -154,7 +158,7 @@ def load_entry(e,root):
 def run(spec,out,root):
  out.mkdir(parents=True,exist_ok=True);data={};report={};sheet=Image.new('RGB',(840,len(spec['tiles'])*240),'#20272c');draw=ImageDraw.Draw(sheet)
  for i,e in enumerate(spec['tiles']):
-  t=time.perf_counter();name=e['name'];im=load_entry(e,root);a,b,h,r,info=process(im,e['class'],e.get('size',512),e.get('strength',.65),e.get('polarity','dark'))
+  t=time.perf_counter();name=e['name'];im=load_entry(e,root);a,b,h,r,info=process(im,e['class'],e.get('size',512),e.get('strength',.65),e.get('polarity','dark'),e.get('despeckle',True))
   data[name]=uri(image(b));data[name+'H']=uri(image(h).convert('RGB'),True);data[name+'R']=uri(image(r).convert('RGB'),True)
   info['decoded_after']=metrics(linear(rgb(Image.open(io.BytesIO(base64.b64decode(data[name].split(',')[1]))))))
   info['seconds']=round(time.perf_counter()-t,3);info['encoded_bytes']=sum(len(base64.b64decode(data[k].split(',')[1])) for k in [name,name+'H',name+'R']);report[name]=info
