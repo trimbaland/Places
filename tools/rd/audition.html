@@ -5,7 +5,7 @@
 :root{color-scheme:dark;font:16px system-ui;background:#142126;color:#f2eee5}body{max-width:680px;margin:auto;padding:16px}h1{font-size:1.65rem}p{line-height:1.5;color:#c3d1d0}section{border:1px solid #45605c;border-radius:12px;padding:12px;margin:12px 0}button,select,input,textarea{font:inherit}button,select{background:#263f40;color:#fff;border:1px solid #7c9b91;border-radius:8px;padding:10px;margin:3px;min-height:44px}button[aria-pressed=true]{background:#397b66}button:disabled{opacity:.45}label{display:block;margin:8px 0}textarea{width:100%;box-sizing:border-box;padding:8px}small{color:#b2c6bd}.sticky{position:sticky;top:0;background:#142126;padding:5px 0;z-index:2}input[type=range]{width:65%}
 </style>
 <h1>Places / sound audition</h1>
-<p>Batch 1: listen at a comfortable volume, then rate realism. These are synthesized sounds, not recordings. Only one plays at a time.</p>
+<p>Batches 1–2: listen at a comfortable volume, then rate realism. These are synthesized sounds, not recordings. Only one plays at a time.</p>
 <div class="sticky"><label>Volume <input id="volume" type="range" min="0" max=".5" value=".25" step=".01"></label><button id="stop">Stop sound</button><small id="status" role="status">Tap Play to unlock audio</small></div>
 <div id="recipes"></div>
 <section><h2>Export ratings</h2><p>Copy and paste into your Places chat. Unrated variants are left out.</p><button id="export">Prepare ratings</button><button id="copy">Copy text</button><textarea id="report" rows="8" readonly></textarea></section>
@@ -15,7 +15,7 @@
 const $=id=>document.getElementById(id);
 let ctx,master,playing=null,token=0,ratings={};
 try{ratings=JSON.parse(localStorage.getItem('places-r4-b1')||'{}');if(!ratings||typeof ratings!=='object')ratings={};}catch(e){}
-const names={bell:'Church bells',surf:'Sea surf',rain:'Rain',fire:'Fire',footsteps:'Footsteps',car:'Car pass-by'};
+const names={bell:'Church bells',surf:'Sea surf',rain:'Rain',fire:'Fire',footsteps:'Footsteps',car:'Car pass-by',moped:'Moped',jet:'Jet overhead',bird:'Bird calls',insect:'Insects',wind:'Wind in trees',crowd:'Distant crowd',tableware:'Glasses and cutlery'};
 function persist(){try{localStorage.setItem('places-r4-b1',JSON.stringify(ratings));}catch(e){}}
 function stop(){token++;if(playing){playing.stop();playing=null;}$('status').textContent='Stopped';}
 $('stop').onclick=stop;
@@ -44,7 +44,7 @@ for(const [kind,variants] of Object.entries(RD_SOUND_VARIANTS)){
  }
  $('recipes').append(card);
 }
-function report(){const rows=['Places R4 batch 1 ratings'];for(const [kind,variants] of Object.entries(RD_SOUND_VARIANTS))for(const v of variants){const k=kind+'/'+v;if(ratings[k])rows.push(k+' '+ratings[k]+'/5');}$('report').value=rows.join('\n');}
+function report(){const rows=['Places R4 batches 1–2 ratings'];for(const [kind,variants] of Object.entries(RD_SOUND_VARIANTS))for(const v of variants){const k=kind+'/'+v;if(ratings[k])rows.push(k+' '+ratings[k]+'/5');}$('report').value=rows.join('\n');}
 $('export').onclick=report;$('copy').onclick=async()=>{report();$('report').select();try{await navigator.clipboard.writeText($('report').value);$('status').textContent='Copied ratings';}catch(e){$('status').textContent='Select and copy the text manually';}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
 </script></html>
