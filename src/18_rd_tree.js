@@ -39,6 +39,7 @@ function rdTreeMaterials(species){
     c.beginPath();c.moveTo(64,64);c.lineTo(64+dx*len,64+dy*len);c.stroke();
     for(let i=1;i<=8;i++){const t=i/9;for(const side of [-1,1]){const px=64+dx*len*t-dy*side*(3+rng()*6),py=64+dy*len*t+dx*side*(3+rng()*6);
       if(needle)leaf(px,py,9,1.4,a+side*.65);
+      else if(species==='plane'){const angle=a+side*.75;c.fillStyle='#dedede';c.beginPath();for(let q=0;q<10;q++){const th=angle+q*Math.PI/5,rad=q%2===0?7:3.5,xx=px+Math.cos(th)*rad,yy=py+Math.sin(th)*rad;q?c.lineTo(xx,yy):c.moveTo(xx,yy);}c.closePath();c.fill();}
       else leaf(px,py,s.shape==='olive'?6.8:5.4,s.shape==='olive'?2.1:3.3,a+side*.75);}}
    }
   }
@@ -112,6 +113,12 @@ function rdTreeGeometry(species,h,seed=1,lod='near'){
      card(p,size,r()*TAU,(r()-.5)*2.6,.52+.43*rad);
     }
    }
+ }
+ // Sparse visible fruit on citrus, same bark vertex-color batch, no extra draw.
+ if(species==='orange'||species==='lemon'){
+  const color=new THREE.Color(species==='orange'?0xf29a32:0xe7cb42).convertSRGBToLinear(),count=near?12:2;
+  for(let i=0;i<count;i++){const e=ends[Math.floor(r()*ends.length)],radius=species==='orange'?.046:.037,g=new THREE.SphereGeometry(radius,5,3);
+   if(species==='lemon')g.scale(.88,1.35,.88);g.translate(e.p.x+(r()-.5)*e.r*.7,e.p.y-e.r*.42,e.p.z+(r()-.5)*e.r*.7);trunk.push(shade(g,color,.92));}
  }
  const combine=gs=>gs.length?mergeGeos(gs):null;
  const b=combine(trunk),l=combine(leaves);for(const g of [...trunk,...leaves])g.dispose();
