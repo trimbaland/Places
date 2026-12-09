@@ -57,7 +57,7 @@ def regression_bundle(src,html,place):
     return src.replace(json.dumps(rel),json.dumps(target.relative_to(html.parent).as_posix()),1),target
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('place',nargs='?');p.add_argument('--self-test',action='store_true');p.add_argument('--out',default='/tmp/preflight');p.add_argument('--face-ms',type=int,default=45000);p.add_argument('--fixture',choices=['winding','cushion','door']);p.add_argument('--regression',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();p.add_argument('place',nargs='?');p.add_argument('--self-test',action='store_true');p.add_argument('--out',default='/tmp/preflight');p.add_argument('--face-ms',type=int,default=45000);p.add_argument('--fixture',choices=['winding','cushion','door']);p.add_argument('--regression',action='store_true');p.add_argument('--baseline',type=Path);args=p.parse_args()
     if args.self_test:
       rng=np.random.default_rng(21);tile=rng.integers(0,256,(32,32),dtype=np.uint8)
       peak=repetition(Image.fromarray(np.tile(tile,(8,8))))
@@ -65,6 +65,11 @@ def main():
       assert peak[0]>.55 and noise[0]<.55 and repetition(Image.fromarray(np.full((256,256),120,dtype=np.uint8))) is None
       print('PASS: repetition vs random and flat controls',peak,noise);return
     if not args.place:p.error('PLACE required unless --self-test')
+    baseline=None
+    if args.baseline:
+      baseline=json.loads(args.baseline.read_text())
+      if baseline.get('place')!=args.place:p.error('baseline place mismatch')
+      if not isinstance(baseline.get('allIssues',baseline.get('issues')),list):p.error('invalid baseline issues')
     out=Path(args.out)/args.place;out.mkdir(parents=True,exist_ok=True)
     html=Path(os.environ.get('HTML',ROOT/'dist/bar-da-praia.html')).resolve()
     src=html.read_text()
@@ -73,7 +78,7 @@ def main():
     if args.regression and args.fixture:p.error('choose one regression mode')
     mutated=None
     if args.regression:src,mutated=regression_bundle(src,html,args.place)
-    injection=(ROOT/'tools/rd/preflight_core.js').read_text()+'\n'+(ROOT/'tools/rd/preflight_scene.js').read_text()
+    injection=(ROOT/'tools/rd/preflight_core.js').read_text()+'\n'+(ROOT/'tools/rd/preflight_diff.js').read_text()+'\n'+(ROOT/'tools/rd/preflight_scene.js').read_text()
     # Do not inject raw script outside engine scope: Builder is lexical.
     tmp=tempfile.NamedTemporaryFile(mode='w',suffix='.html',prefix='rd-preflight-',dir=html.parent,delete=False,encoding='utf8')
     with tmp:tmp.write(src.replace(anchor,injection+'\n'+anchor,1))
@@ -124,7 +129,9 @@ def main():
               key='tiling-'+str(len(data['issues']));crop.save(out/(key+'.png'))
               data['issues'].append({'kind':'tiling','at':s['at'],'label':'downward view','score':40,'detail':f'ACF {peak[0]:.2f} at {peak[1]},{peak[2]} pixels (256px crop; review)','evidence':key})
           except Exception as e:errors.append('floor '+str(e)[:150])
-        ranked=page.evaluate('a=>RDPreflight.rank(a.issues,a.spots)',data)
+        all_issues=page.evaluate('a=>RDPreflight.rank(a.issues,a.spots,Infinity)',data)
+        changes=page.evaluate('a=>RDPreflightDiff.diff(a.current,a.old)',{'current':all_issues,'old':baseline.get('allIssues',baseline.get('issues'))}) if baseline is not None else all_issues
+        ranked=changes[:39]
         # Non-face issues get a close view from the nearest spot's direction.
         # Crops may show occlusion rather than the actual fault; never silently call that proof.
         page.set_viewport_size({'width':412,'height':860})
@@ -137,11 +144,11 @@ def main():
             w,h=img.size;img.crop((w*.08,h*.22,w*.92,h*.78)).save(out/(key+'.png'));a['evidence']=key
           except Exception as e:errors.append('crop '+str(e)[:150])
         stats=page.evaluate('__qa.stats()');browser.close()
-      report={'place':args.place,'fixture':'source-regression' if args.regression else args.fixture,'counts':data['counts'],'faceViews':[face['scanned'],face['expected']],'faceMs':face['ms'],'floorViews':[floor_scanned,len(data['spots'])],'issues':ranked,'totalCandidates':len(data['issues']),'errors':errors[:12],'skips':data['skips'],'elapsed':round(time.monotonic()-t,2),'stats':stats}
+      report={'place':args.place,'fixture':'source-regression' if args.regression else args.fixture,'counts':data['counts'],'faceViews':[face['scanned'],face['expected']],'faceMs':face['ms'],'floorViews':[floor_scanned,len(data['spots'])],'issues':ranked,'allIssues':all_issues,'baseline':str(args.baseline) if args.baseline else None,'baselineLegacyCapped':baseline is not None and 'allIssues' not in baseline,'changeCount':len(changes),'totalCandidates':len(data['issues']),'errors':errors[:12],'skips':data['skips'],'elapsed':round(time.monotonic()-t,2),'stats':stats}
       (out/'report.json').write_text(json.dumps(report,indent=2))
-      print(f"{args.place}: {len(ranked)}/{len(data['issues'])} candidates | face views {face['scanned']}/{face['expected']} | {report['elapsed']}s | {out}/report.json")
+      print(f"{args.place}: {len(ranked)}/{len(changes)} {'new/worsened' if baseline is not None else 'candidates'} | face views {face['scanned']}/{face['expected']} | {report['elapsed']}s | {out}/report.json" + (' | legacy baseline may omit candidates' if report['baselineLegacyCapped'] else '') + (' | incomplete coverage: review JSON' if errors or face['scanned']<face['expected'] or floor_scanned<len(data['spots']) else ''))
       for i,a in enumerate(ranked,1):
-        print(f"{i:02} {a['kind']} {a['label']} near {a['spot']} {a['detail']} | {a.get('evidence','NO CROP')}")
+        print(f"{i:02} {a.get('change','')} {a['kind']} {a['label']} near {a['spot']} {a['detail']} | {a.get('evidence','NO CROP')}")
     finally:
       Path(tmp.name).unlink(missing_ok=True)
       if mutated:mutated.unlink(missing_ok=True)
