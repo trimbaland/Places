@@ -127,22 +127,25 @@ function mvSeabed() {
   const M = MATS, NA = 300, rs = [0]; let r = 0.4, s = 0.4; while (r < 9500) { rs.push(r); s *= 1.034; r += s; } rs.push(9500);
   const pos = [], zon = [], uv = [], idx = [];
   for (let j = 0; j < rs.length; j++) for (let i = 0; i <= NA; i++) { const a = i / NA * TAU, x = Math.sin(a) * rs[j], z = -Math.cos(a) * rs[j], q = mvBedAt(x, z), y = mvBedY(x, z);
-    pos.push(x, y, z); uv.push(x, z);
+    pos.push(x, y, z); uv.push(x / 1.5, z / 1.5);
     const reef = sstep(q.sR - 95, q.sR - 15, q.s) * (1 - sstep(q.sR + 8, q.sR + 40, q.s)), grass = sstep(0.8, 1.4, q.d) * (1 - sstep(3.8, 5, q.d)) * sstep(30, 60, q.s) * sstep(0.55, 0.75, mvVN(x / 36, z / 36));
     const coral = sstep(1.8, 2.6, q.d) * sstep(0.62, 0.8, mvVN(x / 21 + 7, z / 21 - 3)) * (1 - sstep(30, 45, q.d)); zon.push(reef, grass, coral); }
   for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aZ', new THREE.Float32BufferAttribute(zon, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const WL = MV.WL.toFixed(2), m = kitTM('mvBedM', 'mvSandT', { tile: 2.4, color: 0xf2eee4, envMapIntensity: 0.2 }, { noWet: true, key: 'mvbed', vertPars: 'attribute vec3 aZ; varying vec3 vZ;\n', vertMain: 'vZ = aZ;', fragPars: 'varying vec3 vZ;\n' + MV_NOISE,
+  const WL = MV.WL.toFixed(2), wt = new THREE.DataTexture(new Uint8Array([200, 196, 186, 255]), 1, 1), gT = TEX.mvGrassT ? TEX.mvGrassT.map : wt, rT = TEX.mvRubT ? TEX.mvRubT.map : wt; wt.needsUpdate = true;
+  // the sand (Ollie's rippled coral sand), seagrass and coral rubble from his sheet in their zones (aZ: x reef, y seagrass, z coral heads)
+  const m = kitTM('mvBedM', 'mvSandT', { tile: 1.5, color: 0xfffaf0, envMapIntensity: 0.2 }, { noWet: true, key: 'mvbed', extraUniforms: { tMvGrass: { value: gT }, tMvRub: { value: rT } }, vertPars: 'attribute vec3 aZ; varying vec3 vZ;\n', vertMain: 'vZ = aZ;', fragPars: 'varying vec3 vZ;\nuniform sampler2D tMvGrass, tMvRub;\n' + MV_NOISE,
     afterMap: `{ vec3 wp = vWPos; float wy = wp.y - (${WL}); float fp = length(fwidth(wp.xz));
   diffuseColor.rgb *= vec3(1.0, 0.985, 0.94);
   float wet = (1.0 - smoothstep(0.05, 0.4, wy)) * smoothstep(-0.3, 0.0, wy); diffuseColor.rgb *= 1.0 - 0.3 * wet;
   float inland = smoothstep(0.9, 1.3, wy); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.13, 0.09) * (0.8 + 0.4 * mvN(wp.xz * 0.7)), inland * 0.9);
   float uw = 1.0 - smoothstep(-0.3, 0.0, wy), n1 = mvN(wp.xz * 0.35), n2 = mvN(wp.xz * 1.7 + 3.0), n3 = mvN(wp.xz * 6.0) * (1.0 - smoothstep(0.08, 0.3, fp)) + 0.5 * smoothstep(0.08, 0.3, fp);
-  float grass = vZ.y * smoothstep(0.35, 0.6, n1 * 0.7 + n2 * 0.3); vec3 grassC = vec3(0.07, 0.11, 0.05) * (0.8 + 0.4 * n3);
+  vec3 gTx = pow(texture2D(tMvGrass, wp.xz / 1.9).rgb, vec3(2.2)), rTx = pow(texture2D(tMvRub, wp.xz / 1.25 + 0.37).rgb, vec3(2.2));
+  float grass = vZ.y * smoothstep(0.35, 0.6, n1 * 0.7 + n2 * 0.3); vec3 grassC = gTx * vec3(0.42, 0.56, 0.36) * (0.8 + 0.4 * n3);
   float coral = max(vZ.z, vZ.x * 0.85) * smoothstep(0.38, 0.62, n2 * 0.6 + n3 * 0.4); coral = max(coral, smoothstep(0.8, 0.88, mvN(wp.xz * 0.8 + 11.0)) * 0.85 * (1.0 - smoothstep(0.6, 1.2, -wy - 1.0) * 0.0));
-  vec3 coralC = mix(vec3(0.34, 0.25, 0.19), vec3(0.4, 0.3, 0.34), n3) * (0.7 + 0.5 * n1);
+  vec3 coralC = mix(rTx * vec3(0.92, 0.9, 0.86), mix(vec3(0.34, 0.25, 0.19), vec3(0.4, 0.3, 0.34), n3) * (0.7 + 0.5 * n1), smoothstep(0.42, 0.68, n1 * 0.6 + n2 * 0.4));
   diffuseColor.rgb = mix(diffuseColor.rgb, grassC, grass * uw); diffuseColor.rgb = mix(diffuseColor.rgb, coralC, coral * uw);
-  float rp = sin(dot(wp.xz, vec2(0.83, 0.56)) * 6.5 + mvN(wp.xz * 0.45) * 6.0); diffuseColor.rgb *= 1.0 + 0.07 * rp * uw * (1.0 - smoothstep(0.03, 0.12, fp)); }` }, 0xece4d4);
+  diffuseColor.rgb *= 0.92 + 0.14 * n1; }` }, 0xece4d4);
   mvUW(m, MV.WL, false, true); m.userData.cast = false;
   const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = false; mesh.name = 'mvBed'; scene.add(mesh); MV.bedMesh = mesh; }
 // ---------- vegetation: a dome of bush and forest over each island, coconut palms round it, forest cut-outs breaking its edge ----------
@@ -153,7 +156,7 @@ function mvPalmGeo(lod) { const H = 14, segs = lod ? 5 : 8, sides = lod ? 5 : 7,
   const top = C(1), fp = [], fu = [], fi = [], nf = lod ? 8 : 12, ns = lod ? 4 : 6, up = new THREE.Vector3(0, 1, 0);
   for (let k = 0; k < nf; k++) { const az = k / nf * TAU + (rng() - 0.5) * 0.4, dead = k % 6 === 5, e = dead ? -0.9 : 0.35 + rng() * 0.55, L = (dead ? 3.0 : 4.3) * (0.85 + rng() * 0.25), dr = dead ? 0.15 : 0.5 + rng() * 0.35;
     const dir = new THREE.Vector3(Math.cos(az) * Math.cos(e), Math.sin(e), Math.sin(az) * Math.cos(e)), side = new THREE.Vector3().crossVectors(dir, up).normalize(), base = fp.length / 3;
-    for (let i = 0; i <= ns; i++) { const t = i / ns, w = 0.95 * Math.pow(Math.sin(PI * Math.min(1, 0.06 + t * 1.02)), 0.7) * (1 - 0.3 * t), P = new THREE.Vector3(top[0], top[1], top[2]).addScaledVector(dir, L * t); P.y -= dr * L * t * t;
+    for (let i = 0; i <= ns; i++) { const t = i / ns, w = TEX.mvFrondPh ? L * 0.268 : 0.95 * Math.pow(Math.sin(PI * Math.min(1, 0.06 + t * 1.02)), 0.7) * (1 - 0.3 * t), P = new THREE.Vector3(top[0], top[1], top[2]).addScaledVector(dir, L * t); P.y -= dr * L * t * t;
       for (const sv of [-1, 0, 1]) { const q = P.clone().addScaledVector(side, sv * w); q.y -= Math.abs(sv) * w * 0.32; fp.push(q.x, q.y, q.z); fu.push(t, sv * 0.5 + 0.5); } }
     for (let i = 0; i < ns; i++) { const a = base + i * 3, b = base + (i + 1) * 3; fi.push(a, b, b + 1, a, b + 1, a + 1, a + 1, b + 1, b + 2, a + 1, b + 2, a + 2); } }
   const fronds = new THREE.BufferGeometry(); fronds.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); fronds.setAttribute('uv', new THREE.Float32BufferAttribute(fu, 2)); fronds.setIndex(fi); fronds.computeVertexNormals();
@@ -163,12 +166,17 @@ function mvVeg() { const M = MATS, G = MV.outG;
   stdMat('mvFrondM', { map: TEX.mvFrond, color: col(0xf4f8e8), roughness: 0.72, alphaTest: 0.5, side: THREE.DoubleSide, envMapIntensity: 0.3 }, { noWet: true, key: 'mvfrond', a2c: true });
   kitTM('mvTrunkM', 'mvPalmT', { tile: 1, color: 0xd8ccbc, envMapIntensity: 0.2 }, { noWet: true, key: 'mvtrunk' }, 0x7a6a5a);
   const canM = kitTM('mvCanM', 'mvCanopyT', { tile: 1, color: 0xd8e4c8, envMapIntensity: 0.15 }, { noWet: true, key: 'mvcan', afterMap: `diffuseColor.rgb *= mix(0.42, 1.0, smoothstep(${(MV.WL + 1.3).toFixed(2)}, ${(MV.WL + 7.0).toFixed(2)}, vWPos.y));` }, 0x3a5a2a);
-  const forestT = MVI.forest ? kitImgTex(MVI.forest) : null, cardM = forestT ? stdMat('mvCardM', { map: forestT, color: col(0xe8f0dc), roughness: 0.9, alphaTest: 0.5, side: THREE.DoubleSide, envMapIntensity: 0.1 }, { noWet: true, key: 'mvcard', a2c: true,
-    vertMain: `#ifdef USE_INSTANCING
-{ vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vec2 d = cameraPosition.xz - ip.xz; d /= max(length(d), 1e-3); transformed = vec3(transformed.x * d.y + transformed.z * d.x, transformed.y, -transformed.x * d.x + transformed.z * d.y);
+  // camera-facing cut-outs (Ollie's sheet, v73): the atoll treeline (scaevola, pandanus, palms) round each island's edge, pandanus and
+  // frangipani in front of it at the beach; each turns about its own upright axis towards the eye
+  const cardVM = `#ifdef USE_INSTANCING
+{ vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vec2 d = cameraPosition.xz - ip.xz; d /= max(length(d), 1e-3);
+  float sx = sign(dot(cross(instanceMatrix[0].xyz, instanceMatrix[1].xyz), instanceMatrix[2].xyz));   // a mirrored card (scale x < 0) flips only its world x: undo that in z so it still faces the eye
+  transformed = vec3(transformed.x * d.y + transformed.z * d.x, transformed.y, -transformed.x * d.x * sx + transformed.z * d.y);
   vNormal = normalize((viewMatrix * vec4(d.x * 0.45, 0.8, d.y * 0.45, 0.0)).xyz); }
-#endif` }) : null;
-  const PG = [mvPalmGeo(0), mvPalmGeo(1)], inst = [[], []], cards = [], rng = mvRng(17), q = new THREE.Quaternion(), e = new THREE.Euler();
+#endif`;
+  const cardMat = (name, im, c) => im ? stdMat(name, { map: kitImgTex(im), color: col(c), roughness: 0.9, alphaTest: 0.5, side: THREE.DoubleSide, envMapIntensity: 0.1 }, { noWet: true, key: 'mvcard', a2c: true, vertMain: cardVM }) : null;
+  const treeM = cardMat('mvTreeC', MVI.tree, 0xe4ecd8), panM = cardMat('mvPanC', MVI.pandan, 0xe4ecd8), fraM = cardMat('mvFraC', MVI.frangi, 0xf0f0e6), cardM = treeM;
+  const PG = [mvPalmGeo(0), mvPalmGeo(1)], inst = [[], []], cards = [], pans = [], fras = [], rng = mvRng(17), q = new THREE.Quaternion(), e = new THREE.Euler();
   for (let ii = 0; ii < MV_ISL.length; ii++) { const I = MV_ISL[ii]; if (!I.veg) continue; const far = ii > 0;
     // the dome: a polar grid over the island, a wall of bush at its edge just inland from the beach
     const NA = far ? 48 : 120, fr = [0, 0.3, 0.55, 0.72, 0.84, 0.92, 0.965, 1.0], prof = [1, 0.98, 0.94, 0.88, 0.8, 0.68, 0.42, 0.06], pos = [], uv = [], idx = [];
@@ -182,11 +190,17 @@ function mvVeg() { const M = MATS, G = MV.outG;
       const out = th + (rng() - 0.5) * 1.1, ux = Math.cos(out), uz = Math.sin(out), s = (0.7 + rng() * 0.55) * (inner ? 1.15 : 1), y = inner ? MV.WL + 1.3 + I.h * 0.5 : mvBedY(x, z) - 0.1;
       e.set(0, Math.atan2(-uz, ux) + (inner ? rng() * TAU : 0), 0); q.setFromEuler(e); const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s * (inner ? 1.1 : 1), s)); inst[far ? 1 : 0].push(m); }
     // forest cut-outs round the dome's edge
-    if (cardM) { const nc = far ? 10 : 46; for (let k = 0; k < nc; k++) { const th = (k + rng() * 0.5) / nc * TAU, ri = mvRi(I, th), rr = ri - 9 - rng() * 8, x = I.c[0] + Math.cos(th) * rr, z = I.c[1] + Math.sin(th) * rr, s = (far ? 1.4 : 1) * (0.9 + rng() * 0.4);
-      cards.push(new THREE.Matrix4().compose(new THREE.Vector3(x, MV.WL + 1.2, z), new THREE.Quaternion(), new THREE.Vector3(s, s, s))); } } }
+    if (cardM) { const nc = far ? 14 : 52; for (let k = 0; k < nc; k++) { const th = (k + rng() * 0.5) / nc * TAU, ri = mvRi(I, th), rr = ri - 8 - rng() * 7, x = I.c[0] + Math.cos(th) * rr, z = I.c[1] + Math.sin(th) * rr, s = (far ? 1.3 : 1) * (0.85 + rng() * 0.35);
+      cards.push(new THREE.Matrix4().compose(new THREE.Vector3(x, MV.WL + 1.15, z), new THREE.Quaternion(), new THREE.Vector3(s * (rng() < 0.5 ? -1 : 1), s, s))); } }
+    // pandanus at the top of the beach, a frangipani here and there among them (only on the nearer islands: far off they are specks)
+    if (panM && ii < 3) { const np = ii === 0 ? 30 : 12; for (let k = 0; k < np; k++) { const th = (k + rng()) / np * TAU, ri = mvRi(I, th), rr = ri - 4.2 - rng() * 2.5, x = I.c[0] + Math.cos(th) * rr, z = I.c[1] + Math.sin(th) * rr, s = 0.75 + rng() * 0.5, fr = fraM && rng() < 0.28;
+      (fr ? fras : pans).push(new THREE.Matrix4().compose(new THREE.Vector3(x, mvBedY(x, z) - 0.15, z), new THREE.Quaternion(), new THREE.Vector3(s * (rng() < 0.5 ? -1 : 1), s, s))); } } }
   const mkI = (geo, mat, list) => { if (!geo || !list.length) return; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; G.add(im); return im; };
   for (const l of [0, 1]) { mkI(PG[l].trunk, M.mvTrunkM, inst[l]); mkI(PG[l].fronds, M.mvFrondM, inst[l]); if (PG[l].nuts) mkI(PG[l].nuts, M.mvCocoG, inst[l]); }
-  if (cardM) { const cg = new THREE.PlaneGeometry(26, 24.7); cg.translate(0, 12.35, 0); mkI(cg, cardM, cards); } }
+  // the treeline photo is 1.744 wide to its height: 31 m by 17.8 (its palms stand about 17 m); pandanus 6 m, frangipani 5 m
+  if (cardM) { const cg = new THREE.PlaneGeometry(31, 17.8); cg.translate(0, 8.9, 0); mkI(cg, cardM, cards); }
+  if (panM) { const pg = new THREE.PlaneGeometry(6.1, 6.1); pg.translate(0, 3.05, 0); mkI(pg, panM, pans); }
+  if (fraM) { const fg = new THREE.PlaneGeometry(5.0, 5.0); fg.translate(0, 2.5, 0); mkI(fg, fraM, fras); } }
 // ---------- the boardwalk: an arc out to the villas, the trunk back to the island, piles, rails and lanterns ----------
 const MV_ARC = { c: [0, 262], r: 242, a0: -0.64, a1: 0.64, rv: 262 };
 function mvWalkSeg(B, ax, az, bx, bz, w, o) { const M = MATS, L = Math.hypot(bx - ax, bz - az), ry = Math.atan2(bx - ax, bz - az), cx = (ax + bx) / 2, cz = (az + bz) / 2, bedY = mvBedY(cx, cz);
@@ -215,10 +229,10 @@ function mvVillaLite(B, Mx, lit, seed) { const M = MATS, rng = mvRng(seed), T = 
   const S = MV.SALA; for (const x of [S.x0 + 0.15, S.x1 - 0.15]) for (const z of [S.z0 + 0.15, S.z1 - 0.15]) B.add(cylG(0.08, 0.08, 2.3, 6), M.mvTeak, T(x, 1.15, z));
   const RS = mvHipGeo(S.x0 - 0.45, S.x1 + 0.45, S.z0 - 0.45, S.z1 + 0.45, 2.34, 0.9, 0.2, { ns: 6, nt: 4, seed: seed + 1 }); for (const [g, m] of [[RS.out, M.mvThatch], [RS.inn, M.mvLining], [RS.edge, M.mvThatch]]) B.add(g, m, Mx.clone());
   bx(M.mvTeak, S.x0 + 0.32, S.x1 - 0.32, 0, 0.3, S.z0 + 0.42, S.z1 - 0.3); bx(M.mvLinen, S.x0 + 0.35, S.x1 - 0.35, 0.3, 0.46, S.z0 + 0.45, S.z1 - 0.33);
-  for (const x of MV.loungers) { bx(M.mvTeak, x - 0.34, x + 0.34, 0.1, 0.32, -6.25, -4.25); bx(M.mvStripe, x - 0.32, x + 0.32, 0.32, 0.4, -6.2, -4.9); B.add(boxG(0.64, 0.08, 0.7), M.mvStripe, T(x, 0.6, -4.55, 0).multiply(mtx(0, 0, 0, 0.75, 0, 0))); }
+  for (const x of MV.loungers) { bx(M.mvTeak, x - 0.34, x + 0.34, 0.1, 0.32, -6.25, -4.25); bx(M.mvCanvas, x - 0.32, x + 0.32, 0.32, 0.4, -6.2, -4.9); B.add(boxG(0.64, 0.08, 0.7), M.mvStripe, T(x, 0.6, -4.55, 0).multiply(mtx(0, 0, 0, 0.75, 0, 0))); }
   if (rng() < 0.6) { const T2 = T(-7.55, 0, -1.85); B.add(cylG(0.46, 0.46, 0.75, 16), M.mvLinen, T2.clone().multiply(mtx(0, 0.375, 0))); } }
 function mvNeighbours() { const B = MV.outB, A = MV_ARC, da = 0.153, lit = [1, 1, 0, 1, 1, 0, 1, 1];
-  stdMat('mvWinL', { color: col(0x2a3034), roughness: 0.06, metalness: 0.2, emissive: col(0xffc48a), emissiveIntensity: 0, envMapIntensity: 1.2 }, { noWet: true, key: 'mvp' });
+  stdMat('mvWinL', { color: col(0x2a3034), roughness: 0.06, metalness: 0.2, emissive: col(0xffb47a), emissiveIntensity: 0, envMapIntensity: 1.2 }, { noWet: true, key: 'mvp' });
   stdMat('mvWinD', { color: col(0x1e2428), roughness: 0.06, metalness: 0.2, envMapIntensity: 1.2 }, { noWet: true, key: 'mvp' });
   stdMat('mvPoolN', { color: col(0x3aa6a8), roughness: 0.04, metalness: 0.0, envMapIntensity: 1.3, emissive: col(0x2ad8d8), emissiveIntensity: 0 }, { noWet: true, key: 'mvp' });
   MV.nbr = []; let k = 0;

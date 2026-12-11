@@ -130,6 +130,8 @@ function mvBath(B) { const M = MATS, xw = -4.52, z0 = 8.9, z1 = 10.6;
     mvBox(B, M.mvTeak, tx - 0.12, tx + 0.12, 0.565, 0.59, tz - 0.46, tz + 0.46); MV.fl.push(mvHurricane(B, tx, 0.59, tz - 0.22, 0.6)); kitFlMats(); const L = []; mvFrangi(L, tx, 0.6, tz + 0.15, 0.065); for (const q of L) B.add(q, M.kitFlowerV, null);
     colRect(tx + 0.45, tz, 0.47, 0.46); aoBlob(tx, tz, 1.0, 0.55, 0.4); MV.tubWater = [tx, 0.4, tz]; }
   mvBox(B, M.mvTowel, 2.3, 3.0, 0.0, 0.012, 10.9, 11.5);
+  // the back wall in coral stone (hirigaa) between the WC and the towel ladder, 2 mm proud of the plaster
+  B.add(boxF(7.25, 2.75, 0.02), M.mvCoralS, mtx(0.325, 1.375, 12.108));
   // the WC in its corner, the paper, a shelf with a candle
   { const x = -3.82, z = 12.12; B.add(roundBoxG(0.4, 0.38, 0.56, 0.14, 3), M.mvCeram, mtx(x, 0.42, z - 0.3)); B.add(roundBoxG(0.42, 0.03, 0.5, 0.06, 2), M.mvCeram, mtx(x, 0.625, z - 0.32)); mvBox(B, M.mvCeram, x - 0.18, x + 0.18, 0.2, 0.98, z - 0.1, z - 0.005);
     mvBox(B, M.mvChrome, x - 0.1, x + 0.1, 1.1, 1.24, z - 0.012, z - 0.004); B.add(cylG(0.055, 0.055, 0.11, 16), M.mvTowel, mtx(-3.22, 0.7, 11.6, 0, 0, PI / 2)); addRod(B, M.mvChrome, [-3.15, 0.7, 11.6], [-3.29, 0.7, 11.6], 0.006, 6);
@@ -142,16 +144,34 @@ function mvBath(B) { const M = MATS, xw = -4.52, z0 = 8.9, z1 = 10.6;
 function mvLounger(B, x, z, ry, back) { const M = MATS, P = mvP(B, x, 0, z, ry), bk = back === undefined ? 0.72 : back;
   for (const s of [-1, 1]) { P(boxG(0.05, 0.08, 2.0), M.mvTeak, s * 0.34, 0.27, 0); for (const lz of [-0.92, 0.92]) P(boxG(0.06, 0.25, 0.06), M.mvTeak, s * 0.34, 0.125, lz); }
   for (let k = 0; k < 9; k++) P(boxG(0.66, 0.02, 0.08), M.mvTeak, 0, 0.31, 0.05 + k * 0.11 - 0.0);
-  P(roundBoxG(0.66, 0.08, 1.3, 0.035, 2), M.mvStripe, 0, 0.36, 0.35);
+  P(roundBoxG(0.66, 0.08, 1.3, 0.035, 2), M.mvCanvas, 0, 0.36, 0.35);
   // the back, raised on its hinge (local -z is the head end)
   const hz = -0.3, L = 0.72, cb = Math.cos(bk), sb = Math.sin(bk), mid = [0, 0.33 + sb * L / 2, hz - cb * L / 2];
-  P(boxG(0.66, 0.03, L), M.mvTeak, mid[0], mid[1], mid[2], bk, 0, 0); P(roundBoxG(0.64, 0.08, L - 0.02, 0.035, 2), M.mvStripe, 0, mid[1] + cb * 0.055, mid[2] + sb * 0.055, bk, 0, 0);
+  P(boxG(0.66, 0.03, L), M.mvTeak, mid[0], mid[1], mid[2], bk, 0, 0); P(roundBoxG(0.64, 0.08, L - 0.02, 0.035, 2), M.mvCanvas, 0, mid[1] + cb * 0.055, mid[2] + sb * 0.055, bk, 0, 0);
+  // a rolled towel, blue and white, at the head
+  { const d = L - 0.13; P(cylG(0.065, 0.065, 0.52, 16), M.mvStripe, 0, 0.33 + sb * d + cb * 0.155, hz - cb * d + sb * 0.155, 0, 0, PI / 2); }
   P(cylG(0.075, 0.075, 0.6, 16), M.mvTowel, 0, 0.33 + sb * L + 0.04, hz - cb * L + 0.06, 0, 0, PI / 2);
   for (const s of [-1, 1]) P(boxG(0.03, 0.03, 0.4), M.mvTeak, s * 0.3, 0.42, hz - 0.12, 1.0, 0, 0);
   colRect(x, z - 0.6, 0.38, 0.42); aoBlob(x, z, 0.45, 1.1, 0.4, -ry); return { top: 0.4 }; }
+// a market parasol behind the loungers (as in Ollie's photos): eight canvas panels sagging a little between teak ribs, a short valance, a teak pole on a weighted base
+function mvParasol(B, x, z) { const M = MATS, H = 2.25, R = 1.55, rise = 0.48, NR = 8, nr = 5, na = 6, pos = [], uv = [], idx = [];
+  if (!M.mvCanvasD) { const m = kitTM('mvCanvasD', 'mvCanvT', { tile: 0.5, color: 0xffffff, envMapIntensity: 0.35, side: THREE.DoubleSide }, { noWet: true, key: 'mvt' }, 0xe8dcc4); M.mvCanvasD = m; }
+  const yAt = (r, f) => H + rise * (1 - r / R) - 0.06 * Math.sin(PI * f) * (r / R);
+  for (let k = 0; k < NR; k++) { const base = pos.length / 3;
+    for (let i = 0; i <= nr; i++) for (let j = 0; j <= na; j++) { const r = R * i / nr, f = j / na, a = (k + f) / NR * TAU, y = yAt(r, f); pos.push(x + Math.cos(a) * r, y, z + Math.sin(a) * r); uv.push(Math.cos(a) * r, Math.sin(a) * r); }
+    for (let i = 0; i < nr; i++) for (let j = 0; j < na; j++) { const a = base + i * (na + 1) + j, b = a + na + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    // the valance: a 12 cm flap under the rim
+    const vb = pos.length / 3; for (let j = 0; j <= na; j++) { const f = j / na, a = (k + f) / NR * TAU, y = yAt(R, f); for (const dy of [0, -0.12]) { pos.push(x + Math.cos(a) * R, y + dy - 0.004, z + Math.sin(a) * R); uv.push(f * TAU * R / NR, dy); } }
+    for (let j = 0; j < na; j++) { const a = vb + j * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); g.userData.metric = true; B.add(g, M.mvCanvasD, null);
+  for (let k = 0; k < NR; k++) { const a = k / NR * TAU, c = Math.cos(a), sn = Math.sin(a); addRod(B, M.mvTeak, [x, H + rise - 0.03, z], [x + c * (R - 0.02), H - 0.025, z + sn * (R - 0.02)], 0.009, 5);
+    addRod(B, M.mvTeak, [x + c * 0.03, H - 0.55, z + sn * 0.03], [x + c * R * 0.5, yAt(R * 0.5, 0) - 0.03, z + sn * R * 0.5], 0.006, 4); }
+  B.add(cylG(0.026, 0.028, H + rise + 0.08, 10), M.mvTeak, mtx(x, (H + rise + 0.08) / 2, z)); B.add(cylG(0.045, 0.045, 0.08, 10), M.mvBrass, mtx(x, H - 0.55, z)); B.add(cylG(0.05, 0.03, 0.06, 10), M.mvTeak, mtx(x, H + rise + 0.07, z));
+  mvBox(B, M.mvStoneD, x - 0.24, x + 0.24, 0, 0.1, z - 0.24, z + 0.24); colCirc(x, z, 0.24, 'parasol'); aoBlob(x, z, 0.5, 0.5, 0.25); }
 function mvDeckFurnish(B) { const M = MATS, P = MV.P;
   // two loungers to the right of the pool, heads to the house, a little table between with a coconut, sunglasses; the paperback face-down
   for (const x of MV.loungers) mvLounger(B, x, -5.25, PI, 0.75);
+  mvParasol(B, MV.loungers[1] + 0.8, -4.4);
   { const x = (MV.loungers[0] + MV.loungers[1]) / 2, z = -4.55; B.add(cylG(0.2, 0.2, 0.03, 24), M.mvTeak, mtx(x, 0.43, z)); B.add(cylG(0.035, 0.05, 0.42, 10), M.mvTeak, mtx(x, 0.21, z)); B.add(cylG(0.16, 0.18, 0.02, 20), M.mvTeak, mtx(x, 0.01, z));
     mvCoconut(B, x - 0.05, 0.445, z + 0.03); for (const s of [-1, 1]) B.add(ellG(0.027, 0.004, 0.022, 10, 6), M.mvBlack, mtx(x + 0.07 + s * 0.032, 0.452, z - 0.08, 0, 0.3, 0)); addRod(B, M.mvGold, [x + 0.04, 0.455, z - 0.09], [x + 0.1, 0.455, z - 0.07], 0.002, 4); colCirc(x, z, 0.22, 'table'); }
   { const x = MV.loungers[0] + 0.02, z = -5.4, y = 0.405; for (const s of [-1, 1]) B.add(boxG(0.13, 0.008, 0.19), M.mvBookC, mtx(x + s * 0.06, y + 0.025, z, 0, 0.2, s * 0.42)); }
@@ -181,7 +201,9 @@ function mvDeckFurnish(B) { const M = MATS, P = MV.P;
     for (const x of [S.x0 + 0.15, S.x1 - 0.15]) for (const z of [S.z0 + 0.15, S.z1 - 0.15]) { const dx = x < cx ? -1 : 1, dz = z < (S.z0 + S.z1) / 2 ? -1 : 1; B.add(mvDrapeG(0.55, 2.2, 0.95), M.mvVoile, mtx(x + dx * 0.04, 1.12, z + dz * 0.04, 0, Math.atan2(dx, dz) + PI / 4 * (dx * dz), 0)); } }
   // hurricane lanterns on the deck: by the steps, at the sala's front; LED step lights along the deck's front edge
   MV.fl.push(mvHurricane(B, MV.ST.x1 + 0.35, 0, MV.D.z0 + 0.35, 1.3)); MV.fl.push(mvHurricane(B, MV.SALA.x1 + 0.2, 0, MV.SALA.z0 + 0.1, 1.3));
-  for (let x = MV.D.x0 + 0.5; x < MV.D.x1; x += 1.6) if (x < P.x0 - 0.4 || x > P.x1 + 0.4) mvBox(B, M.mvLED, x - 0.04, x + 0.04, -0.07, -0.05, MV.D.z0 - 0.045, MV.D.z0 - 0.041);
+  for (let x = MV.D.x0 + 0.5; x < MV.D.x1; x += 1.6) if (x < P.x0 - 0.4 || x > P.x1 + 0.4) { mvBox(B, M.mvLED, x - 0.04, x + 0.04, -0.07, -0.05, MV.D.z0 - 0.045, MV.D.z0 - 0.041); halo(x, -0.08, MV.D.z0 - 0.07, 0.42, [1, 0.74, 0.42], 3); }
+  // little lights on the front piles just above the water, as in Ollie's night photo
+  for (let x = -9.45; x <= 9.46; x += 2.1) halo(x, MV.WL + 0.32, -6.85 - 0.2, 0.3, [1, 0.72, 0.4], 3);
   // the snorkel kit and flip-flops at the top of the steps
   { const x = MV.ST.x0 - 0.45, z = MV.D.z0 + 0.5; for (const s of [-1, 1]) { B.add(ellG(0.1, 0.012, 0.28, 12, 6), M.mvFin, mtx(x + s * 0.12, 0.012, z + 0.1, 0, 0.3 * s, 0)); B.add(ellG(0.05, 0.035, 0.07, 10, 6), M.mvMask, mtx(x + s * 0.12, 0.04, z + 0.28, 0, 0.3 * s, 0)); }
     B.add(ellG(0.07, 0.03, 0.05, 12, 8), M.mvMask, mtx(x + 0.45, 0.03, z - 0.05)); for (const s of [-1, 1]) { B.add(ellG(0.045, 0.004, 0.012, 10, 4), M.mvCrys, mtx(x + 0.45 + s * 0.035, 0.05, z - 0.1)); }

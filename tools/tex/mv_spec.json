@@ -1,14 +1,178 @@
 {
  "out": "/home/claude/places/src/105_mv_tex_data.js",
  "var": "MV_TEXP",
- "title": "105 MALDIVES PHOTO TILES (a surprise again: no sheets of its own; every tile is copied from another place's data by the spec's copy (tools/tex/mv_spec.json): weathered timber, sand and the palm cut-outs from Paraty; whitewash, the pool lining, linen and the blue weave from Santorini; pale oak from Exeter; cane and sisal from Lisbon; voile from the riad; the fruit plate from Santorini; navy rope from Porto Cervo (tinted to manila at load); the Capri stripe; ivory leather and white bed linen from the Paris suite. The thatch, the net and the prints are canvases made at load)",
- "sheets": [], "tiles": {},
+ "title": "105 MALDIVES PHOTO TILES (Ollie's two sheets (v73): palm thatch, the woven ceiling under it, weathered deck boards, oiled teak, rippled coral sand, coral rubble, aqua glass mosaic, coral stone, a striped reed mat; whitewashed boards, sand canvas, indigo ikat, a seagrass patch and cut-outs (a palm frond, a palm crown, an atoll treeline, a pandanus, a frangipani, re-keyed by tools/tex/mv_extra.py); plus tiles copied from other places by the spec's copy: white plaster and the forest canopy from Paraty; whitewash and the fruit plate from Santorini; pale oak from Exeter; cane from Lisbon; voile from the riad; rope from Porto Cervo (tinted to manila at load); the Capri stripe; ivory leather and bed linen from the Paris suite)",
+ "sheets": [
+  {
+   "file": "/mnt/user-data/uploads/8c42bf00-image.png",
+   "tiles": [
+    "thatchO",
+    "ceilR",
+    "deckW",
+    "teakO",
+    "sandR",
+    "rubble",
+    "mosaic",
+    "coralS",
+    "mat"
+   ],
+   "inset": 10
+  },
+  {
+   "file": "/mnt/user-data/uploads/be61b662-image.png",
+   "tiles": [
+    "cladW",
+    "canvas",
+    "ikat",
+    "frondR",
+    "crownR",
+    "treeR",
+    "pandanR",
+    "frangiR",
+    "grass"
+   ],
+   "inset": 10,
+   "rows": [
+    [
+     0,
+     413
+    ],
+    [
+     406,
+     846
+    ],
+    [
+     840,
+     1254
+    ]
+   ]
+  }
+ ],
+ "tiles": {
+  "thatchO": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "ceilR": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "deckW": {
+   "mode": "seamless",
+   "py": true,
+   "flat": 0.35
+  },
+  "teakO": {
+   "mode": "seamless",
+   "flat": 0.4
+  },
+  "sandR": {
+   "mode": "seamless",
+   "flat": 0.4
+  },
+  "rubble": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "mosaic": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "flat": 0.4
+  },
+  "coralS": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "mat": {
+   "mode": "seamless",
+   "py": true,
+   "flat": 0.35
+  },
+  "cladW": {
+   "mode": "seamless",
+   "px": true,
+   "flat": 0.35
+  },
+  "canvas": {
+   "mode": "seamless",
+   "flat": 0.5
+  },
+  "ikat": {
+   "mode": "seamless",
+   "flat": 0.3
+  },
+  "grass": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "frondR": {
+   "mode": "rawonly"
+  },
+  "crownR": {
+   "mode": "rawonly"
+  },
+  "treeR": {
+   "mode": "rawonly"
+  },
+  "pandanR": {
+   "mode": "rawonly"
+  },
+  "frangiR": {
+   "mode": "rawonly"
+  }
+ },
  "copy": {
-  "timber": ["src/34_paraty_tex_data.js", "timber"], "sand": ["src/34_paraty_tex_data.js", "sand"], "white": ["src/34_paraty_tex_data.js", "white"],
-  "palms": ["src/59_paraty_tex2_data.js", "palms"], "forest": ["src/59_paraty_tex2_data.js", "forest"], "canopy": ["src/59_paraty_tex2_data.js", "canopy"],
-  "wash": ["src/61_st_tex_data.js", "wash"], "poolp": ["src/61_st_tex_data.js", "poolp"], "weave": ["src/61_st_tex_data.js", "weave"], "figs": ["src/61_st_tex_data.js", "figs"],
-  "oak": ["src/66_ro_tex_data.js", "oak"], "cane": ["src/56_ls_tex_data.js", "cane"], "sisal": ["src/56_ls_tex_data.js", "sisal"],
-  "voile": ["src/81_gr_tex_data.js", "voile"], "rope": ["src/53_pc_tex_data.js", "rope"], "stripe": ["src/41_cp_tex_data.js", "stripe"],
-  "leatherI": ["src/86_ge_tex_data.js", "leatherI"], "bedlin": ["src/86_ge_tex_data.js", "bedlin"]
+  "white": [
+   "src/34_paraty_tex_data.js",
+   "white"
+  ],
+  "canopy": [
+   "src/59_paraty_tex2_data.js",
+   "canopy"
+  ],
+  "wash": [
+   "src/61_st_tex_data.js",
+   "wash"
+  ],
+  "figs": [
+   "src/61_st_tex_data.js",
+   "figs"
+  ],
+  "oak": [
+   "src/66_ro_tex_data.js",
+   "oak"
+  ],
+  "cane": [
+   "src/56_ls_tex_data.js",
+   "cane"
+  ],
+  "voile": [
+   "src/81_gr_tex_data.js",
+   "voile"
+  ],
+  "rope": [
+   "src/53_pc_tex_data.js",
+   "rope"
+  ],
+  "stripe": [
+   "src/41_cp_tex_data.js",
+   "stripe"
+  ],
+  "leatherI": [
+   "src/86_ge_tex_data.js",
+   "leatherI"
+  ],
+  "bedlin": [
+   "src/86_ge_tex_data.js",
+   "bedlin"
+  ]
+ },
+ "extra": {
+  "frond": "/tmp/mvtex/x_frond.webp",
+  "crown": "/tmp/mvtex/x_crown.webp",
+  "tree": "/tmp/mvtex/x_tree.webp",
+  "pandan": "/tmp/mvtex/x_pandan.webp",
+  "frangi": "/tmp/mvtex/x_frangi.webp"
  }
 }

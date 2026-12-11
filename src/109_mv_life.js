@@ -4,13 +4,13 @@
 // viewpoints, defineLoc) =====================
 // 19 February (doy 50), lat 5.2, lon 73.1, tz 5: the sun sets about 18:20 a little right of straight ahead, into the ocean beyond the reef.
 const MV_LOOK = [
-  { el: 30, Kn: 0.3, Ti: 0, ex: 0.92, am: 1.0, Gc: 2.5, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.03, 1.0, 0.97], lift: [0.006, 0.006, 0.006], gam: [1, 1, 1], sat: 1.1, con: 1.04, k: 0.42, A: '#e6eef0', B: '#c2dcee', C: '#98c6ee', D: '#5a9ae0', cs: [1, 1, 1] },
+  { el: 30, Kn: 0.3, Ti: 0, ex: 0.97, am: 1.0, Gc: 2.5, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.03, 1.0, 0.97], lift: [0.006, 0.006, 0.006], gam: [1, 1, 1], sat: 1.1, con: 1.04, k: 0.42, A: '#e8f0f4', B: '#c8e2f4', C: '#a4d0f6', D: '#6eaef2', cs: [1, 1, 1] },
   { el: 10, Kn: 0.3, Ti: 0.04, ex: 0.98, am: 1.05, Gc: 3.5, Bw: 0.09, Zr: 0.5, Up: 0.12, gain: [1.05, 1.0, 0.94], lift: [0.008, 0.006, 0.006], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.6, A: '#f4dcb2', B: '#cadcec', C: '#aacaea', D: '#7eaee2', cs: [1.05, 1.0, 0.96] },
-  { el: 3, Kn: 0.2, Ti: 0.14, ex: 1.1, am: 1.2, Gc: 5.0, Bw: 0.09, Zr: 0.55, Up: 0.45, gain: [1.08, 0.99, 0.9], lift: [0.014, 0.007, 0.012], gam: [1, 1, 1], sat: 1.22, con: 1.06, k: 0.84, A: '#ffaa5a', B: '#deb6c4', C: '#c6c2dc', D: '#86a8da', cs: [1.12, 0.92, 0.82] },
-  { el: 0, Kn: 0.18, Ti: 0.22, ex: 1.24, am: 1.4, Gc: 6.5, Bw: 0.08, Zr: 0.6, Up: 0.7, gain: [1.07, 0.98, 0.92], lift: [0.024, 0.007, 0.03], gam: [1, 1, 1], sat: 1.24, con: 1.06, k: 0.92, A: '#ff8638', B: '#de8eaa', C: '#f2a28e', D: '#a4a2d2', cs: [1.18, 0.86, 0.8] },
-  { el: -3, Kn: 0.24, Ti: 0.15, ex: 1.2, am: 1.5, Gc: 3.0, Bw: 0.06, Zr: 0.42, Up: 0.25, gain: [1.03, 0.98, 1.0], lift: [0.012, 0.009, 0.044], gam: [1, 1, 1], sat: 1.18, con: 1.05, k: 0.9, A: '#f08a5e', B: '#6c6eba', C: '#5476c8', D: '#2656ba', cs: [1.1, 0.8, 0.95] },
-  { el: -7, Kn: 0.35, Ti: 0, ex: 1.12, am: 1.5, Gc: 0.6, Bw: 0.05, Zr: 0.36, Up: 0.1, gain: [1.0, 0.99, 1.0], lift: [0.008, 0.01, 0.046], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.9, A: '#a66a72', B: '#24428e', C: '#1e4690', D: '#10388c', cs: [1, 0.9, 1] },
-  { el: -13, Kn: 0.35, Ti: 0, ex: 1.15, am: 1.7, Gc: 0, Bw: 0.03, Zr: 0.4, Up: 0, gain: [1.0, 0.99, 1.0], lift: [0.01, 0.01, 0.03], gam: [1, 1, 1], sat: 1.08, con: 1.08, k: 0.85, A: '#3e3a4c', B: '#121c3c', C: '#101c46', D: '#080f2c', cs: [1, 1, 1] }];
+  { el: 3, Kn: 0.2, Ti: 0.14, ex: 1.2, am: 1.2, Gc: 5.0, Bw: 0.09, Zr: 0.55, Up: 0.45, gain: [1.08, 0.99, 0.9], lift: [0.014, 0.007, 0.012], gam: [1, 1, 1], sat: 1.22, con: 1.06, k: 0.84, A: '#ffaa5a', B: '#deb6c4', C: '#c6c2dc', D: '#86a8da', cs: [1.12, 0.92, 0.82] },
+  { el: 0, Kn: 0.18, Ti: 0.22, ex: 1.38, am: 1.4, Gc: 6.5, Bw: 0.08, Zr: 0.6, Up: 0.7, gain: [1.07, 0.98, 0.92], lift: [0.024, 0.007, 0.03], gam: [1, 1, 1], sat: 1.24, con: 1.06, k: 0.92, A: '#ff8c3c', B: '#e8a0be', C: '#f0aab0', D: '#b4a8dc', cs: [1.18, 0.86, 0.8] },
+  { el: -3, Kn: 0.24, Ti: 0.15, ex: 1.3, am: 1.5, Gc: 3.0, Bw: 0.06, Zr: 0.42, Up: 0.25, gain: [1.03, 0.98, 1.0], lift: [0.012, 0.009, 0.044], gam: [1, 1, 1], sat: 1.18, con: 1.05, k: 0.9, A: '#f08a5e', B: '#6c6eba', C: '#5476c8', D: '#2656ba', cs: [1.1, 0.8, 0.95] },
+  { el: -7, Kn: 0.35, Ti: 0, ex: 1.12, am: 1.5, Gc: 0.6, Bw: 0.05, Zr: 0.36, Up: 0.1, gain: [1.0, 0.99, 1.0], lift: [0.008, 0.01, 0.046], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.9, A: '#a66a72', B: '#2a4c98', C: '#24509a', D: '#163e94', cs: [1, 0.9, 1] },
+  { el: -13, Kn: 0.35, Ti: 0, ex: 1.15, am: 1.7, Gc: 0, Bw: 0.03, Zr: 0.4, Up: 0, gain: [1.0, 0.99, 1.0], lift: [0.01, 0.01, 0.03], gam: [1, 1, 1], sat: 1.08, con: 1.08, k: 0.95, A: '#3a4a78', B: '#1c3678', C: '#183476', D: '#0f2a6a', cs: [1, 1, 1] }];
 const mvLin = h => { const c = new THREE.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; };
 for (const L of MV_LOOK) for (const k of ['A', 'B', 'C', 'D']) if (typeof L[k] === 'string') L[k] = mvLin(L[k]);
 function mvLookAt(el) { const K = MV_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t);
@@ -19,6 +19,7 @@ function mvArtSkyJS(v, pc, L, sd) { if (L.k < 0.001) return pc; const vy = Math.
   const hz = [0, 1, 2].map(c => L.B[c] + (L.A[c] - L.B[c]) * Math.pow(tw, 1.5)), w = clamp(vy / Math.max(L.Bw * 4, 0.05), 0, 1), out = [0, 1, 2].map(c => hz[c] + (L.C[c] - hz[c]) * w);
   return [0, 1, 2].map(c => pc[c] + (out[c] - pc[c]) * L.k); }
 // ---------- the light through the evening ----------
+const _mvGold = new THREE.Color(1.0, 0.7, 0.42);
 function mvEnvPost(el, sd, dt) {
   physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb;
   { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8; SHU.uPhys.value = base * 1.15; }
@@ -45,18 +46,22 @@ function mvEnvPost(el, sd, dt) {
   // a two-day-old moon: a thin crescent following the sun down (it sets about 80 minutes after it), lit by the earthshine; then only the stars
   { const sAz = MV.BEAR + Math.atan2(sd.x, -sd.z) / DEG, mEl = el + 21, md = dirAzEl(sAz - 5, mEl); U.uMoonDir.value.copy(md);
     if (el < -2.5) { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.62, 0.7, 1.0); sunLight.intensity = 0.05 * night * sstep(-3, 4, mEl) + 0.02 * night; } }
+  if (el > -2.5) { const g = 0.45 * sstep(9, 0.5, el), c = sunLight.color, m = Math.max(c.r, c.g, c.b); if (g > 0 && m > 0) c.lerp(_mvGold.clone().multiplyScalar(m), g); }
+  // the night sky: the physical sky goes black once the sun is 18 degrees down; Ollie's night photo has a deep navy sky, so a faint navy dome adds it
+  if (MV.dome) { const k = sstep(-5, -13, el) * (1 - 0.5 * (ENV.cloudK || 0)); MV.dome.material.uniforms.uK.value = k; MV.dome.visible = true; }
   // the villa's lamps follow the engine's light groups (uLightOn: x ceiling lights, y lamps and candles, w deck lanterns)
   const L = U.uLightOn.value, M = MATS, fl = 0.85 + 0.15 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0), td = ENV.tdn || 0;
   if (M.mvBulb) M.mvBulb.emissiveIntensity = 0.15 + 2.4 * Math.max(L.x, L.y * 0.8); if (M.mvShadeW) M.mvShadeW.emissiveIntensity = 0.04 + 1.0 * L.x; if (M.mvShade) M.mvShade.emissiveIntensity = 0.04 + 0.9 * L.y;
   const cand = Math.max(sstep(0.05, 0.3, L.y), sstep(0.05, 0.3, L.w), td); if (M.mvFlame) M.mvFlame.emissiveIntensity = 3.2 * fl * cand; if (M.mvWax) M.mvWax.emissiveIntensity = 0.06 + 0.3 * cand; if (M.mvLantG) M.mvLantG.emissiveIntensity = 0.35 * cand * fl;
   if (M.mvLED) M.mvLED.emissiveIntensity = 0.1 + 2.2 * Math.max(L.w, ENV.villageF || 0);
+  U.uMvEave.value = 0.16 * Math.max(L.w, L.y * 0.6) * sstep(-1.5, -7, el);   // the thatch lit from the deck after dark
   if (MV.dayL) { MV.dayL.intensity = 0.7 * sstep(-5, 8, el); MV.dayB.intensity = 0.45 * sstep(-5, 8, el); }
   // the neighbours' windows, the pools' lights, the lamps under the water, the plankton
-  const dusk = sstep(1, -6, el); if (M.mvWinL) M.mvWinL.emissiveIntensity = 1.3 * dusk; if (M.mvPoolN) M.mvPoolN.emissiveIntensity = 0.5 * sstep(-1, -5, el);
+  const dusk = sstep(1, -6, el); if (M.mvWinL) M.mvWinL.emissiveIntensity = 0.5 * dusk; if (M.mvPoolN) M.mvPoolN.emissiveIntensity = 0.5 * sstep(-1, -5, el);
   U.uMvPoolL.value = 0.9 * sstep(-1.5, -5.5, el); U.uMvNight.value = sstep(-3, -11, el); U.uMvULk.value = 1.0 * sstep(-1, -5, el); if (MV.seaU) MV.seaU.uBio.value = 0.95 * sstep(-6, -12, el);
   // the water's own colour: what it scatters back of the sun and the sky (lagoon and pool)
   { const sy = Math.max(sd.y, 0), si = sunLight.intensity * (el > -2.5 ? sy : 0), Lr = sunLight.color.r * si * 0.55 + hemi.color.r * hemi.intensity * 1.1, Lg = sunLight.color.g * si * 0.55 + hemi.color.g * hemi.intensity * 1.1, Lb = sunLight.color.b * si * 0.55 + hemi.color.b * hemi.intensity * 1.1;
-    U.uMvScat.value.set(0.004 * Lr, 0.05 * Lg, 0.09 * Lb); U.uMvScatP.value.set(0.012 * Lr, 0.07 * Lg, 0.085 * Lb); }
+    const lowK = 1 + 1.6 * sstep(14, 0, el) * sstep(-4, 0, el); U.uMvScat.value.set(0.006 * Lr * lowK, 0.08 * Lg * lowK, 0.075 * Lb * lowK); U.uMvScatP.value.set(0.04 * Lr, 0.26 * Lg, 0.27 * Lb); /* the pool's own light: its shaded half read as a dark hole */ }
   if (MV.tdG) MV.tdG.visible = td > 0.5; if (MV.dayG) MV.dayG.visible = td < 0.5;
 }
 // ---------- boats on the lagoon and the seaplane: each path(t) -> [x, z, heading, speed, hide] (heading 0 = towards -Z) ----------
@@ -116,9 +121,13 @@ function mvCreaturesUpdate(dt) { const t = ENV.time || 0, el = ENV.el;
   if (MV.storm) { const S = MV.st || (MV.st = { next: t + rnd(20, 40), f: [] }), dark = sstep(-5, -9, el); if (t > S.next && dark > 0.01) { const n = rndi(2, 5); let tt = t; for (let k = 0; k < n; k++) { tt += rnd(0.05, 0.25); S.f.push([tt, rnd(0.4, 1)]); } S.next = t + rnd(18, 70); S.thunder = t + rnd(9, 15); }
     let v = 0; S.f = S.f.filter(q => t < q[0] + 0.25); for (const q of S.f) if (t >= q[0]) v = Math.max(v, q[1] * Math.exp(-(t - q[0]) * 14)); MV.storm.material.opacity = v * 0.55 * dark; } }
 // ---------- after the merge: daylight fills, the mirror, the lamps under the water, the reflections, the boats ----------
+function mvNightDome() { const g = new THREE.SphereGeometry(15000, 48, 24), m = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide, toneMapped: false,
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform float uK; varying vec3 vD; void main(){ float vy = vD.y; float up = smoothstep(-0.005, 0.02, vy); vec3 c = mix(vec3(0.06, 0.17, 0.38), vec3(0.03, 0.1, 0.27), pow(clamp(vy, 0.0, 1.0), 0.6)); gl_FragColor = vec4(c * uK * up * 0.85, 1.0); }' });
+  const d = new THREE.Mesh(g, m); d.frustumCulled = false; d.renderOrder = -10; d.name = 'mvDome'; d.userData.noEnv = true; scene.add(d); MV.dome = d; }
 function mvAfterMerge() {
   MV.dayL = new THREE.PointLight(0xf2f6f6, 0, 9, 1.4); MV.dayL.position.set(0, 2.4, 2.0); scene.add(MV.dayL); MV.dayB = new THREE.PointLight(0xf2f6f6, 0, 8, 1.4); MV.dayB.position.set(0, 2.5, 6.4); scene.add(MV.dayB);
-  mvBoats();
+  mvBoats(); mvNightDome();
   MV.mir = kitMirror(scene.getObjectByName('static:mvMirror'), [-3.9, 1.65, 9.75], { far: 10, every: 12, res: 256 }); if (MV.mir) MV.mir.update(true);
   const UL = SHU.uMvUL.value; UL[0].set(1.5, MV.WL - 0.6, -7.6, 1.0); UL[1].set(-3.4, MV.WL - 0.4, -10.4, 0.9); UL[2].set(11.1, MV.WL - 0.5, -4.4, 0.8); UL[3].set(0, MV.WL - 0.3, 1.7, 0.75);
   if (MV.restaurant) hitBox('The restaurant', MV.restaurant[0], MV.restaurant[1], MV.restaurant[2], 30, 10, 24, 'mvDrums');
@@ -126,6 +135,7 @@ function mvAfterMerge() {
   MV.fansOn = true; MV.ready = true; }
 function mvUpdate(dt) {
   mvBoatsUpdate(dt); mvFishUpdate(dt); mvCreaturesUpdate(dt); if (MV.landR) seaReflStep(MV.landR);
+  if (MV.dome) camera.getWorldPosition(MV.dome.position);
   if (MV.fanG && MV.fansOn) for (const [i, g] of MV.fanG.entries()) g.rotation.y -= dt * (2.6 + i * 0.3);
   { const cp = camera.position; if (MV.mir && cp.z > 8.4 && cp.z < 12.2 && Math.abs(cp.x) < 4.6) MV.mir.update(); }
   if (MV.auto && !ENV.sunset && ENV.hour > 22.6) ENV.rate = 0;
