@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Places Lab</title>
+<meta name="claude:search" content="A test page for the Places VR app: short headset checks, listening comparisons between current and candidate sounds, and a phone check. Each answer is a tap or a star rating and saves itself. Dark, compact checklist with play buttons.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1d1c;--band:#142826;--card:#1a3331;--ink:#f1ece2;--mute:#a9b7b2;--line:#2c4a47;--acc:#ff8a5c;--ok:#7fd1a8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1}button,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#20403d;cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:#1b0f08;font-weight:600}
+a{color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:28px 18px 18px;max-width:880px;margin:auto}
+header h1{font-size:42px;font-weight:800}
+header p{margin:8px 0 0;color:var(--mute);max-width:62ch}
+#bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:16px}
+#prog{flex:1 1 220px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--ok)}
+#save{font-size:14px;color:var(--mute)}
+</style>
+<header>
+<h1>Places Lab</h1>
+<p>Test round 1, 11 December. About fifteen minutes in all: a few minutes in the headset, a listening round with headphones, and one run on your phone. Every tap saves itself; I read the answers from here, so there's nothing to copy or send.</p>
+<div id="bar"><div id="prog"><i></i></div><span id="pn">0 of 15 done</span><span id="save">Connecting…</span></div>
+</header>
+
+<style>
+section{background:var(--band);border-top:1px solid var(--line)}
+section>div{max-width:880px;margin:auto;padding:22px 18px 26px}
+section h2{font-size:28px;font-weight:800}
+section .lead{color:var(--mute);margin:6px 0 14px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:12px 0}
+.it h3{font-size:19px;font-weight:600;display:flex;gap:10px;align-items:baseline}
+.it h3 b{color:var(--acc);font-weight:800;min-width:1.4em}
+.it.done h3::after{content:"done";margin-left:auto;font-size:13px;color:var(--ok);font-weight:600}
+.it p{margin:6px 0 0;color:var(--mute)}.it ol{margin:8px 0 0;padding-left:22px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}.row>span{flex-basis:100%;color:var(--mute);font-size:15px}
+select{min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#20403d}
+.stars button{min-width:44px;padding:8px 0}
+.use{font-size:14px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mute);min-height:32px}
+textarea{width:100%;font:13px/1.4 ui-monospace,monospace;background:#0c1716;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px}
+.note{width:100%;min-height:70px;font:16px/1.4 Figtree,system-ui,sans-serif}
+.res{font-size:15px;margin-top:8px;color:var(--ok)}
+.here{color:var(--acc);font-size:14px;font-weight:600}
+</style>
+
+<section id="hmd"><div>
+<h2>In the headset</h2>
+<p class="lead">On the Quest, in this page. About six minutes. <span class="here" data-dev="quest"></span></p>
+
+<div class="it" id="it-perf-hmd">
+<h3><b>1</b>Performance test in three places</h3>
+<ol>
+<li><a href="https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi">Open Places</a> and enter VR in Santorini, sitting at the table.</li>
+<li>On the panel: Settings, then Performance test, then Run test. Keep still for about 70 seconds until it says Complete.</li>
+<li>Do the same in Lyngen (in the tub) and in the Eiffel suite (on the terrace).</li>
+</ol>
+<p>The reports reach me straight from Places. From now on Places also notes its frame rate whenever you're in a place in the headset, so ordinary use counts too.</p>
+<div class="row"><button data-done="perf-hmd">I've done all three</button></div>
+</div>
+
+<div class="it" id="it-r7-mv">
+<h3><b>2</b>Stereo drawing test</h3>
+<p>Measures whether drawing both eyes at once (multiview) would help Places. Takes ten seconds; keep this page in view.</p>
+<div class="row"><button id="mv-run">Run test</button><button id="mv-copy" hidden>Copy</button></div>
+<div class="res" id="mv-res"></div>
+<details><summary>Report</summary><textarea id="mv-report" rows="9" readonly></textarea></details>
+<canvas id="mv-cv" width="512" height="512" style="width:1px;height:1px"></canvas>
+</div>
+
+<div class="it" id="it-r7-qp">
+<h3><b>3</b>Sharper panel text</h3>
+<p>Enter VR and stay seated. Two copies of the same small text appear ahead: left drawn the way the Places panel is today, right as a separate sharp layer. Pinch a few times; it ends by itself after 35 seconds.</p>
+<div class="row"><button id="qp-start">Enter VR</button><button id="qp-copy" hidden>Copy</button></div>
+<div class="row"><span>Which text looked sharper?</span><select id="qp-rating"><option>Not tested</option><option>Right / quad</option><option>Left / projection</option><option>Same</option><option>One or both missing</option></select></div>
+<details><summary>Report</summary><textarea id="qp-report" rows="9" readonly></textarea></details>
+<canvas id="qp-cv" style="width:1px;height:1px"></canvas>
+</div>
+<textarea class="note" data-note="hmd" placeholder="Anything else you noticed in the headset (optional)"></textarea>
+</div></section>
+
+<section id="ears"><div>
+<h2>Listening</h2>
+<p class="lead">Headphones, phone or Quest. About eight minutes. Each pair is matched for loudness. <b>Now</b> is the sound Places makes today; <b>New</b> is ChatGPT's candidate. <span class="here" data-dev="phone"></span></p>
+<div id="pairs"></div>
+<h2 style="font-size:22px;margin-top:22px">Rooms</h2>
+<p class="lead">The same footsteps, dry and then with each room's echo. Does it sound like that room?</p>
+<div id="rooms"></div>
+<details id="morewrap"><summary style="font-size:18px;color:var(--ink)">More new sounds (optional, rate any you like)</summary><div id="more"></div></details>
+<textarea class="note" data-note="ears" placeholder="Anything else about the sounds (optional)"></textarea>
+</div></section>
+
+<section id="phone"><div>
+<h2>On your phone</h2>
+<p class="lead">Two minutes, in portrait.</p>
+<div class="it" id="it-perf-phone">
+<h3><b>1</b>Performance test on the phone</h3>
+<ol><li><a href="https://claude.ai/artifact/5V6dhR1MdvZWYfJGmwBcRi">Open Places</a> in Santorini.</li><li>More, then Performance test. Hold the phone still for about a minute until the report shows.</li></ol>
+<div class="row"><button data-done="perf-phone">Done</button></div>
+</div>
+</div></section>
+
+<script>
+/*@RD_SOUND@*/
+</script>
+<script>
+/*@RD_ACOUSTICS@*/
+</script>
+<script>
+// Places' current sound events, copied from src/18_kit.js at build time, run in an offline context for the "Now" side.
+var SND = {};
+/*@KIT_SOUNDS@*/
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DEV = (() => { const u = navigator.userAgent; const q = u.match(/Quest[ \w]*?(?=[;)])/); return q ? q[0] : /Android/.test(u) ? 'Android' : /iPhone|iPad/.test(u) ? 'iOS' : 'desktop'; })();
+document.querySelectorAll('[data-dev]').forEach(e => { if ((e.dataset.dev === 'quest' && /Quest/.test(DEV)) || (e.dataset.dev === 'phone' && /Android|iOS/.test(DEV))) e.textContent = 'You’re on it now.'; });
+
+// ---------- answers: the artifact's db (answers/<id>), localStorage as a fallback ----------
+let db = null; const ans = {}, timers = {};
+const QUICK = ['perf-hmd', 'r7-mv', 'r7-qp', 'bell', 'peal', 'gull', 'owl', 'jet', 'moped', 'room-cave', 'room-library', 'room-courtyard', 'room-bathroom', 'room-bedroom', 'perf-phone'];
+function isDone(id) { const a = ans[id]; if (!a) return false; return !!(a.done || a.rating || a.choice || a.report); }
+function paint() {
+  let n = 0; for (const id of QUICK) if (isDone(id)) n++;
+  $('pn').textContent = n + ' of ' + QUICK.length + ' done'; $('prog').firstElementChild.style.width = (100 * n / QUICK.length) + '%';
+  document.querySelectorAll('.it[id^="it-"]').forEach(el => { const id = el.id.slice(3), a = ans[id] || {}; el.classList.toggle('done', isDone(id));
+    el.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', a.choice === b.dataset.c));
+    el.querySelectorAll('[data-r]').forEach(b => b.classList.toggle('on', a.rating >= +b.dataset.r));
+    el.querySelectorAll('[data-done]').forEach(b => b.classList.toggle('on', !!a.done)); });
+  document.querySelectorAll('[data-note]').forEach(t => { const a = ans['note-' + t.dataset.note]; if (a && document.activeElement !== t && a.text !== undefined) t.value = a.text; });
+  const r = ans['r7-qp']; if (r && r.rating && $('qp-rating').value !== r.rating) $('qp-rating').value = r.rating;
+}
+function save(id, patch) {
+  ans[id] = Object.assign({}, ans[id] || {}, patch, { at: new Date().toISOString(), device: DEV }); paint();
+  try { localStorage.setItem('places-lab-1', JSON.stringify(ans)); } catch (e) { }
+  if (!db) return; clearTimeout(timers[id]); timers[id] = setTimeout(() => { db.doc('answers/' + id).set(JSON.parse(JSON.stringify(ans[id]))).catch(() => { $('save').textContent = 'Saving failed: answers kept on this device'; }); }, 500);
+}
+window.labHubSave = save;
+try { Object.assign(ans, JSON.parse(localStorage.getItem('places-lab-1') || '{}')); } catch (e) { }
+paint();
+(async () => {
+  const t = setTimeout(() => { if (!db) $('save').textContent = 'Saving on this device only'; }, 10000);
+  try { if (window.claude && claude.use) db = await claude.use('db'); } catch (e) { db = null; }
+  clearTimeout(t);
+  if (!db) { $('save').textContent = 'Saving on this device only'; return; }
+  $('save').textContent = 'Answers save automatically';
+  db.collection('answers').onSnapshot(s => { for (const d of s.docs) { const v = d.data(); const mine = ans[d.id]; if (!mine || !mine.at || (v.at && v.at >= mine.at)) ans[d.id] = Object.assign({}, v); } paint(); }, () => { $('save').textContent = 'Saving on this device only'; });
+})();
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const it = b.closest('.it'); const id = it && it.id.slice(3);
+  if (b.dataset.done) save(b.dataset.done, { done: true });
+  else if (b.dataset.c && id) save(id, { choice: b.dataset.c });
+  else if (b.dataset.r && id) save(id, { rating: +b.dataset.r });
+});
+document.querySelectorAll('[data-note]').forEach(t => t.addEventListener('input', () => save('note-' + t.dataset.note, { text: t.value })));
+
+// ---------- sounds ----------
+let AC = null, master = null, cur = null; const BUF = {}, ROOM = {};
+function ac() { if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 0.9; master.connect(AC.destination); } if (AC.state === 'suspended') AC.resume(); return AC; }
+const mkBuf = (sr, n, ch) => new AudioBuffer({ length: n, sampleRate: sr, numberOfChannels: ch || 1 });
+function noiseBufs() { if (SND.noise) return; const sr = 48000, len = sr * 4, nb = mkBuf(sr, len), pb = mkBuf(sr, len), nd = nb.getChannelData(0), pd = pb.getChannelData(0); let b0 = 0, b1 = 0, b2 = 0;
+  for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; nd[i] = w; b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526; pd[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2; } SND.noise = nb; SND.pink = pb; }
+async function renderNow(fn, dur, from, to) { noiseBufs(); const c = new OfflineAudioContext(1, Math.ceil(48000 * dur), 48000); const g = c.createGain(); g.connect(c.destination); fn(c, g, 0.05); let b = await c.startRendering();
+  if (from !== undefined) { const s = Math.floor(from * 48000), e = Math.floor(to * 48000), o = mkBuf(48000, e - s), d = o.getChannelData(0), a = b.getChannelData(0); for (let i = 0; i < e - s; i++) d[i] = a[s + i] * Math.min(1, i / 9600, (e - s - 1 - i) / 24000); b = o; } return b; }
+function renderNew(kind, variant, seed) { const p = rdSoundPCM(kind, { variant, seed }); const b = mkBuf(p.sampleRate, p.samples.length); b.copyToChannel(p.samples, 0); return b; }
+function gainFor(b) { // match on the loudest 400 ms (short-term RMS) to -20 dBFS, keep the peak under 0.9
+  const d = b.getChannelData(0), w = Math.floor(b.sampleRate * 0.4); let best = 1e-9, peak = 1e-9, acc = 0;
+  for (let i = 0; i < d.length; i++) { acc += d[i] * d[i]; if (i >= w) acc -= d[i - w] * d[i - w]; if (i >= w - 1) best = Math.max(best, acc / w); peak = Math.max(peak, Math.abs(d[i])); }
+  return Math.min(0.1 / Math.sqrt(best), 0.9 / peak); }
+function stop() { if (cur) { try { cur.s.stop(); } catch (e) { } cur.b && cur.b.classList.remove('on'); cur = null; } }
+async function play(btn, key, make, route) {
+  const c = ac(); if (cur && cur.b === btn) { stop(); return; } stop(); btn.classList.add('on'); const lab = btn.textContent; if (!BUF[key]) { btn.textContent = 'Making…'; await new Promise(r => setTimeout(r, 30)); try { BUF[key] = await make(); } catch (e) { btn.textContent = 'Failed'; console.error(e); return; } btn.textContent = lab; }
+  const b = BUF[key], s = c.createBufferSource(), g = c.createGain(); s.buffer = b; g.gain.value = gainFor(b); s.connect(g); g.connect(route ? route() : master); s.start(); cur = { s, b: btn }; s.onended = () => { if (cur && cur.s === s) { btn.classList.remove('on'); cur = null; } };
+  const it = btn.closest('.it'); if (it) { const id = it.id.slice(3), a = ans[id] || {}, p = Object.assign({}, a.plays || {}); p[btn.dataset.p] = (p[btn.dataset.p] || 0) + 1; ans[id] = Object.assign({}, a, { plays: p }); }
+}
+const STARS = q => '<div class="row stars"><span>' + q + '</span>' + [1, 2, 3, 4, 5].map(n => '<button data-r="' + n + '" aria-label="' + n + ' of 5">' + n + '</button>').join('') + '</div>';
+// pairs: the "now" sound from Places' kit, the "new" one from rd/R4
+const PAIRS = [
+  { id: 'bell', t: 'Church bell, one strike', use: 'Lyngen, Paraty, the library, Exeter, Lisbon, Venice, Zermatt', now: [(c, g, t) => kitBell(c, g, t, 330, 1, 2.4, 0.5), 7], neu: ['bell', 'single', 'frequency', 330] },
+  { id: 'peal', t: 'Bells: three strikes', use: 'On the hour; Venice’s Ave Maria. Now: one bell tolling. New: a three-bell peal', now: [(c, g, t) => kitBell(c, g, t, 330, 3, 2.35, 0.5), 9], neu: ['bell', 'peal', 'frequency', 330] },
+  { id: 'gull', t: 'Herring gull', use: 'Lisbon, Exeter, Capri, Venice', now: [(c, g, t) => { kitGull(c, g, t, 0.5); kitGull(c, g, t + 2.6, 0.5); }, 6], neu: ['bird', 'herring-gull'] },
+  { id: 'owl', t: 'Tawny owl', use: 'The country house, the library', now: [(c, g, t) => { kitOwl(c, g, t, 0.5); kitOwl(c, g, t + 4, 0.5); }, 8], neu: ['bird', 'tawny-owl'] },
+  { id: 'jet', t: 'Jet high overhead', use: 'Lisbon, the Maldives, Exeter', now: [(c, g, t) => kitJet(c, g, t, 0.5), 29, 8, 20], neu: ['jet', 'overhead'] },
+  { id: 'moped', t: 'Moped passing', use: 'The riad, Santorini, the Eiffel avenue', now: [(c, g, t) => kitMoped(c, g, t, null, 9, 0.5), 10], neu: ['moped', 'slow'] }
+];
+$('pairs').innerHTML = PAIRS.map((p, i) => '<div class="it" id="it-' + p.id + '"><h3><b>' + (i + 1) + '</b>' + p.t + '</h3><p class="use">' + p.use + '</p><div class="row"><button data-p="now">▶ Now</button><button data-p="new">▶ New</button><button data-p="new2">▶ New, another take</button></div><div class="row"><span>Which is better?</span><button data-c="now">Now</button><button data-c="same">About the same</button><button data-c="new">New</button></div>' + STARS('How real is New?') + '</div>').join('');
+for (const p of PAIRS) { const el = $('it-' + p.id), [kind, variant, k, f] = p.neu, mk = seed => () => { if (!k) return renderNew(kind, variant, seed); const q = rdSoundPCM(kind, { variant, seed, [k]: f }); const b = mkBuf(q.sampleRate, q.samples.length); b.copyToChannel(q.samples, 0); return b; };
+  el.querySelector('[data-p=now]').onclick = e => play(e.currentTarget, p.id + ':now', () => renderNow(...p.now));
+  el.querySelector('[data-p=new]').onclick = e => play(e.currentTarget, p.id + ':new', mk(12));
+  el.querySelector('[data-p=new2]').onclick = e => play(e.currentTarget, p.id + ':new2', mk(37)); }
+const ROOMS = [['cave', 'Santorini’s cave suite'], ['library', 'The Lake Library'], ['courtyard', 'The riad’s courtyard'], ['bathroom', 'A tiled bathroom'], ['bedroom', 'A hotel bedroom (Exeter)']];
+$('rooms').innerHTML = ROOMS.map(([r, t], i) => '<div class="it" id="it-room-' + r + '"><h3><b>' + (i + 7) + '</b>' + t + '</h3><div class="row"><button data-p="dry">▶ Dry</button><button data-p="room">▶ In the room</button></div>' + STARS('Sounds like that room?') + '</div>').join('');
+const steps = () => renderNew('footsteps', 'stone', 12);
+for (const [r] of ROOMS) { const el = $('it-room-' + r);
+  el.querySelector('[data-p=dry]').onclick = e => play(e.currentTarget, 'steps', steps);
+  el.querySelector('[data-p=room]').onclick = e => play(e.currentTarget, 'steps', steps, () => { if (!ROOM[r]) ROOM[r] = rdRoomBus(AC, master, r, { wet: 0.45 }); return ROOM[r].input; }); }
+const MORE = [['surf', 'gentle', 'Surf, gentle', 'Paraty, the Maldives'], ['surf', 'breaking', 'Surf, breaking', 'Paraty'], ['fire', 'hearth', 'Fire in a hearth', 'Country house, Zermatt, Eiffel suite'], ['fire', 'embers', 'Fire, embers', 'Lyngen’s stove'],
+  ['rain', 'roof', 'Rain on a roof', ''], ['rain', 'glass', 'Rain on glass', ''], ['rain', 'leaves', 'Rain on leaves', ''], ['rain', 'canvas', 'Rain on canvas', ''], ['car', 'slow', 'Car passing, slow', 'Exeter, Lisbon'], ['car', 'fast', 'Car passing, fast', 'The Eiffel avenue'],
+  ['bird', 'swift', 'Swifts', 'The riad, the Eiffel suite'], ['bird', 'blackbird', 'Blackbird', 'The country house, the library'], ['bird', 'robin', 'Robin', 'The country house'], ['bird', 'rook', 'Rooks', 'The country house'], ['bird', 'tengmalms-owl', 'Tengmalm’s owl', 'Lyngen'],
+  ['insect', 'mediterranean-cicada', 'Cicadas', 'Santorini, Capri'], ['insect', 'field-cricket', 'Field cricket', 'The riad, Santorini at night'], ['wind', 'pine', 'Wind in pines', 'Capri, Porto Cervo'], ['wind', 'palm', 'Wind in palms', 'Paraty, the Maldives'],
+  ['crowd', 'distant', 'Distant crowd', 'The Trocadéro, Paris'], ['tableware', 'glass', 'Glasses', 'Café tables'], ['tableware', 'cutlery', 'Cutlery', 'Café tables'], ['footsteps', 'gravel', 'Footsteps on gravel', ''], ['footsteps', 'wood', 'Footsteps on wood', '']];
+$('more').innerHTML = MORE.map(([k, v, t, u]) => '<div class="it" id="it-x-' + k + '-' + v + '"><h3>' + t + '</h3>' + (u ? '<p class="use">' + u + '</p>' : '') + '<div class="row"><button data-p="new">▶ Play</button><button data-p="new2">▶ Another take</button></div>' + STARS('How real?') + '</div>').join('');
+for (const [k, v] of MORE) { const el = $('it-x-' + k + '-' + v); el.querySelector('[data-p=new]').onclick = e => play(e.currentTarget, k + v + '1', () => renderNew(k, v, 12)); el.querySelector('[data-p=new2]').onclick = e => play(e.currentTarget, k + v + '2', () => renderNew(k, v, 37)); }
+}
+</script>
+<script>
+// R7 stereo drawing test (rd/R7/multiview.html), ids prefixed mv-
+{
+/*@MV@*/
+}
+</script>
+<script>
+// R7 quad-layer panel test (rd/R7/quad-panel.html), ids prefixed qp-
+{
+/*@QP@*/
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Places R7 · quad panel</title><style>body{background:#142126;color:#eee;font:16px system-ui;max-width:650px;margin:auto;padding:18px}button,textarea,select{font:inherit;padding:12px;margin:6px 0}textarea{width:100%;box-sizing:border-box}canvas{width:1px;height:1px}</style>
+<h1>Quest panel clarity test</h1><p>Stay seated. In VR, compare the identical small text on the left (rendered in the eye buffer) and right (compositor layer). Pinch your fingers several times. The test ends automatically after 35 seconds, or exit via the Quest menu.</p><button id="start">Enter VR</button><button id="copy">Copy report</button><label>Which panel was sharper? <select id="rating"><option>Not tested</option><option>Right / quad</option><option>Left / projection</option><option>Same</option><option>One or both missing</option></select></label><textarea id="report" rows="18" readonly></textarea><canvas id="cv"></canvas>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),lines=['Places R7 quad test',navigator.userAgent,'Secure context: '+isSecureContext];
+function show(){ $('report').value=lines.concat('Clarity: '+$('rating').value).join('\n');}
+$('rating').onchange=show;$('copy').onclick=async()=>{show();$('report').select();try{await navigator.clipboard.writeText($('report').value);}catch(e){document.execCommand('copy');}};
+function summary(a){if(!a.length)return '-';const s=a.slice().sort((x,y)=>x-y);return 'n='+s.length+' median='+s[Math.floor(s.length/2)].toFixed(2)+' p95='+s[Math.floor((s.length-1)*.95)].toFixed(2);}
+$('start').onclick=async()=>{
+ const btn=$('start');btn.disabled=true;let session,gl,clean=[],finished=false,stats=[],pinches=0,joints=0,frames=0,missing=0,near=[];
+ try{
+  if(!navigator.xr||!isSecureContext)throw Error('WebXR requires a secure HTTPS origin');
+  // Request synchronously from the user's click, not after an await.
+  session=await navigator.xr.requestSession('immersive-vr',{requiredFeatures:['layers'],optionalFeatures:['hand-tracking']});
+  gl=$('cv').getContext('webgl2',{xrCompatible:true,alpha:true,antialias:false});if(!gl)throw Error('WebGL2 unavailable');await gl.makeXRCompatible();
+  if(!window.XRWebGLBinding)throw Error('XRWebGLBinding missing');
+  const space=await session.requestReferenceSpace('viewer'),binding=new XRWebGLBinding(session,gl);
+  const projection=binding.createProjectionLayer({textureType:'texture',colorFormat:gl.RGBA8,scaleFactor:1});
+  const quad=binding.createQuadLayer({space,transform:new XRRigidTransform({x:.27,y:0,z:-.85}),width:.48,height:.30,viewPixelWidth:1024,viewPixelHeight:640,layout:'mono',textureType:'texture',isStatic:true,colorFormat:gl.RGBA8});
+  session.updateRenderState({layers:[projection,quad]});
+  lines.push('Layers created; frameRate '+(session.frameRate??'unknown')+'; supported '+Array.from(session.supportedFrameRates||[]).join(','));
+  lines.push('Projection size '+projection.textureWidth+'x'+projection.textureHeight+'; quad '+quad.viewPixelWidth+'x'+quad.viewPixelHeight);
+  const old=projection.fixedFoveation;lines.push('Initial foveation '+old);
+  const own=(k,o)=>{clean.push([k,o]);return o;};
+  const framebuffer=own('Framebuffer',gl.createFramebuffer()),tex=own('Texture',gl.createTexture()),vao=own('VertexArray',gl.createVertexArray());
+  gl.bindVertexArray(vao);const cv=document.createElement('canvas');cv.width=1024;cv.height=640;const ctx=cv.getContext('2d');
+  ctx.fillStyle='#16262c';ctx.fillRect(0,0,1024,640);ctx.strokeStyle='#8baaa6';ctx.lineWidth=4;ctx.strokeRect(12,12,1000,616);
+  ctx.fillStyle='#fff';ctx.font='48px sans-serif';ctx.fillText('Places · Settings',42,80);
+  [32,26,22,18,14,12].forEach((size,i)=>{ctx.font=size+'px sans-serif';ctx.fillText(size+' px   Viewpoints · Time & weather · Surface depth',42,155+i*67);});
+  for(let i=0;i<70;i++){ctx.fillStyle=i%2?'#fff':'#16262c';ctx.fillRect(44+i*4,565,4,36);}
+  gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cv);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  function shader(type,src){const s=own('Shader',gl.createShader(type));gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+  const p=own('Program',gl.createProgram());gl.attachShader(p,shader(gl.VERTEX_SHADER,'#version 300 es\nuniform mat4 proj,view;uniform bool full;out vec2 uv;void main(){vec2 v=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=v;gl_Position=full?vec4(v*2.-1.,0.,1.):proj*view*vec4((v.x-.5)*.48-.27,(v.y-.5)*.30,-.85,1.);}'));
+  gl.attachShader(p,shader(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;uniform sampler2D panel;in vec2 uv;out vec4 color;void main(){if(any(greaterThan(uv,vec2(1.))))discard;color=texture(panel,uv);}'));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+  const full=gl.getUniformLocation(p,'full'),proj=gl.getUniformLocation(p,'proj'),view=gl.getUniformLocation(p,'view');gl.uniform1i(gl.getUniformLocation(p,'panel'),0);
+  function draw(sub,all,v){
+   gl.bindFramebuffer(gl.FRAMEBUFFER,framebuffer);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,sub.colorTexture,0);
+   if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('layer framebuffer incomplete');
+   const q=sub.viewport;gl.viewport(q.x,q.y,q.width,q.height);gl.enable(gl.SCISSOR_TEST);gl.scissor(q.x,q.y,q.width,q.height);gl.clearColor(.025,.04,.05,1);gl.clear(gl.COLOR_BUFFER_BIT);
+   gl.uniform1i(full,all?1:0);if(v){gl.uniformMatrix4fv(proj,false,v.projectionMatrix);gl.uniformMatrix4fv(view,false,v.transform.inverse.matrix);}gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  const stages=[0,.25,.5],rows=stages.map(f=>({f,actual:null,dt:[]}));let stage=-1,t0=null,prev=null,uploaded=false;
+  session.addEventListener('select',()=>pinches++);
+  function report(reason){if(finished)return;finished=true;lines.push('End: '+reason,'Frames '+frames+', missing pose '+missing,'Hand joint pairs '+joints+', select events '+pinches,'Pinch tip separation mm: '+summary(near));for(const row of rows)lines.push('Fov requested '+row.f+' actual '+row.actual+' frame ms '+summary(row.dt));show();}
+  session.addEventListener('end',()=>{report('session ended');if(gl){gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(null);gl.bindVertexArray(null);for(const [k,o] of clean.reverse())gl['delete'+k](o);}btn.disabled=false;},{once:true});
+  function frame(t,f){
+   try{if(t0===null)t0=t;const elapsed=t-t0;if(elapsed>=35000){if(typeof old==='number')projection.fixedFoveation=old;report('35s complete');session.end();return;}
+    const k=Math.min(2,Math.floor(elapsed/10000));if(k!==stage){stage=k;prev=null;try{projection.fixedFoveation=stages[k];}catch(e){}rows[k].actual=projection.fixedFoveation??null;}
+    const pose=f.getViewerPose(space);if(pose){frames++;if(prev!==null&&elapsed-k*10000>1000)rows[k].dt.push(t-prev);prev=t;
+     gl.useProgram(p);gl.bindVertexArray(vao);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);
+     for(const v of pose.views)draw(binding.getViewSubImage(projection,v),false,v);
+     if(!uploaded||quad.needsRedraw){draw(binding.getSubImage(quad,f),true);uploaded=true;}
+     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.disable(gl.SCISSOR_TEST);
+     for(const input of session.inputSources){if(!input.hand||!f.getJointPose)continue;const a=f.getJointPose(input.hand.get('thumb-tip'),space),b=f.getJointPose(input.hand.get('index-finger-tip'),space);if(a&&b){joints++;const x=a.transform.position,y=b.transform.position,d=1000*Math.hypot(x.x-y.x,x.y-y.y,x.z-y.z);if(d<30)near.push(d);}}
+    }else{missing++;prev=null;}
+    const e=gl.getError();if(e!==gl.NO_ERROR)throw Error('GL error 0x'+e.toString(16));session.requestAnimationFrame(frame);
+   }catch(e){report(e.message);session.end().catch(()=>{});}
+  }
+  session.requestAnimationFrame(frame);
+ }catch(e){lines.push('Error: '+e.message);show();if(session)try{await session.end();}catch(e){}btn.disabled=false;}
+};
+show();
+</script></html>

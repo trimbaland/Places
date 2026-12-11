@@ -69,6 +69,7 @@ function rdPerfInstall() {
     try { ENV.rate=R.rate;ENV.sunset=R.sunset;ENV.sunMode=R.sunMode; }catch(e){R.notes.push('time restore failed');}
     if(R.xr && XR.on && R.fov!==null && currentFov()!==null)xrSetFov(R.fov);
     S.last=R;S.report=format(R,reason);
+    if(typeof labSave==='function')labSave('perf',labS().sid+'_'+R.place+'_'+Date.now().toString(36),{place:R.place,xr:!!R.xr,reason,report:S.report}); // v75: Claude reads it from the db
     refresh();if(!XR.on)showReport();
     return S.report;
   }

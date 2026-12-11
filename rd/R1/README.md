@@ -1,4 +1,5 @@
 # R1 — Device performance probe
+**Claude v75: live since v69; reports now save themselves to Places' db (`perf/`), and headset visits log frame rate per place (`smooth/`, `src/18_lab_log.js`).**
 **Status: Needs Ollie (lab Worker branch switch); browser/device gate outstanding.** Source and lifecycle tests committed, not production-ready. Base main 389a194 (latest when work began); no place edits.
 
 ## Install and API

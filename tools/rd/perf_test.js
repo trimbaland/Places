@@ -13,11 +13,11 @@ function fixture(xr,search='?rdperf=1'){
  const window={modeUpdate(){},resTick(){},xrFoveate(){},seaReflStep(){sea.u.uLandK.value=1},placeSwap(){LOC.id='capri'},xrEnd(){XR.on=false},xuiLayout(){XUI.btns=[]},xuiPress(){},xuiDraw(){}};
  window.step=()=>{window.modeUpdate();window.resTick();window.xrFoveate();window.seaReflStep(sea);renderer.shadowMap.render();info.render.calls+=12;info.render.triangles+=420;};
  const vec={clone(){return this},toArray(){return [0,1.6,0]}};
- const args={window,document,location:{search},URLSearchParams:class{constructor(s){this.s=s}has(k){return this.s.includes(k)}},performance:{now:()=>t},navigator:{},renderer,XR,VR:{active:false},LOC,SHU,ROOMS,ENV,XUI,QUALITY:{level:'high'},camera:{position:vec,quaternion:vec},STAGE_TIMES:[['load',100]],seaReflOn:()=>true,xrSetFov:v=>layer.fixedFoveation=v,closeSheets(){}};
+ const args={window,document,location:{search},URLSearchParams:class{constructor(s){this.s=s}has(k){return this.s.includes(k)}get(k){const m=this.s.match(new RegExp('[?&]'+k+'=([^&]*)'));return m?m[1]:null}},performance:{now:()=>t},navigator:{},renderer,XR,VR:{active:false},LOC,SHU,ROOMS,ENV,XUI,QUALITY:{level:'high'},camera:{position:vec,quaternion:vec},STAGE_TIMES:[['load',100]],seaReflOn:()=>true,xrSetFov:v=>layer.fixedFoveation=v,closeSheets(){}};
  const api=new Function(...Object.keys(args),src+'\nrdPerfInstall();return window.__rdPerf;')(...Object.values(args));
  return {api,info,renderer,window,ENV,SHU,beam,sea,layer,tick(n=1){for(let i=0;i<n;i++){t+=10;window.step(.01)}}};
 }
-assert.equal(fixture(false,'').api,undefined);
+assert.equal(fixture(false,'?rdperf=0').api,undefined);   // v69: installed unless ?rdperf=0
 for(const xr of [false,true]){
  const f=fixture(xr),{api,ENV,SHU,beam,sea,layer,info}=f;
  assert.ok(api.start({testMs:60}));assert.equal(ENV.rate,0);f.tick(100);

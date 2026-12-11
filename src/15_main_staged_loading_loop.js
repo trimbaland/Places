@@ -42,6 +42,7 @@ function loadScript(src) { return new Promise((res, rej) => { const s = document
 async function boot() {
   const bar = document.getElementById('lBar'), txt = document.getElementById('lText');
   if (typeof rdPerfInstall === 'function') rdPerfInstall(); // RD R1 opt-in, before engine snapshot
+  if (typeof labInstall === 'function') labInstall(); // v75 lab log (18_lab_log.js): test reports and headset smoothness to the artifact's db
   swSnapshot();                                   // the engine as it is before any place runs (15_xr_switch)
   let pid = pickLocation(); if (!pid) pid = await showPicker();
   if (LOCS[pid] && LOCS[pid].stub && typeof PLACE_FILES !== 'undefined' && PLACE_FILES[pid]) {

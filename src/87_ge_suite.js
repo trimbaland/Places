@@ -16,7 +16,9 @@ const GE = { BEAR: 173, H: 3.05, WT: 0.5, TY: -0.12, DH: 2.78,
   seatT: [7.35, -1.55], seatS: [4.35, 6.45], sofaX: 3.8, ctr: [2.8, 2.6], seatBed: [-2.8, 3.55], seatLg: [7.0, 3.86], ready: false };
 const GET = { ok: false, n: 0 }, GET2 = { ok: false, n: 0 }, GEI = {};
 // real offsets (metres east, north of the hotel) to the scene
-function geXZ(E, N) { const b = GE.BEAR * DEG, cb = Math.cos(b), sb = Math.sin(b); return [E * cb - N * sb, N * cb + E * sb]; }
+// v75: z was N cb + E sb, which mirrored north and south (ChatGPT's R3 flagged it): the Beaugrenelle towers stood behind the hotel and La Défense
+// in front, though the hand-placed Invalides and Montparnasse were right. -Z is the bearing, +X bearing + 90, so z = -(N cb + E sb).
+function geXZ(E, N) { const b = GE.BEAR * DEG, cb = Math.cos(b), sb = Math.sin(b); return [E * cb - N * sb, -(N * cb + E * sb)]; }
 function geRng(seed) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
 // ---------- textures: Ollie's three sheets and panoramas, plus tiles copied from Paris, the riad, the library, the country house, Exeter and Santorini ----------
 function geTexLoad() {
