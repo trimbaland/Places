@@ -79,7 +79,7 @@ async function rdBounceBake(r,proxy,opts){
  const {dims,min,max,setState}=opts,n=opts.size||16;if(dims.length!==3||dims.some(v=>!Number.isInteger(v)||v<2||v>8)||min.some((v,i)=>max[i]<=v)||!Number.isInteger(n)||n<4||n>64)throw Error('bad bake options');
  const [nx,ny,nz]=dims,states=[],target=new THREE.WebGLRenderTarget(n,n,{type:THREE.FloatType,format:THREE.RGBAFormat,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:true,stencilBuffer:false});
  target.texture.encoding=THREE.LinearEncoding;
- const cam=new THREE.PerspectiveCamera(90,1,.035,opts.far||50),save={target:r.getRenderTarget(),face:r.getActiveCubeFace(),mip:r.getActiveMipmapLevel(),tone:r.toneMapping,exposure:r.toneMappingExposure,encoding:r.outputEncoding,xr:r.xr.enabled,auto:r.autoClear,viewport:r.getViewport(new THREE.Vector4()),scissor:r.getScissor(new THREE.Vector4()),scissorTest:r.getScissorTest()};
+ const cam=new THREE.PerspectiveCamera(90,1,.035,opts.far||50),save={target:r.getRenderTarget(),face:r.getActiveCubeFace(),mip:r.getActiveMipmapLevel(),tone:r.toneMapping,exposure:r.toneMappingExposure,encoding:r.outputEncoding,xr:r.xr.enabled,auto:r.autoClear,viewport:r.getViewport(new THREE.Vector4()),scissor:r.getScissor(new THREE.Vector4()),scissorTest:r.getScissorTest(),shadowAuto:r.shadowMap.autoUpdate,shadowNeeds:r.shadowMap.needsUpdate};
  const start=performance.now();let captures=0,peak=0;
  try{
   r.xr.enabled=false;r.toneMapping=THREE.NoToneMapping;r.toneMappingExposure=1;r.outputEncoding=THREE.LinearEncoding;r.autoClear=true;r.setScissorTest(false);
@@ -101,7 +101,7 @@ async function rdBounceBake(r,proxy,opts){
   }
  }finally{
   r.setRenderTarget(save.target,save.face,save.mip);r.setViewport(save.viewport);r.setScissor(save.scissor);r.setScissorTest(save.scissorTest);
-  r.toneMapping=save.tone;r.toneMappingExposure=save.exposure;r.outputEncoding=save.encoding;r.xr.enabled=save.xr;r.autoClear=save.auto;target.dispose();
+  r.toneMapping=save.tone;r.toneMappingExposure=save.exposure;r.outputEncoding=save.encoding;r.xr.enabled=save.xr;r.autoClear=save.auto;r.shadowMap.autoUpdate=save.shadowAuto;r.shadowMap.needsUpdate=save.shadowNeeds;target.dispose();
  }
  return {pack:rdBouncePack(states,dims),states,captures,peak,bakeMs:performance.now()-start};
 }
