@@ -1,0 +1,53 @@
+name: Round 2 render gate
+on:
+  workflow_dispatch:
+  push:
+    branches: [rd-3]
+    paths: ['.github/workflows/rd3-render-gate.yml']
+permissions:
+  contents: write
+concurrency:
+  group: rd3-render-gate
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.ref == 'refs/heads/rd-3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright bundled Chromium
+        run: |
+          python -m pip install playwright==1.57.0 pillow numpy
+          python -m playwright install --with-deps chromium
+      - name: Prove WebGL2, build and render actual Santorini
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p rd/round2/gate/evidence
+          python tools/rd/rd3_render_gate.py | tee rd/round2/gate/evidence/run.log
+      - name: Preserve private evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rd3-render-gate
+          path: rd/round2/gate/evidence
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Commit gate evidence to research branch only
+        if: success()
+        run: |
+          set -euo pipefail
+          git add -f rd/round2/gate/evidence
+          git config user.name 'places-rd[bot]'
+          git config user.email 'places-rd[bot]@users.noreply.github.com'
+          git commit -m 'Round 2: Santorini WebGL2 render gate evidence'
+          git fetch origin rd-3
+          git rebase origin/rd-3
+          git push origin HEAD:refs/heads/rd-3
