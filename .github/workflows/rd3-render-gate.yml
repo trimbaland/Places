@@ -12,7 +12,7 @@ concurrency:
 jobs:
   render:
     if: github.ref == 'refs/heads/rd-3'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +48,4 @@ jobs:
           git config user.name 'places-rd[bot]'
           git config user.email 'places-rd[bot]@users.noreply.github.com'
           git commit -m 'Round 2: Santorini WebGL2 render gate evidence'
-          git fetch origin rd-3
-          git rebase origin/rd-3
           git push origin HEAD:refs/heads/rd-3
