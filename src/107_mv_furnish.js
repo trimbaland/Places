@@ -139,7 +139,8 @@ function mvBath(B) { const M = MATS, xw = -4.52, z0 = 8.9, z1 = 10.6;
   // a towel ladder by the tub, folded towels on it; two robes on hooks by the shower door
   { const x = 4.2, z0 = 11.68, zl = h => z0 + h * 0.2235; for (const s of [-1, 1]) addRod(B, M.mvTeak, [x + s * 0.22, 0, z0], [x + s * 0.22, 1.7, zl(1.7)], 0.018, 8); for (let k = 0; k < 4; k++) { const h = 0.35 + k * 0.4; addRod(B, M.mvTeak, [x - 0.22, h, zl(h)], [x + 0.22, h, zl(h)], 0.012, 6); }
     for (let k = 1; k < 3; k++) { const h = 0.35 + k * 0.4; B.add(roundBoxG(0.4, 0.3, 0.05, 0.02, 2), M.mvTowel, mtx(x, h - 0.13, zl(h) - 0.04, 0.2, 0, 0)); } colRect(x, 11.9, 0.25, 0.2); }
-  for (const x of [3.3, 3.85]) { const z = 8.47; B.add(cylG(0.012, 0.012, 0.06, 8), M.mvChrome, mtx(x, 1.75, z + 0.03, PI / 2, 0, 0)); B.add(mvDrapeG(0.4, 1.25, 0.65), M.mvTowel, mtx(x, 1.12, z + 0.1)); } }
+  for (const x of [2.55, 3.05]) { const z = 8.47;   // robes on the partition by the doorway, against the wall (by the shower door they floated against the sky)
+    B.add(cylG(0.012, 0.012, 0.06, 8), M.mvChrome, mtx(x, 1.75, z + 0.03, PI / 2, 0, 0)); B.add(mvDrapeG(0.4, 1.25, 0.65), M.mvTowel, mtx(x, 1.12, z + 0.1)); } }
 // ---------- the deck: loungers, the table for two, the sala's daybed, lanterns, the snorkel kit ----------
 function mvLounger(B, x, z, ry, back) { const M = MATS, P = mvP(B, x, 0, z, ry), bk = back === undefined ? 0.72 : back;
   for (const s of [-1, 1]) { P(boxG(0.05, 0.08, 2.0), M.mvTeak, s * 0.34, 0.27, 0); for (const lz of [-0.92, 0.92]) P(boxG(0.06, 0.25, 0.06), M.mvTeak, s * 0.34, 0.125, lz); }

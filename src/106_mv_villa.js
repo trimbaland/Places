@@ -37,7 +37,7 @@ function mvTexLoad() {
       cladW: ['mvCladT', { k: 0.5, rough: F(0.85) }], canvas: ['mvCanvT', { k: 0.45, rough: F(0.95), draw: phFilter('saturate(0.6) brightness(1.14)') }], ikat: ['mvIkatT', { k: 0.4, rough: F(0.95) }],
       // borrowed
       white: ['mvPlasT', { k: 0.08, rough: F(0.9), draw: phFilter('saturate(0.25) contrast(0.45) brightness(1.32)') }],
-      wash: ['mvWashT', { k: 0.25, rough: F(0.88) }], oak: ['mvOakT', { k: 0.4, rough: R(0.42, 0.12), draw: phFilter('saturate(0.62) brightness(1.12)') }],
+      wash: ['mvWashT', { k: 0.25, rough: F(0.88) }], oak: ['mvOakT', { k: 0.4, rough: R(0.64, 0.1), draw: phFilter('saturate(0.62) brightness(1.02)') }],
       cane: ['mvCaneT', { k: 0.9, rough: F(0.7) }], voile: ['mvVoileT', { k: 0.25, rough: F(0.95), draw: phFilter('saturate(0.4) brightness(1.18)') }],
       rope: ['mvRopeT', { k: 0.9, rough: F(0.95), draw: phFilter('grayscale(1) sepia(1) saturate(0.7) brightness(2.6) contrast(0.85)') }],
       stripe: ['mvStripeT', { k: 0.35, rough: F(0.9) }], leatherI: ['mvLeathT', { k: 0.35, rough: F(0.55) }], bedlin: ['mvBedT', { k: 0.4, rough: F(0.95) }],
@@ -113,7 +113,7 @@ float mvCaus(vec2 p, float t, float fw) {
   float b = mvN(p * 1.6 + vec2(-t * 0.26, t * 0.29) + 7.3) + 0.5 * mvN(p * 3.1 + vec2(t * 0.33, t * 0.21) + 3.1);
   float d = a - b, w = 0.07 + fw * 2.5; return exp(-d * d / (w * w)) * (0.07 / w); }
 `;
-const MV_UW_PARS = 'uniform vec3 uMvAbs; uniform vec3 uMvScat; uniform vec3 uMvAbsP; uniform vec3 uMvScatP; uniform vec4 uMvUL[4]; uniform float uMvULk; uniform float uMvPoolL; uniform float uMvNight;\n';
+const MV_UW_PARS = 'uniform vec3 uMvAbs; uniform vec3 uMvScat; uniform vec3 uMvAbsP; uniform vec3 uMvScatP; uniform vec4 uMvUL[4]; uniform float uMvULk; uniform float uMvPoolL; uniform float uMvNight; uniform float uMvPoolSky;\n';
 // Every material below a water line takes this: the light from it reaches the eye through `path` metres of water (the refracted ray from the
 // surface down to it), and the sun reached it through its depth; what is lost is replaced by the water's own scattered colour. Lamps under the deck
 // and in the pool light it after dark. The lagoon's level is MV.WL, the pool's MV.P.y.
@@ -125,7 +125,7 @@ function mvUW(mat, wl, pool, caus) {
 { float wd = ${W} - vWPos.y; float fwc = length(fwidth(vWPos.xz)); float ck = mvCaus(vWPos.xz + vec2(vWPos.y * 0.21), uTime, fwc) * smoothstep(0.0, 0.25, wd) * (1.0 - smoothstep(4.0, 9.0, wd)) * smoothstep(0.0, 0.3, uSunDir.y);
   reflectedLight.directDiffuse *= 1.0 + ck * ${pool ? '0.5' : '1.1'}; }`);
     fs = fs.replace('#include <tonemapping_fragment>', `{ float wd = ${W} - vWPos.y;
-  vec3 lampL = vec3(0.0); ${pool ? 'lampL = vec3(0.35, 0.9, 1.0) * uMvPoolL * (0.6 + 0.4 * smoothstep(-1.3, -0.2, vWPos.y));' : 'for (int i = 0; i < 4; i++) { vec4 q = uMvUL[i]; vec3 d = vWPos - q.xyz; lampL += vec3(0.35, 0.95, 1.0) * q.w / (1.0 + dot(d, d) * 0.6); } lampL *= uMvULk;'}
+  vec3 lampL = vec3(0.0); ${pool ? 'lampL = vec3(0.35, 0.9, 1.0) * uMvPoolL * (0.6 + 0.4 * smoothstep(-1.3, -0.2, vWPos.y)) + vec3(0.55, 0.85, 0.9) * uMvPoolSky;' : 'for (int i = 0; i < 4; i++) { vec4 q = uMvUL[i]; vec3 d = vWPos - q.xyz; lampL += vec3(0.35, 0.95, 1.0) * q.w / (1.0 + dot(d, d) * 0.6); } lampL *= uMvULk;'}
   if (wd > 0.0) { vec3 Vd = vWPos - cameraPosition; float ci = clamp(-Vd.y / max(length(Vd), 1e-4), 0.0, 1.0); float st = sqrt(max(1.0 - ci * ci, 0.0)) / 1.333, ct = sqrt(max(1.0 - st * st, 0.04));
     vec3 T = exp(-${A} * (wd / ct)); float sy = max(uSunDir.y, 0.06), ss = sqrt(max(1.0 - sy * sy, 0.0)) / 1.333; vec3 Ts = exp(-${A} * (wd / sqrt(max(1.0 - ss * ss, 0.04))));
     gl_FragColor.rgb = (gl_FragColor.rgb * mix(vec3(1.0), Ts, 0.8) * (1.0 - 0.8 * uMvNight * smoothstep(0.0, 0.5, wd)) + diffuseColor.rgb * lampL) * T + (${S} + lampL * 0.06) * (vec3(1.0) - T); } }
@@ -135,7 +135,7 @@ function mvUW(mat, wl, pool, caus) {
   return mat; }
 function mvUWInit() {
   if (!SHU.uMvAbs) Object.assign(SHU, { uMvAbs: { value: new THREE.Vector3(0.85, 0.25, 0.24) }, uMvScat: { value: new THREE.Vector3(0, 0.02, 0.04) }, uMvAbsP: { value: new THREE.Vector3(0.4, 0.075, 0.055) },
-    uMvScatP: { value: new THREE.Vector3(0, 0.02, 0.03) }, uMvUL: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -50, 0, 0)) }, uMvULk: { value: 0 }, uMvPoolL: { value: 0 }, uMvNight: { value: 0 }, uMvEave: { value: 0 } }); }
+    uMvScatP: { value: new THREE.Vector3(0, 0.02, 0.03) }, uMvUL: { value: [0, 1, 2, 3].map(() => new THREE.Vector4(0, -50, 0, 0)) }, uMvULk: { value: 0 }, uMvPoolL: { value: 0 }, uMvNight: { value: 0 }, uMvEave: { value: 0 }, uMvPoolSky: { value: 0 } }); }
 // ---------- materials ----------
 function mvMats() {
   mvUWInit();
@@ -246,7 +246,7 @@ function mvShell() { const B = SB, M = MATS, R = MV.R, BA = MV.BA, bedY = MV.WL 
   // piles on a grid under the pavilion (the rows miss the glass panel), the deck, the side decks and the sala; bearers across them
   const pile = (x, z, top, r) => { B.add(cylG(r || 0.17, (r || 0.17) * 1.05, top - bedY + 0.3, 12), M.mvPile, mtx(x, (top + bedY - 0.3) / 2, z)); };
   const zr = [0.3, 3.0, 5.4, 7.8, 10.2, 12.05], xr = [-4.5, -2.25, 0, 2.25, 4.5];
-  for (const z of zr) { for (const x of xr) pile(x, z, -0.32); mvBox(B, M.mvBearer, -4.7, 4.7, -0.32, -0.12, z - 0.09, z + 0.09); }
+  for (const z of zr) { for (const x of xr) if (!(x === 0 && z < 3.5)) pile(x, z, -0.32); mvBox(B, M.mvBearer, -4.7, 4.7, -0.32, -0.12, z - 0.09, z + 0.09); }
   for (const x of [-4.55, -3.4, -2.2, -1.0, 1.0, 2.2, 3.4, 4.55]) mvBox(B, M.mvBearer, x - 0.04, x + 0.04, -0.3, -0.122, 0.2, 12.15);
   const dz = [-6.85, -4.6, -2.3], dx = []; for (let x = -9.45; x <= 9.46; x += 2.1) dx.push(x);
   for (const z of dz) { for (const x of dx) if (!(x > -0.6 && x < 6.4 && z < -2.5)) pile(x, z, -0.22);
@@ -286,6 +286,9 @@ function mvShell() { const B = SB, M = MATS, R = MV.R, BA = MV.BA, bedY = MV.WL 
     LB.build(leaf, 'mvDoor'); leaf.position.set(x + 0.1, 0, z1 - 0.02); leaf.rotation.y = PI - 1.45; scene.add(leaf); }
   { const x = 4.6; for (const z of [8.6, 9.3]) mvBox(B, M.mvFrame, x - 0.05, x + 0.05, 0, 2.3, z - 0.03, z + 0.03); mvBox(B, M.mvFrame, x - 0.05, x + 0.05, 2.25, 2.3, 8.6, 9.3); const gg = new THREE.PlaneGeometry(0.64, 2.22); B.add(gg, M.mvGlass, mtx(x, 1.13, 8.95, 0, PI / 2, 0));
     mvBox(B, M.mvChrome, x - 0.12, x - 0.09, 1.0, 1.25, 9.18, 9.2);
+    // the glass leaf's own slim frame and the pull bar's standoffs (from the tub the bar seemed to float against the sky)
+    for (const y of [1.04, 1.21]) mvBox(B, M.mvChrome, x - 0.09, x - 0.004, y - 0.008, y + 0.008, 9.183, 9.197);
+    for (const [y0, y1] of [[0.03, 0.09], [2.17, 2.22]]) mvBox(B, M.mvFrame, x - 0.018, x + 0.018, y0, y1, 8.635, 9.265); for (const [z0, z1] of [[8.635, 8.665], [9.235, 9.265]]) mvBox(B, M.mvFrame, x - 0.018, x + 0.018, 0.09, 2.17, z0, z1);
     for (const z of [9.5, 10.3, 11.1]) mvBox(B, M.mvFrame, x - 0.04, x + 0.04, 0.5, 2.6, z - 0.03, z + 0.03); mvBox(B, M.mvFrame, x - 0.04, x + 0.04, 0.47, 0.53, 9.5, 11.1); mvBox(B, M.mvFrame, x - 0.04, x + 0.04, 2.57, 2.63, 9.5, 11.1);
     mvBox(B, M.mvTeak, x - 0.2, x - 0.06, 0.47, 0.51, 9.5, 11.1); for (const [za, zb] of [[9.53, 10.27], [10.33, 11.07]]) { const gg2 = new THREE.PlaneGeometry(zb - za, 2.04); B.add(gg2, M.mvGlass, mtx(x, 1.55, (za + zb) / 2, 0, PI / 2, 0)); } }
   // the back of the bathroom, and the partition between the bedroom and the bathroom (3 m high, open above to the roof), its doorway x 0.4..2.2

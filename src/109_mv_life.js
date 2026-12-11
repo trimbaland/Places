@@ -58,7 +58,7 @@ function mvEnvPost(el, sd, dt) {
   if (MV.dayL) { MV.dayL.intensity = 0.7 * sstep(-5, 8, el); MV.dayB.intensity = 0.45 * sstep(-5, 8, el); }
   // the neighbours' windows, the pools' lights, the lamps under the water, the plankton
   const dusk = sstep(1, -6, el); if (M.mvWinL) M.mvWinL.emissiveIntensity = 0.5 * dusk; if (M.mvPoolN) M.mvPoolN.emissiveIntensity = 0.5 * sstep(-1, -5, el);
-  U.uMvPoolL.value = 0.9 * sstep(-1.5, -5.5, el); U.uMvNight.value = sstep(-3, -11, el); U.uMvULk.value = 1.0 * sstep(-1, -5, el); if (MV.seaU) MV.seaU.uBio.value = 0.95 * sstep(-6, -12, el);
+  U.uMvPoolL.value = 0.9 * sstep(-1.5, -5.5, el); U.uMvPoolSky.value = 0.2 * sstep(-2, 10, el); U.uMvNight.value = sstep(-3, -11, el); U.uMvULk.value = 1.0 * sstep(-1, -5, el); if (MV.seaU) MV.seaU.uBio.value = 0.95 * sstep(-6, -12, el);
   // the water's own colour: what it scatters back of the sun and the sky (lagoon and pool)
   { const sy = Math.max(sd.y, 0), si = sunLight.intensity * (el > -2.5 ? sy : 0), Lr = sunLight.color.r * si * 0.55 + hemi.color.r * hemi.intensity * 1.1, Lg = sunLight.color.g * si * 0.55 + hemi.color.g * hemi.intensity * 1.1, Lb = sunLight.color.b * si * 0.55 + hemi.color.b * hemi.intensity * 1.1;
     const lowK = 1 + 1.6 * sstep(14, 0, el) * sstep(-4, 0, el); U.uMvScat.value.set(0.006 * Lr * lowK, 0.08 * Lg * lowK, 0.075 * Lb * lowK); U.uMvScatP.value.set(0.04 * Lr, 0.26 * Lg, 0.27 * Lb); /* the pool's own light: its shaded half read as a dark hole */ }
@@ -94,7 +94,7 @@ function mvBoatsUpdate(dt) { if (!MV.boats) return; const t = ENV.time || 0, U =
   MV.boats.forEach((b, i) => { const g = b.g;
     if (b.path3) { const q = b.path3(t - (MV.planeT0 || 0)); g.visible = !q.hide; if (q.hide) { BQ[i].x = 0; b.v = 0; return; } const bob = q.water ? Math.sin(t * 1.4 + b.ph) * 0.03 : 0;
       b.hd = b.hd === undefined ? q.h : b.hd + Math.atan2(Math.sin(q.h - b.hd), Math.cos(q.h - b.hd)) * Math.min(1, dt * 0.6); g.position.set(q.x, MV.WL + q.y + bob, q.z); g.rotation.set(q.p, -b.hd, q.water ? Math.sin(t * 1.1 + b.ph) * 0.012 : Math.sin(t * 0.4) * 0.04, 'YXZ');
-      for (const pm of b.props) pm.rotation.z += dt * 70 * q.prop; for (const pm of b.props) pm.visible = q.prop > 0.01; b.v = q.v; b.prop = q.prop; b.x = q.x; b.z = q.z; b.y = q.y;
+      for (const pm of b.props) pm.rotation.z += dt * 70 * q.prop; for (const pm of b.props) pm.visible = q.prop > 0.01; b.v = q.v; b.prop = q.prop; b.x = q.x; b.z = q.z; b.y = q.y; b.water = !!q.water;
       if (q.water) { BP[i].set(q.x, q.z, b.hd, q.v); BQ[i].set(1, 4.8, 10 + q.v * 6, 2.2); } else BQ[i].x = 0; return; }
     const [x, z, h, v, hide] = b.path(t), bob = Math.sin(t * 1.3 + b.ph) * 0.04 + Math.sin(t * 2.1 + b.ph * 2) * 0.015; g.visible = !hide; b.v = hide ? 0 : v; b.x = x; b.z = z;
     b.hd = b.hd === undefined ? h : b.hd + Math.atan2(Math.sin(h - b.hd), Math.cos(h - b.hd)) * Math.min(1, dt * 0.8); g.position.set(x, MV.WL + bob, z); g.rotation.set(Math.sin(t * 0.9 + b.ph) * 0.015 - (b.kind === 'speed' ? 0.05 * Math.min(1, v / 8) : 0), -b.hd, Math.sin(t * 1.1 + b.ph) * 0.02, 'YXZ');
@@ -142,78 +142,231 @@ function mvUpdate(dt) {
 }
 // ---------- sound: the water at the piles, the reef's far roar, the breeze in the thatch and the palms, the pool's overflow, the fans;
 // the seaplane, the dhoni's diesel, the speedboat; terns, a koel at dusk, crows on the island, geckos, fruit bats, drums on the beach, thunder ----------
+// ---------- sound (v74): layered, and tied to what you can see ----------
+// Two buses: the outdoor bus, muffled by where you stand (hardly at all in the open-fronted living room, more in the bathroom, more
+// still for the water under the floor), and the indoor bus (the fans, the thatch creaking, drips, the voile), muffled from outside.
+// The water at the piles is grains (wavelets draining off a pile, a knock in the hollow under the deck, a gurgle of bubbles, a drip)
+// timed by the lagoon's chop and by passing boats' wakes; the reef breaks in sets; one gust drives the thatch, the palms and the voile.
 const MVS = {};
 function mvSoundInit(c, loop) {
-  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 12000; const g = c.createGain(); g.gain.value = 1; lp.connect(g); g.connect(SND.amb); MVS.bus = lp; MVS.busG = g; MVS.c = c;
-  const out = (pos, ref) => { const p = sndPanner(pos[0], pos[1], pos[2], ref); p.connect(MVS.bus); return p; }; MVS.out = out;
-  const src = (buf, type, f, Q, pos, ref) => { const s = loop(buf), fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; if (Q) fl.Q.value = Q; const gg = c.createGain(); gg.gain.value = 0; s.connect(fl); fl.connect(gg); gg.connect(pos ? out(pos, ref) : MVS.bus); return { g: gg, f: fl }; };
-  MVS.lap = src(SND.noise, 'bandpass', 520, 0.9, [0.5, MV.WL + 0.3, -3.5], 3); MVS.lap2 = src(SND.noise, 'bandpass', 380, 0.8, [-3.4, MV.WL + 0.2, -9.8], 2.5);
-  MVS.reef = src(SND.pink, 'lowpass', 340, 0, [0, 0, -520], 90); MVS.wind = src(SND.pink, 'bandpass', 1100, 0.5, null); MVS.palm = src(SND.noise, 'bandpass', 2600, 0.6, [0, 8, 200], 60);
-  MVS.over = src(SND.noise, 'bandpass', 2300, 0.7, [3.0, -0.3, -6.7], 1.2); MVS.fan = src(SND.pink, 'bandpass', 420, 0.7, [MV.fans[0][0], 3.3, MV.fans[0][1]], 1.5);
-  // engines: the seaplane's two turboprops, the dhoni's diesel, the speedboat's outboards (each follows its boat)
-  const eng = (f0, type, lpF, ref, am) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f0; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lpF; const n = loop(SND.noise), nf = c.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = lpF * 1.4; nf.Q.value = 0.8; const ng = c.createGain(); ng.gain.value = 0.3;
-    const gg = c.createGain(); gg.gain.value = 0; const p = sndPanner(0, MV.WL + 1, -300, ref); o.connect(f); f.connect(gg); n.connect(nf); nf.connect(ng); ng.connect(gg); gg.connect(p); p.connect(MVS.bus); o.start();
-    if (am) { const a = c.createOscillator(), ag = c.createGain(); a.frequency.value = am; ag.gain.value = 0.5; a.connect(ag); ag.connect(gg.gain); a.start(); } return { g: gg, p, o, ng, f }; };
-  MVS.plane = eng(92, 'sawtooth', 420, 60); { const w = c.createOscillator(); w.type = 'sine'; w.frequency.value = 2400; const wg = c.createGain(); wg.gain.value = 0.08; w.connect(wg); wg.connect(MVS.plane.g); w.start(); MVS.planeW = w; }
+  MVS.c = c;
+  const bus = () => { const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 16000; const g = c.createGain(); g.gain.value = 1; lp.connect(g); g.connect(SND.amb); return { lp, g }; };
+  MVS.O = bus(); MVS.I = bus(); MVS.bus = MVS.O.lp;
+  const out = (pos, ref, inside) => { const p = sndPanner(pos[0], pos[1], pos[2], ref); p.connect(inside ? MVS.I.lp : MVS.O.lp); return p; };
+  MVS.out = out; MVS.inn = (pos, ref) => out(pos, ref, true);
+  const src = (buf, type, f, Q, pos, ref, inside) => { const s = loop(buf), fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; if (Q) fl.Q.value = Q; const gg = c.createGain(); gg.gain.value = 0; s.connect(fl); fl.connect(gg);
+    const p = pos ? out(pos, ref, inside) : null; gg.connect(p || (inside ? MVS.I.lp : MVS.O.lp)); return { g: gg, f: fl, p }; };
+  const P = MV.P;
+  // the water: a soft wash under the deck and round the landing (the grains ride on it), the pool running over its edge into the trough
+  MVS.wash = src(SND.pink, 'lowpass', 650, 0, [0.5, MV.WL + 0.1, -4.5], 3.5); MVS.wash2 = src(SND.pink, 'lowpass', 560, 0, [-3.4, MV.WL + 0.05, -10.2], 2.5);
+  MVS.over = [0.9, 4.9].map(x => src(SND.noise, 'bandpass', 1900, 0.7, [x, P.y - 0.35, P.z0 - 0.05], 1.1)); MVS.overL = src(SND.pink, 'lowpass', 420, 0, [2.9, P.y - 0.55, P.z0 - 0.3], 1.2);
+  // the reef 500 m out: a steady low roar spread across the front, and the sets that break on it (envelopes in mvReefSet)
+  MVS.reefL = src(SND.pink, 'lowpass', 240, 0, [-380, 0, -480], 120); MVS.reefR = src(SND.pink, 'lowpass', 280, 0, [420, 0, -440], 120);
+  MVS.setL = src(SND.pink, 'lowpass', 420, 0, [-260, 0, -500], 140); MVS.setR = src(SND.pink, 'lowpass', 460, 0, [300, 0, -470], 140); MVS.setH = src(SND.noise, 'bandpass', 950, 0.5, [0, 0, -510], 160);
+  // the island's beach behind: small waves washing up the sand
+  MVS.swash = src(SND.noise, 'bandpass', 1300, 0.7, [0, 0, 206], 45);
+  // the wind: the air itself, the thatch's dry fringe on the roof and the sala, the palms on the island
+  MVS.air = src(SND.pink, 'lowpass', 480, 0, null); MVS.th = [[-5.6, 3.1, 6], [5.6, 3.1, 6], [0, 3.1, -1.6]].map(q => src(SND.noise, 'highpass', 3300, 0.5, q, 3)); MVS.thS = src(SND.noise, 'highpass', 3500, 0.5, [-7.3, 2.5, -4.8], 2.2);
+  MVS.palm = src(SND.noise, 'bandpass', 2300, 0.6, [-30, 10, 205], 60); MVS.palm2 = src(SND.noise, 'bandpass', 1900, 0.6, [60, 10, 215], 60);
+  // the ceiling fans (indoor bus): air thrown off five blades (a beat at the blade rate) and the motor's hum
+  MVS.fans = MV.fans.map(([x, z], i) => { const w = src(SND.pink, 'bandpass', 520, 0.7, [x, 3.3, z], 1.6, true), am = c.createOscillator(); am.frequency.value = (2.6 + i * 0.3) / TAU * 5; const ag = c.createGain(); ag.gain.value = 0; const bt = c.createGain(); bt.gain.value = 1; w.g.disconnect(); w.g.connect(bt); bt.connect(w.p); am.connect(ag); ag.connect(bt.gain); am.start();
+    const h = c.createOscillator(); h.type = 'sine'; h.frequency.value = 100; const hg = c.createGain(); hg.gain.value = 0; h.connect(hg); hg.connect(MVS.inn([x, 3.3, z], 1.2)); h.start(); return { w, ag, hg }; });
+  // engines: the seaplane's two turboprops, the dhoni's diesel, the speedboat's outboards (each follows its boat, with Doppler),
+  // and the water each throws up: the plane's spray on the step, the dhoni's bow wave, the speedboat's slapping hull
+  const eng = (f0, type, lpF, ref, am, twin) => { const mk = f => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; return o; }, o = mk(f0), o2 = twin ? mk(f0 * 1.013) : null, f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lpF;
+    const n = loop(SND.noise), nf = c.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = lpF * 1.4; nf.Q.value = 0.8; const ng = c.createGain(); ng.gain.value = 0.3;
+    const gg = c.createGain(), amp = c.createGain(); gg.gain.value = 0; amp.gain.value = 1; const p = sndPanner(0, MV.WL + 1, -300, ref); o.connect(f); if (o2) o2.connect(f); f.connect(gg); n.connect(nf); nf.connect(ng); ng.connect(gg); gg.connect(amp); amp.connect(p); p.connect(MVS.O.lp); o.start(); if (o2) o2.start();
+    // the putter of a diesel modulates the level after the throttle gain (added to the throttle gain itself it kept a far dhoni thumping when it should be silent)
+    if (am) { const a = c.createOscillator(), ag = c.createGain(); a.frequency.value = am; ag.gain.value = 0.5; a.connect(ag); ag.connect(amp.gain); a.start(); } return { g: gg, p, o, o2, ng, f }; };
+  MVS.plane = eng(88, 'sawtooth', 460, 60, 0, true); { const w = c.createOscillator(); w.type = 'sine'; w.frequency.value = 2400; const wg = c.createGain(); wg.gain.value = 0.07; w.connect(wg); wg.connect(MVS.plane.g); w.start(); MVS.planeW = w; }
   MVS.dhoni = eng(48, 'square', 130, 30, 7.5); MVS.speed = eng(118, 'sawtooth', 900, 25);
-  MVS.next = { tern: c.currentTime + rnd(6, 20), koel: c.currentTime + rnd(20, 60), crow: c.currentTime + rnd(30, 90), gecko: c.currentTime + rnd(15, 40), splash: c.currentTime + rnd(20, 50), bat: c.currentTime + 5, drums: c.currentTime + rnd(120, 260), clink: c.currentTime + rnd(60, 160), slap: c.currentTime + 1 };
-  MVS.drumEnd = 0; }
-function mvSoundUpdate(t) { if (!MVS.lap) return; const cp = camera.position, inside = cp.z > 0.3 && cp.z < 12.2 && Math.abs(cp.x) < 4.6 ? 1 : 0, day = sstep(-6, 6, ENV.el);
+  MVS.spray = src(SND.noise, 'bandpass', 1250, 0.6, [0, MV.WL, -300], 35); MVS.dWash = src(SND.noise, 'bandpass', 640, 0.7, [0, MV.WL, -300], 22); MVS.sWash = src(SND.noise, 'bandpass', 1050, 0.6, [0, MV.WL, -300], 22);
+  const now = c.currentTime, N = MVS.next = {};
+  for (const [k, a, b] of [['lap', 0.5, 1], ['drip', 1, 3], ['set', 2, 6], ['swash', 3, 8], ['tern', 6, 20], ['koel', 20, 60], ['crow', 30, 90], ['chirp', 4, 12], ['heron', 60, 160], ['gecko', 15, 40], ['cric', 1, 3], ['quok', 90, 200],
+    ['splash', 20, 50], ['fizz', 40, 90], ['bat', 5, 6], ['drums', 120, 260], ['lounge', 60, 140], ['clink', 60, 160], ['slap', 1, 2], ['creak', 20, 50], ['tick', 4, 10], ['flap', 5, 12], ['bike', 90, 240], ['jump', 150, 400],
+    ['jet', 300, 700], ['horn', 400, 900], ['bdrip', 3, 8]]) N[k] = now + rnd(a, b);
+  MVS.drumEnd = 0; MVS.loungeEnd = 0; MVS.gv = 0.5; MVS.gt = 0.5; MVS.gNext = 0; MVS.cork = false; }
+function mvSoundUpdate(t) { if (!MVS.wash) return; const cp = camera.position, el = ENV.el, day = sstep(-6, 6, el), night = sstep(0, -8, el), dt = Math.max(0, Math.min(0.5, t - (MVS.tl || t))); MVS.tl = t;
+  // the engine's generic wind and its under-a-roof muffle are replaced by the villa's own (the sala and the living room are open-sided)
   if (SND.murmurBus) SND.murmurBus.gain.setTargetAtTime(0, t, 0.4);
-  MVS.bus.frequency.setTargetAtTime(inside ? (cp.z > 8.4 ? 1500 : 3600) : 12000, t, 0.3); MVS.busG.gain.setTargetAtTime(inside ? (cp.z > 8.4 ? 0.55 : 0.8) : 1, t, 0.3);
-  let wake = 0; for (const b of MV.boats || []) { if (!b.g.visible) continue; const d = Math.hypot((b.x || 0) - cp.x, (b.z || 0) - cp.z); wake += clamp(1 - d / 250, 0, 1) * (b.v || 0) * (b.kind === 'speed' ? 0.05 : 0.03); }
-  MVS.wake = wake; const br = 0.55 + 0.45 * Math.sin(t * 0.7) * Math.sin(t * 0.23);
-  MVS.lap.g.gain.setTargetAtTime(0.04 * br + 0.04 * Math.min(1, wake), t, 0.3); MVS.lap.f.frequency.setTargetAtTime(460 + 200 * Math.sin(t * 0.37), t, 0.5); MVS.lap2.g.gain.setTargetAtTime(0.03 * (0.5 + 0.5 * Math.sin(t * 0.53 + 1)), t, 0.3);
-  MVS.reef.g.gain.setTargetAtTime(0.09 * (0.7 + 0.3 * Math.sin(t * 0.52) * Math.sin(t * 0.21 + 0.4)), t, 0.8);
-  const gust = 0.6 + 0.4 * Math.sin(t * 0.17) * Math.sin(t * 0.071 + 1.3); MVS.wind.g.gain.setTargetAtTime(0.018 * gust, t, 1); MVS.palm.g.gain.setTargetAtTime(0.03 * gust, t, 1);
-  MVS.over.g.gain.setTargetAtTime(0.025, t, 0.5); MVS.fan.g.gain.setTargetAtTime(MV.fansOn && inside ? 0.022 : 0, t, 0.5);
-  const follow = (e, b, k, f0, fv) => { if (!b || !e.p.positionX) return; const x = b.x || 0, z = b.z || 0, y = MV.WL + 1 + (b.y || 0); e.p.positionX.setTargetAtTime(x, t, 0.2); e.p.positionY.setTargetAtTime(y, t, 0.2); e.p.positionZ.setTargetAtTime(z, t, 0.2);
-    const d = Math.hypot(x - cp.x, z - cp.z, y - cp.y), on = b.g.visible ? 1 : 0, thr = b.kind === 'plane' ? (b.prop || 0) : 0.35 + 0.65 * Math.min(1, (b.v || 0) / 6); e.g.gain.setTargetAtTime(on * k * thr * clamp(1 - (d - 40) / 2600, 0, 1), t, 0.4); e.o.frequency.setTargetAtTime(f0 + fv * thr, t, 0.6); };
-  const bk = k => (MV.boats || []).find(q => q.kind === k); follow(MVS.plane, bk('plane'), 0.09, 70, 40); follow(MVS.dhoni, bk('dhoni'), 0.05, 44, 6); follow(MVS.speed, bk('speed'), 0.045, 90, 60);
-  if (MVS.planeW && bk('plane')) MVS.planeW.frequency.setTargetAtTime(1900 + 900 * (bk('plane').prop || 0), t, 0.8); }
+  if (SND.wind) { SND.wind.g.gain.cancelScheduledValues(t); SND.wind.g.gain.setTargetAtTime(0, t, 0.3); }
+  if (SND.ambLP) { SND.ambLP.frequency.cancelScheduledValues(t); SND.ambLP.frequency.setTargetAtTime(16000, t, 0.3); }
+  // where you are: the pavilion (living room open to the front, the bathroom behind its partition), the deck, the sala, the net
+  const inPav = Math.abs(cp.x) < 4.6 && cp.z > 0.05 && cp.z < 12.2 && cp.y > -1, bath = inPav && cp.z > 8.4, k = clamp(cp.z / 8.4, 0, 1);
+  MVS.inPav = inPav; MVS.bath = bath;
+  const oLP = !inPav ? 16000 : bath ? 2600 : 11000 - 5500 * k, oG = 1.2 * (!inPav ? 1 : bath ? 0.6 : 0.96 - 0.2 * k);
+  MVS.O.lp.frequency.setTargetAtTime(oLP, t, 0.25); MVS.O.g.gain.setTargetAtTime(oG, t, 0.25); MVS.I.lp.frequency.setTargetAtTime(inPav ? 16000 : 2600, t, 0.25); MVS.I.g.gain.setTargetAtTime(inPav ? 1.2 : 0.75, t, 0.25);
+  // the gust: a slow random walk towards a new target every few seconds, calmer at night
+  if (t > MVS.gNext) { MVS.gt = rnd(0.25, 1.0); MVS.gNext = t + rnd(3, 9); } MVS.gv += (MVS.gt - MVS.gv) * Math.min(1, dt / 1.8); const G = MVS.gv * (1 - 0.4 * night); MVS.G = G;
+  // wakes from the boats reach the piles
+  let wake = 0; for (const b of MV.boats || []) { if (!b.g.visible) continue; const d = Math.hypot((b.x || 0) - cp.x, (b.z || 0) - cp.z); wake += clamp(1 - d / 250, 0, 1) * (b.v || 0) * (b.kind === 'speed' ? 0.05 : 0.03); } MVS.wake = wake;
+  const sw = 0.55 + 0.45 * Math.sin(t * TAU / 3.7) * (0.6 + 0.4 * Math.sin(t * 0.21)); MVS.sw = sw;
+  MVS.wash.g.gain.setTargetAtTime((0.036 + 0.018 * G) * sw + 0.045 * Math.min(1, wake), t, 0.3); MVS.wash.f.frequency.setTargetAtTime(520 + 260 * sw, t, 0.4);
+  MVS.wash2.g.gain.setTargetAtTime((0.032 + 0.016 * G) * (0.5 + 0.5 * Math.sin(t * TAU / 4.3 + 1)) + 0.04 * Math.min(1, wake), t, 0.3);
+  for (const o of MVS.over) o.g.gain.setTargetAtTime(0.014, t, 0.5); MVS.overL.g.gain.setTargetAtTime(0.012, t, 0.5);
+  const reefK = 0.1 * (0.75 + 0.25 * Math.sin(t * 0.31) * Math.sin(t * 0.13 + 0.4)) * (1 + 0.35 * night); MVS.reefL.g.gain.setTargetAtTime(reefK, t, 0.8); MVS.reefR.g.gain.setTargetAtTime(reefK * 0.85, t, 0.8);
+  MVS.air.g.gain.setTargetAtTime(0.003 + 0.006 * G * G, t, 0.8); for (const q of MVS.th) q.g.gain.setTargetAtTime(0.003 + 0.009 * G * G, t, 0.6); MVS.thS.g.gain.setTargetAtTime(0.003 + 0.009 * G * G, t, 0.6);
+  MVS.palm.g.gain.setTargetAtTime(0.022 * G * day + 0.008 * G, t, 1); MVS.palm2.g.gain.setTargetAtTime(0.016 * G * day + 0.006 * G, t, 1.2);
+  for (const f of MVS.fans) { const on = MV.fansOn ? 1 : 0; f.w.g.gain.setTargetAtTime(0.016 * on, t, 0.6); f.ag.gain.setTargetAtTime(0.35, t, 0.6); f.hg.gain.setTargetAtTime(0.0028 * on, t, 0.6); }
+  // boats: position, throttle and Doppler; the water each throws up
+  const follow = (e, b, kk, f0, fv, wsh, wk) => { if (!b || !e.p.positionX) return; const x = b.x || 0, z = b.z || 0, y = MV.WL + 1 + (b.y || 0); e.p.positionX.setTargetAtTime(x, t, 0.2); e.p.positionY.setTargetAtTime(y, t, 0.2); e.p.positionZ.setTargetAtTime(z, t, 0.2);
+    const d = Math.hypot(x - cp.x, z - cp.z, y - cp.y), on = b.g.visible ? 1 : 0, thr = b.kind === 'plane' ? (b.prop || 0) : 0.35 + 0.65 * Math.min(1, (b.v || 0) / 6);
+    const vr = e.dp !== undefined && dt > 0 ? clamp((d - e.dp) / dt, -120, 120) : 0; e.dp = d; const dop = 343 / (343 + vr);
+    e.g.gain.setTargetAtTime(on * kk * thr * clamp(1 - (d - 40) / 2600, 0, 1), t, 0.4); e.o.frequency.setTargetAtTime((f0 + fv * thr) * dop, t, 0.4); if (e.o2) e.o2.frequency.setTargetAtTime((f0 + fv * thr) * 1.013 * dop, t, 0.4);
+    if (wsh && wsh.p.positionX) { wsh.p.positionX.setTargetAtTime(x, t, 0.2); wsh.p.positionY.setTargetAtTime(MV.WL + 0.2, t, 0.2); wsh.p.positionZ.setTargetAtTime(z, t, 0.2); wsh.g.gain.setTargetAtTime(on * wk, t, 0.5); }
+    return dop; };
+  const bk = q => (MV.boats || []).find(o => o.kind === q), pl = bk('plane'), dh = bk('dhoni'), sp = bk('speed');
+  const pdop = follow(MVS.plane, pl, 0.09, 66, 42, MVS.spray, pl && pl.water ? 0.09 * clamp(((pl.v || 0) - 5) / 25, 0, 1) : 0);
+  follow(MVS.dhoni, dh, 0.05, 44, 6, MVS.dWash, dh ? 0.03 * clamp((dh.v || 0) / 3, 0, 1) : 0); follow(MVS.speed, sp, 0.045, 90, 60, MVS.sWash, sp ? 0.05 * clamp(((sp.v || 0) - 2) / 10, 0, 1) : 0);
+  if (MVS.planeW && pl) MVS.planeW.frequency.setTargetAtTime((1900 + 900 * (pl.prop || 0)) * (pdop || 1), t, 0.6); }
+// ---------- grains and calls ----------
+// a grain of water at a pile: a wavelet draining off it (a band of noise falling in pitch), a knock in the hollow under the deck, a gurgle
+// of three to six bubbles (each a rising whistle) or a drip; under the floor it is muffled by the boards
+function mvLapGrain(t, pos, k, muff) { const c = MVS.c, p = MVS.out(pos, 2.2), r = Math.random(); let dst = p;
+  if (muff) { const m = c.createBiquadFilter(); m.type = 'lowpass'; m.frequency.value = 700; m.connect(p); dst = m; }
+  if (r < 0.6) { const b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; const f0 = rnd(620, 1150), d = rnd(0.14, 0.4); f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f0 * rnd(0.32, 0.5), t + d); f.Q.value = rnd(1, 1.8);
+    const g = c.createGain(); env(g, t, rnd(0.008, 0.03), 0.06 * k, d + 0.08); b.connect(f); f.connect(g); g.connect(dst); b.start(t, rnd(0, 3)); b.stop(t + d + 0.12); }
+  else if (r < 0.8) { const o = c.createOscillator(); o.type = 'sine'; const f0 = rnd(110, 190); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 0.62, t + 0.07); const g = c.createGain(); env(g, t, 0.003, 0.05 * k, 0.13); o.connect(g); g.connect(dst); o.start(t); o.stop(t + 0.16);
+    const b = c.createBufferSource(); b.buffer = SND.noise; const lf = c.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 1100; const g2 = c.createGain(); env(g2, t, 0.002, 0.03 * k, 0.05); b.connect(lf); lf.connect(g2); g2.connect(dst); b.start(t, rnd(0, 3)); b.stop(t + 0.07); }
+  else if (r < 0.95) { const n = rndi(3, 6); let t0 = t; for (let i = 0; i < n; i++) { t0 += rnd(0.018, 0.06); const o = c.createOscillator(); o.type = 'sine'; const f0 = rnd(380, 1300); o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(f0 * rnd(1.25, 1.6), t0 + 0.035);
+    const g = c.createGain(); env(g, t0, 0.003, 0.018 * k, rnd(0.03, 0.06)); o.connect(g); g.connect(dst); o.start(t0); o.stop(t0 + 0.08); } }
+  else mvDrop(t, dst, 0.6 * k); }
+function mvDrop(t, dst, v) { const c = MVS.c, o = c.createOscillator(); o.type = 'sine'; const f0 = rnd(1500, 3200); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 1.5, t + 0.018); const g = c.createGain(); env(g, t, 0.002, 0.02 * v, 0.07); o.connect(g); g.connect(dst); o.start(t); o.stop(t + 0.1); }
+// a set breaking on the reef: both ends of it swell and fall back, white water hissing between
+function mvReefSet(t, big) { const pk = (big ? 0.2 : 0.12) * rnd(0.75, 1.1), up = rnd(1.2, 2.2);
+  for (const [s, dl, m] of [[MVS.setL, 0, 1], [MVS.setR, rnd(0.3, 1.8), 0.9], [MVS.setH, rnd(0.6, 1.4), 0.35]]) { const g = s.g.gain; g.setTargetAtTime(pk * m, t + dl, up / 3); g.setTargetAtTime(0, t + dl + up, rnd(1.6, 2.6)); } }
+function mvSwash(t) { const g = MVS.swash.g.gain, pk = rnd(0.02, 0.045); g.setTargetAtTime(pk, t, 0.35); g.setTargetAtTime(0, t + rnd(0.9, 1.5), rnd(0.8, 1.4)); }
+// a tern flying over: a harsh "kee-arr" or a run of "kik"s, the bird crossing as it calls
+function mvTern(t) { const c = MVS.c, cp = camera.position, a = rnd(TAU), r = rnd(25, 70), h = rnd(8, 22), D = rnd(4, 7), p = sndPanner(cp.x + Math.cos(a) * r, h, cp.z + Math.sin(a) * r, 30); p.connect(MVS.O.lp);
+  if (p.positionX) { p.positionX.linearRampToValueAtTime(cp.x - Math.cos(a) * r * 0.6 + rnd(-15, 15), t + D); p.positionZ.linearRampToValueAtTime(cp.z - Math.sin(a) * r * 0.6 + rnd(-15, 15), t + D); }
+  const kik = Math.random() < 0.35, n = kik ? rndi(3, 6) : rndi(1, 3); let t0 = t;
+  for (let k = 0; k < n; k++) { t0 += kik ? rnd(0.12, 0.2) : rnd(0.6, 1.5); const o = c.createOscillator(); o.type = 'sawtooth'; const f0 = kik ? rnd(3000, 3400) : rnd(2600, 3000), d = kik ? 0.06 : rnd(0.28, 0.42);
+    o.frequency.setValueAtTime(f0, t0); o.frequency.linearRampToValueAtTime(f0 * (kik ? 0.9 : 0.68), t0 + d); const lfo = c.createOscillator(); lfo.frequency.value = rnd(32, 44); const lg = c.createGain(); lg.gain.value = kik ? 40 : 130; lfo.connect(lg); lg.connect(o.frequency);
+    const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = f0 * 0.95; f.Q.value = 1.8; const g = c.createGain(); env(g, t0, 0.01, kik ? 0.012 : 0.016, d); o.connect(f); f.connect(g); g.connect(p); o.start(t0); o.stop(t0 + d + 0.05); lfo.start(t0); lfo.stop(t0 + d + 0.05); } }
+// the grey heron on the net's post: a harsh, rasping "fraaank"
+function mvHeronCroak(t) { const c = MVS.c, h = MV.heron, p = MVS.out(h ? [h.position.x, h.position.y + 1.7, h.position.z] : [MV.NET.x1, 1.6, MV.NET.z0], 6), n = Math.random() < 0.3 ? 2 : 1;
+  for (let k = 0; k < n; k++) { const t0 = t + k * rnd(0.7, 1.1), d = rnd(0.45, 0.7), o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(rnd(300, 350), t0); o.frequency.linearRampToValueAtTime(rnd(210, 250), t0 + d);
+    const lfo = c.createOscillator(); lfo.frequency.value = rnd(48, 62); const lg = c.createGain(); lg.gain.value = 45; lfo.connect(lg); lg.connect(o.frequency); const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1050; f.Q.value = 1.3;
+    const g = c.createGain(); env(g, t0, 0.025, 0.05, d); o.connect(f); f.connect(g); g.connect(p); o.start(t0); o.stop(t0 + d + 0.05); lfo.start(t0); lfo.stop(t0 + d + 0.05);
+    const b = c.createBufferSource(); b.buffer = SND.noise; const bf = c.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 1700; bf.Q.value = 1; const bg = c.createGain(); env(bg, t0, 0.03, 0.018, d); b.connect(bf); bf.connect(bg); bg.connect(p); b.start(t0, rnd(0, 3)); b.stop(t0 + d + 0.05); } }
+// small birds in the island's trees by day (mynas, bulbuls): short whistled phrases, far off
+function mvChirp(t) { const c = MVS.c, p = MVS.out([rnd(-90, 90), rnd(6, 14), rnd(195, 240)], 22), n = rndi(2, 5); let t0 = t, f = rnd(1800, 3200);
+  for (let k = 0; k < n; k++) { t0 += rnd(0.09, 0.22); const o = c.createOscillator(); o.type = 'sine'; const f1 = f * rnd(0.8, 1.35); o.frequency.setValueAtTime(f, t0); o.frequency.exponentialRampToValueAtTime(f1, t0 + 0.08); f = f1;
+    const g = c.createGain(); env(g, t0, 0.008, 0.05, 0.1); o.connect(g); g.connect(p); o.start(t0); o.stop(t0 + 0.12); } }
+// a cricket on the island after dark: trains of three or four pulses
+function mvCricket(t) { const c = MVS.c, p = MVS.out([rnd(-80, 80), 1.5, rnd(196, 230)], 18), o = c.createOscillator(); o.type = 'sine'; o.frequency.value = rnd(4300, 5100); const g = c.createGain(); g.gain.value = 0; o.connect(g); g.connect(p);
+  let tt = t; const trains = rndi(3, 6), v = rnd(0.03, 0.05); for (let i = 0; i < trains; i++) { for (let k = 0; k < rndi(3, 4); k++) { g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(v, tt + 0.004); g.gain.setValueAtTime(v, tt + 0.018); g.gain.linearRampToValueAtTime(0, tt + 0.024); tt += 0.042; } tt += rnd(0.35, 0.6); }
+  o.start(t); o.stop(tt + 0.05); }
+// a night heron going over: "quok"
+function mvQuok(t) { const c = MVS.c, cp = camera.position, p = MVS.out([cp.x + rnd(-30, 30), rnd(12, 25), cp.z + rnd(-40, 20)], 20), o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(rnd(480, 560), t); o.frequency.exponentialRampToValueAtTime(rnd(330, 380), t + 0.16);
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 2; const g = c.createGain(); env(g, t, 0.01, 0.03, 0.18); o.connect(f); f.connect(g); g.connect(p); o.start(t); o.stop(t + 0.22); }
+// baitfish breaking the surface at the lamps under the deck: a sudden fizz like rain, a jack splashing through them
+function mvFizz(t, pos) { const c = MVS.c, p = MVS.out(pos, 3), b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2600; const g = c.createGain(), D = rnd(0.6, 1.3);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03, t + 0.05); g.gain.setValueAtTime(0.025, t + D * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + D); b.connect(f); f.connect(g); g.connect(p); b.start(t, rnd(0, 3)); b.stop(t + D + 0.05);
+  for (let k = 0; k < 18; k++) { const t0 = t + rnd(0, D), bb = c.createBufferSource(); bb.buffer = SND.noise; const bf = c.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = rnd(3000, 6500); bf.Q.value = 4; const gg = c.createGain(); env(gg, t0, 0.002, 0.02, 0.02); bb.connect(bf); bf.connect(gg); gg.connect(p); bb.start(t0, rnd(0, 3)); bb.stop(t0 + 0.03); }
+  mvSplash(t + rnd(0.1, D * 0.7), pos, 0.8); }
+// a fish jumping, a wavelet slapping a pile
+function mvSplash(t, pos, v) { const c = MVS.c, p = MVS.out(pos, 4), b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(rnd(1200, 1800), t); f.frequency.exponentialRampToValueAtTime(500, t + 0.25); f.Q.value = 0.8;
+  const g = c.createGain(); env(g, t, 0.006, 0.05 * v, 0.3); b.connect(f); f.connect(g); g.connect(p); b.start(t, rnd(0, 2)); b.stop(t + 0.4); for (let k = 0; k < 3; k++) mvDrop(t + 0.15 + rnd(0, 0.35), p, 0.5 * v); }
+function mvSlap(t, k) { const c = MVS.c, cp = camera.position, p = MVS.out([cp.x + rnd(-6, 6), MV.WL + 0.2, cp.z + rnd(-6, 4)], 3), b = c.createBufferSource(); b.buffer = SND.noise; const lpf = c.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = rnd(500, 900);
+  const g = c.createGain(); env(g, t, 0.01, 0.045 * k, rnd(0.25, 0.5)); b.connect(lpf); lpf.connect(g); g.connect(p); b.start(t, rnd(0, 3)); b.stop(t + 0.6); }
+// the building in the wind (indoor bus inside): a slow creak of bamboo and rope lashing, dry leaf ends ticking in the thatch's fringe
+function mvCreak(t, pos, inside) { const c = MVS.c, p = inside ? MVS.inn(pos, 3) : MVS.out(pos, 3), o = c.createOscillator(); o.type = 'square'; const d = rnd(0.35, 0.8); o.frequency.setValueAtTime(rnd(40, 70), t); o.frequency.linearRampToValueAtTime(rnd(25, 45), t + d);
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.setValueAtTime(rnd(800, 1200), t); f.frequency.linearRampToValueAtTime(rnd(550, 750), t + d); f.Q.value = 6; const g = c.createGain(); env(g, t, d * 0.3, 0.01, d); o.connect(f); f.connect(g); g.connect(p); o.start(t); o.stop(t + d + 0.05); }
+function mvLeafTicks(t, pos) { const c = MVS.c, p = MVS.out(pos, 2.5); for (let k = 0; k < rndi(3, 9); k++) { const t0 = t + rnd(0, 0.6), b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = rnd(4000, 6000); const g = c.createGain(); env(g, t0, 0.001, 0.012, 0.02); b.connect(f); f.connect(g); g.connect(p); b.start(t0, rnd(0, 3)); b.stop(t0 + 0.03); } }
+// the voile at the bed and the sala lifting in a gust: two or three soft flaps
+function mvFlap(t, pos, inside) { const c = MVS.c, p = inside ? MVS.inn(pos, 2) : MVS.out(pos, 2); for (let k = 0; k < rndi(2, 3); k++) { const t0 = t + k * rnd(0.25, 0.45), b = c.createBufferSource(); b.buffer = SND.pink; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(180, 320); f.Q.value = 1.4; const g = c.createGain(); env(g, t0, 0.05, 0.03, 0.3); b.connect(f); f.connect(g); g.connect(p); b.start(t0, rnd(0, 3)); b.stop(t0 + 0.35); } }
 // a koel's rising call, "ko-el", repeated and climbing
 function mvKoel(t, pos) { const c = MVS.c, p = MVS.out(pos, 20); for (let k = 0; k < 5; k++) { const t0 = t + k * 0.85, f = 560 + k * 45; for (const [d, f0, f1] of [[0, f, f * 1.12], [0.24, f * 1.08, f * 1.4]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f0, t0 + d); o.frequency.linearRampToValueAtTime(f1, t0 + d + 0.2);
-    const g = c.createGain(); g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(0.02, t0 + d + 0.04); g.gain.linearRampToValueAtTime(0, t0 + d + 0.22); o.connect(g); g.connect(p); o.start(t0 + d); o.stop(t0 + d + 0.25); } } }
+    const g = c.createGain(); g.gain.setValueAtTime(0, t0 + d); g.gain.linearRampToValueAtTime(0.04, t0 + d + 0.04); g.gain.linearRampToValueAtTime(0, t0 + d + 0.22); o.connect(g); g.connect(p); o.start(t0 + d); o.stop(t0 + d + 0.25); } } }
 // a house crow's caw
 function mvCrow(t, pos) { const c = MVS.c, p = MVS.out(pos, 25); for (let k = 0; k < rndi(2, 4); k++) { const t0 = t + k * 0.42, o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(rnd(520, 620), t0); o.frequency.linearRampToValueAtTime(rnd(420, 480), t0 + 0.28);
-  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 2.5; const g = c.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.018, t0 + 0.03); g.gain.linearRampToValueAtTime(0, t0 + 0.3); o.connect(f); f.connect(g); g.connect(p); o.start(t0); o.stop(t0 + 0.32); } }
-// a house gecko's chirrup in the thatch: a quick run of dry clicks
-function mvGecko(t, pos) { const c = MVS.c, p = MVS.out(pos, 2.5), n = rndi(5, 9); for (let k = 0; k < n; k++) { const t0 = t + k * rnd(0.07, 0.09), b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(2800, 3400); f.Q.value = 6;
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 2.5; const g = c.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.035, t0 + 0.03); g.gain.linearRampToValueAtTime(0, t0 + 0.3); o.connect(f); f.connect(g); g.connect(p); o.start(t0); o.stop(t0 + 0.32); } }
+// a house gecko's chirrup in the thatch: a quick run of dry clicks (the indoor bus when it is in the pavilion's roof)
+function mvGecko(t, pos, inside) { const c = MVS.c, p = inside ? MVS.inn(pos, 2.5) : MVS.out(pos, 2.5), n = rndi(5, 9); for (let k = 0; k < n; k++) { const t0 = t + k * rnd(0.07, 0.09), b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(2800, 3400); f.Q.value = 6;
   const g = c.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.03, t0 + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.035); b.connect(f); f.connect(g); g.connect(p); b.start(t0, rnd(0, 2)); b.stop(t0 + 0.05); } }
-// a fish jumping near the deck, a wavelet slapping a pile
-function mvSplash(t, pos, v) { const c = MVS.c, p = MVS.out(pos, 4), b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = rnd(900, 1600); f.Q.value = 0.8; const g = c.createGain(); env(g, t, 0.01, 0.05 * v, 0.3); b.connect(f); f.connect(g); g.connect(p); b.start(t, rnd(0, 2)); b.stop(t + 0.4); }
-function mvSlap(t, k) { const c = MVS.c, p = MVS.out([rnd(-6, 9), MV.WL + 0.2, rnd(-7.5, -2)], 3), b = c.createBufferSource(); b.buffer = SND.noise; const lpf = c.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = rnd(500, 900); const g = c.createGain(); env(g, t, 0.01, 0.045 * k, rnd(0.25, 0.5)); b.connect(lpf); lpf.connect(g); g.connect(p); b.start(t, rnd(0, 3)); b.stop(t + 0.6); }
 // fruit bats squabbling as they pass
 function mvBatSq(t, pos) { const c = MVS.c, p = MVS.out(pos, 15); for (let k = 0; k < rndi(3, 6); k++) { const t0 = t + rnd(0, 0.9), o = c.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(rnd(2600, 3800), t0); o.frequency.exponentialRampToValueAtTime(rnd(1400, 2000), t0 + 0.09);
   const g = c.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.012, t0 + 0.01); g.gain.linearRampToValueAtTime(0, t0 + 0.1); o.connect(g); g.connect(p); o.start(t0); o.stop(t0 + 0.12); } }
 // ice settling in a glass at the sala
 function mvClink(t) { const c = MVS.c, p = MVS.out([-6.9, 0.55, -5.4], 1.5); for (let k = 0; k < 2; k++) { const t0 = t + k * rnd(0.08, 0.2), o = c.createOscillator(); o.type = 'sine'; o.frequency.value = rnd(2400, 3800); const g = c.createGain(); env(g, t0, 0.002, 0.012, 0.25); o.connect(g); g.connect(p); o.start(t0); o.stop(t0 + 0.3); } }
+// a cork at a neighbour's sunset, the fizz, two glasses
+function mvCork(t, pos) { const c = MVS.c, p = MVS.out(pos, 6), b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1700; f.Q.value = 2; const g = c.createGain(); env(g, t, 0.002, 0.06, 0.05); b.connect(f); f.connect(g); g.connect(p); b.start(t, rnd(0, 2)); b.stop(t + 0.08);
+  const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(620, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.04); const og = c.createGain(); env(og, t, 0.002, 0.05, 0.06); o.connect(og); og.connect(p); o.start(t); o.stop(t + 0.08);
+  const fz = c.createBufferSource(); fz.buffer = SND.noise; const ff = c.createBiquadFilter(); ff.type = 'highpass'; ff.frequency.value = 5200; const fg = c.createGain(); env(fg, t + 0.1, 0.05, 0.012, 2.6); fz.connect(ff); ff.connect(fg); fg.connect(p); fz.start(t + 0.1, rnd(0, 2)); fz.stop(t + 2.8);
+  for (let k = 0; k < 2; k++) { const t0 = t + 3.6 + k * 0.05, q = c.createOscillator(); q.type = 'sine'; q.frequency.value = [3150, 4080][k]; const qg = c.createGain(); env(qg, t0, 0.002, 0.02, 0.7); q.connect(qg); qg.connect(p); q.start(t0); q.stop(t0 + 0.75); } }
+// someone jumping into the lagoon off a neighbour's steps
+function mvJump(t, pos) { const c = MVS.c, p = MVS.out(pos, 8), b = c.createBufferSource(); b.buffer = SND.noise; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(380, t + 0.7); const g = c.createGain(); env(g, t, 0.01, 0.09, 0.9);
+  b.connect(f); f.connect(g); g.connect(p); b.start(t, rnd(0, 2)); b.stop(t + 1.0); for (let k = 0; k < 8; k++) mvDrop(t + 0.3 + rnd(0, 0.9), p, 0.7); }
+// the butler's bicycle along the boardwalk behind: tyres drumming over the planks, the freewheel, the bell as it passes the villa
+function mvBike(t) { const c = MVS.c, A = MV_ARC, dir = Math.random() < 0.5 ? 1 : -1, a0 = -0.13 * dir, a1 = 0.13 * dir, D = Math.abs(a1 - a0) * A.r / rnd(3.6, 4.6), P = a => [A.c[0] + A.r * Math.sin(a), 0.45, A.c[1] - A.r * Math.cos(a)], p = sndPanner(...P(a0), 4); p.connect(MVS.O.lp);
+  if (p.positionX) for (let k = 1; k <= 12; k++) { const q = P(a0 + (a1 - a0) * k / 12), tk = t + D * k / 12; p.positionX.linearRampToValueAtTime(q[0], tk); p.positionZ.linearRampToValueAtTime(q[2], tk); }
+  const b = c.createBufferSource(); b.buffer = SND.pink; b.loop = true; const lf = c.createBiquadFilter(); lf.type = 'lowpass'; lf.frequency.value = 520; const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 1.2); g.gain.setValueAtTime(0.05, t + D - 1.2); g.gain.linearRampToValueAtTime(0, t + D);
+  const am = c.createOscillator(); am.frequency.value = rnd(22, 28); const ag = c.createGain(); ag.gain.value = 0.025; am.connect(ag); ag.connect(g.gain); b.connect(lf); lf.connect(g); g.connect(p); b.start(t, rnd(0, 3)); b.stop(t + D + 0.1); am.start(t); am.stop(t + D + 0.1);
+  for (let tt = t + D * 0.62; tt < t + D * 0.8; tt += 0.11) { const k = c.createBufferSource(); k.buffer = SND.noise; const kf = c.createBiquadFilter(); kf.type = 'bandpass'; kf.frequency.value = 5200; kf.Q.value = 5; const kg = c.createGain(); env(kg, tt, 0.001, 0.006, 0.015); k.connect(kf); kf.connect(kg); kg.connect(p); k.start(tt, rnd(0, 3)); k.stop(tt + 0.02); }
+  for (const tb of [t + D * 0.42, t + D * 0.42 + 0.3]) for (const [f, d, v] of [[3150, 1.2, 0.03], [4420, 0.8, 0.018], [6900, 0.4, 0.008]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f; const og = c.createGain(); env(og, tb, 0.002, v, d); o.connect(og); og.connect(p); o.start(tb); o.stop(tb + d + 0.05); } }
 // bodu beru: the big drums on the beach after dark, starting slow and gathering pace, a lead drum calling over them
 function mvDrums(t, dur) { const c = MVS.c, pos = MV.restaurant || [-60, 0, 230], p = MVS.out(pos, 35); let tt = t, bpm = 84, k = 0; MVS.drumEnd = t + dur;
   const hit = (t0, f, v, d) => { const o = c.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(f * 1.6, t0); o.frequency.exponentialRampToValueAtTime(f, t0 + 0.05); const g = c.createGain(); env(g, t0, 0.004, v, d); o.connect(g); g.connect(p); o.start(t0); o.stop(t0 + d + 0.05);
     const b = c.createBufferSource(); b.buffer = SND.noise; const bf = c.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = f * 6; bf.Q.value = 1.2; const bg = c.createGain(); env(bg, t0, 0.002, v * 0.5, 0.06); b.connect(bf); bf.connect(bg); bg.connect(p); b.start(t0, rnd(0, 2)); b.stop(t0 + 0.1); };
   while (tt < t + dur) { const beat = 60 / bpm; hit(tt, 78, 0.06, 0.35); if (k % 2 === 1) hit(tt + beat * 0.5, 96, 0.035, 0.2); if (k % 4 === 3) { hit(tt + beat * 0.25, 140, 0.03, 0.12); hit(tt + beat * 0.75, 150, 0.03, 0.12); }
     if (k % 8 >= 6) hit(tt + beat * 0.5, 180, 0.025, 0.1); tt += beat; k++; bpm = Math.min(176, bpm * 1.012); } }
+// soft music from the restaurant after dinner: electric-piano chords (sine pairs, the overtone dying fast), a bass on one and three
+function mvLounge(t, dur) { const c = MVS.c, pos = MV.restaurant || [-60, 3, 230], p = MVS.out(pos, 40), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2400; lp.connect(p); MVS.loungeEnd = t + dur;
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12), prog = [[57, 60, 64, 67], [50, 57, 60, 65], [55, 59, 62, 65], [52, 55, 59, 64]], bar = rnd(3.2, 3.8);
+  const note = (t0, m, v, d) => { for (const [mul, vv, dd] of [[1, v, d], [2, v * 0.35, d * 0.25], [3.01, v * 0.12, d * 0.12]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = hz(m) * mul; const g = c.createGain(); env(g, t0, 0.006, vv, dd); o.connect(g); g.connect(lp); o.start(t0); o.stop(t0 + dd + 0.05); } };
+  for (let tt = t, i = 0; tt < t + dur; tt += bar, i++) { const ch = prog[i % 4]; ch.forEach((m, j) => note(tt + j * 0.012, m, 0.03, bar * 0.95)); if (i % 2) note(tt + bar * 0.5, ch[rndi(1, 3)] + 12, 0.02, bar * 0.4);
+    note(tt, ch[0] - 12, 0.045, bar * 0.45); note(tt + bar * 0.5, ch[0] - 5, 0.03, bar * 0.4); } }
 // thunder from the far storm: a long low rumble
 function mvThunder(t) { const c = MVS.c, p = MVS.out([2000, 400, -1300], 400), b = c.createBufferSource(); b.buffer = SND.pink; b.loop = true; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 110; const g = c.createGain();
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.09, t + 0.6); g.gain.linearRampToValueAtTime(0.05, t + 2.2); g.gain.linearRampToValueAtTime(0.07, t + 3.0); g.gain.exponentialRampToValueAtTime(0.0001, t + 7.5); b.connect(f); f.connect(g); g.connect(p); b.start(t, rnd(0, 3)); b.stop(t + 7.6); }
-function mvSoundTick(t) { const N = MVS.next; if (!N) return; const el = ENV.el, c = MVS.c, cp = camera.position, tm = ENV.time || 0;
-  if (t > N.tern) { if (el > -2) kitGull(c, MVS.out([rnd(-80, 80), rnd(10, 30), rnd(-150, -20)], 25), t + 0.05, 0.022); N.tern = t + rnd(12, 40); }
-  if (t > N.koel) { if ((el < 8 && el > -6) || ENV.hour < 8) mvKoel(t + 0.1, [rnd(-60, 60), 12, rnd(180, 260)]); N.koel = t + rnd(50, 140); }
+// a supply boat's horn far out beyond the reef
+function mvHorn(t) { const c = MVS.c, p = MVS.out([rnd(-1500, 1500), 5, -2600], 300), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520; lp.connect(p);
+  for (const [t0, d] of [[t, 2.2], [t + 3.1, 1.2]]) for (const f of [98, 147]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f; const g = c.createGain(); g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.035, t0 + 0.3); g.gain.setValueAtTime(0.035, t0 + d); g.gain.linearRampToValueAtTime(0, t0 + d + 0.8); o.connect(g); g.connect(lp); o.start(t0); o.stop(t0 + d + 0.9); } }
+function mvSoundTick(t) { const N = MVS.next; if (!N) return; const el = ENV.el, c = MVS.c, cp = camera.position, tm = ENV.time || 0, h = ENV.hour, G = MVS.G || 0.5, wake = Math.min(1, MVS.wake || 0), day = el > -2, night = el < -5;
+  // the water at the piles, near you (under the floor it is muffled, through the glass floor less so)
+  if (t > N.lap) { const a = rnd(TAU), r = rnd(0.8, 6.5), x = cp.x + Math.cos(a) * r, z = cp.z + Math.sin(a) * r, under = Math.abs(x) < 4.6 && z > 0 && z < 12.2 && !(Math.abs(x) < 0.8 && z > 0.5 && z < 2.9);
+    const near = Math.hypot(x + 3.4, z + 10.2) < 3 ? 1.4 : 1; mvLapGrain(t + 0.02, [x, MV.WL + 0.05, z], 1.5 * (0.45 + 0.55 * (MVS.sw || 0.5)) * near * (1 + wake), under && MVS.inPav);
+    N.lap = t + rnd(0.12, 0.75) / (0.6 + G * 0.6 + wake * 2); }
+  if (t > N.drip) { if (Math.hypot(cp.x - 2.9, cp.z - MV.P.z0) < 12) mvDrop(t + 0.02, MVS.out([rnd(MV.P.x0, MV.P.x1), MV.P.y - 0.5, MV.P.z0 - 0.15], 1.2), rnd(0.5, 1)); N.drip = t + rnd(0.3, 1.4); }
+  if (t > N.set) { mvReefSet(t + 0.05, Math.random() < 0.3); N.set = t + rnd(9, 15); }
+  if (t > N.swash) { mvSwash(t + 0.05); N.swash = t + rnd(6, 10); }
+  if (t > N.slap) { if (wake > 0.05 || Math.random() < 0.2) mvSlap(t + 0.02, 0.4 + wake); N.slap = t + rnd(0.6, 2.6) / (1 + 2 * wake); }
+  if (t > N.splash) { mvSplash(t + 0.1, [cp.x + rnd(-10, 14), MV.WL, cp.z + rnd(-16, -5)], rnd(0.5, 1)); N.splash = t + rnd(25, 80); }
+  // the wind on the building
+  if (t > N.creak) { if (G > 0.45) { const ins = MVS.inPav, q = ins ? [rnd(-4, 4), 3.6, rnd(1, 11)] : [rnd(-5, 5), 3.2, rnd(-1.6, 12)]; mvCreak(t + 0.05, q, ins); } N.creak = t + rnd(18, 50) / (0.5 + G); }
+  if (t > N.tick) { if (G > 0.6) { const q = [[-5.8, 2.95, rnd(-1, 13)], [5.8, 2.95, rnd(-1, 13)], [rnd(-5, 5), 2.95, -1.7], [rnd(-8.8, -5.8), 2.4, -3.3]][rndi(0, 3)]; mvLeafTicks(t + 0.05, q); } N.tick = t + rnd(3, 9); }
+  if (t > N.flap) { if (G > 0.7) { if (MVS.inPav) mvFlap(t + 0.05, [MV.bed[0] + rnd(-1.2, 1.2), 1.5, MV.bed[1] + rnd(-1.4, 0.2)], true); else mvFlap(t + 0.05, [rnd(-8.8, -5.8), 1.5, rnd(-6.3, -3.3)], false); } N.flap = t + rnd(5, 12); }
+  // birds and the island
+  if (t > N.tern) { if (day) mvTern(t + 0.05); N.tern = t + rnd(14, 40); }
+  if (t > N.chirp) { if (el > 0) mvChirp(t + 0.05); N.chirp = t + rnd(4, 14); }
+  if (t > N.heron) { if (el > -3 && MV.heron) mvHeronCroak(t + 0.1); N.heron = t + rnd(110, 320); }
+  if (t > N.koel) { if ((el < 8 && el > -6) || h < 8) mvKoel(t + 0.1, [rnd(-60, 60), 12, rnd(180, 260)]); N.koel = t + rnd(50, 140); }
   if (t > N.crow) { if (el > 0) mvCrow(t + 0.1, [rnd(-80, 60), 14, rnd(190, 280)]); N.crow = t + rnd(60, 160); }
-  if (t > N.gecko) { if (el < 2) mvGecko(t + 0.1, [rnd(-4, 4), 3.4, rnd(1, 11)]); N.gecko = t + rnd(25, 70); }
-  if (t > N.splash) { mvSplash(t + 0.1, [rnd(-8, 12), MV.WL, rnd(-16, -6)], rnd(0.5, 1)); N.splash = t + rnd(25, 80); }
-  if (t > N.slap) { if ((MVS.wake || 0) > 0.05 || Math.random() < 0.3) mvSlap(t + 0.02, 0.4 + Math.min(1, MVS.wake || 0)); N.slap = t + rnd(0.6, 2.6) / (1 + 2 * Math.min(1, MVS.wake || 0)); }
   if (t > N.bat) { const b = (MV.bats || []).find(q => q.g.visible); if (b && Math.hypot(b.g.position.x - cp.x, b.g.position.z - cp.z) < 160) mvBatSq(t + 0.1, [b.g.position.x, b.g.position.y, b.g.position.z]); N.bat = t + rnd(4, 11); }
+  // after dark: geckos in the thatch, crickets on the island, a night heron, baitfish at the lamps
+  if (t > N.gecko) { if (el < 2) { const ins = Math.random() < 0.6, q = ins ? [rnd(-4, 4), 3.4, rnd(1, 11)] : [rnd(-8.8, -5.8), 2.6, rnd(-6.3, -3.3)]; mvGecko(t + 0.1, q, ins); } N.gecko = t + rnd(25, 70); }
+  if (t > N.cric) { if (el < -3) mvCricket(t + 0.05); N.cric = t + rnd(1.2, 3.2); }
+  if (t > N.quok) { if (el < 0 && el > -14) mvQuok(t + 0.1); N.quok = t + rnd(120, 300); }
+  if (t > N.fizz) { if (el < -4) { const L = SHU.uMvUL.value[rndi(0, 2)]; mvFizz(t + 0.05, [L.x + rnd(-1.5, 1.5), MV.WL, L.z + rnd(-1.5, 1.5)]); } N.fizz = t + rnd(45, 130); }
+  // people: the sala's glass, a cork at a neighbour's sunset, a swimmer, the bicycle on the boardwalk, music and the drums on the beach
   if (t > N.clink) { if (Math.hypot(cp.x + 7.3, cp.z + 4.8) < 6) mvClink(t + 0.1); N.clink = t + rnd(70, 180); }
-  if (t > N.drums) { if (el < -5 && ENV.hour < 22.5) mvDrums(t + 0.2, rnd(35, 55)); N.drums = t + rnd(260, 520); }
+  if (!MVS.cork && el < 1.5 && el > -2 && MV.nbr && MV.nbr.length) { const q = MV.nbr[1] || MV.nbr[0]; mvCork(t + 0.5, [q[0], 0.9, q[1] - 6]); MVS.cork = true; } if (el > 4) MVS.cork = false;
+  if (t > N.jump) { if (el > 5 && MV.nbr && MV.nbr.length) { const q = MV.nbr[rndi(0, MV.nbr.length - 1)]; mvJump(t + 0.1, [q[0], MV.WL, q[1] - 9]); } N.jump = t + rnd(240, 520); }
+  if (t > N.bike) { if (h > 7 && h < 22.5) mvBike(t + 0.1); N.bike = t + rnd(200, 480); }
+  if (t > N.lounge) { if (el < -4 && h < 23 && t > (MVS.drumEnd || 0) + 20) mvLounge(t + 0.2, rnd(60, 100)); N.lounge = t + rnd(170, 320); }
+  if (t > N.drums) { if (el < -5 && h < 22.5 && t > (MVS.loungeEnd || 0) + 5) mvDrums(t + 0.2, rnd(35, 55)); N.drums = t + rnd(260, 520); }
+  // rare: a jet very high, a horn beyond the reef, the bathroom's tap dripping
+  if (t > N.jet) { if (day) kitJet(c, MVS.O.lp, t + 0.1, 0.016); N.jet = t + rnd(500, 1000); }
+  if (t > N.horn) { if (h > 6 && h < 21) mvHorn(t + 0.1); N.horn = t + rnd(600, 1300); }
+  if (t > N.bdrip) { if (MVS.bath) mvDrop(t + 0.05, MVS.inn([-4.22, 0.92, 9.32], 1.5), 1.2); N.bdrip = t + rnd(4, 12); }
   if (MV.st && MV.st.thunder && tm > MV.st.thunder) { mvThunder(t + 0.05); MV.st.thunder = 0; } }
 // ---------- taps ----------
 function mvAction(act) {
   if (act === 'mvWelcome') { toast('A heart of frangipani and a card: welcome to the island, Mr Trimble'); return true; }
   if (act === 'mvFan') { MV.fansOn = !MV.fansOn; toast(MV.fansOn ? 'Ceiling fans on' : 'Ceiling fans off'); if (typeof xrPanelDirty === 'function') xrPanelDirty(); return true; }
   if (act === 'mvGlass') { toast('The glass floor: the lagoon two metres under your feet, fusiliers and a ray going by'); return true; }
-  if (act === 'mvHeron') { toast('A grey heron, fishing from the post'); if (MVS.c) mvCrow(MVS.c.currentTime + 0.1, [MV.NET.x1, 1.2, MV.NET.z0]); return true; }
+  if (act === 'mvHeron') { toast('A grey heron, fishing from the post'); if (MVS.c) mvHeronCroak(MVS.c.currentTime + 0.1); return true; }
   if (act === 'mvDrums') { if (MVS.c && MVS.c.currentTime > (MVS.drumEnd || 0)) mvDrums(MVS.c.currentTime + 0.2, 45); toast('Bodu beru: the drums on the beach'); return true; }
   return false; }
 // ---------- viewpoints ----------
