@@ -1,0 +1,14 @@
+{
+ "out": "/home/claude/places/src/105_mv_tex_data.js",
+ "var": "MV_TEXP",
+ "title": "105 MALDIVES PHOTO TILES (a surprise again: no sheets of its own; every tile is copied from another place's data by the spec's copy (tools/tex/mv_spec.json): weathered timber, sand and the palm cut-outs from Paraty; whitewash, the pool lining, linen and the blue weave from Santorini; pale oak from Exeter; cane and sisal from Lisbon; voile from the riad; the fruit plate from Santorini; navy rope from Porto Cervo (tinted to manila at load); the Capri stripe; ivory leather and white bed linen from the Paris suite. The thatch, the net and the prints are canvases made at load)",
+ "sheets": [], "tiles": {},
+ "copy": {
+  "timber": ["src/34_paraty_tex_data.js", "timber"], "sand": ["src/34_paraty_tex_data.js", "sand"], "white": ["src/34_paraty_tex_data.js", "white"],
+  "palms": ["src/59_paraty_tex2_data.js", "palms"], "forest": ["src/59_paraty_tex2_data.js", "forest"], "canopy": ["src/59_paraty_tex2_data.js", "canopy"],
+  "wash": ["src/61_st_tex_data.js", "wash"], "poolp": ["src/61_st_tex_data.js", "poolp"], "weave": ["src/61_st_tex_data.js", "weave"], "figs": ["src/61_st_tex_data.js", "figs"],
+  "oak": ["src/66_ro_tex_data.js", "oak"], "cane": ["src/56_ls_tex_data.js", "cane"], "sisal": ["src/56_ls_tex_data.js", "sisal"],
+  "voile": ["src/81_gr_tex_data.js", "voile"], "rope": ["src/53_pc_tex_data.js", "rope"], "stripe": ["src/41_cp_tex_data.js", "stripe"],
+  "leatherI": ["src/86_ge_tex_data.js", "leatherI"], "bedlin": ["src/86_ge_tex_data.js", "bedlin"]
+ }
+}
