@@ -1,0 +1,55 @@
+WEBGL2 {"version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)", "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)", "vendor": "Google Inc. (Google)", "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.7499.4 Safari/537.36", "browser_version": "143.0.7499.4", "executable": "/home/runner/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome"}
+built dist/bar-da-praia.html 1420 KB; thumbs.8b4d3e64.js 360 KB; paraty 926 KB, paris 481 KB, orient 568 KB, bangkok 1955 KB, capri 1576 KB, country 2295 KB, portocervo 1352 KB, lisbon 495 KB, santorini 1609 KB, exeter 569 KB, lyngen 1374 KB, library 2527 KB, riad 2508 KB, eiffel 4009 KB, venice 1682 KB, zermatt 1939 KB, maldives 1523 KB
+built the offline app: dist/index.html, sw.js f9a54f0a12 (24 files, 29 MB)
+BUILD_OK
+boot ok
+{"spots":["st-table","st-pool","st-lounger","st-cave"],"seats":["main","lounger"],"stages":[["Setting up the renderer",70],["Unpacking the photo textures",1843],["Mixing the lime wash",222],["Carving the cave",355],["Raising the caldera",278],["Filling the caldera",287],["Merging geometry",30],["Baking shade and light",37],["Mapping the paths",1],["Compiling shaders",13765]],"draws":60}
+shot table
+errors []
+
+boot ok
+shot table
+errors []
+
+{
+  "verdict": "PASS",
+  "commit": "5966ff827966794d2efcb1cfe7f693836268564f",
+  "browser": {
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "vendor": "Google Inc. (Google)",
+    "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/143.0.7499.4 Safari/537.36",
+    "browser_version": "143.0.7499.4",
+    "executable": "/home/runner/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome"
+  },
+  "flags": [
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist"
+  ],
+  "view": {
+    "spot": "st-table",
+    "hour": 16,
+    "weather": "clear",
+    "quality": "high",
+    "headsetFov": 36
+  },
+  "phone_seconds": 50.57,
+  "headset_seconds": 56.21,
+  "images": [
+    {
+      "name": "santorini-phone.jpg",
+      "width": 412,
+      "height": 860,
+      "sha256": "ae2aa4073451fa13f52c764e8740da88270806402946287b39ced8c695fcda97",
+      "bytes": 56291
+    },
+    {
+      "name": "santorini-headset.png",
+      "width": 960,
+      "height": 720,
+      "sha256": "b3362b63c6518f1bea347e786b7cef4cc2e45fbf99e2594005d9a57be116a37d",
+      "bytes": 1256262
+    }
+  ]
+}
