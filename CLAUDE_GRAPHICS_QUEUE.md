@@ -1,5 +1,5 @@
 # Claude graphics queue — rd-2
-Current base: v69 39cc9b9; main v70 f668832 adds Venice. Connector cannot rebase; port only named R&D files into latest main after review, never merge raw acquisition cache or stale place files. Specification: RD_BRIEF.md.
+Current base: main af833ac for R7 (branch rd-2-r7); R6 separate v70 branch; rd-2 holds prior R&D and raw acquisition cache. Port named files only, never merge stale branches or raw source cache.
 
 | Workstream | Status | Next step |
 |---|---|---|
@@ -9,7 +9,7 @@ Current base: v69 39cc9b9; main v70 f668832 adds Venice. Connector cannot rebase
 | R4 sound recipes | Needs Ollie; 32 variants + five room IRs and occlusion | Numeric tests passed; room/occlusion audition added. Next: real playback, device CPU and >=4/5 ratings; Claude owns placement. See rd/R4/README.md. |
 | R5 texture pipeline | Despeckle implemented; real rerun pending | Claude processed 10 tiles in 7.5 s; Capri terracotta, Porto Cervo deck and larch usable. New periodic component cleanup removes compact masonry pits, retains elongated joints; 256/512/1024 synthetic tests passed. Next (Claude): rerun ten tiles, inspect flags/Eiffel/Santorini; keep per-tile opt-out if detail lost. Capri pilot waits for R1. See rd/R5/README.md. |
 | R6 trees | Parked for visual acceptance; 22/22 geometry tests pass | Fresh v70 branch rd-2-r6: src/18_rd_tree.js, tools/rd/tree_test.js, tools/rd/tree_render.py, rd/R6/README.md. Eleven species, max near 2536 / mid 584 triangles. Claude run palm card comparison and species renders; actual WebGL2/shimmer/GPU costs unverified. Port named files only, no branch-wide merge. |
-| R7 Quest browser | Parked | Scheduled after R6; no device numbers yet. |
+| R7 Quest browser | Needs Ollie; 0/2 device tests | Fresh main branch rd-2-r7: rd/R7/multiview.html and quad-panel.html, README, tools/rd/r7_smoke.js. Fallback smoke passed. Claude host privately over HTTPS; Ollie run two tests and copy reports; no live deployment or engine changes. |
 | R8 night bounce | Parked | Scheduled after R7; no prototype yet. |
 
 ## Previous research
