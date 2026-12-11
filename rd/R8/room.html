@@ -1,0 +1,57 @@
+<!doctype html><html><meta charset="utf-8"><title>R8 isolated bounce room</title><style>body{background:#17252d;color:#eee;font:16px system-ui;margin:8px}button,input{font:inherit}canvas{max-width:100%;height:auto}pre{white-space:pre-wrap}</style><button id="run">Bake room</button> <label>Night <input id="state" type="range" min="0" max="1" step=".01" value="0"></label> <label><input id="bounce" type="checkbox" checked> Bounce</label><pre id="status">Ready</pre>
+<script src="../../vendor/three.min.js"></script><script src="../../src/18_rd_bounce.js"></script><script>
+'use strict';
+let renderer,grid,room,proxy,cam,meta;
+function makeRoom(capture){
+ const scene=new THREE.Scene();scene.background=new THREE.Color(0);
+ const receivers=[];
+ function box(x,y,z,w,h,d,color){
+  const m=new THREE.MeshStandardMaterial({color,roughness:.88,metalness:0});
+  // Minimal patchStd-compatible world position varying in isolation.
+  // No engine grade or other room effects; actual patchStd hook exercised separately.
+  m.onBeforeCompile=sh=>{
+   if(capture)sh.fragmentShader=sh.fragmentShader.replace('reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + reflectedLight.directSpecular + reflectedLight.indirectSpecular + totalEmissiveRadiance','reflectedLight.directDiffuse');
+   else{sh.vertexShader='varying vec3 vWPos;\n'+sh.vertexShader;sh.vertexShader=sh.vertexShader.replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvWPos=(modelMatrix*vec4(transformed,1.0)).xyz;');sh.fragmentShader='varying vec3 vWPos;\n'+sh.fragmentShader;}
+  };m.customProgramCacheKey=()=>capture?'r8-proxy':'r8-receiver';
+  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);receivers.push(m);return o;
+ }
+ box(0,-.08,0,5,.16,5,0x9b795c);box(0,3.08,0,5,.16,5,0xe6d9c1);
+ box(-2.58,1.5,0,.16,3,5,0xd7c3a2);box(2.58,1.5,0,.16,3,5,0xd7c3a2);
+ box(0,1.5,-2.58,5,3,.16,0xc7b28e);box(0,1.5,2.58,5,3,.16,0xc7b28e);
+ box(0,.25,-1.15,2,.5,2.25,0x806b52);box(0,.57,-1.15,2,.16,2.25,0xe5d8b9);
+ box(0,.97,-2.24,2,1.1,.17,0x8d7058);box(-1.65,.36,-1.7,.65,.72,.65,0x785b42);box(1.65,.36,-1.7,.65,.72,.65,0x785b42);
+ const day=new THREE.PointLight(0xc6deff,1,0,2),lamp1=new THREE.PointLight(0xffc17b,1,0,2),lamp2=new THREE.PointLight(0xffc17b,1,0,2);
+ day.position.set(-2.15,2.15,.3);lamp1.position.set(-1.65,1.15,-1.7);lamp2.position.set(1.65,1.15,-1.7);
+ for(const l of [day,lamp1,lamp2]){l.castShadow=true;l.shadow.mapSize.set(128,128);l.shadow.camera.near=.05;l.shadow.camera.far=12;l.shadow.bias=-.001;scene.add(l);}
+ function state(t){day.intensity=15*(1-t);lamp1.intensity=3.6*t;lamp2.intensity=3.6*t;renderer.shadowMap.needsUpdate=true;}
+ return {scene,receivers,state};
+}
+window.R8={
+ async init(){
+  if(grid)return meta;
+  renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});document.body.append(renderer.domElement);
+  if(!renderer.capabilities.isWebGL2)throw Error('WebGL2 required');
+  renderer.physicallyCorrectLights=true;renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1;
+  proxy=makeRoom(true);room=makeRoom(false);cam=new THREE.PerspectiveCamera(36,4/3,.05,30);cam.position.set(0,1.65,2.25);cam.lookAt(0,1.25,-1.8);
+  // 18 probes, all in free air above furniture. Bounds stay inside this single room.
+  const min=[-1.95,1.35,-1.85],max=[1.95,2.65,1.85],dims=[3,2,3];
+  const b=await rdBounceBake(renderer,proxy.scene,{min,max,dims,size:16,setState:proxy.state,yield:()=>new Promise(r=>setTimeout(r,0))});
+  grid=rdBounceGrid(b.pack,min,max);room.receivers.forEach((m,i)=>rdBounceAttach(m,grid,{key:'room'+i}));room.state(0);
+  renderer.setSize(960,720);renderer.compile(room.scene,cam);renderer.render(room.scene,cam);
+  meta={captures:b.captures,bakeMs:b.bakeMs,peak:b.peak,textureBytes:b.pack.bytes.length,scale:b.pack.scale};
+  return meta;
+ },
+ draw(t,bounce,w=960,h=720,frames=9){
+  renderer.setPixelRatio(1);renderer.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<h?58:36;cam.updateProjectionMatrix();room.state(t);grid.set(t,bounce?1:0);
+  renderer.render(room.scene,cam);const gl=renderer.getContext();gl.finish();
+  const times=[];for(let i=0;i<frames;i++){const a=performance.now();renderer.render(room.scene,cam);gl.finish();times.push(performance.now()-a);}
+  times.sort((a,b)=>a-b);
+  return {png:renderer.domElement.toDataURL('image/png'),ms:times[times.length>>1],draws:renderer.info.render.calls,triangles:renderer.info.render.triangles,programs:renderer.info.programs.length,textures:renderer.info.memory.textures};
+ }
+};
+const status=document.getElementById('status'),run=document.getElementById('run');
+function redraw(){if(grid){const d=R8.draw(+document.getElementById('state').value,document.getElementById('bounce').checked);status.textContent=JSON.stringify({...meta,ms:d.ms,draws:d.draws,programs:d.programs},null,2);}}
+run.onclick=async()=>{run.disabled=true;try{status.textContent='Baking…';await R8.init();redraw();}catch(e){status.textContent=e.stack;run.disabled=false;}};
+document.getElementById('state').oninput=document.getElementById('bounce').onchange=redraw;
+</script></html>
