@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Places R7 · stereo benchmark</title><style>body{background:#142126;color:#eee;font:16px system-ui;max-width:650px;margin:auto;padding:18px}button,textarea{font:inherit;padding:12px;margin:6px 0}textarea{width:100%;box-sizing:border-box}canvas{width:128px;height:128px}</style>
+<h1>Stereo submission test</h1><p>Offscreen WebGL2, not an immersive session. Two 512² eye targets, 200 individual draws per eye. Leave this tab visible.</p><button id="run">Run benchmark</button><button id="copy">Copy report</button><textarea id="report" rows="16" readonly></textarea><canvas id="cv" width="512" height="512"></canvas>
+<script>
+'use strict';
+const $=x=>document.getElementById(x);
+$('copy').onclick=async()=>{const p=$('report');p.select();try{await navigator.clipboard.writeText(p.value);}catch(e){document.execCommand('copy');}};
+const median=a=>{a=a.slice().sort((a,b)=>a-b);return a[Math.floor(a.length/2)];};
+async function benchmark(gl,ext,name){
+ const N=512,count=200,resources=[],own=(kind,obj)=>{resources.push([kind,obj]);return obj;};
+ const err=()=>{const n=gl.getError();if(n!==gl.NO_ERROR)throw Error('GL error 0x'+n.toString(16));};
+ function shader(type,src){const s=own('Shader',gl.createShader(type));gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ function program(multi){const p=own('Program',gl.createProgram());const header='#version 300 es\n'+(multi?'#extension GL_OVR_multiview2 : require\nlayout(num_views=2) in;\n':'');
+ const vs=header+'uniform vec2 offset;uniform int eye;out float col;void main(){int e='+(multi?'int(gl_ViewID_OVR)':'eye')+';vec2 v=gl_VertexID==0?vec2(-.045,-.035):gl_VertexID==1?vec2(.045,-.035):vec2(0.,.045);gl_Position=vec4(v+offset+vec2(float(e)*.018,0.),0.,1.);col=float(e)*.25+.25;}';
+ gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,'#version 300 es\nprecision highp float;in float col;out vec4 color;void main(){color=vec4(.25,col,.7,1.);}'));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return {p,offset:gl.getUniformLocation(p,'offset'),eye:gl.getUniformLocation(p,'eye')};}
+ function tex(){const t=own('Texture',gl.createTexture());gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.RGBA8,N,N,2);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.NEAREST);return t;}
+ function check(){if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)throw Error('incomplete framebuffer');}
+ try{
+ const a=tex(),b=tex(),single=program(false),multi=program(true),f=own('Framebuffer',gl.createFramebuffer()),m=own('Framebuffer',gl.createFramebuffer()),read=own('Framebuffer',gl.createFramebuffer()),vao=own('VertexArray',gl.createVertexArray());
+ gl.bindVertexArray(vao);gl.bindFramebuffer(gl.FRAMEBUFFER,m);
+ if(typeof ext.framebufferTextureMultiviewOVR==='function')ext.framebufferTextureMultiviewOVR(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,b,0,0,2);
+ else ext.framebufferTextureMultisampleMultiviewOVR(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,b,0,1,0,2);
+ check();err();
+ const offsets=Array.from({length:count},(_,i)=>[-.94+(i%20)*.097,-.9+Math.floor(i/20)*.19]);
+ gl.viewport(0,0,N,N);gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.clearColor(0,0,0,1);
+ function draw(p){for(const q of offsets){gl.uniform2f(p.offset,q[0],q[1]);gl.drawArrays(gl.TRIANGLES,0,3);}}
+ function separate(){gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.useProgram(single.p);for(let eye=0;eye<2;eye++){gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,a,0,eye);check();gl.clear(gl.COLOR_BUFFER_BIT);gl.uniform1i(single.eye,eye);draw(single);}}
+ function together(){gl.bindFramebuffer(gl.FRAMEBUFFER,m);gl.useProgram(multi.p);gl.clear(gl.COLOR_BUFFER_BIT);draw(multi);}
+ function pixels(t,e){gl.bindFramebuffer(gl.FRAMEBUFFER,read);gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,t,0,e);check();const p=new Uint8Array(N*N*4);gl.readPixels(0,0,N,N,gl.RGBA,gl.UNSIGNED_BYTE,p);return p;}
+ separate();together();gl.finish();err();let max=0,bad=0,nonblack=0;
+ for(let e=0;e<2;e++){const x=pixels(a,e),y=pixels(b,e);for(let i=0;i<x.length;i++){const d=Math.abs(x[i]-y[i]);max=Math.max(max,d);if(d>1)bad++;if(i%4!==3&&x[i])nonblack++;}}
+ if(!nonblack||bad)throw Error('eye parity failed: '+bad+' channels, max '+max);
+ // Never issue GPU timer queries around multiview (spec INVALID_OPERATION).
+ const times=[[],[]];for(let i=0;i<36;i++){if(document.hidden)throw Error('tab hidden');for(const j of i%2?[1,0]:[0,1]){const t=performance.now();(j?together:separate)();gl.finish();const dt=performance.now()-t;if(i>=6)times[j].push(dt);}err();if(i%6===5)await new Promise(r=>setTimeout(r,0));}
+ return {extension:name,draws:'400 -> 200',resolution:'512x512 per eye, no depth/MSAA',pairs:30,medianSeparateMs:+median(times[0]).toFixed(3),medianMultiviewMs:+median(times[1]).toFixed(3),maxChannelDifference:max,badChannels:bad};
+ }finally{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(null);gl.bindVertexArray(null);for(const [kind,obj] of resources.reverse())gl['delete'+kind](obj);}
+}
+$('run').onclick=async()=>{const b=$('run');b.disabled=true;const lines=['Places R7 stereo benchmark',navigator.userAgent,'Secure context: '+isSecureContext];try{const gl=$('cv').getContext('webgl2',{antialias:false});if(!gl)throw Error('WebGL2 unavailable');
+ for(const n of ['EXT_disjoint_timer_query_webgl2','KHR_parallel_shader_compile'])lines.push(n+': '+!!gl.getExtension(n));
+ for(const n of ['OVR_multiview2','OCULUS_multiview']){const e=gl.getExtension(n);if(!e){lines.push(n+': unavailable');continue;}try{lines.push(JSON.stringify(await benchmark(gl,e,n)));}catch(e){lines.push(n+': '+e.message);}}
+ }catch(e){lines.push(e.message);}finally{$('report').value=lines.join('\n');b.disabled=false;}};
+</script></html>
