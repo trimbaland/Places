@@ -1,0 +1,46 @@
+{
+"out": "/home/claude/places/src/110_ny_tex_data.js",
+"var": "NY_TEXP",
+"title": "110 PENTHOUSE ON 57TH PHOTO TILES (Ollie's three sheets: smoked walnut herringbone, greige silk-linen wall, walnut veneer, silver marbled rug, plum pinstripe velvet, taupe velvet, Nero Portoro, mink faux fur, champagne silk drape; black mosaic, ivory shag, honed limestone, outdoor diamond rug, hammered bronze, ivory chenille, channel quilting, brushed dark bronze, cherry blossom (keyed by ny_extra.py: run sheet.py, then ny_extra.py, then sheet.py again); Manhattan facades: red brick, Fifth Avenue limestone, blue glass, bronze glass, Art Deco brick, Empire State limestone, white stone grid, copper patina, rooftop; plus Emperador, ivory leather and bed linen (Paris suite), voile (riad))",
+"sheets": [
+{"file": "/mnt/user-data/uploads/0234a153-image.png", "tiles": ["herr", "silkG", "walnut", "rugS", "plum", "taupe", "portoro", "fur", "drape"], "inset": 10},
+{"file": "/mnt/user-data/uploads/24d2d796-image.png", "tiles": ["mosaicB", "shag", "limeH", "rugO", "bronzeH", "chenille", "channel", "bronzeA", "blossomR"], "inset": 10},
+{"file": "/mnt/user-data/uploads/d72efa2b-image.png", "tiles": ["fBrick", "fLime", "fGlassB", "fGlassD", "fDeco", "fEsb", "fGrid", "copper", "roofT"], "inset": 10}
+],
+"tiles": {
+"herr": {"mode": "seamless", "px": true, "py": true, "flat": 0.4},
+"silkG": {"mode": "seamless", "flat": 0.6},
+"walnut": {"mode": "seamless", "flat": 0.4},
+"rugS": {"mode": "seamless", "flat": 0.25},
+"plum": {"mode": "seamless", "px": true, "flat": 0.6},
+"taupe": {"mode": "seamless", "flat": 0.7},
+"portoro": {"mode": "seamless", "flat": 0.2},
+"fur": {"mode": "seamless", "flat": 0.4},
+"drape": {"mode": "seamless", "px": true, "flat": 0.2},
+"mosaicB": {"mode": "seamless", "px": true, "py": true, "flat": 0.3},
+"shag": {"mode": "seamless", "flat": 0.4},
+"limeH": {"mode": "seamless", "flat": 0.4},
+"rugO": {"mode": "seamless", "px": true, "py": true, "flat": 0.4},
+"bronzeH": {"mode": "seamless", "flat": 0.5},
+"chenille": {"mode": "seamless", "flat": 0.6},
+"channel": {"mode": "seamless", "px": true, "flat": 0.3},
+"bronzeA": {"mode": "seamless", "flat": 0.6},
+"blossomR": {"mode": "rawonly"},
+"fBrick": {"mode": "seamless", "px": true, "py": true, "flat": 0.15},
+"fLime": {"mode": "seamless", "px": true, "py": true, "flat": 0.15},
+"fGlassB": {"mode": "seamless", "px": true, "py": true, "flat": 0.15},
+"fGlassD": {"mode": "seamless", "px": true, "py": true, "flat": 0.15},
+"fDeco": {"mode": "seamless", "px": true, "py": true, "flat": 0.15},
+"fEsb": {"mode": "seamless", "px": true, "py": true, "flat": 0.15},
+"fGrid": {"mode": "seamless", "px": true, "py": true, "flat": 0.15},
+"copper": {"mode": "seamless", "flat": 0.3},
+"roofT": {"mode": "seamless", "flat": 0.3}
+},
+"copy": {
+"emper": ["src/86_ge_tex_data.js", "emper"],
+"leatherI": ["src/86_ge_tex_data.js", "leatherI"],
+"bedlin": ["src/86_ge_tex_data.js", "bedlin"],
+"voile": ["src/81_gr_tex_data.js", "voile"]
+},
+"extra": {"blossom": "/tmp/nytex/x_blossom.webp"}
+}

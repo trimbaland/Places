@@ -1,0 +1,228 @@
+// ===================== 115 THE MIDTOWN PENTHOUSE: LIFE (an April evening over Midtown: golden hour on the Empire State Building, its crown lit at
+// dusk, the city's windows and streets coming on; the fires; sound: the city's roar from below, wind at the top of a tower, horns, sirens, a
+// helicopter, the ferries, St Patrick's bells; the piano; viewpoints; defineLoc) =====================
+// 23 April (doy 113), lat 40.759, lon -73.981, tz -4: the sun sets about 19:45 over New Jersey, ten degrees left of straight out from the west terrace.
+// A six-day moon hangs in the south-west after dark. New York's sky never gets truly dark: few stars, a warm glow along the horizon.
+const NY_LOOK = [
+  { el: 30, Kn: 0.3, Ti: 0, ex: 0.95, am: 1.0, Gc: 2.5, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.03, 1.0, 0.97], lift: [0.006, 0.006, 0.006], gam: [1, 1, 1], sat: 1.08, con: 1.04, k: 0.45, A: '#e8e4da', B: '#c0d4ea', C: '#98bce6', D: '#6898dc' },
+  { el: 10, Kn: 0.3, Ti: 0.03, ex: 1.0, am: 1.05, Gc: 3.5, Bw: 0.09, Zr: 0.5, Up: 0.1, gain: [1.05, 1.0, 0.94], lift: [0.008, 0.006, 0.006], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.6, A: '#f2d6b0', B: '#c8d6e8', C: '#aac4e4', D: '#86acdc' },
+  { el: 3, Kn: 0.2, Ti: 0.12, ex: 1.12, am: 1.2, Gc: 5.0, Bw: 0.09, Zr: 0.55, Up: 0.4, gain: [1.08, 0.99, 0.9], lift: [0.014, 0.008, 0.014], gam: [1, 1, 1], sat: 1.16, con: 1.06, k: 0.82, A: '#f6a060', B: '#c0b0c8', C: '#b8bcd8', D: '#86a2d4' },
+  { el: 0, Kn: 0.18, Ti: 0.2, ex: 1.24, am: 1.4, Gc: 6.5, Bw: 0.08, Zr: 0.6, Up: 0.65, gain: [1.06, 0.98, 0.9], lift: [0.022, 0.008, 0.028], gam: [1, 1, 1], sat: 1.16, con: 1.06, k: 0.9, A: '#f08850', B: '#b890b8', C: '#d8a0a8', D: '#9aa0cc' },
+  { el: -3, Kn: 0.24, Ti: 0.15, ex: 1.2, am: 1.5, Gc: 3.0, Bw: 0.06, Zr: 0.42, Up: 0.25, gain: [1.02, 0.98, 1.0], lift: [0.012, 0.01, 0.044], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.9, A: '#e0908a', B: '#6068b0', C: '#5070c0', D: '#2a50b0' },
+  { el: -7, Kn: 0.35, Ti: 0, ex: 1.1, am: 1.5, Gc: 0.6, Bw: 0.05, Zr: 0.36, Up: 0.1, gain: [1.0, 0.99, 1.0], lift: [0.01, 0.012, 0.046], gam: [1, 1, 1], sat: 1.1, con: 1.06, k: 0.9, A: '#8a5a78', B: '#28408a', C: '#223e88', D: '#12307e' },
+  { el: -13, Kn: 0.35, Ti: 0, ex: 1.12, am: 1.6, Gc: 0, Bw: 0.03, Zr: 0.4, Up: 0, gain: [1.0, 0.99, 1.0], lift: [0.014, 0.012, 0.03], gam: [1, 1, 1], sat: 1.06, con: 1.08, k: 0.85, A: '#5a4248', B: '#2a2838', C: '#141c38', D: '#060c22' }];
+const nyLin = h => { const c = new THREE.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; };
+for (const L of NY_LOOK) for (const k of ['A', 'B', 'C', 'D']) if (typeof L[k] === 'string') L[k] = nyLin(L[k]);
+function nyLookAt(el) { const K = NY_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t);
+  const mix = (x, y) => Array.isArray(x) ? x.map((v, j) => v + (y[j] - v) * f) : x + (y - x) * f, o = {}; for (const k in a) o[k] = mix(a[k], b[k]); return o; }
+function nyArtSkyJS(v, pc, L, sd) { if (L.k < 0.001) return pc; const vy = Math.max(v[1], 0), hl = Math.hypot(v[0], v[2]) || 1, sl = Math.hypot(sd.x, sd.z) || 1, tw = clamp(((v[0] * sd.x + v[2] * sd.z) / (hl * sl)) * 0.5 + 0.5, 0, 1);
+  const hz = [0, 1, 2].map(c => L.B[c] + (L.A[c] - L.B[c]) * Math.pow(tw, 1.5)), w = clamp(vy / Math.max(L.Bw * 4, 0.05), 0, 1), out = [0, 1, 2].map(c => hz[c] + (L.C[c] - hz[c]) * w);
+  return [0, 1, 2].map(c => pc[c] + (out[c] - pc[c]) * L.k); }
+// the Empire State Building's lights: [lower setbacks, upper setbacks, mast] for each scheme (tap the building, or the panel's Evening row)
+const NY_ESB = [['Classic white', [1.0, 0.96, 0.88], [1.0, 0.96, 0.88], [1.0, 0.98, 0.94]], ['Gold', [1.0, 0.74, 0.32], [1.0, 0.8, 0.4], [1.0, 0.86, 0.55]],
+  ['Red, white and blue', [0.18, 0.3, 1.0], [1.0, 1.0, 1.0], [1.0, 0.12, 0.1]], ['Spring pink', [1.0, 0.42, 0.68], [1.0, 0.62, 0.8], [1.0, 0.86, 0.92]], ['Blue and white', [0.2, 0.42, 1.0], [0.85, 0.9, 1.0], [0.3, 0.55, 1.0]], ['Emerald', [0.1, 0.9, 0.4], [0.55, 1.0, 0.6], [0.8, 1.0, 0.85]]];
+// ---------- light through the evening ----------
+function nyEnvPost(el, sd, dt) {
+  physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb;
+  { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8; SHU.uPhys.value = base * 1.15; }
+  const T = physSunJS(s, turb), sunI = 3.0, up = sstep(-1.2, 0.6, el);
+  SHU.uSunCol.value.setRGB(T[0] * sunI * up, T[1] * sunI * up, T[2] * sunI * up);
+  if (el > -2.5) { const m = Math.max(T[0], T[1], T[2], 1e-4); sunLight.color.setRGB(T[0] / m, T[1] / m, T[2] / m); sunLight.intensity = 2.6 * up * Math.min(1, m * 1.15) * (1 - 0.78 * ENV.dark); }
+  const zen = physSkyJS([0, 1, 0], s, turb), ring = [0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * TAU, e = 0.42; return physSkyJS([Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)], s, turb); });
+  const avg = [0, 1, 2].map(c => (zen[c] * 2 + ring.reduce((t, r) => t + r[c], 0)) / 8), night = sstep(-4, -14, el);
+  // Manhattan never goes dark: the city's glow lifts the night's ambient, warm from below
+  hemi.color.setRGB(avg[0] * 0.85 + 0.014 * night, avg[1] * 0.85 + 0.012 * night, avg[2] * 0.85 + 0.018 * night);
+  hemi.groundColor.setRGB(avg[0] * 0.6 + T[0] * 0.22 * up + 0.03 * night, avg[1] * 0.5 + T[1] * 0.16 * up + 0.022 * night, avg[2] * 0.42 + T[2] * 0.12 * up + 0.016 * night);
+  const LK = NY.look = nyLookAt(el), U = SHU; { const tw = sstep(-1.5, -6, el) * (1 - 0.35 * sstep(-9, -15, el)), hl = (hemi.color.r + hemi.color.g + hemi.color.b) / 3; hemi.color.lerp(new THREE.Color(hl, hl, hl), 0.3 * tw); hemi.intensity = LK.am * (1 + 2.4 * tw); }
+  U.uAmbCol.value.setRGB(hemi.color.r * 0.9 * hemi.intensity, hemi.color.g * 0.9 * hemi.intensity, hemi.color.b * 0.9 * hemi.intensity);
+  U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
+  U.uArtK.value = LK.k; U.uArtA.value.setRGB(...LK.A); U.uArtB.value.setRGB(...LK.B); U.uArtC.value.setRGB(...LK.C); U.uArtD.value.setRGB(...LK.D); U.uArtLb.value = 0.1; U.uArtGc.value = LK.Gc; U.uArtBw.value = LK.Bw; U.uArtZr.value = LK.Zr; U.uArtUp.value = LK.Up; U.uArtTi.value = LK.Ti; U.uArtKn.value = LK.Kn; U.uSunR.value = 0.0085; U.uSunGl.value = 0.22 * sstep(14, 2, el);
+  U.uCloud.value = Math.max(U.uCloud.value, 0.18);
+  const hs = Math.hypot(sd.x, sd.z) || 1, hx = sd.x / hs, hz = sd.z / hs, ce = Math.cos(1.5 * DEG), se = Math.sin(1.5 * DEG);
+  const hA = nyArtSkyJS([-hx * ce, se, -hz * ce], physSkyJS([-hx * ce, se, -hz * ce], s, turb), LK, sd), hT = nyArtSkyJS([hx * ce, se, hz * ce], physSkyJS([hx * ce, se, hz * ce], s, turb), LK, sd);
+  U.uHazeCol.value.setRGB(hA[0] + 0.012 * night, hA[1] + 0.008 * night, hA[2] + 0.008 * night); U.uHazeSun.value.setRGB(hT[0], hT[1], hT[2]); U.uHazeSunAmt.value = 1;
+  U.uHazeDen.value = 0.00022 * (1 + ENV.dark * 1.5); U.uHazeY0.value = NY.GY; U.uHazeK.value = 1 / 700; U.uHazeInt.value = 1;
+  // the sky the glass towers and the rivers reflect (mid-sky, in the same units as the haze)
+  { const v = [-hx * 0.6, 0.8, -hz * 0.6], z = nyArtSkyJS(v, physSkyJS(v, s, turb), LK, sd); NY.cityU.uSkyZ.value.setRGB(z[0] + 0.004 * night, z[1] + 0.004 * night, z[2] + 0.008 * night); }
+  // inside, the eye opens up by day, less so when the low sun pours straight in through the west glass
+  NY.lowSun = sstep(16, 5, el) * sstep(-1, 2, el);
+  const cp = camera.position, inK = cp.x < 0 && cp.z > 0 && cp.y < 3.4 && !(cp.x > -NY.RC && cp.z < NY.RC && Math.hypot(cp.x + NY.RC, cp.z - NY.RC) > NY.RC) ? 1 : 0, snap = (typeof QA_STATE !== 'undefined' && QA_STATE.freeze) || !!SCENV.QA;
+  NY.inK = snap || NY.inK === undefined ? inK : NY.inK + (inK - NY.inK) * Math.min(1, dt * 1.5);
+  renderer.toneMappingExposure = (el > 0 ? lerp(0.6, 0.47, sstep(0, 14, el)) : lerp(0.6, 1.9, sstep(0, -10, el))) * LK.ex * lerp(1, 1.35, NY.inK * sstep(-6, 2, el) * (1 - 0.72 * NY.lowSun)) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
+  // a six-day moon in the south-west after dark, setting towards midnight
+  { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(212 + (h - 21) * 11, clamp(34 - (h - 21) * 8, 3, 40)); U.uMoonDir.value.copy(md); if (el < -2.5) { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.62, 0.7, 1.0); sunLight.intensity = 0.1 * night; } }
+  // the suite's lights follow the engine's groups (x ceiling rings and coves, y lamps and candles, z the terrace (dusk), w bedside)
+  const L = U.uLightOn.value, M = MATS, fl = 0.85 + 0.15 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0), td = ENV.tdn || 0, dark = clamp(1 - sstep(-3, 7, el), 0, 1);
+  if (M.nyLED) M.nyLED.emissiveIntensity = 0.06 + 0.55 * L.x; if (M.nyLEDb) M.nyLEDb.emissiveIntensity = 0.25 + 0.75 * L.y; if (M.nyBulb) M.nyBulb.emissiveIntensity = 0.15 + 2.2 * Math.max(L.x, L.y * 0.8, L.w * 0.8); if (M.nyShade) M.nyShade.emissiveIntensity = 0.04 + 0.9 * Math.max(L.y, L.w);
+  const cand = Math.max(sstep(0.05, 0.3, L.y), td, dark * 0.6); if (M.nyFlame) M.nyFlame.emissiveIntensity = 3.0 * fl * cand; if (M.nyWax) M.nyWax.emissiveIntensity = 0.06 + 0.3 * cand; if (M.nyLantG) M.nyLantG.emissiveIntensity = 0.4 * Math.max(cand, L.z) * fl;
+  if (M.nyGlassF) M.nyGlassF.emissiveIntensity = 0.05 + 0.8 * L.x; if (M.nyBarGlow) M.nyBarGlow.emissiveIntensity = 0.25 + 0.9 * Math.max(L.x, L.y); if (M.nyDownL) M.nyDownL.emissiveIntensity = 2.2 * L.z;
+  if (M.nyTv) M.nyTv.emissiveIntensity = NY.tvOn ? 0.9 : 0.16;   // never a black box: the welcome screen glows faintly on standby
+  if (M.nyVoile) M.nyVoile.emissiveIntensity = 0.16 * sstep(-4, 6, el);
+  if (NY.dayL) { const k = sstep(-5, 8, el) * (1 - 0.45 * NY.lowSun); NY.dayL.intensity = 0.75 * k; NY.dayB.intensity = 0.55 * k; NY.dayW.intensity = 0.5 * k; }
+  if (NY.tdG) NY.tdG.visible = td > 0.5;
+  // the city: windows from dusk, the street lights, the Empire State Building's crown, the Chrysler's arches, Times Square, headlights, beacons
+  const C = NY.cityU, wn = sstep(2, -6, el); C.uNight.value = wn; C.uLitK.value = lerp(0.16, 0.3, sstep(-2, -9, el)); C.uStreetK.value = sstep(0, -6, el);
+  const ek = sstep(-0.5, -5, el) * (NY.esbOff ? 0 : 1), sc = NY_ESB[NY.esbI || 0]; NY.esbU.k.value = ek * 0.85; NY.esbU.c1.value.setRGB(...sc[1]); NY.esbU.c2.value.setRGB(...sc[2]);
+  if (M.nyMast) { M.nyMast.emissive.setRGB(...sc[3]); M.nyMast.emissiveIntensity = ek * 1.1; } if (M.nyMastW) M.nyMastW.emissiveIntensity = sstep(-1, -6, el) * 1.4;
+  if (M.nyChrys) M.nyChrys.emissiveIntensity = 1.3 * sstep(-0.5, -5, el); if (M.nyTorch) M.nyTorch.emissiveIntensity = 0.4 + 2.2 * sstep(0, -5, el); if (M.nySteps) M.nySteps.emissiveIntensity = 0.2 + 1.2 * dark;
+  if (M.nyAds) M.nyAds.emissiveIntensity = 0.75 + 1.1 * dark; if (NY.tsqGlow) NY.tsqGlow.opacity = 0.35 * dark;
+  if (NY.traffic) NY.traffic.pm.uniforms.uK.value = 0.7 * sstep(1.5, -4, el); if (NY.bcn) NY.bcn.m.uniforms.uK.value = 0.45 + 0.75 * dark;
+}
+// ---------- after loading: the day fills, the fires, the hit boxes ----------
+function nyGasFlames(list, light) { const F = { ms: [], U: { value: 1 } };
+  for (const [x, y, z, w, h, sd] of list) { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); const m = new THREE.ShaderMaterial({ uniforms: { uT: SHU.uTime, uSeed: { value: sd }, uI: F.U }, vertexShader: KIT_VS, fragmentShader: KIT_FLAME_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+    const ms = new THREE.Mesh(g, m); ms.position.set(x, y, z); ms.renderOrder = 6; scene.add(ms); F.ms.push(ms); }
+  F.L = new THREE.PointLight(0xff9a50, 0, light.range, 2); F.L.position.set(...light.pos); scene.add(F.L); F.base = light.intensity; F.flare = 0;
+  F.update = dt => { const t = ENV.time; F.flare = Math.max(0, F.flare - dt * 0.8); const fk = 0.88 + 0.06 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1) + 0.05 * Math.sin(t * 17 + Math.sin(t * 5.3)) + 0.2 * F.flare;
+    F.U.value = 0.8 + 0.2 * fk + 0.3 * F.flare; F.L.intensity = F.base * fk * (0.35 + 0.65 * clamp(1 - sstep(-3, 8, ENV.el), 0, 1)); const cp = camera.position; for (const ms of F.ms) ms.rotation.y = Math.atan2(cp.x - ms.position.x, cp.z - ms.position.z); };
+  return F; }
+function nyAfterMerge() {
+  SCENV.ok = true; SCENV.key = '';
+  NY.dayL = new THREE.PointLight(0xf2f2f4, 0, 10, 1.4); NY.dayL.position.set(-3.5, 2.4, 2.0); scene.add(NY.dayL); NY.dayB = new THREE.PointLight(0xf2f2f4, 0, 7, 1.4); NY.dayB.position.set(-2.5, 2.4, 9.6); scene.add(NY.dayB);
+  NY.dayW = new THREE.PointLight(0xf2f2f4, 0, 6, 1.4); NY.dayW.position.set(-13, 2.2, 2.0); scene.add(NY.dayW);
+  // the long gas fire in the wall, behind its glass; the fire bowl's flames over its beads
+  { const [x, y, z] = NY.fireAt, [z0, z1] = NY.fireZ, L = []; for (let zz = z0 + 0.12; zz < z1 - 0.08; zz += 0.17) L.push([x, y, zz + (Math.random() - 0.5) * 0.04, 0.2, 0.22 + Math.random() * 0.14, Math.random()]);
+    NY.fire = nyGasFlames(L, { pos: [x + 0.6, y + 0.4, (z0 + z1) / 2], range: 6, intensity: 0.9 }); }
+  { const [x, y, z] = NY.bowlAt, L = []; for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, r = 0.08 + (k % 3) * 0.1; L.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r, 0.22, 0.3 + Math.random() * 0.2, Math.random()]); }
+    NY.bowl = nyGasFlames(L, { pos: [x, y + 0.5, z], range: 5, intensity: 0.8 }); }
+  hitBox('The fireplace', NY.fireAt[0] + 0.1, NY.fireAt[1] + 0.2, (NY.fireZ[0] + NY.fireZ[1]) / 2, 0.4, 0.6, NY.fireZ[1] - NY.fireZ[0], 'nyFire'); hitBox('The fire bowl', NY.bowlAt[0], NY.bowlAt[1], NY.bowlAt[2], 1.2, 0.6, 1.2, 'nyFire');
+  if (NY.esbAt) hitBox('The Empire State Building', NY.esbAt[0], NY.GY + 220, NY.esbAt[2], 140, 440, 80, 'nyEsb');
+  // the terrace's lanterns glow with the dusk group; their halos
+  for (const p of NY.lant || []) halo(p[0], p[1], p[2], 0.4, [1, 0.7, 0.4], 2);
+  // the vanity's mirrors reflect a capture taken from their own face (refreshed only while you're in the bathroom)
+  NY.mir = kitMirror(scene.getObjectByName('static:nyMirrorB'), [-15.9, 1.85, 4.3], { far: 12, every: 10, res: 320 }); if (NY.mir) NY.mir.update(true);
+  NY.ready = true; }
+function nyUpdate(dt) {
+  if (NY.fire) NY.fire.update(dt); if (NY.bowl) NY.bowl.update(dt); nyTrafficUpdate(dt); nyBoatsUpdate(dt); nyBeaconsUpdate();
+  { const cp = camera.position; if (NY.mir && cp.x < -10.2 && cp.x > -16 && cp.z > 0 && cp.z < 9) NY.mir.update(); }
+  if (NY.adTex) NY.adTex.offset.y = (Math.floor((ENV.time || 0) / 7) % 2) * 0.5;
+  if (NY.auto && !ENV.sunset && ENV.hour > 23.6) ENV.rate = 0;
+}
+// ---------- sound: the city from 280 m up ----------
+const NYS = {};
+function nySoundInit(c, loop) {
+  const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 12000; const g = c.createGain(); g.gain.value = 1; lp.connect(g); g.connect(SND.amb); NYS.bus = lp; NYS.busG = g; NYS.c = c;
+  const out = (pos, ref) => { const p = sndPanner(pos[0], pos[1], pos[2], ref); p.connect(NYS.bus); return p; }; NYS.out = out;
+  // the roar of the city far below: low traffic rumble and a hiss of tyres, from straight down and all round
+  { const s = loop(SND.pink), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 260; const gg = c.createGain(); gg.gain.value = 0; s.connect(f); f.connect(gg); gg.connect(out([20, -260, -40], 120)); NYS.roar = gg; }
+  { const s = loop(SND.noise), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 0.4; const gg = c.createGain(); gg.gain.value = 0; s.connect(f); f.connect(gg); gg.connect(out([30, -270, 20], 120)); NYS.hiss = gg; }
+  // the wind at the top of a tower: gusty, whistling past the glass and the rail
+  { const s = loop(SND.noise), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 520; f.Q.value = 0.7; const gg = c.createGain(); gg.gain.value = 0; s.connect(f); f.connect(gg); gg.connect(out([3, 1.5, -4], 5)); NYS.wind = gg; NYS.wf = f; }
+  { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = 820; const gg = c.createGain(); gg.gain.value = 0; o.connect(gg); gg.connect(out([5.4, 1.1, -5.4], 3)); o.start(); NYS.whistle = gg; NYS.wo = o; }
+  // the gas fires' soft roar, close by only
+  for (const [k, at] of [['fireS', NY.fireAt], ['bowlS', NY.bowlAt]]) { if (!at) continue; const s = loop(SND.pink), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 340; const gg = c.createGain(); gg.gain.value = 0.045; s.connect(f); f.connect(gg); gg.connect(out([at[0], at[1] + 0.3, at[2]], 0.9)); NYS[k] = gg; }
+  // the helicopter: a rotor's thud following it
+  { const s = loop(SND.pink), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 420; const am = c.createGain(); am.gain.value = 0.5; const lfo = c.createOscillator(); lfo.frequency.value = 19; const lg = c.createGain(); lg.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain); lfo.start();
+    const gg = c.createGain(); gg.gain.value = 0; s.connect(f); f.connect(am); am.connect(gg); NYS.heliP = sndPanner(0, 0, -1000, 60); gg.connect(NYS.heliP); NYS.heliP.connect(NYS.bus); NYS.heli = gg; }
+  // indoors: the air conditioning's soft breath
+  { const s = loop(SND.pink), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 180; const gg = c.createGain(); gg.gain.value = 0; s.connect(f); f.connect(gg); gg.connect(SND.amb); NYS.hvac = gg; }
+  NYS.next = { honk: c.currentTime + rnd(2, 6), siren: c.currentTime + rnd(20, 60), horn: c.currentTime + rnd(60, 160), jet: c.currentTime + rnd(50, 140), coo: c.currentTime + rnd(15, 40), crowd: c.currentTime + 1, gust: c.currentTime + 3 }; NYS.lastHr = Math.floor(ENV.hour);
+}
+// a car horn (or a cab's impatient pair) somewhere below on the avenues
+function nyHonk(t) { const c = NYS.c, [x, z] = nyG([0, 311, 622, -158][Math.floor(Math.random() * 4)], 600 + Math.random() * 1300), p = NYS.out([x, NY.GY + 2, z], 40), n = Math.random() < 0.4 ? 2 + Math.floor(Math.random() * 3) : 1, f0 = 380 + Math.random() * 120;
+  for (let k = 0; k < n; k++) { const t0 = t + k * (0.18 + Math.random() * 0.15), d = n > 1 ? 0.12 + Math.random() * 0.1 : 0.3 + Math.random() * 0.7; for (const f of [f0, f0 * 1.26]) { const o = c.createOscillator(); o.type = 'square'; o.frequency.value = f; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1800; const g = c.createGain();
+      g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.02, t0 + 0.015); g.gain.setValueAtTime(0.02, t0 + d); g.gain.linearRampToValueAtTime(0, t0 + d + 0.04); o.connect(lp); lp.connect(g); g.connect(p); o.start(t0); o.stop(t0 + d + 0.06); } } }
+// New York's sirens: the police wail and yelp, or a fire engine's whoop and air horn, moving along an avenue
+function nySiren(t) { const c = NYS.c, ave = [0, 311, 622, -158, -318][Math.floor(Math.random() * 5)], dir = Math.random() < 0.5 ? 1 : -1, D = 18 + Math.random() * 10, p = sndPanner(0, NY.GY + 2, 0, 60); p.connect(NYS.bus);
+  if (p.positionX) for (let k = 0; k <= 8; k++) { const [x, z] = nyG(ave, 1050 + dir * (-900 + 1800 * k / 8)); p.positionX.setValueAtTime(x, t + D * k / 8); p.positionZ.setValueAtTime(z, t + D * k / 8); p.positionY.setValueAtTime(NY.GY + 2, t + D * k / 8); }
+  const o = c.createOscillator(); o.type = 'sawtooth'; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; const g = c.createGain(), fire = Math.random() < 0.3;
+  if (fire) { for (let k = 0; k * 2.2 < D; k++) { o.frequency.setValueAtTime(320, t + k * 2.2); o.frequency.exponentialRampToValueAtTime(1150, t + k * 2.2 + 1.3); o.frequency.exponentialRampToValueAtTime(330, t + k * 2.2 + 2.1); } }
+  else { let tt = t; while (tt < t + D) { const yelp = Math.random() < 0.4, P = yelp ? 0.32 : 2.6, n = yelp ? 10 : 2; for (let k = 0; k < n && tt < t + D; k++) { o.frequency.setValueAtTime(680, tt); o.frequency.linearRampToValueAtTime(1450, tt + P * 0.5); o.frequency.linearRampToValueAtTime(680, tt + P); tt += P; } } }
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.016, t + 2); g.gain.setValueAtTime(0.016, t + D - 3); g.gain.linearRampToValueAtTime(0, t + D); o.connect(lp); lp.connect(g); g.connect(p); o.start(t); o.stop(t + D + 0.1);
+  if (fire) { const o2 = c.createOscillator(); o2.type = 'sawtooth'; o2.frequency.value = 110; const g2 = c.createGain(); g2.gain.setValueAtTime(0, t + 4); g2.gain.linearRampToValueAtTime(0.025, t + 4.05); g2.gain.setValueAtTime(0.025, t + 5.2); g2.gain.linearRampToValueAtTime(0, t + 5.4); o2.connect(g2); g2.connect(p); o2.start(t + 4); o2.stop(t + 5.5); } }
+// a ferry's horn on the Hudson
+function nyFerryHorn(t) { const c = NYS.c, b = (NY.boats || [])[Math.floor(Math.random() * 2)]; if (!b) return; const p = NYS.out([b.g.position.x, NY.WY + 5, b.g.position.z], 200); for (const f0 of [130.8, 164.8]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f0; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 600; const g = c.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.03, t + 0.2); g.gain.setValueAtTime(0.03, t + 2.0); g.gain.linearRampToValueAtTime(0, t + 2.6); o.connect(lp); lp.connect(g); g.connect(p); o.start(t); o.stop(t + 2.7); } }
+// the crowd of Times Square, faint, from the west terrace
+function nyCrowd(t) { if (NYS.crowdG) return; const c = NYS.c, s = c.createBufferSource(); s.buffer = SND.noise; s.loop = true; const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = 0.6; const g = c.createGain(); g.gain.value = 0;
+  const [x, z] = nyG(615, 900); s.connect(f); f.connect(g); g.connect(NYS.out([x, NY.GY + 3, z], 80)); s.start(t); NYS.crowdG = g; }
+// the piano: an original phrase in E flat (a ii-V-I with a little melody), sine partials that ring and fade, played when you tap the piano
+function nyPianoPlay() { if (!SND.ctx) return; const c = SND.ctx, at = NY.pianoAt || [-7.7, 0.9, 4.6], p = sndPanner(at[0], at[1], at[2], 1.5); p.connect(SND.amb); const t0 = c.currentTime + 0.05;
+  const note = (m, t, d, v) => { const f = 440 * Math.pow(2, (m - 69) / 12); for (const [h, a] of [[1, 1], [2, 0.42], [3, 0.2], [4, 0.1], [5.02, 0.05]]) { const o = c.createOscillator(); o.type = 'sine'; o.frequency.value = f * h * (1 + (Math.random() - 0.5) * 0.0015); const g = c.createGain();
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * a * 0.05, t + 0.006); g.gain.exponentialRampToValueAtTime(v * a * 0.016, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 1.2 / h); o.connect(g); g.connect(p); o.start(t); o.stop(t + d + 1.3); } };
+  const chords = [[[53, 60, 63, 67], 0], [[58, 62, 65, 68], 2.0], [[51, 58, 62, 67, 70], 4.0], [[53, 60, 63, 67], 6.0], [[58, 62, 65, 68], 7.0], [[51, 55, 58, 62, 65], 8.0]];
+  for (const [ns, tt] of chords) ns.forEach((n, i) => note(n, t0 + tt + i * 0.03, 1.8, 0.75));
+  const mel = [[79, 0.5], [80, 0.85], [79, 1.15], [77, 1.5], [75, 2.5], [77, 2.85], [79, 3.15], [74, 3.5], [75, 4.5], [70, 5.0], [72, 5.5], [75, 6.25], [79, 7.0], [82, 7.5], [80, 7.9], [79, 8.6]];
+  for (const [n, tt] of mel) note(n, t0 + tt, 0.6, 1.0); toast('The piano'); }
+function nySoundUpdate(t) { if (!NYS.roar) return; const cp = camera.position, inside = NY.inK > 0.5, bath = cp.x < -10.1 && cp.z > 0, el = ENV.el, day = sstep(-8, 6, el);
+  if (SND.murmurBus) SND.murmurBus.gain.setTargetAtTime(0, t, 0.4);
+  NYS.bus.frequency.setTargetAtTime(inside ? (bath ? 420 : 900) : 12000, t, 0.3); NYS.busG.gain.setTargetAtTime(inside ? (bath ? 0.3 : 0.55) : 1, t, 0.3);
+  NYS.roar.gain.setTargetAtTime(0.14 * (0.75 + 0.25 * day), t, 1); NYS.hiss.gain.setTargetAtTime(0.022 * (0.6 + 0.4 * day), t, 1);
+  const gust = 0.6 + 0.4 * Math.sin(t * 0.17) * Math.sin(t * 0.071 + 1.3) + (NYS.gustK || 0); NYS.wind.gain.setTargetAtTime((inside ? 0.004 : 0.03) * gust, t, 0.8); NYS.wf.frequency.setTargetAtTime(420 + 260 * gust, t, 0.8);
+  NYS.whistle.gain.setTargetAtTime(inside ? 0 : 0.0016 * Math.max(0, gust - 0.7), t, 0.6); NYS.wo.frequency.setTargetAtTime(760 + 160 * gust, t, 0.5); NYS.gustK = Math.max(0, (NYS.gustK || 0) - 0.01);
+  NYS.hvac.gain.setTargetAtTime(inside ? 0.02 : 0, t, 0.5);
+  if (NYS.heliP && NY.heli && NY.heli.pos) { const [x, y, z] = NY.heli.pos, d = Math.hypot(x - cp.x, z - cp.z); if (NYS.heliP.positionX) { NYS.heliP.positionX.setTargetAtTime(x, t, 0.2); NYS.heliP.positionY.setTargetAtTime(y, t, 0.2); NYS.heliP.positionZ.setTargetAtTime(z, t, 0.2); }
+    NYS.heli.gain.setTargetAtTime(0.09 * clamp(1 - (d - 400) / 1600, 0, 1), t, 0.5); }
+  if (NYS.crowdG) { const w = clamp((cp.x - 0.5) / 4, 0, 1) * (1 - (inside ? 1 : 0)); NYS.crowdG.gain.setTargetAtTime(0.02 * w * (0.5 + 0.5 * (1 - day)), t, 0.8); } }
+function nySoundTick(t) { const N = NYS.next; if (!N) return; const el = ENV.el;
+  if (t > N.honk) { nyHonk(t + 0.05); N.honk = t + rnd(1.5, 9); }
+  if (t > N.siren) { nySiren(t + 0.1); N.siren = t + rnd(70, 200); }
+  if (t > N.horn) { nyFerryHorn(t + 0.1); N.horn = t + rnd(140, 320); }
+  if (t > N.jet) { kitJet(NYS.c, NYS.out([-400, 1500, 600], 400), t + 0.1, 0.7); N.jet = t + rnd(120, 260); }
+  if (t > N.coo) { if (el > 1) kitCoo(NYS.c, NYS.out([1 + Math.random() * 4, NY.TY + 1.1, -5.3], 4), t + 0.1, 0.9); N.coo = t + rnd(30, 90); }
+  if (t > N.gust) { NYS.gustK = 0.3 + Math.random() * 0.5; N.gust = t + rnd(6, 18); }
+  if (t > N.crowd) { nyCrowd(t + 0.1); N.crowd = 1e12; }
+  // St Patrick's Cathedral strikes the hour, two blocks east
+  const hr = Math.floor(ENV.hour); if (hr !== NYS.lastHr) { if (ENV.rate > 0 && hr > NYS.lastHr) { const [x, z] = nyG(150, 1255); kitBell(NYS.c, NYS.out([x, NY.GY + 80, z], 90), t + 0.3, 233, ((hr + 11) % 12) + 1, 2.6, 0.9); } NYS.lastHr = hr; } }
+// ---------- taps ----------
+function nyAction(act) {
+  if (act === 'nyEsb') { NY.esbI = ((NY.esbI || 0) + 1) % NY_ESB.length; toast('The Empire State Building: ' + NY_ESB[NY.esbI][0] + (ENV.el > -0.5 ? ' (from dusk)' : '')); if (typeof xrPanelDirty === 'function') xrPanelDirty(); return true; }
+  if (act === 'nyFire') { if (NY.fire) NY.fire.flare = 1; if (NY.bowl) NY.bowl.flare = 1; return true; }
+  if (act === 'nyPiano') { nyPianoPlay(); return true; }
+  if (act === 'nyTv') { NY.tvOn = !NY.tvOn; toast(NY.tvOn ? 'The TV on' : 'The TV on standby'); return true; }
+  return false; }
+// ---------- viewpoints ----------
+function nySpots() { const [tx, tz] = NY.seatT, [cx, cz] = NY.ctr, [fx, fz] = NY.fireB, [bx, bz] = NY.bed, [wx, wz] = NY.seatW, E = nyLL(40.74844, -73.98566), esb = [E[0], NY.GY + 300, E[1]], [tbx, tbz] = NY.tub;
+  return [
+  { id: 'ny-living', name: 'The living room', cap: 'Smoked walnut and greige silk, the curved sofa round its Portoro table, and the Empire State Building through the glass.', p: [-4.6, 6.1], look: [-3.0, 1.0, -2.0] },
+  { id: 'ny-terrace', name: 'The terrace sofa', cap: 'The curved sofa at the corner of the terrace, champagne on ice, the Empire State Building ahead and One World Trade beyond.', p: [tx, tz], y: 1.14, look: esb, walk: [tx, -0.9], seat: true },
+  { id: 'ny-rail', name: 'At the rail', cap: 'Over the glass: Sixth Avenue 280 m straight down, yellow cabs on it, Bryant Park, and downtown to the harbour.', p: [3.3, -4.95], look: [40, -230, -700] },
+  { id: 'ny-fire', name: 'The fire bowl', cap: 'A low chair by the fire bowl, the city beyond it as the sky goes blue.', p: [fx - 0.95, fz + 1.15], y: 1.02, look: [esb[0] * 0.4, -60, -900], walk: [fx - 1.2, fz + 1.9], seat: true },
+  { id: 'ny-sunset', name: 'The sunset daybed', cap: 'On the daybed on the west terrace, looking out over Times Square and the Hudson to New Jersey as the sun goes down.', p: [wx - 0.45, wz], y: 1.02, look: [1000, -120, -170], walk: [wx - 1.25, wz + 1.55], seat: true },
+  { id: 'ny-sofa', name: 'The sofa', cap: 'Sunk into the ivory chenille with the plum chairs either side: the Empire State Building straight through the glass.', p: [cx, cz + 1.5], y: 1.29, look: esb, walk: [cx, cz + 2.75], seat: true },
+  { id: 'ny-piano', name: 'At the piano', cap: 'The baby grand, its lid up: tap it to play. The city fills the glass beyond.', p: [NY.piano[0] - 0.18, NY.piano[1] + 0.7], y: 1.31, look: [-120, -40, -900], walk: [NY.piano[0] + 0.6, NY.piano[1] + 1.4], seat: true },
+  { id: 'ny-bed', name: 'Sitting up in bed', cap: 'Propped on the pillows against the quilted wall: the Empire State Building through the opening, the Hudson out of the window to your right.', p: [bx, bz + 0.45], y: 1.5, look: [esb[0] * 0.6, 10, -1000], walk: [bx + 1.15, bz - 1.55], seat: true },
+  { id: 'ny-bath', name: 'The bath', cap: 'In the tub at the window, black and gold marble round you, the brass ring above, the Empire State Building outside.', p: [tbx + 0.35, tbz], y: 0.86, look: esb, walk: [tbx + 0.6, tbz + 1.3], seat: true }]; }
+function nyWalk(x, z) { const R = (x0, x1, z0, z1) => x > x0 && x < x1 && z > z0 && z < z1, T = NY.TER, RC = NY.RC;
+  const corner = x > -RC && z < RC && Math.hypot(x + RC, z - RC) > RC - 0.15;
+  return (R(-9.88, -0.12, 0.12, 6.95) && !corner) || R(NY.bedOp[0] + 0.12, NY.bedOp[1] - 0.12, 6.8, 7.4) || R(-7.18, -0.12, 7.32, 12.48) || R(-9.88, -7.62, 6.8, 12.48)
+    || R(-10.35, -9.9, NY.bathDoor[0] + 0.12, NY.bathDoor[1] - 0.12) || (R(-15.88, -10.32, 0.12, 8.88) && !R(-13.8, -11.5, 7.2, 9.1) && !R(-15.9, -13.8, 6.7, 9.0)) || R(-14.72, -13.92, 6.6, 8.6)
+    || R(T.x0 + 0.08, T.x1 - 0.2, T.z0 + 0.25, -0.12) || R(0.12, T.x1 - 0.2, -0.3, T.z1 - 0.75)
+    || R(NY.doorS[0] + 0.1, NY.doorS[1] - 0.1, -0.4, 0.4) || R(-0.4, 0.4, NY.doorW[0] + 0.1, NY.doorW[1] - 0.1) || R(-0.4, 0.4, NY.doorB[0] + 0.1, NY.doorB[1] - 0.1); }
+function nySurfY(x, z) { const RC = NY.RC; if (x < 0 && z > 0 && !(x > -RC && z < RC && Math.hypot(x + RC, z - RC) > RC)) return 0; return x < -10.2 && z < 0 ? -0.6 : NY.TY; }
+function nyPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm];
+  const Rr = (x0, z0, x1, z1, c) => { const [a, b] = T(x0, z0); g.fillStyle = c; g.fillRect(a, b, (x1 - x0) * PLAN.ppm, (z1 - z0) * PLAN.ppm); };
+  g.fillStyle = '#e8eef2'; g.fillRect(0, 0, W, H); Rr(-9.6, -5.5, 5.5, 0, '#c8c2b8'); Rr(0, 0, 5.5, 12.6, '#c8c2b8'); Rr(-10, 0, 0, 7, '#6a4a34'); Rr(-7.3, 7.2, 0, 12.6, '#6a4a34'); Rr(-10, 7.2, -7.5, 12.6, '#5a3e2c'); Rr(-16, 0, -10.2, 9, '#222');
+  Rr(-4.2, 10.34, -2.2, 12.54, '#ffffff'); Rr(1.0, -2.2, 4.0, -1.2, '#e8e0d0'); PLAN.img = cv; return cv; }
+defineLoc({
+  id: 'newyork', name: 'The Midtown Penthouse', short: 'A penthouse above Sixth Avenue, an April evening, the Empire State Building', brand: 'New York', title: 'The Midtown Penthouse · New York',
+  blurb: 'A penthouse suite 280 m above Sixth Avenue: smoked walnut, plum velvet and black-and-gold marble behind floor-to-ceiling glass, a baby grand, and a wraparound terrace with a fire bowl, a long fireplace and cherry trees in blossom. Watch golden hour on the Empire State Building, the sun setting over the Hudson, the crown lighting up at dusk and the whole grid of Manhattan coming on below.',
+  lat: 40.759, lon: -73.981, tz: -4, bearing: NY.BEAR, doy: 113, startHour: 18.8, weather: 'clear', exposure: 1.0, morningHour: 8.0,
+  autoAO: { str: 0.3, r: 0.2 }, starK: 0.7,
+  rooms: { boxes: [{ a: [-16, 0, 0], b: [-10.2, 3.2, 9.0], walls: 'xXyYZ', ref: [-13, 1.1, 4.5] }, { a: [-10, 0, 0], b: [0, 3.5, 7.1], walls: 'xyYZ', ref: [-5, 1.1, 3.5] }, { a: [-7.3, 0, 7.1], b: [0, 3.5, 12.6], walls: 'xyYzZ', ref: [-3.6, 1.1, 9.9] }, { a: [-10, 0, 7.1], b: [-7.3, 3.5, 12.6], walls: 'xXyYZ', ref: [-8.7, 1.1, 10] }],
+    windows: [{ room: 1, o: [-10, 0, 0], u: [10 - NY.RC, 0, 0], v: [0, 3.5, 0], k: 1, beam: true }, { room: 1, o: [0, 0, NY.RC], u: [0, 0, 7.0 - NY.RC], v: [0, 3.5, 0], k: 1, beam: true },
+      { room: 1, o: [-NY.RC, 0, 0], u: [NY.RC, 0, NY.RC], v: [0, 3.5, 0], k: 0.9 }, { room: 2, o: [0, 0, 7.2], u: [0, 0, 5.4], v: [0, 3.5, 0], k: 1, beam: true }, { room: 0, o: [-16, 0, 0], u: [5.8, 0, 0], v: [0, 3.2, 0], k: 1, beam: true }],
+    gamma: 0.42, lo: 0.7, hi: 1.4, ao: 0.26, aoR: 0.3, aoMin: 0.7, beamK: 0.45 },
+  site: { x0: -17, z0: -6, x1: 6, z1: 13 }, nav: { x0: -16.2, z0: -5.8, res: 0.1, nx: 222, nz: 190, R: 0.24 }, plan: { x0: -16.5, z0: -6.0, x1: 6.0, z1: 13.0 },
+  spotIds: ['ny-living', 'ny-terrace', 'ny-rail', 'ny-fire', 'ny-sunset', 'ny-sofa', 'ny-piano', 'ny-bed', 'ny-bath'], surfaceY: (x, z) => nySurfY(x, z), walkable: (x, z) => nyWalk(x, z),
+  turnDown: { el0: -3, el1: -6, msg: 'Turn-down: the rings dimmed, the lamps low, the bed turned down' },
+  stages: [['Unpacking the walnut and the velvet', 8, () => nyTexLoad()],
+    ['Polishing the Portoro', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); nyCityInit(); nyCanvasTex(); nyMats(); physSkyInit(); }],
+    ['Dressing the penthouse', 10, () => { nyShell(); nyGlazing(); nyCurtains(); nyTerraceShell(); nyFurnish(); }],
+    ['Manhattan, 72 floors down', 18, () => { nyOutside(); }]],
+  afterMerge: () => nyAfterMerge(), update: dt => nyUpdate(dt), spots: () => nySpots(), tourDwell: 16,
+  seats: () => [{ id: 'main', label: 'The terrace sofa', spot: 'ny-terrace' }, { id: 'fire', label: 'The fire bowl', spot: 'ny-fire' }, { id: 'sunset', label: 'The sunset daybed', spot: 'ny-sunset' }, { id: 'sofa', label: 'The sofa', spot: 'ny-sofa' }, { id: 'piano', label: 'The piano', spot: 'ny-piano' }, { id: 'bed', label: 'In bed', spot: 'ny-bed' }, { id: 'bath', label: 'The bath', spot: 'ny-bath' }],
+  start: () => { camera.far = 40000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -4.6; WALK.z = 6.1; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 1; NY.auto = true;
+    if (!SCENV.QA) { sitAt(nySpots()[1]); ENV.sunset = null; ENV.hour = SUNSET_H - 1.0; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
+  walkHint: 'Drag to look and tap the floor to walk. Tap the rings, a lamp or the bedside lamps; the fire; the piano to play it; the TV; or the Empire State Building to change its colours.',
+  groupNames: { string: 'Ceiling rings', lanterns: 'Lamps and candles', barlamps: 'Bedside lamps' }, sunsetLede: 'Sit on the terrace sofa with champagne as the sun goes down over New Jersey, the Empire State Building turns gold, then lights up, and Manhattan comes on below.', music: 'none', ambience: 'city', quiet: true,
+  soundInit: (c, loop) => nySoundInit(c, loop), soundUpdate: t => nySoundUpdate(t), soundTick: t => nySoundTick(t), action: act => nyAction(act),
+  plights: [['nyRingL', 7.0, 0, 0.3, 0xffdcb4], ['nyDine', 4.5, 0, 0.18, 0xffdcb4], ['nyBathL', 5.0, 1, 0.55, 0xffe8d0], ['nyVanL', 4.0, 1, 0.4, 0xffdcb4], ['nyNicheL', 2.8, 1, 0.18, 0xffc890], ['nyLampL', 4.5, 1, 0.24, 0xffd6ac], ['nyLampF', 4.0, 1, 0.2, 0xffd6ac], ['nyBedL', 4.5, 3, 0.3, 0xffd6ac], ['nyBedF', 3.6, 3, 0.18, 0xffd6ac]],
+  envPost: (el, sd, dt) => nyEnvPost(el, sd, dt), qaKeys: [['living', [-4.6, 6.1]], ['terrace', [2.5, -0.9]], ['bedroom', [-2.0, 9.0]], ['bath', [-12.5, 3.5]], ['west', [2.0, 6.0]]], qaWalk: [-4.6, 6.1],
+  rainCover: () => [-16, 0, 0, 12.6, 3.4], planImage: () => nyPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: -4.2, sceneEnvZ: 3.2, shadowR: 20,
+  timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['blue', 'Blue hour'], ['night', 'Night']],
+  get timeMap() { return { afternoon: 16.5, golden: SUNSET_H - 0.75, sunset: SUNSET_H, blue: SUNSET_H + 0.42, night: 22.3 }; },
+  xrTimes: () => [['Afternoon', 16.5], ['Golden hour', SUNSET_H - 0.75], ['Sunset', SUNSET_H], ['Blue hour', SUNSET_H + 0.42], ['Night', 22.3]],
+  get duskRange() { return [SUNSET_H - 0.4, SUNSET_H + 0.6]; }, duskLabel: 'Replay the sunset',
+  xrOptionsLabel: 'Evening', xrOptions: () => [{ id: 'esb', label: 'Empire State: ' + NY_ESB[NY.esbI || 0][0], on: false }, { id: 'piano', label: 'Play the piano', on: false }], xrOption: id => { if (id === 'esb') nyAction('nyEsb'); else if (id === 'piano') nyAction('nyPiano'); if (typeof xrPanelDirty === 'function') xrPanelDirty(); }
+});
