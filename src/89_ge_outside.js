@@ -17,6 +17,14 @@ float geVN3(vec3 p) { vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
   return mix(mix(mix(geH3(i), geH3(i + vec3(1, 0, 0)), f.x), mix(geH3(i + vec3(0, 1, 0)), geH3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(geH3(i + vec3(0, 0, 1)), geH3(i + vec3(1, 0, 1)), f.x), mix(geH3(i + vec3(0, 1, 1)), geH3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
 `;
 // ---------- outside materials and cut-outs ----------
+// v76 anti-aliasing for the headset (Ollie saw shimmering lines from the terrace): box-filtered pulses, so detail finer than a pixel
+// turns into its average instead of crawling. w is the filter width in the pattern's own units (fwidth x uSoft: 1.9 in the headset).
+const GE_AA = `uniform float uSoft;
+float gePI(float x, float P, float D) { return floor(x / P) * D + min(fract(x / P) * P, D); }
+float gePT(float x, float P, float D, float w) { w = max(w, 1e-4); return (gePI(x + 0.5 * w, P, D) - gePI(x - 0.5 * w, P, D)) / w; }
+float gePulse(float x, float a, float b, float w) { w = max(w, 1e-4); return (clamp(x + 0.5 * w, a, b) - clamp(x - 0.5 * w, a, b)) / w; }
+float geAAS(float a, float x) { return clamp((x - a) / max(fwidth(x) * uSoft, 1e-4) + 0.5, 0.0, 1.0); }
+`;
 function geMatsO() {
   const nw = { noWet: true, key: 'geo' }, S = (n, c, r, x) => stdMat(n, Object.assign({ color: c, roughness: r === undefined ? 0.85 : r, metalness: 0, tile: 1, envMapIntensity: 0.05 }, x || {}), nw);
   const TM = (n, t, tile, x, fb) => kitTM(n, t, Object.assign({ tile, envMapIntensity: 0.05 }, x || {}), { noWet: true, key: 'geot' }, fb);
@@ -26,8 +34,20 @@ function geMatsO() {
   if (MATS.geStoneF) MATS.geStoneF.extensions = { derivatives: true };
   TM('gePeb', 'gePebT', 0.5, { envMapIntensity: 0.1 }, 0xe8e6e0); TM('geCheck', 'geCheckT', 0.35, { envMapIntensity: 0.1 }, 0xb8d0b8); S('geCloth', 0xf6f6f2, 0.9, { envMapIntensity: 0.1 }); S('geIronO', 0x141414, 0.45, { metalness: 0.4, envMapIntensity: 0.1 });
   TM('geTeak', 'geTeakT', 1.4, { envMapIntensity: 0.15 }, 0x9a6a3e); TM('geTeakF', 'geTeakT', 0.9, { envMapIntensity: 0.2, color: 0xe8d0b0 }, 0xa8784a);
-  TM('geLimeF', 'geLimeT', 1.8, { color: 0xfff4e6 }, 0xd8ccb4); TM('geZinc', 'geZincT', 2.2, { color: 0xe4ecf2, roughness: 0.6, metalness: 0.25 }, 0x8a949c);
-  TM('geQuai', 'geQuaiT', 6.5, { color: 0xa8a090 }, 0xa89c84); TM('geAsph', 'geAsphT', 5, { color: 0xc8c8c8 }, 0x4a4a4c); TM('geCob', 'geCobT', 2.4, { color: 0xe8e0d4 }, 0x9a9284);
+  TM('geLimeF', 'geLimeT', 1.8, { color: 0xfff4e6 }, 0xd8ccb4);
+  // v76: the limestone's pits as relief crawled in the headset on the balustrade's coping, a metre from the seats (normal map off: 4.5 % -> 3.4 % of
+  // the terrace view crawling); at 0.4 the stone reads dressed and smooth, as the hotel's balustrade is
+  if (MATS.geLimeF && MATS.geLimeF.normalScale) MATS.geLimeF.normalScale.setScalar(0.4); TM('geZinc', 'geZincT', 2.2, { color: 0xe4ecf2, roughness: 0.6, metalness: 0.25 }, 0x8a949c);
+  TM('geQuai', 'geQuaiT', 6.5, { color: 0xa8a090 }, 0xa89c84); TM('geAsph', 'geAsphT', 5, { color: 0xc8c8c8 }, 0x4a4a4c);
+  // v76: the avenue's asphalt with its markings drawn in (u, s = the strip's uv x 6; see geStreet): a dashed centre line (3 m of every 7),
+  // the parking lanes' edge lines (0.8 of every 1.6), three zebra crossings; the dashes stop within 9 m of a crossing
+  kitTM('geAsphM', 'geAsphT', { tile: 6, envMapIntensity: 0.05, color: 0xc8c8c8 }, { noWet: true, key: 'geasphm', fragPars: GE_AA, extraUniforms: { uSoft: SHU.uSoft },
+    afterMap: `{ vec2 us = vUv * 6.0; float u = us.x, s = us.y; vec2 w = vec2(fwidth(u), fwidth(s)) * uSoft + 1e-4;
+      float zeb = 0.0, nz = 0.0; for (int k = 0; k < 3; k++) { float zc = k == 0 ? -150.0 : (k == 1 ? 62.0 : 236.0); zeb = max(zeb, gePulse(u, zc - 2.0, zc + 2.0, w.x)); nz = max(nz, gePulse(u, zc - 11.0, zc + 9.0, w.x)); }
+      float dashes = (gePT(u + 440.0, 7.0, 3.0, w.x) * gePulse(s, 210.94, 211.06, w.y) + gePT(u + 440.0, 1.6, 0.8, w.x) * (gePulse(s, 207.15, 207.25, w.y) + gePulse(s, 214.75, 214.85, w.y))) * (1.0 - nz);
+      float stripes = zeb * gePT(s - 205.4, 1.0, 0.5, w.y) * gePulse(s, 205.4, 215.9, w.y);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.78, 0.78, 0.74), clamp(dashes + stripes, 0.0, 1.0) * 0.92); }` }, 0x4a4a4c);
+  if (MATS.geAsphM) MATS.geAsphM.extensions = { derivatives: true }; TM('geCob', 'geCobT', 2.4, { color: 0xe8e0d4 }, 0x9a9284);
   TM('geLawn', 'geLawnT', 3.5, { color: 0xc4d8a0 }, 0x5a7a3a); S('geGravel', 0xc8bca4, 0.95); TM('gePave', 'geAsphT', 3, { color: 0xeae6e0 }, 0x8e8a84); S('geKerb', 0xa4a098, 0.75); S('geMarkW', 0xe6e6e0, 0.7); S('geIronG', 0x23382c, 0.55, { metalness: 0.3 }); S('geBinG', 0x4a6a3a, 0.6, { side: THREE.DoubleSide });
   { const [c, g] = kitCv(512, 128); const cols = ['#e8d8a8', '#c83a2a', '#24345a', '#f2efe6', '#d8a030', '#2c4a3a', '#8a2a3a', '#e8e0d0']; for (let k = 0; k < 14; k++) { g.fillStyle = cols[k % cols.length]; g.fillRect(k * 37, 6 + (k % 3) * 6, 34, 110 - (k % 3) * 8); g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(k * 37 + 4, 30 + (k % 3) * 6, 24, 4); g.fillRect(k * 37 + 4, 44 + (k % 3) * 6, 18, 3); }
     const t = canvasTex(c); t.wrapS = THREE.RepeatWrapping; stdMat('geMorris', { color: 0xffffff, map: t, roughness: 0.85, tile: 1, envMapIntensity: 0.05 }, { noWet: true, key: 'geo' }); } S('geHedge', 0x3e5a2e, 0.85); S('geIronS', 0x1e1d1c, 0.45, { metalness: 0.4 });
@@ -36,18 +56,19 @@ function geMatsO() {
   S('geTerrL', 0xfff2d8, 0.4, { emissive: col(0xffc070), emissiveIntensity: 0, cast: false, transparent: true, opacity: 0.85 });
   // the ground (v63): no tiled lawn. Paving and asphalt in the city, the beige "stabilisé" gravel of Paris gardens in the parks, with
   // lawn panels in the tower's gardens, the Champ de Mars and the Trocadéro; all procedural in world space, mottled at three scales
-  const gpar = 'uniform float uTimeX;\n' + GE_VN;
-  stdMat('geGroundU', { color: 0xffffff, roughness: 0.95, tile: 1, envMapIntensity: 0.03 }, { noWet: true, key: 'geground', fragPars: gpar, extraUniforms: { uTimeX: SHU.uTime },
+  const gpar = 'uniform float uTimeX;\n' + GE_VN + GE_AA;
+  stdMat('geGroundU', { color: 0xffffff, roughness: 0.95, tile: 1, envMapIntensity: 0.03 }, { noWet: true, key: 'geground', fragPars: gpar, extraUniforms: { uTimeX: SHU.uTime, uSoft: SHU.uSoft },
     afterMap: `{ vec2 q = vWPos.xz; float s = 0.1503 * q.x + 0.9886 * (q.y + 251.05), u = 0.9886 * q.x - 0.1503 * (q.y + 251.05);
       float n1 = geVN(q * 0.05), n2 = geVN(q * 0.37 + 3.1), n3 = geVN(q * 2.3 + 7.7), fd = clamp(length(vWPos - cameraPosition) / 500.0, 0.0, 1.0);
       vec3 pave = mix(vec3(0.16, 0.155, 0.148), vec3(0.24, 0.225, 0.2), n1) * mix(0.85 + 0.3 * n3, 1.0, fd);
       vec3 grav = mix(vec3(0.46, 0.38, 0.25), vec3(0.56, 0.47, 0.32), n2) * mix(0.88 + 0.24 * n3, 1.0, fd);
       vec3 lawn = mix(vec3(0.07, 0.13, 0.035), vec3(0.12, 0.19, 0.05), n2 * 0.7 + n1 * 0.3) * mix(0.85 + 0.3 * n3, 1.0, fd);
-      float cen = step(95.0, s) * step(s, 174.0) * step(-75.0, u) * step(u, 145.0);
-      vec2 ch = q - vec2(441.0, -114.0); float fx = dot(ch, vec2(-0.663, -0.749)), troc = step(45.0, fx) * step(length(q - vec2(361.4, -203.9)), 165.0) * step(92.0, s);
-      float twr = step(length(q - vec2(0.0, -612.0)), 340.0) * step(s, -95.0), cdm = step(abs(dot(q - vec2(0.0, -612.0), vec2(0.602, 0.799))), 120.0) * step(abs(dot(q - vec2(0.0, -612.0), vec2(0.799, -0.602))), 900.0) * step(s, -300.0);
+      float cen = geAAS(95.0, s) * geAAS(-174.0, -s) * geAAS(-75.0, u) * geAAS(-145.0, -u);
+      vec2 ch = q - vec2(441.0, -114.0); float fx = dot(ch, vec2(-0.663, -0.749)), troc = geAAS(45.0, fx) * geAAS(-165.0, -length(q - vec2(361.4, -203.9))) * geAAS(92.0, s);
+      float twr = geAAS(-340.0, -length(q - vec2(0.0, -612.0))) * geAAS(95.0, -s), cdm = geAAS(-120.0, -abs(dot(q - vec2(0.0, -612.0), vec2(0.602, 0.799)))) * geAAS(-900.0, -abs(dot(q - vec2(0.0, -612.0), vec2(0.799, -0.602)))) * geAAS(300.0, -s);
       float park = max(max(cen, troc), max(twr, cdm));
-      vec2 pg = abs(fract(vec2(u, s) / vec2(26.0, 18.0)) - 0.5); float panel = step(pg.x, 0.36) * step(pg.y, 0.33) * max(max(troc, twr), cdm); vec2 pc = abs(fract(vec2(u - 35.0, s - 134.0) / vec2(34.0, 22.0)) - 0.5); panel = max(panel, step(pc.x, 0.4) * step(pc.y, 0.34) * cen);
+      vec2 wus = vec2(fwidth(u), fwidth(s)) * uSoft;   // the lawn panels as box-filtered pulse trains: far off they become their average
+      float panel = gePT(u - 3.64, 26.0, 18.72, wus.x) * gePT(s - 3.06, 18.0, 11.88, wus.y) * max(max(troc, twr), cdm); panel = max(panel, gePT(u - 38.4, 34.0, 27.2, wus.x) * gePT(s - 137.52, 22.0, 14.96, wus.y) * cen);
       diffuseColor.rgb = mix(pave, mix(grav, lawn, panel), park); }` });
   stdMat('geLawnP', { color: 0xffffff, roughness: 0.95, tile: 1, envMapIntensity: 0.03 }, { noWet: true, key: 'gelawnp', fragPars: gpar, extraUniforms: { uTimeX: SHU.uTime },
     afterMap: `{ vec2 q = vWPos.xz; float n1 = geVN(q * 0.21), n2 = geVN(q * 1.7 + 2.0), n3 = geVN(q * 9.0); float fd = clamp(length(vWPos - cameraPosition) / 120.0, 0.0, 1.0);
@@ -58,13 +79,13 @@ function geMatsO() {
   // façade strips: one tile is three bays and one storey (7.2 x 3.4 m; geFacade writes the UVs). After dusk some windows light up
   // (warm, a few cooler), picked per bay and storey from the façade's own position, so neighbours differ.
   GE.winU = { value: 0 };
-  const WIN = (r0) => { const rects = r0.map(v => v.toFixed(3)); return `{ vec2 q = vUv; vec2 c = floor(q * vec2(3.0, 1.0)); vec2 f = fract(q * vec2(3.0, 1.0)); float h = fract(sin(dot(c + floor(vWPos.xz / 23.0) * 7.13, vec2(12.9898, 78.233))) * 43758.5453);
-    float m = step(${rects[0]}, f.x) * step(f.x, ${rects[1]}) * step(${rects[2]}, f.y) * step(f.y, ${rects[3]}); float on = step(0.58, h) * m * uWin;
+  const WIN = (r0) => { const rects = r0.map(v => v.toFixed(3)); return `{ vec2 q = vUv; vec2 c = floor(q * vec2(3.0, 1.0)); vec2 f = fract(q * vec2(3.0, 1.0)); vec2 wq = fwidth(q * vec2(3.0, 1.0)) * uSoft; float h = fract(sin(dot(c + floor(vWPos.xz / 23.0) * 7.13, vec2(12.9898, 78.233))) * 43758.5453);
+    float m = gePulse(f.x, ${rects[0]}, ${rects[1]}, wq.x) * gePulse(f.y, ${rects[2]}, ${rects[3]}, wq.y); float on = step(0.58, h) * m * uWin;
     totalEmissiveRadiance += mix(vec3(1.0, 0.55, 0.24), vec3(0.75, 0.72, 0.66), step(0.92, h)) * on * 0.22 * (0.6 + 0.8 * fract(h * 7.0)); }`; };
   const FV = [['geHF', 'geHFT', 0xffffff], ['geHFw', 'geHFT', 0xfff0dc], ['geHFg', 'geHFT', 0xe4e2de], ['geHB', 'geHBT', 0xffffff], ['geHBw', 'geHBT', 0xfff0dc], ['geHBg', 'geHBT', 0xe4e2de]];
   for (const [n, t, r, fb, tint] of FV.map(v => [v[0], v[1], [0.3, 0.7, 0.27, 0.76], 0xd8c8a8, v[2]]).concat([['geDecoF', 'geDecoT', [0.15, 0.85, 0.2, 0.8], 0xd8ccb0, 0xffffff], ['geGrd', 'geGrT', [0.0, 0.0, 0.0, 0.0], 0xc8b898, 0xffffff]])) {
     const T = TEX[t]; const o = { tile: 1, envMapIntensity: 0.05, color: tint }; if (T) Object.assign(o, { map: T.map, normalMap: T.normal, roughnessMap: T.rough, roughness: 1 }); else o.color = fb;
-    stdMat(n, o, { noWet: true, key: 'gefac' + n, fragPars: 'uniform float uWin;\n', extraUniforms: { uWin: GE.winU }, afterEmissive: WIN(r) }); }
+    stdMat(n, o, { noWet: true, key: 'gefac' + n, fragPars: 'uniform float uWin;\n' + GE_AA, extraUniforms: { uWin: GE.winU, uSoft: SHU.uSoft }, afterEmissive: WIN(r) }); if (MATS[n]) MATS[n].extensions = { derivatives: true }; }
   // cut-outs (alpha-to-coverage, so the ironwork and leaves keep a clean edge in the headset)
   const CUT = (n, k, o, opt) => { const im = GEI[k]; if (!im) return null; const t = kitImgTex(im, !!(o && o.rep)); if (o && o.rep) t.wrapS = THREE.RepeatWrapping;
     const m = new THREE.MeshStandardMaterial(Object.assign({ map: t, alphaTest: 0.5, roughness: 0.75, metalness: 0, envMapIntensity: 0.1, side: THREE.DoubleSide }, o && o.m || {})); m.name = n; m.dithering = true; m.userData.tile = 1; m.userData.cast = !!(o && o.cast);
@@ -294,14 +315,15 @@ function geStreet() {
   // the pavements, the kerbs and the road
   strip(T.s0, T.a0 - 0.2, Y + 0.13, M.gePave, 3); strip(T.a0 - 0.2, T.a0, Y + 0.14, M.geKerb, 1.2); wall(T.a0, Y + 0.012, Y + 0.14, M.geKerb, 1, 1.2);
   strip(T.a1, T.a1 + 0.2, Y + 0.14, M.geKerb, 1.2); wall(T.a1, Y + 0.012, Y + 0.14, M.geKerb, -1, 1.2); strip(T.a1 + 0.2, T.k1, Y + 0.13, M.gePave, 3);
-  strip(T.a0, T.a1, Y + 0.012, M.geAsph, 6);
+  strip(T.a0, T.a1, Y + 0.012, M.geAsphM || M.geAsph, 6);
   // the markings: a dashed centre line, the parking lanes' edge lines, zebra crossings
   const mark = (u0, u1, s0, s1) => { const [ax, az] = geP(u0, s0), [bx, bz] = geP(u1, s0), [cx, cz] = geP(u1, s1), [dx, dz] = geP(u0, s1), g = new THREE.BufferGeometry(), y = Y + 0.018;
     g.setAttribute('position', new THREE.Float32BufferAttribute([ax, y, az, bx, y, bz, cx, y, cz, dx, y, dz], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2)); g.setIndex([0, 1, 2, 0, 2, 3]); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) geFlip(g); B.add(g, M.geMarkW, null); };
-  const ZEB = [-150, 62, 236], nearZ = u => ZEB.some(z => Math.abs(u - z) < 9);
-  for (let u = U0; u < U1; u += 7) if (!nearZ(u)) mark(u, u + 3, 210.94, 211.06);
-  for (const s of [207.2, 214.8]) for (let u = U0; u < U1; u += 1.6) if (!nearZ(u)) mark(u, u + 0.8, s - 0.05, s + 0.05);
-  for (const z of ZEB) for (let s = T.a0 + 0.4; s < T.a1 - 0.5; s += 1.0) mark(z - 2, z + 2, s, s + 0.5);
+  // v76: the markings are drawn by geAsphM's shader (box-filtered); real strips only if it's missing
+  if (!M.geAsphM) { const ZEB = [-150, 62, 236], nearZ = u => ZEB.some(z => Math.abs(u - z) < 9);
+    for (let u = U0; u < U1; u += 7) if (!nearZ(u)) mark(u, u + 3, 210.94, 211.06);
+    for (const s of [207.2, 214.8]) for (let u = U0; u < U1; u += 1.6) if (!nearZ(u)) mark(u, u + 0.8, s - 0.05, s + 0.05);
+    for (const z of ZEB) for (let s = T.a0 + 0.4; s < T.a1 - 0.5; s += 1.0) mark(z - 2, z + 2, s, s + 0.5); }
   // the retaining wall under the hotel garden, its coping and railing; the low wall and railing at the top of the garden slope
   wall(T.k1 - 0.04, Y + 0.12, -26.55, M.geLimeF, -1, 2.5); strip(T.k1 - 0.04, T.k1 + 0.4, -26.55, M.geLimeF, 1.5);
   wall(T.s0 + 0.04, Y - 2.5, Y + 0.75, M.geLimeF, 1, 2.5); strip(T.s0 - 0.35, T.s0 + 0.04, Y + 0.75, M.geLimeF, 1.5);
@@ -513,12 +535,13 @@ function geTrees() {
   GE.trees = geCardMesh(L, GEI.plane, 'plane', 0.42);
 }
 // ---------- the bands: Ollie's rooftop panoramas on the horizon (copied from the riad's grBand) ----------
-const GE_BAND_FS = `uniform sampler2D tMap; uniform float uFeather; uniform vec3 uK; uniform vec3 uHazeCol, uHazeSun, uSunDir; uniform float uHz; uniform float uLights; uniform float uFlip; varying vec2 vUv; varying vec3 vW;
+const GE_BAND_FS = `uniform sampler2D tMap; uniform float uSoft; uniform float uFeather; uniform vec3 uK; uniform vec3 uHazeCol, uHazeSun, uSunDir; uniform float uHz; uniform float uLights; uniform float uFlip; varying vec2 vUv; varying vec3 vW;
 uniform float uV0;
 void main() { vec2 uv = vec2(uFlip > 0.5 ? 1.0 - fract(vUv.x) : vUv.x, mix(uV0, 1.0, vUv.y)); vec4 t = texture2D(tMap, uv); t.a *= uFeather > 0.0 ? smoothstep(0.0, uFeather, vUv.x) * (1.0 - smoothstep(1.0 - uFeather, 1.0, vUv.x)) : 1.0; if (t.a < 0.01) discard; vec3 c = pow(t.rgb, vec3(2.2)) * uK;
   vec3 V = normalize(vW - cameraPosition); vec3 hz = mix(uHazeCol, uHazeSun, pow(max(dot(normalize(V.xz), normalize(uSunDir.xz + vec2(1e-4))), 0.0), 4.0)); c = mix(c, hz, uHz * (0.6 + 0.4 * vUv.y));
   vec2 cell = floor(uv * vec2(300.0, 40.0)); float h = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453); vec2 f = fract(uv * vec2(300.0, 40.0)) - 0.5;
-  c += vec3(1.0, 0.66, 0.36) * step(0.93, h) * (1.0 - smoothstep(0.12, 0.38, length(f))) * uLights * (1.0 - smoothstep(0.35, 0.8, vUv.y)) * t.a;
+  vec2 fq2 = fwidth(uv * vec2(300.0, 40.0)) * uSoft; float dotL = mix(1.0 - smoothstep(0.12, 0.38, length(f)), 0.22, smoothstep(0.3, 0.8, max(fq2.x, fq2.y)));
+  c += vec3(1.0, 0.66, 0.36) * step(0.93, h) * dotL * uLights * (1.0 - smoothstep(0.35, 0.8, vUv.y)) * t.a;
   gl_FragColor = vec4(c, t.a);
   #include <tonemapping_fragment>
   #include <encodings_fragment>
@@ -529,7 +552,7 @@ function geBand(img, R, b0, b1, y0, y1, rep, key, hz, fe, flip, v0) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Tq, 2)); g.setIndex(I);
   const tex = kitImgTex(img, true); tex.wrapT = THREE.ClampToEdgeWrapping;
   const U = Object.assign({}, SHU, { tMap: { value: tex }, uFeather: { value: fe || 0 }, uK: { value: new THREE.Vector3(1, 1, 1) }, uHz: { value: hz }, uLights: { value: 0 }, uFlip: { value: flip ? 1 : 0 }, uV0: { value: v0 || 0 } });
-  const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: GE_BAND_FS });
+  const m = new THREE.ShaderMaterial({ uniforms: U, extensions: { derivatives: true }, transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: GE_BAND_FS });
   m.name = 'geBand_' + key; const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; mesh.renderOrder = -1; mesh.name = 'geBand_' + key; mesh.userData.noEnv = true; scene.add(mesh); STATS.draws++; return { mesh, U };
 }
 function geBands() {

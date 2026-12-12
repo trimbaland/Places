@@ -23,13 +23,15 @@ function eifInterp(xs, ys, x) {   // monotone cubic (Fritsch-Carlson), so the le
 }
 // the ironwork. vUv.x = across the face (-1..1), vUv.y = height in metres, vHW = the face's half-width there (so um is metres from
 // the face's centre line), vKind: 0 lattice face, 1 platform band, 2 arch rib, 3 solid
-const EIF_GLSL = `uniform float uTimeX; uniform float uGold; uniform float uSpark; varying float vHW; varying float vKind;
+const EIF_GLSL = `uniform float uTimeX; uniform float uGold; uniform float uSpark; uniform float uSoft; varying float vHW; varying float vKind;
+// v76: footprints are scaled by uSoft (1.9 in the headset, 1 elsewhere): at the Quest's density the ironwork's sub-pixel bars crawled
+float eFW(float x) { return fwidth(x) * uSoft; }
 float eAA(float d, float w, float fw) { return 1.0 - smoothstep(w - fw, w + fw, d); }
 // a family of parallel bars (period s, half-width w), faded to its average once a period is under ~4 pixels
 float eBars(float x, float s, float w, float fx) { float d = abs(fract(x / s) - 0.5) * s; float a = eAA(d, w, fx * 0.75 + 1e-4); return mix(min(2.0 * w / s, 1.0), a, smoothstep(2.5, 5.0, s / max(fx, 1e-4))); }
 float eHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float eMask(vec2 p, float hw, float kind) {
-  float y = p.y, um = p.x * hw, au = abs(um), fy = fwidth(y), fu = fwidth(um), fa = max(fy, fu);
+  float y = p.y, um = p.x * hw, au = abs(um), fy = eFW(y), fu = eFW(um), fa = max(fy, fu);
   // panels: struts every 9.6 m on the lower legs, 9.7 m on the upper legs, 13.4 m on the shaft (p = the panel coordinate)
   float pitch = mix(mix(9.6, 9.68, step(57.6, y)), 13.36, step(115.7, y));
   float pc = clamp(y, 0.0, 57.6) / 9.6 + clamp(y - 57.6, 0.0, 58.1) / 9.68 + clamp(y - 115.7, 0.0, 160.3) / 13.36, t = fract(pc);
@@ -55,10 +57,10 @@ float eMask(vec2 p, float hw, float kind) {
 }
 // the sparkle: a scatter of small white flashes over the whole ironwork, re-dealt ten times a second
 float eSpark(vec2 p, float hw) { vec2 q = vec2(p.x * hw, p.y) / 1.6, c = floor(q), f = fract(q) - 0.5; float h = eHash(c + floor(uTimeX * 10.0) * 0.731);
-  float fq = max(fwidth(q.x), fwidth(q.y)), r = length(f), dot1 = 1.0 - smoothstep(0.3 - fq, 0.3 + fq, r); dot1 = mix(0.4, dot1, smoothstep(0.6, 1.6, 1.0 / max(fq, 1e-4)));
+  float fq = max(eFW(q.x), eFW(q.y)), r = length(f), dot1 = 1.0 - smoothstep(0.3 - fq, 0.3 + fq, r); dot1 = mix(0.4, dot1, smoothstep(0.6, 1.6, 1.0 / max(fq, 1e-4)));
   return step(0.94, h) * dot1; }
 `;
-const EIF_EMIT = `{ float yy = clamp(vUv.y / 300.0, 0.0, 1.0), band = step(0.5, vKind) * step(vKind, 1.5), gz = step(3.5, vKind), gum = vUv.x * vHW, mul = eBars(gum, 1.6, 0.07, fwidth(gum)) + eBars(vUv.y, 2.6, 0.06, fwidth(vUv.y));
+const EIF_EMIT = `{ float yy = clamp(vUv.y / 300.0, 0.0, 1.0), band = step(0.5, vKind) * step(vKind, 1.5), gz = step(3.5, vKind), gum = vUv.x * vHW, mul = eBars(gum, 1.6, 0.07, eFW(gum)) + eBars(vUv.y, 2.6, 0.06, eFW(vUv.y));
   totalEmissiveRadiance += vec3(1.0, 0.46, 0.12) * uGold * (0.2 + 0.18 * (1.0 - yy) + 0.16 * band) * (1.0 - gz) + vec3(1.0, 0.7, 0.4) * uGold * gz * clamp(1.0 - mul, 0.0, 1.0) * 1.1;
   float spk = eSpark(vUv, vHW) * uSpark; totalEmissiveRadiance += vec3(9.0, 9.0, 10.0) * spk; diffuseColor.a = max(diffuseColor.a, spk * 0.95); }`;
 function eiffelTower(o) {
@@ -98,8 +100,8 @@ function eiffelTower(o) {
   // "brun Tour Eiffel": a bronze-brown paint, darker at the foot and lighter towards the top, as the real three shades are
   const m = stdMat('eif2', { color: 0x5e4a36, roughness: 0.7, metalness: 0.15, envMapIntensity: 0.06, transparent: true, depthWrite: false, side: THREE.DoubleSide, alphaMap: wt, tile: 1, cast: false, receive: false },
     { noWet: true, key: 'eif2', vertPars: 'attribute float aHW; attribute float aKind; varying float vHW; varying float vKind;\n', vertMain: 'vHW = aHW; vKind = aKind;', fragPars: EIF_GLSL,
-      extraUniforms: { uTimeX: SHU.uTime, uGold: U.gold, uSpark: U.spark, uHazeMul: { value: o.haze === undefined ? 0.5 : o.haze } },
-      afterMap: 'diffuseColor.a *= eMask(vUv, vHW, vKind); diffuseColor.rgb *= mix(0.86, 1.14, clamp(vUv.y / 280.0, 0.0, 1.0)) * (vKind > 0.5 && vKind < 1.5 ? 0.85 : 1.0); { float gz = step(3.5, vKind), gum = vUv.x * vHW, mul = clamp(eBars(gum, 1.6, 0.07, fwidth(gum)) + eBars(vUv.y, 2.6, 0.06, fwidth(vUv.y)), 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.07, 0.085, 0.1), vec3(0.3, 0.25, 0.2), mul), gz); }', afterEmissive: EIF_EMIT });
+      extraUniforms: { uTimeX: SHU.uTime, uSoft: SHU.uSoft, uGold: U.gold, uSpark: U.spark, uHazeMul: { value: o.haze === undefined ? 0.5 : o.haze } },
+      afterMap: 'diffuseColor.a *= eMask(vUv, vHW, vKind); diffuseColor.rgb *= mix(0.86, 1.14, clamp(vUv.y / 280.0, 0.0, 1.0)) * (vKind > 0.5 && vKind < 1.5 ? 0.85 : 1.0); { float gz = step(3.5, vKind), gum = vUv.x * vHW, mul = clamp(eBars(gum, 1.6, 0.07, eFW(gum)) + eBars(vUv.y, 2.6, 0.06, eFW(vUv.y)), 0.0, 1.0); diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.07, 0.085, 0.1), vec3(0.3, 0.25, 0.2), mul), gz); }', afterEmissive: EIF_EMIT });
   m.extensions = { derivatives: true };
   const root = new THREE.Group(); root.position.set(o.x, o.y, o.z); root.rotation.y = o.ry || 0; root.name = 'eiffel';
   const mesh = new THREE.Mesh(g, m); mesh.renderOrder = 2; mesh.frustumCulled = false; mesh.name = 'eiffelTower'; mesh.userData.noEnv = true; root.add(mesh);
