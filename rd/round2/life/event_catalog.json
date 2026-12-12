@@ -1,0 +1,610 @@
+{
+  "schema": 1,
+  "sourceCommit": "562daf90c5ef514ece147325148070a7ad612278",
+  "status": "proposal-only",
+  "timing": "Durations and cooldowns are proposed real-session seconds, not observed local frequencies. Solar elevation ranges are first-pass eligibility only; additional location/season/hour/route conditions required.",
+  "weatherModes": {
+    "any": "No weather filter",
+    "clear_or_partly": "Clear/partly only",
+    "rain_or_partly": "Rain/partly; may be distant during partly",
+    "rain_or_wet": "Rain or residual wetness",
+    "snow_or_partly": "Snow/partly; only cold-season locations"
+  },
+  "places": [
+    {
+      "place": "capri",
+      "existing": "Existing sails, clouds, gust-driven sound, terrace vegetation.",
+      "draft": false,
+      "events": [
+        {
+          "id": "cp-windfront",
+          "title": "Wind runs across the sea",
+          "story": "A dark moving patch of roughness crosses the water; existing sails respond, terrace leaves and fabric flutter only as the gust reaches land.",
+          "weather": "any",
+          "elevation": [
+            -4,
+            35
+          ],
+          "duration": 45,
+          "cooldown": 180,
+          "weight": 1,
+          "implementation": "Reuse gust/water/cloth uniforms; no new actors."
+        },
+        {
+          "id": "cp-sunpatch",
+          "title": "Faraglioni sunlight break",
+          "story": "A cloud shadow drifts across the headland and sea; the stacks emerge into gold while the terrace stays briefly shaded.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            0,
+            25
+          ],
+          "duration": 80,
+          "cooldown": 240,
+          "weight": 1,
+          "implementation": "Reuse sky/cloud field and outdoor sunlight attenuation; no shadow-map refresh."
+        }
+      ]
+    },
+    {
+      "place": "santorini",
+      "existing": "Existing cliff terrain, pool, village lamps, cicadas and distant boat/bell sounds.",
+      "draft": false,
+      "events": [
+        {
+          "id": "st-cloudpass",
+          "title": "Caldera cloud shadow",
+          "story": "A broad shadow crosses Therasia, reaches the dark water, and releases the white villages into sunshine; existing sun glitter fades with the same shadow.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            2,
+            45
+          ],
+          "duration": 90,
+          "cooldown": 240,
+          "weight": 1,
+          "implementation": "Outdoor material uniform field, coherent sky occlusion; R2 haze work dependency."
+        },
+        {
+          "id": "st-swifts",
+          "title": "Evening swift pass",
+          "story": "A small group arcs over the rooftops, audible cries follow actual positions, and the group disappears behind the cliff.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            -1,
+            12
+          ],
+          "duration": 18,
+          "cooldown": 200,
+          "weight": 1,
+          "implementation": "Instanced silhouette pool; verify season and local species; reuse swift sound."
+        }
+      ]
+    },
+    {
+      "place": "eiffel",
+      "existing": "Existing tower sparkle, beacon, river reflection, city ambience, balcony and turn-down.",
+      "draft": false,
+      "events": [
+        {
+          "id": "ge-squall",
+          "title": "Rain over Paris",
+          "story": "Rain shafts cross a distant district before reaching the hotel; terrace surfaces darken, window drops appear, then the city clears in warm light.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            0,
+            35
+          ],
+          "duration": 150,
+          "cooldown": 480,
+          "weight": 1,
+          "implementation": "Use existing shower/wetness/weather hooks; isolate distant rainfall, no new direct lights."
+        },
+        {
+          "id": "ge-windows",
+          "title": "Evening windows wake up",
+          "story": "Individual groups of existing windows go from unlit to warm, with uneven dwell and occasional switch-off. Keep the tower's existing sparkle separate.",
+          "weather": "any",
+          "elevation": [
+            -15,
+            -2
+          ],
+          "duration": 110,
+          "cooldown": 300,
+          "weight": 1,
+          "implementation": "Existing window instance attributes/uniform, never toggle lights."
+        }
+      ]
+    },
+    {
+      "place": "riad",
+      "existing": "Existing timed lantern ignition, fountain, citrus, swifts, curtains, distant drums and turn-down.",
+      "draft": false,
+      "events": [
+        {
+          "id": "gr-breeze",
+          "title": "Breeze through the courtyard",
+          "story": "A palm/citrus rustle starts high, then reaches the iwan; petals drift on the fountain and voile moves briefly, then the water settles.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            -9,
+            35
+          ],
+          "duration": 35,
+          "cooldown": 160,
+          "weight": 1,
+          "implementation": "One local gust field drives leaf, voile, water and existing audio; no extra lanterns."
+        },
+        {
+          "id": "gr-shadow",
+          "title": "Sunlight descends from the gallery",
+          "story": "Passing cloud changes the bright upper walls; the lower courtyard remains shaded; the transition reveals warm carved plaster.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            5,
+            45
+          ],
+          "duration": 60,
+          "cooldown": 220,
+          "weight": 1,
+          "implementation": "Use daylight occlusion without altering lantern sequence or exposure."
+        }
+      ]
+    },
+    {
+      "place": "venice",
+      "existing": "Existing vaporetto docking, gondolas, traghetto, wakes, bells, accordion and lit façades.",
+      "draft": false,
+      "events": [
+        {
+          "id": "vn-wash",
+          "title": "The canal wash arrives",
+          "story": "A departing vaporetto's existing wake reaches mooring posts after a distance-dependent delay; moored boats respond, water slaps the wall, reflected façades briefly distort.",
+          "weather": "any",
+          "elevation": [
+            -25,
+            50
+          ],
+          "duration": 25,
+          "cooldown": 150,
+          "weight": 1,
+          "implementation": "Hook existing boat/wake path, trigger from actual departure not an invented independent boat. No new mirror pass."
+        },
+        {
+          "id": "vn-mist",
+          "title": "Thin dawn mist",
+          "story": "A low bank of mist travels along the canal, softening the Dogana while near stone stays crisp. Optional dawn only, not an obligatory evening fog.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            -6,
+            12
+          ],
+          "duration": 100,
+          "cooldown": 450,
+          "weight": 1,
+          "implementation": "Outdoor distance haze field; require morning direction and weather checks before enabling."
+        }
+      ]
+    },
+    {
+      "place": "zermatt",
+      "existing": "Existing snowfall, Matterhorn terrain shadows, train, torchlight descent, sleigh bells and fire.",
+      "draft": false,
+      "events": [
+        {
+          "id": "zm-spindrift",
+          "title": "Snow blows off the ridge",
+          "story": "Wind-driven powder drifts off exposed ridge crests; distant visibility dips, chimney smoke bends, loose snow sweeps along the balcony.",
+          "weather": "snow_or_partly",
+          "elevation": [
+            -4,
+            35
+          ],
+          "duration": 60,
+          "cooldown": 220,
+          "weight": 1,
+          "implementation": "Low-density distant particles and existing wind/snow uniforms; no moving mountain geometry."
+        },
+        {
+          "id": "zm-groomer",
+          "title": "A piste groomer crosses the valley",
+          "story": "After lifts close, two small distant lights and a faint moving silhouette trace a real piste route, with no foreground disturbance.",
+          "weather": "any",
+          "elevation": [
+            -18,
+            -4
+          ],
+          "duration": 100,
+          "cooldown": 400,
+          "weight": 1,
+          "implementation": "One pooled silhouette plus emissive lamps, no point lights; validate route."
+        }
+      ]
+    },
+    {
+      "place": "lyngen",
+      "existing": "Existing aurora, snow, tub steam, stove, fishing boat sounds, polar twilight.",
+      "draft": false,
+      "events": [
+        {
+          "id": "ly-snowbank",
+          "title": "A snow squall crosses the fjord",
+          "story": "A distant grey snow curtain slowly hides part of the opposite shore while the deck remains clear; wind shifts then snow passes through or fades before reaching us.",
+          "weather": "snow_or_partly",
+          "elevation": [
+            -15,
+            -1
+          ],
+          "duration": 130,
+          "cooldown": 400,
+          "weight": 1,
+          "implementation": "Reuse snow/gust/haze, independently localized precipitation; never change the camera."
+        },
+        {
+          "id": "ly-boatwake",
+          "title": "Fishing boat's wake reaches shore",
+          "story": "A tiny boat navigation-light silhouette crosses the fjord; its existing engine sound is placed at its position; faint wake arrives at shore later.",
+          "weather": "any",
+          "elevation": [
+            -20,
+            2
+          ],
+          "duration": 105,
+          "cooldown": 350,
+          "weight": 1,
+          "implementation": "One distant pooled actor, no near boat mesh, time wake from path; confirm route plausibility."
+        }
+      ]
+    },
+    {
+      "place": "exeter",
+      "existing": "Existing traffic/rail audio, closed sash, lamps, sheers, turn-down.",
+      "draft": false,
+      "events": [
+        {
+          "id": "ro-headlights",
+          "title": "Passing headlight glimmer",
+          "story": "Existing or newly matched distant car passes; a soft reflected glimmer follows on wet street or opposite wall, muffled engine timed to its position. Only add interior reflection if sash sightline supports it.",
+          "weather": "rain_or_wet",
+          "elevation": [
+            -25,
+            -2
+          ],
+          "duration": 12,
+          "cooldown": 140,
+          "weight": 1,
+          "implementation": "Projected emissive mask, no new real point lights; verify street sightline."
+        },
+        {
+          "id": "ro-rain",
+          "title": "Rain on the sash",
+          "story": "Drops accumulate on exterior glass, bead and join into occasional trails; traffic reflections blur, the room remains dry and still.",
+          "weather": "rain_or_partly",
+          "elevation": [
+            -25,
+            35
+          ],
+          "duration": 80,
+          "cooldown": 260,
+          "weight": 1,
+          "implementation": "Window-local UV overlay and existing rain bus; no blanket screen rain."
+        }
+      ]
+    },
+    {
+      "place": "lisbon",
+      "existing": "Existing city street, gulls/tram bell/mopeds, bare plane trees and turn-down.",
+      "draft": false,
+      "events": [
+        {
+          "id": "ls-shadow",
+          "title": "Sunlit façades emerge",
+          "story": "A cloud edge moves across the opposite blocks, warming the yellow and pink façades in sequence; indoor light responds more gently.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            3,
+            40
+          ],
+          "duration": 85,
+          "cooldown": 230,
+          "weight": 1,
+          "implementation": "Shared cloud illumination field; preserve grade and existing indoor fills."
+        },
+        {
+          "id": "ls-shower",
+          "title": "Brief street shower",
+          "story": "Pavement darkens progressively and dries in patches when sun returns; passing vehicles raise small spray, rain sound is filtered through the apartment.",
+          "weather": "rain_or_partly",
+          "elevation": [
+            0,
+            35
+          ],
+          "duration": 130,
+          "cooldown": 400,
+          "weight": 1,
+          "implementation": "Existing wetness/rain channels; path-bound spray only if vehicle exists."
+        }
+      ]
+    },
+    {
+      "place": "paraty",
+      "existing": "Existing surf breaking in phase, forest cards, waterfront lamps, outboard and bell sounds.",
+      "draft": false,
+      "events": [
+        {
+          "id": "py-tropical",
+          "title": "Tropical rain approaches",
+          "story": "Rain appears over the forested hillside and bay, waves and leaf rustle intensify, drops reach the bar roof, then a bright clearing returns.",
+          "weather": "rain_or_partly",
+          "elevation": [
+            0,
+            40
+          ],
+          "duration": 150,
+          "cooldown": 360,
+          "weight": 1,
+          "implementation": "Reuse surf, weather and gust systems; no new tropical animals unless reviewed."
+        },
+        {
+          "id": "py-birds",
+          "title": "Birds cross the bay",
+          "story": "Distant local waterbirds cross the open sky and land beyond the beach; the sound pans from the actual flock position.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            -2,
+            18
+          ],
+          "duration": 22,
+          "cooldown": 200,
+          "weight": 1,
+          "implementation": "Pool small silhouettes; verify species and season."
+        }
+      ]
+    },
+    {
+      "place": "paris",
+      "existing": "Existing cars, people silhouettes at night, café ambience; moving cyclists intentionally removed.",
+      "draft": false,
+      "events": [
+        {
+          "id": "pa-awning",
+          "title": "A shower above the café",
+          "story": "Rain patters onto the existing canvas awning and drips at its edge; wet paving takes reflections, cars raise brief spray; shelter stays dry.",
+          "weather": "rain_or_partly",
+          "elevation": [
+            -10,
+            40
+          ],
+          "duration": 100,
+          "cooldown": 360,
+          "weight": 1,
+          "implementation": "Roof-local drops and wetness; no foreground animated people or bikes."
+        },
+        {
+          "id": "pa-candle",
+          "title": "Street gust settles",
+          "story": "A moving gust rustles the awning, makes existing votive flames lean in the same direction, and briefly stirs street litter only if appropriate.",
+          "weather": "any",
+          "elevation": [
+            -15,
+            35
+          ],
+          "duration": 22,
+          "cooldown": 180,
+          "weight": 1,
+          "implementation": "Existing awning/flame materials, one localized wind cue."
+        }
+      ]
+    },
+    {
+      "place": "library",
+      "existing": "Existing lake swans, fountain, steamer horn, birds, clock and turn-down.",
+      "draft": false,
+      "events": [
+        {
+          "id": "lb-rainband",
+          "title": "Rain travels over the lake",
+          "story": "A moving shower hides a narrow portion of the far shore, disturbs the water, reaches the windows only if its path crosses them.",
+          "weather": "rain_or_partly",
+          "elevation": [
+            0,
+            35
+          ],
+          "duration": 130,
+          "cooldown": 360,
+          "weight": 1,
+          "implementation": "Shared rain-band and water roughness; no extra room capture."
+        },
+        {
+          "id": "lb-swanwake",
+          "title": "Swans leave ripples",
+          "story": "Existing swans turn together and leave subtle V-shaped wakes; lake sound stays soft and the wakes dissipate behind them.",
+          "weather": "any",
+          "elevation": [
+            -2,
+            35
+          ],
+          "duration": 35,
+          "cooldown": 180,
+          "weight": 1,
+          "implementation": "Drive existing swan positions if animatable, otherwise separate approved path; reuse water uniforms."
+        }
+      ]
+    },
+    {
+      "place": "country",
+      "existing": "Existing snowy garden, fox, deer cards, fire, gramophone, owl and evensong.",
+      "draft": false,
+      "events": [
+        {
+          "id": "dr-frost",
+          "title": "Brief flurry against the window",
+          "story": "Wind lifts loose snow from the balustrade and terrace, a flurry passes across the garden; the fire and indoor lighting stay unchanged.",
+          "weather": "snow_or_partly",
+          "elevation": [
+            -15,
+            20
+          ],
+          "duration": 45,
+          "cooldown": 200,
+          "weight": 1,
+          "implementation": "Existing snow and outdoor gust; no indoor particles."
+        },
+        {
+          "id": "dr-deer",
+          "title": "Deer cross the distant park",
+          "story": "Existing deer cards become a slow, distant crossing rather than fixed decoration; disappear behind the hedge, with no near animal animation.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            -5,
+            18
+          ],
+          "duration": 55,
+          "cooldown": 320,
+          "weight": 1,
+          "implementation": "Distant silhouettes only; no animal audio unless verified."
+        }
+      ]
+    },
+    {
+      "place": "orient",
+      "existing": "Existing scrolling scenery, snow, other train, tunnels, crossing and locomotive audio.",
+      "draft": false,
+      "events": [
+        {
+          "id": "oe-village",
+          "title": "Passing station light",
+          "story": "A short sequence of warm exterior station windows and platform lamps moves across the carriage windows, reflected on glass and brass; existing wheel rhythm changes only if actual track segment warrants it.",
+          "weather": "any",
+          "elevation": [
+            -25,
+            10
+          ],
+          "duration": 30,
+          "cooldown": 240,
+          "weight": 1,
+          "implementation": "Use existing scenery segment system; do not slow or move the viewer camera."
+        },
+        {
+          "id": "oe-frost",
+          "title": "Window snow streaks",
+          "story": "A stronger crosswind sends snow along the outer windows, then a sheltered cutting reduces it; the dining cabin stays warm and still.",
+          "weather": "snow_or_partly",
+          "elevation": [
+            -25,
+            25
+          ],
+          "duration": 50,
+          "cooldown": 180,
+          "weight": 1,
+          "implementation": "Existing train/snow motion and glass mask; no new camera motion."
+        }
+      ]
+    },
+    {
+      "place": "maldives",
+      "existing": "Existing seaplane arrival, boats, fish, sharks, stingray, bats, lightning, reef sets and detailed shared gust audio.",
+      "draft": false,
+      "events": [
+        {
+          "id": "mv-squall",
+          "title": "Offshore rain curtain",
+          "story": "An isolated cloud shadow and rain shaft crosses the far reef, roughens the lagoon in a moving patch, possibly reaches the deck, then reveals sunlight. Existing lightning remains separate unless the storm is thunder-bearing.",
+          "weather": "rain_or_partly",
+          "elevation": [
+            0,
+            40
+          ],
+          "duration": 150,
+          "cooldown": 420,
+          "weight": 1,
+          "implementation": "Reuse MVS.G, weather, reef/water/cloth systems; avoid duplicating existing lightning and plane."
+        },
+        {
+          "id": "mv-feeding",
+          "title": "Brief baitfish feeding ripple",
+          "story": "Existing fish school tightens near the surface and turns away from a passing predator; tiny local surface ripples and a splash follow; no new species or close sharks.",
+          "weather": "any",
+          "elevation": [
+            -9,
+            30
+          ],
+          "duration": 18,
+          "cooldown": 180,
+          "weight": 1,
+          "implementation": "Existing fish group/positions, local water ripple; avoid repeated scripted predator chase."
+        }
+      ]
+    },
+    {
+      "place": "portocervo",
+      "existing": "Draft; existing rocking yacht, live mooring ropes and expensive planar reflection.",
+      "draft": true,
+      "events": [
+        {
+          "id": "pc-wake",
+          "title": "Harbour wake reaches the yacht",
+          "story": "A distant tender moves along a confirmed channel, its wake reaches the hull, nearby moored boats and existing ropes react with delay. Viewer stays stationary.",
+          "weather": "any",
+          "elevation": [
+            -10,
+            30
+          ],
+          "duration": 45,
+          "cooldown": 220,
+          "weight": 1,
+          "implementation": "No extra reflection pass; use existing boat models/water/rocking; draft only."
+        },
+        {
+          "id": "pc-wind",
+          "title": "Wind across the harbour",
+          "story": "A patch of roughened water travels across the basin, loose flags move, hull/rope motion briefly increases.",
+          "weather": "clear_or_partly",
+          "elevation": [
+            -5,
+            30
+          ],
+          "duration": 30,
+          "cooldown": 160,
+          "weight": 1,
+          "implementation": "Reuse gust and rocking, no extra actors."
+        }
+      ]
+    },
+    {
+      "place": "bangkok",
+      "existing": "Draft; existing live effects, neon/crowd/door energy and weather-dependent sound.",
+      "draft": true,
+      "events": [
+        {
+          "id": "bk-rain",
+          "title": "Warm street shower",
+          "story": "Brief intense rain on roofs and road, puddle gloss and neon streaks build; drains and awnings drip after rain stops.",
+          "weather": "rain_or_partly",
+          "elevation": [
+            -25,
+            10
+          ],
+          "duration": 100,
+          "cooldown": 360,
+          "weight": 1,
+          "implementation": "Existing wetness/rain systems; no new crowd or lighting pass; draft only."
+        },
+        {
+          "id": "bk-clearing",
+          "title": "After-rain lull",
+          "story": "Rain stops but roof runoff and puddle ripples decay slowly while street ambience returns; the effect is visible in reflections, not a hard weather cut.",
+          "weather": "rain_or_wet",
+          "elevation": [
+            -25,
+            10
+          ],
+          "duration": 75,
+          "cooldown": 220,
+          "weight": 1,
+          "implementation": "Persistent wetness decay; no forced weather override."
+        }
+      ]
+    }
+  ]
+}
