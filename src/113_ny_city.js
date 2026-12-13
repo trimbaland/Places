@@ -12,7 +12,7 @@ const NY_GOV = (() => { const P = []; for (let k = 0; k < 16; k++) { const a = k
 const NY_LIB = (() => { const P = []; for (let k = 0; k < 12; k++) { const a = k / 12 * TAU; P.push([1229 + Math.cos(a) * 110, -8203 + Math.sin(a) * 80]); } return P; })();
 function nyInPoly(P, x, y) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) c = !c; } return c; }
 const nyGP = P => P.map(([gx, gy]) => nyG(gx, gy));
-function nyCityInit() { NY.cityU = { uNight: { value: 0 }, uLitK: { value: 0.5 }, uSkyZ: { value: new THREE.Color(0.2, 0.3, 0.5) }, uStreetK: { value: 1 }, uNoFlood: { value: new THREE.Color(0, 0, 0) }, uNoFloodK: { value: 0 } }; }
+function nyCityInit() { NY.cityU = { uNight: { value: 0 }, uLitK: { value: 0.5 }, uClk: { value: 20 }, uTrafK: { value: 0 }, uSkyZ: { value: new THREE.Color(0.2, 0.3, 0.5) }, uStreetK: { value: 1 }, uNoFlood: { value: new THREE.Color(0, 0, 0) }, uNoFloodK: { value: 0 } }; }
 // ---------- GLSL shared by the city's materials ----------
 const NY_GL = `
 float nyH1(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
@@ -26,13 +26,13 @@ float nyBand(float d, float a, float b, float w) { return nyPulse(d, a, b, w); }
 // the box's own metres (instanced or merged), so storeys line up from the street. Lit windows after dusk (warm flats, cool offices), the sky and the
 // sun in the glass, roofs from the rooftop tile ----------
 const NY_FAC = {
-  fBrick: { t: 'nyFBrickT', tw: 12.8, th: 7.0, b: [4, 2], w: [0.22, 0.78, 0.12, 0.72], g: 0.04, lit: 0.34, cool: 0.12, fb: 0x8a4a38 },
-  fLime: { t: 'nyFLimeT', tw: 13.2, th: 7.4, b: [4, 2], w: [0.25, 0.75, 0.12, 0.7], g: 0.06, lit: 0.32, cool: 0.2, fb: 0xc8bca8 },
-  fGlassB: { t: 'nyFGlassBT', tw: 7.6, th: 8.0, b: [5, 2], w: [0.04, 0.96, 0.05, 0.95], g: 0.85, lit: 0.42, cool: 0.78, fb: 0x5a7088 },
-  fGlassD: { t: 'nyFGlassDT', tw: 9.0, th: 8.0, b: [6, 2], w: [0.06, 0.94, 0.25, 0.95], g: 0.65, lit: 0.4, cool: 0.7, fb: 0x3a3028 },
-  fDeco: { t: 'nyFDecoT', tw: 12.0, th: 7.6, b: [4, 2], w: [0.3, 0.7, 0.1, 0.75], g: 0.08, lit: 0.36, cool: 0.4, fb: 0xc8a878 },
-  fEsb: { t: 'nyFEsbT', tw: 10.0, th: 7.8, b: [4, 2], w: [0.25, 0.75, 0.2, 0.8], g: 0.16, lit: 0.4, cool: 0.55, fb: 0xc0b8a8 },
-  fGrid: { t: 'nyFGridT', tw: 12.0, th: 8.0, b: [4, 2], w: [0.15, 0.85, 0.12, 0.82], g: 0.18, lit: 0.44, cool: 0.8, fb: 0xd0ccc4 } };
+  fBrick: { t: 'nyFBrickT', tw: 12.8, th: 7.0, b: [4, 2], w: [0.22, 0.78, 0.12, 0.72], g: 0.04, lit: 0.34, cool: 0.12, o: 0.12, fb: 0x8a4a38 },
+  fLime: { t: 'nyFLimeT', tw: 13.2, th: 7.4, b: [4, 2], w: [0.25, 0.75, 0.12, 0.7], g: 0.06, lit: 0.32, cool: 0.2, o: 0.45, fb: 0xc8bca8 },
+  fGlassB: { t: 'nyFGlassBT', tw: 7.6, th: 8.0, b: [5, 2], w: [0.04, 0.96, 0.05, 0.95], g: 0.85, lit: 0.42, cool: 0.78, o: 0.92, fb: 0x5a7088 },
+  fGlassD: { t: 'nyFGlassDT', tw: 9.0, th: 8.0, b: [6, 2], w: [0.06, 0.94, 0.25, 0.95], g: 0.65, lit: 0.4, cool: 0.7, o: 0.8, fb: 0x3a3028 },
+  fDeco: { t: 'nyFDecoT', tw: 12.0, th: 7.6, b: [4, 2], w: [0.3, 0.7, 0.1, 0.75], g: 0.08, lit: 0.36, cool: 0.4, o: 0.5, fb: 0xc8a878 },
+  fEsb: { t: 'nyFEsbT', tw: 10.0, th: 7.8, b: [4, 2], w: [0.25, 0.75, 0.2, 0.8], g: 0.16, lit: 0.4, cool: 0.55, o: 0.95, fb: 0xc0b8a8 },
+  fGrid: { t: 'nyFGridT', tw: 12.0, th: 8.0, b: [4, 2], w: [0.15, 0.85, 0.12, 0.82], g: 0.18, lit: 0.44, cool: 0.8, o: 0.85, fb: 0xd0ccc4 } };
 const NY_FAC_VP = 'varying vec3 vObjN; varying float vSeed; varying float vTop; uniform vec2 uTile; uniform float uGY;\n';
 const NY_FAC_VM = `{
 #ifdef USE_INSTANCING
@@ -45,39 +45,67 @@ const NY_FAC_VM = `{
   vSeed = fract(sin(dot(nyIM[3].xz, vec2(12.9898, 78.233))) * 43758.5453);
   vUv = vec2((dot(P, T) + vSeed * 37.0) / uTile.x, (nyIM[3].y + P.y - uGY) / uTile.y); vObjN = N; vTop = step(0.9, N.y); }
 `;
-const NY_FAC_FP = 'uniform sampler2D tRoof; uniform vec2 uBays; uniform vec4 uWinR; uniform float uGlass; uniform float uLitF; uniform float uCoolF; uniform float uNight; uniform float uLitK; uniform vec3 uSkyZ; uniform float uSoft; uniform vec3 uFlood; uniform float uFloodK;\nvarying vec3 vObjN; varying float vSeed; varying float vTop;\n' + NY_GL + `
+const NY_FAC_FP = 'uniform sampler2D tRoof; uniform vec2 uBays; uniform vec4 uWinR; uniform float uGlass; uniform float uLitF; uniform float uCoolF; uniform float uNight; uniform float uLitK; uniform vec3 uSkyZ; uniform float uSoft; uniform vec3 uFlood; uniform float uFloodK; uniform float uClk; uniform float uOffice; uniform float uGY;\nvarying vec3 vObjN; varying float vSeed; varying float vTop;\n' + NY_GL + `
 vec3 nySkyR(vec3 R) { float e = clamp(R.y, -0.3, 1.0), s = pow(max(dot(normalize(R.xz + 1e-5), normalize(uSunDir.xz + 1e-5)), 0.0), 3.0); vec3 hz = mix(uHazeCol, uHazeSun, s);
   return mix(hz, uSkyZ, smoothstep(0.0, 0.55, e)) * mix(1.0, 0.45, step(e, 0.0)); }
 `;
 const NY_FAC_AM = `{ vec3 rc = pow(texture2D(tRoof, vWPos.xz / 24.0 + vSeed).rgb, vec3(2.2)); diffuseColor.rgb = mix(diffuseColor.rgb, rc * (0.8 + 0.35 * vSeed), vTop); }`;
 const NY_FAC_AE = `{ vec2 cell = vUv * uBays, ci = floor(cell), f = fract(cell), w = fwidth(cell) * uSoft;
-  float h = nyH1(ci * vec2(1.0, 1.31) + vSeed * 91.7), m = nyPulse(f.x, uWinR.x, uWinR.y, w.x) * nyPulse(f.y, uWinR.z, uWinR.w, w.y) * (1.0 - vTop);
-  // lit in runs (an office floor, a flat's rooms), each window a little different; once a window is under a couple of pixels it fades to the
-  // average glow of its wall, so far towers don't sparkle as the head moves
-  float hz = nyH1(vec2(floor(ci.x / 3.0), ci.y + floor(vUv.y) * 2.0) + vSeed * 91.7), onR = step(1.0 - uLitF, 0.62 * hz + 0.38 * h), avg = smoothstep(0.3, 0.9, max(w.x, w.y));
-  float lv = fract(h * 7.3), br = 0.18 + 0.55 * lv * lv + 0.5 * step(0.93, lv);
-  float on = mix(onR * m * br * (0.7 + 0.45 * f.y), uLitF * (uWinR.y - uWinR.x) * (uWinR.w - uWinR.z) * 0.5, avg) * uNight;
-  vec3 wc = mix(vec3(1.0, 0.66, 0.36), vec3(0.78, 0.84, 0.92), step(1.0 - uCoolF * 0.7, fract(hz * 13.7)));
-  diffuseColor.rgb *= 1.0 - 0.62 * uNight;
-  totalEmissiveRadiance += wc * on * uLitK;
+  float h = nyH1(ci * vec2(1.0, 1.31) + vSeed * 91.7), h2 = nyH1(ci * vec2(1.73, 0.61) + vSeed * 37.3), roof = 1.0 - vTop;
+  float mx = nyPulse(f.x, uWinR.x, uWinR.y, w.x), my = nyPulse(f.y, uWinR.z, uWinR.w, w.y), m = mx * my * roof, ax = uWinR.y - uWinR.x, ay = uWinR.w - uWinR.z;
+  // who is in: each block is offices or flats (its seed against the façade's share of offices). Offices light whole floors, in long runs, and go
+  // dark floor by floor through the evening (most between seven and eleven; a few stay on all night). Flats light window by window, each between
+  // its own hours: fullest around nine, thinning towards one. So the city changes slowly while you watch
+  float off = step(fract(vSeed * 7.13), uOffice), tO = clamp((uClk - 18.0) / 9.0, 0.0, 1.0), tq = pow(tO, 0.6);
+  float fh = nyH1(vec2(ci.y, vSeed * 53.1)), fh2 = nyH1(vec2(ci.y * 1.7 + 3.1, vSeed * 17.3));
+  float floorOn = max(step(tq, fh), step(fh2, 0.07)), runL = 2.0 + floor(fh2 * 6.0), rh = nyH1(vec2(floor((ci.x + fh * 11.0) / runL), ci.y + vSeed * 7.7)), runOn = step(0.3, rh);
+  float brO = (0.45 + 0.4 * fh2) * (0.55 + 0.45 * fract(rh * 7.1)) * (0.85 + 0.3 * h), litO = floorOn * runOn * step(0.1, h2);   // a lit floor: runs of desks lit, some dark, each run its own brightness
+  float occ = step(fract(h * 5.31 + h2 * 2.17), 0.56), litR = occ * step(17.4 + 2.6 * h, uClk) * step(uClk, 21.0 + 5.0 * pow(h2, 1.5));
+  float cat = fract(h2 * 9.71), brR = 0.25 + 0.45 * step(0.4, cat) + 0.6 * step(0.9, cat) + 1.3 * step(0.98, cat);   // behind curtains, warm, bright, the odd very bright one
+  float lit = mix(litR, litO, off), br = mix(brR, brO, off);
+  vec3 cR = mix(vec3(0.93, 0.62, 0.3), vec3(0.82, 0.8, 0.74), step(0.86, fract(h * 3.7)));
+  cR = mix(cR, vec3(0.42, 0.56, 1.0) * (0.7 + 0.3 * sin(uTime * 7.0 + h * 40.0) * sin(uTime * 2.3 + h * 17.0)), step(0.965, fract(h2 * 4.3)));   // a television
+  vec3 cO = mix(vec3(0.7, 0.78, 0.92), vec3(0.95, 0.8, 0.58), step(0.75 + 0.15 * uCoolF, fract(fh2 * 3.3))), wc = mix(cR, cO, off);
+  // once windows are smaller than a pixel along a floor, each floor keeps its own average (stable bands on the towers); once the floors are too,
+  // the wall keeps the city's average for the hour
+  float pO = 1.0 - 0.93 * tq, pR = 0.56 * clamp((uClk - 17.4) / 2.6, 0.0, 1.0) * (1.0 - pow(clamp((uClk - 21.0) / 5.0, 0.0, 1.0), 0.6667));
+  float sx = smoothstep(0.18, 0.55, w.x), sy = smoothstep(0.18, 0.55, w.y);   // windows of three pixels or fewer already blend towards their averages (headset stability)
+  float onW = lit * br * m * (0.7 + 0.45 * f.y), onRow = mix(pR * 0.62, floorOn * 0.7 * 0.9 * (0.45 + 0.4 * fh2) * 0.775, off) * ax * my * roof * 0.83, onWall = mix(pR * 0.62, pO * 0.7 * 0.9 * 0.65 * 0.775, off) * ax * ay * roof * 0.83;
+  vec2 dc = max(abs(f - vec2(uWinR.x + uWinR.y, uWinR.z + uWinR.w) * 0.5) - vec2(ax, ay) * 0.5, 0.0);
+  float halo = lit * step(1.2, br) * exp(-dot(dc, dc) * 60.0) * (1.0 - m) * 0.3 * (1.0 - sx) * roof;   // the brightest windows glow onto their frames
+  // (the averages are held a little under the true mean: far walls read as dark towers sown with light rather than as glowing brown blocks)
+  float on = (mix(mix(onW, onRow * mix(1.0, 0.75, sx), sx), onWall * 0.62, sy) + halo) * uNight * step(0.001, uLitF);
+  // the night: unlit walls go dark, flatter and a touch cooler, so the windows carry the towers; the lowest floors catch the street's light
+  vec3 a0 = diffuseColor.rgb; float lu = dot(a0, vec3(0.3, 0.59, 0.11)), hb = vWPos.y - uGY;
+  diffuseColor.rgb = mix(a0, mix(mix(a0, vec3(lu), 0.6), vec3(0.16), 0.4) * vec3(0.86, 0.92, 1.06) * 0.3, uNight);
+  totalEmissiveRadiance += wc * on * uLitK + a0 * vec3(1.0, 0.7, 0.44) * exp(-max(hb, 0.0) / 26.0) * 0.07 * uNight * roof;
   vec3 Nw = normalize(inverseTransformDirection(normal, viewMatrix)), V = normalize(vWPos - cameraPosition), R = reflect(V, Nw);
-  float fr = min(0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0), 0.42), gk = uGlass * mix(1.0, m, 0.5) * (1.0 - vTop) * (1.0 - min(on * 2.0, 0.85));
-  totalEmissiveRadiance += nySkyR(R) * fr * gk * (1.0 - uNight * 0.8) + uSunCol * pow(max(dot(R, uSunDir), 0.0), 500.0) * gk * 2.5;
+  float fr = min(0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0), 0.42), gk = uGlass * mix(1.0, m, 0.5) * roof * (1.0 - min(on * 2.0, 0.85));
+  // glass at night still mirrors the city's glow in the sky, so the glass towers read as dark mirrors, not dead walls
+  totalEmissiveRadiance += nySkyR(R) * fr * gk * (1.0 - uNight * mix(0.8, 0.42, uGlass)) + uSunCol * pow(max(dot(R, uSunDir), 0.0), 500.0) * gk * 2.5;
   diffuseColor.rgb *= 1.0 - gk * fr * 0.55;
-  totalEmissiveRadiance += uFlood * uFloodK * (1.0 - vTop * 0.5) * (0.35 + 0.65 * dot(diffuseColor.rgb, vec3(0.33))); }`;
+  // floodlights (the Empire State Building's crown): each setback's lamps wash the tier above it, brightest at its foot, the piers brighter than the
+  // recessed windows, so the stepped form shows through the colour
+  float tb = 268.0 + 24.0 * step(292.0, hb) + 14.0 * step(306.0, hb) + 12.0 * step(318.0, hb), up = exp(-max(hb - tb, 0.0) / 7.0);
+  totalEmissiveRadiance += uFlood * uFloodK * (0.1 + 1.0 * up) * (1.0 - 0.6 * m) * (1.0 - vTop * 0.6) * (0.5 + 0.5 * dot(a0, vec3(0.33))); }`;
 // one façade material (inst: for an InstancedMesh; flood: a floodlit crown, its colour in uFlood)
 function nyFacMat(name, k, o) { o = o || {}; const F = NY_FAC[k], T = TEX[F.t], U = NY.cityU;
   const p = { tile: 1, roughness: F.g > 0.5 ? 0.22 : 0.86, metalness: 0, envMapIntensity: 0, cast: false, receive: !!o.receive }; if (T) p.map = T.map; else p.color = F.fb; if (o.color !== undefined) p.color = o.color;
   const m = stdMat(name, p, { noWet: true, key: 'nyfac' + name, vertPars: NY_FAC_VP, vertMain: NY_FAC_VM, fragPars: NY_FAC_FP, afterMap: NY_FAC_AM, afterEmissive: NY_FAC_AE, noSpecAA: true,
     extraUniforms: { tRoof: { value: TEX.nyRoofT ? TEX.nyRoofT.map : null }, uTile: { value: new THREE.Vector2(F.tw * (o.ts || 1), F.th * (o.ts || 1)) }, uBays: { value: new THREE.Vector2(F.b[0], F.b[1]) }, uWinR: { value: new THREE.Vector4(...F.w) },
       uGlass: { value: o.glass === undefined ? F.g : o.glass }, uLitF: { value: o.lit === undefined ? F.lit : o.lit }, uCoolF: { value: F.cool }, uNight: U.uNight, uLitK: U.uLitK, uSkyZ: U.uSkyZ, uSoft: SHU.uSoft, uGY: { value: NY.GY },
-      uFlood: o.flood || U.uNoFlood, uFloodK: o.floodK || U.uNoFloodK } });
+      uFlood: o.flood || U.uNoFlood, uFloodK: o.floodK || U.uNoFloodK, uClk: U.uClk, uOffice: { value: o.office === undefined ? F.o : o.office } } });
   m.extensions = { derivatives: true }; return m; }
 // ---------- the ground: Manhattan's streets drawn in the land's top in grid coordinates (asphalt, lane dashes, crosswalks, kerbs and pavements,
 // street lights after dark), the parks; elsewhere a far city of blocks and lights ----------
-const NY_GROUND_FS = 'uniform float uNight; uniform float uSoft; uniform float uStreetK; uniform vec2 uG0;\n' + NY_GL + `
+const NY_GROUND_FS = 'uniform float uNight; uniform float uSoft; uniform float uStreetK; uniform vec2 uG0; uniform float uTrafK;\n' + NY_GL + `
 float nyAveD(float gx) { float d = 1e5; d = min(d, abs(gx + 1081.0) - 15.2); d = min(d, abs(gx + 852.0) - 15.2); d = min(d, abs(gx + 636.0) - 15.2); d = min(d, abs(gx + 478.0) - 15.2); d = min(d, abs(gx + 318.0) - 21.3); d = min(d, abs(gx + 158.0) - 15.2);
   d = min(d, abs(gx) - 15.2); d = min(d, abs(gx - 311.0) - 15.2); d = min(d, abs(gx - 622.0) - 15.2); d = min(d, abs(gx - 896.0) - 15.2); d = min(d, abs(gx - 1170.0) - 15.2); d = min(d, abs(gx - 1444.0) - 15.2); d = min(d, abs(gx - 1718.0) - 15.2); d = min(d, abs(gx - 1960.0) - 22.0); return d; }
+// the nearest avenue's centre line and its traffic: +1 uptown, -1 downtown, 0 both ways
+vec2 nyAveC(float gx) { float b = 1e5; vec2 r = vec2(0.0);
+  #define NYA(c, d) { float e = abs(gx - c); if (e < b) { b = e; r = vec2(c, d); } }
+  NYA(-1081.0, 1.0) NYA(-852.0, -1.0) NYA(-636.0, 1.0) NYA(-478.0, -1.0) NYA(-318.0, 0.0) NYA(-158.0, 1.0) NYA(0.0, -1.0) NYA(311.0, 1.0) NYA(622.0, -1.0) NYA(896.0, 1.0) NYA(1170.0, -1.0) NYA(1444.0, 1.0) NYA(1718.0, 0.0) NYA(1960.0, 0.0)
+  return r; }
 float nySeg(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)); }
 float nyIsW(float n) { float w = 0.0; w = max(w, step(abs(n - 14.0), 0.1)); w = max(w, step(abs(n - 23.0), 0.1)); w = max(w, step(abs(n - 34.0), 0.1)); w = max(w, step(abs(n - 42.0), 0.1)); w = max(w, step(abs(n - 57.0), 0.1)); w = max(w, step(abs(n - 59.0), 0.1)); w = max(w, step(abs(n - 72.0), 0.1)); w = max(w, step(abs(n - 79.0), 0.1)); w = max(w, step(abs(n - 86.0), 0.1)); w = max(w, step(abs(n - 96.0), 0.1)); return w; }
 `;
@@ -101,21 +129,34 @@ const NY_GROUND_AM = `{ vec2 g = vWPos.xz + uG0; float gx = g.x, gy = g.y; vec2 
   vec3 canopy = mix(vec3(0.05, 0.1, 0.03), vec3(0.16, 0.24, 0.07), nyVN(g * 0.05) * 0.5 + nyVN(g * 0.35) * 0.5) * (0.8 + 0.4 * nyVN(g * 1.7));
   vec3 lawn = mix(vec3(0.12, 0.22, 0.05), vec3(0.2, 0.3, 0.08), nyVN(g * 0.3)), grav = vec3(0.42, 0.38, 0.3) * (0.9 + 0.2 * nz);
   c = mix(c, mix(canopy, vec3(0.03, 0.06, 0.07), res), cp); c = mix(c, mix(grav, lawn, bl), bp); c = mix(c, canopy, ms);
-  diffuseColor.rgb = c * (1.0 - 0.62 * uNight);   // after dark the streets take their light from the lamps, not the sky
-  // after dark: the street lights (poles every 30 m along both kerbs, brighter on the avenues), the shops' glow along the pavements
-  float kerb = exp(-pow(road / 2.5, 2.0)) * (1.0 - cp), poles = 0.35 + 0.65 * nyPT(gx + gy, 30.0, 8.0, max(fw.x, fw.y) * 2.0);
-  vec3 sl = vec3(1.0, 0.64, 0.32) * kerb * poles * (0.24 + 0.1 * step(rA, 4.0)) + vec3(1.0, 0.78, 0.55) * walk * 0.06 * nyVN(g * 0.07 + 3.0);
-  NY_GLOW = sl * uNight * uStreetK; }`;
+  diffuseColor.rgb = c * (1.0 - 0.72 * uNight);   // after dark the streets take their light from the lamps, not the sky
+  // after dark: pools under lamps every 30 m along both kerbs (brighter on the avenues), the crossings lit brighter, the shops' light spilling
+  // onto the avenues' pavements in patches (the average of the patches once they're under a pixel, so nothing crawls)
+  float kerb = exp(-pow(road / 3.0, 2.0)) * (1.0 - cp), poles = 0.3 + 0.7 * nyPT(gx + gy, 30.0, 9.0, max(fw.x, fw.y) * 2.0);
+  float jn = (1.0 - smoothstep(-6.0, 10.0, max(rA, rS))) * (1.0 - cp);
+  float sid = floor(gx / 40.0), shop = mix(step(0.38, nyH1(vec2(floor(gy / 9.0), sid))), 0.62, smoothstep(2.0, 7.0, fw.y)), shopC = step(0.75, nyH1(vec2(floor(gy / 9.0) + 3.0, sid)));
+  float shL = exp(-pow((rA - 4.2) / 1.3, 2.0)) * step(0.0, rS) * (1.0 - cp);
+  vec3 sl = vec3(1.0, 0.62, 0.3) * kerb * poles * (0.2 + 0.1 * step(rA, 4.0)) + vec3(1.0, 0.8, 0.6) * jn * 0.14 + mix(vec3(1.0, 0.74, 0.46), vec3(0.85, 0.88, 0.92), shopC) * shL * shop * 0.09;
+  // traffic beyond the near cars: each avenue's lanes carry streams of lamps that move with the lights (progressive signals, about a minute and a
+  // half a cycle). Cars coming towards you show their headlights, cars going away their tail lights; far off the lamps average into ribbons
+  float far = smoothstep(820.0, 1080.0, length(vWPos.xz - cameraPosition.xz));
+  vec2 av = nyAveC(gx); float xl = gx - av.x, dirL = av.y == 0.0 ? (xl < 0.0 ? 1.0 : -1.0) : av.y, li = floor(xl / 3.2 + 2.0), bk = floor(gy / 80.4);
+  float tp = uTime - bk * 7.3 * dirL, T = floor(tp / 90.0) * 55.0 + min(mod(tp, 90.0), 55.0), sp = 19.0 + 15.0 * nyH1(vec2(li, bk + 0.5));
+  float sAl = gy * dirL - 10.0 * T + nyH1(vec2(li * 3.1, 7.0)) * sp, fs = fw.y + 0.02;
+  float head = nyPT(sAl, sp, 1.0, fs), tail = nyPT(sAl + 4.2, sp, 1.0, fs), lat = nyPT(xl + 6.4 - 0.7, 3.2, 1.8, fw.x) * (1.0 - smoothstep(6.2, 6.8, abs(xl)));
+  float appr = step(0.0, dirL * (cameraPosition.z + uG0.y - gy));
+  vec3 trf = (vec3(1.0, 0.92, 0.78) * head * mix(0.3, 1.0, appr) + vec3(1.0, 0.07, 0.03) * tail * mix(1.0, 0.35, appr)) * lat * step(rA, 0.0) * (1.0 - cp) * far;
+  NY_GLOW = (sl + trf * 2.2 * uTrafK) * uNight * uStreetK; }`;
 // the far land (New Jersey, Brooklyn and Queens, the islands): blocks of roofs and trees, its streets lit at night
 const NY_CARPET_AM = `{ vec2 g = vWPos.xz; vec2 fw = fwidth(g) * uSoft + 1e-3; float nz = nyVN(g * 0.013) * 0.5 + nyVN(g * 0.09) * 0.5;
   float sx = nyPT(g.x + 8.0, 95.0, 14.0, fw.x), sz = nyPT(g.y + 5.0, 72.0, 12.0, fw.y), st = max(sx, sz);
   vec3 roofs = mix(vec3(0.2, 0.19, 0.18), vec3(0.32, 0.28, 0.25), nyVN(g * 0.11)) * (0.8 + 0.4 * nyVN(g * 0.6)), trees = mix(vec3(0.05, 0.09, 0.03), vec3(0.12, 0.18, 0.06), nyVN(g * 0.2));
-  vec3 c = mix(mix(roofs, trees, smoothstep(0.55, 0.8, nyVN(g * 0.021 + 7.0)) * 0.7), vec3(0.08, 0.08, 0.085), st); diffuseColor.rgb = c * (0.85 + 0.3 * nz);
+  vec3 c = mix(mix(roofs, trees, smoothstep(0.55, 0.8, nyVN(g * 0.021 + 7.0)) * 0.7), vec3(0.08, 0.08, 0.085), st); diffuseColor.rgb = c * (0.85 + 0.3 * nz) * (1.0 - 0.75 * uNight);
   float dots = nyPT(g.x * 0.7 + g.y * 0.3, 34.0, 3.0, max(fw.x, fw.y) * 2.0);
   NY_GLOW = vec3(1.0, 0.68, 0.36) * st * (0.25 + 0.75 * dots) * uNight * uStreetK * 0.8 + vec3(1.0, 0.7, 0.4) * (1.0 - st) * step(0.93, nyH1(floor(g / 9.0))) * uNight * uStreetK * 0.3; }`;
 function nyGroundMats() { const U = NY.cityU;
   const mk = (n, am, fb) => { const m = stdMat(n, { color: fb, roughness: 0.92, metalness: 0, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: n, noSpecAA: true,
-      fragPars: NY_GROUND_FS + 'vec3 NY_GLOW = vec3(0.0);\n', afterMap: am, afterEmissive: 'totalEmissiveRadiance += NY_GLOW;', extraUniforms: { uNight: U.uNight, uSoft: SHU.uSoft, uStreetK: U.uStreetK, uG0: { value: new THREE.Vector2(NY.X0, NY.Y0) } } });
+      fragPars: NY_GROUND_FS + 'vec3 NY_GLOW = vec3(0.0);\n', afterMap: am, afterEmissive: 'totalEmissiveRadiance += NY_GLOW;', extraUniforms: { uNight: U.uNight, uSoft: SHU.uSoft, uStreetK: U.uStreetK, uTrafK: U.uTrafK, uG0: { value: new THREE.Vector2(NY.X0, NY.Y0) } } });
     m.extensions = { derivatives: true }; return m; };
   mk('nyGroundM', NY_GROUND_AM, 0x404040); mk('nyGroundO', NY_CARPET_AM, 0x404040);
   stdMat('nyBulk', { color: 0x4a4744, roughness: 0.9, tile: 1, envMapIntensity: 0, cast: false, receive: false, side: THREE.DoubleSide }, { noWet: true, key: 'nyplainO' });
@@ -150,7 +191,8 @@ function nyLand() {
     const top = S.map(([x, z]) => [x + 600, z]), P = S.concat(top.slice().reverse()); B.add(nyFlatG(P), M.nyGroundO, mtx(0, Y + 70, 0));
     for (let i = 0; i < S.length - 1; i++) { const a = S[i], b = S[i + 1], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([a[0], Y, a[1], a[0] + 20, Y + 70, a[1], b[0] + 20, Y + 70, b[1], b[0], Y, b[1]], 3)); g.setIndex([0, 2, 1, 0, 3, 2]); g.computeVertexNormals(); B.add(g, M.nyCliff, null); } }
   B.build(scene, 'nyLand').forEach(m => { m.userData.noEnv = true; m.castShadow = false; m.receiveShadow = false; });
-  const wg = new THREE.PlaneGeometry(70000, 60000); wg.rotateX(-PI / 2); const wm = new THREE.Mesh(wg, MATS.nyWater); wm.position.set(0, W, -4000); wm.userData.noEnv = true; wm.receiveShadow = false; scene.add(wm); NY.water = wm;
+  // a disc of water 36 km round, inside the night dome (39 km), so the dome never lies over the far water
+  const wg = new THREE.CircleGeometry(36000, 128); wg.rotateX(-PI / 2); const wm = new THREE.Mesh(wg, MATS.nyWater); wm.position.set(0, W, 0); wm.userData.noEnv = true; wm.receiveShadow = false; scene.add(wm); NY.water = wm;
 }
 // ---------- the city: every block of Manhattan's grid split into lots, heights by district; New Jersey's and Brooklyn's waterfronts;
 // one InstancedMesh per façade tile (a box without its bottom); water towers on the older roofs ----------
@@ -183,6 +225,8 @@ function nyCity() {
       else list[k].push([cx + ox, NY.GY + h1, cz + oz, w * f, h - h1, d * f, t]); if (h > 150) beacons.push([cx + ox, NY.GY + h + 1.5, cz + oz]);
       list[k].push([cx + ox, NY.GY + h, cz + oz, w * f * 0.4, 4 + R() * 5, d * f * 0.45, t.map(v => v * 0.85)]); }
     else { list[k].push([cx, NY.GY, cz, w, h, d, t]); if (h > 30 && R() < 0.45) list[k].push([cx + (R() - 0.5) * w * 0.3, NY.GY + h, cz + (R() - 0.5) * d * 0.3, w * 0.35, 3 + R() * 3, d * 0.35, t.map(v => v * 0.88)]);
+      // steam vents on some older roofs between about 220 m and 1.5 km (chosen by a hash of the lot, so the city's own random numbers don't change)
+      { const hh = ((Math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453) % 1 + 1) % 1, dd = Math.hypot(cx, cz); if (!far && hh < 0.02 && dd > 220 && dd < 1500 && h > 22 && h < 160) NY.steamAt.push([cx, NY.GY + h, cz, w, d]); }
       if (!far && h < 110 && (k === 'fBrick' || k === 'fLime' || k === 'fDeco') && R() < 0.3 && Math.hypot(cx, cz) < 2200) wt.push([cx + (R() - 0.5) * w * 0.4, NY.GY + h, cz + (R() - 0.5) * d * 0.4, 0.8 + R() * 0.5, R() * TAU]); } };
   // Manhattan: blocks between the avenues and the streets (wide streets 30 m, others 18 m), lots along each block, two rows where it's low
   for (let n = -40; n < 140; n++) { const gyA = n * 80.4, gyB = (n + 1) * 80.4, N = n + 34, NB = n + 35, wA = [14, 23, 34, 42, 57, 59, 72, 79, 86, 96].includes(N) ? 15.25 : 9.15, wB = [14, 23, 34, 42, 57, 59, 72, 79, 86, 96].includes(NB) ? 15.25 : 9.15;

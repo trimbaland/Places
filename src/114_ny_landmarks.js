@@ -120,34 +120,79 @@ function nyTimesSq() {
     const [x, z] = nyG(615, 885), q = new THREE.Mesh(g, m); q.position.set(x, Y + 0.4, z); q.renderOrder = 3; scene.add(q); NY.tsqGlow = m; m.color.setRGB(0.5, 0.35, 0.45); }
 }
 // ---------- traffic: cars on the avenues and streets round us (yellow cabs among them), their head- and tail-lights as glowing points ----------
-const NY_TRAFFIC = [   // [axis 'a' (avenue: moves in gy) or 's' (street: moves in gx), grid line, direction (+1 north / west, -1 south / east, 0 both), lanes, cars, range from, to]
-  ['a', 311, 1, 5, 46, -600, 2400], ['a', 0, -1, 5, 30, -600, 2400], ['a', 622, -1, 5, 30, -600, 2400], ['a', 896, 1, 4, 22, -600, 2400], ['a', -158, 1, 4, 20, -600, 2400], ['a', -318, 0, 4, 24, -600, 2400], ['a', -478, -1, 4, 18, -600, 2400],
-  ['a', 1170, -1, 4, 14, -600, 2400], ['s', 1045.2, 1, 2, 12, -700, 1300], ['s', 964.8, -1, 2, 10, -700, 1300], ['s', 1125.6, -1, 2, 10, -700, 1300], ['s', 643.2, 0, 4, 18, -900, 1700], ['s', 1849.2, 0, 4, 14, -900, 1700],
-  ['s', 884.4, 1, 2, 7, -700, 1300], ['s', 1206, 1, 2, 7, -700, 1300], ['s', 1286.4, -1, 2, 7, -700, 1300], ['s', 0, 0, 4, 14, -900, 1700], ['s', 723.6, 1, 2, 6, -700, 1300], ['s', 562.8, 1, 2, 6, -700, 1300]];
+// ---------- traffic within about 900 m of the tower: cars keep to their lanes, queue at red lights and go on the green (progressive signals on
+// the avenues, 90 s a cycle, as the far streams in the ground shader do), the signals at every crossing, an ambulance or a fire engine now and then.
+// Each lamp faces its way: headlights bright towards you, tail lights bright away ----------
+const NY_AV = [[311, 1, 5], [0, -1, 5], [622, -1, 4], [896, 1, 4], [-158, 1, 4], [-318, 0, 4], [-478, -1, 4], [1170, -1, 4], [-636, 1, 4]];   // [centre line, +1 uptown / -1 downtown / 0 both, lanes]
+const NY_AVX = [-1081, -852, -636, -478, -318, -158, 0, 311, 622, 896, 1170, 1444, 1718, 1960], NY_AVW = { '-318': 21.3, 1960: 22 };
+const NY_TR = { gy0: 140, gy1: 1980, gx0: -560, gx1: 1200, n0: 37, n1: 58 };
+const nyWide = N => [14, 23, 34, 42, 57, 59, 72, 79, 86, 96].includes(N);
+const nyAveDir = ax => { const a = NY_AV.find(v => v[0] === ax); return a && a[1] ? a[1] : 1; };
+// the cycle at avenue ax's crossing with street index m (gy = m * 80.4): the avenue's green comes in a wave at 11 m/s in its own direction
+function nyCyc(ax, m, t) { const d = nyAveDir(ax); return (((t - m * 80.4 / 11 * d + ax * 0.037) % 90) + 90) % 90; }
+const nySigA = c => c < 52 ? 0 : c < 55 ? 1 : 2, nySigS = c => c >= 57 && c < 87 ? 0 : c >= 87 ? 1 : 2;   // 0 green, 1 amber, 2 red
 function nyTraffic() {
-  const R = nyRng(9), list = [], Y = NY.GY + 0.02;
-  for (const [ax, line, dir, lanes, n, a0, a1] of NY_TRAFFIC) for (let i = 0; i < n; i++) { const ln = Math.floor(R() * lanes), dd = dir || (ln < lanes / 2 ? 1 : -1), off = (ln - (lanes - 1) / 2) * 3.2;
-    const cab = R() < (ax === 'a' ? 0.42 : 0.3), col = cab ? 0xe8b400 : [0x141618, 0x2b2e33, 0x6e7378, 0xa9adb1, 0xe8e8e6, 0x1f2d4a, 0x5a1a1e, 0x141618, 0x0e0e10][Math.floor(R() * 9)];
-    list.push({ ax, line: line + off, dir: dd, u: lerp(a0, a1, R()), a0, a1, v: 6 + R() * 5, c: col, ph: R() * TAU, big: R() < 0.06 }); }
-  const N = list.length, body = new THREE.BoxGeometry(1.9, 1.15, 4.6); body.translate(0, 0.75, 0); const cabin = new THREE.BoxGeometry(1.7, 0.55, 2.4); cabin.translate(0, 1.55, -0.2); const geo = mergeGeos([body, cabin]);
-  const m = stdMat('nyCar', { color: 0xffffff, roughness: 0.35, metalness: 0.4, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainO' }), im = new THREE.InstancedMesh(geo, m, N), c = new THREE.Color();
-  list.forEach((k, i) => im.setColorAt(i, c.setHex(k.c))); im.instanceColor.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; scene.add(im);
-  // the lights: two points per car (white ahead, red behind), sized by distance, bright only after dusk
-  const pg = new THREE.BufferGeometry(), pp = new Float32Array(N * 2 * 3), pc = new Float32Array(N * 2 * 3); for (let i = 0; i < N; i++) { pc.set([1.0, 0.92, 0.78], i * 6); pc.set([1.0, 0.08, 0.04], i * 6 + 3); }
-  pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3));
+  const R = nyRng(9), T = NY_TR, lanes = [], all = [];
+  const lane = (ax, c, off, dir, a0, a1, vm, m, skip, sp0, sp1) => { const L = { ax, c, line: c + off, dir, a0, a1, m, cars: [], stops: [] }; let p = 3 + R() * 20;
+    // the lane's stop lines in the order it meets them (progress = u * dir), each with the crossing that sets its light
+    if (ax === 'a') { for (let mm = Math.floor(a0 / 80.4) - 1; mm <= Math.ceil(a1 / 80.4) + 1; mm++) L.stops.push({ p: (mm * 80.4 - dir * ((nyWide(mm + 34) ? 15.25 : 9.15) + 1.5)) * dir, ax: c, m: mm, kind: 'a', st: 0 }); }
+    else for (const a of NY_AVX) if (a > a0 - 40 && a < a1 + 40) L.stops.push({ p: (a - dir * ((NY_AVW[a] || 15.2) + 1.5)) * dir, ax: a, m, kind: 's', st: 0 });
+    L.stops.sort((x, y) => x.p - y.p);
+    while (p < a1 - a0) { const u = dir > 0 ? a0 + p : a1 - p; if (!skip || !skip(u)) { const cab = R() < (ax === 'a' ? 0.42 : 0.3), big = R() < 0.05;
+        const k = { L, u, v: 0, si: 0, vmax: vm * (0.8 + R() * 0.35), big, c: cab ? 0xe8b400 : [0x141618, 0x2b2e33, 0x6e7378, 0xa9adb1, 0xe8e8e6, 0x1f2d4a, 0x5a1a1e, 0x141618, 0x0e0e10][Math.floor(R() * 9)] }; L.cars.push(k); all.push(k); }
+      p += sp0 + R() * sp1; }
+    L.cars.sort((x, y) => (y.u - x.u) * dir); lanes.push(L); };
+  for (const [c, d, n] of NY_AV) for (let ln = 0; ln < n; ln++) { const off = (ln - (n - 1) / 2) * 3.2, dir = d || (off < 0 ? 1 : -1); lane('a', c, off, dir, T.gy0, T.gy1, 10.5, 0, null, 16, 40); }
+  for (let N = T.n0; N <= T.n1; N++) { const m = N - 34, gy = m * 80.4, w = nyWide(N), n = w ? 4 : 2;
+    // 41st Street stops at Bryant Park; the others run through
+    const skip = N === 41 ? u => u > 0 && u < 311 : null;
+    for (let ln = 0; ln < n; ln++) { const off = (ln - (n - 1) / 2) * 3.2, dir = w ? (off > 0 ? 1 : -1) : (N % 2 ? 1 : -1); lane('s', gy, off, dir, T.gx0, T.gx1, 7.5, m, skip, 30, 70); } }
+  const N = all.length; all.forEach((k, i) => k.i = i);
+  const body = new THREE.BoxGeometry(1.9, 1.15, 4.6); body.translate(0, 0.75, 0); const cabin = new THREE.BoxGeometry(1.7, 0.55, 2.4); cabin.translate(0, 1.55, -0.2); const geo = mergeGeos([body, cabin]);
+  const mt = stdMat('nyCar', { color: 0xffffff, roughness: 0.35, metalness: 0.4, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainO' }), im = new THREE.InstancedMesh(geo, mt, N + 1), cl = new THREE.Color();
+  all.forEach(k => im.setColorAt(k.i, cl.setHex(k.c))); im.setColorAt(N, cl.setHex(0xe8e8e8)); im.instanceColor.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; scene.add(im);
+  // lamps: two per car, three for the emergency vehicle, two per crossing (the avenue's and the street's signal heads)
+  const sig = []; for (const [c] of NY_AV) for (let N2 = T.n0; N2 <= T.n1; N2++) { const m = N2 - 34, gy = m * 80.4, hA = NY_AVW[c] || 15.2, hS = nyWide(N2) ? 15.25 : 9.15, d = nyAveDir(c);
+    sig.push({ ax: c, m, kind: 'a', gx: c + (d > 0 ? -hA : hA) * 0.6, gy: gy - d * hS, F: [0, 0, -d] }, { ax: c, m, kind: 's', gx: c + hA, gy: gy + hS * 0.6, F: [-1, 0, 0] }); }
+  const nP = N * 2 + 3 + sig.length, pg = new THREE.BufferGeometry(), pp = new Float32Array(nP * 3), pc = new Float32Array(nP * 3), pf = new Float32Array(nP * 3);
+  all.forEach(k => { const L = k.L, f = L.ax === 'a' ? [0, 0, L.dir] : [L.dir, 0, 0]; pc.set([1.0, 0.92, 0.78], k.i * 6); pc.set([1.0, 0.08, 0.04], k.i * 6 + 3); pf.set(f, k.i * 6); pf.set([-f[0], 0, -f[2]], k.i * 6 + 3); });
+  const s0 = N * 2 + 3; sig.forEach((g, j) => { const [x, z] = nyG(g.gx, g.gy); pp.set([x, NY.GY + 5.5, z], (s0 + j) * 3); pf.set(g.F, (s0 + j) * 3); });
+  pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3)); pg.setAttribute('aF', new THREE.BufferAttribute(pf, 3));
   const pm = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 }, uScale: HALO_SCALE }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
-    vertexShader: 'uniform float uScale; varying vec3 vC; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float s = 1.6 * uScale / max(-mv.z, 1.0); gl_PointSize = clamp(s, 1.5, 9.0); vC = color * min(1.0, s * s / 2.25); }',   // a car's light smaller than its point keeps its own brightness, not the point's
+    vertexShader: `attribute vec3 aF; uniform float uScale; varying vec3 vC; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; float s = 1.6 * uScale / max(-mv.z, 1.0);
+      gl_PointSize = clamp(s, 1.5, 9.0); vec3 toC = normalize(cameraPosition - position); float face = dot(aF, aF) > 0.5 ? 0.22 + 0.9 * max(dot(aF, toC), 0.0) : 1.0;
+      vC = color * face * min(1.0, 6.0 * s * s / 2.25); }`,   // a lamp smaller than its point keeps its own light, not the point's
     fragmentShader: 'uniform float uK; varying vec3 vC; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; gl_FragColor = vec4(vC * uK * (1.0 - r), 1.0); }' });
   const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; pts.renderOrder = 4; scene.add(pts);
-  NY.traffic = { list, im, pts, pm, d: new THREE.Object3D() }; nyTrafficUpdate(0, true); }
-function nyTrafficUpdate(dt, all) { const T = NY.traffic; if (!T) return; const d = T.d, p = T.pts.geometry.attributes.position, Y = NY.GY + 0.02, t = ENV.time || 0;
-  for (let i = 0; i < T.list.length; i++) { const k = T.list[i];
-    // platoons: each avenue's traffic surges and stops with its lights
-    const go = 0.25 + 0.75 * sstep(-0.3, 0.4, Math.sin(t * 0.21 + k.line * 0.013 + (k.ax === 's' ? 1.6 : 0))); k.u += k.dir * k.v * go * dt; if (k.u > k.a1) k.u = k.a0; if (k.u < k.a0) k.u = k.a1;
-    const gx = k.ax === 'a' ? k.line : k.u, gy = k.ax === 'a' ? k.u : k.line, [x, z] = nyG(gx, gy), ry = k.ax === 'a' ? (k.dir > 0 ? PI : 0) : (k.dir > 0 ? -PI / 2 : PI / 2);
-    d.position.set(x, Y, z); d.rotation.set(0, ry, 0); d.scale.set(1, k.big ? 1.9 : 1, k.big ? 2.4 : 1); d.updateMatrix(); T.im.setMatrixAt(i, d.matrix);
-    const fx = Math.sin(ry), fz = Math.cos(ry), L = k.big ? 5.4 : 2.3; p.setXYZ(i * 2, x - fx * L, Y + 0.7, z - fz * L); p.setXYZ(i * 2 + 1, x + fx * L, Y + 0.85, z + fz * L); }
-  T.im.instanceMatrix.needsUpdate = true; p.needsUpdate = true; }
+  NY.traffic = { lanes, all, N, im, pts, pm, pos: pp, col: pc, sig, s0, sigT: -1 }; nyTrafficUpdate(0.05); }
+// an ambulance or a fire engine down (or up) an avenue, ignoring the lights; its siren (115) follows the same path
+function nyEmergency(now) { const ave = [0, 311, 622, -158, -318][Math.floor(Math.random() * 5)], dir = Math.random() < 0.5 ? 1 : -1; return { ave, dir, t0: now, D: 72 + Math.random() * 26, fire: Math.random() < 0.3 }; }
+function nyTrafficUpdate(dt) { const T = NY.traffic; if (!T) return; dt = Math.min(dt, 0.1); const t = SHU.uTime.value, A = T.im.instanceMatrix.array, P = T.pos, Y = NY.GY + 0.02, X0 = NY.X0, Y0 = NY.Y0;
+  for (const L of T.lanes) { const cs = L.cars, d = L.dir; if (!cs.length) continue; const S = L.stops, nS = S.length;
+    for (let j = 0; j < nS; j++) { const q = S[j], c = nyCyc(q.ax, q.m, t); q.st = q.kind === 'a' ? nySigA(c) : nySigS(c); }
+    // the front car leaves the near range and joins the back of the lane
+    { const f = cs[0]; if ((d > 0 && f.u > L.a1) || (d < 0 && f.u < L.a0)) { cs.shift(); const b = cs[cs.length - 1], st = d > 0 ? L.a0 : L.a1; f.u = b && (b.u - st) * d < 10 ? b.u - d * 10 : st; f.v = f.vmax * 0.6; f.si = 0; cs.push(f); } }
+    for (let i = 0; i < cs.length; i++) { const k = cs[i], pr = k.u * d; let vt = k.vmax;
+      while (k.si < nS && S[k.si].p < pr - 0.5) k.si++;
+      if (k.si < nS) { const q = S[k.si], sd = q.p - pr; if (q.st === 2 || (q.st === 1 && sd > 6)) vt = Math.min(vt, Math.sqrt(8 * Math.max(sd - 0.5, 0))); }
+      if (i > 0) { const q = cs[i - 1], gap = (q.u - k.u) * d - (q.big ? 7 : 4.8); vt = Math.min(vt, Math.sqrt(8 * Math.max(gap - 2.2, 0))); }
+      k.v += Math.max(-7 * dt, Math.min(2.4 * dt, vt - k.v)); if (k.v < 0) k.v = 0; k.u += d * k.v * dt;
+      const gx = L.ax === 'a' ? L.line : k.u, gy = L.ax === 'a' ? k.u : L.line, x = gx - X0, z = gy - Y0, sz = k.big ? 2.4 : 1, sy = k.big ? 1.9 : 1, o = k.i * 16;
+      if (L.ax === 'a') { A[o] = 1; A[o + 1] = 0; A[o + 2] = 0; A[o + 8] = 0; A[o + 9] = 0; A[o + 10] = sz; } else { A[o] = 0; A[o + 1] = 0; A[o + 2] = -1; A[o + 8] = sz; A[o + 9] = 0; A[o + 10] = 0; }
+      A[o + 3] = 0; A[o + 4] = 0; A[o + 5] = sy; A[o + 6] = 0; A[o + 7] = 0; A[o + 11] = 0; A[o + 12] = x; A[o + 13] = Y; A[o + 14] = z; A[o + 15] = 1;
+      const hl = (k.big ? 5.4 : 2.3) * d, fx = L.ax === 'a' ? 0 : hl, fz = L.ax === 'a' ? hl : 0, q = k.i * 6; P[q] = x + fx; P[q + 1] = Y + 0.7; P[q + 2] = z + fz; P[q + 3] = x - fx; P[q + 4] = Y + 0.85; P[q + 5] = z - fz; } }
+  // the emergency vehicle
+  { const E = NY.emerg, o = T.N * 16, q = T.N * 6; let on = false;
+    if (E) { const u = (t - E.t0) / E.D; if (u >= 0 && u <= 1) { on = true; const gy = 1050 + E.dir * (-900 + 1800 * u), x = E.ave - X0 + E.dir * 1.6, z = gy - Y0, s = E.fire ? 1.25 : 1.1;
+        A.set([s, 0, 0, 0, 0, s * (E.fire ? 1.6 : 1.5), 0, 0, 0, 0, s * (E.fire ? 2.2 : 1.4), 0, x, Y, z, 1], o); if (!E.painted) { T.im.setColorAt(T.N, new THREE.Color(E.fire ? 0xb01810 : 0xf0f0ee)); T.im.instanceColor.needsUpdate = true; E.painted = true; }
+        const f = Math.sin(t * 19) > 0, C = T.col; P.set([x, Y + 2.3, z + 2 * E.dir, x - 0.9, Y + 2.3, z, x + 0.9, Y + 2.3, z], q); C.set(f ? [1.6, 0.1, 0.05] : [0.6, 0.6, 0.7], q); C.set(f ? [0.4, 0.5, 1.2] : [1.6, 0.1, 0.05], q + 3); C.set(Math.sin(t * 11) > 0.3 ? [1.4, 1.4, 1.4] : [0.1, 0.1, 0.1], q + 6);
+        T.pts.geometry.attributes.color.needsUpdate = true; } else if (u > 1) NY.emerg = null; }
+    if (!on) { A.set([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1e4, 0, 1], o); P.set([0, -1e4, 0, 0, -1e4, 0, 0, -1e4, 0], q); } }
+  // the signal heads change colour with the cycle (checked four times a second)
+  if (t - T.sigT > 0.25) { T.sigT = t; const C = T.col, G = [0.25, 1.0, 0.55], Am = [1.0, 0.62, 0.08], Rd = [1.0, 0.1, 0.05];
+    T.sig.forEach((g, j) => { const c = nyCyc(g.ax, g.m, t), st = g.kind === 'a' ? nySigA(c) : nySigS(c), v = st === 0 ? G : st === 1 ? Am : Rd, i = (T.s0 + j) * 3; C[i] = v[0] * 0.7; C[i + 1] = v[1] * 0.7; C[i + 2] = v[2] * 0.7; });
+    T.pts.geometry.attributes.color.needsUpdate = true; }
+  T.im.instanceMatrix.needsUpdate = true; T.pts.geometry.attributes.position.needsUpdate = true; }
 // ---------- the Hudson: two ferries crossing to Weehawken, the Circle Line heading downriver, a tug and its barge; a helicopter up the river ----------
 function nyBoats() {
   const M = MATS, Y = NY.WY; NY.boats = [];
@@ -181,4 +226,62 @@ function nyBeacons() { const P = NY.beacons || [], n = P.length + 3, g = new THR
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 5; scene.add(pts); NY.bcn = { pts, m, n: P.length }; }
 function nyBeaconsUpdate() { const B = NY.bcn; if (!B || !NY.heli || !NY.heli.pos) return; const p = B.pts.geometry.attributes.position, [x, y, z] = NY.heli.pos; p.setXYZ(B.n, x, y - 1, z); p.setXYZ(B.n + 1, x - 1.4, y, z); p.setXYZ(B.n + 2, x + 1.4, y, z); p.needsUpdate = true; }
 // everything below the terrace, in order (the landmarks first, so the generic city keeps clear of their lots)
-function nyOutside() { NY.beacons = []; nyGroundMats(); nyWaterMat(); nyLand(); nyLandmarks(); nyTimesSq(); nyCity(); nyTower(); nyBryant(); nyTraffic(); nyBoats(); nyBeacons(); }
+// ---------- the Empire State Building's light: a soft spill of its colours in the air round the crown ----------
+function nyEsbGlow() { if (!NY.esbAt) return; const [x, , z] = NY.esbAt, U = NY.esbU;
+  const m = new THREE.ShaderMaterial({ uniforms: { c1: U.c1, c2: U.c2, k: U.k }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; vec3 c = (modelMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz, f = normalize(cameraPosition - c), r = normalize(cross(vec3(0.0, 1.0, 0.0), f)), u = cross(f, r); gl_Position = projectionMatrix * viewMatrix * vec4(c + r * position.x + u * position.y, 1.0); }',
+    fragmentShader: 'uniform vec3 c1; uniform vec3 c2; uniform float k; varying vec2 vP; void main(){ vec2 q = vP / vec2(48.0, 64.0); float r = dot(q, q), g = exp(-r * 3.0) * 0.1 + exp(-r * 12.0) * 0.08; gl_FragColor = vec4(mix(c2, c1, 0.6) * g * k, 1.0); }' });
+  const ms = new THREE.Mesh(new THREE.PlaneGeometry(130, 170), m); ms.position.set(x, NY.GY + 300, z); ms.frustumCulled = false; ms.renderOrder = 5; ms.userData.noEnv = true; scene.add(ms); NY.esbGlow = ms; }
+// ---------- aircraft: arrivals stacked into Newark over New Jersey and into LaGuardia over Brooklyn and Queens, a jet crossing far overhead. Each has
+// its landing light (bright when it heads your way), a red beacon and white strobes; one draw call ----------
+const NY_PLANES = [   // [from gx, gy, altitude; to gx, gy, altitude; seconds of flight, seconds a round, offset]
+  [4600, 7500, 1500, 9500, -8500, 260, 210, 340, 0], [4600, 7500, 1500, 9500, -8500, 260, 210, 340, 115], [4600, 7500, 1500, 9500, -8500, 260, 210, 340, 228],
+  [-2600, -8500, 1300, -8600, 6800, 160, 240, 460, 70], [-2600, -8500, 1300, -8600, 6800, 160, 240, 460, 300], [-14000, -7000, 10500, 14000, 9000, 10500, 140, 620, 420]];
+function nyPlanes() { const n = NY_PLANES.length * 3, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3), cl = new Float32Array(n * 3), fw = new Float32Array(n * 3);
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(cl, 3)); g.setAttribute('aF', new THREE.BufferAttribute(fw, 3));
+  const m = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true,
+    vertexShader: 'attribute vec3 aF; varying vec3 vC; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = 2.6; float d = -mv.z; vec3 toC = normalize(cameraPosition - position); float face = dot(aF, aF) > 0.5 ? 0.18 + 0.95 * pow(max(dot(aF, toC), 0.0), 3.0) : 1.0; vC = color * face * exp(-d * 0.00005); }',
+    fragmentShader: 'uniform float uK; varying vec3 vC; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; gl_FragColor = vec4(vC * uK * (1.0 - r * 0.7), 1.0); }' });
+  const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 4; scene.add(p); NY.planes = { p, m }; }
+function nyPlanesUpdate() { const P = NY.planes; if (!P) return; const t = SHU.uTime.value, g = P.p.geometry, pos = g.attributes.position.array, cl = g.attributes.color.array, fw = g.attributes.aF.array;
+  NY_PLANES.forEach((q, i) => { const u = (((t + q[8]) % q[7]) + q[7]) % q[7] / q[6], o = i * 9;
+    if (u > 1) { for (let k = 0; k < 3; k++) pos[o + k * 3 + 1] = -1e5; return; }
+    const gx = lerp(q[0], q[3], u), gy = lerp(q[1], q[4], u), y = NY.GY + lerp(q[2], q[5], u), x = gx - NY.X0, z = gy - NY.Y0, dx = q[3] - q[0], dy = q[4] - q[1], L = Math.hypot(dx, dy), f = [dx / L, 0, dy / L], hi = q[2] > 5000;
+    pos.set([x, y, z, x - f[2] * 18, y + 2, z + f[0] * 18, x + f[2] * 18, y - 1, z - f[0] * 18], o); fw.set(hi ? [0, 0, 0] : f, o);
+    const st = (t * 1.0 + i * 0.37) % 1, beacon = st < 0.12 ? 1 : 0, strobe = (st > 0.5 && st < 0.56) || (st > 0.64 && st < 0.7) ? 1 : 0;
+    cl.set(hi ? [0, 0, 0] : [4.0, 3.9, 3.6], o); cl.set([1.4 * beacon, 0.06 * beacon, 0.04 * beacon], o + 3); cl.set([1.8 * strobe, 1.8 * strobe, 1.9 * strobe], o + 6); });
+  g.attributes.position.needsUpdate = true; g.attributes.color.needsUpdate = true; g.attributes.aF.needsUpdate = true; }
+// ---------- steam from the vents on older roofs: soft puffs that rise and lean with the wind, grey by day, lit warm from the street at night ----------
+function nySteam() { const S = NY.steamAt || []; if (!S.length) return; const per = 6, N = S.length * per, base = new THREE.PlaneGeometry(1, 1), g = new THREE.InstancedBufferGeometry();
+  g.index = base.index; g.setAttribute('position', base.attributes.position); g.setAttribute('uv', base.attributes.uv); const a = new Float32Array(N * 4), b = new Float32Array(N * 4), R = nyRng(73);
+  S.forEach(([x, y, z, w, d], i) => { const sz = 2.4 + R() * 2.6; for (let k = 0; k < per; k++) { const j = i * per + k; a.set([x + (R() - 0.5) * w * 0.3, y + 1.2, z + (R() - 0.5) * d * 0.3, sz], j * 4); b.set([k / per, R(), 16 + R() * 14, i * 0.37], j * 4); } });
+  g.setAttribute('aP', new THREE.InstancedBufferAttribute(a, 4)); g.setAttribute('aQ', new THREE.InstancedBufferAttribute(b, 4)); g.instanceCount = N;
+  const m = new THREE.ShaderMaterial({ uniforms: { uT: SHU.uTime, uWind: SHU.uWind, tN: SHU.tCloudN, uNight: NY.cityU.uNight, uAmb: SHU.uAmbCol, uSun: SHU.uSunCol }, transparent: true, depthWrite: false,
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: `attribute vec4 aP; attribute vec4 aQ; uniform float uT; uniform vec2 uWind; varying vec2 vUv; varying float vAge; varying float vFog; varying float vSeed;
+      void main(){ float age = fract(uT / 9.0 + aQ.x + aQ.w); vAge = age; vSeed = aQ.y; vUv = uv;
+        vec3 c = aP.xyz + vec3(uWind.x, 0.0, uWind.y) * age * age * 16.0 + vec3(0.0, age * aQ.z, 0.0); float s = aP.w * (1.0 + 1.7 * age);
+        vec3 f = normalize(cameraPosition - c), r = normalize(cross(vec3(0.0, 1.0, 0.0), f)); vec3 w = c + r * position.x * s + vec3(0.0, 1.0, 0.0) * position.y * s * 1.15;
+        vFog = exp(-length(cameraPosition - c) * 0.0007); gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.0); }`,
+    fragmentShader: `uniform sampler2D tN; uniform float uNight; uniform vec3 uAmb; uniform vec3 uSun; varying vec2 vUv; varying float vAge; varying float vFog; varying float vSeed;
+      void main(){ vec2 q = vUv - 0.5; float n = texture2D(tN, vUv * 0.22 + vec2(vSeed * 3.7, vSeed * 1.3 - vAge * 0.08)).r;
+        float a = (1.0 - smoothstep(0.12, 0.5, length(q) + (n - 0.5) * 0.3)) * pow(1.0 - vAge, 1.2) * smoothstep(0.0, 0.1, vAge) * 0.85 * vFog;
+        vec3 day = vec3(0.93, 0.94, 0.95) * (0.8 + 0.2 * (1.0 - vAge)), night = vec3(0.1, 0.09, 0.088) + vec3(0.16, 0.1, 0.055) * (1.0 - vAge);
+        gl_FragColor = vec4(mix(day, night, uNight) * a, a); }` });
+  const ms = new THREE.Mesh(g, m); ms.frustumCulled = false; ms.renderOrder = 3; ms.userData.noEnv = true; scene.add(ms); NY.steam = ms; }
+// ---------- the night sky over a city: the art sky only recolours the physical sky, which is dark at night, so a dome adds the city's glow: the
+// haze's own colour at the horizon (so the far city melts into it with no line), charcoal-violet above, dark navy overhead. Tone-mapped and graded
+// like the haze, drawn only above the horizon ----------
+function nyNightDome() { const U = { uK: { value: 0 }, uHz: SHU.uHazeCol, uHzS: SHU.uHazeSun, uSunDir: SHU.uSunDir, uMid: { value: new THREE.Color() }, uZen: { value: new THREE.Color() } };
+  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN']) if (SHU[k]) U[k] = SHU[k];
+  const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
+    vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `uniform float uK; uniform vec3 uHz; uniform vec3 uHzS; uniform vec3 uSunDir; uniform vec3 uMid; uniform vec3 uZen; varying vec3 vD;
+      void main(){ vec3 d = normalize(vD); float vy = d.y, up = smoothstep(-0.06, -0.03, vy), sa = pow(max(dot(normalize(d.xz + vec2(1e-5)), normalize(uSunDir.xz + vec2(1e-5))), 0.0), 5.0);
+        vec3 c = mix(mix(uHz, uHzS, sa), uMid, smoothstep(0.0, 0.16, vy)); c = mix(c, uZen, smoothstep(0.1, 0.75, vy));
+        #ifdef TONE_MAPPING
+        c = toneMapping(c);
+        #endif
+        gl_FragColor = vec4(linearToOutputTexel(vec4(c, 1.0)).rgb * uK * up, 1.0); }` });
+  const d = new THREE.Mesh(new THREE.SphereGeometry(39000, 48, 24), m); d.frustumCulled = false; d.renderOrder = -10; d.userData.noEnv = true; scene.add(d); NY.dome = d; }
+function nyOutside() { NY.beacons = []; NY.steamAt = []; nyGroundMats(); nyWaterMat(); nyLand(); nyLandmarks(); nyTimesSq(); nyCity(); nyTower(); nyBryant(); nyTraffic(); nyBoats(); nyBeacons(); nyEsbGlow(); nyPlanes(); nySteam(); nyNightDome(); }
