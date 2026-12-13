@@ -1,0 +1,326 @@
+{
+  "status": "complete",
+  "bake": {
+    "bakeSeconds": 13.112532437000027,
+    "width": 725,
+    "height": 721,
+    "receiverMeshes": 17,
+    "occluderMeshes": 41,
+    "triangles": 18650,
+    "coveredTexels": 213031,
+    "aoMean": 0.6650103330612183,
+    "aoP05": 1.3563133052230114e-06,
+    "bounceMean": [
+      0.008151594549417496,
+      0.0027611765544861555
+    ],
+    "bounceScale": 0.10745631158351898,
+    "bounceClippedFraction": 0.000987336741288044,
+    "textureBytes": 4181800,
+    "sourceVertices": 7518,
+    "remappedVertices": 8066,
+    "skipped": [
+      "static:roDiff",
+      "static:roGlass",
+      "static:roChrome",
+      "static:roLedge",
+      "static:roMirrorB",
+      "static:roLed",
+      "static:roScreenG",
+      "static:roShade",
+      "static:roBulb",
+      "static:roBottle",
+      "static:roMirrorD",
+      "static:roScreen",
+      "static:roPot (bounds)"
+    ],
+    "albedoWarnings": [
+      "static:roCarpet",
+      "static:roBathFl",
+      "static:roOak",
+      "static:roDrape",
+      "static:roTile",
+      "static:roHead",
+      "static:roBase",
+      "static:roPais",
+      "static:roBoucle",
+      "static:roPanel"
+    ]
+  },
+  "install": {
+    "receivers": 17,
+    "remappedBufferBytes": 376712,
+    "textureBytes": 4181800
+  },
+  "rows": [
+    {
+      "width": 412,
+      "height": 860,
+      "state": "day",
+      "hour": 13.316259812479075,
+      "el": 16.817178120517607,
+      "tdn": 0,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "fov": 72,
+      "exposure": 1,
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 76,
+          "triangles": 70520,
+          "programs": 63,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 4.400000000023283
+        },
+        {
+          "mode": "remap-off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 76,
+          "triangles": 70520,
+          "programs": 68,
+          "newWarmPrograms": 5,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 4.200000000069849
+        },
+        {
+          "mode": "ao",
+          "mae": 1.802436592157748,
+          "pctOver3": 19.453883495145632,
+          "calls": 76,
+          "triangles": 70520,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 4.699999999953434
+        },
+        {
+          "mode": "bounce",
+          "mae": 10.11153477082863,
+          "pctOver3": 82.50564461503726,
+          "calls": 76,
+          "triangles": 70520,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 2.5
+        }
+      ]
+    },
+    {
+      "width": 412,
+      "height": 860,
+      "state": "turn-down",
+      "hour": 17.982926479145743,
+      "el": -15.355085616499872,
+      "tdn": 1,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "fov": 72,
+      "exposure": 0.7912,
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 4.399999999906868
+        },
+        {
+          "mode": "remap-off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 3.700000000069849
+        },
+        {
+          "mode": "ao",
+          "mae": 1.1327989764431399,
+          "pctOver3": 14.634793407089635,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 2.800000000046566
+        },
+        {
+          "mode": "bounce",
+          "mae": 7.7803990742831335,
+          "pctOver3": 77.81214721156017,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 3
+        }
+      ]
+    },
+    {
+      "width": 960,
+      "height": 720,
+      "state": "day",
+      "hour": 13.316259812479075,
+      "el": 16.817178120517607,
+      "tdn": 0,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "fov": 36,
+      "exposure": 1,
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 79,
+          "triangles": 70546,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 6.799999999930151
+        },
+        {
+          "mode": "remap-off",
+          "mae": 3.568672839506173e-05,
+          "pctOver3": 0.00014467592592592592,
+          "calls": 79,
+          "triangles": 70546,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 4.299999999930151
+        },
+        {
+          "mode": "ao",
+          "mae": 2.3837620563271606,
+          "pctOver3": 24.489149305555554,
+          "calls": 79,
+          "triangles": 70546,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 2.300000000046566
+        },
+        {
+          "mode": "bounce",
+          "mae": 12.063732156635803,
+          "pctOver3": 95.99869791666666,
+          "calls": 79,
+          "triangles": 70546,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 3.300000000046566
+        }
+      ]
+    },
+    {
+      "width": 960,
+      "height": 720,
+      "state": "turn-down",
+      "hour": 17.982926479145743,
+      "el": -15.355085616499872,
+      "tdn": 1,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "fov": 36,
+      "exposure": 0.7912,
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 81,
+          "triangles": 70998,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 3.400000000023283
+        },
+        {
+          "mode": "remap-off",
+          "mae": 7.474922839506173e-05,
+          "pctOver3": 0.00028935185185185184,
+          "calls": 81,
+          "triangles": 70998,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 4.400000000023283
+        },
+        {
+          "mode": "ao",
+          "mae": 1.7117500964506174,
+          "pctOver3": 22.81004050925926,
+          "calls": 81,
+          "triangles": 70998,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 3.599999999976717
+        },
+        {
+          "mode": "bounce",
+          "mae": 10.40267119984568,
+          "pctOver3": 93.08940972222223,
+          "calls": 81,
+          "triangles": 70998,
+          "programs": 68,
+          "newWarmPrograms": 0,
+          "newTimedPrograms": 0,
+          "finishMedianMs": 3.099999999976717
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

@@ -1,0 +1,47 @@
+{
+  "bakeSeconds": 13.112532437000027,
+  "width": 725,
+  "height": 721,
+  "receiverMeshes": 17,
+  "occluderMeshes": 41,
+  "triangles": 18650,
+  "coveredTexels": 213031,
+  "aoMean": 0.6650103330612183,
+  "aoP05": 1.3563133052230114e-06,
+  "bounceMean": [
+    0.008151594549417496,
+    0.0027611765544861555
+  ],
+  "bounceScale": 0.10745631158351898,
+  "bounceClippedFraction": 0.000987336741288044,
+  "textureBytes": 4181800,
+  "sourceVertices": 7518,
+  "remappedVertices": 8066,
+  "skipped": [
+    "static:roDiff",
+    "static:roGlass",
+    "static:roChrome",
+    "static:roLedge",
+    "static:roMirrorB",
+    "static:roLed",
+    "static:roScreenG",
+    "static:roShade",
+    "static:roBulb",
+    "static:roBottle",
+    "static:roMirrorD",
+    "static:roScreen",
+    "static:roPot (bounds)"
+  ],
+  "albedoWarnings": [
+    "static:roCarpet",
+    "static:roBathFl",
+    "static:roOak",
+    "static:roDrape",
+    "static:roTile",
+    "static:roHead",
+    "static:roBase",
+    "static:roPais",
+    "static:roBoucle",
+    "static:roPanel"
+  ]
+}
