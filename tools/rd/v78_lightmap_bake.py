@@ -26,8 +26,7 @@ def prepare(doc):
   color=np.clip(color,0,.96)
   g=trimesh.Trimesh(vertices=p,faces=f,vertex_normals=n,process=False)
   # GLB keeps world coordinates and original UVs; material-average albedo only.
-  srgb=np.where(color<=.0031308,color*12.92,1.055*color**(1/2.4)-.055)
-  rgba=np.column_stack([np.round(srgb*255).astype('uint8'),np.full(len(p),255,np.uint8)])
+  rgba=np.column_stack([np.round(color*255).astype('uint8'),np.full(len(p),255,np.uint8)])
   g.visual=trimesh.visual.ColorVisuals(mesh=g,vertex_colors=rgba)
   # The original UV arrays remain in the JSON export. GLB uses vertex colors.
   sc.add_geometry(g,geom_name=m['name'],node_name=m['name'])
