@@ -1,0 +1,57 @@
+name: v78 physical sky haze pilot
+on:
+  push:
+    branches: [rd-v78-realism-pass]
+    paths: ['.github/workflows/v78-sky-haze.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/rd-v78-realism-pass'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        place: [capri, zermatt]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tools/rd/v78_sky_haze_test.js
+          python -m pip install playwright==1.57.0 pillow numpy
+          python -m playwright install --with-deps chromium
+          bash tools/build.sh
+      - run: python tools/rd/v78_sky_haze_ab.py ${{ matrix.place }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sky-haze-${{ matrix.place }}
+          path: rd/v78-pass/evidence/sky-haze/${{ matrix.place }}
+          retention-days: 14
+          if-no-files-found: warn
+  collect:
+    needs: compare
+    if: always() && github.ref == 'refs/heads/rd-v78-realism-pass'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: rd-v78-realism-pass
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sky-haze-*
+          path: rd/v78-pass/evidence/sky-haze
+      - run: |
+          git config user.name 'places-rd[bot]'
+          git config user.email 'places-rd[bot]@users.noreply.github.com'
+          git add -f rd/v78-pass/evidence/sky-haze
+          git diff --cached --quiet && exit 0
+          git commit -m 'Sky haze pilot evidence: inspect manifests and conclusions'
+          git pull --rebase origin rd-v78-realism-pass
+          git push origin HEAD:refs/heads/rd-v78-realism-pass
