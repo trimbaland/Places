@@ -31,8 +31,8 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: sky-haze-${{ matrix.place }}
-          path: rd/v78-pass/evidence/sky-haze/${{ matrix.place }}
+          name: sky-haze-fixed-${{ matrix.place }}
+          path: rd/v78-pass/evidence/sky-haze-fixed/${{ matrix.place }}
           retention-days: 14
           if-no-files-found: warn
   collect:
@@ -45,12 +45,12 @@ jobs:
           ref: rd-v78-realism-pass
       - uses: actions/download-artifact@v4
         with:
-          pattern: sky-haze-*
-          path: rd/v78-pass/evidence/sky-haze
+          pattern: sky-haze-fixed-*
+          path: rd/v78-pass/evidence/sky-haze-fixed
       - run: |
           git config user.name 'places-rd[bot]'
           git config user.email 'places-rd[bot]@users.noreply.github.com'
-          git add -f rd/v78-pass/evidence/sky-haze
+          git add -f rd/v78-pass/evidence/sky-haze-fixed
           git diff --cached --quiet && exit 0
           git commit -m 'Sky haze pilot evidence: inspect manifests and conclusions'
           git pull --rebase origin rd-v78-realism-pass
