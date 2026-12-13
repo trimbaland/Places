@@ -1,0 +1,276 @@
+{
+  "status": "complete",
+  "info": {
+    "W": 512,
+    "H": 512,
+    "mortarFraction": 0.3731536865234375,
+    "duplicateTextureBytes": 2796200
+  },
+  "rows": [
+    {
+      "view": "table",
+      "width": 412,
+      "height": 860,
+      "hour": 16,
+      "el": 53.44828841614293,
+      "exposure": 0.376,
+      "fov": 72,
+      "position": [
+        -2.75,
+        1.29,
+        -3.66
+      ],
+      "q": [
+        -0.04960155150303743,
+        -0.09831012602288125,
+        -0.004906229398799144,
+        0.993906803539921
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 76,
+          "triangles": 366029,
+          "programs": 99,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 15.600000000034925
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 76,
+          "triangles": 366029,
+          "programs": 100,
+          "warmNew": 1,
+          "timedNew": 0,
+          "ms": 2
+        },
+        {
+          "mode": "on",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 76,
+          "triangles": 366029,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 4
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 76,
+          "triangles": 366029,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.2000000000116415
+        }
+      ]
+    },
+    {
+      "view": "grazing",
+      "width": 412,
+      "height": 860,
+      "hour": 16,
+      "el": 53.44828841614293,
+      "exposure": 0.376,
+      "fov": 72,
+      "position": [
+        0.45,
+        1.05,
+        -1.1
+      ],
+      "q": [
+        -0.17370613811672994,
+        0.3280177712668243,
+        0.06149720627315179,
+        0.9265250201340028
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 80,
+          "triangles": 367707,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7999999999883585
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 80,
+          "triangles": 367707,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.5
+        },
+        {
+          "mode": "on",
+          "mae": 1.6317406111236548,
+          "pctOver3": 13.169451343418379,
+          "calls": 80,
+          "triangles": 367707,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.400000000023283
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 80,
+          "triangles": 367707,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.2000000000116415
+        }
+      ]
+    },
+    {
+      "view": "table",
+      "width": 960,
+      "height": 720,
+      "hour": 16,
+      "el": 53.44828841614293,
+      "exposure": 0.376,
+      "fov": 36,
+      "position": [
+        -2.75,
+        1.29,
+        -3.66
+      ],
+      "q": [
+        -0.04960155150303743,
+        -0.09831012602288125,
+        -0.004906229398799144,
+        0.993906803539921
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 72,
+          "triangles": 365485,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.5
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 72,
+          "triangles": 365485,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7999999999883585
+        },
+        {
+          "mode": "on",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 72,
+          "triangles": 365485,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.5
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 72,
+          "triangles": 365485,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.5
+        }
+      ]
+    },
+    {
+      "view": "grazing",
+      "width": 960,
+      "height": 720,
+      "hour": 16,
+      "el": 53.44828841614293,
+      "exposure": 0.376,
+      "fov": 36,
+      "position": [
+        0.45,
+        1.05,
+        -1.1
+      ],
+      "q": [
+        -0.17370613811672994,
+        0.3280177712668243,
+        0.06149720627315179,
+        0.9265250201340028
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 79,
+          "triangles": 367625,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.199999999953434
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 79,
+          "triangles": 367625,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7000000000698492
+        },
+        {
+          "mode": "on",
+          "mae": 0.7276480516975309,
+          "pctOver3": 6.034577546296297,
+          "calls": 79,
+          "triangles": 367625,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7999999999301508
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 79,
+          "triangles": 367625,
+          "programs": 100,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 6.099999999976717
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
