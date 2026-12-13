@@ -1,0 +1,42 @@
+name: v78 NYC spatial batching pilot
+on:
+  push:
+    branches: [rd-v78-realism-pass]
+    paths: ['.github/workflows/v78-ny-spatial.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/rd-v78-realism-pass'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tools/rd/v78_ny_spatial_test.js
+          python -m pip install playwright==1.57.0 pillow numpy
+          python -m playwright install --with-deps chromium
+          bash tools/build.sh
+      - run: python tools/rd/v78_ny_spatial_ab.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ny-spatial-ab
+          path: rd/v78-pass/evidence
+          retention-days: 14
+      - if: always()
+        run: |
+          git config user.name 'places-rd[bot]'
+          git config user.email 'places-rd[bot]@users.noreply.github.com'
+          test -d rd/v78-pass/evidence || exit 0
+          git add -f rd/v78-pass/evidence
+          git diff --cached --quiet && exit 0
+          git commit -m 'NY spatial A/B evidence: inspect manifest and test result'
+          git pull --rebase origin rd-v78-realism-pass
+          git push origin HEAD:refs/heads/rd-v78-realism-pass
