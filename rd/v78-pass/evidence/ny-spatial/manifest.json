@@ -1,0 +1,503 @@
+{
+  "status": "partial",
+  "stats": {
+    "sources": 8,
+    "originalTris": 587793,
+    "totalGroups": 167,
+    "duplicateBufferBytes": 3841440,
+    "sectors": 8,
+    "rings": [
+      900,
+      3000
+    ]
+  },
+  "rows": [
+    {
+      "spot": "ny-terrace",
+      "time": "day",
+      "width": 412,
+      "height": 860,
+      "hour": 16.70652636764953,
+      "el": 32.820364231048885,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        2.5,
+        1.14,
+        -1.85
+      ],
+      "q": [
+        0.008391244952051308,
+        0.09565047216538773,
+        -0.0008063524654480047,
+        0.9953792864925384
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 241460,
+        "calls": 75
+      },
+      "before": {
+        "calls": 71,
+        "triangles": 1047954,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 4.5,
+        "finishMs": 4.5
+      },
+      "after": {
+        "calls": 138,
+        "triangles": 701621,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 3.2000000000116415,
+        "finishMs": 3.2000000000116415
+      },
+      "restore": {
+        "calls": 71,
+        "triangles": 1047954,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.5,
+        "finishMs": 2.5
+      },
+      "mae": 6.114999623692331e-05,
+      "pctOver3": 0.000564461503725446,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 33.04849258650666
+    },
+    {
+      "spot": "ny-terrace",
+      "time": "night",
+      "width": 412,
+      "height": 860,
+      "hour": 21.3731930343162,
+      "el": -17.795176440487676,
+      "tdn": 1,
+      "fov": 72,
+      "position": [
+        2.5,
+        1.14,
+        -1.85
+      ],
+      "q": [
+        0.008391244952051308,
+        0.09565047216538773,
+        -0.0008063524654480047,
+        0.9953792864925384
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 241460,
+        "calls": 75
+      },
+      "before": {
+        "calls": 71,
+        "triangles": 1047954,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.099999999976717,
+        "finishMs": 2.099999999976717
+      },
+      "after": {
+        "calls": 138,
+        "triangles": 701621,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 4.099999999976717,
+        "finishMs": 4.099999999976717
+      },
+      "restore": {
+        "calls": 71,
+        "triangles": 1047954,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.8999999999650754,
+        "finishMs": 2.8999999999650754
+      },
+      "mae": 1.1289230074508918e-05,
+      "pctOver3": 0.0,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 33.04849258650666
+    },
+    {
+      "spot": "ny-rail",
+      "time": "day",
+      "width": 412,
+      "height": 860,
+      "hour": 16.70652636764953,
+      "el": 32.820364231048885,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        3.3,
+        1.4500000000000002,
+        -4.95
+      ],
+      "q": [
+        -0.1597716704419973,
+        -0.026034394804045385,
+        -0.0042151924185263485,
+        0.9868016293887215
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 253554,
+        "calls": 76
+      },
+      "before": {
+        "calls": 68,
+        "triangles": 1043940,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 4.2999999999883585,
+        "finishMs": 4.2999999999883585
+      },
+      "after": {
+        "calls": 136,
+        "triangles": 709701,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.099999999976717,
+        "finishMs": 2.099999999976717
+      },
+      "restore": {
+        "calls": 68,
+        "triangles": 1043940,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 1.7000000000116415,
+        "finishMs": 1.7000000000116415
+      },
+      "mae": 0.0,
+      "pctOver3": 0.0,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 32.017069946548645
+    },
+    {
+      "spot": "ny-rail",
+      "time": "night",
+      "width": 412,
+      "height": 860,
+      "hour": 21.3731930343162,
+      "el": -17.795176440487676,
+      "tdn": 1,
+      "fov": 72,
+      "position": [
+        3.3,
+        1.4500000000000002,
+        -4.95
+      ],
+      "q": [
+        -0.1597716704419973,
+        -0.026034394804045385,
+        -0.0042151924185263485,
+        0.9868016293887215
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 253554,
+        "calls": 76
+      },
+      "before": {
+        "calls": 68,
+        "triangles": 1043940,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.5,
+        "finishMs": 2.5
+      },
+      "after": {
+        "calls": 136,
+        "triangles": 709701,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.5,
+        "finishMs": 2.5
+      },
+      "restore": {
+        "calls": 68,
+        "triangles": 1043940,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.5,
+        "finishMs": 2.599999999976717
+      },
+      "mae": 0.0,
+      "pctOver3": 0.0,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 32.017069946548645
+    },
+    {
+      "spot": "ny-sofa",
+      "time": "day",
+      "width": 412,
+      "height": 860,
+      "hour": 16.70652636764953,
+      "el": 32.820364231048885,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        -3.6,
+        1.29,
+        4.25
+      ],
+      "q": [
+        0.008291084460303046,
+        0.09248236104014444,
+        -0.0007701063065033965,
+        0.9956795055394025
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 243928,
+        "calls": 77
+      },
+      "before": {
+        "calls": 105,
+        "triangles": 1086022,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 4.600000000093132,
+        "finishMs": 4.600000000093132
+      },
+      "after": {
+        "calls": 174,
+        "triangles": 742157,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 4.099999999976717,
+        "finishMs": 4.099999999976717
+      },
+      "restore": {
+        "calls": 105,
+        "triangles": 1086022,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.5,
+        "finishMs": 2.5
+      },
+      "mae": 0.0,
+      "pctOver3": 0.0,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 31.66280241100088
+    },
+    {
+      "spot": "ny-sofa",
+      "time": "night",
+      "width": 412,
+      "height": 860,
+      "hour": 21.3731930343162,
+      "el": -17.795176440487676,
+      "tdn": 1,
+      "fov": 72,
+      "position": [
+        -3.6,
+        1.29,
+        4.25
+      ],
+      "q": [
+        0.008291084460303046,
+        0.09248236104014444,
+        -0.0007701063065033965,
+        0.9956795055394025
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 243928,
+        "calls": 77
+      },
+      "before": {
+        "calls": 105,
+        "triangles": 1086022,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 4.299999999930151,
+        "finishMs": 4.299999999930151
+      },
+      "after": {
+        "calls": 174,
+        "triangles": 742157,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 3.8999999999068677,
+        "finishMs": 3.8999999999068677
+      },
+      "restore": {
+        "calls": 105,
+        "triangles": 1086022,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.699999999953434,
+        "finishMs": 2.699999999953434
+      },
+      "mae": 0.0,
+      "pctOver3": 0.0,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 31.66280241100088
+    },
+    {
+      "spot": "ny-terrace",
+      "time": "day",
+      "width": 960,
+      "height": 720,
+      "hour": 16.70652636764953,
+      "el": 32.820364231048885,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        2.5,
+        1.14,
+        -1.85
+      ],
+      "q": [
+        0.008391244952051308,
+        0.09565047216538773,
+        -0.0008063524654480047,
+        0.9953792864925384
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 241580,
+        "calls": 76
+      },
+      "before": {
+        "calls": 70,
+        "triangles": 1047942,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 4.200000000069849,
+        "finishMs": 4.200000000069849
+      },
+      "after": {
+        "calls": 138,
+        "triangles": 701729,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 3.300000000046566,
+        "finishMs": 3.300000000046566
+      },
+      "restore": {
+        "calls": 70,
+        "triangles": 1047942,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 1.6000000000931323,
+        "finishMs": 1.6000000000931323
+      },
+      "mae": 5.787037037037037e-05,
+      "pctOver3": 0.00028935185185185184,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 33.03742000988604
+    },
+    {
+      "spot": "ny-terrace",
+      "time": "night",
+      "width": 960,
+      "height": 720,
+      "hour": 21.3731930343162,
+      "el": -17.795176440487676,
+      "tdn": 1,
+      "fov": 36,
+      "position": [
+        2.5,
+        1.14,
+        -1.85
+      ],
+      "q": [
+        0.008391244952051308,
+        0.09565047216538773,
+        -0.0008063524654480047,
+        0.9953792864925384
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 241580,
+        "calls": 76
+      },
+      "before": {
+        "calls": 70,
+        "triangles": 1047942,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.400000000023283,
+        "finishMs": 2.400000000023283
+      },
+      "after": {
+        "calls": 138,
+        "triangles": 701729,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.699999999953434,
+        "finishMs": 2.699999999953434
+      },
+      "restore": {
+        "calls": 70,
+        "triangles": 1047942,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 3.199999999953434,
+        "finishMs": 3.199999999953434
+      },
+      "mae": 6.26929012345679e-06,
+      "pctOver3": 0.00014467592592592592,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 33.03742000988604
+    },
+    {
+      "spot": "ny-rail",
+      "time": "day",
+      "width": 960,
+      "height": 720,
+      "hour": 16.70652636764953,
+      "el": 32.820364231048885,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        3.3,
+        1.4500000000000002,
+        -4.95
+      ],
+      "q": [
+        -0.1597716704419973,
+        -0.026034394804045385,
+        -0.0042151924185263485,
+        0.9868016293887215
+      ],
+      "warmNewPrograms": 0,
+      "estimate": {
+        "triangles": 274574,
+        "calls": 83
+      },
+      "before": {
+        "calls": 64,
+        "triangles": 1022284,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 1.6999999999534339,
+        "finishMs": 1.6999999999534339
+      },
+      "after": {
+        "calls": 139,
+        "triangles": 709065,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 2.1000000000931323,
+        "finishMs": 2.199999999953434
+      },
+      "restore": {
+        "calls": 64,
+        "triangles": 1022284,
+        "programs": 176,
+        "newPrograms": 0,
+        "submitMs": 1.6999999999534339,
+        "finishMs": 1.6999999999534339
+      },
+      "mae": 0.00023823302469135803,
+      "pctOver3": 0.0008680555555555555,
+      "restoreMAE": 0.0,
+      "triangleReductionPct": 30.63913746082302
+    }
+  ],
+  "errors": []
+}
