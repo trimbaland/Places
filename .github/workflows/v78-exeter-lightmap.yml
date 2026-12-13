@@ -1,0 +1,46 @@
+name: v78 Exeter offline baked lighting pilot
+on:
+  push:
+    branches: [rd-v78-realism-pass]
+    paths: ['.github/workflows/v78-exeter-lightmap.yml']
+permissions:
+  contents: write
+jobs:
+  bake-and-compare:
+    if: github.ref == 'refs/heads/rd-v78-realism-pass'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install offline bake and browser dependencies
+        run: |
+          python -m pip install playwright==1.57.0 pillow numpy scipy trimesh xatlas embreex
+          python -m playwright install --with-deps chromium
+          bash tools/build.sh
+      - name: Export actual Exeter, bake AO and first bounce, render A/B
+        run: python tools/rd/v78_lightmap_ab.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: exeter-lightmap
+          path: rd/v78-pass/evidence/exeter-lightmap
+          retention-days: 14
+          if-no-files-found: warn
+      - if: always()
+        name: Commit small evidence to research branch only
+        run: |
+          git config user.name 'places-rd[bot]'
+          git config user.email 'places-rd[bot]@users.noreply.github.com'
+          d=rd/v78-pass/evidence/exeter-lightmap
+          test -d "$d" || exit 0
+          find "$d" -maxdepth 1 \( -name '*.png' -o -name 'manifest.json' -o -name 'bake-stats.json' \) -print0 | xargs -0 -r git add -f
+          git diff --cached --quiet && exit 0
+          git commit -m 'Exeter baked lighting evidence: check run conclusion and manifest'
+          git pull --rebase origin rd-v78-realism-pass
+          git push origin HEAD:refs/heads/rd-v78-realism-pass
