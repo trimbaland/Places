@@ -16,7 +16,7 @@ function rdCrownGeometry(T,species,h,seed=1,lod='near'){
  const near=lod==='near',rng=rdCrownRng(seed),V=(x,y,z)=>new T.Vector3(x,y,z),R=h*s.width,H=h*(1-s.base),cy=h*s.base+H*.49,center=V(0,cy,0);
  const p=[],n=[],uv=[],ix=[],bark=[],leaves=[],centers=[];
  const up=V(0,1,0),angle=rng()*Math.PI*2,root=h*(species==='olive'?.043:.027);
- const rod=(a,b,ra,rb)=>{const d=b.clone().sub(a);if(d.length()<1e-5)return;const g=new T.CylinderGeometry(rb,ra,d.length(),near?7:5,1,false);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(up,d.normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);bark.push(g);};
+ const rod=(a,b,ra,rb)=>{const d=b.clone().sub(a);if(d.length()<1e-5)return;const g=new T.CylinderGeometry(rb,ra,d.length(),near?7:5,1,false);g.applyMatrix4(new T.Matrix4().makeRotationFromQuaternion(new T.Quaternion().setFromUnitVectors(up,d.normalize())));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);bark.push(g);};
  const bend=species==='olive'?.065:.012;
  const axis=t=>V(Math.sin(t*2.7+angle)*h*bend*t,t*h*(s.shape==='spire'?.88:s.base+.22*(1-s.base)),Math.cos(t*2.7+angle)*h*bend*t);
  rod(axis(0),axis(.14),root*1.75,root);
