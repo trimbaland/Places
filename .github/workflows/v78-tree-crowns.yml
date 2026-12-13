@@ -1,0 +1,44 @@
+name: v78 photographic tree crown comparison
+on:
+  push:
+    branches: [rd-v78-realism-pass]
+    paths: ['.github/workflows/v78-tree-crowns.yml']
+permissions:
+  contents: write
+jobs:
+  compare:
+    if: github.ref == 'refs/heads/rd-v78-realism-pass'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node tools/rd/v78_tree_crowns_test.js
+          python -m pip install playwright==1.57.0 pillow numpy
+          python -m playwright install --with-deps chromium
+          bash tools/build.sh
+      - run: python tools/rd/v78_tree_crowns_ab.py
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tree-crowns
+          path: rd/v78-pass/evidence/tree-crowns
+          retention-days: 14
+          if-no-files-found: warn
+      - if: always()
+        run: |
+          git config user.name 'places-rd[bot]'
+          git config user.email 'places-rd[bot]@users.noreply.github.com'
+          d=rd/v78-pass/evidence/tree-crowns
+          test -d "$d" || exit 0
+          git add -f "$d"
+          git diff --cached --quiet && exit 0
+          git commit -m 'Tree crown evidence: inspect manifest and run conclusion'
+          git pull --rebase origin rd-v78-realism-pass
+          git push origin HEAD:refs/heads/rd-v78-realism-pass
