@@ -32,3 +32,6 @@ Previous audit branch runner https://github.com/trimbaland/Places/actions/runs/4
 ## Soft furniture and haze follow-up
 - Haze original run 49167171482 technically succeeded 12/12, but only first golden-hour phone pair per place changed (Capri MAE .741/255, Zermatt 2.940/255; remaining ten zero). Likely stale cached material uniform references from reinstalling same program key; not evidence of visual parity. Fixed harness installs once per scene, switches uniform, separates evidence in sky-haze-fixed. Re-run underway, do not accept earlier results.
 - [Soft furniture pilot](soft-furniture/README.md): 5/5 r128 geometry tests pass, 832 tris/piece incl welt, actual Exeter four pillows and Eiffel seven cushions scratch A/B run 49169031647 queued/in progress. No accepted visual or device result. Remaining full cloth kit, surface detail, vegetation, catalogue validation and lamp repair.
+
+## Surface realism
+[Filled-mortar Santorini paving pilot](paving-profile/README.md) implemented and synthetic tests passed; real render run 49170042996. No production changes. Hex anti-tiling and other materials not yet implemented. Prioritize vegetation next rather than waiting on the independent runners.
