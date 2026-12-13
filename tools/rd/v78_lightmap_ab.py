@@ -19,7 +19,7 @@ with sync_playwright() as p:
  assert pg.evaluate('!window.__qaError && LOC.id==="exeter" && renderer.capabilities.isWebGL2 && THREE.REVISION==="128"')
  pg.add_script_tag(content=(ROOT/'tools/rd/v78_lightmap_export.js').read_text())
  doc=pg.evaluate("""()=>{QUALITY.level='high';applyQuality();__qa.view({spot:'ro-room',rel:-180,weather:'clear'});__qa.render(3);
-  const e=rdLMExport();e.states=[rdLMLights()];__qa.view({spot:'ro-room',rel:100,weather:'clear'});__qa.render(3);e.states.push(rdLMLights());return e;}""")
+  psAll(false); if(PS.groups.some(g=>g.visible))throw Error('photoshoot props still visible'); __qa.render(2); const e=rdLMExport();e.states=[rdLMLights()];__qa.view({spot:'ro-room',rel:100,weather:'clear'});__qa.render(3);e.states.push(rdLMLights());return e;}""")
  (OUT/'export.json').write_text(json.dumps(doc));print('export',len(doc['meshes']),'meshes',sum(m['triangles'] for m in doc['meshes']),'triangles',flush=True)
  subprocess.run([sys.executable,str(ROOT/'tools/rd/v78_lightmap_bake.py'),str(OUT/'export.json'),str(OUT)],check=True,timeout=720)
  pack=json.loads((OUT/'bake.json').read_text());pg.add_script_tag(content=(ROOT/'tools/rd/v78_lightmap_receiver.js').read_text())
