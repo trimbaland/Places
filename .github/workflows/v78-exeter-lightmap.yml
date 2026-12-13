@@ -28,8 +28,8 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: exeter-lightmap
-          path: rd/v78-pass/evidence/exeter-lightmap
+          name: exeter-lightmap-clean
+          path: rd/v78-pass/evidence/exeter-lightmap-clean
           retention-days: 14
           if-no-files-found: warn
       - if: always()
@@ -37,7 +37,7 @@ jobs:
         run: |
           git config user.name 'places-rd[bot]'
           git config user.email 'places-rd[bot]@users.noreply.github.com'
-          d=rd/v78-pass/evidence/exeter-lightmap
+          d=rd/v78-pass/evidence/exeter-lightmap-clean
           test -d "$d" || exit 0
           find "$d" -maxdepth 1 \( -name '*.png' -o -name 'manifest.json' -o -name 'bake-stats.json' \) -print0 | xargs -0 -r git add -f
           git diff --cached --quiet && exit 0
