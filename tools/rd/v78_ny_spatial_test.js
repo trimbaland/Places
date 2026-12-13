@@ -1,0 +1,8 @@
+// node tools/rd/v78_ny_spatial_test.js
+const T=require('../../vendor/three.min.js'),{rdNYSpatial}=require('./v78_ny_spatial.js'),assert=require('node:assert/strict');
+assert.equal(T.REVISION,'128');
+const scene=new T.Scene(),g=new T.BoxGeometry(1,1,1),mat=new T.MeshStandardMaterial(),im=new T.InstancedMesh(g,mat,64),m=new T.Matrix4(),c=new T.Color();im.name='nyCity:test';im.frustumCulled=false;im.userData.noEnv=true;
+for(let i=0;i<64;i++){const a=i*Math.PI/32,r=600+i*40;m.makeScale(30,80,40);m.setPosition(Math.sin(a)*r,-250,Math.cos(a)*r);im.setMatrixAt(i,m);im.setColorAt(i,c.setRGB(i/64,.6,.8));}
+scene.add(im);const f=rdNYSpatial(T,[im]),seen=new Set();
+for(const o of scene.children){if(o===im)continue;for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);o.getColorAt(i,c);const j=Math.round(c.r*64);assert.ok(!seen.has(j));seen.add(j);const b=new T.Matrix4();im.getMatrixAt(j,b);assert.deepEqual(m.elements,b.elements);const bounds=g.boundingBox.clone().applyMatrix4(m);assert.ok(o.geometry.boundingBox.containsBox(bounds));assert.ok(o.geometry.boundingSphere.containsPoint(bounds.min)&&o.geometry.boundingSphere.containsPoint(bounds.max));}}
+assert.equal(seen.size,64);const cam=new T.PerspectiveCamera(36,4/3,.1,10000);cam.position.set(0,1,0);cam.lookAt(0,-100,-1000);cam.updateMatrixWorld(true);const est=f.estimate(cam);assert.ok(est.triangles<f.stats.originalTris);f.set(true);assert.equal(im.visible,false);f.set(false);assert.equal(im.visible,true);assert.ok(scene.children.slice(1).every(o=>!o.visible));f.dispose();assert.equal(scene.children.length,1);assert.equal(im.visible,true);console.log(JSON.stringify({pass:true,estimate:est,stats:f.stats}));
