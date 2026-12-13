@@ -1,0 +1,514 @@
+{
+  "status": "complete",
+  "stats": {
+    "olive_new_near": {
+      "triangles": 1356,
+      "meshes": 2
+    },
+    "olive_old_near": {
+      "triangles": 1930,
+      "meshes": 2
+    },
+    "olive_new_mid": {
+      "triangles": 476,
+      "meshes": 2
+    },
+    "olive_old_mid": {
+      "triangles": 544,
+      "meshes": 2
+    },
+    "olive_shrub": {
+      "triangles": 11876,
+      "meshes": 1
+    },
+    "olive_crossed": {
+      "triangles": 6,
+      "meshes": 3
+    },
+    "orange_new_near": {
+      "triangles": 1356,
+      "meshes": 2
+    },
+    "orange_old_near": {
+      "triangles": 1968,
+      "meshes": 2
+    },
+    "orange_new_mid": {
+      "triangles": 476,
+      "meshes": 2
+    },
+    "orange_old_mid": {
+      "triangles": 584,
+      "meshes": 2
+    },
+    "orange_shrub": {
+      "triangles": 13276,
+      "meshes": 2
+    }
+  },
+  "rows": [
+    {
+      "name": "olive_new_near",
+      "width": 960,
+      "height": 720,
+      "distance": 5,
+      "coverage": 0.2650636574074074,
+      "bboxFill": 0.42351363846509477,
+      "calls": 2,
+      "triangles": 1356,
+      "programs": 85
+    },
+    {
+      "name": "olive_old_near",
+      "width": 960,
+      "height": 720,
+      "distance": 5,
+      "coverage": 0.2508521412037037,
+      "bboxFill": 0.33633937127316604,
+      "calls": 2,
+      "triangles": 1930,
+      "programs": 87
+    },
+    {
+      "name": "olive_shrub",
+      "width": 960,
+      "height": 720,
+      "distance": 5,
+      "coverage": 0.09040364583333334,
+      "bboxFill": 0.1850030494845483,
+      "calls": 1,
+      "triangles": 11876,
+      "programs": 88
+    },
+    {
+      "name": "olive_crossed",
+      "width": 960,
+      "height": 720,
+      "distance": 5,
+      "coverage": 0.329537037037037,
+      "bboxFill": 0.4796718176802328,
+      "calls": 3,
+      "triangles": 6,
+      "programs": 89
+    },
+    {
+      "name": "olive_new_near",
+      "width": 960,
+      "height": 720,
+      "distance": 15,
+      "coverage": 0.02665509259259259,
+      "bboxFill": 0.43466157076462125,
+      "calls": 2,
+      "triangles": 1356,
+      "programs": 89
+    },
+    {
+      "name": "olive_old_near",
+      "width": 960,
+      "height": 720,
+      "distance": 15,
+      "coverage": 0.025422453703703704,
+      "bboxFill": 0.343565479216361,
+      "calls": 2,
+      "triangles": 1930,
+      "programs": 89
+    },
+    {
+      "name": "olive_shrub",
+      "width": 960,
+      "height": 720,
+      "distance": 15,
+      "coverage": 0.012141203703703704,
+      "bboxFill": 0.2364609749225134,
+      "calls": 1,
+      "triangles": 11876,
+      "programs": 89
+    },
+    {
+      "name": "olive_crossed",
+      "width": 960,
+      "height": 720,
+      "distance": 15,
+      "coverage": 0.03329861111111111,
+      "bboxFill": 0.5625183302375599,
+      "calls": 3,
+      "triangles": 6,
+      "programs": 89
+    },
+    {
+      "name": "olive_new_mid",
+      "width": 960,
+      "height": 720,
+      "distance": 40,
+      "coverage": 0.0038917824074074076,
+      "bboxFill": 0.4178316247281765,
+      "calls": 2,
+      "triangles": 476,
+      "programs": 89
+    },
+    {
+      "name": "olive_old_mid",
+      "width": 960,
+      "height": 720,
+      "distance": 40,
+      "coverage": 0.002484085648148148,
+      "bboxFill": 0.3018635724331927,
+      "calls": 2,
+      "triangles": 544,
+      "programs": 89
+    },
+    {
+      "name": "olive_shrub",
+      "width": 960,
+      "height": 720,
+      "distance": 40,
+      "coverage": 0.0021455439814814813,
+      "bboxFill": 0.2987510072522159,
+      "calls": 1,
+      "triangles": 11876,
+      "programs": 89
+    },
+    {
+      "name": "olive_crossed",
+      "width": 960,
+      "height": 720,
+      "distance": 40,
+      "coverage": 0.004590567129629629,
+      "bboxFill": 0.6043809523809524,
+      "calls": 3,
+      "triangles": 6,
+      "programs": 89
+    },
+    {
+      "name": "olive_new_near",
+      "width": 412,
+      "height": 860,
+      "distance": 5,
+      "coverage": 0.147781666290359,
+      "bboxFill": 0.42554816897745557,
+      "calls": 2,
+      "triangles": 1356,
+      "programs": 89
+    },
+    {
+      "name": "olive_old_near",
+      "width": 412,
+      "height": 860,
+      "distance": 5,
+      "coverage": 0.14351433732219462,
+      "bboxFill": 0.34053011531816296,
+      "calls": 2,
+      "triangles": 1930,
+      "programs": 89
+    },
+    {
+      "name": "olive_shrub",
+      "width": 412,
+      "height": 860,
+      "distance": 5,
+      "coverage": 0.05704447956649356,
+      "bboxFill": 0.2098857736240914,
+      "calls": 1,
+      "triangles": 11876,
+      "programs": 89
+    },
+    {
+      "name": "olive_crossed",
+      "width": 412,
+      "height": 860,
+      "distance": 5,
+      "coverage": 0.18526755475276585,
+      "bboxFill": 0.4853351077594174,
+      "calls": 3,
+      "triangles": 6,
+      "programs": 89
+    },
+    {
+      "name": "olive_new_near",
+      "width": 412,
+      "height": 860,
+      "distance": 15,
+      "coverage": 0.0149666967712802,
+      "bboxFill": 0.43884475339291623,
+      "calls": 2,
+      "triangles": 1356,
+      "programs": 89
+    },
+    {
+      "name": "olive_old_near",
+      "width": 412,
+      "height": 860,
+      "distance": 15,
+      "coverage": 0.01445585911040867,
+      "bboxFill": 0.3537781461527835,
+      "calls": 2,
+      "triangles": 1930,
+      "programs": 89
+    },
+    {
+      "name": "olive_shrub",
+      "width": 412,
+      "height": 860,
+      "distance": 15,
+      "coverage": 0.007893994129600361,
+      "bboxFill": 0.27461953853706433,
+      "calls": 1,
+      "triangles": 11876,
+      "programs": 89
+    },
+    {
+      "name": "olive_crossed",
+      "width": 412,
+      "height": 860,
+      "distance": 15,
+      "coverage": 0.018463535786859338,
+      "bboxFill": 0.5778131072248719,
+      "calls": 3,
+      "triangles": 6,
+      "programs": 89
+    },
+    {
+      "name": "olive_new_mid",
+      "width": 412,
+      "height": 860,
+      "distance": 40,
+      "coverage": 0.0022550237073831565,
+      "bboxFill": 0.425,
+      "calls": 2,
+      "triangles": 476,
+      "programs": 89
+    },
+    {
+      "name": "olive_old_mid",
+      "width": 412,
+      "height": 860,
+      "distance": 40,
+      "coverage": 0.0014958229848724316,
+      "bboxFill": 0.3235653235653236,
+      "calls": 2,
+      "triangles": 544,
+      "programs": 89
+    },
+    {
+      "name": "olive_shrub",
+      "width": 412,
+      "height": 860,
+      "distance": 40,
+      "coverage": 0.0012389930006773539,
+      "bboxFill": 0.3126780626780627,
+      "calls": 1,
+      "triangles": 11876,
+      "programs": 89
+    },
+    {
+      "name": "olive_crossed",
+      "width": 412,
+      "height": 860,
+      "distance": 40,
+      "coverage": 0.002545721381801761,
+      "bboxFill": 0.6094594594594595,
+      "calls": 3,
+      "triangles": 6,
+      "programs": 89
+    },
+    {
+      "name": "orange_new_near",
+      "width": 960,
+      "height": 720,
+      "distance": 5,
+      "coverage": 0.24007233796296296,
+      "bboxFill": 0.5366132871112951,
+      "calls": 2,
+      "triangles": 1356,
+      "programs": 90
+    },
+    {
+      "name": "orange_old_near",
+      "width": 960,
+      "height": 720,
+      "distance": 5,
+      "coverage": 0.17125868055555554,
+      "bboxFill": 0.28810432446114603,
+      "calls": 2,
+      "triangles": 1968,
+      "programs": 92
+    },
+    {
+      "name": "orange_shrub",
+      "width": 960,
+      "height": 720,
+      "distance": 5,
+      "coverage": 0.10237702546296296,
+      "bboxFill": 0.25217741475652866,
+      "calls": 2,
+      "triangles": 13276,
+      "programs": 93
+    },
+    {
+      "name": "orange_new_near",
+      "width": 960,
+      "height": 720,
+      "distance": 15,
+      "coverage": 0.02556712962962963,
+      "bboxFill": 0.5448099392668866,
+      "calls": 2,
+      "triangles": 1356,
+      "programs": 93
+    },
+    {
+      "name": "orange_old_near",
+      "width": 960,
+      "height": 720,
+      "distance": 15,
+      "coverage": 0.018012152777777776,
+      "bboxFill": 0.30143818701273545,
+      "calls": 2,
+      "triangles": 1968,
+      "programs": 93
+    },
+    {
+      "name": "orange_shrub",
+      "width": 960,
+      "height": 720,
+      "distance": 15,
+      "coverage": 0.013372395833333333,
+      "bboxFill": 0.30523083019615616,
+      "calls": 2,
+      "triangles": 13276,
+      "programs": 93
+    },
+    {
+      "name": "orange_new_mid",
+      "width": 960,
+      "height": 720,
+      "distance": 40,
+      "coverage": 0.0036631944444444446,
+      "bboxFill": 0.5193846153846153,
+      "calls": 2,
+      "triangles": 476,
+      "programs": 93
+    },
+    {
+      "name": "orange_old_mid",
+      "width": 960,
+      "height": 720,
+      "distance": 40,
+      "coverage": 0.0018431712962962963,
+      "bboxFill": 0.3145679012345679,
+      "calls": 2,
+      "triangles": 584,
+      "programs": 93
+    },
+    {
+      "name": "orange_shrub",
+      "width": 960,
+      "height": 720,
+      "distance": 40,
+      "coverage": 0.0023524305555555555,
+      "bboxFill": 0.39105339105339104,
+      "calls": 2,
+      "triangles": 13276,
+      "programs": 93
+    },
+    {
+      "name": "orange_new_near",
+      "width": 412,
+      "height": 860,
+      "distance": 5,
+      "coverage": 0.1339354256039738,
+      "bboxFill": 0.5385994779253206,
+      "calls": 2,
+      "triangles": 1356,
+      "programs": 93
+    },
+    {
+      "name": "orange_old_near",
+      "width": 412,
+      "height": 860,
+      "distance": 5,
+      "coverage": 0.09860295777827952,
+      "bboxFill": 0.2862304295463669,
+      "calls": 2,
+      "triangles": 1968,
+      "programs": 93
+    },
+    {
+      "name": "orange_shrub",
+      "width": 412,
+      "height": 860,
+      "distance": 5,
+      "coverage": 0.06331564687288327,
+      "bboxFill": 0.2800539285446783,
+      "calls": 2,
+      "triangles": 13276,
+      "programs": 93
+    },
+    {
+      "name": "orange_new_near",
+      "width": 412,
+      "height": 860,
+      "distance": 15,
+      "coverage": 0.014340144502144953,
+      "bboxFill": 0.5458158771081749,
+      "calls": 2,
+      "triangles": 1356,
+      "programs": 93
+    },
+    {
+      "name": "orange_old_near",
+      "width": 412,
+      "height": 860,
+      "distance": 15,
+      "coverage": 0.010326823210657032,
+      "bboxFill": 0.30890671169269734,
+      "calls": 2,
+      "triangles": 1968,
+      "programs": 93
+    },
+    {
+      "name": "orange_shrub",
+      "width": 412,
+      "height": 860,
+      "distance": 15,
+      "coverage": 0.008624971776924813,
+      "bboxFill": 0.352968352968353,
+      "calls": 2,
+      "triangles": 13276,
+      "programs": 93
+    },
+    {
+      "name": "orange_new_mid",
+      "width": 412,
+      "height": 860,
+      "distance": 40,
+      "coverage": 0.0021054414088959132,
+      "bboxFill": 0.5328571428571428,
+      "calls": 2,
+      "triangles": 476,
+      "programs": 93
+    },
+    {
+      "name": "orange_old_mid",
+      "width": 412,
+      "height": 860,
+      "distance": 40,
+      "coverage": 0.0010640099345224656,
+      "bboxFill": 0.32839721254355403,
+      "calls": 2,
+      "triangles": 584,
+      "programs": 93
+    },
+    {
+      "name": "orange_shrub",
+      "width": 412,
+      "height": 860,
+      "distance": 40,
+      "coverage": 0.0014704222172047866,
+      "bboxFill": 0.4277504105090312,
+      "calls": 2,
+      "triangles": 13276,
+      "programs": 93
+    }
+  ],
+  "errors": []
+}
