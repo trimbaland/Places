@@ -1,0 +1,11 @@
+// node tools/rd/v78_lightmap_receiver_test.js
+const fs=require('fs'),assert=require('node:assert/strict'),T=require('../../vendor/three.min.js');
+const src=fs.readFileSync('tools/rd/v78_lightmap_receiver.js','utf8'),scene=new T.Scene(),g=new T.PlaneGeometry(1,1),m=new T.MeshStandardMaterial();
+m.onBeforeCompile=sh=>{sh.fragmentShader='// original hook\n'+sh.fragmentShader;};m.customProgramCacheKey=()=> 'base';
+const o=new T.Mesh(g,m);o.name='static:roWall';scene.add(o);
+const enc=a=>Buffer.from(a.buffer,a.byteOffset,a.byteLength).toString('base64'),vm=Uint32Array.from({length:g.attributes.position.count},(_,i)=>i),ix=Uint32Array.from(g.index.array),uv=Float32Array.from(g.attributes.uv.array);
+const pack={width:2,height:2,scale:.2,states:[enc(new Uint8Array(16)),enc(new Uint8Array(16))],remap:[{name:o.name,sourceCount:vm.length,count:vm.length,vm:enc(vm),indices:enc(ix),uv:enc(uv)}]};
+const install=new Function('THREE','scene','LOC','renderer','atob',src+'\nreturn rdLMInstall;')(T,scene,{id:'exeter'},{capabilities:{isWebGL2:true},xr:{isPresenting:false}},s=>Buffer.from(s,'base64').toString('binary'));
+const f=install(pack);assert.equal(o.geometry,g);assert.equal(o.material,m);f.use(true);assert.notEqual(o.geometry,g);assert.deepEqual([...o.geometry.attributes.position.array],[...g.attributes.position.array]);assert.deepEqual([...o.geometry.index.array],[...g.index.array]);
+const sh={uniforms:{},vertexShader:T.ShaderLib.standard.vertexShader,fragmentShader:T.ShaderLib.standard.fragmentShader};o.material.onBeforeCompile(sh);assert.ok(sh.fragmentShader.includes('original hook'));assert.ok(sh.fragmentShader.includes('reflectedLight.indirectDiffuse=mix(rdOld,rdBaked,rdLmBounce)'));assert.ok(sh.vertexShader.includes('rdLmV=rdLmUV'));
+f.set(.5,.35,.25);assert.equal(sh.uniforms.rdLmBlend.value,.5);const key=o.material.customProgramCacheKey(),features=[],remove=f.register(features,()=>true),restore=features[0].off();assert.equal(sh.uniforms.rdLmAO.value,0);restore();assert.equal(sh.uniforms.rdLmAO.value,.35);assert.equal(sh.uniforms.rdLmBounce.value,.25);assert.equal(o.material.customProgramCacheKey(),key);remove();f.dispose();assert.equal(o.geometry,g);assert.equal(o.material,m);assert.equal(features.length,0);console.log('PASS r128 receiver topology/attribute parity, original hook, uniform restore, teardown');
