@@ -1,0 +1,238 @@
+{
+  "place": "library",
+  "rows": [
+    {
+      "name": "lb-window-day-412x860.png",
+      "boot_seconds": 20.37,
+      "sha256": "06f9ea9ee9b9e128240493154629240122a8ad89b5fb071fba79089d4d72617b",
+      "hour": 16.098570374367227,
+      "el": 27.380125941182385,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        0.5606291798989159,
+        1.19,
+        3.2090509994384218
+      ],
+      "quaternion": [
+        -0.00871433164072804,
+        0.08892543320141555,
+        0.0007780379765398241,
+        0.9959998606480339
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 113,
+      "programs": 74,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "lb-window-night-412x860.png",
+      "boot_seconds": 20.37,
+      "sha256": "9ad16ab6b798a0b6a7420581deeeab6688d5ebaae10919bf0794d7f66de500cc",
+      "hour": 20.765237041033895,
+      "el": -18.17708384101394,
+      "tdn": 1,
+      "fov": 72,
+      "position": [
+        0.5606291798989159,
+        1.19,
+        3.2090509994384218
+      ],
+      "quaternion": [
+        -0.00871433164072804,
+        0.08892543320141555,
+        0.0007780379765398241,
+        0.9959998606480339
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 113,
+      "programs": 74,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "lb-hall-day-412x860.png",
+      "boot_seconds": 20.37,
+      "sha256": "a5bf51b1949cac6d86b7b4b59fab6c8dbf8fc0a82ba47660741efe466c714c9b",
+      "hour": 16.098570374367227,
+      "el": 27.380125941182385,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        0,
+        1.6,
+        10.9
+      ],
+      "quaternion": [
+        0.04572755729580676,
+        0,
+        0,
+        0.9989539481396319
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 113,
+      "programs": 74,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "lb-hall-night-412x860.png",
+      "boot_seconds": 20.37,
+      "sha256": "453507493b800eafed8cab0fe97f0d6aba451e7da03a6ae022332106a4b6b668",
+      "hour": 20.765237041033895,
+      "el": -18.17708384101394,
+      "tdn": 1,
+      "fov": 72,
+      "position": [
+        0,
+        1.6,
+        10.9
+      ],
+      "quaternion": [
+        0.04572755729580676,
+        0,
+        0,
+        0.9989539481396319
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 113,
+      "programs": 74,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "lb-window-day-960x720.png",
+      "boot_seconds": 17.54,
+      "sha256": "31c716020403a1fec81a5f3fdae47b1109d027fd1ff29bdbea2c23406c66fb1c",
+      "hour": 16.098570374367227,
+      "el": 27.380125941182385,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        0.5606291798989159,
+        1.19,
+        3.2090509994384218
+      ],
+      "quaternion": [
+        -0.00871433164072804,
+        0.08892543320141555,
+        0.0007780379765398241,
+        0.9959998606480339
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 113,
+      "programs": 74,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "lb-window-night-960x720.png",
+      "boot_seconds": 17.54,
+      "sha256": "e73f57ac6e1d7440418b26881631e48ed9d08ebceda002e0787d52bd8fcc26bd",
+      "hour": 20.765237041033895,
+      "el": -18.17708384101394,
+      "tdn": 1,
+      "fov": 36,
+      "position": [
+        0.5606291798989159,
+        1.19,
+        3.2090509994384218
+      ],
+      "quaternion": [
+        -0.00871433164072804,
+        0.08892543320141555,
+        0.0007780379765398241,
+        0.9959998606480339
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 113,
+      "programs": 74,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "lb-hall-day-960x720.png",
+      "boot_seconds": 17.54,
+      "sha256": "cb3a435cf7ef9febf25c7ddb538b10e81cc416dee7cf823129c204ae386ed496",
+      "hour": 16.098570374367227,
+      "el": 27.380125941182385,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        0,
+        1.6,
+        10.9
+      ],
+      "quaternion": [
+        0.04572755729580676,
+        0,
+        0,
+        0.9989539481396319
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 113,
+      "programs": 74,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "lb-hall-night-960x720.png",
+      "boot_seconds": 17.54,
+      "sha256": "0240e5f7ee6c74c69200286b286c017987af17ee8f7ba2367fe740e473aea612",
+      "hour": 20.765237041033895,
+      "el": -18.17708384101394,
+      "tdn": 1,
+      "fov": 36,
+      "position": [
+        0,
+        1.6,
+        10.9
+      ],
+      "quaternion": [
+        0.04572755729580676,
+        0,
+        0,
+        0.9989539481396319
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 113,
+      "programs": 74,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    }
+  ],
+  "errors": []
+}

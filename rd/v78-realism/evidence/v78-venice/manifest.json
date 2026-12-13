@@ -1,0 +1,238 @@
+{
+  "place": "venice",
+  "rows": [
+    {
+      "name": "vn-balcony-day-412x860.png",
+      "boot_seconds": 38.46,
+      "sha256": "dd312268bdd63973d15d12876c0c0cc5fd8778a8f7f0ae68b9e6345bc3779007",
+      "hour": 16.07195657714965,
+      "el": 28.96320536330382,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        -0.95,
+        1.28,
+        -1.3
+      ],
+      "quaternion": [
+        0.09067580734003403,
+        0.15873750083433008,
+        -0.014641992081100856,
+        0.9830391222428541
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 118,
+      "programs": 133,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "vn-balcony-night-412x860.png",
+      "boot_seconds": 38.46,
+      "sha256": "792e181cf22620ec5c726d5c5dd30de7b0214283a2ae714d49d17b3b4c654352",
+      "hour": 20.738623243816317,
+      "el": -18.11202489135056,
+      "tdn": 1,
+      "fov": 72,
+      "position": [
+        -0.95,
+        1.28,
+        -1.3
+      ],
+      "quaternion": [
+        0.09067580734003403,
+        0.15873750083433008,
+        -0.014641992081100856,
+        0.9830391222428541
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 118,
+      "programs": 133,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "vn-salon-day-412x860.png",
+      "boot_seconds": 38.46,
+      "sha256": "80859b4339c7b22d5888924595e1c23309611a5644cda3619cff26672feb6983",
+      "hour": 16.07195657714965,
+      "el": 28.96320536330382,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        1.3,
+        1.6,
+        6.7
+      ],
+      "quaternion": [
+        0.007765185670296917,
+        0.07418198289818911,
+        -0.0005776460070558832,
+        0.9972143208106716
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 118,
+      "programs": 133,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "vn-salon-night-412x860.png",
+      "boot_seconds": 38.46,
+      "sha256": "a5d60572315d40f274700563c7152477a1759b3929899e525074f01a8ad30f21",
+      "hour": 20.738623243816317,
+      "el": -18.11202489135056,
+      "tdn": 1,
+      "fov": 72,
+      "position": [
+        1.3,
+        1.6,
+        6.7
+      ],
+      "quaternion": [
+        0.007765185670296917,
+        0.07418198289818911,
+        -0.0005776460070558832,
+        0.9972143208106716
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 118,
+      "programs": 133,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "vn-balcony-day-960x720.png",
+      "boot_seconds": 36.6,
+      "sha256": "fa5b6d98f4b64f8eb450439ea49fe49597b03fdf562fb72e6f8d1171398bf5c7",
+      "hour": 16.07195657714965,
+      "el": 28.96320536330382,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        -0.95,
+        1.28,
+        -1.3
+      ],
+      "quaternion": [
+        0.09067580734003403,
+        0.15873750083433008,
+        -0.014641992081100856,
+        0.9830391222428541
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 118,
+      "programs": 133,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "vn-balcony-night-960x720.png",
+      "boot_seconds": 36.6,
+      "sha256": "a5078dbf9fad4596191e163fa87e4a6df0cc5f4af2008314a9fca86e6e87ce14",
+      "hour": 20.738623243816317,
+      "el": -18.11202489135056,
+      "tdn": 1,
+      "fov": 36,
+      "position": [
+        -0.95,
+        1.28,
+        -1.3
+      ],
+      "quaternion": [
+        0.09067580734003403,
+        0.15873750083433008,
+        -0.014641992081100856,
+        0.9830391222428541
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 118,
+      "programs": 133,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "vn-salon-day-960x720.png",
+      "boot_seconds": 36.6,
+      "sha256": "e38f1a1e73c71dc30cc14d816ec259ebb9c6b2c12fcddf38ac2071d2df6319e6",
+      "hour": 16.07195657714965,
+      "el": 28.96320536330382,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        1.3,
+        1.6,
+        6.7
+      ],
+      "quaternion": [
+        0.007765185670296917,
+        0.07418198289818911,
+        -0.0005776460070558832,
+        0.9972143208106716
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 118,
+      "programs": 133,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "vn-salon-night-960x720.png",
+      "boot_seconds": 36.6,
+      "sha256": "c6bf2350d94aabf7c13e667deee7a04003dfa0cf97fdf72cf97f7da8ab02f5fd",
+      "hour": 20.738623243816317,
+      "el": -18.11202489135056,
+      "tdn": 1,
+      "fov": 36,
+      "position": [
+        1.3,
+        1.6,
+        6.7
+      ],
+      "quaternion": [
+        0.007765185670296917,
+        0.07418198289818911,
+        -0.0005776460070558832,
+        0.9972143208106716
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 118,
+      "programs": 133,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    }
+  ],
+  "errors": []
+}

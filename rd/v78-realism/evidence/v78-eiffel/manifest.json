@@ -1,0 +1,238 @@
+{
+  "place": "eiffel",
+  "rows": [
+    {
+      "name": "ge-terrace-day-412x860.png",
+      "boot_seconds": 42.02,
+      "sha256": "b29b1a51de3f78acb657b613d705fec969207d03a8cf4689f5c7095381107be5",
+      "hour": 18.675511530861513,
+      "el": 26.851082021861217,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        7.35,
+        1.11,
+        -1.55
+      ],
+      "quaternion": [
+        0.02690743915226194,
+        0.006017642145837677,
+        -0.00016198092446672517,
+        0.9996198034570203
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 155,
+      "programs": 193,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "ge-terrace-night-412x860.png",
+      "boot_seconds": 42.02,
+      "sha256": "b673053c4539c9eafea95671ac41aa2a81cbd1a4745ab06ca4a0cd37fbe403ae",
+      "hour": 23.34217819752818,
+      "el": -12.438313975023146,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        7.35,
+        1.11,
+        -1.55
+      ],
+      "quaternion": [
+        0.02690743915226194,
+        0.006017642145837677,
+        -0.00016198092446672517,
+        0.9996198034570203
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 155,
+      "programs": 193,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "ge-living-day-412x860.png",
+      "boot_seconds": 42.02,
+      "sha256": "2f69256caa539e40794af4408dc7972a91e407fd8172588366d13358cd1b751b",
+      "hour": 18.675511530861513,
+      "el": 26.851082021861217,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        1,
+        1.6,
+        6.3
+      ],
+      "quaternion": [
+        -0.049670053496866,
+        -0.2775770030774359,
+        -0.014372050899699956,
+        0.9593108658308339
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 155,
+      "programs": 193,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "ge-living-night-412x860.png",
+      "boot_seconds": 42.02,
+      "sha256": "6b1c896a3a5adfbaa5403441829614c9e2bb17d7b26cbaf993249b7951788810",
+      "hour": 23.34217819752818,
+      "el": -12.438313975023146,
+      "tdn": 0,
+      "fov": 72,
+      "position": [
+        1,
+        1.6,
+        6.3
+      ],
+      "quaternion": [
+        -0.049670053496866,
+        -0.2775770030774359,
+        -0.014372050899699956,
+        0.9593108658308339
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 155,
+      "programs": 193,
+      "webgl2": true,
+      "buffer": [
+        412,
+        860
+      ]
+    },
+    {
+      "name": "ge-terrace-day-960x720.png",
+      "boot_seconds": 39.4,
+      "sha256": "2e3537b08bbae5d196ed0da48596214ed8d477ce8d5997f25e3fcf3db1336525",
+      "hour": 18.675511530861513,
+      "el": 26.851082021861217,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        7.35,
+        1.11,
+        -1.55
+      ],
+      "quaternion": [
+        0.02690743915226194,
+        0.006017642145837677,
+        -0.00016198092446672517,
+        0.9996198034570203
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 155,
+      "programs": 193,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "ge-terrace-night-960x720.png",
+      "boot_seconds": 39.4,
+      "sha256": "30771776f633b00abcf91a0533f4f14bef7b229ceb0a6546dfe7f1707ec6bb6a",
+      "hour": 23.34217819752818,
+      "el": -12.438313975023146,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        7.35,
+        1.11,
+        -1.55
+      ],
+      "quaternion": [
+        0.02690743915226194,
+        0.006017642145837677,
+        -0.00016198092446672517,
+        0.9996198034570203
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 155,
+      "programs": 193,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "ge-living-day-960x720.png",
+      "boot_seconds": 39.4,
+      "sha256": "5937e9c10c1b1e49753571e03eb142ab045e5c5d1d311ba7992ccb4acec1bba8",
+      "hour": 18.675511530861513,
+      "el": 26.851082021861217,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        1,
+        1.6,
+        6.3
+      ],
+      "quaternion": [
+        -0.049670053496866,
+        -0.2775770030774359,
+        -0.014372050899699956,
+        0.9593108658308339
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 155,
+      "programs": 193,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    },
+    {
+      "name": "ge-living-night-960x720.png",
+      "boot_seconds": 39.4,
+      "sha256": "6247e55363c0adfc35b3dd87611654b3d4d37e6d6557b34f645a4907b0073b4f",
+      "hour": 23.34217819752818,
+      "el": -12.438313975023146,
+      "tdn": 0,
+      "fov": 36,
+      "position": [
+        1,
+        1.6,
+        6.3
+      ],
+      "quaternion": [
+        -0.049670053496866,
+        -0.2775770030774359,
+        -0.014372050899699956,
+        0.9593108658308339
+      ],
+      "calls": 1,
+      "triangles": 2,
+      "textures": 155,
+      "programs": 193,
+      "webgl2": true,
+      "buffer": [
+        960,
+        720
+      ]
+    }
+  ],
+  "errors": []
+}
