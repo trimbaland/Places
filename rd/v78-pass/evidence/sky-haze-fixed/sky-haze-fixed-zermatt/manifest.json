@@ -1,0 +1,445 @@
+{
+  "place": "zermatt",
+  "status": "complete",
+  "rows": [
+    {
+      "spot": "zm-balcony",
+      "state": "golden",
+      "width": 412,
+      "height": 860,
+      "baseline": "unpatched",
+      "materials": [
+        "zmLand"
+      ],
+      "hour": 16.01644627618316,
+      "el": 5.3169066107224285,
+      "exposure": 0.4937716343056761,
+      "phys": 1.15,
+      "hazeDensity": 4.5e-05,
+      "fov": 72,
+      "position": [
+        0.95,
+        1.17,
+        -1.15
+      ],
+      "q": [
+        0.1002326487656031,
+        0.0015814158144008097,
+        -0.00015931198891421113,
+        0.9949627580292357
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 72,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.5
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 73,
+          "warmNew": 1,
+          "timedNew": 0,
+          "ms": 1.3999999999941792
+        },
+        {
+          "mode": "on",
+          "mae": 2.939651539098367,
+          "pctOver3": 24.57919394897268,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 73,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.3000000000174623
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 73,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2
+        }
+      ]
+    },
+    {
+      "spot": "zm-balcony",
+      "state": "sunset",
+      "width": 412,
+      "height": 860,
+      "baseline": "persistent uniform off",
+      "materials": [
+        "zmLand"
+      ],
+      "hour": 16.76644627618316,
+      "el": -0.833000000032454,
+      "exposure": 0.6922437605922843,
+      "phys": 1.15,
+      "hazeDensity": 4.5e-05,
+      "fov": 72,
+      "position": [
+        0.95,
+        1.17,
+        -1.15
+      ],
+      "q": [
+        0.1002326487656031,
+        0.0015814158144008097,
+        -0.00015931198891421113,
+        0.9949627580292357
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.2999999999883585
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.400000000023283
+        },
+        {
+          "mode": "on",
+          "mae": 2.3283632497930307,
+          "pctOver3": 24.5873786407767,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.599999999976717
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.599999999976717
+        }
+      ]
+    },
+    {
+      "spot": "zm-balcony",
+      "state": "blue",
+      "width": 412,
+      "height": 860,
+      "baseline": "persistent uniform off",
+      "materials": [
+        "zmLand"
+      ],
+      "hour": 17.26644627618316,
+      "el": -5.282794634587527,
+      "exposure": 1.4593854906825576,
+      "phys": 1.15,
+      "hazeDensity": 4.5e-05,
+      "fov": 72,
+      "position": [
+        0.95,
+        1.17,
+        -1.15
+      ],
+      "q": [
+        0.1002326487656031,
+        0.0015814158144008097,
+        -0.00015931198891421113,
+        0.9949627580292357
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.900000000023283
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7000000000698492
+        },
+        {
+          "mode": "on",
+          "mae": 2.663600699932265,
+          "pctOver3": 24.708173402573944,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.400000000023283
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 369320,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7999999999301508
+        }
+      ]
+    },
+    {
+      "spot": "zm-balcony",
+      "state": "golden",
+      "width": 960,
+      "height": 720,
+      "baseline": "persistent uniform off",
+      "materials": [
+        "zmLand"
+      ],
+      "hour": 16.01644627618316,
+      "el": 5.3169066107224285,
+      "exposure": 0.4937716343056761,
+      "phys": 1.15,
+      "hazeDensity": 4.5e-05,
+      "fov": 36,
+      "position": [
+        0.95,
+        1.17,
+        -1.15
+      ],
+      "q": [
+        0.1002326487656031,
+        0.0015814158144008097,
+        -0.00015931198891421113,
+        0.9949627580292357
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7999999999301508
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.400000000023283
+        },
+        {
+          "mode": "on",
+          "mae": 6.185924961419753,
+          "pctOver3": 52.591579861111114,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.599999999976717
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.6000000000931323
+        }
+      ]
+    },
+    {
+      "spot": "zm-balcony",
+      "state": "sunset",
+      "width": 960,
+      "height": 720,
+      "baseline": "persistent uniform off",
+      "materials": [
+        "zmLand"
+      ],
+      "hour": 16.76644627618316,
+      "el": -0.833000000032454,
+      "exposure": 0.6922437605922843,
+      "phys": 1.15,
+      "hazeDensity": 4.5e-05,
+      "fov": 36,
+      "position": [
+        0.95,
+        1.17,
+        -1.15
+      ],
+      "q": [
+        0.1002326487656031,
+        0.0015814158144008097,
+        -0.00015931198891421113,
+        0.9949627580292357
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.6000000000931323
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7999999999301508
+        },
+        {
+          "mode": "on",
+          "mae": 4.558669463734568,
+          "pctOver3": 51.43330439814815,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 5.400000000023283
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.5
+        }
+      ]
+    },
+    {
+      "spot": "zm-balcony",
+      "state": "blue",
+      "width": 960,
+      "height": 720,
+      "baseline": "persistent uniform off",
+      "materials": [
+        "zmLand"
+      ],
+      "hour": 17.26644627618316,
+      "el": -5.282794634587527,
+      "exposure": 1.4593854906825576,
+      "phys": 1.15,
+      "hazeDensity": 4.5e-05,
+      "fov": 36,
+      "position": [
+        0.95,
+        1.17,
+        -1.15
+      ],
+      "q": [
+        0.1002326487656031,
+        0.0015814158144008097,
+        -0.00015931198891421113,
+        0.9949627580292357
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.900000000023283
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.3999999999068677
+        },
+        {
+          "mode": "on",
+          "mae": 5.687432002314814,
+          "pctOver3": 52.839120370370374,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.300000000046566
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 64,
+          "triangles": 372670,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.599999999976717
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
