@@ -35,3 +35,6 @@ Previous audit branch runner https://github.com/trimbaland/Places/actions/runs/4
 
 ## Surface realism
 [Filled-mortar Santorini paving pilot](paving-profile/README.md) implemented and synthetic tests passed; real render run 49170042996. No production changes. Hex anti-tiling and other materials not yet implemented. Prioritize vegetation next rather than waiting on the independent runners.
+
+## Vegetation
+[Revised R6 photo crowns](tree-crowns/README.md) implemented; 12 geometry fixtures passed (1356/476 tris/tree). Visual sheet olive/orange run 49172289354; no in-place or device acceptance yet. Haze corrected and paving browser runs have completed successfully; inspect actual evidence before accepting. Soft-furniture runs failed; diagnose logs rather than treating them as accepted. Next: consolidate evidence, fix blocked pilots and prioritize final validation rather than add more unvalidated candidates.
