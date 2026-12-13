@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from PIL import Image
 import numpy as np
-ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'rd/v78-pass/evidence/exeter-lightmap';OUT.mkdir(parents=True,exist_ok=True)
+ROOT=Path(__file__).resolve().parents[2];OUT=ROOT/'rd/v78-pass/evidence/exeter-lightmap-clean';OUT.mkdir(parents=True,exist_ok=True)
 FLAGS=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 errors=[];rows=[]
 def image(data):return Image.open(io.BytesIO(base64.b64decode(data.split(',')[1]))).convert('RGB')
