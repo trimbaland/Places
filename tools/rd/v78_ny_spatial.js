@@ -50,4 +50,8 @@ function rdNYInstall(options){
  const f=rdNYSpatial(THREE,sources,options);
  return f;
 }
-if(typeof module!=='undefined')module.exports={rdNYSpatial};
+function rdNYSpatialRegisterPerf(f,features,available){
+ const feature={id:'nySpatial',label:'NY spatial batching off',available,off(){const was=f.enabled;f.set(false);return ()=>f.set(was);},on(){f.set(true);}};
+ features.push(feature);return ()=>{const i=features.indexOf(feature);if(i>=0)features.splice(i,1);};
+}
+if(typeof module!=='undefined')module.exports={rdNYSpatial,rdNYSpatialRegisterPerf};
