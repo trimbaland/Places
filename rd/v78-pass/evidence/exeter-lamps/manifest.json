@@ -1,0 +1,397 @@
+{
+  "status": "errors",
+  "fit": [
+    {
+      "key": "roLampL",
+      "position": [
+        3.08,
+        1.17,
+        0.52
+      ],
+      "range": 3,
+      "decay": 2,
+      "scale": 0.4527970712538046,
+      "seats": [
+        {
+          "seat": "ro-room",
+          "old": 0.09565770653456039,
+          "newer": 0.2537650089795701,
+          "samples": 109,
+          "ratio": 1.201200164788927
+        },
+        {
+          "seat": "ro-chair",
+          "old": 0.06337814413933744,
+          "newer": 0.12875813010549614,
+          "samples": 109,
+          "ratio": 0.9198960462412564
+        },
+        {
+          "seat": "ro-bed",
+          "old": 0.0008746741282152035,
+          "newer": 0.0004126791237371887,
+          "samples": 117,
+          "ratio": 0.21363373234449975
+        },
+        {
+          "seat": "ro-desk",
+          "old": 1.143398482589829e-05,
+          "newer": 6.246545341589911e-06,
+          "samples": 117,
+          "ratio": null
+        }
+      ]
+    },
+    {
+      "key": "roLampR",
+      "position": [
+        3.08,
+        1.17,
+        2.68
+      ],
+      "range": 3,
+      "decay": 2,
+      "scale": 0.4338408786441399,
+      "seats": [
+        {
+          "seat": "ro-room",
+          "old": 0.10455744978379669,
+          "newer": 0.2979140589931646,
+          "samples": 109,
+          "ratio": 1.2361366634447712
+        },
+        {
+          "seat": "ro-chair",
+          "old": 0.053842105812018516,
+          "newer": 0.10509748365924686,
+          "samples": 109,
+          "ratio": 0.8468388070333989
+        },
+        {
+          "seat": "ro-bed",
+          "old": 0.0020078085951349954,
+          "newer": 0.0009426268810391847,
+          "samples": 117,
+          "ratio": 0.20367981056288345
+        },
+        {
+          "seat": "ro-desk",
+          "old": 0,
+          "newer": 0,
+          "samples": 117,
+          "ratio": null
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "spot": "ro-room",
+      "width": 412,
+      "height": 860,
+      "hour": 17.982926479145743,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 72,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 64.11767767949875,
+          "meanLumaRatio": 1.0,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 6.899999999965075
+        },
+        {
+          "mode": "off",
+          "mae": 59.388398434560095,
+          "pctOver3": 99.99153307744412,
+          "meanLuma": 16.128768680289003,
+          "meanLumaRatio": 0.2515494831380345,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 72,
+          "warmNew": 9,
+          "timedNew": 0,
+          "ms": 3.900000000023283
+        },
+        {
+          "mode": "on",
+          "mae": 59.388398434560095,
+          "pctOver3": 99.99153307744412,
+          "meanLuma": 16.128768680289003,
+          "meanLumaRatio": 0.2515494831380345,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 72,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 7
+        },
+        {
+          "mode": "restored",
+          "mae": 59.388398434560095,
+          "pctOver3": 99.99153307744412,
+          "meanLuma": 16.128768680289003,
+          "meanLumaRatio": 0.2515494831380345,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 72,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.8999999999650754
+        }
+      ]
+    },
+    {
+      "spot": "ro-bed",
+      "width": 412,
+      "height": 860,
+      "hour": 17.982926479145743,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 72,
+      "position": [
+        2.95,
+        1.41,
+        1.61
+      ],
+      "q": [
+        -0.010526381193624663,
+        0.7419434381087461,
+        0.01165184115363311,
+        0.6702785723444172
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 51.96229362497178,
+          "meanLumaRatio": 1.0,
+          "calls": 73,
+          "triangles": 66730,
+          "programs": 72,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3
+        },
+        {
+          "mode": "off",
+          "mae": 47.517870851207945,
+          "pctOver3": 99.07597651840145,
+          "meanLuma": 5.434622111086024,
+          "meanLumaRatio": 0.10458780265377432,
+          "calls": 73,
+          "triangles": 66730,
+          "programs": 74,
+          "warmNew": 2,
+          "timedNew": 0,
+          "ms": 4
+        },
+        {
+          "mode": "on",
+          "mae": 47.517870851207945,
+          "pctOver3": 99.07597651840145,
+          "meanLuma": 5.434622111086024,
+          "meanLumaRatio": 0.10458780265377432,
+          "calls": 73,
+          "triangles": 66730,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.3999999999650754
+        },
+        {
+          "mode": "restored",
+          "mae": 47.517870851207945,
+          "pctOver3": 99.07597651840145,
+          "meanLuma": 5.434622111086024,
+          "meanLumaRatio": 0.10458780265377432,
+          "calls": 73,
+          "triangles": 66730,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 0.5
+        }
+      ]
+    },
+    {
+      "spot": "ro-room",
+      "width": 960,
+      "height": 720,
+      "hour": 17.982926479145743,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 36,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 76.48127974797454,
+          "meanLumaRatio": 1.0,
+          "calls": 86,
+          "triangles": 71334,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 7
+        },
+        {
+          "mode": "off",
+          "mae": 67.5446161265432,
+          "pctOver3": 99.8275462962963,
+          "meanLuma": 8.718292645833333,
+          "meanLumaRatio": 0.11399250476145727,
+          "calls": 86,
+          "triangles": 71334,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7000000000116415
+        },
+        {
+          "mode": "on",
+          "mae": 67.5446161265432,
+          "pctOver3": 99.8275462962963,
+          "meanLuma": 8.718292645833333,
+          "meanLumaRatio": 0.11399250476145727,
+          "calls": 86,
+          "triangles": 71334,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 0.7000000000116415
+        },
+        {
+          "mode": "restored",
+          "mae": 67.5446161265432,
+          "pctOver3": 99.8275462962963,
+          "meanLuma": 8.718292645833333,
+          "meanLumaRatio": 0.11399250476145727,
+          "calls": 86,
+          "triangles": 71334,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 0.7000000000116415
+        }
+      ]
+    },
+    {
+      "spot": "ro-bed",
+      "width": 960,
+      "height": 720,
+      "hour": 17.982926479145743,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 36,
+      "position": [
+        2.95,
+        1.41,
+        1.61
+      ],
+      "q": [
+        -0.010526381193624663,
+        0.7419434381087461,
+        0.01165184115363311,
+        0.6702785723444172
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 58.26739595196759,
+          "meanLumaRatio": 1.0,
+          "calls": 73,
+          "triangles": 66572,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.900000000023283
+        },
+        {
+          "mode": "off",
+          "mae": 50.35357542438272,
+          "pctOver3": 93.55555555555556,
+          "meanLuma": 6.657231979456018,
+          "meanLumaRatio": 0.11425312339243494,
+          "calls": 73,
+          "triangles": 66572,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 0.5
+        },
+        {
+          "mode": "on",
+          "mae": 50.35357542438272,
+          "pctOver3": 93.55555555555556,
+          "meanLuma": 6.657231979456018,
+          "meanLumaRatio": 0.11425312339243494,
+          "calls": 73,
+          "triangles": 66572,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 0.6999999999534339
+        },
+        {
+          "mode": "restored",
+          "mae": 50.35357542438272,
+          "pctOver3": 93.55555555555556,
+          "meanLuma": 6.657231979456018,
+          "meanLumaRatio": 0.11425312339243494,
+          "calls": 73,
+          "triangles": 66572,
+          "programs": 74,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 0.5999999999767169
+        }
+      ]
+    }
+  ],
+  "errors": [
+    "THREE.WebGLProgram: shader error:  0 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:825: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textureG",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:831: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:832: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:828: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:826: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:828: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:832: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:830: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:826: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu",
+    "THREE.WebGLProgram: shader error:  1282 35715 false gl.getProgramInfoLog Fragment shader is not compiled.\n\u0000  THREE.WebGLShader: gl.getShaderInfoLog() fragment\nERROR: 0:828: '-' : syntax error\n\u00001: #version 300 es\n2: #define varying in\n3: out highp vec4 pc_fragColor;\n4: #define gl_FragColor pc_fragColor\n5: #define gl_FragDepthEXT gl_FragDepth\n6: #define texture2D texture\n7: #define textureCube texture\n8: #define texture2DProj textureProj\n9: #define texture2DLodEXT textureLod\n10: #define texture2DProjLodEXT textureProjLod\n11: #define textureCubeLodEXT textureLod\n12: #define texture2DGradEXT textu"
+  ]
+}
