@@ -40,8 +40,8 @@ function auWindow(f,x,w){
 }
 function auSalon() {
   const f=auFrame();
-  cover(-6,0,6,9,3.59,.9);
-  cover(-8.27,-1.01,8.27,9,3.62,1.2);
+  cover(-6,0,6,9,()=>3.59,.9);
+  cover(-8.27,-1.01,8.27,9,()=>3.62,1.2);
   f.box('wood',0,.011,4.51,11.88,.02,8.94);
   f.panel('rug',0,.030,3.688,10.12,6.66,-PI/2);
   // Recessed ceiling, concentric coves and a stepped fluted-glass pendant.
