@@ -1,0 +1,313 @@
+{
+  "place": "eiffel",
+  "status": "complete",
+  "stats": {
+    "pieces": [
+      {
+        "label": "Eiffel seat",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.95,
+          0.66,
+          0.16
+        ]
+      },
+      {
+        "label": "Eiffel seat",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.95,
+          0.66,
+          0.16
+        ]
+      },
+      {
+        "label": "Eiffel back",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.5933333333333333,
+          0.46,
+          0.2
+        ]
+      },
+      {
+        "label": "Eiffel back",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.5933333333333333,
+          0.46,
+          0.2
+        ]
+      },
+      {
+        "label": "Eiffel back",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.5933333333333333,
+          0.46,
+          0.2
+        ]
+      },
+      {
+        "label": "Eiffel throw pillow",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.4,
+          0.4,
+          0.13
+        ]
+      },
+      {
+        "label": "Eiffel throw pillow",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.4,
+          0.4,
+          0.13
+        ]
+      }
+    ],
+    "batches": 2,
+    "oldTriangles": 3024,
+    "newTriangles": 5824,
+    "duplicateBytes": 596792
+  },
+  "rows": [
+    {
+      "spot": "ge-sofa-inspection",
+      "state": "day",
+      "width": 412,
+      "height": 860,
+      "hour": 18.675511530861513,
+      "el": 26.851082021861217,
+      "tdn": 0,
+      "exposure": 0.6944995104325828,
+      "fov": 72,
+      "position": [
+        4,
+        1.56,
+        3.45
+      ],
+      "q": [
+        -0.004772051490836023,
+        0.989116692476701,
+        0.14332043675713443,
+        0.03293400364766382
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 116,
+          "triangles": 528550,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": null
+        },
+        {
+          "mode": "soft",
+          "mae": 0.9179103635132084,
+          "pctOver3": 7.178539173628358,
+          "calls": 116,
+          "triangles": 531350,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.8000000000174623
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 116,
+          "triangles": 528550,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": null
+        }
+      ]
+    },
+    {
+      "spot": "ge-sofa-inspection",
+      "state": "turn-down",
+      "width": 412,
+      "height": 860,
+      "hour": 23.34217819752818,
+      "el": -12.438313975023146,
+      "tdn": 0,
+      "exposure": 1.9307576335958887,
+      "fov": 72,
+      "position": [
+        4,
+        1.56,
+        3.45
+      ],
+      "q": [
+        -0.004772051490836023,
+        0.989116692476701,
+        0.14332043675713443,
+        0.03293400364766382
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 121,
+          "triangles": 528846,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": null
+        },
+        {
+          "mode": "soft",
+          "mae": 0.8533378490253631,
+          "pctOver3": 7.856739670354481,
+          "calls": 121,
+          "triangles": 531646,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 121,
+          "triangles": 528846,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": null
+        }
+      ]
+    },
+    {
+      "spot": "ge-sofa-inspection",
+      "state": "day",
+      "width": 960,
+      "height": 720,
+      "hour": 18.675511530861513,
+      "el": 26.851082021861217,
+      "tdn": 0,
+      "exposure": 0.6944995104325828,
+      "fov": 36,
+      "position": [
+        4,
+        1.56,
+        3.45
+      ],
+      "q": [
+        -0.004772051490836023,
+        0.989116692476701,
+        0.14332043675713443,
+        0.03293400364766382
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 117,
+          "triangles": 528552,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": null
+        },
+        {
+          "mode": "soft",
+          "mae": 2.0986646412037038,
+          "pctOver3": 14.478587962962964,
+          "calls": 117,
+          "triangles": 531352,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.199999999953434
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 117,
+          "triangles": 528552,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": null
+        }
+      ]
+    },
+    {
+      "spot": "ge-sofa-inspection",
+      "state": "turn-down",
+      "width": 960,
+      "height": 720,
+      "hour": 23.34217819752818,
+      "el": -12.438313975023146,
+      "tdn": 0,
+      "exposure": 1.9307576335958887,
+      "fov": 36,
+      "position": [
+        4,
+        1.56,
+        3.45
+      ],
+      "q": [
+        -0.004772051490836023,
+        0.989116692476701,
+        0.14332043675713443,
+        0.03293400364766382
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 122,
+          "triangles": 528848,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": null
+        },
+        {
+          "mode": "soft",
+          "mae": 1.9253636188271606,
+          "pctOver3": 15.495804398148147,
+          "calls": 122,
+          "triangles": 531648,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 5.2000000000116415
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 122,
+          "triangles": 528848,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": null
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
