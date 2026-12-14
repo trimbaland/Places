@@ -3,8 +3,8 @@
 function rdQuestInstall() {
   if (window.__rdQuest) return window.__rdQuest;
   const foveate=window.xrFoveate, stats=window.xrStats, jump=window.xrJumpTo,
-        show=window.xrLoadingShow, hide=window.xrLoadingHide;
-  if (![foveate,stats,jump,show,hide].every(f=>typeof f==='function')) return null;
+        swap=window.placeSwap;
+  if (![foveate,stats,jump,swap].every(f=>typeof f==='function')) return null;
   let lastSession=null,place=null, rate=0, span=0, frames=0, late=0, streak=0, paused=false;
   const report={requests:0,queued:0};
   function clear() { span=frames=late=streak=0; }
@@ -54,26 +54,28 @@ function rdQuestInstall() {
     XR.fov=next;report.requests++;
     if (XR.t-XR.fDownT<12) XR.fovFloor=next;
   };
-  // On a swap, finish the visit while its original place and clock still
-  // exist. Reuse the current logger's threshold, document id and save path.
-  window.xrLoadingShow=function(title) {
-    if (XR.on) {
-      const L=window.__labS;
-      if (L?.vis && typeof labVisitSave==='function') {
-        try { labVisitSave(L.vis,'left');L.vis=null; } catch(e) { /* logging is optional */ }
+  // The v78 switch opens its loading card synchronously, before awaiting
+  // the fetch. Scope state to the actual swap promise, independent of the
+  // UI functions that are restored by the engine snapshot.
+  window.placeSwap=function(id) {
+    const current=XR.session, eligible=XR.on && !XR.loading && !SW.busy;
+    const result=swap.apply(this,arguments);
+    if (!eligible || !XR.loading || !result || typeof result.then!=='function') return result;
+    const L=window.__labS;
+    if (L?.vis && typeof labVisitSave==='function') {
+      try { labVisitSave(L.vis,'left'); } catch(e) { /* logging is optional */ }
+      L.vis=null;
+    }
+    boundary();
+    return result.then(ok=>{
+      if (ok && XR.on && XR.session===current) {
+        // The base switch sets .25 even when Sharpest edges was selected.
+        if (XR.fovMax===0) { XR.fov=0;xrSetFov(0); }
+        XR.last=0;boundary();
+        lastSession=current;place=LOC.id;
       }
-      boundary();
-    }
-    return show(title);
-  };
-  window.xrLoadingHide=function() {
-    const result=hide();
-    if (XR.on) {
-      // The base switch sets .25 even when Sharpest edges was selected.
-      if (XR.fovMax===0) { XR.fov=0;xrSetFov(0); }
-      XR.last=0;boundary();
-    }
-    return result;
+      return ok;
+    });
   };
   window.xrJumpTo=function(x,z,yaw,spot,pose) {
     // The async loader cannot ask an expired frame for a fresh pose.

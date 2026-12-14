@@ -83,9 +83,18 @@ async function main(){
   for(let i=0;i<1600;i++) frame();
   assert.equal(saves[2].place,'newyork');assert.equal(saves[2].latePct.mean,0);
   assert.deepEqual(messages,[]);
-  const v=trial(true);v.frame();v.w.xrLoadingShow('test');
-  for(let i=0;i<25;i++)v.frame(4);
-  v.w.xrLoadingHide();v.frame();
+  const v=trial(true);v.frame();
+  const load=v.w.swLoadPlace;
+  v.w.swLoadPlace=async()=>{
+    for(let i=0;i<25;i++)v.frame(4);
+    assert.equal(v.X.st,null);
+    await load();
+  };
+  // Even a UI module touching its stats after load cannot leak them across.
+  v.w.xrLoadingHide=()=>{v.X.loading=null;v.X.st={ready:true,n:31,late:20,acc:.85}};
+  assert.equal(await v.w.placeSwap('newyork'),true);
+  assert.equal(v.X.st,null);
+  v.frame();
   assert.equal(v.X.st.late,0);assert.equal(v.X.st.n,1);assert.equal(v.saves.length,0);
   console.log(JSON.stringify({synthetic:true,traces,strictSwap:{original:'inactive frame',trial:'ny-terrace'},logging:'pass'}));
 }

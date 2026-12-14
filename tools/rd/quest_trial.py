@@ -51,6 +51,7 @@ with tempfile.NamedTemporaryFile(mode='w',suffix='.html',dir=root/'dist',encodin
             assert swap['ok'] and not swap['expired'] and not swap['loading']
             pending=pg.evaluate('({queued:__rdQuest.queued,seat:XR.pending?.spot?.id,level:XR.fov,oldStats:!!XR.st})')
             emit('arrival',pending)
+            emit('arrivalState',pg.evaluate('({totals:XR.st || null,last:XR.last,visit:window.__labS?.vis?.place || null})'))
             assert pending==dict(queued=1,seat=seat,level=.25,oldStats=False),pending
         d=pg.evaluate('routeSim.probe()')
         emit('scene',{k:v for k,v in d.items() if k!='rows'})
