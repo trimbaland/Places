@@ -1,0 +1,390 @@
+{
+  "status": "complete",
+  "fit": [
+    {
+      "key": "roLampL",
+      "position": [
+        3.08,
+        1.17,
+        0.52
+      ],
+      "range": 3,
+      "decay": 2,
+      "scale": 0.4527970712538046,
+      "seats": [
+        {
+          "seat": "ro-room",
+          "old": 0.09565770653456039,
+          "newer": 0.2537650089795701,
+          "samples": 109,
+          "ratio": 1.201200164788927
+        },
+        {
+          "seat": "ro-chair",
+          "old": 0.06337814413933744,
+          "newer": 0.12875813010549614,
+          "samples": 109,
+          "ratio": 0.9198960462412564
+        },
+        {
+          "seat": "ro-bed",
+          "old": 0.0008746741282152035,
+          "newer": 0.0004126791237371887,
+          "samples": 117,
+          "ratio": 0.21363373234449975
+        },
+        {
+          "seat": "ro-desk",
+          "old": 1.143398482589829e-05,
+          "newer": 6.246545341589911e-06,
+          "samples": 117,
+          "ratio": null
+        }
+      ]
+    },
+    {
+      "key": "roLampR",
+      "position": [
+        3.08,
+        1.17,
+        2.68
+      ],
+      "range": 3,
+      "decay": 2,
+      "scale": 0.4338408786441399,
+      "seats": [
+        {
+          "seat": "ro-room",
+          "old": 0.10455744978379669,
+          "newer": 0.2979140589931646,
+          "samples": 109,
+          "ratio": 1.2361366634447712
+        },
+        {
+          "seat": "ro-chair",
+          "old": 0.053842105812018516,
+          "newer": 0.10509748365924686,
+          "samples": 109,
+          "ratio": 0.8468388070333989
+        },
+        {
+          "seat": "ro-bed",
+          "old": 0.0020078085951349954,
+          "newer": 0.0009426268810391847,
+          "samples": 117,
+          "ratio": 0.20367981056288345
+        },
+        {
+          "seat": "ro-desk",
+          "old": 0,
+          "newer": 0,
+          "samples": 117,
+          "ratio": null
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "baseline": "unpatched",
+      "spot": "ro-room",
+      "width": 412,
+      "height": 860,
+      "hour": 17.982926479145743,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 72,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 64.11767767949875,
+          "meanLumaRatio": 1.0,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 5.5
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 64.11767767949875,
+          "meanLumaRatio": 1.0,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 72,
+          "warmNew": 9,
+          "timedNew": 0,
+          "ms": 7.7999999999883585
+        },
+        {
+          "mode": "on",
+          "mae": 4.748804282381275,
+          "pctOver3": 54.42170918943327,
+          "meanLuma": 61.47845716696771,
+          "meanLumaRatio": 0.9588378648752133,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 72,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.599999999976717
+        },
+        {
+          "mode": "restored",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 64.11767767949875,
+          "meanLumaRatio": 1.0,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 72,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.2999999999883585
+        }
+      ]
+    },
+    {
+      "baseline": "uniform-off",
+      "spot": "ro-bed",
+      "width": 412,
+      "height": 860,
+      "hour": 17.982926479145743,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 72,
+      "position": [
+        2.95,
+        1.41,
+        1.61
+      ],
+      "q": [
+        -0.010526381193624663,
+        0.7419434381087461,
+        0.01165184115363311,
+        0.6702785723444172
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 51.96229362497178,
+          "meanLumaRatio": 1.0,
+          "calls": 73,
+          "triangles": 66730,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.199999999953434
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 51.96229362497178,
+          "meanLumaRatio": 1.0,
+          "calls": 73,
+          "triangles": 66730,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.7000000000116415
+        },
+        {
+          "mode": "on",
+          "mae": 0.3653646421314066,
+          "pctOver3": 3.6452923910589297,
+          "meanLuma": 51.57732905509144,
+          "meanLumaRatio": 0.9925914630970921,
+          "calls": 73,
+          "triangles": 66730,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.2999999999883585
+        },
+        {
+          "mode": "restored",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 51.96229362497178,
+          "meanLumaRatio": 1.0,
+          "calls": 73,
+          "triangles": 66730,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 4.099999999976717
+        }
+      ]
+    },
+    {
+      "baseline": "uniform-off",
+      "spot": "ro-room",
+      "width": 960,
+      "height": 720,
+      "hour": 17.982926479145743,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 36,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 76.48127974797454,
+          "meanLumaRatio": 1.0,
+          "calls": 86,
+          "triangles": 71334,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 6.400000000023283
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 76.48127974797454,
+          "meanLumaRatio": 1.0,
+          "calls": 86,
+          "triangles": 71334,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.099999999976717
+        },
+        {
+          "mode": "on",
+          "mae": 4.722749807098765,
+          "pctOver3": 43.72743055555556,
+          "meanLuma": 75.93350900578703,
+          "meanLumaRatio": 0.9928378454964071,
+          "calls": 86,
+          "triangles": 71334,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 4.699999999953434
+        },
+        {
+          "mode": "restored",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 76.48127974797454,
+          "meanLumaRatio": 1.0,
+          "calls": 86,
+          "triangles": 71334,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.800000000046566
+        }
+      ]
+    },
+    {
+      "baseline": "uniform-off",
+      "spot": "ro-bed",
+      "width": 960,
+      "height": 720,
+      "hour": 17.982926479145743,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 36,
+      "position": [
+        2.95,
+        1.41,
+        1.61
+      ],
+      "q": [
+        -0.010526381193624663,
+        0.7419434381087461,
+        0.01165184115363311,
+        0.6702785723444172
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 58.26739595196759,
+          "meanLumaRatio": 1.0,
+          "calls": 73,
+          "triangles": 66572,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 4
+        },
+        {
+          "mode": "off",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 58.26739595196759,
+          "meanLumaRatio": 1.0,
+          "calls": 73,
+          "triangles": 66572,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.199999999953434
+        },
+        {
+          "mode": "on",
+          "mae": 0.0038363233024691357,
+          "pctOver3": 0.0,
+          "meanLuma": 58.26335498292825,
+          "meanLumaRatio": 0.9999306478524855,
+          "calls": 73,
+          "triangles": 66572,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.5
+        },
+        {
+          "mode": "restored",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "meanLuma": 58.26739595196759,
+          "meanLumaRatio": 1.0,
+          "calls": 73,
+          "triangles": 66572,
+          "programs": 85,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.699999999953434
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
