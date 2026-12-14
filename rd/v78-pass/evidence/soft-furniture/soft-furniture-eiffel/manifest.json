@@ -1,0 +1,313 @@
+{
+  "place": "eiffel",
+  "status": "complete",
+  "stats": {
+    "pieces": [
+      {
+        "label": "Eiffel seat",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.95,
+          0.66,
+          0.16
+        ]
+      },
+      {
+        "label": "Eiffel seat",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.95,
+          0.66,
+          0.16
+        ]
+      },
+      {
+        "label": "Eiffel back",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.5933333333333333,
+          0.46,
+          0.2
+        ]
+      },
+      {
+        "label": "Eiffel back",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.5933333333333333,
+          0.46,
+          0.2
+        ]
+      },
+      {
+        "label": "Eiffel back",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.5933333333333333,
+          0.46,
+          0.2
+        ]
+      },
+      {
+        "label": "Eiffel throw pillow",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.4,
+          0.4,
+          0.13
+        ]
+      },
+      {
+        "label": "Eiffel throw pillow",
+        "oldTriangles": 432,
+        "newTriangles": 832,
+        "dimensions": [
+          0.4,
+          0.4,
+          0.13
+        ]
+      }
+    ],
+    "batches": 2,
+    "oldTriangles": 3024,
+    "newTriangles": 5824,
+    "duplicateBytes": 596792
+  },
+  "rows": [
+    {
+      "spot": "ge-living",
+      "state": "day",
+      "width": 412,
+      "height": 860,
+      "hour": 18.675511530861513,
+      "el": 26.851082021861217,
+      "tdn": 0,
+      "exposure": 0.6944995104325828,
+      "fov": 72,
+      "position": [
+        1,
+        1.6,
+        6.3
+      ],
+      "q": [
+        -0.049670053496866,
+        -0.2775770030774359,
+        -0.014372050899699956,
+        0.9593108658308339
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 150,
+          "triangles": 531336,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.7999999999883585
+        },
+        {
+          "mode": "soft",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 150,
+          "triangles": 534136,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.599999999976717
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 150,
+          "triangles": 531336,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 5.5
+        }
+      ]
+    },
+    {
+      "spot": "ge-living",
+      "state": "turn-down",
+      "width": 412,
+      "height": 860,
+      "hour": 23.34217819752818,
+      "el": -12.438313975023146,
+      "tdn": 0,
+      "exposure": 1.9307576335958887,
+      "fov": 72,
+      "position": [
+        1,
+        1.6,
+        6.3
+      ],
+      "q": [
+        -0.049670053496866,
+        -0.2775770030774359,
+        -0.014372050899699956,
+        0.9593108658308339
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 155,
+          "triangles": 531632,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.1000000000349246
+        },
+        {
+          "mode": "soft",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 155,
+          "triangles": 534432,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.099999999976717
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 155,
+          "triangles": 531632,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.400000000023283
+        }
+      ]
+    },
+    {
+      "spot": "ge-living",
+      "state": "day",
+      "width": 960,
+      "height": 720,
+      "hour": 18.675511530861513,
+      "el": 26.851082021861217,
+      "tdn": 0,
+      "exposure": 0.6944995104325828,
+      "fov": 36,
+      "position": [
+        1,
+        1.6,
+        6.3
+      ],
+      "q": [
+        -0.049670053496866,
+        -0.2775770030774359,
+        -0.014372050899699956,
+        0.9593108658308339
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 152,
+          "triangles": 531432,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.7999999999883585
+        },
+        {
+          "mode": "soft",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 152,
+          "triangles": 534232,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.7999999999883585
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 152,
+          "triangles": 531432,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.300000000046566
+        }
+      ]
+    },
+    {
+      "spot": "ge-living",
+      "state": "turn-down",
+      "width": 960,
+      "height": 720,
+      "hour": 23.34217819752818,
+      "el": -12.438313975023146,
+      "tdn": 0,
+      "exposure": 1.9307576335958887,
+      "fov": 36,
+      "position": [
+        1,
+        1.6,
+        6.3
+      ],
+      "q": [
+        -0.049670053496866,
+        -0.2775770030774359,
+        -0.014372050899699956,
+        0.9593108658308339
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 157,
+          "triangles": 531728,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 5.600000000093132
+        },
+        {
+          "mode": "soft",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 157,
+          "triangles": 534528,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 11.29999999993015
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 157,
+          "triangles": 531728,
+          "programs": 193,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 4.699999999953434
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

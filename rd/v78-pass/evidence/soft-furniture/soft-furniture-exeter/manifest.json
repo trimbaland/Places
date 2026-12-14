@@ -1,0 +1,283 @@
+{
+  "place": "exeter",
+  "status": "complete",
+  "stats": {
+    "pieces": [
+      {
+        "label": "Exeter pillow",
+        "oldTriangles": 656,
+        "newTriangles": 832,
+        "dimensions": [
+          0.7,
+          0.5,
+          0.2
+        ]
+      },
+      {
+        "label": "Exeter pillow",
+        "oldTriangles": 656,
+        "newTriangles": 832,
+        "dimensions": [
+          0.68,
+          0.44,
+          0.18
+        ]
+      },
+      {
+        "label": "Exeter pillow",
+        "oldTriangles": 656,
+        "newTriangles": 832,
+        "dimensions": [
+          0.7,
+          0.5,
+          0.2
+        ]
+      },
+      {
+        "label": "Exeter pillow",
+        "oldTriangles": 656,
+        "newTriangles": 832,
+        "dimensions": [
+          0.68,
+          0.44,
+          0.18
+        ]
+      }
+    ],
+    "batches": 2,
+    "oldTriangles": 2624,
+    "newTriangles": 3328,
+    "duplicateBytes": 126016
+  },
+  "rows": [
+    {
+      "spot": "ro-room",
+      "state": "day",
+      "width": 412,
+      "height": 860,
+      "hour": 13.316259812479075,
+      "el": 16.817178120517607,
+      "tdn": 0,
+      "exposure": 1,
+      "fov": 72,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 76,
+          "triangles": 70520,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.7999999999883585
+        },
+        {
+          "mode": "soft",
+          "mae": 0.6543670505004892,
+          "pctOver3": 1.8678031158275006,
+          "calls": 76,
+          "triangles": 71224,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.8999999999941792
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 76,
+          "triangles": 70520,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.2999999999883585
+        }
+      ]
+    },
+    {
+      "spot": "ro-room",
+      "state": "turn-down",
+      "width": 412,
+      "height": 860,
+      "hour": 17.982926479145743,
+      "el": -15.355085616499872,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 72,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.2999999999883585
+        },
+        {
+          "mode": "soft",
+          "mae": 0.37336776548506057,
+          "pctOver3": 1.325355610747347,
+          "calls": 78,
+          "triangles": 71676,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.599999999976717
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 78,
+          "triangles": 70972,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.1999999999825377
+        }
+      ]
+    },
+    {
+      "spot": "ro-room",
+      "state": "day",
+      "width": 960,
+      "height": 720,
+      "hour": 13.316259812479075,
+      "el": 16.817178120517607,
+      "tdn": 0,
+      "exposure": 1,
+      "fov": 36,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 79,
+          "triangles": 70546,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 1.7999999999883585
+        },
+        {
+          "mode": "soft",
+          "mae": 1.5093745177469136,
+          "pctOver3": 4.326822916666666,
+          "calls": 79,
+          "triangles": 71250,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.5
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 79,
+          "triangles": 70546,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2
+        }
+      ]
+    },
+    {
+      "spot": "ro-room",
+      "state": "turn-down",
+      "width": 960,
+      "height": 720,
+      "hour": 17.982926479145743,
+      "el": -15.355085616499872,
+      "tdn": 1,
+      "exposure": 0.7912,
+      "fov": 36,
+      "position": [
+        0.78,
+        1.6,
+        2.7
+      ],
+      "q": [
+        -0.03490529710325187,
+        -0.47110036897945773,
+        -0.018660989139439813,
+        0.8811911427527459
+      ],
+      "metrics": [
+        {
+          "mode": "original",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 81,
+          "triangles": 70998,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 2.300000000046566
+        },
+        {
+          "mode": "soft",
+          "mae": 0.771923225308642,
+          "pctOver3": 2.80859375,
+          "calls": 81,
+          "triangles": 71702,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.5
+        },
+        {
+          "mode": "restore",
+          "mae": 0.0,
+          "pctOver3": 0.0,
+          "calls": 81,
+          "triangles": 70998,
+          "programs": 63,
+          "warmNew": 0,
+          "timedNew": 0,
+          "ms": 3.3999999999650754
+        }
+      ]
+    }
+  ],
+  "errors": []
+}
