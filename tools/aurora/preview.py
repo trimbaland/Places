@@ -54,8 +54,9 @@ def pack(out):
     stub=next(s for s in manifest.splitlines() if s.startswith('defineLoc({"id": "aurora"'))
     page=page[:idx]+"const PLACE_FILES = {}; const THUMB_FILE = '';\n"+stub+'\n</script>\n<script>\n'+bundle+'\n</script>\n'
     thumbs={}
-    for k in ['deck','chair','wake','ship','bar','club','port']:
-        picture=next(out.glob(k+'_*_wide.jpg'))
+    for k in ['deck','chair','wake','ship','bar','club','doors','port']:
+        offset={'deck':-23,'chair':-9,'bar':24,'ship':-17,'port':18,'wake':-12,'club':-12,'doors':-16}
+        picture=out/(k+'_'+str(offset[k])+'_wide.jpg')
         im=Image.open(picture)
         buf=io.BytesIO()
         im.resize((356,222),Image.Resampling.LANCZOS).save(buf,'WEBP',quality=83)

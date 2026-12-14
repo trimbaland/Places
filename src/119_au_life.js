@@ -1,3 +1,33 @@
+// A local display material on the engine sky. Keep the engine's atmospheric
+// detail, lunar phase and star catalogue while rolling off the broad aureole.
+// swRestoreRenderer restores the previous material when leaving the ship.
+function auSky() {
+  skyMesh.material=new THREE.ShaderMaterial({
+    name:'auAfterglow',uniforms:SHU,side:THREE.BackSide,depthWrite:false,
+    extensions:{derivatives:true},vertexShader:skyMat.vertexShader,
+    fragmentShader:'uniform float uTime;\n'+GLSL_NOISE+GLSL_SKY+GLSL_DITHER+`
+    varying vec3 vDir;
+    void main(){
+      vec3 v=normalize(vDir);
+      vec3 c=skyFull(v,true);
+      float f=uSetF*(1.-uCloudDark);
+      float height=smoothstep(0.,.62,v.y);
+      float r=length(v-uSunDir);
+      float glow=exp(-4.2*r);
+      float bright=max(max(c.x,c.y),c.z);
+      float disc=smoothstep(3.,9.,bright);
+      vec3 roll=c/(1.+.71*bright);
+      roll*=mix(vec3(.96,.63,.43),vec3(.52,.73,1.17),height);
+      roll+=vec3(.32,.081,.015)*glow*uDayF;
+      c=mix(c,roll,f*(1.-disc));
+      gl_FragColor=vec4(c,1.);
+      #include <tonemapping_fragment>
+      #include <encodings_fragment>
+      gl_FragColor.rgb=ditherOut(gl_FragColor.rgb);
+    }`
+  });
+}
+
 // The passage of time, acoustics, deck plan and integration with the phone and hands-only XR menus.
 function auLight(el,sd,dt) {
   const U=SHU,M=AU.m,u=AU.sea;
@@ -6,32 +36,33 @@ function auLight(el,sd,dt) {
   const inside=camera.position.z>.1 && Math.abs(camera.position.x)<6;
   const adj=inside?1:0;
   AU.inside=AU.inside===undefined||QA_STATE.freeze?adj:lerp(AU.inside,adj,Math.min(1,dt*2));
-  U.uSunR.value=.0102;U.uSunGl.value=.25*dusk;
-  U.uCloudStreak.value=.94;U.uCloud.value=clamp(ENV.cloud+.145*dusk,0,1);
+  U.uSunR.value=.013;U.uSunGl.value=.23*dusk;
+  U.uSunCol.value.multiplyScalar(1-.65*dusk);U.uCloudSun.value.multiplyScalar(1-.58*dusk);
+  U.uCloudStreak.value=.94;U.uCloud.value=clamp(ENV.cloud+.205*dusk,0,1);
   U.uGrOn.value=1;U.uGrLift.value.set(.007,.005,.012);U.uGrGain.value.set(1.03,1,.97);
   U.uGrGam.value.set(1,1,1);U.uGrSat.value=1.13;U.uGrCon.value=1.045;
   if(U.uGradeN)U.uGradeN.value=0;
-  renderer.toneMappingExposure=(.83+.24*dusk+.65*night+.11*storm)*(1+.19*AU.inside)*lerp(1,ENV.adapt,.23);
-  hemi.intensity=(.77+.19*day-.30*night)*(1-.31*storm);
+  renderer.toneMappingExposure=(.79+.12*dusk+.71*night+.11*storm)*(1+.19*AU.inside)*lerp(1,ENV.adapt,.23);
+  hemi.intensity=(.83+.13*day-.31*night)*(1-.31*storm);
   hemi.groundColor.multiplyScalar(1-.28*night);
   U.uAmbCol.value.copy(hemi.color).multiplyScalar(hemi.intensity*.87);
   if(el>-2.5)sunLight.intensity=(1.86+.5*day)*sstep(-1.4,3.5,el)*(1-.76*storm);
   // Fixed light list: leave meshes, shading programs and light counts intact when switching.
   const deck=ENV.sw.string?light*(1-.23*dim):0;
-  const main=ENV.sw.lanterns?(.22+.78*light)*(1-.72*dim):0;
+  const main=ENV.sw.lanterns?(.22+.78*light)*(1-.61*dim):0;
   const bar=ENV.sw.barlamps?(.34+.66*light)*(1-.40*dim):0;
   U.uLightOn.value.set(deck*.44,main*.37,.03,bar*.46);
   HALO_GRP.value.set(deck*.62,main*.30,night*.49,bar*.42);
   for(const p of PLIGHTS) p.L.intensity=p.mult*(p.grp===0?deck:p.grp===1?main:bar);
-  M.deck.emissiveIntensity=deck*2.2;M.port.emissiveIntensity=main*1.9;
-  M.ceiling.emissiveIntensity=main*1.61;M.bar.emissiveIntensity=bar*1.91;
+  M.deck.emissiveIntensity=deck*1.37;M.port.emissiveIntensity=main*1.37;
+  M.ceiling.emissiveIntensity=main*.92;M.bar.emissiveIntensity=bar*1.07;
   M.far.emissiveIntensity=light*1.95;
   if(!u)return;
   const blue=sstep(-12,-3,el)*(1-day);
   u.uBody.value.setRGB(.002+.012*day,.006+.052*day+.012*blue,.015+.089*day+.029*blue);
   u.uEdge.value.setRGB(.012+.183*day+.087*blue,.023+.294*day+.116*blue,.052+.395*day+.163*blue);
   u.uLight.value.setRGB(.79*dusk+.16*day,.25*dusk+.19*day,.099*dusk+.20*day);
-  u.uSun.value.setRGB(sun*(2.85+.4*day)+.14*night,sun*(1.12+1.2*day)+.2*night,sun*(.24+1.75*day)+.34*night);
+  u.uSun.value.setRGB(sun*(1.89+.4*day)+.14*night,sun*(.71+1.2*day)+.2*night,sun*(.12+1.75*day)+.34*night);
   u.uFoam.value.setRGB(.019+.64*day+.23*blue,.046+.70*day+.26*blue,.064+.72*day+.29*blue);
   u.uNight.value=night;u.uStorm.value=storm;
   u.uSun.value.multiplyScalar(1-.98*storm);u.uLight.value.multiplyScalar(1-.82*storm);
@@ -85,12 +116,13 @@ function auAction(act) {
 }
 function auSpots(){
   return [
-    {id:'au-deck',name:'The boat deck',cap:'An eastbound crossing in September 1936. The sun is setting astern.',p:[1.60,-1.76],look:[-.54,1.13,-8.91]},
-    {id:'au-chair',name:'The deckchair',cap:'A blanket, a note and a drink. Watch the last of the sunlight on the Atlantic.',p:[2.794,-4.168],y:1.202,look:[1.13,.932,-14],seat:true,walk:[1.85,-4.10],cut:true},
+    {id:'au-deck',name:'The boat deck',cap:'An eastbound crossing in September 1936. The sun is setting astern.',p:[1.93,-1.17],look:[2.58,1.07,-8.91]},
+    {id:'au-chair',name:'The deckchair',cap:'A blanket, a note and a drink. Watch the last of the sunlight on the Atlantic.',p:[2.794,-4.168],y:1.202,look:[4.10,-.18,-14],seat:true,walk:[1.85,-4.10],cut:true},
     {id:'au-wake',name:'The wake',cap:'Look down over the rail to see the two propeller trails opening out.',p:[-.72,-9.88],look:[.27,-3.5,-24.2],cut:true},
-    {id:'au-ship',name:'Looking forward',cap:'The funnels, the lifeboats and the lit windows of the Meridian Room.',p:[-3.08,-8.74],look:[.90,3.43,1.22],cut:true},
-    {id:'au-bar',name:'The Meridian Room',cap:'Follow the compass rose to the sunburst bar. Tap the lights to lower them.',p:[.18,.71],look:[0,1.50,6.7],cut:true},
+    {id:'au-ship',name:'Looking forward',cap:'The funnels, the lifeboats and the lit windows of the Meridian Room.',p:[-4.18,-8.54],look:[.73,4.63,1.22],cut:true},
+    {id:'au-bar',name:'The Meridian Room',cap:'Follow the compass rose to the sunburst bar. Tap the lights to lower them.',p:[0,.14],look:[0,1.54,6.7],cut:true},
     {id:'au-club',name:'The velvet chair',cap:'Watch the sky through the lounge windows with the sound of the sea softened by the panelling.',p:[-2.582,5.055],y:1.251,look:[-3.56,1.22,-1.25],seat:true,walk:[-1.47,4.83],cut:true},
+    {id:'au-doors',name:'From the bar',cap:'Beyond the chandelier, the last light of the day falls through the open doors.',p:[0,5.53],look:[0,1.53,-1.47],cut:true},
     {id:'au-port',name:'The covered promenade',cap:'A sheltered walk past the salon windows to the open stern.',p:[6.96,7.79],look:[6.62,1.393,-3.12],cut:true}
   ];
 }
@@ -133,7 +165,7 @@ defineLoc({
       {room:0,o:[5.97,.69,.53],u:[0,0,8.12],v:[0,2.11,0]}],
     gamma:.68,lo:.42,hi:1.42,ao:.43,aoR:.29,aoMin:.48},
   site:{x0:-9,z0:-11,x1:9,z1:10},nav:{x0:-9,z0:-11,res:.10,nx:180,nz:210,R:.25},plan:{x0:-10,z0:-12,x1:10,z1:11},
-  spotIds: ['au-deck','au-chair','au-wake','au-ship','au-bar','au-club','au-port'],
+  spotIds: ['au-deck','au-chair','au-wake','au-ship','au-bar','au-club','au-doors','au-port'],
   turnDown:{el0:-6,el1:-10,msg:'The chandelier dims for the night crossing.'},
   surfaceY:()=>0,walkable:auWalk,
   stages:[
@@ -141,7 +173,7 @@ defineLoc({
     ['Charting the crossing',5,()=>{genWaterNormal();genWoodFine();genStucco();genFabric();genFoliage();genBark();genLabels();makeMaterials();auMaterials();}],
     ['Laying the teak deck',8,()=>{auHull();auPromenade();}],
     ['Lighting the Meridian Room',10,auSalon],
-    ['Making way across the Atlantic',4,()=>{auOcean();auPacket();}]
+    ['Making way across the Atlantic',4,()=>{auSky();auOcean();auPacket();}]
   ],
   start:auStart,update:auPassage,spots:auSpots,tourDwell:21,
   seats:()=>[{id:'main',label:'The deckchair',spot:'au-chair'},{id:'velvet',label:'The velvet chair',spot:'au-club'}],

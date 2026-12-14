@@ -31,7 +31,7 @@ function auOcean() {
         vec2 a=slope(p*vec2(.0041,.009));
         vec2 b=slope(mat2(.87,.49,-.49,.87)*p*.022+vec2(-.014,.011)*t);
         vec2 c=slope(p*.083+vec2(.028,-.025)*t);
-        vec2 n=(a*.47+b*.29+c*.18)*(1.+.6*uStorm);
+        vec2 n=(a*.61+b*.37+c*.18)*(1.+.6*uStorm);
         float h=1.-smoothstep(.002,.135,y);
         vec2 dir=normalize(v.xz+vec2(.00001));
         vec3 l=mix(uSunDir,uMoonDir,uNight);
@@ -44,15 +44,15 @@ function auOcean() {
         sea+=uLight*pow(toward,15.)*(.14+.86*fres);
         // Bright broken path with a soft distant envelope in place of subpixel sparkles.
         float da=dir.x*ld.y-dir.y*ld.x;
-        float width=.042+min(.17,y*.22)+.023*uStorm;
+        float width=.029+min(.14,y*.18)+.023*uStorm;
         float glow=exp(-abs(da)*8.0)*toward;
         float wave=da+crossSlope*(y+.14)*3.2;
         float vertical=along*2.9-y+l.y;
         float w=max(.017,fwidth(wave)*.5*uSoft);
         float streak=exp(-(wave*wave/(width*width+w*w)+vertical*vertical*13.));
         float gate=1.-smoothstep(95.,420.,d*uSoft);
-        float sparkle=mix(exp(-da*da*165.)*.24,streak*streak*3.5,gate);
-        sea+=uSun*toward*(sparkle+.14*glow)*exp(-abs(y-l.y)*1.55);
+        float sparkle=mix(exp(-da*da*233.)*.16,streak*streak*2.85,gate);
+        sea+=uSun*toward*(sparkle+.06*glow)*exp(-abs(y-l.y)*1.55);
         sea=mix(sea,uEdge+uLight*pow(toward,9.)+uSun*.083*glow,h*h*.62);
         // Prop wash from two screws, ruffled edges and a broader V to either side.
         float z=-xz.y-9., r=abs(xz.x+sin(z*.08)*.58+a.x*3.+b.y*1.4);
@@ -60,7 +60,7 @@ function auOcean() {
         float core=1.-smoothstep(2.,5.6+age*.047,abs(r-3.8));
         float wing=1.-smoothstep(.35,2.5+age*.022,abs(r-6.-age*.22));
         float foam=(core*.70*exp(-age*.008)+wing*.62*exp(-age*.014))*smoothstep(-7.,2.,z);
-        float fleck=clamp(.44+a.y*.85+b.x*.78+c.y*.75+.17*sin(.91*p.y+a.x*9.+b.y*3.),0.,1.);
+        float fleck=clamp(.55+a.y*.94+b.x*.94+c.y*1.13+.17*sin(.91*p.y+a.x*9.+b.y*3.),0.,1.);
         float spray=foam*(.14+smoothstep(.23,.78,fleck));
         sea=mix(sea,uFoam,clamp(spray,0.,.86));
         gl_FragColor=vec4(sea,1.);
@@ -79,25 +79,57 @@ function auRim() {
   for(let i=1;i<=10;i++)line.push([AU.width,AU.railZ+i*1.16]);
   return line;
 }
+// Mitre each bend. Adjacent segments share one cross-section, eliminating
+// the overlapping top faces of short beams on the curved part of the rail.
+function auRail(line,m,y,w,h) {
+  const side=(a,b)=>{
+    const dx=b[0]-a[0], dz=b[1]-a[1], len=Math.hypot(dx,dz);
+    return [-dz/len,dx/len];
+  };
+  const g=new THREE.BufferGeometry(),p=[],uv=[],idx=[];
+  let d=0;
+  const edges=[[-1,1],[1,1],[1,-1],[-1,-1],[-1,1]];
+  line.forEach((pt,i)=>{
+    const a=i?side(line[i-1],pt):side(pt,line[1]);
+    const b=i<line.length-1?side(pt,line[i+1]):a;
+    const r=w*.5/(1+a[0]*b[0]+a[1]*b[1]);
+    if(i)d+=Math.hypot(pt[0]-line[i-1][0],pt[1]-line[i-1][1]);
+    let v=0;
+    for(let j=0;j<4;j++){
+      const k=p.length/3;
+      for(const [s,t] of [edges[j],edges[j+1]]){
+        p.push(pt[0]+s*r*(a[0]+b[0]),y+t*h*.5,pt[1]+s*r*(a[1]+b[1]));
+        uv.push(d,v);
+        if(s===edges[j][0] && t===edges[j][1])v+=j%2?h:w;
+      }
+      if(i)idx.push(k-8,k-7,k,k,k-7,k+1);
+    }
+  });
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setIndex(idx);g.computeVertexNormals();g.userData.metric=true;
+  SB.add(g,AU.m[m]);
+}
 function auHull() {
+  FLOOR_Y=0;
   const M=AU.m,F=auFrame(),line=auRim(),shape=new THREE.Shape();
   shape.moveTo(line[0][0],-line[0][1]);
   for(const [x,z] of line.slice(1))shape.lineTo(x,-z);
   shape.closePath();
   const g=new THREE.ShapeGeometry(shape),uv=g.attributes.uv;
-  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i)*.52,uv.getX(i));
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i)*.26,uv.getX(i));
   g.userData.metric=true;
   F.put('teak',g,0,0,0,-PI/2);
+  auRail(line,'wood',1.077,.123,.079);
+  auRail(line,'gold',1.021,.076,.022);
+  auRail(line,'hull',.065,.083,.13);
+  auRail(line,'trim',-1.20,.024,.09);
   for(let i=0;i<line.length;i++){
     const [x,z]=line[i];
-    F.cyl('hull',x,.54,z,.034,1.08,8);
+    F.cyl('hull',x,.589,z,.034,.964,8);
     F.cyl('gold',x,.10,z,.061,.19,10);
     F.cyl('trim',x,1.02,z,.053,.07,10);
     if(!i)continue;
     const [a,b]=line[i-1];
-    const beam=(m,y,w,h)=>addBeam(SB,M[m],[a,y,b],[x,y,z],w,h);
-    beam('wood',1.077,.123,.079);beam('gold',1.021,.076,.022);
-    beam('hull',.065,.083,.13);
     for(const y of [.31,.55,.79])addRod(SB,M.hull,[a,y,b],[x,y,z],.014,6);
     // The hull narrows under the timber cap so looking over shows the waterline.
     const side=(m,y0,y1,k)=>{
@@ -107,7 +139,6 @@ function auHull() {
       q.setIndex([0,1,2,2,1,3]);q.computeVertexNormals();SB.add(q,M[m]);
     };
     side('hull',.002,-1.25,1);side('ink',-1.25,-12.4,.86);
-    beam('trim',-1.20,.024,.09);
   }
   // Two forward companionways, protective coamings and an extra boat deck above.
   F.box('hull',0,1.96,9.34,16.86,3.96,.54);
@@ -142,8 +173,9 @@ function auHull() {
     for(const d of [-1,1])addRod(SB,M.ink,[d*1.68,11.24,(s===1?5.2:14)-1.48],[6.7*d,4.3,s===1?.1:7],.021,5);
     const v=auFrame(s*4.73,4.29,1.24,s*.42+PI);
     v.cyl('hull',0,.91,0,.31,1.83,20);
-    v.cyl('hull',0,1.97,.22,.64,.73,24,.32,PI/2);
-    v.cyl('red',0,1.97,.59,.567,.024,24,.567,PI/2);
+    v.put('hull',cylG(.64,.32,.73,24,true),0,1.97,.22,PI/2);
+    v.put('red',latheG([[.234,.46],[.318,.26],[.556,0]],24),0,1.97,.601,-PI/2);
+    v.cyl('ink',0,1.97,.148,.243,.022,24,.243,PI/2);
     v.ring('hull',0,1.97,.60,.62,.047,true);
   }
   F.box('hull',0,3.81,21.2,16.8,.48,23.25);
@@ -186,6 +218,12 @@ function auChair(x,z,yaw) {
   f.box('cream',0,.839,-.47,.687,1.015,.142,.046,-.40);
   f.panel('stripe',0,.495,.31,.60,1.14,-PI/2);
   f.panel('stripe',0,.867,-.40,.60,.916,-.40);
+  f.panel('stripe',0,.811,-.540,.60,.916,.40,PI);
+  for(const y of [.52,1.212]){
+    const z=-.55-.423*(y-.839);
+    f.box('wood',0,y,z,.776,.049,.049,.014,-.40);
+    for(const s of [-1,1])f.cyl('gold',s*.328,y,z-.028,.018,.012,10,.018,1.17);
+  }
   f.box('cream',0,1.14,-.47,.556,.24,.17,.074,-.40);
   f.box('jade',0,.53,.717,.703,.069,.35,.026);
   for(const c of [.618,.641]) f.box('trim',0,.566,c,.679,.007,.011);
@@ -228,8 +266,8 @@ function auPromenade(){
   for(const s of [-1,1]){
     const x=s*3.69;
     auChair(x-.91,-4.31,PI-.105); auChair(x+.91,-4.31,PI+.105);
-    auTable(x,-4.72,true);
-    PL[s<0?'auPort':'auStarboard']=[x,.99,-4.92];
+    auTable(x,-5.45,true);
+    PL[s<0?'auPort':'auStarboard']=[x,.99,-5.65];
   }
   const f=auFrame(4.96,0,-.43,PI);
   f.box('wood',0,1.94,0,.1,.069,.64);

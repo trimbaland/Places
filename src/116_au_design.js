@@ -106,6 +106,11 @@ function auPrints() {
     T(gold,'A U R O R A',512,125,103);
     for(const s of [-1,1])for(let i=-1;i<=1;i++) R(gold,512+s*354,86+i*16,s*(110-28*Math.abs(i)),5);
   });
+  auPaint('door',1024,192,(g,R,D,P,T)=>{
+    R(ink,0,0,1024,192);
+    for(const y of [10,180])R(gold,15,y,994,3);
+    T(ivory,'M E R I D I A N   R O O M',512,118,66);
+  });
   auPaint('card',512,336,(g,R,D,P,T)=>{
     R('#f8e6c3',0,0,512,336);
     g.strokeStyle=copper; g.lineWidth=3; g.strokeRect(10,10,492,316);
@@ -133,9 +138,9 @@ function auMaterials() {
   photo('stone','Marble',1.2,0xfde6c9,.25);
   photo('cream','Linen',.65,0xfff3dc,.83);
   photo('ruby','Velvet',.9,0xf1a7a4,.79);
-  photo('teak','Teak',1.95,0xffe2bf,.48);
+  photo('teak','Teak',.884,0xe4e9d6,.52);
   plain('jade',0x155257,.54); plain('ink',0x121e27,.29,{metalness:.26});
-  plain('hull',0xfff2d7,.46); plain('red',0xd34526,.45);
+  plain('hull',0xfff2d7,.46); plain('red',0xbd3825,.45);
   plain('citrus',0xf78a19,.48); plain('drink',0xda5926,.19,{emissive:col(0xe46717),emissiveIntensity:.09});
   plain('trim',0xe3ae5d,.23,{metalness:.52,envMapIntensity:.87});
   plain('glass',0xf2ede1,.09,{transparent:true,opacity:.32,depthWrite:false,cast:false,envMapIntensity:1.1});

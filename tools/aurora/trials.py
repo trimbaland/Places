@@ -14,8 +14,8 @@ mode = sys.argv[1] if len(sys.argv)>1 else 'all'
 result = dict(errors=[], frames=[])
 views = [
     ('deck', -23), ('ship', -17), ('chair', -9), ('wake', -12),
-    ('bar', 24), ('club', -12), ('port', 18), ('bar', 126), ('ship', 122),
-    ('deck', -220), ('deck', -23, 'phone'), ('bar', 24, 'phone'), ('chair', -10, 'phone')
+    ('bar', 24), ('club', -12), ('doors', -16), ('port', 18), ('bar', 126), ('ship', 122),
+    ('deck', -220), ('deck', -23, 'phone'), ('bar', 24, 'phone'), ('chair', -10, 'phone'), ('deck', -23, 'high'), ('deck', 131)
 ]
 def save():
     (out/('report-'+mode+'.json')).write_text(json.dumps(result,indent=2))
@@ -38,14 +38,14 @@ def open_page(browser, path, hash_name):
 def render(pg,spot,rel,shape='wide'):
     w,h=(412,860) if shape=='phone' else (1200,750)
     pg.set_viewport_size({'width':w,'height':h})
-    obj=pg.evaluate("""([spot,rel])=>{
-        QUALITY.level='standard';applyQuality();renderer.setPixelRatio(1);onResize();
+    obj=pg.evaluate("""([spot,rel,shape])=>{
+        QUALITY.level=shape==='high'?'high':'standard';applyQuality();renderer.setPixelRatio(1);onResize();
         __qa.view({spot:'au-'+spot,rel});
         QA_STATE.noRender=true;
         try {step(.033);step(.033);} finally {QA_STATE.noRender=false;}
-        return {jpeg:__qa.render(1),...__qa.info(),el:ENV.el,
+        return {jpeg:__qa.render(1),...(shape==='high'?{}:__qa.info()),el:ENV.el,
           position:camera.position.toArray(),programs:renderer.info.programs.length};
-    }""",[spot,rel])
+    }""",[spot,rel,shape])
     name=f'{spot}_{rel}_{shape}'
     img=Image.open(io.BytesIO(base64.b64decode(obj.pop('jpeg').split(',')[1])))
     assert img.size==(w,h) and img.convert('L').getextrema()[1]>24
@@ -76,6 +76,7 @@ def test(pg):
         const restore=updateEnvMap;
         try{updateEnvMap=()=>{};return __qa.motion();}finally{updateEnvMap=restore;}
     }""")
+    save()
     result['audio']=pg.evaluate("""async()=>{
         const a=__qa.audio({spot:'au-deck',rel:-20,sec:3});
         setTimeout(()=>doAction('auBell'),950);
@@ -111,7 +112,7 @@ def smoke(b, path):
     }""")
     print('Standalone',selected,flush=True)
     result['portable']=selected
-    assert len(selected['ids'])==7 and all(a==b for a,b,_ in selected['ids'])
+    assert len(selected['ids'])==8 and all(a==b for a,b,_ in selected['ids'])
     assert selected['night']==22.15 and selected['seated']
     pg.close()
 def xr(pg):
