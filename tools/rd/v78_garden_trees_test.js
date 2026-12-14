@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'), fs=require('node:fs'), T=require('..
 const builder=fs.readFileSync('src/04_build_helpers.js','utf8').split('const SB = new Builder();')[0];
 const src=fs.readFileSync('tools/rd/v78_garden_trees.js','utf8');
 const scene=new T.Scene(), MATS={}, LOC={id:'riad'}, XR={on:false}, renderer={capabilities:{isWebGL2:true}};
-const maps=[], photos={}, TEX={bark:{map:new T.Texture()}};
+const maps=[], photos={}, TEX={grBarkT:{map:new T.Texture()}};
 const tex=()=>{const t=new T.DataTexture();t.mipmaps=[{data:new Uint8Array(256*256*4)}];maps.push(t);return t;};
 const dom={createElement(){return {getContext(){return {drawImage(){},getImageData(){return {data:new Uint8ClampedArray(128*128*4).fill(255)};},putImageData(){}};}};}};
 const {api,Builder,mergeGeos}=new Function('THREE','scene','MATS','LOC','XR','renderer','TEX','PH_IMG','document','alphaMipTex','patchStd',
@@ -14,6 +14,7 @@ const counts={}, start=Date.now();
 for(const species of ['olive','orange']) for(const lod of ['near','mid']) {
   for(const seed of [1,87,88,1350,4294967295,9073])for(const h of [2,3,6,12]) {
     const params={species,h,seed,lod}, a=api.geometry(params),b=api.geometry(params);
+    assert.ok(Math.abs(Math.max(a.leaf.boundingBox.max.y,a.bark.boundingBox.max.y)-h)<.00001);
     assert.ok(a.triangles<=(lod==='near'?3000:600));counts[species+'_'+lod]=a.triangles;
     for(const key of ['leaf','bark']) {
       const g=a[key], attr=g.attributes,p=attr.position, ix=g.index.array;
@@ -24,6 +25,10 @@ for(const species of ['olive','orange']) for(const lod of ['near','mid']) {
       assert.deepEqual(ix,b[key].index.array);
       assert.ok(ix.every(i=>i<p.count));
       if(key==='leaf')assert.ok(attr.uv.array.every(v=>v>0 && v<1));
+      else {
+        for(let i=0;i<=(lod==='near'?12:7);i++)assert.equal(p.getY(i),0);
+        assert.equal(Array.from(attr.uv.array).filter(v=>v===99).length,60*a.fruits);
+      }
       const u=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3();
       for(let i=0;i<p.count;i++)assert.ok(Math.abs(u.fromBufferAttribute(attr.normal,i).length()-1)<.00002);
       for(let j=0;j<ix.length;j+=3) {
@@ -53,6 +58,14 @@ for(const [species,n] of [['olive',4],['orange',10]]) {
   assert.equal(sites.at(-1).lod,n===4?'near':'mid');
   o.position.x=1;o.updateMatrixWorld(true);assert.throws(()=>api.install());o.position.x=0;o.updateMatrixWorld(true);
 }
+const constrained=new Builder(), treeMats={mats:{bark:new T.MeshStandardMaterial(),olive:new T.MeshStandardMaterial()}};
+for(const [x,z] of [[-8.2,-28],[7.8,-22],[-7.5,-18],[6.5,-31]])for(const lod of ['near','mid']){
+  api.add(constrained,treeMats,x,-.03,z,{species:'olive',h:6.5,seed:87,lod,wallX:10.5,backZ:-34});
+  for(const {list} of constrained.b.values()){
+    const g=list.at(-1);g.computeBoundingBox();const b=g.boundingBox;
+    assert.ok(b.min.x>=-10.361&&b.max.x<=10.361&&b.min.z>=-33.861);
+  }
+}
 const features=[{id:'existing'}];
 XR.on=true;assert.throws(()=>api.install());XR.on=false;
 renderer.capabilities.isWebGL2=false;assert.throws(()=>api.install());renderer.capabilities.isWebGL2=true;
@@ -67,7 +80,7 @@ for(let i=0;i<20;i++){
   const undo=features[1].off();assert.ok(originals.every(o=>o.visible)&&!installed.group.visible);
   undo();assert.ok(installed.group.visible);assert.equal(before,scene.children.length);
 }
-let released=0;for(const obj of [TEX.bark.map,...maps])obj.addEventListener('dispose',()=>released++);
+let released=0;for(const obj of [TEX.grBarkT.map,...maps])obj.addEventListener('dispose',()=>released++);
 installed.dispose();installed.dispose();installed.set(true);
 assert.equal(released,2);assert.deepEqual(scene.children,originals);assert.deepEqual(features,[{id:'existing'}]);
 assert.ok(originals.every(o=>o.visible));

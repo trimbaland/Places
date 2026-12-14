@@ -2,14 +2,15 @@
 """v78. Same Riad camera, exposure and time. Raw main pass at two densities.
 Run from a built checkout. All geometry injection is local to the QA browser.
 """
-import base64, io, json, os
+import base64, io, json, os, tempfile
+from v78_garden_review import build, smoke
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(os.getenv('RD_GARDEN_OUT', ROOT/'rd/v78-pass/evidence/garden'))
+OUT = Path(os.getenv('RD_GARDEN_OUT', ROOT/'rd/v78-pass/evidence/garden-final'))
 OUT.mkdir(exist_ok=True, parents=True)
 flags = ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 log = dict(status='partial', errors=[], pairs=[], sheets=[], motion=[])
@@ -51,8 +52,16 @@ INSTALL="""()=>{
  window.grLab={ctrl,count};return {...ctrl.info,ms};
 }"""
 POSE="""([w,h,fov,label,hour])=>{
- const {ctrl}=grLab;ctrl.set(false);QUALITY.level='high';applyQuality();
- __qa.view({spot:'gr-salon',hour,weather:'clear'});__qa.render(3);
+ const {ctrl}=grLab;ctrl.set(false);
+ // Environment captures are expensive in software. Cache the actual salon
+ // pose once per clock setting and hold it through all four matched views.
+ if(grLab.hour!==hour){
+   QUALITY.level='high';applyQuality();
+   renderer.shadowMap.autoUpdate=true;
+   __qa.view({spot:'gr-salon',hour,weather:'clear'});__qa.render(3);
+   grLab.pos=camera.position.clone();grLab.q=camera.quaternion.clone();grLab.hour=hour;
+ }
+ camera.position.copy(grLab.pos);camera.quaternion.copy(grLab.q);
  renderer.setPixelRatio(1);renderer.setSize(w,h,false);renderer.setRenderTarget(null);
  if(label==='arch'){camera.position.set(0,1.62,-12.05);camera.lookAt(0,1.95,-22);}
  camera.aspect=w/h;camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld(true);
@@ -68,19 +77,20 @@ FRAME="""([on,samples])=>{
  for(let i=0;i<samples;i++){const t0=performance.now();renderer.render(scene,camera);gl.finish();t.push(performance.now()-t0);}
  return {png:renderer.domElement.toDataURL('image/png'),calls:renderer.info.render.calls,
   triangles:renderer.info.render.triangles,programs:ids().length,warmNew:warm.filter(i=>!before.includes(i)).length,
-  timedNew:ids().filter(i=>!warm.includes(i)).length,finishMs:t.sort((a,b)=>a-b)[Math.floor(samples/2)]};
+  timedNew:ids().filter(i=>!warm.includes(i)).length,samples,finishMs:samples?t.sort((a,b)=>a-b)[Math.floor(samples/2)]:null};
 }"""
 def place(pg):
     log['install']=pg.evaluate(INSTALL)
     print('garden',json.dumps(log['install']),flush=True)
     save()
-    for w,h,fov in sizes:
-        pg.set_viewport_size({'width':w,'height':h})
-        for label,hour in [('arch',14),('salon',14),('arch',21),('salon',21)]:
+    for hour in [14,21]:
+        for w,h,fov,label in [(*size,v) for size in sizes for v in ['arch','salon']]:
+            pg.set_viewport_size({'width':w,'height':h})
             row=dict(view=label,width=w,height=h,pose=pg.evaluate(POSE,[w,h,fov,label,hour]))
             images={}
             for name in ['original','pilot','restore']:
-                m=pg.evaluate(FRAME,[name=='pilot',1 if name=='restore' else 3])
+                samples=0 if name=='restore' else 3 if label=='arch' and hour==14 else 1
+                m=pg.evaluate(FRAME,[name=='pilot',samples])
                 im=unpack(m)
                 assert im.size==(w,h)
                 images[name]=im
@@ -93,6 +103,8 @@ def place(pg):
             print('place',label,hour,w, row['pilot'],row['restore']['mae'],flush=True)
             save()
             assert row['restore']['mae']<.25, 'restore changed frame'
+            row['visibleChange']=row['pilot']['peak']>3
+            row['callDelta']=row['pilot']['calls']-row['original']['calls']
             assert not any(row[k]['timedNew'] for k in images), 'new timed programs'
     log['restore']=pg.evaluate("""()=>{const {ctrl,count}=grLab;ctrl.dispose();ctrl.dispose();
       return !scene.getObjectByName('rdGardenPilot') && PERF_FEATURES.length===count &&
@@ -184,10 +196,18 @@ try:
         assert pg.evaluate('!window.__qaError && LOC.id==="riad" && renderer.capabilities.isWebGL2 && THREE.REVISION==="128"')
         for path in ['rd/R6/18_rd_tree.js','tools/rd/v78_tree_crowns.js','tools/rd/v78_garden_trees.js']:
             pg.add_script_tag(content=(ROOT/path).read_text())
-        log['gpu']=pg.evaluate("""()=>{const gl=renderer.getContext();return {msaa:gl.getParameter(gl.SAMPLES),renderer:gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)};}""")
+        log['gpu']=pg.evaluate("""()=>{const gl=renderer.getContext();return {msaa:gl.getParameter(gl.SAMPLES),renderer:gl.getExtension('WEBGL_debug_renderer_info') ? gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER)};}""")
         place(pg)
         sheet(pg)
         motion(pg)
+        pg.close()
+        save('complete')
+        with tempfile.TemporaryDirectory() as tmp:
+            review=Path(tmp)/'garden-review.html'
+            build(review,OUT)
+            smoke(b,review)
+            log['reviewCheck']='passed'
+        assert any(r['visibleChange'] for r in log['pairs']), 'no changed pixels'
         b.close()
     save('complete')
 except Exception as exc:

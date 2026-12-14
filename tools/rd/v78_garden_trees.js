@@ -46,8 +46,8 @@ const RDGarden = (() => {
     return cv;
   }
 
-  // A continuous fluted tube instead of a stack of capped cylinders. UVs turn
-  // the library's palm rings along the grain. Adjacent rings share vertices.
+  // A continuous fluted tube instead of a stack of capped cylinders. The riad's
+  // existing library bark runs along the grain. Adjacent rings share vertices.
   function limb(points, radii, sides, phase, gnarl) {
     const T=THREE, p=[], uv=[], colors=[], idx=[], up=new T.Vector3(0,1,0);
     let along=0;
@@ -59,8 +59,10 @@ const RDGarden = (() => {
       for (let k=0;k<=sides;k++) {
         const a=TAU*k/sides, f=Math.sin(3*a+phase+3*t)+.52*Math.sin(5*a+phase-4*t);
         const rr=r*(1+gnarl*f*(1-.46*t)), v=new T.Vector3(Math.cos(a)*rr,0,Math.sin(a)*rr).applyQuaternion(q).add(c);
+        // Seat the first ring flat on the ground even when the trunk leans.
+        if(j===0 && c.y===0)v.y=0;
         p.push(v.x,v.y,v.z);
-        uv.push(along*.72+.055*f, k/sides+.056*t+.025*f);
+        uv.push(k/sides+.056*t+.025*f, along/.8+.055*f);
         const b=(.74+.14*f)*(.74+.26*clamp(t*6));
         colors.push(b,b*.88,b*.76);
         if (j && k<sides) {
@@ -148,12 +150,17 @@ const RDGarden = (() => {
       const a=az+j*2.39996323, y=-.84+1.46*rng();
       const center=side(a,R*(.85+.075*rng())*Math.sqrt(1-y*y),cy+H*y);
       const g=new T.IcosahedronGeometry(.036+.014*rng(),0), p=g.attributes.position, col=[];
-      // Reserve v=9 for fruit in the shared wood batch. The shader always samples
+      // Reserve v=99 for fruit in the shared wood batch. The shader always samples
       // the map, then selects white before Three applies the vertex colour.
-      for (let k=0;k<p.count;k++) { g.attributes.uv.setXY(k,0,9);col.push(.94,.205,.009); }
+      for (let k=0;k<p.count;k++) { g.attributes.uv.setXY(k,0,99);col.push(.94,.205,.009); }
       g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.translate(center.x,center.y,center.z);wood.push(g);
     }
     const bark=mergeGeos(wood); wood.forEach(g=>g.dispose());
+    // The hull and card corners can overshoot the nominal height differently
+    // at each LOD. Fit the complete geometry to the original photo's height.
+    leaf.computeBoundingBox();
+    const sy=h/Math.max(bark.boundingBox.max.y,leaf.boundingBox.max.y);
+    leaf.scale(1,sy,1);bark.scale(1,sy,1);
     const triangles=(bark.index.count+leaf.index.count)/3;
     if(triangles>(near?3000:600))throw Error('Garden triangle budget exceeded');
     return {bark,leaf,triangles,fruits,clusters};
@@ -164,9 +171,10 @@ const RDGarden = (() => {
     const T=THREE, owned=[], maps={};
     const dispose=()=>{ while(owned.length) owned.pop().dispose(); };
     try {
-      const bark=new T.MeshStandardMaterial({map:TEX.bark.map,roughness:.94,vertexColors:true,envMapIntensity:.07});
+      if(!TEX.grBarkT?.map?.isTexture)throw Error('Riad library bark missing');
+      const bark=new T.MeshStandardMaterial({map:TEX.grBarkT.map,roughness:.94,vertexColors:true,envMapIntensity:.07});
       owned.push(bark); bark.name='rdGRWood'; bark.userData.cast=false;
-      patchStd(bark,{key:'rdGRWood2',noWet:true,afterMap:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0),step(8.5,vUv.y));'});
+      patchStd(bark,{key:'rdGRWood3',noWet:true,afterMap:'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(1.0),step(50.0,vUv.y));'});
       const mats={bark};
       for (const species of KINDS) {
         const tex=alphaMipTex(atlas(PH_IMG['gr_'+species],species),.48);
@@ -182,9 +190,15 @@ const RDGarden = (() => {
   }
   function add(B,assets,x,y,z,opts) {
     const t=geometry(opts), mat=new THREE.Matrix4().makeTranslation(x,y,z);
+    // Fit only the pilot's wall-side trees. Preserve the base, avoid crossing
+    // either garden wall and reserve 14 cm for motion and wall vegetation.
+    const b=t.leaf.boundingBox;
+    const sx=opts.wallX ? Math.min(1,(opts.wallX-.14-x)/b.max.x,(-opts.wallX+.14-x)/b.min.x) : 1;
+    const sz=opts.backZ ? Math.min(1,(opts.backZ+.14-z)/b.min.z) : 1;
+    mat.scale(new THREE.Vector3(sx,1,sz));
     try {
       B.add(t.bark,assets.mats.bark,mat); B.add(t.leaf,assets.mats[opts.species],mat);
-      return {triangles:t.triangles,fruits:t.fruits,clusters:t.clusters};
+      return {triangles:t.triangles,fruits:t.fruits,clusters:t.clusters,sx,sz};
     } finally { t.bark.dispose();t.leaf.dispose(); }
   }
 
@@ -208,7 +222,7 @@ const RDGarden = (() => {
       // Closest walkable salon boundary is z=-12.2 and |x|=3.4.
       const range=Math.hypot(Math.max(0,Math.abs(x)-3.4),z+12.2);
       if(z>-17 || range<5)throw Error('Tree too close to walkable area');
-      a.push({species,x,y,z,h,lod:range<14?'near':'mid',seed:1297+719*i+(species==='olive'?53:0)});
+      a.push({species,x,y,z,h,wallX:10.5,backZ:-34,lod:range<14?'near':'mid',seed:1297+719*i+(species==='olive'?53:0)});
     }
     return a;
   }

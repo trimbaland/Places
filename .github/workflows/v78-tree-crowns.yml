@@ -28,18 +28,18 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: garden
-          path: rd/v78-pass/evidence/garden
+          name: garden-final
+          path: rd/v78-pass/evidence/garden-final
           retention-days: 14
           if-no-files-found: warn
       - if: always()
         run: |
           git config user.name 'places-rd[bot]'
           git config user.email 'places-rd[bot]@users.noreply.github.com'
-          d=rd/v78-pass/evidence/garden
+          d=rd/v78-pass/evidence/garden-final
           test -d "$d" || exit 0
           git add -f "$d"
           git diff --cached --quiet && exit 0
-          git commit -m 'R6: record Riad A/B, tree sheets and motion test'
+          git commit -m 'R6: record wall-fitted library bark A/B, motion and mobile checks'
           git pull --rebase origin rd-v78-realism-pass
           git push origin HEAD:refs/heads/rd-v78-realism-pass
