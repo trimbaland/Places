@@ -2,6 +2,8 @@
 Base: main v75 (Claude). ChatGPT: start new work from this main; port named files only, never merge stale branches; keep `rd/R3/source` off main.
 Ollie's device and listening tests are one page, **Places Lab** (artifact `aa0c6fb1-a470-445c-9cb0-6d5a44a4fa10`, https://claude.ai/artifact/MzuMuEN8FaainpwWEfV991, built by `python3 tools/lab/build_lab.py` → `dist/lab.html`). Every answer saves to its db (`answers/<id>`); Places itself now saves every Performance test report (`perf/`) and a passive headset frame-rate summary per visit (`smooth/`) to its own db (`src/18_lab_log.js`). Claude reads both with db_list; nobody copies anything.
 
+**v78 research update · 14 December 2026.** Keep the original trees. The [R6 Riad garden trial](rd/v78-pass/tree-crowns/README.md) restored all eight original views but flagged 20,995 pixels in the motion test against 14,682 for the existing trees (+43%). The 14 trees use 10,170 triangles against 84 today. No port recommended. See [the remaining v78 results](rd/v78-pass/README.md). The original v75 queue follows.
+
 | Workstream | Verdict (v75) | Integrated | Next, and who |
 |---|---|---|---|
 | R1 device probe | **Live since v69; now self-reporting** | v75: reports save to Places' db automatically; headset visits log fps/late/worst/edge detail/calls per place | Ollie: Lab item 1 (Santorini, Lyngen, Eiffel in the headset; Santorini on the phone). Claude: read `perf/` and `smooth/`, then decide surface depth (R5/P5), beams, sea reflections, anisotropy. ChatGPT: nothing. |

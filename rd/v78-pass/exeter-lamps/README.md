@@ -1,12 +1,26 @@
-# Exeter physically shaded lamps
-**Verdict: implementation and numeric/source tests passed; real WebGL2 render and calibration acceptance pending.** Source main v78 ef4f129. Pilot only the two bedside lamps, before expanding to Eiffel/library. No edits to src/, main or published app.
+# Exeter bedside lamps
 
-## API / integration
-tools/rd/v78_lamp_distribution.js: rdLampCollect(spot) samples 13x9 raycast hits on visible static opaque diffuse geometry at existing seat camera; rdLampFit(samples,lights) returns two scales and per-seat mean relative diffuse irradiance proxies; rdLampInstall(fit) composes current MeshStandardMaterial hooks, scoped to Exeter legacy-light engine, selects exact two existing point lights by world position transformed into current view coordinates. rdLampK uniform enables/disables. set(k), register(PERF_FEATURES,available), dispose() only outside XR. Warm variants before session; no intensity, light count, visibility, tone/exposure or turn-down changes. No changes to original geometry, shadows, or decorative pool irradiance. The shade material's existing emissive state gets a bounded 0.86–1.14 vertical gradient near these two fixtures, driven by same switch. Desk, ceiling and other lights unchanged. No IES profile; approximated fabric transmission 32%, smoothly transitions to 100% toward open ends. Inverse-square with minimum .18m distance and smooth finite cutoff. Old engine uses (1-d/range)^2. Calibration equal-weight least squares of relative mean diffuse proxy per occupied view, clamped scale .01–2; ignores bounce, occlusion, colour and actual grade; not a guarantee of matched image brightness. Actual per-seat fit and image brightness must be examined.
+**Parked after the shader repair.** Both lamps now compile and switch correctly. The two bedside fixtures gain brighter local pools, but the phone view of the room changes across 54% of the frame. Light distribution still needs tuning. Keep the current lamps.
 
-## Test and costs
-node tools/rd/v78_lamp_test.js — executed with vendored r128 in V8, PASS: r128 shader anchors and unroll preserved, finite near-field, inverse-square, side attenuation, zero at cutoff, single-view exact calibration. Not actual shader compilation. python tools/rd/v78_lamp_ab.py — real Exeter, private QA hides photoshoot figures, calibrates 4 seats, renders ro-room and ro-bed turn-down at 412x860 and 960x720 fov36. Original, uniform-off, on, restored same camera/time/exposure and raw main pass. Logs per-lamp/per-seat fit, RGB difference, luminance ratio, calls/tris/programs and software submission+finish proxy. Run https://github.com/trimbaland/Places/actions/runs/49158132707 ; evidence rd/v78-pass/evidence/exeter-lamps. In progress at handover; no real compile/visual result claimed yet.
-Expected incremental cost: 0 draws, 0 triangles, 0 texture bytes, one shader variant per existing patched material program key, exact measured warmup count pending. Uniforms: two vec3, vec2, float. Extra arithmetic per point light for position match; inverse square/angular curve only for target lamps. GPU timing unknown. Existing lamp pools may mask the gain. Use no new programs in timed tests, uniform off/restored MAE <=.25/255, visual shape and no objectionable clipping, overall luma close (initial target within 5%, inspect local changes); judge seat calibration errors and compare at matched exposure. If the effect darkens unrelated areas or fails to create credible local pools, tune shade curve/scale or park. Do not assume acceptance merely because shader compiles. Before actual integration, test room capture, mirrors, lights toggled, all seats, XR stereo/thermal/R1; prewarm all material variants and use uniform only during live session.
+## What the experiment changes
 
-## Prior Exeter bake decision
-Clean run 49128213887 succeeded: 41 exported meshes/18,650 tris, 17 receivers, 725×721 dual RGBA8 maps 4,181,800 bytes, 13.11s bake, five warm programs, zero timed new programs, exact off parity (max MAE 0.000075/255), 0 added draws/tris. Reviewed night original/AO/bounce 960×720: AO subtle, 25% bounce replacement darkens room too broadly; ten texture mean albedo reads unavailable. Park bounce at this strength, no rollout. Consider AO-only local/contact refinement with lower atlas cost and fix texture readback; do not confuse successful pipeline with visually accepted feature. Actual Quest GPU cost still unknown.
+The light count, grade, turn-down, shadows, desk lamp and original light pools stay fixed. The two named existing point lights use inverse-square falloff with a minimum distance of 18 cm and a smooth cutoff. A fabric shade transmits 32% sideways, rising to 100% towards the openings. Its emissive gradient is limited to 0.86–1.14. This is an approximation without an IES profile.
+
+Use `tools/rd/v78_lamp_distribution.js` only in a scratch Exeter build. At load, `rdLampCollect(spot)` samples a 13 × 9 ray grid, `rdLampFit(samples,lights)` estimates two scales, and `rdLampInstall(fit)` wraps standard materials. Keep the installation alive across camera changes. Use `set(0)`, `set(1)`, `register(PERF_FEATURES,available)` and `dispose()` outside XR. The calibration ignores occlusion, bounce, grade and colour. Scales of about 0.453 and 0.434 still overestimate the room proxy by 20–24% and underestimate the low absolute bed contribution by about 80%.
+
+## Results and reproduction
+
+The first failure was caused by Three r128's cube-UV macros `m0` and `m1`. They expanded the shader's local variable names to negative literals. The renamed variables and regression test fix this. Discard the old exeter-lamps images.
+
+[The repaired run](https://github.com/trimbaland/Places/actions/runs/49306515843) produced [four comparisons](../evidence/exeter-lamps-fixed/manifest.json) with no browser errors. Its final assertion failed because it required a visible change in **every** camera. The bed faces the TV and the unmodified desk lamp. No pixel there changed by more than three levels at 960 × 720. The manifest's complete status refers to capture only.
+
+| Camera | Resolution | Mean absolute change /255 | Pixels changing by over 3 levels | Mean luminance change |
+| --- | --- | ---: | ---: | ---: |
+| Room | 412 × 860 | 4.749 | 54.42% | −4.12% |
+| Room | 960 × 720 | 4.723 | 43.73% | −0.72% |
+| Bed | 412 × 860 | 0.365 | 3.65% | −0.74% |
+| Bed | 960 × 720 | 0.0038 | 0% | −0.007% |
+
+The revised check requires both room views to change, limits spill at the TV to mean absolute change below 1/255 and caps the absolute mean luminance change at 5%. These criteria were applied retrospectively to the same four captures. They pass. Restored frames match exactly. Nine programs compiled at warm-up, zero during timing. No additional calls, triangles or textures. No headset performance measurement.
+
+Run `node tools/rd/v78_lamp_test.js` and `python3 tools/rd/v78_lamp_check.py` from the root. To regenerate, build the app first and run `python3 tools/rd/v78_lamp_ab.py`. Retain the negative control if tuning the shade distribution. Inspect indirect light and wall spill before proposing an integration.

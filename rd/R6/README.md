@@ -1,4 +1,7 @@
 # R6 — Trees as geometry
+
+**v78 follow-up · 14 December 2026.** The [Grand Riad comparison](../v78-pass/tree-crowns/README.md) tested photographic orange and olive crowns in the garden. Keep the current trees. The original v70 prototype and its historical instructions follow.
+
 **Claude v75: sent back (claude_review_species.jpg, claude_review_palm.jpg). Module parked at rd/R6/18_rd_tree.js; requirements in CLAUDE_GRAPHICS_QUEUE.md.**
 **Result: candidate module, actual Three r128 + Builder regression passed (22 species/LOD combinations). Parked for visual and frame-cost acceptance: local WebGL2 unavailable, 0 scene renders.** Fresh v70 base f668832; branch rd-2-r6, no production or place edits.
 
