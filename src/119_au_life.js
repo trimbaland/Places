@@ -141,9 +141,9 @@ defineLoc({
     ['Charting the crossing',5,()=>{genWaterNormal();genWoodFine();genStucco();genFabric();genFoliage();genBark();genLabels();makeMaterials();auMaterials();}],
     ['Laying the teak deck',8,()=>{auHull();auPromenade();}],
     ['Lighting the Meridian Room',10,auSalon],
-    ['Making way across the Atlantic',4,auOcean]
+    ['Making way across the Atlantic',4,()=>{auOcean();auPacket();}]
   ],
-  start:auStart,spots:auSpots,tourDwell:21,
+  start:auStart,update:auPassage,spots:auSpots,tourDwell:21,
   seats:()=>[{id:'main',label:'The deckchair',spot:'au-chair'},{id:'velvet',label:'The velvet chair',spot:'au-club'}],
   walkHint:'Drag to look, tap the floor to walk. Tap the bell by the salon windows or the note on your table.',
   groupNames:{string:'Deck lamps',lanterns:'Salon lights',barlamps:'Bar lights'},

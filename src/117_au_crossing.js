@@ -81,7 +81,8 @@ function auRim() {
 }
 function auHull() {
   const M=AU.m,F=auFrame(),line=auRim(),shape=new THREE.Shape();
-  for(const [x,z] of line)shape.lineTo(x,-z);
+  shape.moveTo(line[0][0],-line[0][1]);
+  for(const [x,z] of line.slice(1))shape.lineTo(x,-z);
   shape.closePath();
   const g=new THREE.ShapeGeometry(shape),uv=g.attributes.uv;
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i)*.52,uv.getX(i));
@@ -109,7 +110,7 @@ function auHull() {
     beam('trim',-1.20,.024,.09);
   }
   // Two forward companionways, protective coamings and an extra boat deck above.
-  F.box('hull',0,1.96,9.34,16.86,3.96,.52);
+  F.box('hull',0,1.96,9.34,16.86,3.96,.54);
   F.box('ink',0,.22,9,16.84,.36,.16);
   for(const s of [-1,1]){
     F.box('wood',s*7.21,1.25,9.03,1.20,2.52,.19);
@@ -137,7 +138,7 @@ function auHull() {
     const at=y=>-.118*y;
     for (const [y,h,r,m] of [[.35,.7,2.19,'ink'],[3.79,6.25,1.86,'red'],[6.94,.16,1.88,'trim'],[7.82,1.62,1.87,'ink'],[8.65,.14,1.93,'ink']])
       o.cyl(m,0,y,at(y),r,h,40,r,-.118);
-    for(let j=1;j<5;j++)o.ring('ink',0,.68+1.22*j,at(.68+1.22*j),1.87,.026,false,40);
+    for(let j=1;j<5;j++)o.put('ink',new THREE.TorusGeometry(1.87,.023,4,36),0,.68+1.22*j,at(.68+1.22*j),PI/2-.118);
     for(const d of [-1,1])addRod(SB,M.ink,[d*1.68,11.24,(s===1?5.2:14)-1.48],[6.7*d,4.3,s===1?.1:7],.021,5);
     const v=auFrame(s*4.73,4.29,1.24,s*.42+PI);
     v.cyl('hull',0,.91,0,.31,1.83,20);
@@ -239,4 +240,35 @@ function auPromenade(){
   f.cyl('cream',0,1.25,.229,.013,.18,8);
   hitBox('Ship’s bell',4.96,1.52,-.66,.47,.81,.45,'auBell');
   colCirc(4.96,-.64,.20,'bell');
+}
+
+// A westbound packet, on a shallow diagonal. One vertex-colour batch and
+// one night window band. Motion slows near the horizon and never resets in view.
+function auPacket(){
+  const ship=AU.packet=new THREE.Group(), b=new Builder();
+  const steel=stdMat('auDistantHull',{vertexColors:true,roughness:.9,cast:false,receive:false},{key:'auFarDry',noWet:true});
+  const block=(m,x,y,w,h,d,z=0,sz=0)=>b.add(boxG(w,h,d),m==='far'?AU.m.far:steel,mtx(x,y,z,0,0,sz),m==='far'?{}:{color:col(m)});
+  const white=0xe3dad1,navy=0x233447;
+  block(navy,0,3,111,8,15);
+  block(navy,-54,5,9,6,14.54,0,-.26);block(navy,52,6,14,6,14.54,0,.20);
+  block(white,-2,8.3,86,3.8,14);
+  block(white,-4,11.4,73,3.2,13);
+  block(white,-14,14.43,41,3.2,12);
+  block(white,-25,17,16,2.5,13);
+  for(const [y,z,w] of [[8.3,7.05,80],[11.6,6.55,65],[14.8,6.05,25]]){
+    for(let i=0;i<w;i+=4)block('far',i-w/2+(y>13?-14:-3),y,2.54,.98,.26,z);
+  }
+  for(const x of [-12,8]){
+    block(0xa04227,x,17.2,6.1,12,6,0,-.126);
+    block(navy,x+.8,23.19,6.21,2.67,6.2,0,-.126);
+  }
+  for(const x of [-38,34]){
+    block(navy,x,20,.60,21,1);block(navy,x,26,8,.45,.49);
+    block('far',x,30.65,1.48,1.24,1.24);
+  }
+  b.build(ship,'auPacket');ship.position.set(-216,-12,-781);ship.rotation.y=-.25;scene.add(ship);
+}
+function auPassage() {
+  const t=ENV.time;
+  AU.packet.position.set(-216-1.83*t,-12,-781-3.16*t);
 }

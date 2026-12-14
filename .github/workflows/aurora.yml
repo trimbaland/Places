@@ -20,10 +20,19 @@ jobs:
           bash tools/build.sh
           python -m pip install -q playwright==1.57.0 pillow
           python -m playwright install chromium --only-shell
-      - run: python tools/aurora/trials.py
+      - run: python tools/aurora/trials.py views
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Aurora
           path: trial
+          retention-days: 7
+      - run: python tools/aurora/trials.py checks
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Checks
+          path: |
+            trial/report-checks.json
+            trial/depth.json
           retention-days: 7

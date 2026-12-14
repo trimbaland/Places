@@ -16,12 +16,12 @@ function auFrame(x = 0, y = 0, z = 0, yaw = 0) {
   return {
     put: (m, g, ...args) => put(g, resolve(m), ...args),
     box: (m, a, b, c, w, h, d, r, rx, ry, rz) =>
-      put(r ? roundBoxG(w, h, d, r, 2) : boxG(w, h, d), resolve(m), a, b, c, rx, ry, rz),
+      put(r ? roundBoxG(w, h, d, r, r < .03 ? 1 : 2) : boxG(w, h, d), resolve(m), a, b, c, rx, ry, rz),
     cyl: (m, a, b, c, r, h, n = 20, rb = r, rx, ry, rz) =>
       put(cylG(r, rb, h, n), resolve(m), a, b, c, rx, ry, rz),
     turn: (m, a, b, c, pts, n) => put(latheG(pts, n), resolve(m), a, b, c),
     ring: (m, a, b, c, r, t, face, seg = 32) =>
-      put(new THREE.TorusGeometry(r, t, 6, seg), resolve(m), a, b, c, face ? 0 : PI / 2),
+      put(new THREE.TorusGeometry(r, t, t < .03 ? 4 : 6, seg), resolve(m), a, b, c, face ? 0 : PI / 2),
     panel: (m, a, b, c, w, h, rx = 0, ry = 0, rz = 0) =>
       put(new THREE.PlaneGeometry(w, h), resolve(m), a, b, c, rx, ry, rz)
   };

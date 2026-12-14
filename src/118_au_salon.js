@@ -1,6 +1,6 @@
 // The Meridian Room. Open centre doors and a 2.4 m clear path between the two seating groups.
 function auPier(f,x){
-  f.box('burl',x,1.79,0,.47,3.59,.36);
+  f.box('burl',x,1.79,0,.45,3.59,.36);
   for(const s of [-1,1]){
     f.box('ink',x+s*.212,1.79,.194,.064,3.52,.065);
     f.box('trim',x+s*.172,1.81,.213,.019,3.4,.021);
@@ -10,25 +10,25 @@ function auPier(f,x){
   f.box('wood',x,2.15,.257,.315,.89,.086,.023);
   for(let i=-1;i<=1;i++){
     const h=.50-.126*Math.abs(i);
-    f.cyl('port',x+i*.096,2.06+h/2,.344,.048,h,10);
-    for(const y of [2.045,2.067+h])f.cyl('trim',x+i*.096,y,.344,.054,.033,10);
+    f.cyl('port',x+i*.113,2.06+h/2,.344,.048,h,10);
+    for(const y of [2.045,2.067+h])f.cyl('trim',x+i*.113,y,.344,.054,.033,10);
   }
   f.box('gold',x,1.94,.317,.318,.15,.143,.026);
 }
 function auWindow(f,x,w){
-  f.box('wood',x,.339,0,w,.68,.237);
+  f.box('wood',x,.339,0,w-.032,.68,.237);
   f.box('burl',x,.346,.127,w-.14,.485,.038);
-  f.box('wood',x,3.245,0,w,.775,.237);
+  f.box('wood',x,3.245,0,w-.032,.775,.237);
   f.box('ink',x,3.21,.127,w-.08,.477,.024);
   for(const y of [.102,.588,2.98,3.438])f.box('trim',x,y,.149,w-.12,.022,.012);
   for(const y of [.689,2.858]){
-    f.box('gold',x,y,0,w,.073,.312);
-    f.box('wood',x,y+.045,0,w,.036,.361);
+    f.box('gold',x,y,0,w-.019,.066,.312);
+    f.box('wood',x,y+.045,0,w-.021,.033,.361);
   }
   // Gilded fan motif over the glass.
   for(let i=-6;i<=6;i++) {
     const x1=i*w*.069;
-    f.box('gold',x+x1/2,3.208,.164,.018,Math.hypot(x1,.416),.016,0,0,0,-Math.atan2(x1,.416));
+    f.box('gold',x+x1*.575,3.239,.173,.014,Math.hypot(x1,.416)*.85,.016,0,0,0,-Math.atan2(x1,.416));
   }
   for(const side of [-1,1]){
     const k=x+side*w*.370;
@@ -42,7 +42,7 @@ function auSalon() {
   const f=auFrame();
   cover(-6,0,6,9,()=>3.59,.9);
   cover(-8.27,-1.01,8.27,9,()=>3.62,1.2);
-  f.box('wood',0,.011,4.51,11.88,.02,8.94);
+  f.box('wood',0,.011,4.51,11.88,.02,8.90);
   f.panel('rug',0,.030,3.688,10.12,6.66,-PI/2);
   // Recessed ceiling, concentric coves and a stepped fluted-glass pendant.
   f.box('cream',0,3.588,4.48,12.02,.07,9.03);
@@ -63,7 +63,7 @@ function auSalon() {
     for(const b of [-1,1])l.cyl('gold',0,y+b*h/2,0,r+.035,.041,n);
     for(let j=0;j<n;j++){
       const a=j*TAU/n;
-      l.cyl('trim',r*Math.sin(a),y,r*Math.cos(a),.016,h,6);
+      l.cyl('trim',r*Math.sin(a),y,r*Math.cos(a),.016,h-.016,6);
     }
   }
   l.cyl('ceiling',0,2.653,0,.352,.083,32);
@@ -88,7 +88,7 @@ function auSalon() {
     }
     for(const d of [1.73,4.59,7.45])auWindow(W,s*d,2.40);
     const b=auFrame(s*4.704,0,8.852,PI);
-    b.box('burl',0,1.782,0,2.48,3.564,.19);
+    b.box('burl',0,1.794,0,2.48,3.564,.19);
     b.box('ink',0,1.91,.135,1.32,1.91,.083);
     b.box('gold',0,1.91,.195,1.265,1.855,.043);
     b.panel(s===1?'poster0':'poster1',0,1.91,.227,1.16,1.74);
@@ -156,7 +156,7 @@ function auBar() {
       const x=(1.39+i*.094)*s;
       f.box('gold',x,2.02,.345,.042,2.355-i*.2,.14);
     }
-    f.box('burl',s*3.257,1.829,.342,.387,3.546,.49);
+    f.box('burl',s*3.257,1.817,.342,.387,3.546,.49);
     for(const j of [-1,0,1])f.cyl('trim',s*3.25+j*.105,1.931,.606,.031,2.887,8);
     for(let i=0;i<3;i++){
       const y=1.306+i*.589;
@@ -173,12 +173,12 @@ function auBar() {
     }
     PL[s===1?'auBackL':'auBackR']=[-s*2.292,2.18,7.62];pool(s*2.29,7.81,2.3,.88,3);
   }
-  f.box('ink',0,.556,1.73,6.08,1.078,.817,.095);
+  f.box('ink',0,.544,1.73,6.08,1.044,.817,.095);
   f.box('burl',0,.563,2.12,5.91,.912,.101,.04);
   for(let j=-28;j<=28;j++)f.cyl('gold',j*.102,.559,2.174,.016,.889,7);
   for(const y of [.12,.985])f.box('gold',0,y,2.177,5.956,.068,.053);
   f.box('bar',0,1.012,2.205,5.921,.031,.048);
-  f.box('gold',0,1.061,1.767,6.343,.069,1.076,.028);
+  f.box('gold',0,1.061,1.767,6.343,.064,1.076,.028);
   f.box('stone',0,1.121,1.767,6.354,.079,1.101,.032);
   f.cyl('gold',0,.229,2.375,.032,5.864,12,.032,0,0,PI/2);
   for(const x of [-2.79,-.93,.93,2.79])f.cyl('gold',x,.229,2.245,.021,.28,9,.021,PI/2);
