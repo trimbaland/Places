@@ -2,6 +2,7 @@
 """Actual v78 Exeter lamp A/B with fixed authored pose/exposure and clean QA room."""
 import base64,io,json,sys
 from pathlib import Path
+from v78_lamp_check import check
 from playwright.sync_api import sync_playwright
 from PIL import Image
 import numpy as np
@@ -42,8 +43,4 @@ with sync_playwright() as p:
    (OUT/'manifest.json').write_text(json.dumps(dict(status='partial',fit=fit,rows=rows,errors=errs),indent=2))
  pg.evaluate('rdLamp.dispose()');b.close()
 (OUT/'manifest.json').write_text(json.dumps(dict(status='complete' if not errs else 'errors',fit=fit,rows=rows,errors=errs),indent=2))
-assert not errs,errs
-assert all(r['metrics'][1]['mae']<=.25 and r['metrics'][3]['mae']<=.25 for r in rows),'off/restore parity'
-assert all(m['timedNew']==0 for r in rows for m in r['metrics']),'mid-test shader compile'
-
-assert all(r['metrics'][2]['pctOver3']>0 for r in rows),'inactive lamp comparison'
+print(check(json.loads((OUT/'manifest.json').read_text())))

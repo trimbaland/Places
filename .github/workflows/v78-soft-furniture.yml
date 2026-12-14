@@ -1,4 +1,4 @@
-name: v78 soft furniture after place load
+name: v78 soft furniture with the sofa in view
 on:
   push:
     branches: [rd-v78-realism-pass]
@@ -24,6 +24,7 @@ jobs:
           node-version: '22'
       - run: |
           node tools/rd/v78_soft_furniture_test.js
+          python tools/rd/v78_lamp_check.py
           python -m pip install playwright==1.57.0 pillow numpy
           python -m playwright install --with-deps chromium
           bash tools/build.sh
@@ -32,7 +33,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: soft-furniture-${{ matrix.place }}
-          path: rd/v78-pass/evidence/soft-furniture/${{ matrix.place }}
+          path: rd/v78-pass/evidence/soft-furniture-facing/${{ matrix.place }}
           retention-days: 14
           if-no-files-found: warn
   collect:
@@ -46,11 +47,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           pattern: soft-furniture-*
-          path: rd/v78-pass/evidence/soft-furniture
+          path: rd/v78-pass/evidence/soft-furniture-facing
       - run: |
           git config user.name 'places-rd[bot]'
           git config user.email 'places-rd[bot]@users.noreply.github.com'
-          git add -f rd/v78-pass/evidence/soft-furniture
+          git add -f rd/v78-pass/evidence/soft-furniture-facing
           git diff --cached --quiet && exit 0
           git commit -m 'Soft furniture evidence: inspect manifests and run conclusion'
           git pull --rebase origin rd-v78-realism-pass
