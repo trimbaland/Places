@@ -1,0 +1,24 @@
+name: Places XR pacing trial
+on:
+  push:
+    branches: [rd-v78-quest-stutter]
+    paths: ['.github/workflows/quest-pacing.yml', 'tools/rd/quest_pacing*.js', 'tools/rd/quest_trial.py']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          node tools/rd/quest_pacing_test.js
+          bash tools/build.sh
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+          python tools/rd/quest_trial.py

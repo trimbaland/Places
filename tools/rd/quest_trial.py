@@ -1,0 +1,64 @@
+"""Integration check of the opt-in pacing trial on a disposable QA page.
+Run bash tools/build.sh first. No edits to src or the packaged app.
+"""
+from pathlib import Path
+import json, tempfile
+from playwright.sync_api import sync_playwright
+root = Path(__file__).resolve().parents[2]
+here = Path(__file__).resolve().parent
+source = (root/'dist/bar-da-praia.html').read_text()
+anchor = '  swSnapshot();'
+assert source.count(anchor)==1 and source.count('async function boot() {')==1
+source = source.replace('async function boot() {', (here/'quest_pacing.js').read_text()+'\nasync function boot() {')
+source = source.replace(anchor,'  rdQuestInstall();\n'+anchor)
+# Preserve the pending VR arrival chosen by placeSwap in this test.
+mock = (here/'quest_route.js').read_text().replace('if(!XR.cur || XR.cur.id!==spot)',"if(LOC.id==='riad' && (!XR.cur || XR.cur.id!==spot))")
+def emit(k,x):
+    print(k,json.dumps(x,separators=(',',':')),flush=True)
+
+# Feed the actual in-app controller a fixed clock sequence. No draw or new
+# pose is requested during this separate logic test.
+TRACE="""()=>{
+  let t=0,first=null;const a=window.__rdQuest.requests;
+  for(let i=1;i<=128;i++){
+    const dt=(i%8===0?2:1)/72;t+=dt;XR.t+=dt;
+    xrStats(dt);xrFoveate(dt);
+    if(XR.fov>.25 && first===null)first=t;
+  }
+  return {first,requests:window.__rdQuest.requests-a,level:XR.session.renderState.baseLayer.fixedFoveation};
+}"""
+
+with tempfile.NamedTemporaryFile(mode='w',suffix='.html',dir=root/'dist',encoding='utf8') as temp, sync_playwright() as p:
+    temp.write(source)
+    temp.flush()
+    b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+    pg=b.new_context(viewport={'width':320,'height':160},is_mobile=True,has_touch=True,
+        user_agent='Mozilla/5.0 (Linux; Android 14; Quest 3S) AppleWebKit/537.36 OculusBrowser/QA Mobile').new_page()
+    errors=[]
+    pg.on('pageerror',lambda e:errors.append(str(e)[:320]))
+    pg.on('console',lambda m:emit('console',m.text[:320]) if m.type=='error' or 'frame skipped' in m.text else None)
+    pg.route('**/three.min.js',lambda r:r.fulfill(path=root/'vendor/three.min.js',content_type='application/javascript'))
+    pg.add_init_script(script=mock)
+    pg.goto(Path(temp.name).as_uri()+'?qa#riad')
+    pg.wait_for_function('window.__qa?.ready||window.__qaError',timeout=420000,polling=500)
+    assert not pg.evaluate('window.__qaError||null'),pg.evaluate('window.__qaError')
+    emit('ready',pg.evaluate('routeSim.prepare()'))
+    pg.evaluate('routeSim.strict=true')
+    for name,seat in [('riad','gr-seat'),('newyork','ny-terrace')]:
+        if name=='newyork':
+            swap=pg.evaluate('routeSim.route()')
+            emit('switch',swap)
+            assert swap['ok'] and not swap['expired'] and not swap['loading']
+            pending=pg.evaluate('({queued:__rdQuest.queued,seat:XR.pending?.spot?.id,level:XR.fov,oldStats:!!XR.st})')
+            emit('arrival',pending)
+            assert pending==dict(queued=1,seat=seat,level=.25,oldStats=False),pending
+        d=pg.evaluate('routeSim.probe()')
+        emit('scene',{k:v for k,v in d.items() if k!='rows'})
+        for row in d['rows']:emit('frame',row)
+        assert d['id']==name and d['seat']==seat and not d['warnings'] and not errors,errors
+        assert all(r['calls']>0 and r['gl']==0 for r in d['rows'])
+        assert all(r['error'] is not None and r['error']<.01 and not r['fresh'] for r in d['rows'] if r['phase'] in ('look','night'))
+        trace=pg.evaluate(TRACE)
+        emit('cadence',trace)
+        assert trace['requests']==1 and .9 < trace['first'] < 1.6 and trace['level']==.5,trace
+    b.close()
