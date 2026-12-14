@@ -1,0 +1,249 @@
+[
+  {
+    "type": "test (baseline)",
+    "run": 49411312517,
+    "job": 152087057309,
+    "code": "899b0ad2c62a6cfba92c0813e8f60c7d480b8c5c",
+    "synthetic": true,
+    "extra": [
+      {
+        "kind": "ready",
+        "hz": 72,
+        "quality": "standard",
+        "scale": 1
+      },
+      {
+        "kind": "clock",
+        "pageTicks": 3,
+        "headsetTicks": 0,
+        "pageSteps": 3,
+        "headsetSteps": 0
+      },
+      {
+        "kind": "ticks",
+        "pageTicks": 5,
+        "headsetTicks": 23,
+        "pageSteps": 5,
+        "headsetSteps": 23
+      },
+      {
+        "kind": "ticks",
+        "pageTicks": 142,
+        "headsetTicks": 47,
+        "pageSteps": 8,
+        "headsetSteps": 46
+      }
+    ],
+    "scenes": [
+      {
+        "id": "riad",
+        "seat": "gr-seat",
+        "programs": 84,
+        "expired": 0,
+        "depth": 24,
+        "warnings": false,
+        "renderer": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "frames": [
+          {"phase":"entry","degrees":0,"error":null,"calls":176,"triangles":428492,"fresh":0,"delta":0,"geos":111,"texs":101,"cap":4,"gl":0},
+          {"phase":"entry","degrees":0,"error":0,"calls":194,"triangles":429420,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":5,"gl":0},
+          {"phase":"entry","degrees":0,"error":0,"calls":194,"triangles":429420,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":6,"gl":0},
+          {"phase":"look","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":35,"error":0,"calls":182,"triangles":422156,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":90,"error":0,"calls":112,"triangles":403428,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":150,"error":0,"calls":100,"triangles":386280,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":180,"error":0,"calls":100,"triangles":397476,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":-120,"error":0,"calls":108,"triangles":401912,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":-60,"error":0,"calls":164,"triangles":417032,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":0,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":1,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":2,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":3,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":4,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":5,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":6,"gl":0},
+          {"phase":"night","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"night","degrees":90,"error":0,"calls":112,"triangles":403428,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"night","degrees":180,"error":0,"calls":100,"triangles":397476,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"night","degrees":-90,"error":0,"calls":126,"triangles":414096,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"night","degrees":0,"error":0,"calls":192,"triangles":428716,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0}
+        ],
+        "switch": {
+          "ok": true,
+          "expired": 0,
+          "loading": false
+        }
+      },
+      {
+        "id": "newyork",
+        "seat": "ny-terrace",
+        "programs": 186,
+        "expired": 0,
+        "depth": 24,
+        "warnings": false,
+        "renderer": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "frames": [
+          {"phase":"entry","degrees":0,"error":0,"calls":258,"triangles":2173220,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":null,"gl":0},
+          {"phase":"entry","degrees":0,"error":0,"calls":164,"triangles":2098912,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":1,"gl":0},
+          {"phase":"entry","degrees":0,"error":0,"calls":164,"triangles":2098912,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":2,"gl":0},
+          {"phase":"look","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":35,"error":0,"calls":234,"triangles":2128968,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":90,"error":0,"calls":308,"triangles":2203902,"fresh":0,"delta":0,"geos":217,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":150,"error":0,"calls":244,"triangles":2204678,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":180,"error":0,"calls":190,"triangles":2174892,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":-120,"error":0,"calls":154,"triangles":2100288,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":-60,"error":0,"calls":166,"triangles":2093796,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":0,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":1,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":2,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":3,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":4,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":5,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":6,"gl":0},
+          {"phase":"night","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"night","degrees":90,"error":0,"calls":308,"triangles":2203902,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"night","degrees":180,"error":0,"calls":190,"triangles":2174892,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"night","degrees":-90,"error":0,"calls":168,"triangles":2097556,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"night","degrees":0,"error":0,"calls":162,"triangles":2098208,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0}
+        ]
+      }
+    ]
+  },
+  {
+    "type": "test (trial)",
+    "run": 49411312517,
+    "job": 152087057712,
+    "code": "899b0ad2c62a6cfba92c0813e8f60c7d480b8c5c",
+    "synthetic": true,
+    "extra": [
+      {
+        "kind": "ready",
+        "hz": 72,
+        "quality": "standard",
+        "scale": 1
+      },
+      {
+        "kind": "clock",
+        "pageTicks": 3,
+        "headsetTicks": 0,
+        "pageSteps": 0,
+        "headsetSteps": 0
+      },
+      {
+        "kind": "ticks",
+        "pageTicks": 8,
+        "headsetTicks": 23,
+        "pageSteps": 0,
+        "headsetSteps": 23
+      },
+      {
+        "kind": "cadence",
+        "first": 1.1805555555555538,
+        "requests": 1,
+        "level": 0.5
+      },
+      {
+        "kind": "arrival",
+        "queued": 1,
+        "seat": "ny-terrace",
+        "level": 0.25,
+        "oldStats": false
+      },
+      {
+        "kind": "arrivalState",
+        "totals": null,
+        "last": 0,
+        "visit": null
+      },
+      {
+        "kind": "ticks",
+        "pageTicks": 158,
+        "headsetTicks": 47,
+        "pageSteps": 0,
+        "headsetSteps": 46
+      },
+      {
+        "kind": "cadence",
+        "first": 1.1805555555555538,
+        "requests": 1,
+        "level": 0.5
+      }
+    ],
+    "scenes": [
+      {
+        "id": "riad",
+        "seat": "gr-seat",
+        "programs": 84,
+        "expired": 0,
+        "depth": null,
+        "warnings": false,
+        "renderer": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "frames": [
+          {"phase":"entry","degrees":0,"error":null,"calls":176,"triangles":428524,"fresh":0,"delta":0,"geos":111,"texs":101,"cap":null,"gl":0},
+          {"phase":"entry","degrees":0,"error":0,"calls":194,"triangles":429452,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":1,"gl":0},
+          {"phase":"entry","degrees":0,"error":0,"calls":194,"triangles":429452,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":2,"gl":0},
+          {"phase":"look","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":35,"error":0,"calls":182,"triangles":422188,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":90,"error":0,"calls":112,"triangles":403460,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":150,"error":0,"calls":100,"triangles":386312,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":180,"error":0,"calls":100,"triangles":397508,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":-120,"error":0,"calls":108,"triangles":401944,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":-60,"error":0,"calls":164,"triangles":417064,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"look","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":0,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":1,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":2,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":3,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":4,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":5,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":6,"gl":0},
+          {"phase":"night","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"night","degrees":90,"error":0,"calls":112,"triangles":403460,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"night","degrees":180,"error":0,"calls":100,"triangles":397508,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"night","degrees":-90,"error":0,"calls":126,"triangles":414128,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0},
+          {"phase":"night","degrees":0,"error":0,"calls":192,"triangles":428748,"fresh":0,"delta":0,"geos":114,"texs":101,"cap":null,"gl":0}
+        ],
+        "switch": {
+          "ok": true,
+          "expired": 0,
+          "loading": false
+        }
+      },
+      {
+        "id": "newyork",
+        "seat": "ny-terrace",
+        "programs": 186,
+        "expired": 0,
+        "depth": 24,
+        "warnings": false,
+        "renderer": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "frames": [
+          {"phase":"entry","degrees":0,"error":0,"calls":254,"triangles":2172132,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":null,"gl":0},
+          {"phase":"entry","degrees":0,"error":0,"calls":156,"triangles":2098180,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":1,"gl":0},
+          {"phase":"entry","degrees":0,"error":0,"calls":156,"triangles":2098180,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":2,"gl":0},
+          {"phase":"look","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":35,"error":0,"calls":234,"triangles":2128312,"fresh":0,"delta":0,"geos":213,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":90,"error":0,"calls":308,"triangles":2203246,"fresh":0,"delta":0,"geos":217,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":150,"error":0,"calls":244,"triangles":2204022,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":180,"error":0,"calls":192,"triangles":2174664,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":-120,"error":0,"calls":158,"triangles":2100064,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":-60,"error":0,"calls":162,"triangles":2092708,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"look","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":0,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":1,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":2,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":3,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":4,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":5,"gl":0},
+          {"phase":"probe","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":6,"gl":0},
+          {"phase":"night","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"night","degrees":90,"error":0,"calls":308,"triangles":2203246,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"night","degrees":180,"error":0,"calls":192,"triangles":2174664,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"night","degrees":-90,"error":0,"calls":168,"triangles":2096900,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0},
+          {"phase":"night","degrees":0,"error":0,"calls":154,"triangles":2097476,"fresh":0,"delta":0,"geos":219,"texs":102,"cap":null,"gl":0}
+        ]
+      }
+    ]
+  }
+]

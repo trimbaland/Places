@@ -1,0 +1,134 @@
+{
+  "synthetic": true,
+  "traces": [
+    {
+      "hz": 72,
+      "period": 0,
+      "frames": 1440,
+      "fps": 72,
+      "latePct": 0,
+      "first": null,
+      "final": 0,
+      "trialFirst": null,
+      "trialFinal": 0
+    },
+    {
+      "hz": 72,
+      "period": 24,
+      "frames": 1383,
+      "fps": 69.15,
+      "latePct": 4.12,
+      "first": null,
+      "final": 0.25,
+      "trialFirst": null,
+      "trialFinal": 0.25
+    },
+    {
+      "hz": 72,
+      "period": 8,
+      "frames": 1280,
+      "fps": 64,
+      "latePct": 12.5,
+      "first": null,
+      "final": 0.25,
+      "trialFirst": 1,
+      "trialFinal": 0.5
+    },
+    {
+      "hz": 72,
+      "period": 4,
+      "frames": 1152,
+      "fps": 57.6,
+      "latePct": 25,
+      "first": 1.014,
+      "final": 0.5,
+      "trialFirst": 1,
+      "trialFinal": 0.5
+    },
+    {
+      "hz": 72,
+      "period": 1,
+      "frames": 720,
+      "fps": 36,
+      "latePct": 100,
+      "first": 0.806,
+      "final": 0.5,
+      "trialFirst": 0.806,
+      "trialFinal": 0.5
+    },
+    {
+      "hz": 90,
+      "period": 0,
+      "frames": 1800,
+      "fps": 90,
+      "latePct": 0,
+      "first": null,
+      "final": 0,
+      "trialFirst": null,
+      "trialFinal": 0
+    },
+    {
+      "hz": 90,
+      "period": 24,
+      "frames": 1728,
+      "fps": 86.4,
+      "latePct": 4.17,
+      "first": null,
+      "final": 0.25,
+      "trialFirst": null,
+      "trialFinal": 0.25
+    },
+    {
+      "hz": 90,
+      "period": 8,
+      "frames": 1600,
+      "fps": 80,
+      "latePct": 12.5,
+      "first": null,
+      "final": 0.25,
+      "trialFirst": 1,
+      "trialFinal": 0.5
+    },
+    {
+      "hz": 90,
+      "period": 4,
+      "frames": 1440,
+      "fps": 72,
+      "latePct": 25,
+      "first": 0.956,
+      "final": 0.5,
+      "trialFirst": 0.956,
+      "trialFinal": 0.5
+    },
+    {
+      "hz": 90,
+      "period": 1,
+      "frames": 900,
+      "fps": 45,
+      "latePct": 100,
+      "first": 0.778,
+      "final": 0.5,
+      "trialFirst": 0.778,
+      "trialFinal": 0.5
+    }
+  ],
+  "clocks": [
+    {
+      "trial": false,
+      "steps": 144,
+      "last": 2006.944,
+      "ignoredPage": 0
+    },
+    {
+      "trial": true,
+      "steps": 72,
+      "last": 2000,
+      "ignoredPage": 72
+    }
+  ],
+  "strictSwap": {
+    "original": "inactive frame",
+    "trial": "ny-terrace"
+  },
+  "logging": "pass"
+}

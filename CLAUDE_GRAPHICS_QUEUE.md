@@ -2,6 +2,8 @@
 Base: main v75 (Claude). ChatGPT: start new work from this main; port named files only, never merge stale branches; keep `rd/R3/source` off main.
 Ollie's device and listening tests are one page, **Places Lab** (artifact `aa0c6fb1-a470-445c-9cb0-6d5a44a4fa10`, https://claude.ai/artifact/MzuMuEN8FaainpwWEfV991, built by `python3 tools/lab/build_lab.py` → `dist/lab.html`). Every answer saves to its db (`answers/<id>`); Places itself now saves every Performance test report (`perf/`) and a passive headset frame-rate summary per visit (`smooth/`) to its own db (`src/18_lab_log.js`). Claude reads both with db_list; nobody copies anything.
 
+**R1 update · 14 December · Ready for log review.** Start with [the Quest 3S Riad to New York investigation](rd/quest/README.md). Inspect the existing Places `smooth` records first. The timing trial is opt-in on `rd-v78-quest-stutter` and has no measured headset result. Keep production unchanged pending device evidence.
+
 | Workstream | Verdict (v75) | Integrated | Next, and who |
 |---|---|---|---|
 | R1 device probe | **Live since v69; now self-reporting** | v75: reports save to Places' db automatically; headset visits log fps/late/worst/edge detail/calls per place | Ollie: Lab item 1 (Santorini, Lyngen, Eiffel in the headset; Santorini on the phone). Claude: read `perf/` and `smooth/`, then decide surface depth (R5/P5), beams, sea reflections, anisotropy. ChatGPT: nothing. |
