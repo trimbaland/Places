@@ -1,0 +1,1723 @@
+{
+  "status": "complete",
+  "errors": [],
+  "pairs": [
+    {
+      "view": "arch",
+      "width": 960,
+      "height": 720,
+      "pose": {
+        "hour": 14,
+        "el": 61.72500516556204,
+        "turnDown": 0,
+        "exposure": 0.5804499999999999,
+        "pos": [
+          0,
+          1.62,
+          -12.05
+        ],
+        "q": [
+          0.016576079148636413,
+          0,
+          0,
+          0.9998626073616605
+        ],
+        "fov": 36
+      },
+      "original": {
+        "calls": 51,
+        "triangles": 128253,
+        "programs": 83,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 1,
+        "finishMs": 5,
+        "path": "arch-14-960-original.webp",
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "pilot": {
+        "calls": 52,
+        "triangles": 138339,
+        "programs": 85,
+        "warmNew": 2,
+        "timedNew": 0,
+        "samples": 1,
+        "finishMs": 2.5,
+        "path": "arch-14-960-pilot.webp",
+        "mae": 12.42070198059082,
+        "pctOver3": 27.996961805555554,
+        "peak": 241
+      },
+      "restore": {
+        "calls": 51,
+        "triangles": 128253,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "visibleChange": true,
+      "callDelta": 1
+    },
+    {
+      "view": "salon",
+      "width": 960,
+      "height": 720,
+      "pose": {
+        "hour": 14,
+        "el": 61.72500516556204,
+        "turnDown": 0,
+        "exposure": 0.5804499999999999,
+        "pos": [
+          0,
+          1.6,
+          -8
+        ],
+        "q": [
+          -0.0024999765628784137,
+          0,
+          0,
+          0.9999968750537098
+        ],
+        "fov": 36
+      },
+      "original": {
+        "calls": 62,
+        "triangles": 202322,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "salon-14-960-original.webp",
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "pilot": {
+        "calls": 63,
+        "triangles": 212408,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "salon-14-960-pilot.webp",
+        "mae": 1.5623047351837158,
+        "pctOver3": 6.186197916666666,
+        "peak": 207
+      },
+      "restore": {
+        "calls": 62,
+        "triangles": 202322,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "visibleChange": true,
+      "callDelta": 1
+    },
+    {
+      "view": "arch",
+      "width": 412,
+      "height": 860,
+      "pose": {
+        "hour": 14,
+        "el": 61.72500516556204,
+        "turnDown": 0,
+        "exposure": 0.5804499999999999,
+        "pos": [
+          0,
+          1.62,
+          -12.05
+        ],
+        "q": [
+          0.016576079148636413,
+          0,
+          0,
+          0.9998626073616605
+        ],
+        "fov": 72
+      },
+      "original": {
+        "calls": 51,
+        "triangles": 128253,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 1,
+        "finishMs": 4.600000000005821,
+        "path": "arch-14-412-original.webp",
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "pilot": {
+        "calls": 52,
+        "triangles": 138339,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 1,
+        "finishMs": 1.3999999999941792,
+        "path": "arch-14-412-pilot.webp",
+        "mae": 4.12481164932251,
+        "pctOver3": 10.119948069541657,
+        "peak": 224
+      },
+      "restore": {
+        "calls": 51,
+        "triangles": 128253,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "visibleChange": true,
+      "callDelta": 1
+    },
+    {
+      "view": "salon",
+      "width": 412,
+      "height": 860,
+      "pose": {
+        "hour": 14,
+        "el": 61.72500516556204,
+        "turnDown": 0,
+        "exposure": 0.5804499999999999,
+        "pos": [
+          0,
+          1.6,
+          -8
+        ],
+        "q": [
+          -0.0024999765628784137,
+          0,
+          0,
+          0.9999968750537098
+        ],
+        "fov": 72
+      },
+      "original": {
+        "calls": 62,
+        "triangles": 202322,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "salon-14-412-original.webp",
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "pilot": {
+        "calls": 63,
+        "triangles": 212408,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "salon-14-412-pilot.webp",
+        "mae": 0.24013791978359222,
+        "pctOver3": 1.222341386317453,
+        "peak": 134
+      },
+      "restore": {
+        "calls": 62,
+        "triangles": 202322,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "visibleChange": true,
+      "callDelta": 1
+    },
+    {
+      "view": "arch",
+      "width": 960,
+      "height": 720,
+      "pose": {
+        "hour": 21,
+        "el": -15.415593094136447,
+        "turnDown": 1,
+        "exposure": 2.0769,
+        "pos": [
+          0,
+          1.62,
+          -12.05
+        ],
+        "q": [
+          0.016576079148636413,
+          0,
+          0,
+          0.9998626073616605
+        ],
+        "fov": 36
+      },
+      "original": {
+        "calls": 51,
+        "triangles": 128253,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "arch-21-960-original.webp",
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "pilot": {
+        "calls": 52,
+        "triangles": 138339,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "arch-21-960-pilot.webp",
+        "mae": 2.644778251647949,
+        "pctOver3": 17.47554976851852,
+        "peak": 231
+      },
+      "restore": {
+        "calls": 51,
+        "triangles": 128253,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "visibleChange": true,
+      "callDelta": 1
+    },
+    {
+      "view": "salon",
+      "width": 960,
+      "height": 720,
+      "pose": {
+        "hour": 21,
+        "el": -15.415593094136447,
+        "turnDown": 1,
+        "exposure": 2.0769,
+        "pos": [
+          0,
+          1.6,
+          -8
+        ],
+        "q": [
+          -0.0024999765628784137,
+          0,
+          0,
+          0.9999968750537098
+        ],
+        "fov": 36
+      },
+      "original": {
+        "calls": 62,
+        "triangles": 202322,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "salon-21-960-original.webp",
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "pilot": {
+        "calls": 63,
+        "triangles": 212408,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "salon-21-960-pilot.webp",
+        "mae": 0.647677481174469,
+        "pctOver3": 4.341145833333333,
+        "peak": 146
+      },
+      "restore": {
+        "calls": 62,
+        "triangles": 202322,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "visibleChange": true,
+      "callDelta": 1
+    },
+    {
+      "view": "arch",
+      "width": 412,
+      "height": 860,
+      "pose": {
+        "hour": 21,
+        "el": -15.415593094136447,
+        "turnDown": 1,
+        "exposure": 2.0769,
+        "pos": [
+          0,
+          1.62,
+          -12.05
+        ],
+        "q": [
+          0.016576079148636413,
+          0,
+          0,
+          0.9998626073616605
+        ],
+        "fov": 72
+      },
+      "original": {
+        "calls": 51,
+        "triangles": 128253,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "arch-21-412-original.webp",
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "pilot": {
+        "calls": 52,
+        "triangles": 138339,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "arch-21-412-pilot.webp",
+        "mae": 1.1664869785308838,
+        "pctOver3": 7.545439151049899,
+        "peak": 129
+      },
+      "restore": {
+        "calls": 51,
+        "triangles": 128253,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "visibleChange": true,
+      "callDelta": 1
+    },
+    {
+      "view": "salon",
+      "width": 412,
+      "height": 860,
+      "pose": {
+        "hour": 21,
+        "el": -15.415593094136447,
+        "turnDown": 1,
+        "exposure": 2.0769,
+        "pos": [
+          0,
+          1.6,
+          -8
+        ],
+        "q": [
+          -0.0024999765628784137,
+          0,
+          0,
+          0.9999968750537098
+        ],
+        "fov": 72
+      },
+      "original": {
+        "calls": 62,
+        "triangles": 202322,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "salon-21-412-original.webp",
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "pilot": {
+        "calls": 63,
+        "triangles": 212408,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "path": "salon-21-412-pilot.webp",
+        "mae": 0.0843973457813263,
+        "pctOver3": 0.7315421088281779,
+        "peak": 42
+      },
+      "restore": {
+        "calls": 62,
+        "triangles": 202322,
+        "programs": 85,
+        "warmNew": 0,
+        "timedNew": 0,
+        "samples": 0,
+        "finishMs": null,
+        "mae": 0.0,
+        "pctOver3": 0.0,
+        "peak": 0
+      },
+      "visibleChange": true,
+      "callDelta": 1
+    }
+  ],
+  "sheets": [
+    {
+      "species": "olive",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 5,
+      "rad": 0.423,
+      "r6": {
+        "path": "olive-960-5-0-r6.webp",
+        "calls": 2,
+        "triangles": 1930,
+        "pixels": 205480,
+        "fill": 0.34338235294117647,
+        "clipped": true
+      },
+      "live": {
+        "path": "olive-960-5-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 232676,
+        "fill": 0.4934510781968409,
+        "clipped": true
+      },
+      "prior": {
+        "path": "olive-960-5-0-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 224230,
+        "fill": 0.4239225168780639,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-960-5-0-pilot.webp",
+        "calls": 2,
+        "triangles": 874,
+        "pixels": 185593,
+        "fill": 0.42222449722449723,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 15,
+      "rad": 0.423,
+      "r6": {
+        "path": "olive-960-15-0-r6.webp",
+        "calls": 2,
+        "triangles": 1930,
+        "pixels": 21152,
+        "fill": 0.34354393373396136,
+        "clipped": false
+      },
+      "live": {
+        "path": "olive-960-15-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 23726,
+        "fill": 0.5622274881516588,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-960-15-0-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 22248,
+        "fill": 0.432293791897406,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-960-15-0-pilot.webp",
+        "calls": 2,
+        "triangles": 874,
+        "pixels": 19224,
+        "fill": 0.442276722035614,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 40,
+      "rad": 0.423,
+      "r6": {
+        "path": "olive-960-40-0-r6.webp",
+        "calls": 2,
+        "triangles": 544,
+        "pixels": 2057,
+        "fill": 0.29928706532809546,
+        "clipped": false
+      },
+      "live": {
+        "path": "olive-960-40-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 3276,
+        "fill": 0.5833333333333334,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-960-40-0-prior.webp",
+        "calls": 2,
+        "triangles": 476,
+        "pixels": 3196,
+        "fill": 0.4146341463414634,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-960-40-0-pilot.webp",
+        "calls": 2,
+        "triangles": 280,
+        "pixels": 2805,
+        "fill": 0.43327154772937904,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 15,
+      "rad": 2.415,
+      "r6": {
+        "path": "olive-960-15-2-r6.webp",
+        "calls": 2,
+        "triangles": 1930,
+        "pixels": 19772,
+        "fill": 0.35203418499065253,
+        "clipped": false
+      },
+      "live": {
+        "path": "olive-960-15-2-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 24961,
+        "fill": 0.5714514652014652,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-960-15-2-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 22906,
+        "fill": 0.43062866596480676,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-960-15-2-pilot.webp",
+        "calls": 2,
+        "triangles": 874,
+        "pixels": 18902,
+        "fill": 0.4287042707128439,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 15,
+      "rad": 4.61,
+      "r6": {
+        "path": "olive-960-15-4-r6.webp",
+        "calls": 2,
+        "triangles": 1930,
+        "pixels": 21579,
+        "fill": 0.33333848245180425,
+        "clipped": false
+      },
+      "live": {
+        "path": "olive-960-15-4-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 23766,
+        "fill": 0.5577302168403266,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-960-15-4-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 21028,
+        "fill": 0.4507416616650947,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-960-15-4-pilot.webp",
+        "calls": 2,
+        "triangles": 874,
+        "pixels": 20082,
+        "fill": 0.4364703325364051,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 5,
+      "rad": 0.423,
+      "r6": {
+        "path": "olive-412-5-0-r6.webp",
+        "calls": 2,
+        "triangles": 1930,
+        "pixels": 61661,
+        "fill": 0.35381234363882574,
+        "clipped": true
+      },
+      "live": {
+        "path": "olive-412-5-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 67029,
+        "fill": 0.4942777081336185,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-412-5-0-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 63969,
+        "fill": 0.4363208512379783,
+        "clipped": true
+      },
+      "pilot": {
+        "path": "olive-412-5-0-pilot.webp",
+        "calls": 2,
+        "triangles": 874,
+        "pixels": 53020,
+        "fill": 0.4219053378743992,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 15,
+      "rad": 0.423,
+      "r6": {
+        "path": "olive-412-15-0-r6.webp",
+        "calls": 2,
+        "triangles": 1930,
+        "pixels": 6138,
+        "fill": 0.3479591836734694,
+        "clipped": false
+      },
+      "live": {
+        "path": "olive-412-15-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 6757,
+        "fill": 0.5857316227461858,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-412-15-0-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 6365,
+        "fill": 0.43896551724137933,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-412-15-0-pilot.webp",
+        "calls": 2,
+        "triangles": 874,
+        "pixels": 5534,
+        "fill": 0.4534578826614225,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 40,
+      "rad": 0.423,
+      "r6": {
+        "path": "olive-412-40-0-r6.webp",
+        "calls": 2,
+        "triangles": 544,
+        "pixels": 625,
+        "fill": 0.33967391304347827,
+        "clipped": false
+      },
+      "live": {
+        "path": "olive-412-40-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 918,
+        "fill": 0.5892169448010269,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-412-40-0-prior.webp",
+        "calls": 2,
+        "triangles": 476,
+        "pixels": 954,
+        "fill": 0.43363636363636365,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-412-40-0-pilot.webp",
+        "calls": 2,
+        "triangles": 280,
+        "pixels": 813,
+        "fill": 0.43993506493506496,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 15,
+      "rad": 2.415,
+      "r6": {
+        "path": "olive-412-15-2-r6.webp",
+        "calls": 2,
+        "triangles": 1930,
+        "pixels": 5716,
+        "fill": 0.35441468253968256,
+        "clipped": false
+      },
+      "live": {
+        "path": "olive-412-15-2-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 7155,
+        "fill": 0.5915178571428571,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-412-15-2-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 6600,
+        "fill": 0.4376657824933687,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-412-15-2-pilot.webp",
+        "calls": 2,
+        "triangles": 874,
+        "pixels": 5436,
+        "fill": 0.4533778148457048,
+        "clipped": false
+      }
+    },
+    {
+      "species": "olive",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 15,
+      "rad": 4.61,
+      "r6": {
+        "path": "olive-412-15-4-r6.webp",
+        "calls": 2,
+        "triangles": 1930,
+        "pixels": 6256,
+        "fill": 0.3397230518598968,
+        "clipped": false
+      },
+      "live": {
+        "path": "olive-412-15-4-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 6758,
+        "fill": 0.5692385444743935,
+        "clipped": false
+      },
+      "prior": {
+        "path": "olive-412-15-4-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 6025,
+        "fill": 0.4595728451563692,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "olive-412-15-4-pilot.webp",
+        "calls": 2,
+        "triangles": 874,
+        "pixels": 5778,
+        "fill": 0.44073226544622424,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 5,
+      "rad": 0.423,
+      "r6": {
+        "path": "orange-960-5-0-r6.webp",
+        "calls": 2,
+        "triangles": 1968,
+        "pixels": 139986,
+        "fill": 0.29362682171713356,
+        "clipped": true
+      },
+      "live": {
+        "path": "orange-960-5-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 153045,
+        "fill": 0.42932884494003787,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-960-5-0-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 201215,
+        "fill": 0.5360587169650469,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-960-5-0-pilot.webp",
+        "calls": 2,
+        "triangles": 1274,
+        "pixels": 161464,
+        "fill": 0.4718961889174655,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 15,
+      "rad": 0.423,
+      "r6": {
+        "path": "orange-960-15-0-r6.webp",
+        "calls": 2,
+        "triangles": 1968,
+        "pixels": 14981,
+        "fill": 0.3021276595744681,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-960-15-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 16101,
+        "fill": 0.4531153261664884,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-960-15-0-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 21309,
+        "fill": 0.5405631659056317,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-960-15-0-pilot.webp",
+        "calls": 2,
+        "triangles": 1274,
+        "pixels": 17072,
+        "fill": 0.4731576175826612,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 40,
+      "rad": 0.423,
+      "r6": {
+        "path": "orange-960-40-0-r6.webp",
+        "calls": 2,
+        "triangles": 584,
+        "pixels": 1518,
+        "fill": 0.30481927710843376,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-960-40-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 2247,
+        "fill": 0.4623456790123457,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-960-40-0-prior.webp",
+        "calls": 2,
+        "triangles": 476,
+        "pixels": 3046,
+        "fill": 0.5168844391651112,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-960-40-0-pilot.webp",
+        "calls": 2,
+        "triangles": 560,
+        "pixels": 2530,
+        "fill": 0.5337552742616034,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 15,
+      "rad": 2.415,
+      "r6": {
+        "path": "orange-960-15-2-r6.webp",
+        "calls": 2,
+        "triangles": 1968,
+        "pixels": 14105,
+        "fill": 0.3064971751412429,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-960-15-2-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 16683,
+        "fill": 0.4487089833243679,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-960-15-2-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 21401,
+        "fill": 0.5320720003977922,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-960-15-2-pilot.webp",
+        "calls": 2,
+        "triangles": 1274,
+        "pixels": 17444,
+        "fill": 0.48477100933748335,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 15,
+      "rad": 4.61,
+      "r6": {
+        "path": "orange-960-15-4-r6.webp",
+        "calls": 2,
+        "triangles": 1968,
+        "pixels": 14232,
+        "fill": 0.28491351697629724,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-960-15-4-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 16114,
+        "fill": 0.45071604385768627,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-960-15-4-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 21151,
+        "fill": 0.5330930537352556,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-960-15-4-pilot.webp",
+        "calls": 2,
+        "triangles": 1274,
+        "pixels": 16698,
+        "fill": 0.504060132218432,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 5,
+      "rad": 0.423,
+      "r6": {
+        "path": "orange-412-5-0-r6.webp",
+        "calls": 2,
+        "triangles": 1968,
+        "pixels": 42737,
+        "fill": 0.28575918050763593,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-412-5-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 44108,
+        "fill": 0.4360221431395809,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-412-5-0-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 57558,
+        "fill": 0.5374982490544894,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-412-5-0-pilot.webp",
+        "calls": 2,
+        "triangles": 1274,
+        "pixels": 46201,
+        "fill": 0.4751869336706882,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 15,
+      "rad": 0.423,
+      "r6": {
+        "path": "orange-412-15-0-r6.webp",
+        "calls": 2,
+        "triangles": 1968,
+        "pixels": 4425,
+        "fill": 0.3107880320269701,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-412-15-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 4597,
+        "fill": 0.45550931430836306,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-412-15-0-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 6111,
+        "fill": 0.5497975708502024,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-412-15-0-pilot.webp",
+        "calls": 2,
+        "triangles": 1274,
+        "pixels": 4899,
+        "fill": 0.4764173879218127,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 40,
+      "rad": 0.423,
+      "r6": {
+        "path": "orange-412-40-0-r6.webp",
+        "calls": 2,
+        "triangles": 584,
+        "pixels": 454,
+        "fill": 0.31267217630853994,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-412-40-0-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 631,
+        "fill": 0.4481534090909091,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-412-40-0-prior.webp",
+        "calls": 2,
+        "triangles": 476,
+        "pixels": 883,
+        "fill": 0.52811004784689,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-412-40-0-pilot.webp",
+        "calls": 2,
+        "triangles": 560,
+        "pixels": 734,
+        "fill": 0.5334302325581395,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 15,
+      "rad": 2.415,
+      "r6": {
+        "path": "orange-412-15-2-r6.webp",
+        "calls": 2,
+        "triangles": 1968,
+        "pixels": 4153,
+        "fill": 0.3114360704911886,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-412-15-2-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 4811,
+        "fill": 0.45688509021842355,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-412-15-2-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 6143,
+        "fill": 0.542284604519774,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-412-15-2-pilot.webp",
+        "calls": 2,
+        "triangles": 1274,
+        "pixels": 5018,
+        "fill": 0.4860990022280345,
+        "clipped": false
+      }
+    },
+    {
+      "species": "orange",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 15,
+      "rad": 4.61,
+      "r6": {
+        "path": "orange-412-15-4-r6.webp",
+        "calls": 2,
+        "triangles": 1968,
+        "pixels": 4182,
+        "fill": 0.29782082324455206,
+        "clipped": false
+      },
+      "live": {
+        "path": "orange-412-15-4-live.webp",
+        "calls": 1,
+        "triangles": 6,
+        "pixels": 4621,
+        "fill": 0.45397386776697124,
+        "clipped": false
+      },
+      "prior": {
+        "path": "orange-412-15-4-prior.webp",
+        "calls": 2,
+        "triangles": 1356,
+        "pixels": 6071,
+        "fill": 0.5340429275158339,
+        "clipped": false
+      },
+      "pilot": {
+        "path": "orange-412-15-4-pilot.webp",
+        "calls": 2,
+        "triangles": 1274,
+        "pixels": 4790,
+        "fill": 0.5107154280840175,
+        "clipped": false
+      }
+    }
+  ],
+  "motion": [
+    {
+      "species": "olive",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 15,
+      "crop": 320,
+      "ss": 3,
+      "live": {
+        "hot": 4809,
+        "mean": 1.1018803119659424
+      },
+      "prior": {
+        "hot": 6731,
+        "mean": 1.2223798036575317
+      },
+      "pilot": {
+        "hot": 6293,
+        "mean": 1.0740643739700317
+      }
+    },
+    {
+      "species": "olive",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 40,
+      "crop": 144,
+      "ss": 3,
+      "live": {
+        "hot": 886,
+        "mean": 0.8900890350341797
+      },
+      "prior": {
+        "hot": 1135,
+        "mean": 1.0068246126174927
+      },
+      "pilot": {
+        "hot": 1177,
+        "mean": 0.9413599967956543
+      }
+    },
+    {
+      "species": "orange",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 15,
+      "crop": 320,
+      "ss": 3,
+      "live": {
+        "hot": 3958,
+        "mean": 0.7682787179946899
+      },
+      "prior": {
+        "hot": 9432,
+        "mean": 1.4295547008514404
+      },
+      "pilot": {
+        "hot": 7320,
+        "mean": 1.102424144744873
+      }
+    },
+    {
+      "species": "orange",
+      "width": 960,
+      "height": 720,
+      "fov": 36,
+      "range": 40,
+      "crop": 144,
+      "ss": 3,
+      "live": {
+        "hot": 972,
+        "mean": 0.7754689455032349
+      },
+      "prior": {
+        "hot": 1532,
+        "mean": 1.1798521280288696
+      },
+      "pilot": {
+        "hot": 1347,
+        "mean": 0.9789448380470276
+      }
+    },
+    {
+      "species": "olive",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 15,
+      "crop": 320,
+      "ss": 3,
+      "live": {
+        "hot": 1743,
+        "mean": 0.35518792271614075
+      },
+      "prior": {
+        "hot": 1913,
+        "mean": 0.34886491298675537
+      },
+      "pilot": {
+        "hot": 1710,
+        "mean": 0.3115391135215759
+      }
+    },
+    {
+      "species": "olive",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 40,
+      "crop": 144,
+      "ss": 3,
+      "live": {
+        "hot": 278,
+        "mean": 0.26072296500205994
+      },
+      "prior": {
+        "hot": 367,
+        "mean": 0.3110392093658447
+      },
+      "pilot": {
+        "hot": 353,
+        "mean": 0.2857978641986847
+      }
+    },
+    {
+      "species": "orange",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 15,
+      "crop": 320,
+      "ss": 3,
+      "live": {
+        "hot": 1752,
+        "mean": 0.29511430859565735
+      },
+      "prior": {
+        "hot": 2579,
+        "mean": 0.4031241536140442
+      },
+      "pilot": {
+        "hot": 2356,
+        "mean": 0.34533005952835083
+      }
+    },
+    {
+      "species": "orange",
+      "width": 412,
+      "height": 860,
+      "fov": 72,
+      "range": 40,
+      "crop": 144,
+      "ss": 3,
+      "live": {
+        "hot": 284,
+        "mean": 0.24047884345054626
+      },
+      "prior": {
+        "hot": 439,
+        "mean": 0.35594305396080017
+      },
+      "pilot": {
+        "hot": 439,
+        "mean": 0.32236504554748535
+      }
+    }
+  ],
+  "gpu": {
+    "msaa": 4,
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "install": {
+    "trees": [
+      {
+        "species": "olive",
+        "x": -7.499999761581421,
+        "y": -0.030000021681189537,
+        "z": -18,
+        "h": 6.119544794782996,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "near",
+        "seed": 1350,
+        "triangles": 874,
+        "fruits": 0,
+        "clusters": 60,
+        "sx": 0.8308398375570557,
+        "sz": 1
+      },
+      {
+        "species": "olive",
+        "x": 7.799999952316284,
+        "y": -0.02999991364777088,
+        "z": -22,
+        "h": 6.177040280774236,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 9978,
+        "triangles": 280,
+        "fruits": 0,
+        "clusters": 24,
+        "sx": 0.6544970300695437,
+        "sz": 1
+      },
+      {
+        "species": "olive",
+        "x": -8.200000047683716,
+        "y": -0.030000105500221252,
+        "z": -28,
+        "h": 6.307432070374489,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 18606,
+        "triangles": 280,
+        "fruits": 0,
+        "clusters": 24,
+        "sx": 0.6322523159285046,
+        "sz": 1
+      },
+      {
+        "species": "olive",
+        "x": 6.5,
+        "y": -0.029999954625964165,
+        "z": -31.000000953674316,
+        "h": 5.509828312322497,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 27234,
+        "triangles": 280,
+        "fruits": 0,
+        "clusters": 24,
+        "sx": 1,
+        "sz": 0.9762104655977456
+      },
+      {
+        "species": "orange",
+        "x": -2.699999988079071,
+        "y": -0.030000008642673492,
+        "z": -17.399999618530273,
+        "h": 3.0027451887726784,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "near",
+        "seed": 1297,
+        "triangles": 1274,
+        "fruits": 28,
+        "clusters": 60,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": -2.699999988079071,
+        "y": -0.030000045895576477,
+        "z": -20.300000190734863,
+        "h": 3.1955695897340775,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "near",
+        "seed": 9925,
+        "triangles": 1274,
+        "fruits": 28,
+        "clusters": 60,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": -2.699999988079071,
+        "y": -0.02999996580183506,
+        "z": -23.199999809265137,
+        "h": 3.10928868688643,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 18553,
+        "triangles": 560,
+        "fruits": 14,
+        "clusters": 24,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": -2.700000047683716,
+        "y": -0.030000044032931328,
+        "z": -26.09999942779541,
+        "h": 3.1556621324270964,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 27181,
+        "triangles": 560,
+        "fruits": 14,
+        "clusters": 24,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": -2.699999988079071,
+        "y": -0.029999952763319016,
+        "z": -29,
+        "h": 3.1498133949935436,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 35809,
+        "triangles": 560,
+        "fruits": 14,
+        "clusters": 24,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": 2.699999988079071,
+        "y": -0.030000030994415283,
+        "z": -17.399999618530273,
+        "h": 3.2525342106819153,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "near",
+        "seed": 44437,
+        "triangles": 1274,
+        "fruits": 28,
+        "clusters": 60,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": 2.6999999284744263,
+        "y": -0.029999952763319016,
+        "z": -20.299999237060547,
+        "h": 3.208460073918104,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "near",
+        "seed": 53065,
+        "triangles": 1274,
+        "fruits": 28,
+        "clusters": 60,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": 2.7000001072883606,
+        "y": -0.029999990016222,
+        "z": -23.199999809265137,
+        "h": 3.2436242289841175,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 61693,
+        "triangles": 560,
+        "fruits": 14,
+        "clusters": 24,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": 2.699999988079071,
+        "y": -0.030000001192092896,
+        "z": -26.100000381469727,
+        "h": 3.0299094021320343,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 70321,
+        "triangles": 560,
+        "fruits": 14,
+        "clusters": 24,
+        "sx": 1,
+        "sz": 1
+      },
+      {
+        "species": "orange",
+        "x": 2.6999998688697815,
+        "y": -0.029999952763319016,
+        "z": -29,
+        "h": 3.1238496117293835,
+        "wallX": 10.5,
+        "backZ": -34,
+        "lod": "mid",
+        "seed": 78949,
+        "triangles": 560,
+        "fruits": 14,
+        "clusters": 24,
+        "sx": 1,
+        "sz": 1
+      }
+    ],
+    "bytes": 1032572,
+    "textureBytes": 699048,
+    "batches": 3,
+    "originalTriangles": 84,
+    "triangles": 10170,
+    "ms": 261.6000000000058
+  },
+  "restore": true,
+  "sheetExposure": 0.5804499999999999,
+  "reviewCheck": "passed"
+}
