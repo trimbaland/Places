@@ -1,0 +1,25 @@
+name: Aurora sea trials
+on:
+  push:
+    branches: [lab-place-aurora]
+    paths: ['.github/workflows/aurora.yml', 'src/11[6-9]_au_*.js', 'tools/aurora/**', 'build.py', 'thumbs/aurora.webp']
+permissions:
+  contents: read
+jobs:
+  crossing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          bash tools/build.sh
+          ls -1 src | grep -E '^(0[0-9]|1[0-8]|3[67]|99)_'
+          mkdir -p trial
+          cp dist/bar-da-praia.html trial/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aurora
+          path: trial
+          retention-days: 3
