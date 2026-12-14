@@ -44,6 +44,7 @@ function rdLampCollect(seat){
  }
  return {seat,points};
 }
+// r128 cube_uv_reflection_fragment defines m0 and m1 as negative literals.
 const RD_LAMP_PARS=[
 'uniform float rdLampK;',
 'uniform vec3 rdLampP0,rdLampP1;',
@@ -55,12 +56,12 @@ const RD_LAMP_PARS=[
 '}',
 'void rdLampApply(PointLight p, GeometricContext g, inout IncidentLight l){',
 ' vec3 a=(viewMatrix*vec4(rdLampP0,1.0)).xyz,b=(viewMatrix*vec4(rdLampP1,1.0)).xyz;',
-' float m0=1.0-step(0.001,length(p.position-a)),m1=1.0-step(0.001,length(p.position-b));',
-' float k=rdLampK*max(m0,m1);',
+' float rdMatchLeft=1.0-step(0.001,length(p.position-a)),rdMatchRight=1.0-step(0.001,length(p.position-b));',
+' float k=rdLampK*max(rdMatchLeft,rdMatchRight);',
 ' if(k>0.0){',
 '  float d=length(p.position-g.position);',
 '  vec3 upV=mat3(viewMatrix)*vec3(0.0,1.0,0.0);',
-'  float factor=rdLampFactor(d,dot(l.direction,upV),p.distance,dot(vec2(m0,m1),rdLampScale));',
+'  float factor=rdLampFactor(d,dot(l.direction,upV),p.distance,dot(vec2(rdMatchLeft,rdMatchRight),rdLampScale));',
 '  l.color=mix(l.color,p.color*factor,k); l.visible=any(notEqual(l.color,vec3(0.0)));',
 ' }',
 '}'].join('\n');
@@ -87,7 +88,7 @@ function rdLampInstall(fit){
   // with no lighting chunks will fail loudly in browser QA rather than silently.
   const shade=m.name==='roShade';
   saved.push({m,hook,key});m.onBeforeCompile=function(sh,...args){hook.call(this,sh,...args);Object.assign(sh.uniforms,u);sh.fragmentShader=rdLampShader(sh.fragmentShader,T.ShaderChunk.lights_fragment_begin,shade);};
-  m.customProgramCacheKey=()=>base+'|rdLamp-v1'+(shade?'S':'');m.needsUpdate=true;
+  m.customProgramCacheKey=()=>base+'|rdLamp-v2'+(shade?'S':'');m.needsUpdate=true;
  }
  const set=k=>{u.rdLampK.value=Math.max(0,Math.min(1,k));};
  function register(features,available){const f={id:'rdExeterLamp',label:'Exeter lamp distribution off',available,off(){const k=u.rdLampK.value;set(0);return ()=>set(k);},on(){set(1);}};features.push(f);return ()=>{const i=features.indexOf(f);if(i>=0)features.splice(i,1);};}

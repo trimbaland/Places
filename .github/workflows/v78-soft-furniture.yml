@@ -1,4 +1,4 @@
-name: v78 soft furniture pilot
+name: v78 soft furniture after place load
 on:
   push:
     branches: [rd-v78-realism-pass]

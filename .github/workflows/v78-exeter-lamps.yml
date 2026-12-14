@@ -1,4 +1,4 @@
-name: v78 Exeter shaded lamps pilot
+name: v78 Exeter shaded lamps after GLSL repair
 on:
   push:
     branches: [rd-v78-realism-pass]
@@ -27,15 +27,15 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: exeter-lamps
-          path: rd/v78-pass/evidence/exeter-lamps
+          name: exeter-lamps-fixed
+          path: rd/v78-pass/evidence/exeter-lamps-fixed
           retention-days: 14
           if-no-files-found: warn
       - if: always()
         run: |
           git config user.name 'places-rd[bot]'
           git config user.email 'places-rd[bot]@users.noreply.github.com'
-          d=rd/v78-pass/evidence/exeter-lamps
+          d=rd/v78-pass/evidence/exeter-lamps-fixed
           test -d "$d" || exit 0
           git add -f "$d"
           git diff --cached --quiet && exit 0

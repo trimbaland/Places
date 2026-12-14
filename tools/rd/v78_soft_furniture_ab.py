@@ -11,8 +11,9 @@ OUT=ROOT/'rd/v78-pass/evidence/soft-furniture'/place;OUT.mkdir(parents=True,exis
 flags=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 src=(ROOT/'tools/rd/v78_soft_furniture.js').read_text()
 built=(ROOT/'dist/bar-da-praia.html').read_text()
-assert built.count('async function boot() {')==1 and built.count('swSnapshot();')==1,'scratch insertion anchors'
-built=built.replace('async function boot() {',src+'\nasync function boot() {').replace('swSnapshot();','swSnapshot(); window.rdSoft=rdSoftHook();')
+anchor='LOC = LOCS[pid]; SW.from = pid;'
+assert built.count('async function boot() {')==1 and built.count(anchor)==1,'scratch insertion anchors'
+built=built.replace('async function boot() {',src+'\nasync function boot() {').replace(anchor,anchor+' window.rdSoft=rdSoftHook();')
 scratch=ROOT/'dist'/'rd-soft-furniture.html';scratch.write_text(built)
 rows=[];errors=[];stats={}
 def report(status='partial'):
@@ -21,9 +22,11 @@ try:
  with sync_playwright() as p:
   b=p.chromium.launch(args=flags);pg=b.new_page(viewport={'width':960,'height':720},device_scale_factor=1)
   pg.on('pageerror',lambda e:errors.append(str(e)[:4000]))
+  pg.add_init_script('window.addEventListener("error", e=>{window.__qaError=String(e.error?.stack||e.message);});window.addEventListener("unhandledrejection", e=>{window.__qaError=String(e.reason?.stack||e.reason);});')
   pg.on('console',lambda m:errors.append(m.text[:12000]) if m.type=='error' else None)
   pg.route('**/three.min.js',lambda r:r.fulfill(path=str(ROOT/'vendor/three.min.js'),content_type='application/javascript'))
-  pg.goto(scratch.as_uri()+'?qa#'+place);pg.wait_for_function('window.__qa?.ready || window.__qaError',timeout=600000,polling=1000)
+  pg.goto(scratch.as_uri()+'?qa#'+place);pg.wait_for_function('window.__qa?.ready || window.__qaError',timeout=240000,polling=1000)
+  if pg.evaluate('!!window.__qaError'):raise RuntimeError(pg.evaluate('window.__qaError'))
   assert pg.evaluate('!window.__qaError && renderer.capabilities.isWebGL2 && THREE.REVISION==="128" && !!window.rdSoft')
   stats=pg.evaluate("""()=>{rdSoft.stopHooks();if(LOC.id==='exeter')psAll(false);return rdSoft.info();}""")
   print('pieces',json.dumps(stats),flush=True);report()
@@ -45,7 +48,7 @@ try:
      if errors:report();raise RuntimeError('GL errors, inspect manifest')
      im=Image.open(io.BytesIO(base64.b64decode(x.pop('png').split(',')[1]))).convert('RGB');assert im.size==(W,H)
      a=np.asarray(im,dtype=np.int16);imgs.append(a);d=np.abs(a-imgs[0])
-     if mode!='restore':im.save(OUT/f'{label}-{W}x{H}-{mode}.png')
+     if mode!='restore':im.save(OUT/f'{label}-{W}x{H}-{mode}.webp',quality=96)
      metrics.append(dict(mode=mode,mae=float(d.mean()),pctOver3=float((d.max(2)>3).mean()*100),**x))
     row=dict(spot=spot,state=label,width=W,height=H,**setup,metrics=metrics);rows.append(row);print(json.dumps(row),flush=True);report()
     assert metrics[2]['mae']<=.25,'restore parity'
@@ -54,5 +57,7 @@ try:
    # Repeating the alternate after day/night confirms exact same load-time geometry.
   pg.evaluate('rdSoft.dispose()');b.close()
  report('complete')
+except Exception as e:
+ errors.append(str(e)[:4000]);report('errors');raise
 finally:
  scratch.unlink(missing_ok=True)

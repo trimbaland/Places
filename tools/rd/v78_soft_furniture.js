@@ -39,10 +39,11 @@ function rdSoftCushion(T,w,h,t,{kind='pillow',seed=1,segments=32,piping=true}={}
  return {body:g,seam};
 }
 function rdSoftHook(){
- const oldAdd=Builder.prototype.add,oldBuild=Builder.prototype.build,oldRo=roPillowG,oldGe=geRollSofa,marks=new WeakMap(),alts=new WeakMap(),pairs=[],stats=[];
+ const oldAdd=Builder.prototype.add,oldBuild=Builder.prototype.build,oldRo=window.roPillowG,oldGe=window.geRollSofa,marks=new WeakMap(),alts=new WeakMap(),pairs=[],stats=[];
  let ge=false,enabled=false;
- roPillowG=function(t,h,w){const g=oldRo(t,h,w);marks.set(g,{w,h,t,kind:'pillow',axis:'x',label:'Exeter pillow'});return g;};
- geRollSofa=function(...a){ge=true;try{return oldGe.apply(this,a);}finally{ge=false;}};
+ if(!oldRo&&!oldGe)throw Error('Load the Exeter or Eiffel place script before installing the furniture comparison');
+ if(oldRo)window.roPillowG=function(t,h,w){const g=oldRo(t,h,w);marks.set(g,{w,h,t,kind:'pillow',axis:'x',label:'Exeter pillow'});return g;};
+ if(oldGe)window.geRollSofa=function(...a){ge=true;try{return oldGe.apply(this,a);}finally{ge=false;}};
  function identify(g,m){
   if(marks.has(g))return marks.get(g);
   if(!ge||!['geVelB','geDamC'].includes(m.name))return null;
@@ -74,7 +75,7 @@ function rdSoftHook(){
   return meshes;
  };
  function set(on){enabled=!!on;for(const p of pairs)p.mesh.geometry=enabled?p.alt:p.base;}
- function stopHooks(){Builder.prototype.add=oldAdd;Builder.prototype.build=oldBuild;roPillowG=oldRo;geRollSofa=oldGe;}
+ function stopHooks(){Builder.prototype.add=oldAdd;Builder.prototype.build=oldBuild;if(oldRo)window.roPillowG=oldRo;if(oldGe)window.geRollSofa=oldGe;}
  function register(features,available){const f={id:'rdSoftFurniture',label:'Soft cushions off',available,off(){const was=enabled;set(false);return ()=>set(was);},on(){set(true);}};features.push(f);return ()=>{const i=features.indexOf(f);if(i>=0)features.splice(i,1);};}
  function info(){return {pieces:stats,batches:pairs.length,oldTriangles:stats.reduce((s,p)=>s+p.oldTriangles,0),newTriangles:stats.reduce((s,p)=>s+p.newTriangles,0),duplicateBytes:pairs.reduce((s,p)=>s+Object.values(p.alt.attributes).reduce((n,a)=>n+a.array.byteLength,0)+p.alt.index.array.byteLength,0)};}
  return {set,stopHooks,register,info,dispose(){stopHooks();set(false);for(const p of pairs)p.alt.dispose();}};
