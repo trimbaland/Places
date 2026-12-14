@@ -28,7 +28,7 @@ function trial(on,hz=72,sharp=false) {
   w.rdPerfInstall();w.labInstall();if(on)assert.equal(w.rdQuestInstall(),w.rdQuestInstall());
   let now=1000;X.last=now;
   const frame=(n=1,tracked=true)=>{
-    const f={active:true,pose:tracked?{transform:{position:{x:0,y:1.2,z:0},orientation:{x:0,y:0,z:0,w:1}}}:null};
+    const f={active:true,session:X.session,pose:tracked?{transform:{position:{x:0,y:1.2,z:0},orientation:{x:0,y:0,z:0,w:1}}}:null};
     now+=n*1000/hz;w.xrLoop(now,f);f.active=false;
     return (now-1000)/1000;
   };
@@ -44,6 +44,23 @@ function trace(on,hz,period) {
 }
 async function main(){
   const traces=[];
+  const clocks=[];
+  for (const on of [false,true]) {
+    const {w,X,frame}=trial(on);
+    for(let i=0;i<72;i++) {
+      frame();
+      w.xrLoop(1000+(i+1.5)*1000/72,undefined);
+    }
+    clocks.push({trial:on,steps:w.steps,last:+X.last.toFixed(3),ignoredPage:w.__rdQuest?.ignoredPage||0});
+    assert.equal(w.steps,on?72:144);
+    if(on){
+      assert.equal(X.last.toFixed(3),'2000.000');
+      const prev=X.frame;
+      w.xrLoop(2400,{session:{}});
+      assert.equal(w.steps,72);assert.equal(X.frame,prev);assert.equal(w.__rdQuest.ignoredSession,1);
+      assert.equal(w.__rdQuest.ignoredPage,72);
+    }
+  }
   for(const hz of [72,90])for(const p of [0,24,8,4,1]){
     const original=trace(false,hz,p),trialRow=trace(true,hz,p);
     traces.push({...original,trialFirst:trialRow.first,trialFinal:trialRow.final});
@@ -96,6 +113,6 @@ async function main(){
   assert.equal(v.X.st,null);
   v.frame();
   assert.equal(v.X.st.late,0);assert.equal(v.X.st.n,1);assert.equal(v.saves.length,0);
-  console.log(JSON.stringify({synthetic:true,traces,strictSwap:{original:'inactive frame',trial:'ny-terrace'},logging:'pass'}));
+  console.log(JSON.stringify({synthetic:true,traces,clocks,strictSwap:{original:'inactive frame',trial:'ny-terrace'},logging:'pass'}));
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

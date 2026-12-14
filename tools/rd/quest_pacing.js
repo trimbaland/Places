@@ -3,10 +3,18 @@
 function rdQuestInstall() {
   if (window.__rdQuest) return window.__rdQuest;
   const foveate=window.xrFoveate, stats=window.xrStats, jump=window.xrJumpTo,
-        swap=window.placeSwap;
-  if (![foveate,stats,jump,swap].every(f=>typeof f==='function')) return null;
+        swap=window.placeSwap,loop=window.xrLoop;
+  if (![foveate,stats,jump,swap,loop].every(f=>typeof f==='function')) return null;
   let lastSession=null,place=null, rate=0, span=0, frames=0, late=0, streak=0, paused=false;
-  const report={requests:0,queued:0};
+  const report={requests:0,queued:0,ignoredPage:0,ignoredSession:0};
+  // r128 renderer.setAnimationLoop after setSession also starts window RAF.
+  // A page tick has no XRFrame and cannot update the headset camera.
+  window.xrLoop=function(t,frame) {
+    if (!XR.on || !XR.session) return;
+    if (!frame) { report.ignoredPage++;return; }
+    if (frame.session!==XR.session) { report.ignoredSession++;return; }
+    return loop(t,frame);
+  };
   function clear() { span=frames=late=streak=0; }
   function boundary() {
     clear(); paused=false; rate=0; XR.st=null;

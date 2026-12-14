@@ -9,6 +9,10 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [baseline, trial]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,4 +25,4 @@ jobs:
           bash tools/build.sh
           python -m pip install playwright==1.57.0
           python -m playwright install --with-deps chromium
-          python tools/rd/quest_trial.py
+          python tools/rd/quest_trial.py --${{ matrix.variant }}
