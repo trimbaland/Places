@@ -4,7 +4,7 @@ from pathlib import Path
 from html import escape
 
 ROOT=Path(__file__).resolve().parents[2]
-DIR=ROOT/'rd/v78-pass/evidence/garden-final'
+DIR=ROOT/'rd/v78-pass/evidence/garden-lite'
 
 def build(out, directory=DIR):
     m=json.loads((directory/'manifest.json').read_text())
@@ -90,7 +90,7 @@ summary{cursor:pointer;color:#debe8a;font-weight:600;font-size:14px}
 <div class="end"><small>Drag across the picture or tap a view.</small><button id="previous" hidden>Compare earlier trial</button></div>
 <p id="caption" aria-live="polite"></p>
 <details><summary>How the comparison was made</summary>
-<p>These are matched renders from Places v78 in a software browser. Both sides use the same camera, light and time. The full garden uses the actual tree placements. The isolated views use 3 m trees and even lighting so you can check the shape from different angles at 15 m.</p>
+<p>These are matched renders from Places v78 in a software browser. Both sides use the same camera, light and time. The full garden uses the actual tree placements. The isolated views use 3 m trees and even lighting so you can check the shape from different angles at 15 m. A 5 m close-up may crop the edge of the tree.</p>
 <p>The four olives and ten orange trees share three material batches. The nearby pots, the palms and the distant skyline stay as they were.</p>
 <p>__NUMBERS__.</p>
 <p>The wide view approximates headset pixel density. The portrait view uses phone framing. These images can’t tell you how smooth the scene feels on a Quest 3S or Galaxy S24.</p>

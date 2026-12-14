@@ -10,7 +10,7 @@ from PIL import Image, ImageFilter
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = Path(os.getenv('RD_GARDEN_OUT', ROOT/'rd/v78-pass/evidence/garden-final'))
+OUT = Path(os.getenv('RD_GARDEN_OUT', ROOT/'rd/v78-pass/evidence/garden-lite'))
 OUT.mkdir(exist_ok=True, parents=True)
 flags = ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
 log = dict(status='partial', errors=[], pairs=[], sheets=[], motion=[])
@@ -58,7 +58,10 @@ POSE="""([w,h,fov,label,hour])=>{
  if(grLab.hour!==hour){
    QUALITY.level='high';applyQuality();
    renderer.shadowMap.autoUpdate=true;
-   __qa.view({spot:'gr-salon',hour,weather:'clear'});__qa.render(3);
+   __qa.view({spot:'gr-salon',hour,weather:'clear'});
+   QA_STATE.noRender=true;try{step(.033);step(.033);}finally{QA_STATE.noRender=false;}
+   __qa.render(1);
+   if(hour===14)grLab.dayExposure=renderer.toneMappingExposure;
    grLab.pos=camera.position.clone();grLab.q=camera.quaternion.clone();grLab.hour=hour;
  }
  camera.position.copy(grLab.pos);camera.quaternion.copy(grLab.q);
@@ -89,7 +92,7 @@ def place(pg):
             row=dict(view=label,width=w,height=h,pose=pg.evaluate(POSE,[w,h,fov,label,hour]))
             images={}
             for name in ['original','pilot','restore']:
-                samples=0 if name=='restore' else 3 if label=='arch' and hour==14 else 1
+                samples=int(label=='arch' and hour==14 and name!='restore')
                 m=pg.evaluate(FRAME,[name=='pilot',samples])
                 im=unpack(m)
                 assert im.size==(w,h)
@@ -112,6 +115,8 @@ def place(pg):
     assert log['restore']
 
 SETUP="""()=>{
+ // Earlier sheets inherited 21:00 adaptation, overexposing the control.
+ renderer.toneMappingExposure=grLab.dayExposure;
  const T=THREE,S=new T.Scene(); S.background=new T.Color(0x9fb8cc);
  S.add(new T.HemisphereLight(0xcfe2ff,0x6b5f4c,.9));
  const sun=new T.DirectionalLight(0xffe2c4,2.6);sun.position.set(6,10,7);S.add(sun);
@@ -146,6 +151,7 @@ SHOT="""([name,w,h,f,d,angle,dx,dy,ss,crop])=>{
 }"""
 def sheet(pg):
     pg.evaluate(SETUP)
+    log['sheetExposure']=pg.evaluate('renderer.toneMappingExposure')
     for s in ['olive','orange']:
         for w,h,f in sizes:
             for d,angle in [(5,.423),(15,.423),(40,.423),(15,2.415),(15,4.61)]:

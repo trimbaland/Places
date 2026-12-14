@@ -105,7 +105,7 @@ const RDGarden = (() => {
       const r=trunk*(.41+.17*rng());
       wood.push(limb(near?[start,elbow,fork,tip]:[start,elbow,tip],
                      near?[r,r*.74,r*.45,r*.1]:[r,r*.65,r*.1],near?7:4,a,.085));
-      if (near) for(const s of [-1,1]) {
+      if (near && olive) for(const s of [-1,1]) {
         const end=tip.clone().add(side(a+s*1.33,R*.27,H*.18));
         const mid=fork.clone().lerp(end,.6); mid.y-=h*.025;
         wood.push(limb([fork,mid,end],[r*.47,r*.24,r*.04],4,a,.06));
@@ -114,24 +114,26 @@ const RDGarden = (() => {
     }
     lobes.push({c:V(0,cy+H*.34,0), r:R*.54, high:H*.58});
     const pos=[], nor=[], uv=[], indices=[], colors=[], wind=[], phase=[];
-    const clusters=near?132:48, n=clusters/6;
+    const clusters=near?60:24, n=clusters/6;
     for(let j=0;j<clusters;j++) {
       const l=lobes[j%6], a=az+j*2.39996323, z=2*((olive?Math.floor(j/6):j)+.5)/(olive?n:clusters)-1;
       const rad=Math.sqrt(1-z*z), fill=.52+.48*Math.cbrt(rng());
       const c=olive ? l.c.clone().add(side(a,l.r*rad*fill,l.high*z*fill))
                     : side(a,R*.88*rad*fill,cy+H*.9*z*fill);
-      const scale=R*(near?.49:.68)*(.78+.39*rng()), phi=TAU*rng();
+      const scale=R*(near?.70:.90)*(.83+.30*rng()), phi=TAU*rng();
       const depth=clamp(Math.hypot(c.x/R,(c.y-cy)/H,c.z/R));
-      const brightness=(.38+.57*depth)*(.77+.34*rng())*(.72+.28*clamp(.55+(c.y-cy)/H));
-      const hue=olive?[.45,.72,.84]:[.57,.73,.61];
+      const brightness=(.7+.34*depth)*(.85+.27*rng())*(.88+.12*clamp(.55+(c.y-cy)/H));
+      const hue=olive?[.72,.92,.98]:[.96,.98,.84];
       for (let k=0;k<3;k++) {
         const yaw=phi+k*Math.PI/3, tilt=(k===2?.84:0)+.92*(rng()-.5), roll=TAU*rng();
         const rot=new T.Euler(tilt,yaw,roll,'YXZ'), w=scale*(.84+.27*rng());
         const base=pos.length/3, tile=Math.floor(rng()*4), mirror=rng()<.5;
         for(const [x,y] of [[0,0],[1,0],[0,1],[1,1]]) {
           const v=V((x-.5)*w,(y-.5)*w*.92,0).applyEuler(rot).add(c);
-          const normal=V(v.x/R,(v.y-cy)*.72/H+.28,v.z/R);
-          if(olive) normal.addScaledVector(v.clone().sub(l.c),.52/l.r);
+          // Leaves scatter light through the crown. Tip the shading field up
+          // to avoid a black lower hemisphere while keeping side-to-side relief.
+          const normal=V(v.x*.66/R,(v.y-cy)*.35/H+.92,v.z*.66/R);
+          if(olive) normal.addScaledVector(v.clone().sub(l.c),.20/l.r);
           if(normal.lengthSq()<1e-10) normal.y=1;
           normal.normalize();
           pos.push(v.x,v.y,v.z); nor.push(normal.x,normal.y,normal.z);
@@ -145,14 +147,19 @@ const RDGarden = (() => {
     const leaf=new T.BufferGeometry(); leaf.setIndex(indices);
     for (const [key,values,size] of [['position',pos,3],['normal',nor,3],['uv',uv,2],['color',colors,3],['aWind',wind,2],['aPhase',phase,1]])
       leaf.setAttribute(key,new T.Float32BufferAttribute(values,size));
-    const fruits=olive?0:(near?48:8);
+    const fruits=olive?0:(near?28:14);
     for (let j=0;j<fruits;j++) {
       const a=az+j*2.39996323, y=-.84+1.46*rng();
-      const center=side(a,R*(.85+.075*rng())*Math.sqrt(1-y*y),cy+H*y);
-      const g=new T.IcosahedronGeometry(.036+.014*rng(),0), p=g.attributes.position, col=[];
+      const center=side(a,R*(.887+.061*rng())*Math.sqrt(1-y*y),cy+H*y);
+      const g=new T.IcosahedronGeometry(.043+.013*rng(),0), p=g.attributes.position, col=[];
       // Reserve v=99 for fruit in the shared wood batch. The shader always samples
       // the map, then selects white before Three applies the vertex colour.
-      for (let k=0;k<p.count;k++) { g.attributes.uv.setXY(k,0,99);col.push(.94,.205,.009); }
+      const dir=V();
+      for (let k=0;k<p.count;k++) {
+        dir.fromBufferAttribute(p,k).normalize();
+        g.attributes.normal.setXYZ(k,dir.x,dir.y,dir.z);
+        g.attributes.uv.setXY(k,0,99);col.push(1.08,.246,.011);
+      }
       g.setAttribute('color',new T.Float32BufferAttribute(col,3));g.translate(center.x,center.y,center.z);wood.push(g);
     }
     const bark=mergeGeos(wood); wood.forEach(g=>g.dispose());
@@ -183,7 +190,11 @@ const RDGarden = (() => {
         const m=new T.MeshStandardMaterial({map:tex,vertexColors:true,roughness:.9,
           side:T.DoubleSide,alphaTest:.48,envMapIntensity:.07});
         owned.push(m); mats[species]=m; m.name='rdGR'+species; m.userData.cast=false;
-        patchStd(m,{key:'rdGRLeaf2',wind:'palm',a2c:true,noWet:true,afterNormal:'normal=normalize(vNormal);'});
+        // A small positive LOD bias damps crawling veins on subpixel leaves.
+        // Keep a single unconditional sample and the engine's alpha coverage ramp.
+        patchStd(m,{key:'rdGRLeafLite',wind:'palm',a2c:true,noWet:true,
+          mapFrag:'vec4 texelColor = mapTexelToLinear(texture2D(map, vUv, 1.05)); diffuseColor *= texelColor;',
+          afterNormal:'normal=normalize(vNormal);'});
       }
       return {mats,maps,dispose};
     } catch(err) { dispose(); throw err; }
@@ -222,7 +233,7 @@ const RDGarden = (() => {
       // Closest walkable salon boundary is z=-12.2 and |x|=3.4.
       const range=Math.hypot(Math.max(0,Math.abs(x)-3.4),z+12.2);
       if(z>-17 || range<5)throw Error('Tree too close to walkable area');
-      a.push({species,x,y,z,h,wallX:10.5,backZ:-34,lod:range<14?'near':'mid',seed:1297+719*i+(species==='olive'?53:0)});
+      a.push({species,x,y,z,h,wallX:10.5,backZ:-34,lod:range<9?'near':'mid',seed:1297+719*i+(species==='olive'?53:0)});
     }
     return a;
   }

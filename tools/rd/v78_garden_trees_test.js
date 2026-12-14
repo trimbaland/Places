@@ -28,6 +28,10 @@ for(const species of ['olive','orange']) for(const lod of ['near','mid']) {
       else {
         for(let i=0;i<=(lod==='near'?12:7);i++)assert.equal(p.getY(i),0);
         assert.equal(Array.from(attr.uv.array).filter(v=>v===99).length,60*a.fruits);
+        // Smooth fruit normals must differ across a triangle.
+        if(a.fruits)assert.ok(Math.abs(attr.normal.getX(p.count-1)-attr.normal.getX(p.count-2))+
+          Math.abs(attr.normal.getY(p.count-1)-attr.normal.getY(p.count-2))+
+          Math.abs(attr.normal.getZ(p.count-1)-attr.normal.getZ(p.count-2))>.1);
       }
       const u=new T.Vector3(),v=new T.Vector3(),w=new T.Vector3();
       for(let i=0;i<p.count;i++)assert.ok(Math.abs(u.fromBufferAttribute(attr.normal,i).length()-1)<.00002);
@@ -49,13 +53,14 @@ for(const [species,n] of [['olive',4],['orange',10]]) {
   photos['gr_'+species]={width:448,height:448};
   for(let i=0;i<n;i++)for(let j=0;j<3;j++){
     const h=n===4?6:3.2,p=new T.PlaneGeometry(h,h).translate(0,h/2,0);
-    B.add(p,mat,new T.Matrix4().makeRotationY(j*Math.PI/3+.3).setPosition((i%2?-1:1)*(n===4?7:2.7),-.03,-17.4-Math.floor(i/2)*2.9));
+    const [x,z]=n===4?[[-7.5,-18],[7.8,-22],[-8.2,-28],[6.5,-31]][i]:[(i<5?-1:1)*2.7,-17.4-(i%5)*2.9];
+    B.add(p,mat,new T.Matrix4().makeRotationY(j*Math.PI/3+.3).setPosition(x,-.03,z));
     p.dispose();
   }
   const [o]=B.build(scene,'grGarden');originals.push(o);
   const sites=api.placements(o,species);
   assert.equal(sites.length,n);assert.ok(Math.abs(sites[0].y+.03)<.00001);
-  assert.equal(sites.at(-1).lod,n===4?'near':'mid');
+  assert.equal(sites.at(-1).lod,'mid');
   o.position.x=1;o.updateMatrixWorld(true);assert.throws(()=>api.install());o.position.x=0;o.updateMatrixWorld(true);
 }
 const constrained=new Builder(), treeMats={mats:{bark:new T.MeshStandardMaterial(),olive:new T.MeshStandardMaterial()}};
@@ -70,7 +75,7 @@ const features=[{id:'existing'}];
 XR.on=true;assert.throws(()=>api.install());XR.on=false;
 renderer.capabilities.isWebGL2=false;assert.throws(()=>api.install());renderer.capabilities.isWebGL2=true;
 const installed=api.install({features});assert.throws(()=>api.install());
-assert.equal(installed.info.originalTriangles,84);assert.equal(installed.info.batches,3);
+assert.equal(installed.info.triangles,10170);assert.equal(installed.info.originalTriangles,84);assert.equal(installed.info.batches,3);
 assert.equal(installed.info.trees.length,14);assert.ok(originals.every(o=>o.visible));
 assert.equal(installed.info.triangles,installed.group.children.reduce((s,o)=>s+o.geometry.index.count/3,0));
 for(const o of installed.group.children.slice(1))assert.ok(o.geometry.attributes.aWind&&o.geometry.attributes.aPhase);
