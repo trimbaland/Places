@@ -136,6 +136,18 @@ body.clean #uiBtn{display:flex}
 body.vr #uiBtn, body.xrOn #uiBtn{display:none}
 body.xrok.clean #panel { opacity: 1 !important; pointer-events: auto !important; } /* on a headset the flat page is just the way in, so keep the VR button */
 body.clean #topbar, body.clean #sunChip, body.clean #minimap, body.clean #stick, body.clean #panel, body.clean #modes { opacity: 0 !important; pointer-events: none !important; }
+body[data-place=aurora] { --turq:#1c6c68; --turq-d:#286d69; --amber:#eda958 }
+body[data-place=aurora] .brand,body[data-place=aurora] #loading .board {
+  font:500 16px Georgia,serif;letter-spacing:.11em;text-transform:uppercase;
+  background:#102a32;color:#fee3aa;border:1px solid #d4ab64;transform:none;
+  padding:9px 12px;border-radius:4px
+}
+body[data-place=aurora] #loading .board {font-size:clamp(21px,6vw,45px);padding:18px 24px;border:4px double #d4ab64}
+body[data-place=aurora] #loading {background:linear-gradient(#0a1824,#123443 74%,#16424b);color:#fcdfad}
+body[data-place=aurora] #loading .where {color:#f2d8b5;max-width:90vw;text-align:center}
+body[data-place=aurora] #loading::before {content:"NORTH ATLANTIC   •   1936";letter-spacing:.21em;font:600 11px system-ui;color:#c89c62}
+body[data-place=aurora] #lTrack {height:3px}body[data-place=aurora] #lBar{background:#edbf80}
+@media(max-width:415px) {body[data-place=aurora] .brand {font-size:13px;padding:10px 7px;letter-spacing:.055em}}
 </style>
 </head>
 <body>
