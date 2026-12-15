@@ -15,13 +15,19 @@
     ' s01 = texture2DCompare(shadowMap, b0 + vec2(0.0, ts.y), shadowCoord.z), s11 = texture2DCompare(shadowMap, b0 + ts, shadowCoord.z);' +
     ' shadow = mix(mix(s00, s10, fr.x), mix(s01, s11, fr.x), fr.y); } else ';
   THREE.ShaderChunk[k] = s.slice(0, i) + lite + s.slice(i); })();
+// v83: point lights out of range or switched off (intensity 0) skip the BRDF. three r128 ran RE_Direct for every point light in
+// every lit pixel (New York has 14), even where the light's own range made it zero: the far city and the daylit terraces paid for
+// lamps hundreds of metres away. Same image (a zero light adds nothing); the branch is coherent over big areas.
+(function () { const k = 'lights_fragment_begin', s = THREE.ShaderChunk[k], i0 = s.indexOf('NUM_POINT_LIGHTS > 0'), a = 'RE_Direct( directLight, geometry, material, reflectedLight );', i = s.indexOf(a, i0);
+  if (i0 < 0 || i < 0) { console.warn('point light skip: chunk not found'); return; }
+  THREE.ShaderChunk[k] = s.slice(0, i) + 'if ( directLight.visible ) ' + a + s.slice(i + a.length); })();
 let renderer, scene, camera, sunLight, hemi, skyMesh, skyMat, skyScene, pmrem, envRT = null, GL2 = false;
 const MATS = {};
 const QUALITY = { level: IS_MOBILE ? 'standard' : 'high' };
 const RES = { scale: 1, cap: 1, lastChange: 0, frames: 0, acc: 0, slow: 0, fast: 0 };
 // shared uniforms (same objects referenced by every patched material)
 const SHU = {
-  tSkyC: { value: null }, uSkyC: { value: 0 },
+  tSkyC: { value: null }, uSkyC: { value: 0 }, tSkyB: { value: null }, uSkyB: { value: 0 },
   uTime: { value: 0 }, uSoft: { value: 1 }, uSite: { value: null }, uSiteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uLightMap: { value: null },
   uLightOn: { value: new THREE.Vector4() }, uCoverAmb: { value: 0.42 }, uCoverSpec: { value: 0.35 }, uWet: { value: 0 },
   uPoolCol: { value: new THREE.Color(1.0, 0.55, 0.24) }, uPT0: { value: new THREE.Color(1, 1, 1) }, uPT1: { value: new THREE.Color(1, 1, 1) }, uPT2: { value: new THREE.Color(1, 1, 1) }, uPT3: { value: new THREE.Color(1, 1, 1) }, uHazeCol: { value: new THREE.Color(0.5, 0.6, 0.7) }, uHazeSun: { value: new THREE.Color(0.8, 0.6, 0.4) },
@@ -232,16 +238,7 @@ float moonAlb(vec2 q){
   a+=0.3*exp(-dot(c1,c1)*1400.0)+0.25*exp(-dot(c2,c2)*2500.0)+0.45*exp(-dot(c3,c3)*4000.0);
   return a;
 }
-vec3 skyFull(vec3 v, bool hq){
-  vec3 c=skyBase(v);
-  if(v.y<0.0) c=mix(c,skyBase(vec3(v.x,0.0,v.z))*0.55,clamp(-v.y*5.0,0.0,1.0));
-  vec3 skyC=c;
-#ifdef SKY_D
-  vec3 dvx=dFdx(v), dvy=dFdy(v);
-  float pfw=max(length(abs(dvx)+abs(dvy)),1e-5);   // the pixel's size in radians (bigger in a headset's foveated edges)
-#else
-  vec3 dvx=vec3(0.0), dvy=vec3(0.0); float pfw=0.0015;
-#endif
+vec3 skyNight(vec3 c, vec3 v, vec3 dvx, vec3 dvy, float pfw){
   if(uNightF>0.01&&v.y>0.0){
     // the Milky Way's plane (pole uGalPole): sb is the sine of the galactic latitude, gq a point round the galactic equator
     // v67: the stars and the Milky Way live in the celestial frame (uCel turns the view into RA/Dec for this place, date and hour),
@@ -288,22 +285,47 @@ vec3 skyFull(vec3 v, bool hq){
       c=mix(c,c*0.15,edge*step(0.0,v.y)*0.9); c+=vec3(1.0,0.97,0.9)*(lit*alb*0.42+es*alb*vec3(0.8,0.88,1.0)*0.5)*edge*uNightF; }
     c+=vec3(0.45,0.5,0.62)*(pow(max(md,0.0),2400.0)*0.14+pow(max(md,0.0),70.0)*0.02)*uNightF*(0.25+0.75*phase)*smoothstep(0.8,1.0,length(vec2(dot(v-uMoonDir,mx),dot(v-uMoonDir,my))/mr));
   }
+  return c;
+}
+vec3 skySun(vec3 c, vec3 v, float pfw, int mode){
   { vec3 sr=normalize(cross(uSunDir,vec3(0.0,1.0,0.0))); vec3 su=cross(sr,uSunDir); vec3 dv=v-uSunDir; vec2 q=vec2(dot(dv,sr),dot(dv,su));
     q.y/=mix(1.0,0.8,smoothstep(0.03,0.0,uSunDir.y)); float r=length(q)/uSunR;
     float aa=max(pfw/uSunR,0.1);   // the disc's edge is about a pixel wide
     float disc=(1.0-smoothstep(1.0-aa,1.0,r))*smoothstep(-0.003,0.002,v.y); float limb=1.0-0.4*(1.0-sqrt(max(0.0,1.0-r*r)));
-    c+=uSunCol*disc*limb*26.0; c+=uSunCol*exp(-r*0.55)*uSunGl*smoothstep(-0.004,0.003,v.y);
+    if(mode!=1){ c+=uSunCol*disc*limb*26.0; c+=uSunCol*exp(-r*0.55)*uSunGl*smoothstep(-0.004,0.003,v.y); }
     // crepuscular rays (v56): soft and only near a low sun, and only when there is cloud to cast them. The old ones (value noise of
     // the angle round the sun) reached right across the sky as straight wedges, all day long where the sun stays low (Lyngen).
     float lowS=smoothstep(0.2,0.02,uSunDir.y)*smoothstep(-0.07,-0.005,uSunDir.y);
-    if(lowS>0.0&&v.y>0.0){ float ang=atan(q.y,q.x+(q.x>=0.0?1e-4:-1e-4)); float sep=acos(clamp(dot(v,uSunDir),-1.0,1.0));
+    if(mode!=2&&lowS>0.0&&v.y>0.0){ float ang=atan(q.y,q.x+(q.x>=0.0?1e-4:-1e-4)); float sep=acos(clamp(dot(v,uSunDir),-1.0,1.0));
       float ray=smoothstep(0.35,0.75,vn(vec2(ang*7.0,1.0)+vec2(uCloudOff.x*3.0,0.0))*0.65+vn(vec2(ang*17.0,3.0))*0.35);
       c+=uSunCol*ray*exp(-sep*sep/0.05)*lowS*0.12*smoothstep(0.08,0.4,uCloud)*smoothstep(0.0,0.08,v.y); } }
-  c+=vec3(1.0,0.96,0.88)*exp(-(1.0-dot(v,uPlanet))*3.0e5)*2.5*smoothstep(-0.03,-0.11,uSunDir.y)*step(0.0,v.y);
+  if(mode!=1) c+=vec3(1.0,0.96,0.88)*exp(-(1.0-dot(v,uPlanet))*3.0e5)*2.5*smoothstep(-0.03,-0.11,uSunDir.y)*step(0.0,v.y);
+  return c;
+}
+vec3 skyFull(vec3 v, bool hq){
+  vec3 c=skyBase(v);
+  if(v.y<0.0) c=mix(c,skyBase(vec3(v.x,0.0,v.z))*0.55,clamp(-v.y*5.0,0.0,1.0));
+  vec3 skyC=c;
+#ifdef SKY_D
+  vec3 dvx=dFdx(v), dvy=dFdy(v);
+  float pfw=max(length(abs(dvx)+abs(dvy)),1e-5);   // the pixel's size in radians (bigger in a headset's foveated edges)
+#else
+  vec3 dvx=vec3(0.0), dvy=vec3(0.0); float pfw=0.0015;
+#endif
+  c=skyNight(c,v,dvx,dvy,pfw);
+  c=skySun(c,v,pfw,0);
   c=skyCirrus(v,c,hq);
   vec4 cl=skyClouds(v,hq,skyC); c=mix(c,cl.rgb,cl.a);
   c+=uFlash*vec3(0.5,0.55,0.7)*0.4;
   return c;
+}
+// v83: the headset's sky is read from a cube (SKYB) of everything soft (gradient, rays, cirrus, clouds; alpha = cloud cover),
+// and only the sharp things (stars, moon, sun disc and glow, the planet) are worked out per pixel, behind the clouds
+vec4 skyBg(vec3 v){
+  vec3 c=skyBase(v);
+  if(v.y<0.0) c=mix(c,skyBase(vec3(v.x,0.0,v.z))*0.55,clamp(-v.y*5.0,0.0,1.0));
+  vec3 skyC=c; c=skySun(c,v,0.0015,1); c=skyCirrus(v,c,true);
+  vec4 cl=skyClouds(v,true,skyC); return vec4(mix(c,cl.rgb,cl.a),cl.a);
 }
 `;
 // v82: water reflects the sky from a small cube (SKYC: 256 a face, half-float, one face redrawn per frame) instead of
@@ -625,7 +647,7 @@ function initRenderer() {
   skyMat = new THREE.ShaderMaterial({
     uniforms: SHU, side: THREE.BackSide, depthWrite: false, extensions: { derivatives: true },
     vertexShader: 'varying vec3 vDir; void main(){ vDir=(modelMatrix*vec4(position,1.0)).xyz-cameraPosition; vec4 p=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); gl_Position=p.xyww; }',
-    fragmentShader: 'uniform float uTime;\n' + GLSL_NOISE + GLSL_SKY + GLSL_DITHER + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); gl_FragColor=vec4(skyFull(v,true),1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb = ditherOut(gl_FragColor.rgb); }'
+    fragmentShader: 'uniform float uTime; uniform samplerCube tSkyB; uniform float uSkyB;\n' + GLSL_NOISE + GLSL_SKY + GLSL_DITHER + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); vec3 dvx=dFdx(v), dvy=dFdy(v); float pfw=max(length(abs(dvx)+abs(dvy)),1e-5); vec3 c; if(uSkyB>0.5){ vec4 b=textureCube(tSkyB,v); c=b.rgb+skySun(skyNight(vec3(0.0),v,dvx,dvy,pfw),v,pfw,2)*(1.0-b.a)+uFlash*vec3(0.5,0.55,0.7)*0.4; } else c=skyFull(v,true); gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb = ditherOut(gl_FragColor.rgb); }'
   });
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(4500, 40, 20), skyMat); skyMesh.frustumCulled = false; skyMesh.renderOrder = -10; scene.add(skyMesh);
   const envMatSky = new THREE.ShaderMaterial({
@@ -851,6 +873,31 @@ function uniCachePatch() {
   const P = renderer && renderer.info && renderer.info.programs; if (!P || P.length === UNIC.n || window.__noUniCache) return; UNIC.n = P.length;
   for (const p of P) uniCacheProg(p);
 }
+// v83: the headset's sky cache (see skyBg): 768 a face, half-float, one face every other frame in the headset (a full refresh
+// in 12 frames), all six on entering and at load (which compiles its shader). Only used in XR (SHU.uSkyB), so the phone's
+// sky is unchanged. The cost map measured the sky at 6-13 ms of the Quest's frame where much of it shows.
+const SKYB = { rt: null, cams: [], f: 0, ok: false, n: 0 };
+function skyBigInit() {
+  if (SKYB.rt || !GL2) return; try {
+    SKYB.rt = new THREE.WebGLCubeRenderTarget(768, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+    SKYB.mat = new THREE.ShaderMaterial({ uniforms: SHU, side: THREE.BackSide, depthWrite: false, depthTest: false, extensions: { derivatives: true },
+      vertexShader: 'varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader: 'uniform float uTime;\n' + GLSL_NOISE + GLSL_SKY + 'varying vec3 vDir; void main(){ gl_FragColor=skyBg(normalize(vDir)); }' });
+    SKYB.scene = new THREE.Scene(); SKYB.scene.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), SKYB.mat));
+    const cc = new THREE.CubeCamera(0.1, 500, SKYB.rt); SKYB.cams = cc.children.slice(); SKYB.cc = cc; SKYB.scene.add(cc);
+  } catch (e) { console.warn('sky cache', e); SKYB.rt = null; } }
+function skyBigStep(all) {
+  if (!SKYB.rt) skyBigInit(); if (!SKYB.rt || window.__noSkyB) { SHU.uSkyB.value = 0; return; }
+  const use = XR.on || all === 'qa';
+  if (!use && all !== true) { SHU.uSkyB.value = 0; SKYB.n = 0; return; }
+  const full = all === true || all === 'qa' || SKYB.n === 0; SKYB.n++;
+  if (!full && (SKYB.n & 1)) { SHU.uSkyB.value = SKYB.ok ? 1 : 0; return; }
+  const prevT = renderer.getRenderTarget(), xe = renderer.xr.enabled, tm = renderer.toneMapping; renderer.xr.enabled = false; renderer.toneMapping = THREE.NoToneMapping;
+  try { for (let k = 0; k < (full ? 6 : 1); k++) { const f = SKYB.f; SKYB.f = (f + 1) % 6; SKYB.cc.updateMatrixWorld(); renderer.setRenderTarget(SKYB.rt, f); renderer.render(SKYB.scene, SKYB.cams[f]); } SKYB.ok = true; }
+  catch (e) { console.warn('sky cache step', e); SKYB.ok = false; }
+  finally { renderer.setRenderTarget(prevT); renderer.xr.enabled = xe; renderer.toneMapping = tm; }
+  SHU.tSkyB.value = SKYB.rt.texture; SHU.uSkyB.value = use && SKYB.ok ? 1 : 0;
+}
 const SKYC = { rt: null, cams: [], f: 0, ok: false };
 function skyCubeInit() {
   if (SKYC.rt || !GL2) return; try {
@@ -871,7 +918,7 @@ function skyCubeStep(all) {
 }
 function renderFrame() {
   if (SCENV.job) sceneEnvStep();
-  skyCubeStep();
+  skyCubeStep(); skyBigStep(window.__skyB ? 'qa' : undefined);
   uniCachePatch();
   const G = LOC && LOC.glow, useBloom = !VR.active && !XR.on && (QUALITY.level === 'high' || !!G);
   if (LOC && LOC.preRender && !VR.active && !XR.on) LOC.preRender();
