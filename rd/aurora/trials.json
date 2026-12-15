@@ -1,0 +1,325 @@
+{
+  "native": {
+    "source": "97306dc7ece80e9fbe29f17294983814f82fc48d",
+    "run": 49482022870,
+    "engine": "v79",
+    "environment": "Chromium with SwiftShader. Mono counts are recorded for Standard only. No physical device timings.",
+    "renders": [
+      {
+        "name": "deck_-23_wide",
+        "calls": 25,
+        "tris": 92143,
+        "programs": 29,
+        "solarElevationDeg": 3.16
+      },
+      {
+        "name": "ship_-17_wide",
+        "calls": 32,
+        "tris": 117499,
+        "programs": 29,
+        "solarElevationDeg": 2.12
+      },
+      {
+        "name": "chair_-9_wide",
+        "calls": 21,
+        "tris": 89909,
+        "programs": 29,
+        "solarElevationDeg": 0.73
+      },
+      {
+        "name": "wake_-12_wide",
+        "calls": 12,
+        "tris": 62553,
+        "programs": 29,
+        "solarElevationDeg": 1.25
+      },
+      {
+        "name": "bar_24_wide",
+        "calls": 31,
+        "tris": 117495,
+        "programs": 29,
+        "solarElevationDeg": -4.98
+      },
+      {
+        "name": "club_-12_wide",
+        "calls": 31,
+        "tris": 117983,
+        "programs": 29,
+        "solarElevationDeg": 1.25
+      },
+      {
+        "name": "doors_-16_wide",
+        "calls": 32,
+        "tris": 118227,
+        "programs": 29,
+        "solarElevationDeg": 1.95
+      },
+      {
+        "name": "port_18_wide",
+        "calls": 31,
+        "tris": 117983,
+        "programs": 29,
+        "solarElevationDeg": -3.95
+      },
+      {
+        "name": "bar_126_wide",
+        "calls": 31,
+        "tris": 117495,
+        "programs": 29,
+        "solarElevationDeg": -21.79
+      },
+      {
+        "name": "ship_122_wide",
+        "calls": 32,
+        "tris": 117499,
+        "programs": 29,
+        "solarElevationDeg": -21.17
+      },
+      {
+        "name": "deck_-220_wide",
+        "calls": 25,
+        "tris": 92143,
+        "programs": 29,
+        "solarElevationDeg": 34.84
+      },
+      {
+        "name": "deck_-23_phone",
+        "calls": 25,
+        "tris": 92143,
+        "programs": 29,
+        "solarElevationDeg": 3.16
+      },
+      {
+        "name": "bar_24_phone",
+        "calls": 29,
+        "tris": 117491,
+        "programs": 29,
+        "solarElevationDeg": -4.98
+      },
+      {
+        "name": "chair_-10_phone",
+        "calls": 19,
+        "tris": 89177,
+        "programs": 29,
+        "solarElevationDeg": 0.9
+      },
+      {
+        "name": "deck_-23_high",
+        "programs": 29,
+        "solarElevationDeg": 3.16
+      },
+      {
+        "name": "deck_131_wide",
+        "calls": 25,
+        "tris": 92143,
+        "programs": 29,
+        "solarElevationDeg": -22.55
+      }
+    ],
+    "qa": {
+      "floating": [],
+      "overlap": [],
+      "coplanar": [],
+      "blocked": [],
+      "routeClip": [],
+      "tourClip": [],
+      "unreachable": []
+    },
+    "motion": {
+      "tour": [],
+      "tourTimes": [
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1,
+        0.1
+      ],
+      "sunset": {
+        "start": "17:31",
+        "sunsetAt": "18:07",
+        "seated": true,
+        "eyeAboveFloor": 1.2,
+        "chip": "Sunset in 9 min",
+        "stoodUp": true,
+        "afterStand": [
+          2.2,
+          -6.76,
+          true
+        ],
+        "run20": {
+          "realMinutes": 20,
+          "sunSetsAfterMin": 9,
+          "from": "17:34",
+          "endsAt": "18:52",
+          "endSunEl": -8.6,
+          "banners": [
+            "Sunset in N min",
+            "The sun is setting",
+            "Afterglow",
+            "Dusk, first stars"
+          ]
+        },
+        "run10": {
+          "realMinutes": 10,
+          "sunSetsAfterMin": 4.5,
+          "from": "17:34",
+          "endsAt": "18:52",
+          "endSunEl": -8.6,
+          "banners": [
+            "Sunset in N min",
+            "The sun is setting",
+            "Afterglow",
+            "Dusk, first stars"
+          ]
+        }
+      }
+    },
+    "audio": {
+      "sr": 14700,
+      "ctxRate": 44100,
+      "state": "running",
+      "elapsed": 3.01,
+      "peak": 0.177,
+      "rms": 0.0338,
+      "nan": 0,
+      "clip": 0
+    },
+    "depth": {
+      "tris": 114587,
+      "meshes": 31,
+      "pairs": 1,
+      "groups": [
+        {
+          "a": "static:kitFlowerV [kitFlowerV|bpkitflvnR]",
+          "b": "static:kitFlowerV [kitFlowerV|bpkitflvnR]",
+          "n": 1,
+          "area": 0.0001,
+          "sep": 0.0011,
+          "sepMax": 0.0011,
+          "at": [
+            -2.56,
+            1.58,
+            7.1
+          ],
+          "nrm": [
+            0.35,
+            -0.19,
+            0.92
+          ],
+          "spot": "au-club",
+          "dist": 2.1
+        }
+      ]
+    },
+    "simulatedXR": {
+      "frames": 26,
+      "which": [],
+      "newPrograms": 0
+    },
+    "simulatedSwitch": {
+      "run": 49484755301,
+      "source": "874013332cf76d1961e30b1fed493c57cb2425c8",
+      "method": "tools/aurora/boarding.py at 160 x 160 per eye in Chromium. Checks arrival only. No hardware rates.",
+      "from": {
+        "id": "riad",
+        "on": true,
+        "cams": 2,
+        "width": 320,
+        "height": 160,
+        "ready": true,
+        "eyes": [
+          true,
+          true
+        ],
+        "frameCount": 11,
+        "calls": 190,
+        "tris": 428576,
+        "error": null
+      },
+      "to": {
+        "id": "aurora",
+        "on": true,
+        "cams": 2,
+        "width": 320,
+        "height": 160,
+        "ready": true,
+        "eyes": [
+          true,
+          true
+        ],
+        "frameCount": 33,
+        "calls": 94,
+        "tris": 347513,
+        "error": null
+      },
+      "swap": {
+        "changed": true,
+        "sameSession": true,
+        "loading": true
+      },
+      "errors": []
+    }
+  },
+  "portable": {
+    "source": "179038b6f720319024636b5ad2a6d699f5db1a80",
+    "run": 49482927087,
+    "fileBytes": 2272872,
+    "sha256": "9f93aa9e34a0cc2a420056e33fb2dc2287dd815809803219e3873e21667cd7f0",
+    "ids": [
+      [
+        "au-deck",
+        "au-deck",
+        false
+      ],
+      [
+        "au-chair",
+        "au-chair",
+        true
+      ],
+      [
+        "au-wake",
+        "au-wake",
+        false
+      ],
+      [
+        "au-ship",
+        "au-ship",
+        false
+      ],
+      [
+        "au-bar",
+        "au-bar",
+        false
+      ],
+      [
+        "au-club",
+        "au-club",
+        true
+      ],
+      [
+        "au-doors",
+        "au-doors",
+        false
+      ],
+      [
+        "au-port",
+        "au-port",
+        false
+      ]
+    ],
+    "night": 22.15,
+    "seated": true,
+    "offline": true,
+    "phone": "412x860",
+    "tap": "au-doors",
+    "map": true,
+    "menu": [
+      "rgb(16, 39, 46)",
+      true,
+      "none"
+    ]
+  }
+}
