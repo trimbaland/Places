@@ -5,7 +5,7 @@ function auOcean() {
     uTime:SHU.uTime,uSunDir:SHU.uSunDir,uMoonDir:SHU.uMoonDir,uSoft:SHU.uSoft,
     uSwell:{value:TEX.waterN},uBody:{value:new THREE.Color()},uEdge:{value:new THREE.Color()},
     uLight:{value:new THREE.Color()},uSun:{value:new THREE.Color()},uFoam:{value:new THREE.Color()},
-    uNight:{value:0},uStorm:{value:0}
+    uMoonlight:{value:0},uNight:{value:0},uStorm:{value:0}
   };
   const m=new THREE.ShaderMaterial({
     name:'auAtlantic',uniforms:Object.assign({},SHU,u),
@@ -18,7 +18,7 @@ function auOcean() {
       }`,
     fragmentShader:`
       varying vec3 vPos;
-      uniform float uTime,uSoft,uNight,uStorm;
+      uniform float uTime,uSoft,uNight,uStorm,uMoonlight;
       uniform sampler2D uSwell;
       uniform vec3 uSunDir,uMoonDir,uBody,uEdge,uLight,uSun,uFoam;
       vec2 slope(vec2 p){return texture2D(uSwell,p).xy*2.-1.;}
@@ -34,7 +34,7 @@ function auOcean() {
         vec2 n=(a*.61+b*.37+c*.18)*(1.+.6*uStorm);
         float h=1.-smoothstep(.002,.135,y);
         vec2 dir=normalize(v.xz+vec2(.00001));
-        vec3 l=mix(uSunDir,uMoonDir,uNight);
+        vec3 l=uNight>.52?uMoonDir:uSunDir;
         vec2 ld=normalize(l.xz+vec2(.00001));
         float toward=max(dot(ld,dir),0.);
         float crossSlope=dot(n,vec2(dir.y,-dir.x)), along=dot(n,dir);
@@ -54,14 +54,17 @@ function auOcean() {
         float sparkle=mix(exp(-da*da*233.)*.16,streak*streak*2.85,gate);
         sea+=uSun*toward*(sparkle+.06*glow)*exp(-abs(y-l.y)*1.55);
         sea=mix(sea,uEdge+uLight*pow(toward,9.)+uSun*.083*glow,h*h*.62);
+        float moonTrack=exp(-da*da*128.)*(.24+.76*crest);
+        sea+=vec3(.31,.40,.57)*uMoonlight*toward*(moonTrack*.28+sparkle*.36);
         // Prop wash from two screws, ruffled edges and a broader V to either side.
-        float z=-xz.y-9., r=abs(xz.x+sin(z*.08)*.58+a.x*3.+b.y*1.4);
+        float z=-xz.y-10., r=abs(xz.x+sin(z*.08)*.58+a.x*3.+b.y*1.4);
         float age=max(z,0.);
-        float core=1.-smoothstep(2.,5.6+age*.047,abs(r-3.8));
+        float core=1.-smoothstep(1.35,3.+age*.024,abs(r-3.3-age*.021));
+        float boil=smoothstep(.22,.60,.53+a.y*.42+b.x*.39+c.y*.77);
         float wing=1.-smoothstep(.35,2.5+age*.022,abs(r-6.-age*.22));
-        float foam=(core*.70*exp(-age*.008)+wing*.62*exp(-age*.014))*smoothstep(-7.,2.,z);
+        float foam=(core*exp(-age*.0045)+wing*.64*exp(-age*.006))*smoothstep(-2.,5.,z);
         float fleck=clamp(.55+a.y*.94+b.x*.94+c.y*1.13+.17*sin(.91*p.y+a.x*9.+b.y*3.),0.,1.);
-        float spray=foam*(.14+smoothstep(.23,.78,fleck));
+        float spray=foam*(.37+.63*mix(boil,smoothstep(.25,.77,fleck),smoothstep(15.,80.,age)));
         sea=mix(sea,uFoam,clamp(spray,0.,.86));
         gl_FragColor=vec4(sea,1.);
         #include <tonemapping_fragment>
@@ -88,21 +91,25 @@ function auRail(line,m,y,w,h) {
   };
   const g=new THREE.BufferGeometry(),p=[],uv=[],idx=[];
   let d=0;
-  const edges=[[-1,1],[1,1],[1,-1],[-1,-1],[-1,1]];
+  const edges=m==='rail'
+    ? [[-.72,1],[.72,1],[1,.61],[1,-.62],[.72,-1],[-.72,-1],[-1,-.62],[-1,.61],[-.72,1]]
+    : [[-1,1],[1,1],[1,-1],[-1,-1],[-1,1]];
+  const faces=edges.length-1;
   line.forEach((pt,i)=>{
     const a=i?side(line[i-1],pt):side(pt,line[1]);
     const b=i<line.length-1?side(pt,line[i+1]):a;
     const r=w*.5/(1+a[0]*b[0]+a[1]*b[1]);
     if(i)d+=Math.hypot(pt[0]-line[i-1][0],pt[1]-line[i-1][1]);
     let v=0;
-    for(let j=0;j<4;j++){
+    for(let j=0;j<faces;j++){
       const k=p.length/3;
       for(const [s,t] of [edges[j],edges[j+1]]){
         p.push(pt[0]+s*r*(a[0]+b[0]),y+t*h*.5,pt[1]+s*r*(a[1]+b[1]));
         uv.push(d,v);
-        if(s===edges[j][0] && t===edges[j][1])v+=j%2?h:w;
+        if(s===edges[j][0] && t===edges[j][1])
+          v+=Math.hypot((edges[j+1][0]-s)*w/2,(edges[j+1][1]-t)*h/2);
       }
-      if(i)idx.push(k-8,k-7,k,k,k-7,k+1);
+      if(i){const prev=k-faces*2;idx.push(prev,prev+1,k,k,prev+1,k+1);}
     }
   });
   g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
@@ -119,7 +126,7 @@ function auHull() {
   for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getY(i)*.26,uv.getX(i));
   g.userData.metric=true;
   F.put('teak',g,0,0,0,-PI/2);
-  auRail(line,'wood',1.077,.123,.079);
+  auRail(line,'rail',1.077,.143,.079);
   auRail(line,'gold',1.021,.076,.022);
   auRail(line,'hull',.065,.083,.13);
   auRail(line,'trim',-1.20,.024,.09);
@@ -145,9 +152,15 @@ function auHull() {
   F.box('ink',0,.22,9,16.84,.36,.16);
   for(const s of [-1,1]){
     F.box('wood',s*7.21,1.25,9.03,1.20,2.52,.19);
-    F.cyl('ink',s*7.21,1.65,8.924,.253,.051,32,.253,PI/2);
+    F.cyl('deck',s*7.21,1.65,8.924,.253,.051,32,.253,PI/2);
     F.ring('gold',s*7.21,1.65,8.88,.272,.042,true);
     F.box('trim',s*7.58,1.08,8.89,.06,.39,.075,.024);
+    for(let i=0;i<3;i++) {
+      const z=8.38-i*.20;
+      F.box('rail',s*7.27,.18-i*.049,z,.98,.06,.273,.018);
+    }
+    colRect(s*7.27,8.18,.49,.34,0,'companionway sill');
+    pool(s*7.25,8.2,2.3,.55,0);
   }
   F.box('hull',0,3.78,4.28,16.96,.31,10.7,.09);
   F.box('ink',0,3.98,4.32,16.99,.12,10.68);
@@ -225,8 +238,13 @@ function auChair(x,z,yaw) {
     for(const s of [-1,1])f.cyl('gold',s*.328,y,z-.028,.018,.012,10,.018,1.17);
   }
   f.box('cream',0,1.14,-.47,.556,.24,.17,.074,-.40);
-  f.box('jade',0,.53,.717,.703,.069,.35,.026);
-  for(const c of [.618,.641]) f.box('trim',0,.566,c,.679,.007,.011);
+  f.box('throw',-.385,.651,-.098,.208,.034,.337,.016,0,-.07);
+  f.box('throw',-.466,.559,-.092,.041,.186,.332,.018,0,-.07,.13);
+  for(let j=0;j<12;j++)f.box('rope',-.469,.454,-.236+j*.026,.009,.031,.006);
+  if(Math.abs(x)>4){
+    f.box('paperEdge',.08,.512,.39,.284,.018,.212,.007,0,.17);
+    f.panel('paper',.08,.522,.39,.28,.208,-PI/2,.17);
+  }
   // A seat and a separate footrest. Seated viewpoints are valid inside a circular chair.
   colCirc(x-.29*Math.sin(yaw),z-.29*Math.cos(yaw),.464,'chair');
   colRect(x+.571*Math.sin(yaw),z+.571*Math.cos(yaw),.414,.387,yaw,'chair');aoBlob(x,z,.46,1.02,.54,yaw);
@@ -267,7 +285,26 @@ function auPromenade(){
     const x=s*3.69;
     auChair(x-.91,-4.31,PI-.105); auChair(x+.91,-4.31,PI+.105);
     auTable(x,-5.45,true);
-    PL[s<0?'auPort':'auStarboard']=[x,.99,-5.65];
+    PL[s<0?'auPort':'auStarboard']=[x,1.24,-5.65];
+    for(const [dx,z] of [[1.42,-8.10],[6.83,-2.08],[6.92,4.92]]){
+      const lx=s*dx, lamp=auFrame(lx,0,z);
+      lamp.cyl('trim',0,.077,0,.122,.154,10);
+      lamp.cyl('gold',0,.452,0,.046,.75,10);
+      lamp.cyl('deck',0,.862,0,.084,.152,12);
+      lamp.cyl('ink',0,.961,0,.119,.049,12);
+      lamp.ring('trim',0,.797,0,.094,.011,false,16);
+      halo(lx,.862,z,.45,[1,.64,.31],0);
+      pool(lx,z,2.15,1.06,0);
+      colCirc(lx,z,.13,'deck lantern');
+    }
+    const mooring=auFrame(s*5.07,0,-7.72,s*.21);
+    for(const dx of [-.26,.26]){
+      mooring.cyl('ink',dx,.17,0,.09,.31,12);
+      mooring.cyl('gold',dx,.33,0,.126,.036,12);
+      for(let j=0;j<4;j++)mooring.ring('rope',dx,.12+j*.049,0,.098,.022,false,16);
+    }
+    for(let j=0;j<4;j++)mooring.ring('rope',.44,.035+j*.012,.39,.16+j*.037,.018,false,24);
+    colRect(s*5.07,-7.72,.4,.18,0,'mooring bitts');
   }
   const f=auFrame(4.96,0,-.43,PI);
   f.box('wood',0,1.94,0,.1,.069,.64);

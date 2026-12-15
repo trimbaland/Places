@@ -111,6 +111,16 @@ function auPrints() {
     for(const y of [10,180])R(gold,15,y,994,3);
     T(ivory,'M E R I D I A N   R O O M',512,118,66);
   });
+  auPaint('paper',512,384,(g,R,D,P,T)=>{
+    R('#dfcfab',0,0,512,384);
+    T('#231f1b','THE ATLANTIC POST',256,58,43);
+    T('#504537','THURSDAY  17 SEPTEMBER  1936',256,90,18);
+    R('#504537',18,103,476,2);
+    T('#231f1b','A WIRE FROM SHORE',256,143,26);
+    for(let x=22;x<450;x+=160)for(let y=167;y<371;y+=9)
+      R('#6a5b49',x,y,130-((x+y*13)%33),2);
+    R('#ae9d7e',0,245,512,3);
+  });
   auPaint('card',512,336,(g,R,D,P,T)=>{
     R('#f8e6c3',0,0,512,336);
     g.strokeStyle=copper; g.lineWidth=3; g.strokeRect(10,10,492,316);
@@ -133,6 +143,10 @@ function auMaterials() {
       tex ? {map:tex.map,normalMap:tex.normal,normalScale:new THREE.Vector2(.56,.56)} : {},extra),{noWet:true,key:'auFinish'});
   }
   photo('wood','Wood',1.72,0xffe6ce,.29);
+  photo('rail','Teak',2.2,0xbca086,.43,{envMapIntensity:.27});
+  photo('throw','Linen',.52,0x68918a,.88);
+  plain('rope',0xb69c76,.91);
+  plain('paperEdge',0xd5c49f,.91);
   photo('burl','Walnut',1.42,0xe8bea0,.32);
   photo('gold','Brass',.64,0xffe1b1,.28,{metalness:.63,envMapIntensity:.82});
   photo('stone','Marble',1.2,0xfde6c9,.25);

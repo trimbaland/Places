@@ -39,6 +39,34 @@ jobs:
             trial/phone-*.jpg
           retention-days: 7
 
+  review:
+    if: "!contains(github.event.head_commit.message, '[session only]')"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [deck, salon]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: |
+          bash tools/build.sh
+          python -m pip install -q playwright==1.57.0 'pillow>=10.1'
+          python -m playwright install chromium --only-shell
+      - run: python tools/aurora/review.py
+        env:
+          AU_REVIEW_PART: ${{ matrix.part }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Review-${{ matrix.part }}
+          path: trial/review
+          retention-days: 14
   boarding:
     # Export-only changes do not affect the native headset build.
     if: "!contains(github.event.head_commit.message, '[preview only]')"
