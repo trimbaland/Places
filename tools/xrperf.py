@@ -25,6 +25,12 @@ JS = r"""
   const ac = new THREE.ArrayCamera([mk(0), mk(dw / 2)]); ac.position.copy(camera.position); ac.quaternion.copy(camera.quaternion); ac.projectionMatrix.copy(camera.projectionMatrix); ac.updateMatrixWorld();
   const rs = () => { const t0 = now(); renderer.render(scene, ac); const t = now() - t0; gl.finish(); return t; };
   rs(); const ss = []; for (let i = 0; i < 7; i++) ss.push(rs()); R.stereo = +med(ss).toFixed(1); R.stereoMin = +Math.min(...ss).toFixed(1); R.stereoCalls = renderer.info.render.calls;
+  // v79: the same two eyes drawn one after the other (renderEyes, 03), as the headset now does
+  if (typeof renderEyes === 'function') { const re = () => { const t0 = now(); renderEyes(scene, ac); const t = now() - t0; gl.finish(); return t; };
+    re(); const es = []; for (let i = 0; i < 7; i++) es.push(re()); R.eyes = +med(es).toFixed(1); R.eyesMin = +Math.min(...es).toFixed(1); R.eyesCalls = renderer.info.render.calls;
+    const rd = () => { const w = renderer.domElement.width, h = renderer.domElement.height, a = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, a); return a; };
+    renderer.shadowMap.needsUpdate = true; rs(); rs(); const A = rd(); re(); const B = rd(); let d = 0, n = 0; for (let i = 0; i < A.length; i += 4) { const e = Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]); d += e; if (e > 9) n++; }
+    R.eyesDiff = +(d / (A.length / 4 * 3)).toFixed(3); R.eyesDiffPx = +(100 * n / (A.length / 4)).toFixed(3); }
   const sh = []; for (let i = 0; i < 5; i++) { renderer.shadowMap.needsUpdate = true; sh.push(rs()); } R.stereoShadow = +med(sh).toFixed(1); R.callsShadow = renderer.info.render.calls;
   const sj = []; for (let i = 0; i < 5; i++) { const t0 = now(); QA_STATE.noRender = true; step(0.016); QA_STATE.noRender = false; sj.push(now() - t0); } R.stepJS = +med(sj).toFixed(1);
   let nObj = 0, nMesh = 0; const mats = new Set(); scene.traverse(x => { nObj++; if (x.isMesh) nMesh++; if (x.material) [].concat(x.material).forEach(m => mats.add(m)); });

@@ -7,6 +7,7 @@
 // Silent no-op wherever there is no db: the offline app, the test harness, a viewer who isn't signed in.
 // The first db call happens on the flat page after boot (never inside VR), so any consent prompt shows where it can be answered.
 // State lives on window, not in an engine global: the in-headset place swap restores engine globals to their boot values.
+const LAB_VER = 'v79';   // the build that wrote a log entry (bump with each published version)
 function labS() { return window.__labS || (window.__labS = { p: null, sid: Math.random().toString(36).slice(2, 8), n: 0, vis: null, last: 0 }); }
 function labDev() { const u = navigator.userAgent || '', q = u.match(/Quest[ \w]*?(?=[;)])/), ob = u.match(/OculusBrowser\/([\d.]+)/);
   return (q ? q[0] : /Android/.test(u) ? ((u.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || 'Android') : /iPhone|iPad/.test(u) ? 'iOS' : 'desktop') + (ob ? ' · Browser ' + ob[1] : ''); }
@@ -28,17 +29,31 @@ function labVisitSave(V, why) {
     latePct: { mean: r1(V.late.reduce((a, b) => a + b, 0) / V.late.length), p90: r1(labPct(V.late, 0.9)) },
     worstMs: r1(Math.max(...V.worst) * 1000), edge: r1(V.fov.reduce((a, b) => a + b, 0) / V.fov.length), calls: labPct(V.calls, 0.5), tris: labPct(V.tris, 0.5),
     pom: typeof pomOn === 'function' ? pomOn() : null, seaRefl: window.__seaRefl === undefined ? null : !!window.__seaRefl, depthBits: XR.depthBits || null,
-    hours: [r1(V.h0), r1(ENV.hour)], td: typeof ENV.tdn === 'number' ? r1(ENV.tdn) : null, sound: !!(SND && SND.ctx && SND.master && SND.master.gain.value > 0) });
+    hours: [r1(V.h0), r1(ENV.hour)], td: typeof ENV.tdn === 'number' ? r1(ENV.tdn) : null, sound: !!(SND && SND.ctx && SND.master && SND.master.gain.value > 0),
+    // v79: where the time goes. cpuMs = the main thread per frame (JavaScript and WebGL calls); gpuMs = the eyes' pass on the GPU
+    // (only where the browser has timer queries); scale = the eyes' resolution (1 = the headset's own); hitches = frames over 100 ms
+    // with what changed during them (new shader programs, textures, geometries; arriving/switching/a room capture running)
+    ver: LAB_VER, cpuMs: V.cpu.length ? { p50: r1(labPct(V.cpu, 0.5)), p90: r1(labPct(V.cpu, 0.9)) } : null,
+    gpuMs: V.gpu.length ? { p50: r1(labPct(V.gpu, 0.5)), p90: r1(labPct(V.gpu, 0.9)) } : null,
+    scale: V.scale.length ? { p50: labPct(V.scale, 0.5), min: Math.min(...V.scale) } : null,
+    hitches: { n: V.nh, worst: V.hit.slice().sort((a, b) => b.ms - a.ms).slice(0, 6) } });
 }
 function labInstall() {
   if (window.__lab) return; window.__lab = true;
   // passive headset numbers: xrStats(dt) folds frames into XR.st and closes a second when its accumulator wraps; take each finished second.
   // renderer.info then holds the previous frame's last render (the eyes' pass, both eyes).
   const oS = window.xrStats; if (typeof oS === 'function') window.xrStats = function (dt) { const a0 = XR.st ? XR.st.acc : 0, r = oS.apply(this, arguments);
-    try { const st = XR.st, L = labS(); if (!st || !st.ready || !(st.acc < a0)) return r;
+    try { const L = labS(), I = renderer.info, np = I.programs ? I.programs.length : 0, nt = I.memory.textures, ng = I.memory.geometries;
+      // every frame: a frame over 100 ms is a hitch; note what changed while it ran
+      if (dt > 0.1 && L.vis && L.np !== undefined) { const V0 = L.vis; V0.nh++; if (V0.hit.length < 40) V0.hit.push({ s: V0.fps.length, ms: Math.round(dt * 1000), cpu: Math.round((XR.cpu || 0) * 1000),
+        prog: np - L.np, tex: nt - L.nt, geo: ng - L.ng, what: XR.settle ? 'arriving' : (typeof SW !== 'undefined' && SW.busy) ? 'switching' : (typeof SCENV !== 'undefined' && SCENV.job) ? 'capture' : '' }); }
+      L.np = np; L.nt = nt; L.ng = ng;
+      const st = XR.st; if (!st || !st.ready || !(st.acc < a0)) return r;
       const id = LOC && LOC.id; if (!id || XR.loading) return r;
-      let V = L.vis; if (!V || V.place !== id) { if (V) labVisitSave(V, 'left'); V = L.vis = { place: id, k: id + '_' + (++L.n), fps: [], late: [], worst: [], fov: [], calls: [], tris: [], h0: ENV.hour, hz: (XR.session && XR.session.frameRate) || null }; }
+      let V = L.vis; if (!V || V.place !== id) { if (V) labVisitSave(V, 'left'); V = L.vis = { place: id, k: id + '_' + (++L.n), fps: [], late: [], worst: [], fov: [], calls: [], tris: [], cpu: [], gpu: [], scale: [], hit: [], nh: 0, h0: ENV.hour, hz: (XR.session && XR.session.frameRate) || null }; }
       V.fps.push(st.fps); V.late.push(st.latePct); V.worst.push(st.worst || 0); V.fov.push(XR.fov || 0); V.calls.push(renderer.info.render.calls); V.tris.push(renderer.info.render.triangles);
+      V.cpu.push((XR.cpuS || 0) * 1000); V.scale.push(XR.scale || 1);
+      if (typeof EYES !== 'undefined' && EYES.gpu.length) { V.gpu.push(labPct(EYES.gpu, 0.5)); EYES.gpu.length = 0; }
       const now = performance.now(); if (V.fps.length === 20 || (V.fps.length > 20 && now - L.last > 60000)) { L.last = now; labVisitSave(V, 'running'); }
     } catch (e) { } return r; };
   const oE = window.xrEnd; if (typeof oE === 'function') window.xrEnd = function () { try { const L = labS(); labVisitSave(L.vis, 'exit'); L.vis = null; } catch (e) { } return oE.apply(this, arguments); };

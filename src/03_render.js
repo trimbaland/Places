@@ -587,7 +587,7 @@ function initRenderer() {
   const canvas = document.getElementById('view');
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: true, preserveDrawingBuffer: false });   // stencil: true so the depth buffer is 24-bit, not 16 (v34)
   // in a headset session three swaps every camera for the headset's; passes into render targets (sky, reflections, light probes) must keep their own
-  { const rr = renderer.render.bind(renderer); renderer.render = (sc, cam) => { if (renderer.xr.isPresenting && renderer.getRenderTarget() !== null) { renderer.xr.enabled = false; try { rr(sc, cam); } finally { renderer.xr.enabled = true; } } else rr(sc, cam); }; }
+  { const rr = renderer.render.bind(renderer); renderer.render = (sc, cam) => { if (renderer.xr.isPresenting && renderer.getRenderTarget() !== null) { const xe = renderer.xr.enabled; renderer.xr.enabled = false; try { rr(sc, cam); } finally { renderer.xr.enabled = xe; } } else rr(sc, cam); }; }
   GL2 = renderer.capabilities.isWebGL2;
   MAXANISO = renderer.capabilities.getMaxAnisotropy();
   renderer.outputEncoding = THREE.sRGBEncoding;
@@ -769,11 +769,78 @@ function bloomResize() {
   BLOOM.hw = hw; BLOOM.hh = hh; BLOOM.qw = qw; BLOOM.qh = qh; BLOOM.ew = Math.max(1, v.x >> 3); BLOOM.eh = Math.max(1, v.y >> 3); BLOOM.e.setSize(BLOOM.ew, BLOOM.eh); BLOOM.f.setSize(BLOOM.ew, BLOOM.eh);
 }
 function bloomPass(mesh, target) { BLOOM.scene.children.length = 0; BLOOM.scene.add(mesh); renderer.setRenderTarget(target); renderer.render(BLOOM.scene, BLOOM.cam); }
+// ---------- both eyes, one after the other (v79) ----------
+// three r128 draws a headset frame object by object, each object once per eye in turn. Every draw then switches the camera,
+// and a camera switch makes r128 recompute the lights' view-space data and re-send every uniform of the material, so a
+// headset frame cost far more main-thread time than two plain renders (the Quest's logs on 14 Dec 2026: the Riad at 25 fps,
+// almost all of it JavaScript). Here the left eye is drawn whole, then the right: the uniforms and lights are set up once
+// per material per eye, and each eye culls against its own frustum. Same pixels; `window.__xrInterleave = 1` goes back.
+const EYES = { cams: [], full: new THREE.Vector4(), q: null, qs: [], gpu: [] };
+function eyeCam(i, src) {
+  let c = EYES.cams[i]; if (!c) { c = EYES.cams[i] = new THREE.PerspectiveCamera(); c.matrixAutoUpdate = false; c.viewport = new THREE.Vector4(); }
+  c.matrix.copy(src.matrixWorld); c.matrixWorld.copy(src.matrixWorld); c.matrixWorldInverse.copy(src.matrixWorldInverse);
+  c.projectionMatrix.copy(src.projectionMatrix); c.projectionMatrixInverse.copy(src.projectionMatrixInverse);
+  c.layers.mask = src.layers.mask; c.viewport.copy(src.viewport); c.near = src.near; c.far = src.far; return c;
+}
+// GPU time of the eyes' pass, where the browser offers timer queries (every 12th frame, read back a few frames later)
+function eyesGpuBegin(gl) {
+  if (EYES.q === false) return null; if (!EYES.q) { EYES.q = GL2 && gl.getExtension('EXT_disjoint_timer_query_webgl2') || false; if (!EYES.q) return null; }
+  for (let i = EYES.qs.length - 1; i >= 0; i--) { const q = EYES.qs[i]; if (gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)) {
+    const ns = gl.getQueryParameter(q, gl.QUERY_RESULT), dis = gl.getParameter(EYES.q.GPU_DISJOINT_EXT); if (!dis) { EYES.gpu.push(ns / 1e6); if (EYES.gpu.length > 60) EYES.gpu.shift(); }
+    gl.deleteQuery(q); EYES.qs.splice(i, 1); } }
+  if ((XR.fc || 0) % 12 || EYES.qs.length > 3) return null; const q = gl.createQuery(); gl.beginQuery(EYES.q.TIME_ELAPSED_EXT, q); return q;
+}
+function renderEyes(sc, ac) {
+  const xe = renderer.xr.enabled, ac0 = renderer.autoClear, pr = renderer.getPixelRatio(), inf = renderer.info, ar = inf.autoReset, su = sc.autoUpdate, gl = renderer.getContext();
+  let q = null; try { q = eyesGpuBegin(gl); } catch (e) { EYES.q = false; }
+  renderer.getViewport(EYES.full); inf.autoReset = false; inf.reset();
+  try {
+    for (let i = 0; i < ac.cameras.length; i++) {
+      const c = eyeCam(i, ac.cameras[i]), v = c.viewport;
+      renderer.xr.enabled = false;   // render() would otherwise swap the eye for the whole ArrayCamera
+      // setViewport multiplies by the pixel ratio and floors: the quarter pixel keeps the eye's exact framebuffer rectangle
+      renderer.setViewport((v.x + 0.25) / pr, (v.y + 0.25) / pr, (v.z + 0.25) / pr, (v.w + 0.25) / pr);
+      if (i > 0) { renderer.autoClear = false; sc.autoUpdate = false; }   // one clear (it clears both eyes) and one matrix update
+      renderer.render(sc, c);
+    }
+  } finally { renderer.xr.enabled = xe; renderer.autoClear = ac0; sc.autoUpdate = su; inf.autoReset = ar; renderer.setViewport(EYES.full);
+    if (q) { try { gl.endQuery(EYES.q.TIME_ELAPSED_EXT); EYES.qs.push(q); } catch (e) { } } }
+}
+// r128 re-sends uniform arrays (a vec3[] of room windows, a float[] of lantern switches...) on every draw that refreshes a
+// material, without checking whether they changed: single uniforms have a cache, arrays don't. Places' patched materials carry
+// several arrays each, so a headset frame made about a thousand needless uniform calls. Each compiled program's array uniforms
+// get a value cache here (checked when the number of programs changes). Texture arrays are left alone.
+const UNIC = { n: -1, s: new Float32Array(4096) };
+function uniCacheWrap(u) {
+  if (u.__cw) return; u.__cw = true; const f = u.setValue; let c = null;
+  u.setValue = function (gl, v, tex) {
+    if (!v || typeof v.length !== 'number' || !v.length || (v[0] && v[0].isTexture)) return f.call(this, gl, v, tex);
+    const S = UNIC.s; let n = 0;
+    for (let i = 0; i < v.length; i++) { const e = v[i]; if (n > 4080) return f.call(this, gl, v, tex);
+      if (typeof e === 'number') S[n++] = e;
+      else if (e && e.elements) { const el = e.elements; if (n + el.length > 4080) return f.call(this, gl, v, tex); for (let k = 0; k < el.length; k++) S[n++] = el[k]; }
+      else if (e && e.isColor) { S[n++] = e.r; S[n++] = e.g; S[n++] = e.b; }
+      else if (e && e.x !== undefined) { S[n++] = e.x; S[n++] = e.y; if (e.z !== undefined) S[n++] = e.z; if (e.w !== undefined) S[n++] = e.w; }
+      else return f.call(this, gl, v, tex); }
+    if (c && c.length === n) { let same = true; for (let i = 0; i < n; i++) if (c[i] !== S[i]) { same = false; break; } if (same) return; }
+    if (!c || c.length !== n) c = new Float32Array(n); c.set(S.subarray(0, n)); return f.call(this, gl, v, tex);
+  };
+}
+function uniCacheProg(p) {
+  if (!p || p.__uc) return; p.__uc = true; let U; try { U = p.getUniforms(); } catch (e) { return; }
+  const walk = seq => { for (const u of seq || []) { if (u.seq) walk(u.seq); else if (u.size !== undefined && typeof u.setValue === 'function') uniCacheWrap(u); } };
+  walk(U && U.seq);
+}
+function uniCachePatch() {
+  const P = renderer && renderer.info && renderer.info.programs; if (!P || P.length === UNIC.n || window.__noUniCache) return; UNIC.n = P.length;
+  for (const p of P) uniCacheProg(p);
+}
 function renderFrame() {
   if (SCENV.job) sceneEnvStep();
+  uniCachePatch();
   const G = LOC && LOC.glow, useBloom = !VR.active && !XR.on && (QUALITY.level === 'high' || !!G);
   if (LOC && LOC.preRender && !VR.active && !XR.on) LOC.preRender();
-  if (!useBloom) { renderer.setRenderTarget(null); renderer.render(scene, camera); return; }
+  if (!useBloom) { renderer.setRenderTarget(null); if (XR.on && renderer.xr.isPresenting && !window.__xrInterleave) renderEyes(scene, renderer.xr.getCamera(camera)); else renderer.render(scene, camera); return; }
   if (!BLOOM.ready) bloomSetup();
   BLOOM.on = true;
   renderer.setRenderTarget(BLOOM.rt); renderer.render(scene, camera);
