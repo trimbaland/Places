@@ -174,8 +174,8 @@ function auHull() {
     F.box('crew',s*7.21,1.18,8.89,1.15,2.35,.058,.021);
     F.panel('crewPlate',s*7.21,1.68,8.855,.64,.188,0,PI);
     F.box('ink',s*7.58,1.08,8.82,.06,.22,.075,.024);
-    auCabinPort(s*6.13,1.79,8.986);
-    pool(s*6.53,8.12,1.57,.88,2);
+    auCabinPort(s*8.132,1.72,8.986);
+    pool(s*7.78,8.12,1.57,.88,2);
     for(let i=0;i<3;i++) {
       const z=8.38-i*.20;
       F.box('teak',s*7.27,.18-i*.049,z,1.08,.058,.235,.016);
@@ -225,14 +225,16 @@ function auHull() {
   }
   F.box('hull',0,3.82,21.31,16.8,.48,23.25);
   // Set the first pair across the aft edge of the boat deck, in sight from both sets of chairs.
-  for(const side of [-1,1])for(const z of [.68,6.96])auLifeboat(side,z);
+  for(const side of [-1,1])for(const z of [1.71,7.68])auLifeboat(side,z);
 }
 function auCabinPort(x,y,z){
   const f=auFrame(x,y,z,PI);
   f.cyl('ink',0,0,.03,.278,.062,36,.278,PI/2);
-  f.cyl('cabinWall',0,0,.067,.218,.010,34,.218,PI/2);
+  f.cyl('cabinWall',0,0,.067,.213,.010,34,.213,PI/2);
   f.box('veneer',0,-.095,.078,.34,.128,.022,.007);
-  f.box('cabinLamp',.057,.067,.084,.069,.078,.012,.005);
+  f.box('cabinLamp',.057,.067,.084,.067,.093,.012,.005);
+  f.box('ink',.057,.009,.085,.018,.095,.008,.003);
+  f.box('veneer',-.084,-.009,.071,.104,.131,.012,.005);
   f.box('cabinWall',-.083,.076,.088,.056,.14,.013);
   f.cyl('portGlass',0,0,.109,.222,.014,34,.222,PI/2);
   f.ring('trim',0,0,.123,.238,.021,true,36);
@@ -242,7 +244,7 @@ function auCabinPort(x,y,z){
   }
 }
 function auLifeboat(side,z){
-  const x=side*6.96,Y=4.57, M=AU.m,q=auFrame(x,Y,z);
+  const x=side*(z>5?8.54:7.12),Y=4.57, M=AU.m,q=auFrame(x,Y,z);
   // Lapstrake silhouette with a navy sheer line and a fitted canvas cover.
   q.put('hull',ellG(.99,.54,2.63,28,11),0,0,0);
   q.put('ink',ellG(1.006,.129,2.665,28,7),0,.167,0);
@@ -250,7 +252,7 @@ function auLifeboat(side,z){
   for(const end of [-1,1]){
     const hookZ=z+end*1.75, inner=side*5.70;
     const points=[[inner,4.32,hookZ],[inner,5.31,hookZ],[side*5.91,5.94,hookZ],
-                  [side*6.39,6.21,hookZ],[x,6.15,hookZ]];
+                  [(inner+x)*.5,6.21,hookZ],[x,6.15,hookZ]];
     const davit = new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
     SB.add(new THREE.TubeGeometry(davit,18,.090,9,false),M.hull);
     q.cyl('gold',0,1.54,end*1.75,.107,.10,12,.107,0,0,PI/2);

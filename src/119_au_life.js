@@ -175,7 +175,7 @@ function auAction(act) {
 }
 function auSpots(){
   return [
-    {id:'au-deck',name:'The boat deck',cap:'An eastbound crossing in September 1936. The sun is setting astern.',p:[.15,-6.92],look:[3.14,1.08,-10.2]},
+    {id:'au-deck',name:'The boat deck',cap:'An eastbound crossing in September 1936. The sun is setting astern.',p:[.15,-6.92],look:[.95,1.11,-16.9]},
     {id:'au-chair',name:'The deckchair',cap:'A blanket, a note and a drink. Watch the last of the sunlight on the Atlantic.',p:[2.794,-4.168],y:1.278,look:[4.10,-.18,-14],seat:true,walk:[1.85,-4.10],cut:true},
     {id:'au-wake',name:'The wake',cap:'Look down over the rail to see the two propeller trails opening out.',p:[-.72,-9.88],look:[.27,-3.5,-24.2],cut:true},
     {id:'au-ship',name:'Looking forward',cap:'Covered lifeboats hang in their davits above the Meridian Room.',p:[-4.18,-8.54],look:[.73,4.63,1.22],cut:true},

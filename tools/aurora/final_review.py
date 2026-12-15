@@ -17,7 +17,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 # All comparisons use fixed world positions, targets, horizontal FOV, weather and time.
 CAMERAS = [
     ('01-standing-forward',[.15,1.60,-6.92],[.10,4.95,1.27],105,None),
-    ('01-seated-forward',[2.794,1.278,-4.168],[.18,5.05,.95],122,None),
+    ('01-seated-forward',[2.794,1.278,-4.168],[1.40,5.0,1.20],124,None),
     ('01-standing-port',[.15,1.60,-6.92],[-6.87,4.45,1.12],75,None),
     ('01-standing-starboard',[.15,1.60,-6.92],[6.87,4.45,1.12],75,None),
     ('01-seated-port',[2.794,1.278,-4.168],[-6.76,4.50,1.12],74,None),
@@ -26,8 +26,9 @@ CAMERAS = [
     ('03-au-wake',[-.72,1.60,-9.88],[.27,-3.5,-24.2],75,None),
     ('03-stern-straight-down',[-.72,1.65,-10.87],[-.72,-12,-10.87],64,None),
     ('04-pillar-one-metre',[1.40,1.49,-1.18],[1.40,1.52,-.18],63,14.2),
+    ('05-porthole-glass',[7.81,1.63,7.65],[8.13,1.71,8.87],53,22.15),
     ('05-windows-and-spill',[4.13,1.60,-3.69],[2.90,.87,.17],81,22.15),
-    ('05-porthole-and-threshold',[7.49,1.57,6.99],[6.77,1.05,8.89],78,22.15),
+    ('05-porthole-and-threshold',[7.55,1.58,6.47],[7.6,1.07,8.91],79,22.15),
     ('06-meridian-turn-down',[0,1.60,1.21],[0,1.82,6.60],83,22.15),
     ('06-tray',[ -.99,1.60,5.81],[-1.78,1.205,6.77],49,22.15),
     ('07-bottle-spacing',[.06,1.61,5.52],[0,2.07,8.47],98,None),
@@ -74,7 +75,6 @@ def inspect(page):
         (OUT/(entry['key']+'.png')).write_bytes(base64.b64decode(entry['png'].split(',',1)[1]))
     report['insideOut'] = faces
     report['xrperf'] = page.evaluate(source_js('xrperf.py'), {'v':{'seat':'main','rel':-23}})
-    # Derive the simulated stereo triangle count from the probe's identical two fields of view.
     report['xrsession'] = page.evaluate(source_js('xrsession.py'), {'n':96,'diag':['skip slow caster profiling']})
     return report
 

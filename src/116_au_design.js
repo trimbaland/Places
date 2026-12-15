@@ -172,7 +172,27 @@ function auMaterials() {
   photo('throw','Linen',.52,0x68918a,.88,{side:THREE.DoubleSide});
   plain('rope',0xb69c76,.91);
   plain('paperEdge',0xd5c49f,.91);
-  photo('veneer','Wood',2.3,0xc0a38c,.55,{envMapIntensity:.30});
+  // In boxG’s metric layout U follows the long dimension of the upright.
+  const [grain,ctx]=kitCv(512,512);
+  const pixels=ctx.createImageData(512,512);
+  for(let y=0;y<512;y++){
+    for(let x=0;x<512;x++){
+      const u=x*TAU/512,v=y*TAU/512;
+      const bent=v+.010*Math.sin(u)+.0035*Math.sin(3*u+v);
+      const grainValue=3.5*Math.sin(bent*24)+2.8*Math.sin(bent*61+.2*Math.sin(u))
+        +1.6*Math.sin(bent*127)+1.6*Math.cos(bent*4);
+      const idx=(y*512+x)*4;
+      pixels.data[idx]=124+grainValue*1.35;
+      pixels.data[idx+1]=76+grainValue;
+      pixels.data[idx+2]=53+grainValue*.76;
+      pixels.data[idx+3]=255;
+    }
+  }
+  ctx.putImageData(pixels,0,0);
+  const fineGrain=canvasTex(grain);
+  fineGrain.wrapS=fineGrain.wrapT=THREE.RepeatWrapping;
+  M.veneer=stdMat('auveneer',{tile:1.78,map:fineGrain,color:0xffefdb,roughness:.51,envMapIntensity:.28},
+    {noWet:true,key:'auFinish'});
   plain('crew',0x62777c,.66);
   plain('chocolate',0x40251b,.57);
   plain('bootStripe',0x404444,.70);
