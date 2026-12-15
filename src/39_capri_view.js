@@ -197,7 +197,7 @@ function buildCpSea() {
   CP.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tCoast: { value: CP.coastTex }, uCoastR: { value: new THREE.Vector4(...CP.coastRect) }, uSeaY: { value: CP.SEA }, uBP: { value: BP }, uBQ: { value: BQ } }, seaReflU(CP.landR));
   const mat = new THREE.ShaderMaterial({ uniforms: CP.seaU,
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = vec3(wp.x, uSeaY, wp.z); vW.y = wp.y; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_SEAREFL + CP_SEA_FRAG,
+    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_SEAREFL + CP_SEA_FRAG,
     depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); CP.sea = m; }
 const CP_SEA_FRAG = `
@@ -227,7 +227,7 @@ void main(){
   float sv = specVar(N) * uSoft;                                            // how much the normal swings inside this pixel
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.002; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = (0.02 + 0.98 * pow(1.0 - cosI, 5.0)) * 0.82;
-  vec3 refl = seaLand(skyFull(R, false), vW, V, R);
+  vec3 refl = seaLand(skyR(R), vW, V, R);
   // sun glitter: a rough-ish lobe for the broad sheen and a tight one for the sparkles
   vec3 H = normalize(uSunDir - V); float nh = max(dot(N, H), 0.0); float rgh = mix(0.035, 0.12, 1.0 - det); float a2 = rgh * rgh + sv; float dd = nh * nh * (a2 - 1.0) + 1.0; float ggx = a2 / (3.14159 * dd * dd);
   float sunUp = smoothstep(-0.02, 0.03, uSunDir.y); refl += uSunCol * ggx * 0.012 * sunUp * (1.0 - uCloud * 0.6);

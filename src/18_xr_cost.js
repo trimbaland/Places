@@ -33,6 +33,16 @@ function xcBuckets() {
   vis('far', 'Everything beyond 60 m', xcList(xcFar));
   vis('custom', 'Custom shaders (sea, terrain, sky-like)', xcList(o => xcMats(o).some(m => m && m.isShaderMaterial)));
   vis('near', 'Everything within 60 m', xcList((o, c) => !xcFar(o, c)));
+  // v82: the materials that fill most of the view, one by one (rough screen share from each mesh's bounding sphere), so
+  // the map names what's costly, not just "near"
+  const cam = camera.position, fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), A = new Map();
+  scene.traverse(o => { if (!o.isMesh || !o.visible || o === skyMesh || (XR.rig && xcIn(o, XR.rig)) || !o.geometry) return; const g = o.geometry;
+    if (!g.boundingSphere) try { g.computeBoundingSphere(); } catch (e) { return; } if (!g.boundingSphere) return;
+    const c = g.boundingSphere.center.clone().applyMatrix4(o.matrixWorld), r = g.boundingSphere.radius * o.matrixWorld.getMaxScaleOnAxis(), d = c.clone().sub(cam), L = d.length();
+    if (L > r && d.dot(fwd) < -r) return; const a = L <= r ? 1 : Math.min(1, (r * r) / (L * L) * 2.2);
+    for (const m of xcMats(o)) { if (!m) continue; let ck = ''; try { ck = m.customProgramCacheKey ? String(m.customProgramCacheKey()) : ''; } catch (e) { } const k = (ck.startsWith('bp') ? ck.slice(2, 40) : '') || m.name || o.name || (m.type + ':' + m.uuid.slice(0, 4)); const e = A.get(k) || { a: 0, objs: new Set(), t: m.type }; e.a += a; e.objs.add(o); A.set(k, e); } });
+  [...A.entries()].sort((x, y) => y[1].a - x[1].a).slice(0, 8).forEach(([k, e]) => { const objs = [...e.objs];
+    B.push({ id: 'm:' + k, label: 'Material ' + String(k).slice(0, 40) + ' (' + e.t.replace('Material', '') + ')', n: objs.length, pairs: 4, off() { objs.forEach(o => o.visible = false); }, on() { objs.forEach(o => o.visible = true); } }); });
   return B;
 }
 function xrCostStart() {

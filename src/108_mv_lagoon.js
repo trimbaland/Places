@@ -62,9 +62,9 @@ void main(){
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.002; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = 0.02 + 0.98 * pow(1.0 - cosI, 5.0);
 #ifdef POOL
-  vec3 refl = skyFull(R, false);
+  vec3 refl = skyR(R);
 #else
-  vec3 refl = seaLand(skyFull(R, false), vW, V, R);
+  vec3 refl = seaLand(skyR(R), vW, V, R);
 #endif
   vec3 H = normalize(uSunDir - V); float nh = max(dot(N, H), 0.0); float rgh = mix(0.04, 0.12, 1.0 - det); float a2 = rgh * rgh + sv; float dd = nh * nh * (a2 - 1.0) + 1.0; float ggx = a2 / (3.14159 * dd * dd);
   float sunUp = smoothstep(-0.02, 0.03, uSunDir.y); refl += uSunCol * ggx * 0.012 * sunUp * (1.0 - uCloud * 0.6);
@@ -103,7 +103,7 @@ function mvWaterMat(pool) {
   const U = Object.assign({}, SHU, { tN: { value: TEX.waterN }, uSeaY: { value: pool ? MV.P.y : MV.WL }, uWL: { value: pool ? MV.P.y : MV.WL }, uBP: { value: BP }, uBQ: { value: BQ }, uBio: { value: 0 } }, seaReflU(MV.landR));
   const vs = pool ? 'varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }'
     : 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); wp.y = uSeaY; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }';
-  const fs = (pool ? '#define POOL\n' : '') + 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + GLSL_SEAREFL + (pool ? '' : mvIslGLSL()) + MV_WATER_FRAG;
+  const fs = (pool ? '#define POOL\n' : '') + 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_DITHER + GLSL_SEAREFL + (pool ? '' : mvIslGLSL()) + MV_WATER_FRAG;
   return { mat: new THREE.ShaderMaterial({ uniforms: U, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: true, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     extensions: { derivatives: true, shaderTextureLOD: true } }), U }; }
 function mvWater() {

@@ -12,7 +12,7 @@
 // into the new place. Outside the headset, switching still reloads the page.
 const SW = { snap: null, rnd: null, busy: false, switched: false, from: null };
 const SW_KEEP_LETS = new Set(['renderer', 'scene', 'camera', 'sunLight', 'hemi', 'skyMesh', 'skyMat', 'skyScene', 'pmrem', 'envRT', 'GL2', 'MAXANISO', 'LOC', 'LAST']);
-const SW_KEEP_CONSTS = new Set(['XR', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC']);
+const SW_KEEP_CONSTS = new Set(['XR', 'SKYC', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC']);
 const swPlain = v => v && typeof v === 'object' && (Array.isArray(v) || v instanceof Map || v instanceof Set || Object.getPrototypeOf(v) === Object.prototype);
 function swCopy(v) {   // two levels: the object's own keys, and the contents of any plain array or object directly inside it
   if (Array.isArray(v)) return { t: 'a', ref: v, items: v.slice() };
@@ -156,7 +156,18 @@ function instColorFix() {
 // room capture's variants, upload every texture, and draw the whole scene once off-screen with culling off, hidden things
 // included, so all geometry and every shadow-depth shader is on the GPU. Otherwise each of these happens the first time
 // it comes into view, mid-frame, and in a headset a stalled frame shows as black edges when you turn your head.
+// v82: the sky is drawn after everything opaque, so it only shades the pixels where it shows (it was drawn first, over the
+// whole view, then mostly covered: 6-9 ms of the Quest's frame in every place, by the headset cost map). It sits at the far
+// plane (xyww), so the depth test keeps it behind everything. Opaque meshes that don't write depth were drawn over it; they
+// keep that order (after the sky). window.__skyFirst = 1 before boot keeps the old order.
+function skyLast() {
+  if (window.__skyFirst || !skyMesh) return 0; let n = 0;
+  scene.traverse(o => { if (!(o.isMesh || o.isPoints || o.isLine) || o === skyMesh) return; const ms = Array.isArray(o.material) ? o.material : [o.material];
+    if (ms.some(m => m && !m.transparent && m.depthWrite === false)) { if (!o.userData.skyLastRO) { o.userData.skyLastRO = 1; o.renderOrder = 2e6 + (o.renderOrder || 0); } n++; } });
+  skyMesh.renderOrder = 1e6; return n;
+}
 function warmUp() {
+  window.__skyLastN = skyLast(); try { skyCubeStep(true); } catch (e) { }
   try { renderer.compile(scene, camera); } catch (e) { console.warn('warm compile', e); }
   try { sceneEnvCompile(); } catch (e) { console.warn('warm capture compile', e); }
   const texs = new Set(); scene.traverse(o => { for (const m of (o.material ? [].concat(o.material) : [])) { for (const k in m) { const v = m[k]; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); }

@@ -21,6 +21,7 @@ const QUALITY = { level: IS_MOBILE ? 'standard' : 'high' };
 const RES = { scale: 1, cap: 1, lastChange: 0, frames: 0, acc: 0, slow: 0, fast: 0 };
 // shared uniforms (same objects referenced by every patched material)
 const SHU = {
+  tSkyC: { value: null }, uSkyC: { value: 0 },
   uTime: { value: 0 }, uSoft: { value: 1 }, uSite: { value: null }, uSiteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uLightMap: { value: null },
   uLightOn: { value: new THREE.Vector4() }, uCoverAmb: { value: 0.42 }, uCoverSpec: { value: 0.35 }, uWet: { value: 0 },
   uPoolCol: { value: new THREE.Color(1.0, 0.55, 0.24) }, uPT0: { value: new THREE.Color(1, 1, 1) }, uPT1: { value: new THREE.Color(1, 1, 1) }, uPT2: { value: new THREE.Color(1, 1, 1) }, uPT3: { value: new THREE.Color(1, 1, 1) }, uHazeCol: { value: new THREE.Color(0.5, 0.6, 0.7) }, uHazeSun: { value: new THREE.Color(0.8, 0.6, 0.4) },
@@ -305,6 +306,10 @@ vec3 skyFull(vec3 v, bool hq){
   return c;
 }
 `;
+// v82: water reflects the sky from a small cube (SKYC: 256 a face, half-float, one face redrawn per frame) instead of
+// working out the whole sky (sun, moon, stars, cirrus, clouds) again in every water pixel: the cost map put each sea at
+// about the sky's own cost. uSkyC 0 (no WebGL2 / half-float targets) keeps the old per-pixel sky.
+const GLSL_SKYR = 'uniform samplerCube tSkyC; uniform float uSkyC;\nvec3 skyR(vec3 R){ if (uSkyC > 0.5) return textureCube(tSkyC, R).rgb; return skyFull(R, false); }\n';
 // JS replica of skyBase at the horizon (for haze colour)
 function skyBaseJS(vx, vz) {
   const u = SHU; const sd = u.uSunDir.value, sc = u.uSunCol.value;
@@ -846,8 +851,27 @@ function uniCachePatch() {
   const P = renderer && renderer.info && renderer.info.programs; if (!P || P.length === UNIC.n || window.__noUniCache) return; UNIC.n = P.length;
   for (const p of P) uniCacheProg(p);
 }
+const SKYC = { rt: null, cams: [], f: 0, ok: false };
+function skyCubeInit() {
+  if (SKYC.rt || !GL2) return; try {
+    SKYC.rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+    const cc = new THREE.CubeCamera(0.1, 500, SKYC.rt); SKYC.cams = cc.children.slice(); SKYC.cc = cc; skyScene.add(cc);
+  } catch (e) { console.warn('sky cube', e); SKYC.rt = null; } }
+// one face a frame (all six at load: skyCubeAll), so the reflection follows the sky within six frames
+function skyCubeStep(all) {
+  if (!SKYC.rt) skyCubeInit(); if (!SKYC.rt || window.__noSkyC) { SHU.uSkyC.value = 0; return; }
+  const prevT = renderer.getRenderTarget(), xe = renderer.xr.enabled, tm = renderer.toneMapping; renderer.xr.enabled = false; renderer.toneMapping = THREE.NoToneMapping;   // linear, as the water expects (PMREM does the same)
+  // a jump in the light (a time preset, a QA render) redraws all six faces at once, except in the headset
+  const sd = SHU.uSunDir.value, key = Math.round(sd.y * 200) + ',' + Math.round(Math.atan2(sd.x, sd.z) * 30) + ',' + Math.round(SHU.uCloud.value * 20);
+  if (key !== SKYC.key) { if (SKYC.key && !XR.on) all = true; SKYC.key = key; }
+  try { for (let k = 0; k < (all ? 6 : 1); k++) { const f = SKYC.f; SKYC.f = (f + 1) % 6; SKYC.cc.updateMatrixWorld(); renderer.setRenderTarget(SKYC.rt, f); renderer.render(skyScene, SKYC.cams[f]); } SKYC.ok = true; }
+  catch (e) { console.warn('sky cube step', e); SKYC.ok = false; }
+  finally { renderer.setRenderTarget(prevT); renderer.xr.enabled = xe; renderer.toneMapping = tm; }
+  SHU.tSkyC.value = SKYC.rt.texture; SHU.uSkyC.value = SKYC.ok ? 1 : 0;
+}
 function renderFrame() {
   if (SCENV.job) sceneEnvStep();
+  skyCubeStep();
   uniCachePatch();
   const G = LOC && LOC.glow, useBloom = !VR.active && !XR.on && (QUALITY.level === 'high' || !!G);
   if (LOC && LOC.preRender && !VR.active && !XR.on) LOC.preRender();

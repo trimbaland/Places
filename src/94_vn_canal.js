@@ -45,7 +45,7 @@ void main(){
   float sv = specVar(N) * uSoft;
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.002; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = (0.02 + 0.98 * pow(1.0 - cosI, 5.0)) * 0.9;
-  vec3 refl = seaLand(skyFull(R, false), vW, V, R);
+  vec3 refl = seaLand(skyR(R), vW, V, R);
   { vec2 aw = p - cameraPosition.xz; float dxz = length(aw); vec4 br = vnBoatRefl(p + vec2(N.x, N.z) * 0.6, aw / max(dxz, 1e-3), dxz, cameraPosition.y - uWL);
     vec3 bl = br.rgb * (uSunCol * max(uSunDir.y, 0.0) * 0.35 + uAmbCol * 0.9); refl = mix(refl, bl, br.a * 0.9); }
   vec3 H = normalize(uSunDir - V); float nh = max(dot(N, H), 0.0); float rgh = mix(0.04, 0.12, 1.0 - det); float a2 = rgh * rgh + sv; float dd = nh * nh * (a2 - 1.0) + 1.0; float ggx = a2 / (3.14159 * dd * dd);
@@ -75,7 +75,7 @@ function vnWater() {
   VN.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, uSeaY: { value: VN.WL }, uWL: { value: VN.WL }, uBP: { value: BP }, uBQ: { value: BQ }, uBC: { value: BC } }, seaReflU(VN.landR));
   const mat = new THREE.ShaderMaterial({ uniforms: VN.seaU,
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + GLSL_SEAREFL + VN_WATER_FRAG,
+    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_DITHER + GLSL_SEAREFL + VN_WATER_FRAG,
     depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; m.name = 'vnWater'; scene.add(m); VN.sea = m; }
 // ---------- geometry helpers ----------

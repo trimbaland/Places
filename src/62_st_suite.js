@@ -131,7 +131,7 @@ vec3 stT = vec3(1.0); float stD = max(${WL} - vWPos.y, 0.0);
   ST.waterU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, uPoolN: ST.poolU.uPoolN });
   ST.waterMat = new THREE.ShaderMaterial({ uniforms: ST.waterU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, extensions: { derivatives: true },
     vertexShader: 'varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: 'uniform float uTime; uniform sampler2D tN; uniform float uPoolN; uniform vec3 uAmbCol; uniform float uSoft; varying vec3 vW;\n' + N + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + `
+    fragmentShader: 'uniform float uTime; uniform sampler2D tN; uniform float uPoolN; uniform vec3 uAmbCol; uniform float uSoft; varying vec3 vW;\n' + N + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_DITHER + `
 void main(){ vec3 V = vW - cameraPosition; float dist = length(V); V /= dist; vec2 p = vW.xz; float t = uTime;
   // v59: wind ripples at 12-75 cm instead of 0.9-2.4 m (the big slopes swirled the sky into marble veins at a glance across the
   // pool); the finest layer fades by pixel footprint so it never sparkles
@@ -142,7 +142,7 @@ void main(){ vec3 V = vW - cameraPosition; float dist = length(V); V /= dist; ve
   float sv = specVar(N) * uSoft;   // v60: the sun's glint widens where the ripples swing inside a pixel, instead of sparkling
   vec3 R = reflect(V, N); R.y = abs(R.y) + 0.01; R = normalize(R);
   float cosI = max(dot(-V, N), 0.0); float F = 0.02 + 0.98 * pow(1.0 - cosI, 5.0);
-  vec3 refl = skyFull(R, false) * 0.92;
+  vec3 refl = skyR(R) * 0.92;
   float sunUp = smoothstep(-0.02, 0.04, uSunDir.y); float sg = max(dot(R, uSunDir), 0.0);
   vec3 spec = uSunCol * (powAA(sg, 900.0, sv * 4.0) * 9.0 + powAA(sg, 90.0, sv) * 0.18) * sunUp;
   vec3 body = vec3(0.02, 0.21, 0.32) * (uAmbCol * 0.7 + uSunCol * max(uSunDir.y, 0.0) * 0.25) + vec3(0.02, 0.3, 0.33) * uPoolN * 0.18;

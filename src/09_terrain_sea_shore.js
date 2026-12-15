@@ -169,7 +169,7 @@ function buildSea() {
     uniforms: WATER.uni, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: 'uniform float uTime; varying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + waveGLSL() + '\nvoid main(){ vec4 wp=modelMatrix*vec4(position,1.0); float cr; wp.y+=waveH(wp.xz,uTime,cr); vW=wp.xyz; vCrest=cr; gl_Position=projectionMatrix*viewMatrix*wp; }',
     extensions: { derivatives: true },
-    fragmentShader: 'uniform float uTime; uniform float uSoft; uniform vec3 uHazeCol,uHazeSun,uAmbCol; uniform float uHazeDen,uHazeSunAmt,uRain;\nuniform sampler2D tN,tDepth,tDepthN,tHor; uniform vec4 uDepthRect,uDepthRectN; uniform vec4 uLP[16]; uniform vec3 uLC[16]; uniform int uNL;\nvarying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SPECAA + GLSL_DITHER + waveGLSL() + `
+    fragmentShader: 'uniform float uTime; uniform float uSoft; uniform vec3 uHazeCol,uHazeSun,uAmbCol; uniform float uHazeDen,uHazeSunAmt,uRain;\nuniform sampler2D tN,tDepth,tDepthN,tHor; uniform vec4 uDepthRect,uDepthRectN; uniform vec4 uLP[16]; uniform vec3 uLC[16]; uniform int uNL;\nvarying vec3 vW; varying float vCrest;\nconst float SWT=7.5;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_DITHER + waveGLSL() + `
 void main(){
   vec2 p=vW.xz; float t=uTime; float cr;
   float e=0.15; float h0=waveH(p,t,cr); float hx=waveH(p+vec2(e,0.0),t,cr); float hz=waveH(p+vec2(0.0,e),t,cr);
@@ -182,7 +182,7 @@ void main(){
   float sv=specVar(N)*uSoft;
   vec3 R=reflect(V,N); R.y=abs(R.y)+0.002; R=normalize(R);
   float cosI=max(dot(-V,N),0.0); float F=0.02+0.98*pow(clamp(1.0-cosI,0.0,1.0),5.0);
-  vec3 refl=skyFull(R,false);
+  vec3 refl=skyR(R);
   float az=atan(R.x,-R.z+(R.z<=0.0?1e-4:-1e-4))/6.28318+0.5; vec4 hz4=texture2D(tHor,vec2(az,0.5)); float hel=hz4.r*0.3; float relv=asin(clamp(R.y,-1.0,1.0));
   float hd=hz4.g*3000.0; vec3 hc=vec3(0.03,0.055,0.03)*(uAmbCol*1.6+uSunCol*max(uSunDir.y,0.0)*0.35); hc=mix(hc,uHazeCol,1.0-exp(-hd*uHazeDen));
   refl=mix(refl,hc,smoothstep(hel+0.004,hel-0.006,relv));
