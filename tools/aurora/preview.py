@@ -5,21 +5,36 @@ from pathlib import Path
 import base64
 import io
 import json
-import re
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[2]
 STYLE="""
 #vrBtn, #spotList .link, label:has(#reflChk),label:has(#pomChk){display:none}
-#sheetPlaces {background:#10272ef7;color:#fff2da;padding:18px}
-#sheetPlaces h2 {font:25px Georgia,serif;color:#ffdfa1;letter-spacing:.015em}
-#sheetPlaces .close {background:#28454b;color:#ffecd6}
+body[data-place=aurora] {--lime:#ecc998;--amber:#f4c582}
+#topbar .icon,#topbar .chip,.seg,#panel {
+  background:rgba(11,35,43,.93);color:#fff2db;border:1px solid #efc48666;
+  --sub:#f1e4d0;--line:#cdb59266;--turq:#206b68;--ink:#fff2db
+}
+#topbar .icon,#topbar .chip {border-radius:9px}
+#topbar .brand {border-radius:8px}
+#panel,#modes .seg {border-radius:12px}
+#modes .seg button {border-radius:8px}
+#modes .seg .pl {background:#31535b;color:#fff1d8}
+#panel .cap {text-align:center}
+#panel .cap span {color:#f6ebd6}
+#sheetPlaces {background:#10272efa;color:#fff2da;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
+#sheetPlaces h2 {font:25px Georgia,serif;color:#ffdfa1;background:#10272e;letter-spacing:.015em;
+  padding:10px 14px;margin:0 -14px 4px;top:-12px}
+#sheetPlaces .close {font:600 14px system-ui,sans-serif;background:#27474f;color:#ffecd6;
+  border:1px solid #efc48655;padding:0 14px;border-radius:9px;min-height:42px}
 #auViews {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-#auViews button {display:block;text-align:left;background:#152f38;border-radius:7px;border:1px solid #f4c78a52;
-  color:#ffe7c3;padding:0 0 10px;overflow:hidden;font-size:14px;font-weight:540}
-#auViews button img {display:block;width:100%;aspect-ratio:1.86;object-fit:cover;margin-bottom:8px}
-#auViews span {padding-left:9px}
-#auViews button:hover {border-color:#fff2cd}
-@media(max-width:365px) {#wxTxt {display:none}}
+#auViews button {display:flex;flex-direction:column;align-items:stretch;text-align:left;background:#152f38;
+  border-radius:9px;border:1px solid #f4c78a52;color:#ffe7c3;padding:0;overflow:hidden;font-size:14px;font-weight:540}
+#auViews button img {display:block;width:100%;aspect-ratio:2;object-fit:cover}
+#auViews span {padding:8px 9px;line-height:1.3}
+#auViews button:hover,#auViews button:focus-visible {border-color:#fff2cd}
+body:not(:has(#auMap:checked)) #minimap {display:none!important}
+@media(min-width:720px) {#sheetPlaces{max-width:860px}#auViews{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:365px) {#wxTxt {display:none}#auViews span{font-size:13px}}
 """
 def pack(out):
     page=(ROOT/'dist/bar-da-praia.html').read_text()
@@ -37,6 +52,9 @@ def pack(out):
     page=page.replace('<div id="placeGrid"></div>','<div id="auViews"></div>')
     page=page.replace("= openPlaces; $('morePlaces').onclick = openPlaces;","= previewViews; $('morePlaces').onclick = previewViews;")
     assert 'onclick = previewViews' in page
+    page=page.replace('id="fpsChk"> Show the frame rate</label>','id="fpsChk"> Show the frame rate</label>'
+                      '<label class="tog"><input type="checkbox" id="auMap"> Show the deck plan as you walk</label>')
+    bundle=bundle.replace("The covered promenade","The promenade")
     # Keep the normal pre-boot snapshot and place globals. Inline just the requested bundle.
     idx=page.index('const PLACE_FILES = ')
     manifest=page[idx:]

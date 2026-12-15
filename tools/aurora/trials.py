@@ -101,12 +101,27 @@ def smoke(b, path):
     assert pg.locator('#placesBtn').inner_text().lower().strip()=='views'
     pg.locator('#placesBtn').tap(timeout=30000)
     pg.wait_for_function("document.querySelectorAll('#auViews button').length===8 && [...document.querySelectorAll('#auViews img')].every(i=>i.naturalWidth>0)")
-    pg.wait_for_timeout(400)
+    def settled():
+        # A software-rendered 3D frame can outlast the whole sheet animation.
+        pg.evaluate("""async()=>{for(let i=0;i<4;i++) await new Promise(requestAnimationFrame)}""")
+    settled()
+    menu=pg.evaluate("""()=>{
+        const title=document.querySelector('#sheetPlaces h2');
+        return [getComputedStyle(title).backgroundColor,
+            document.querySelector('#sheetPlaces').scrollWidth<=innerWidth,
+            getComputedStyle($('minimap')).display]
+    }""")
+    assert menu==['rgb(16, 39, 46)',True,'none'],menu
     pg.screenshot(path=out/'phone-menu.jpg', quality=85)
     pg.locator('#auViews button').nth(6).tap(timeout=30000)
     pg.wait_for_function("location.hash==='#au-doors' && !document.querySelector('#sheetPlaces.open')")
-    pg.wait_for_timeout(500)
+    settled()
+    assert pg.evaluate("Math.abs(camera.position.z-5.53)<0.25")
     pg.screenshot(path=out/'phone-bar.jpg', quality=85)
+    pg.locator('#menuBtn').tap(timeout=30000)
+    pg.locator('#auMap').check(timeout=30000)
+    assert pg.locator('#minimap').is_visible()
+    pg.locator('#sheetMenu .close').tap(timeout=30000)
     selected=pg.evaluate("""()=>{
         $('placesBtn').click();
         const tiles=[...document.querySelectorAll('#auViews button')];
@@ -129,7 +144,7 @@ def smoke(b, path):
         return {ids,night,seated:!!WALK.seat};
     }""")
     print('Standalone',selected,flush=True)
-    result['portable']=dict(selected, offline=True, phone='412x860', tap='au-doors')
+    result['portable']=dict(selected, offline=True, phone='412x860', tap='au-doors',map=True,menu=menu)
     assert len(selected['ids'])==8 and all(a==b for a,b,_ in selected['ids'])
     assert selected['night']==22.15 and selected['seated']
     pg.close()
