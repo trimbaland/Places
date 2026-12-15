@@ -14,9 +14,17 @@ function pcvMat(){
   plain('iron',0xc9c3ab,.59);plain('bronze',0x59422a,.42,{metalness:.25});
   plain('base',0x9b8b72,.88);plain('stone',0xc5b29a,.85);plain('soil',0x29251b,.98);
   plain('pot',0x92704e,.85);plain('china',0xcdd6cb,.41);plain('blue',0x304968,.55);
-  plain('wood',0x91683d,.65);plain('cush',0xa99c79,.91);plain('burgundy',0x793c42,.93);
+  plain('wood',0x91683d,.65);
+  const [weave,wg]=kitCv(128,128);wg.fillStyle='#8a6942';wg.fillRect(0,0,128,128);
+  for(let i=0;i<128;i+=8){for(let j=0;j<128;j+=8){wg.fillStyle=(i+j)%16===0?'#c3a177':'#6b5035';wg.fillRect(i,j+1,7,6);wg.fillStyle='#d2b58b';wg.fillRect(i+1,j+1,5,1);}}
+  const wt=canvasTex(weave);wt.wrapS=wt.wrapT=THREE.RepeatWrapping;plain('weave',0xffffff,.86,{map:wt,tile:.16});plain('cush',0xa99c79,.91);plain('burgundy',0x793c42,.93);
   plain('paper',0xe4d2a6,.94);plain('book',0x52624b,.83);plain('lamp',0xffbb62,.7,{emissive:col(0xffb04d),emissiveIntensity:1.5});
   for(let i=0;i<5;i++)plain('tile'+i,[0x756b60,0x82786c,0x928575,0x786f67,0x998e7c][i],.72);
+  // Subtle limestone grain shared across the five floor tints; no extra normal reads.
+  const [st,sg]=kitCv(256,256);sg.fillStyle='#c9c4b9';sg.fillRect(0,0,256,256);
+  for(let i=0;i<8500;i++){let x=pcvRange(0,256),y=pcvRange(0,256);sg.fillStyle=i%2?'#746f6418':'#f5f1df22';sg.fillRect(x,y,pcvRange(.4,3),pcvRange(.4,2));}
+  const stoneTex=canvasTex(st);stoneTex.wrapS=stoneTex.wrapT=THREE.RepeatWrapping;
+  for(let i=0;i<5;i++){M['tile'+i].map=stoneTex;M['tile'+i].userData.tile=.8;}
   // One repeatable floral print for the hero upholstery; no alpha or extra passes.
   const [cv,g]=kitCv(512,512);
   g.fillStyle='#b6a58a';g.fillRect(0,0,512,512);
@@ -63,7 +71,11 @@ function pcvShell(){
       const z=-8+j*3.2;
       // Cast-iron quatrefoils and diagonal brackets below the eaves.
       pcvRing('iron',s*5.93,3.89,z,.21,.024,0,PI/2);
-      for(const d of [-1,1])pcvRod('iron',[s*5.93,3.55,z+d*1.20],[s*5.93,4.30,z+d*.45],.035);
+      for(const d of [-1,1]){
+        pcvRod('iron',[s*5.93,3.55,z+d*1.20],[s*5.93,4.30,z+d*.45],.035);
+        pcvRing('iron',s*5.93,4.03,z+d*.51,.135,.018,0,PI/2);
+        pcvRod('iron',[s*5.93,3.92,z+d*.50],[s*5.93,4.29,z+d*.81],.018);
+      }
     }
   }
   const roofPts=[];for(let i=0;i<=16;i++){let a=PI-i*PI/16;roofPts.push([6*Math.cos(a),4.35+3.05*Math.sin(a)]);}
@@ -122,8 +134,8 @@ function pcvShell(){
 function pcvSeat(x,z,ry,w){
   const f=kitP(SB,x,0,z,ry),M=PCV.m;
   const b=(m,a,y,c,W,H,D)=>f(boxG(W,H,D),M[m],a,y,c);
-  b('wood',0,.37,0,w,.14,.68);b('floral',0,.49,.02,w-.10,.17,.63);
-  b('wood',0,.76,-.34,w,.64,.08);b('floral',0,.78,-.27,w-.11,.45,.14);
+  b('weave',0,.37,0,w,.14,.68);b('floral',0,.49,.02,w-.10,.17,.63);
+  b('weave',0,.76,-.34,w,.64,.08);b('floral',0,.78,-.27,w-.11,.45,.14);
   for(const s of [-1,1]){
     for(const zz of [-.25,.25])f(cylG(.035,.046,.34,8),M.wood,s*(w/2-.07),.17,zz);
     b('wood',s*(w/2-.06),.69,0,.09,.07,.76);
@@ -138,6 +150,7 @@ function pcvLamp(x,y,z,key){
   pcvBox('lamp',x,y,z,.16,.35,.16);
   for(const a of [-1,1])for(const b of [-1,1])pcvRod('bronze',[x+a*.115,y-.24,z+b*.115],[x+a*.085,y+.24,z+b*.085],.018);
   pcvTurn('bronze',x,y+.22,z,[[.17,0],[.13,.08],[.035,.16],[0,.19]],8);
+  pool(x,z,key?2.25:2.7,key?.68:.42,1);
   if(key){PL[key]=[x,y,z];hitBox('Lantern',x,y,z,.38,.65,.38,'lanterns');}
 }
 function pcvFurniture(){
@@ -213,6 +226,15 @@ function pcvPlants(){
       }
     }
   }
+  function broad(x,z,r,s){
+    const y=.42*s;pot(x,z,r,y,true);
+    for(let k=0;k<12;k++){
+      const a=k*TAU/12+pcvRange(-.18,.18),ca=Math.cos(a),sa=Math.sin(a),h=pcvRange(.42,.98)*s,len=pcvRange(.43,.81)*s;
+      const start=v(x+ca*.15*s,y+h,z+sa*.15*s),tip=v(x+ca*len,y+h*.85,z+sa*len);
+      pcvRod('wood',[x,y,z],[start.x,start.y,start.z],.009,4);
+      leaf(start,tip,.16*s,greens[(k+2)%5],.24);
+    }
+  }
   function bloom(x,z,r,shade){
     const y=.42;pot(x,z,r,y,true);
     const colors=[new THREE.Color(shade),new THREE.Color(shade).multiplyScalar(.74),new THREE.Color(shade).lerp(new THREE.Color(0xffe6d1),.33)];
@@ -229,6 +251,9 @@ function pcvPlants(){
   for(const [x,z,h,r] of [[-5.1,-7.5,2.3,.51],[5.05,-6.9,2.8,.58],[-5.04,-.7,2.6,.55],[5.03,.1,2.25,.53],[-5.1,6.5,2.75,.57],[5.04,7.1,2.50,.54]])palm(x,z,h,r);
   for(const [x,z,r,s] of [[-4.9,-2.1,.38,1],[4.9,-4.6,.46,1.16],[-4.8,2.9,.5,1.2],[4.85,2.6,.39,1.1],[-4.8,8.25,.44,1.05],[4.8,-8.4,.39,1.05]])fern(x,z,r,s);
   for(const [x,z,r,c] of [[-4.0,-7.35,.36,0x9b8cbe],[4.25,-3.3,.34,0xca879b],[-4.5,1.3,.38,0xead8c5],[4.55,-1.6,.36,0xc68da6],[-4.25,5.1,.34,0xa89cc9],[4.3,8.4,.39,0xe6d9b5]])bloom(x,z,r,c);
+  // Deepen the botanical border with broad-leaved aspidistras and low flowering pots.
+  for(const [x,z,r,s] of [[-5.18,-8.95,.36,.93],[5.16,-5.62,.35,1],[5.15,-2.25,.36,1.10],[-5.19,4.25,.38,1.12],[5.18,5.85,.36,1],[-5.18,-6.25,.31,.85],[5.18,8.65,.33,.90]])broad(x,z,r,s);
+  for(const [x,z,r,c] of [[-4.65,-1.35,.28,0xc7a8ba],[4.67,1.37,.28,0xe5c8a1],[-4.63,8.85,.28,0xbf9ac0],[4.17,-8.85,.27,0xe0d3b9]])bloom(x,z,r,c);
   // Trailing vines remain above head height along the eaves.
   for(const s of [-1,1])for(let k=0;k<4;k++){
     const z=-7.8+k*5.2;
