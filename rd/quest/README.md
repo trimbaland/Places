@@ -1,15 +1,24 @@
 # Quest 3S · Riad to New York
 
-**14 December 2026 · Ready for log review. Hold the patch for device validation.** The delay began in the Riad before the switch. The exact build served by Claude, device performance and cause are unconfirmed. Nothing here has been deployed.
+**15 December 2026 · The headset logs confirm a sustained slowdown.** The [v79 notes on main](https://github.com/trimbaland/Places/blob/b6ddef14225a5edb5c6e3432fe2707e363a2eee6/CLAUDE.md#headset-speed-v79) report these measurements from the Quest 3S session in the Claude viewer on 14 December. These figures come from the project's summary. The raw records stay private.
 
-### Check the existing session first
+| Place | Median fps | Target fps | Worst frame |
+| --- | ---: | ---: | ---: |
+| Riad | 25 | 72 | 113 ms |
+| New York | 16.5 | 72 | 277 ms |
 
-Use `db_list` on the Places artifact in CLAUDE.md, collection `smooth`. Find `riad` followed by `newyork` with the same session ID on 14 December, around 14:50 UTC. Compare with earlier visits at the same refresh rate and browser version. No new headset session is needed for this check.
+99–100% of frames were late. The drop was already present in the Riad. Profiling points to main-thread WebGL overhead there and high GPU geometry cost in New York. The records cannot establish the effect of battery level, heat, or the precise change that preceded the slowdown.
+
+**Use v79 as the next baseline. Keep the v78 pacing trial parked.** Main now renders each eye in turn, caches uniform arrays, adapts eye resolution and culls city cells. Its desktop call counts fell from 4,918 to 2,594 in the Riad and 4,670 to 2,942 in New York. Those reductions do not predict a headset frame rate. The extra page ticks below remain a hypothesis. Do not layer this branch's old timing or foveation hooks on top of v79.
+
+### Compare saved visits without repeating an uncomfortable session
+
+If present, check the existing `smooth` documents from the Places artifact against previous visits with the same browser, device and refresh rate. Use `ver` to distinguish releases when available. Inspect the p50 and p90 CPU and GPU times, resolution floor and events over 100 ms to distinguish sustained slowness from loading or room capture. Missing GPU timings mean the browser did not provide a sample. The reader also accepts `--place aurora` for a single destination.
 
 - Run `python3 tools/rd/quest_visits.py --day 2026-12-14 < smooth.json` on a private JSON list of documents or `{id,data}` wrappers. Keep exports out of Git. Compare median and p10 fps, mean and p90 late-frame share, worst interval, reported edge level, calls and triangles. Look for a shared slowdown versus one confined to NYC.
-- Each saved place needs at least 20 completed sampling windows and working database access. A missing record does not imply a smooth visit. Its timestamp is the save time. Loading can spill into the next measurement and the outgoing record can pick up the next place’s clock or settings. The log omits battery, temperature, pose latency and build ID.
+- Each saved place needs at least 20 completed sampling windows and working database access. A missing record does not imply a smooth visit. Its timestamp is the save time. Loading can spill into the next measurement and the outgoing record can pick up the next place’s clock or settings. The older records omit the build ID. No version here measures battery, temperature or pose latency.
 
-### Findings
+### Earlier v77 and v78 lab findings
 
 | First seat facing forward, both eyes | v77 triangles | v78 triangles | v78 calls |
 | --- | ---: | ---: | ---: |
@@ -21,7 +30,7 @@ NYC added 7.53% geometry. The Riad changed by less than 0.01%. Across 13 matched
 
 **A reproducible risk in the shared loop.** In a three-tick Chromium control with no new simulated headset poses, v78 advanced the scene three times. The trial advanced it zero times. In the full run each version processed all 46 headset scene updates. The original also made eight extra page-driven updates and the trial made zero. The Quest may suspend the page clock entirely. These numbers demonstrate the code path, without establishing that it ran on the device. See the [paired run data](trial.json).
 
-### Review the trial
+### Reproduce the archived trial on v78 only
 
 [quest_pacing.js](../../tools/rd/quest_pacing.js) adds a check for an active headset frame. It also separates visit counters, queues a new seat for a valid pose and supplements the edge-quality controller. On a synthetic 72 Hz trace with every eighth interval doubled, the existing controller held 0.25 for 20 seconds. The trial requested 0.50 after 1 second. This changes peripheral detail. The trace fixes the fps, so the test measures the response only.
 

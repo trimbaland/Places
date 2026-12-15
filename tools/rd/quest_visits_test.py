@@ -18,3 +18,20 @@ assert not compare(rows,date(2026,12,13))['results']
 assert len(compare([x['data'] for x in (rows[3],rows[4])],D)['results'])==1
 assert len(compare([rows[3],doc('14:34','exeter','b','5'),rows[4]],D)['results'])==2
 print('Visit reader passed for paired, unpaired, other place, repeats, different Hz, missing records and date filters.')
+
+from json import dumps
+aurora=doc('16:22','aurora','session-not-for-output','ship')
+aurora['data'].update(ver='v79',cpuMs={'p50':6,'p90':11},gpuMs=None,scale={'p50':.86,'min':.74},
+    hitches={'n':8,'worst':[{'s':2,'ms':112,'prog':1,'what':'arriving','session':'private-field'}]*7})
+single=compare(rows+[aurora],D,'aurora')
+assert len(single['results'])==1
+v=single['results'][0]['visits'][0]
+assert v['version']=='v79' and v['cpuMs']['p90']==11 and v['gpuMs'] is None and v['scale']['min']==.74
+assert v['over100ms']==8 and len(v['worstEvents'])==6 and v['worstEvents'][0]['what']=='arriving'
+assert not any(k in dumps(single) for k in ('private-field','session-not-for-output','Quest QA'))
+assert both[0]['version'] is None and both[0]['over100ms'] is None
+new=doc('16:55','riad','latest','last')
+new['data'].update(ver='v79',gpuMs={'p50':10.7,'p90':12.8},hitches={'n':0,'worst':[]})
+v=compare(rows+[new],D)['results'][-1]['visits'][0]
+assert v['previousSession']['version'] is None and v['gpuMs']['p90']==12.8 and v['over100ms']==0
+print('v79 optional timing fields, event filtering, older visits and single-place output passed.')

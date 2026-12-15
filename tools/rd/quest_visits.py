@@ -1,5 +1,6 @@
 """Read Places smooth records offline. The report excludes session IDs.
 python3 tools/rd/quest_visits.py --day 2026-12-14 < smooth.json
+Normally groups the Riad followed by New York. Use --place aurora for one place.
 Input is a JSON list of smooth documents or {id,data} wrappers.
 """
 import argparse,json,sys
@@ -29,12 +30,24 @@ def read_docs(rows):
         if k not in data or t>data[k][0]:data[k]=(t,d)
     return sorted(data.values(),key=lambda r:r[0])
 
-def compare(rows,day):
+def compare(rows,day,place=None):
     docs=read_docs(rows)
+    def fields(rec,keys):
+        if isinstance(rec,dict):
+            return {k:rec[k] for k in keys if k in rec}
+        return None
     def values(d):
+        # Whitelist the v79 diagnostics. Missing timer data is unknown, never 0 ms.
+        hitch=d.get('hitches')
+        events=hitch.get('worst') if isinstance(hitch,dict) else None
         return {'medianFps':d['fps'].get('p50'),'lowFpsP10':d['fps'].get('p10'),
             'lateMeanPct':d['latePct'].get('mean'),'lateP90Pct':d['latePct'].get('p90'),
-            'worstMs':d.get('worstMs'),'edge':d.get('edge'),'calls':d.get('calls'),'triangles':d.get('tris')}
+            'worstMs':d.get('worstMs'),'edge':d.get('edge'),'calls':d.get('calls'),'triangles':d.get('tris'),
+            'version':d.get('ver'),'cpuMs':fields(d.get('cpuMs'),('p50','p90')),
+            'gpuMs':fields(d.get('gpuMs'),('p50','p90')),'scale':fields(d.get('scale'),('p50','min')),
+            'over100ms':hitch.get('n') if isinstance(hitch,dict) else None,
+            'worstEvents':[fields(e,('s','ms','cpu','prog','tex','geo','what')) for e in events[:6]
+                           if isinstance(e,dict)] if isinstance(events,list) else None}
     def summary(t,d):
         out={'place':d['place'],'savedUtc':t.isoformat(),'seconds':d.get('seconds'),
              'hz':d.get('hz'),'savedOn':d.get('why'),**values(d)}
@@ -51,6 +64,10 @@ def compare(rows,day):
     for t,d in docs:
         by_session.setdefault(d['session'],[]).append((t,d))
     for group in by_session.values():
+        if place:
+            reports.extend({'match':'one place','visits':[summary(t,d)]}
+                           for t,d in group if d['place']==place and t.date()==day)
+            continue
         seen=set()
         for i,(t,d) in enumerate(group):
             if d['place']!='newyork' or t.date()!=day or not i:continue
@@ -62,11 +79,12 @@ def compare(rows,day):
             if i not in seen and t.date()==day and d['place'] in ('riad','newyork'):
                 reports.append({'match':'unpaired','visits':[summary(t,d)]})
     return {'dayUTC':day.isoformat(),'results':sorted(reports,key=lambda x:x['visits'][0]['savedUtc']),
-            'note':'Save times differ from arrival times. Missing or short visits may break the sequence. No battery, thermals, tracking latency or build ID recorded.'}
+            'note':'Save times differ from arrival times. Missing or short visits may break the sequence. No battery, thermals or tracking latency recorded. Version and timing details are optional from v79 onwards.'}
 
 if __name__=='__main__':
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument('--day',type=date.fromisoformat,required=True)
+    cli.add_argument('--place',help='Limit to one place ID in place of the paired route')
     args=cli.parse_args()
-    json.dump(compare(json.load(sys.stdin),args.day),sys.stdout,indent=2,allow_nan=False)
+    json.dump(compare(json.load(sys.stdin),args.day,args.place),sys.stdout,indent=2,allow_nan=False)
     print()
