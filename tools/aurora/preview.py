@@ -9,17 +9,6 @@ import re
 from PIL import Image
 ROOT=Path(__file__).resolve().parents[2]
 STYLE="""
-body[data-place=aurora] { --turq:#1c6c68; --turq-d:#286d69; --amber:#eda958 }
-body[data-place=aurora] .brand,#loading .board {
-  font:500 16px Georgia,serif;letter-spacing:.11em;text-transform:uppercase;
-  background:#102a32;color:#fee3aa;border:1px solid #d4ab64;transform:none;
-  padding:9px 12px;border-radius:4px
-}
-#loading .board {font-size:clamp(21px,6vw,45px);padding:18px 24px;border:4px double #d4ab64}
-#loading {background:linear-gradient(#0a1824,#123443 74%,#16424b);color:#fcdfad}
-#loading .where {color:#f2d8b5;max-width:90vw;text-align:center}
-#loading::before {content:"NORTH ATLANTIC   •   1936";letter-spacing:.21em;font:600 11px system-ui;color:#c89c62}
-#lTrack {height:3px}#lBar{background:#edbf80}
 #vrBtn, #spotList .link, label:has(#reflChk),label:has(#pomChk){display:none}
 #sheetPlaces {background:#10272ef7;color:#fff2da;padding:18px}
 #sheetPlaces h2 {font:25px Georgia,serif;color:#ffdfa1;letter-spacing:.015em}
@@ -30,7 +19,6 @@ body[data-place=aurora] .brand,#loading .board {
 #auViews button img {display:block;width:100%;aspect-ratio:1.86;object-fit:cover;margin-bottom:8px}
 #auViews span {padding-left:9px}
 #auViews button:hover {border-color:#fff2cd}
-@media(max-width:415px) {body[data-place=aurora] .brand {font-size:13px;padding:10px 7px;letter-spacing:.055em}}
 @media(max-width:365px) {#wxTxt {display:none}}
 """
 def pack(out):
@@ -40,9 +28,10 @@ def pack(out):
     bundle=next((ROOT/'dist/places').glob('aurora.*.js')).read_text()
     assert '</script' not in vendor.lower()+bundle.lower()
     page=page.replace(cdn,'<script>'+vendor+'\n</script>').replace('</head>','<style>'+STYLE+'</style></head>')
-    page=page.replace('Bar da Praia · Paraty','SS Aurora · Places').replace('3D view of the beach bar','3D view aboard SS Aurora')
+    page=page.replace('<body>','<body data-place="aurora">').replace('<title>Places</title>','<title>SS Aurora · Places</title>').replace('3D view of the beach bar','3D view aboard SS Aurora')
     page=page.replace('let pid = pickLocation();',"let pid = pickLocation() || 'aurora';")
     page=page.replace("'vr-place'","'au-preview-last'")
+    page=page.replace('id="sheetPlaces" aria-label="Places"','id="sheetPlaces" aria-label="Views"')
     page=page.replace('Places: go somewhere else','Choose a viewpoint').replace('</svg>Places</button>','</svg>Views</button>')
     page=page.replace('Choose a place…','Views aboard Aurora').replace('>Places <button','>Aboard Aurora <button')
     page=page.replace('<div id="placeGrid"></div>','<div id="auViews"></div>')

@@ -69,7 +69,9 @@ def test(pg):
     js=next(ast.literal_eval(s.value) for s in tree.body if isinstance(s,ast.Assign) and getattr(s.targets[0],'id','')=='JS')
     z=json.loads(pg.evaluate(js,[.002,None]))
     (out/'depth.json').write_text(json.dumps(z,indent=2))
+    result['depth']={'pairs':z['pairs'],'large':[g for g in z['groups'] if g['area']>.001]}
     print('depth',z['pairs'],flush=True)
+    assert not result['depth']['large']
     pg.set_viewport_size({'width':320,'height':240})
     # No GPU work in the 30 simulated minutes. The XR check below uses real environment updates.
     result['motion']=pg.evaluate("""()=>{
@@ -88,7 +90,23 @@ def test(pg):
     assert result['audio']['rms']>0 and not result['audio']['clip'] and not result['audio']['nan']
     assert not result['errors']
 def smoke(b, path):
-    pg=open_page(b,path,'')
+    # Use a normal, offline page here. No QA query string, CDN route or injected engine.
+    pg=b.new_page(viewport={'width':412,'height':860},has_touch=True, is_mobile=True)
+    pg.on('pageerror',error)
+    pg.on('console',lambda m: error(m.text) if m.type=='error' else None)
+    pg.context.set_offline(True)
+    pg.goto(path.as_uri())
+    pg.wait_for_function("!document.getElementById('loading') || window.__qaError",timeout=180000,polling=500)
+    assert pg.evaluate("LOC.id==='aurora' && !window.__qaError && !window.__qa")
+    assert pg.locator('#placesBtn').inner_text().lower().strip()=='views'
+    pg.locator('#placesBtn').tap(timeout=30000)
+    pg.wait_for_function("document.querySelectorAll('#auViews button').length===8 && [...document.querySelectorAll('#auViews img')].every(i=>i.naturalWidth>0)")
+    pg.wait_for_timeout(400)
+    pg.screenshot(path=out/'phone-menu.jpg', quality=85)
+    pg.locator('#auViews button').nth(6).tap(timeout=30000)
+    pg.wait_for_function("location.hash==='#au-doors' && !document.querySelector('#sheetPlaces.open')")
+    pg.wait_for_timeout(500)
+    pg.screenshot(path=out/'phone-bar.jpg', quality=85)
     selected=pg.evaluate("""()=>{
         $('placesBtn').click();
         const tiles=[...document.querySelectorAll('#auViews button')];
@@ -111,7 +129,7 @@ def smoke(b, path):
         return {ids,night,seated:!!WALK.seat};
     }""")
     print('Standalone',selected,flush=True)
-    result['portable']=selected
+    result['portable']=dict(selected, offline=True, phone='412x860', tap='au-doors')
     assert len(selected['ids'])==8 and all(a==b for a,b,_ in selected['ids'])
     assert selected['night']==22.15 and selected['seated']
     pg.close()

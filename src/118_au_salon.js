@@ -23,7 +23,7 @@ function auWindow(f,x,w){
   for(const y of [.102,.588,2.98,3.438])f.box('trim',x,y,.149,w-.12,.022,.012);
   for(const y of [.689,2.858]){
     f.box('gold',x,y,0,w-.041,.059,.312);
-    f.box('wood',x,y+.045,0,w-.035,.032,.361);
+    f.box('wood',x,y+.045,0,w-.047,.032,.361);
   }
   // Gilded fan motif over the glass.
   for(let i=-6;i<=6;i++) {
@@ -46,7 +46,7 @@ function auSalon() {
   f.panel('rug',0,.030,3.688,10.12,6.66,-PI/2);
   // Recessed ceiling, concentric coves and a stepped fluted-glass pendant.
   f.box('cream',0,3.588,4.48,11.98,.07,9.03);
-  for(const [w,d,y,h,m] of [[11.71,8.7,3.38,.265,'burl'],[11.46,8.45,3.32,.057,'trim'],[11.24,8.23,3.41,.095,'ceiling'],[11,8,3.493,.096,'wood'],[10.58,7.58,3.515,.037,'gold']]){
+  for(const [w,d,y,h,m] of [[11.73,8.7,3.38,.265,'burl'],[11.46,8.45,3.32,.057,'trim'],[11.24,8.23,3.41,.095,'ceiling'],[11,8,3.493,.096,'wood'],[10.58,7.58,3.515,.037,'gold']]){
     for(const s of [-1,1]){
       f.box(m,s*w/2,y,4.48,.168,h,d+.16);
       f.box(m,0,y,4.48+s*d/2,w-.169,h,.159);
@@ -174,7 +174,7 @@ function auBar() {
       const x=(1.39+i*.094)*s;
       f.box('gold',x,2.02,.345,.042,2.355-i*.2,.14);
     }
-    f.box('burl',s*3.257,1.817,.342,.387,3.546,.49);
+    f.box('burl',s*3.257,1.817,.348,.387,3.546,.49);
     for(const j of [-1,0,1])f.cyl('trim',s*3.25+j*.105,1.931,.606,.031,2.887,8);
     for(let i=0;i<3;i++){
       const y=1.306+i*.589;

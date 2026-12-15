@@ -248,11 +248,16 @@ function nyCity() {
   const cluster = (cgx, cgy, rx, ry, n, hmin, hmax) => { for (let k = 0; k < n; k++) { const gx = cgx + (R() - 0.5) * 2 * rx, gy = cgy + (R() - 0.5) * 2 * ry, w = 28 + R() * 22, d = 26 + R() * 20, h = hmin + Math.pow(R(), 1.5) * (hmax - hmin); add(gx - w / 2, gx + w / 2, gy - d / 2, gy + d / 2, h, R() < 0.55 ? 'fGlassB' : R() < 0.7 ? 'fGlassD' : 'fGrid', true, true); } };
   cluster(2000, -4950, 200, 450, 34, 70, 240); cluster(2750, -1900, 180, 300, 12, 40, 120); cluster(-2250, 800, 220, 500, 30, 80, 230); cluster(-3150, -2350, 130, 240, 10, 60, 150); cluster(-3150, -5550, 300, 300, 26, 70, 300);
   cluster(-1550, 1900, 60, 900, 8, 30, 80);   // Roosevelt Island
-  // the instanced meshes
+  // the instanced meshes, one per façade kind and cell of the city (v79): rings round the tower cut into sectors (NY_CELLS), each
+  // with its own bounds, so each eye draws only the cells in its view. One mesh per façade across the whole horizon (v77) sent
+  // every one of the ~1M triangles to the GPU for each eye, behind the viewer too (the headset's logs: 16 fps on 14 Dec 2026).
+  // The instances, their matrices and colours are exactly as before (the window shader's seeds come from the positions).
   const geo = nyBoxNoBottom(), d = new THREE.Object3D(), c = new THREE.Color(); NY.city = [];
-  for (const k in list) { const L = list[k]; if (!L.length) continue; const m = nyFacMat('nyC_' + k, k), im = new THREE.InstancedMesh(geo, m, L.length);
-    L.forEach((b, i) => { d.position.set(b[0], b[1], b[2]); d.rotation.set(0, 0, 0); d.scale.set(b[3], b[4], b[5]); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.setRGB(b[6][0], b[6][1], b[6][2])); });
-    im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; im.name = 'nyCity:' + k; scene.add(im); NY.city.push(im); STATS.draws++; STATS.tris += L.length * 10; }
+  for (const k in list) { const L = list[k]; if (!L.length) continue; const m = nyFacMat('nyC_' + k, k);
+    nyInstMat(m);
+    for (const C of nyCells(L, b => [b[0], b[2]])) { const im = nyInstCell(geo, C, b => [b[0] - b[3] / 2, b[1], b[2] - b[5] / 2, b[0] + b[3] / 2, b[1] + b[4], b[2] + b[5] / 2], m,
+        (b, d) => { d.position.set(b[0], b[1], b[2]); d.rotation.set(0, 0, 0); d.scale.set(b[3], b[4], b[5]); return b[6]; });
+      im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; im.name = 'nyCity:' + k; scene.add(im); NY.city.push(im); STATS.draws++; STATS.tris += C.length * 10; } }
   NY.nBuild = Object.values(list).reduce((t, L) => t + L.length, 0);
   // water towers: a cedar tank with a conical roof on a steel stand (one merged geometry, coloured by vertex)
   if (wt.length) { const parts = [], col = (g, c3) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c3, i * 3); g.setAttribute('color', new THREE.Float32BufferAttribute(a, 3)); return g; };
@@ -261,10 +266,44 @@ function nyCity() {
     { const g = new THREE.ConeGeometry(2.35, 1.5, 7, 1, true); g.translate(0, 4.6 + 4.4 + 0.75, 0); parts.push(col(g, [0.16, 0.15, 0.15])); }
     { const g = new THREE.CircleGeometry(2.2, 7); g.rotateX(PI / 2); g.translate(0, 4.6, 0); parts.push(col(g, [0.2, 0.18, 0.17])); }
     for (const [lx, lz] of [[-1.5, -1.5], [1.5, -1.5], [1.5, 1.5], [-1.5, 1.5]]) { const g = new THREE.CylinderGeometry(0.14, 0.14, 4.6, 4, 1, true); g.translate(lx, 2.3, lz); parts.push(col(g, [0.22, 0.14, 0.1])); }
-    const g = mergeGeos(parts), m = stdMat('nyWT', { vertexColors: true, roughness: 0.9, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainO' }), im = new THREE.InstancedMesh(g, m, wt.length);
-    wt.forEach((w, i) => { d.position.set(w[0], w[1], w[2]); d.rotation.set(0, w[4], 0); d.scale.setScalar(w[3]); d.updateMatrix(); im.setMatrixAt(i, d.matrix); });
-    im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; scene.add(im); STATS.draws++; }
+    const g = mergeGeos(parts), m = stdMat('nyWT', { vertexColors: true, roughness: 0.9, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainO' });
+    nyInstMat(m);
+    for (const C of nyCells(wt, w => [w[0], w[2]])) { const ic = nyInstCell(g, C, w => [w[0] - 3 * w[3], w[1], w[2] - 3 * w[3], w[0] + 3 * w[3], w[1] + 11 * w[3], w[2] + 3 * w[3]], m,
+        (w, d) => { d.position.set(w[0], w[1], w[2]); d.rotation.set(0, w[4], 0); d.scale.setScalar(w[3]); return null; });
+      ic.castShadow = false; ic.receiveShadow = false; ic.userData.noEnv = true; ic.name = 'nyWT'; scene.add(ic); STATS.draws++; } }
   NY.beacons.push(...beacons);
+}
+// v79 city cells: [inner radius m, sectors] round the tower, so each eye skips the part of the city outside its view. A cell is
+// cheap to draw (nyInstCell: a vertex-array bind and a draw), so they can be fine.
+const NY_CELLS = [[0, 4], [700, 8], [2000, 12], [4500, 16]];
+function nyCells(L, xz) {
+  const cells = new Map();
+  for (const b of L) { const [x, z] = xz(b), r = Math.hypot(x, z); let ri = 0; while (ri < NY_CELLS.length - 1 && r >= NY_CELLS[ri + 1][0]) ri++;
+    const ns = NY_CELLS[ri][1], si = Math.min(ns - 1, Math.floor((Math.atan2(x, -z) + PI) / TAU * ns)), key = ri * 100 + si; let C = cells.get(key); if (!C) cells.set(key, C = []); C.push(b); }
+  return [...cells.values()];
+}
+// A cell is a plain Mesh with an InstancedBufferGeometry: the shared box's buffers, the instances' matrices as four vec4
+// attributes (iM0..iM3) and their colours (iCol), and the cell's own bounds for culling. Not an InstancedMesh: three r128
+// re-binds an InstancedMesh's every attribute on each draw (about 14 WebGL calls), while a geometry's instanced attributes stay
+// in its vertex array, so a cell costs a bind and a draw. nyInstMat makes the material read them as three's instanceMatrix and
+// instanceColor (USE_INSTANCING defined by hand), so the façade shader and patchStd's code are unchanged.
+function nyInstCell(geo, C, box, mat, xf) {
+  const g = new THREE.InstancedBufferGeometry(); g.setIndex(geo.index); for (const n in geo.attributes) g.setAttribute(n, geo.attributes[n]);
+  const n = C.length, A = [0, 1, 2, 3].map(() => new Float32Array(n * 4)), col = new Float32Array(n * 3).fill(1), d = new THREE.Object3D();
+  C.forEach((b, i) => { const c = xf(b, d); d.updateMatrix(); const e = d.matrix.elements; for (let k = 0; k < 4; k++) for (let j = 0; j < 4; j++) A[k][i * 4 + j] = e[k * 4 + j]; if (c) col.set(c, i * 3); });
+  for (let k = 0; k < 4; k++) g.setAttribute('iM' + k, new THREE.InstancedBufferAttribute(A[k], 4)); g.setAttribute('iCol', new THREE.InstancedBufferAttribute(col, 3)); g.instanceCount = n;
+  const bb = new THREE.Box3(); for (const b of C) { const e = box(b); bb.expandByPoint(new THREE.Vector3(e[0], e[1], e[2])); bb.expandByPoint(new THREE.Vector3(e[3], e[4], e[5])); }
+  g.boundingBox = bb; g.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = true; return m;
+}
+function nyInstMat(m) {
+  if (m.userData.inst) return m; m.userData.inst = true; m.defines = Object.assign(m.defines || {}, { USE_INSTANCING: '', USE_INSTANCING_COLOR: '' });
+  const ob = m.onBeforeCompile, ok = m.customProgramCacheKey;
+  m.onBeforeCompile = function (sh, r) { if (ob) ob.call(this, sh, r);
+    sh.vertexShader = 'attribute vec4 iM0;\nattribute vec4 iM1;\nattribute vec4 iM2;\nattribute vec4 iM3;\nattribute vec3 iCol;\n#define instanceMatrix mat4(iM0, iM1, iM2, iM3)\n#define instanceColor iCol\n' + sh.vertexShader;
+    sh.fragmentShader = '#ifndef USE_COLOR\n#define USE_COLOR\n#endif\n' + sh.fragmentShader; };
+  m.customProgramCacheKey = function () { return (ok ? ok.call(this) : '') + '|nyInst'; };
+  m.needsUpdate = true; return m;
 }
 // Broadway's diagonal (grid metres): Union Square to Herald Square to Times Square to Columbus Circle
 function nyBwD(gx, gy) { const seg = (ax, ay, bx, by) => { const px = gx - ax, py = gy - ay, vx = bx - ax, vy = by - ay, t = clamp((px * vx + py * vy) / (vx * vx + vy * vy), 0, 1); return Math.hypot(px - vx * t, py - vy * t); };
