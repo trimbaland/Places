@@ -177,6 +177,7 @@ function auBar() {
   for(const r of [.541,.63,.92,1.198]) rose.ring('gold',0,0,.039,r,.025,true,48);
   rose.cyl('bar',0,0,.055,.515,.096,40,.515,PI/2);
   rose.ring('trim',0,0,.099,.503,.025,true,40);
+  f.box('ink',0,2.228,.381,1.827,.356,.044,.009);
   f.panel('badge',0,2.228,.408,1.79,.336);
   for(const s of [-1,1]){
     for(let i=0;i<3;i++){

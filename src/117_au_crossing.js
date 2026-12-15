@@ -198,11 +198,11 @@ function auHull() {
   for(const s of [-1,1]){
     F.box('hull',s*7.39,3.79,6.91,1.96,.24,4.99,.055);
     F.box('ink',s*8.38,3.89,6.91,.09,.092,4.98);
-    for(const z of [5.65,8.32]){
-      F.cyl('hull',s*7.93,1.82,z,.081,3.65,10);
-      colCirc(s*7.93,z,.09,'awning post');
-    }
+    // The forward end is supported by the bulkhead. A second pole would cut across the cabin glass.
+    F.cyl('hull',s*7.93,1.82,5.65,.081,3.65,10);
+    colCirc(s*7.93,5.65,.09,'awning post');
   }
+  F.box('ink',0,3.91,-1.018,3.25,.63,.105,.009);
   F.panel('badge',0,3.91,-1.078,3.21,.60,0,PI);
   for(let i=-5;i<=5;i++) F.cyl('hull',i*1.18,4.77,-.925,.033,.98,8);
   for(const y of [4.55,4.85,5.18]) F.box(y===5.18?'wood':'hull',0,y,-.925,12.1,.042,.055);
