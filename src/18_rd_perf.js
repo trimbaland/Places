@@ -82,6 +82,7 @@ function rdPerfInstall() {
     R.rows.push({label:f.label,dt:[],gpu:[],calls:[],tris:[]});refresh();
   }
   function start(opts={}) {
+    if(XR.on&&typeof xrCostStart==='function'){S.report='';return xrCostStart();} // v81: in the headset, the cost map (head may move)
     if(S.run)return false;
     if(!renderer || !LOC || XR.loading || VR.active)return false;
     const g=renderer.getContext(),xr=!!XR.on, fov=currentFov();
@@ -130,21 +131,21 @@ function rdPerfInstall() {
   wrap('xrEnd',(old,self,args)=>{if(S.run)finish('XR ended');const result=old.apply(self,args);if(S.report&&!XR.on)showReport();return result;});
   wrap('xuiLayout',(old,self,args)=>{
     old.apply(self,args);
-    if(XUI.tab==='settings'){const row=['drafts','edge','refl'].map(id=>XUI.btns.find(b=>b.id===id));if(row.every(Boolean)){const x0=row[0].x,x1=row[2].x+row[2].w,g=12,bw=(x1-x0-3*g)/4;row.forEach((b,i)=>{b.x=x0+i*(bw+g);b.w=bw;b.fs=20;});XUI.btns.push({id:'rdperf',label:'Performance test',sub:'about a minute, keep still',x:x0+3*(bw+g),y:row[0].y,w:bw,h:row[0].h,fs:20});}else XUI.btns.push({id:'rdperf',label:'Performance test',x:30,y:548,w:205,h:35,fs:18});} // v69: fourth button in the Options row
-    if(XUI.tab==='rdperf') XUI.btns.push({id:'rdperf:start',label:S.run?'Cancel test':'Run test',x:30,y:594,w:250,h:52,fs:22},{id:'rdperf:copy',label:'Copy report',x:300,y:594,w:250,h:52,fs:22},{id:'rdperf:back',label:'Settings',x:570,y:594,w:210,h:52,fs:22});
+    if(XUI.tab==='settings'){const row=['drafts','edge','refl'].map(id=>XUI.btns.find(b=>b.id===id));if(row.every(Boolean)){const x0=row[0].x,x1=row[2].x+row[2].w,g=12,bw=(x1-x0-3*g)/4;row.forEach((b,i)=>{b.x=x0+i*(bw+g);b.w=bw;b.fs=20;});XUI.btns.push({id:'rdperf',label:'Performance test',sub:'what each part costs',x:x0+3*(bw+g),y:row[0].y,w:bw,h:row[0].h,fs:20});}else XUI.btns.push({id:'rdperf',label:'Performance test',x:30,y:548,w:205,h:35,fs:18});} // v69: fourth button in the Options row
+    if(XUI.tab==='rdperf') XUI.btns.push({id:'rdperf:start',label:(S.run||XC)?'Cancel test':'Run test',x:30,y:594,w:250,h:52,fs:22},{id:'rdperf:copy',label:'Copy report',x:300,y:594,w:250,h:52,fs:22},{id:'rdperf:back',label:'Settings',x:570,y:594,w:210,h:52,fs:22});
   });
   wrap('xuiPress',(old,self,args)=>{
-    const b=args[0];if(!b)return old.apply(self,args);if(!b.id.startsWith('rdperf')){if(S.run)finish('panel interaction');return old.apply(self,args);}
+    const b=args[0];if(!b)return old.apply(self,args);if(!b.id.startsWith('rdperf')){if(S.run)finish('panel interaction');if(XC)xrCostStop('cancelled');return old.apply(self,args);}
     if(XUI.t-XUI.lastPress<.28)return;XUI.lastPress=XUI.t;
     if(b.id==='rdperf'){XUI.tab='rdperf';}
-    else if(b.id==='rdperf:start'){S.run?finish('cancelled'):start();}
+    else if(b.id==='rdperf:start'){XC?xrCostStop('cancelled'):S.run?finish('cancelled'):start();}
     else if(b.id==='rdperf:copy')copy();
-    else if(b.id==='rdperf:back'){if(S.run)finish('cancelled');XUI.tab='settings';}
+    else if(b.id==='rdperf:back'){if(S.run)finish('cancelled');if(XC)xrCostStop('cancelled');XUI.tab='settings';}
     dirty();
   });
   wrap('xuiDraw',(old,self,args)=>{
     old.apply(self,args);if(XUI.tab!=='rdperf')return;
-    const c=XUI.panel.ctx;const lines=S.run?[status(),'Stay seated and look at the same view.','Each stage lasts 5 seconds.']:S.report?S.report.split('\n'):['Performance test','Keep the same view for the whole run.','Tap Run test; copy the report when it finishes.'];
+    const c=XUI.panel.ctx;const lines=XC?xrCostLines():S.run?[status(),'Stay seated and look at the same view.','Each stage lasts 5 seconds.']:S.report?S.report.split('\n'):(XR.on?['Performance test: what each part of this place costs','About 75 s. Parts of the place blink off and on; look round normally.','The result is saved for Claude automatically.']:['Performance test','Keep the same view for the whole run.','Tap Run test; copy the report when it finishes.']);
     if(S.copied)lines.push(S.copied);else if(S.report&&!S.run)lines.push('To send it: take a screenshot of this panel, or exit VR and copy it on the page.');
     lines.slice(0,21).forEach((s,i)=>xuiLabel(c,s.slice(0,111),30,177+i*19,16,'#f4efe4'));
     XUI.panel.tex.needsUpdate=true;

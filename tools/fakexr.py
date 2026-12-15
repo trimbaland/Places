@@ -58,6 +58,13 @@ with sync_playwright() as p:
       const down = XR.resI | 0, mem = xrResMem(LOC.id); for (let i = 0; i < 3000; i++) { XR.ft = 1 / 80; XR.cpuS = 0.004; XR.t += 1 / 72; xrResTick(1 / 72); }
       const up = XR.resI | 0; for (let i = 0; i < 400; i++) { XR.ft = 1 / 30; XR.cpuS = 0.03; XR.t += 1 / 72; xrResTick(1 / 72); }
       __xrTick(4, 13.9); return { steps: r, down, remembered: mem, upAfterHeadroom: up, cpuBoundStays: XR.resI | 0, layers: (window.__layers || []).slice(L0), baseScale: XR.session.renderState.baseLayer.scale, err: window.__qaError || null }; }""")
+    out['smooth'] = pg.evaluate("""() => { xrPicApply('smooth'); const r = []; XR.fov = XR.fovMax; for (let i = 0; i < 1300; i++) { XR.ft = 1 / 30; XR.cpuS = 0.008; XR.t += 1 / 72; xrResTick(1 / 72); if (i % 100 === 0) r.push(XR.resI); }
+      const low = XR.resI; xrPicApply('sharp'); return { smoothSteps: r, smoothLow: low, sharpAfter: XR.resI, scale: XR.session.renderState.baseLayer.scale, fovMax: XR.fovMax }; }""")
+    out['cost'] = pg.evaluate("""async () => { const vis0 = []; scene.traverse(o => { if (o.isMesh && o.visible) vis0.push(o); }); const sm = renderer.shadowMap, r0 = sm.render;
+      xrCostStart(); const B = XC.B.map(b => b.id + ':' + b.n); let n = 0;
+      while (XC && n < 20000) { const ms = 14 + (skyMesh.visible ? 6 : 0) + (sm.render === r0 ? 3 : 0) + (XR.scale < 0.9 ? 0 : 4); xrCostTick(ms / 1000); n++; }
+      await new Promise(r => setTimeout(r, 300)); const d = window.__docs.filter(x => x[0].startsWith('perf/')), last = d.length ? d[d.length - 1][1] : null; let lost = 0; vis0.forEach(o => { if (!o.visible) lost++; });
+      return { buckets: B, frames: n, running: !!XC, restoredShadow: sm.render === r0, skyVis: skyMesh.visible, lostVisible: lost, scale: XR.scale, rows: last && last.rows.map(r => r.id + ' ' + (r.saveMs == null ? '-' : r.saveMs.toFixed(1))), report: last && last.report.split(String.fromCharCode(10)).slice(0, 4) }; }""")
     out['swap'] = pg.evaluate("""async (B) => { const fades = []; let busy = true; const iv = setInterval(() => { try { __xrTick(1, 13.9); fades.push(+XR.fade.toFixed(2)); } catch (e) { fades.push('E:' + e.message); } }, 20);
       const t0 = performance.now(); const ok = await placeSwap(B); const ms = performance.now() - t0; const settleOn = !!XR.settle;
       await new Promise(r => setTimeout(r, 1500)); clearInterval(iv); __xrTick(60, 13.9);

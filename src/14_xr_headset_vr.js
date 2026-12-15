@@ -92,20 +92,20 @@ async function xrStart() {
   xrPatchFrame(); xrBuildRig();
   renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); renderer.xr.setFramebufferScaleFactor(XR_SCALE);
   try { await renderer.xr.setSession(s); } catch (e) { console.warn(e); toast('VR could not start: ' + (e && e.message || e)); try { s.end(); } catch (er) { } return; }
-  try { XR.fovMax = localStorage.getItem('xr-edge') === 'sharp' ? 0 : 0.5; } catch (e) { XR.fovMax = 0.5; }
+  xrPicApply();
   XR.fov = Math.min(0.25, XR.fovMax); XR.fovFloor = 0; xrSetFov(XR.fov); xrFrameRate(s);
   XR.session = s; XR.base = renderer.xr.getReferenceSpace(); XR.space = null; XR.on = true; XR.fade = 1; XR.last = 0; XR.t = 0;
   const [yaw] = yawPitchOf(camera.quaternion), sp = seatSpot || SPOTS.find(q => Math.hypot(q.p[0] - camera.position.x, q.p[1] - camera.position.z) < 0.5) || null;
   // arrive facing the way the seat or viewpoint faces (the flat view may have been dragged anywhere)
   XR.pending = { x: sp ? sp.p[0] : camera.position.x, z: sp ? sp.p[1] : camera.position.z, yaw: sp && sp.look ? yawPitchOf(poseOf(sp).q)[0] : yaw, spot: sp };
   XR.si = Math.max(0, sp ? SPOTS.indexOf(sp) : 0);
-  XR.resI = 0; XR.scale = XR_SCALE; XR.resFail = false; XR.cpuS = 0; XR.settle = { n: 0, t: 0 }; XR.fadeTo = 0; xrResArrive();
+  XR.resI = 1; XR.scale = XR_SCALE; XR.resFail = false; XR.cpuS = 0; XR.settle = { n: 0, t: 0 }; XR.fadeTo = 0; xrResArrive();
   s.addEventListener('end', xrEnd); document.body.classList.add('xrOn');
   renderer.setAnimationLoop(xrLoop);
 }
 function xrEnd() {
   renderer.shadowMap.autoUpdate = true;
-  XR.on = false; XR.space = null; XR.session = null; XR.loading = null; XR.settle = null; XR.fadeTo = 0; XR.resI = 0; XR.scale = XR_SCALE; renderer.setAnimationLoop(null); document.body.classList.remove('xrOn'); if (XR.rig) XR.rig.visible = false;
+  XR.on = false; XR.space = null; XR.session = null; XR.loading = null; XR.settle = null; XR.fadeTo = 0; XR.resI = 1; XR.scale = XR_SCALE; renderer.setAnimationLoop(null); document.body.classList.remove('xrOn'); if (XR.rig) XR.rig.visible = false;
   // after a place was changed inside the headset the page's own menus still describe the old place: reload into the new one
   if (typeof SW !== 'undefined' && SW.switched) { try { history.replaceState(null, '', '#' + LOC.id); } catch (e) { } location.reload(); return; }
   const [y, p] = yawPitchOf(camera.quaternion); WALK.yaw = y; WALK.pitch = clamp(p, -1.2, 1.2); WALK.x = camera.position.x; WALK.z = camera.position.z; WALK.seat = null; WALK.path = null;
@@ -130,14 +130,14 @@ function xrSetFov(v) { try { const L = XR.session ? XR.session.renderState.baseL
 // Dynamic foveation: render the edges of the lenses at lower resolution only when the frame rate needs it. Fixed level 1
 // (the old setting) made the periphery visibly blocky, worst on glittering water.
 function xrFoveate(dt) {
-  if (dt <= 0 || dt > 0.2 || XR.loading) return; const tgt = 1 / ((XR.session && XR.session.frameRate) || 72);
+  if (dt <= 0 || dt > 0.2 || XR.loading || XC) return; const tgt = 1 / ((XR.session && XR.session.frameRate) || 72);
   XR.ft = XR.ft ? XR.ft * 0.94 + dt * 0.06 : tgt;
   if (XR.ft > tgt * 1.16) { XR.fSlow += dt; XR.fFast = 0; } else if (XR.ft < tgt * 1.04) { XR.fFast += dt; XR.fSlow = 0; } else { XR.fSlow = Math.max(0, XR.fSlow - dt); XR.fFast = 0; }
   // capped at 0.5 (v56; it was 0.75): the higher levels render the lens edges so coarsely that skies and water show square
   // blocks, and the sky (where it shows most) is now much cheaper to draw. XR.fovMax is the panel's Edge detail setting.
   const fm = XR.fovMax === undefined ? 0.5 : XR.fovMax;
   if (XR.fSlow > 0.7 && XR.fov < fm) { if (XR.t - XR.fDownT < 12) XR.fovFloor = Math.min(fm, XR.fov + 0.25); XR.fov = Math.min(fm, XR.fov + 0.25); XR.fSlow = 0; xrSetFov(XR.fov); }
-  else if (XR.fFast > 6 && XR.fov > XR.fovFloor && !(XR.resI > 0)) { XR.fov = Math.max(XR.fovFloor, XR.fov - 0.25); XR.fFast = 0; XR.fDownT = XR.t; xrSetFov(XR.fov); }
+  else if (XR.fFast > 6 && XR.fov > XR.fovFloor && !(XR.resI > 1)) { XR.fov = Math.max(XR.fovFloor, XR.fov - 0.25); XR.fFast = 0; XR.fDownT = XR.t; xrSetFov(XR.fov); }
 }
 // v79: the main thread's share of each frame (XR.cpu, smoothed XR.cpuS) tells a slow GPU from slow JavaScript: the
 // resolution only drops when the GPU is the limit (xrResTick), and the lab log keeps both
@@ -148,11 +148,23 @@ function xrLoop(t, frame) { const c0 = performance.now(); try { xrLoopBody(t, fr
 // headroom they step back up (a step up that is slow again within 15 s becomes this place's floor). The level is remembered
 // per place, so a heavy place starts where it settled last time. three r128 reads the session's baseLayer every frame, so a
 // new XRWebGLLayer takes over on the next frame.
-const XR_RES = [1.0, 0.86, 0.74, 0.64];
-function xrResMem(id, i) { try { const m = JSON.parse(localStorage.getItem('xr-res') || '{}'); if (i === undefined) return m[id] | 0; m[id] = i; localStorage.setItem('xr-res', JSON.stringify(m)); } catch (e) { return 0; } }
+const XR_RES = [1.2, 1.0, 0.86, 0.74, 0.64];
+// v81, Picture (panel Settings): 'sharp' (default) never drops below the headset's own resolution (1.0) and keeps the lens
+// edges mild (foveation at most 0.25); with headroom it tries 1.2 (supersampled) and backs off if that runs late. 'smooth'
+// is v79's behaviour: down to 0.64 and foveation 0.5 to chase the frame rate. v79-v80 ran every heavy place at 0.64 with
+// foveation 0.5 and still missed 72 Hz (Maldives 38, Capri 35, Santorini 32 fps): Ollie's "pixelated binoculars".
+const XR_PIC = { sharp: { lo: 0, hi: 1, fov: 0.25 }, smooth: { lo: 1, hi: 4, fov: 0.5 } };
+function xrPic() { try { return localStorage.getItem('xr-pic') === 'smooth' ? 'smooth' : 'sharp'; } catch (e) { return 'sharp'; } }
+function xrPicApply(set) {
+  if (set) try { localStorage.setItem('xr-pic', set); } catch (e) { }
+  const P = XR_PIC[xrPic()]; XR.fovMax = P.fov; XR.resLo = P.lo; XR.resHi = P.hi;
+  if (XR.fov > XR.fovMax) { XR.fov = XR.fovMax; XR.fovFloor = Math.min(XR.fovFloor || 0, XR.fovMax); xrSetFov(XR.fov); }
+  if (set && XR.session) { XR.resFloor = 0; const i = clamp(XR.resI === undefined ? 1 : XR.resI, P.lo, P.hi); xrResSet(set === 'sharp' ? 1 : i); }
+}
+function xrResMem(id, i) { try { const key = 'xr-res2-' + xrPic(), m = JSON.parse(localStorage.getItem(key) || '{}'); if (i === undefined) return m[id] === undefined ? 1 : m[id] | 0; m[id] = i; localStorage.setItem(key, JSON.stringify(m)); } catch (e) { return 1; } }
 function xrResSet(i, keep) {
   const s = XR.session; i = clamp(i | 0, 0, XR_RES.length - 1); if (!s || typeof XRWebGLLayer === 'undefined') return false;
-  if (i === (XR.resI | 0) && XR.scale) return true;
+  if (i === XR.resI && XR.scale) return true;
   try { const gl = renderer.getContext(), a = gl.getContextAttributes();
     const L = new XRWebGLLayer(s, gl, { antialias: a.antialias, alpha: a.alpha, depth: a.depth, stencil: a.stencil, framebufferScaleFactor: XR_RES[i] });
     if ('fixedFoveation' in L) L.fixedFoveation = XR.fov || 0;
@@ -161,20 +173,20 @@ function xrResSet(i, keep) {
   } catch (e) { console.warn('resolution', e); XR.resFail = true; return false; }
 }
 function xrResTick(dt) {
-  if (!XR.session || XR.loading || XR.settle || XR.resFail || dt <= 0 || dt > 0.2 || (window.__rdPerf && window.__rdPerf.run)) return;   // not during the Performance test
-  const tgt = 1 / ((XR.session && XR.session.frameRate) || XR_HZ), fm = XR.fovMax === undefined ? 0.5 : XR.fovMax, ft = XR.ft || tgt, ri = XR.resI | 0;
+  if (!XR.session || XR.loading || XR.settle || XR.resFail || XC || dt <= 0 || dt > 0.2 || (window.__rdPerf && window.__rdPerf.run)) return;   // not during the Performance test
+  const tgt = 1 / ((XR.session && XR.session.frameRate) || XR_HZ), fm = XR.fovMax === undefined ? 0.5 : XR.fovMax, ft = XR.ft || tgt, ri = XR.resI === undefined ? 1 : XR.resI, lo = XR.resLo || 0, hi = XR.resHi === undefined ? 1 : XR.resHi;
   XR.rSlow = ft > tgt * 1.16 ? (XR.rSlow || 0) + dt : 0; XR.rFast = ft < tgt * 1.03 ? (XR.rFast || 0) + dt : 0;
   const since = XR.t - (XR.resT === undefined ? -99 : XR.resT), gpuBound = (XR.cpuS || 0) < ft * 0.7;
-  if (XR.rSlow > 1.5 && since > 4 && (XR.fov || 0) >= fm && gpuBound && ri < XR_RES.length - 1) {
+  if (XR.rSlow > 1.5 && since > 4 && (XR.fov || 0) >= fm && gpuBound && ri < hi) {
     if (XR.t - (XR.resUpT === undefined ? -99 : XR.resUpT) < 15) XR.resFloor = ri + 1;
     xrResSet(ri + 1); XR.rSlow = 0; }
-  else if (XR.rFast > 8 && since > 8 && ri > (XR.resFloor | 0)) { xrResSet(ri - 1); XR.rFast = 0; XR.resUpT = XR.t; }
+  else if (XR.rFast > 8 && since > 8 && ri > Math.max(lo, XR.resFloor | 0)) { xrResSet(ri - 1); XR.rFast = 0; XR.resUpT = XR.t; }
 }
 // a place's remembered level, on arrival (session start or a change of place inside the headset)
-function xrResArrive() { XR.resFloor = 0; XR.rSlow = 0; XR.rFast = 0; XR.resUpT = undefined; const i = LOC && LOC.id ? xrResMem(LOC.id) : 0; if (i !== (XR.resI | 0)) xrResSet(i, true); }
+function xrResArrive() { XR.resFloor = XR.resLo || 0; XR.rSlow = 0; XR.rFast = 0; XR.resUpT = undefined; const i = clamp(LOC && LOC.id ? xrResMem(LOC.id) : 1, XR.resLo || 0, XR.resHi === undefined ? 1 : XR.resHi); if (i !== XR.resI) xrResSet(i, true); }
 function xrLoopBody(t, frame) {
   const raw = XR.last ? (t - XR.last) / 1000 : 0.016, dt = clamp(raw, 0, 0.05); XR.last = t; XR.frame = frame; XR.t += dt;
-  if (raw > 0 && raw < 2) xrStats(raw);
+  if (raw > 0 && raw < 2) { xrStats(raw); if (XC) xrCostTick(raw); }
   // after arriving (session start or a place change) the veil stays shut until the frames run steadily (or 3 s), so the
   // first heavy frames (shadow and sky maps, textures reaching the GPU) never show as judder; then it opens over half a second
   if (XR.settle && !XR.loading) { const S = XR.settle, tg = 1 / ((XR.session && XR.session.frameRate) || XR_HZ); S.t += raw; S.n = raw < tg * 1.5 ? S.n + 1 : 0;
