@@ -26,6 +26,27 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
 - **What he loves** (for imagining new places): golden hour and blue hour over a famous view, water and terraces, opulent historic interiors (Louis XV/XVI, Haussmann, palace riads), cosy nights with fires and candles, snow and auroras, trains and journeys, life in the distance (boats, swifts, bells, traffic). He goes back and forth between phone and Quest, so things must look right at headset density too.
 - **Mistakes that keep coming back** (check every time): z-fighting (run zfight.py), inside-out faces, things placed in front of doors or through walls, black boxes where detail should be, rugs and furniture misaligned with the room, white fringes on cut-outs, blocky steam/particles, tiled-looking floors, flat sprite plants seen up close, views with empty ground below.
 
+## Headset budget rules (hard cap, from v84: read before designing any place)
+Ollie (15 Dec 2026): "There should be a hard cap... the creative development should incorporate that so that things look their absolute best and don't have to be reverse engineered." Sharp and smooth in the Quest beats big and detailed. A place is **designed** to the budget. Trimming a finished place later does not count as meeting it.
+- **The cap:** the Quest 3S at 72 Hz with both eyes at full resolution (1.0) has **13.9 ms a frame** from every viewpoint. Nothing else counts as finished. Places run out of **per-pixel shading**, not triangles: the first cost maps (v81b to v83) found near surfaces 35-48 ms, see-through layers 11-28, the sky 4-13, New York's instanced façades 16-37, shadows and resolution changes small. SS Aurora is the reference: about 1.35 budgets at full resolution, and it looks sharp. Budget a new place to about **half** of Aurora's per-pixel work and spend the saving where the eye rests.
+- **Hard limits per eye from any viewpoint** (`tools/budget.py` checks them):
+  - Cost estimate ≤ 1.0 budget.
+  - Triangles ≤ 350k.
+  - Draw calls ≤ 150.
+  - **Point lights ≤ 4** in the whole place. Every lit pixel pays for each one, even when it is out of range. Fake the rest with emissive glow, halos or baked pools.
+- **Design rules (the creative brief starts from these):**
+  - **Spend detail where you look.** The hero view's near field (the table, the seat, the view's focal point) gets the best materials. Everything else should be cheap and believable.
+  - **At most one big see-through layer per view** (the sea, or the pool, or the glass; never all three on top of each other). Water reads the sky through `skyR(R)`, never `skyFull`. Additive decals and halos covering a large area (the Riad's lantern patterns) count as a see-through layer.
+  - **Far scenery (past about 150 m) uses cheap shading:** a photo band, flat or vertex colours, one texture read, no triplanar and no noise stacks. Triplanar noise and 3+ octaves are allowed only on near hero surfaces. Big terrain gets one octave of relief plus a photo tile.
+  - **Instanced cities and forests:** keep their per-pixel shader to a few texture reads and no lit-window maths past about 600 m (a band or an emissive texture instead). Keep camera-facing cards that overlap each other to a minimum, because each one is overdraw.
+  - **Sky:** use the engine sky (in the headset it comes from a cache). Don't add domes that draw over the whole sky every frame; draw a custom night glow only below the horizon or fold it into the sky's keyframes.
+  - **Interiors:** daylight from `LOC.rooms` and the room capture, not extra point lights. Lamps are emissive plus at most one shared light per room.
+  - **Reflection captures and mirrors:** one per place, refreshed rarely, far scenery only.
+- **Gates before showing Ollie or publishing a new place** (also after any big change to an old one):
+  1. `python3 tools/budget.py PLACE` must PASS, with every viewpoint under the cap. It renders each seat and the first spot as one headset eye (960×960, 90°) in SwiftShader against Aurora; its estimate matched the device within about 10 % in Santorini (35 ms vs the cost map's 33). About 3-8 min per place.
+  2. Ask Ollie for one headset **Performance test** at the start seat (panel Settings; it saves to db `perf`, `kind: 'cost'`) and read the rows before calling the place done.
+- **Where the old places stand (budget.py, v83):** Santorini 2.5-2.7 budgets (6 point lights), the Maldives 2.0-4.0 (8 lights, 530-580k triangles, up to 240 calls), New York 2.9-4.5 (14 lights, 1.1-1.2M triangles, up to 320 calls). The other places haven't been checked yet; run them as each one is revisited. They're being brought under the cap one by one (see "Headset budget (v82)" → Next).
+
 ## Feedback backlog by place (Ollie, 6 Dec 2026): all done in v66 (Paris suite) and v67 (the rest)
 - Lisbon flat: the line of light along the walls (a shadow-map leak at the wall feet, plus bright lines in the doorways), the kitchen's detail, chamfered furniture edges. Orient Express: snowy mountains and terrain relief in the passing views, the markers setting. Grand Riad: cushions rest on the seats. Lyngen: soft steam, a bed. Santorini: the neighbours' pools. Lake Library: the cosy night, Sound of Music touches. Paraty: breaking surf. All places: rare sound events, turn-down where there are interiors, the night sky, 3-D plants close up. Details in "General feedback pass (v67)" and each place's notes.
 
@@ -115,9 +136,11 @@ A single-file Three.js (r128) web app containing a growing set of explorable pla
      - Indoors: copy the shape of the country house (46 room, 47 furniture, 48 outside, 49 life) and use the kit.
      - Outdoors: copy Capri (38–42).
      - Don't re-read engine modules: the lists in this file and the kit's header are enough.
+  0. Before any modelling: write the place's **budget plan** in its notes (the hero views, what gets the expensive materials, the one see-through layer, which ≤ 4 point lights, how the far scenery is done) against "Headset budget rules". Ollie sees the plan with the texture list.
   4. Check with `PLACE=x tools/sheet.sh PREFIX '{...views}'`, with 4–6 views per batch. Aim for 4–5 batches in all. Read the gotchas below before the first render: most of them cost a whole round once.
   5. Give it a picture for the picker: add one or two views to `VIEWS` in `tools/thumbs.py`, run `python3 tools/thumbs.py <id>` (writes `thumbs/<id>.webp`; `PICK` there says which candidate is used, `save id:K` re-saves another), then rebuild.
-  6. Publish (see Live app), commit and push, and add a short notes section here.
+  6. Run `python3 tools/budget.py <id>` and fix until it PASSES (hard gate; never publish a FAIL as finished), then ask for one headset Performance test at the start seat.
+  7. Publish (see Live app), commit and push, and add a short notes section here.
 
 ## Gotchas that cost time before
 - **Never toggle a light's `.visible` (or add a light) after loading**: every lit shader recompiles for the new light count, a multi-second freeze in the headset. Turn lights off with `intensity = 0` (v42).
