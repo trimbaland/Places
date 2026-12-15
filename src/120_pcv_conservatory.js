@@ -131,7 +131,7 @@ function pcvSeat(x,z,ry,w){
     for(let k=0;k<8;k++)b('wood',s*(w/2-.06),.53,-.30+k*.076,.024,.24,.024);
   }
   for(let i=0;i<Math.floor(w/.075);i++)b('wood',-w/2+.04+i*.075,.79,-.39,.025,.51,.025);
-  colRect(x,z,w,.82,ry,'wicker seat');
+  colRect(x,z,w/2,.41,ry,'wicker seat');
 }
 function pcvLamp(x,y,z,key){
   pcvBox('bronze',x,y-.26,z,.24,.06,.24);
@@ -147,9 +147,10 @@ function pcvFurniture(){
   pcvSeat(4.55,4.6,-PI/2,1.46);
   kitRoundTable(SB,-3.35,-4.25,.43,.59,PCV.m.wood);
   kitRoundTable(SB,3.47,4.65,.35,.58,PCV.m.wood);
-  pcvBox('book',-3.48,.63,-4.12,.25,.07,.18,0,.17);
-  pcvBox('paper',-3.48,.63,-4.12,.235,.04,.17,0,.17);
-  pcvBox('burgundy',-3.46,.68,-4.11,.22,.04,.15,0,-.17);
+  pcvBox('book',-3.48,.602,-4.12,.25,.012,.18,0,.17);
+  pcvBox('paper',-3.48,.630,-4.12,.235,.043,.168,0,.17);
+  pcvBox('book',-3.48,.657,-4.12,.25,.011,.18,0,.17);
+  pcvBox('burgundy',-3.46,.686,-4.11,.22,.04,.15,0,-.17);
   pcvTurn('china',-3.15,.60,-4.12,[[0,0],[.085,0],[.087,.008],[.068,.012],[0,.013]],20);
   pcvTurn('china',-3.15,.615,-4.12,[[.035,0],[.052,.015],[.067,.085],[.063,.091],[.055,.086],[.038,.022],[.028,.015]],20);
   pcvRing('china',-3.075,.666,-4.12,.034,.008,0,0);
@@ -256,12 +257,13 @@ function pcvOutside(){
 }
 function pcvEnv(el,sd,dt){
   const U=SHU,t=ENV.time,night=sstep(4,-9,el),dim=ENV.tdn||0;
-  if(t>PCV.next){PCV.strike=t;PCV.next=t+pcvRange(27,53);PCV.thunder=t+pcvRange(2.1,5.5);}
+  const wet=clamp(ENV.rain,0,1);
+  if(t>PCV.next&&wet>.6){PCV.strike=t;PCV.next=t+pcvRange(27,53);PCV.thunder=t+pcvRange(2.1,5.5);}
   const age=t-(PCV.strike===undefined?-100:PCV.strike),flash=age>=0&&age<.65?Math.exp(-age*8)*.64:0;
-  PCV.flash=flash;const light=ENV.sw.lanterns?(1-.30*dim):0;
-  if(PCV.glass){PCV.glass.material.uniforms.uFlash.value=flash;PCV.glass.material.uniforms.uWet.value=1;}
+  PCV.flash=flash;U.uFlash.value=Math.max(U.uFlash.value,flash*.75);const light=ENV.sw.lanterns?(1-.30*dim):0;
+  if(PCV.glass){PCV.glass.material.uniforms.uFlash.value=flash;PCV.glass.material.uniforms.uWet.value=wet;}
   if(PCV.bolt)PCV.bolt.material.opacity=flash;
-  U.uCloud.value=.98;if(U.uCloudDark)U.uCloudDark.value=Math.max(.72,U.uCloudDark.value);
+  if(wet>.1)U.uCloud.value=Math.max(U.uCloud.value,.98*wet);
   renderer.toneMappingExposure=(.89+.52*night)*(1-.10*dim);
   hemi.color.setRGB(.49+flash*.32,.56+flash*.32,.72+flash*.28);hemi.intensity=.62+.60*flash;
   U.uAmbCol.value.copy(hemi.color).multiplyScalar(hemi.intensity*.88);
@@ -279,7 +281,7 @@ function pcvSound(c,loop){
 }
 function pcvSoundUpdate(t){
   const a=PCV.audio;if(!a)return;const gust=.78+.15*Math.sin(t*.41)+.07*Math.sin(t*1.27);
-  a.roof.setTargetAtTime(.10*gust,t,.4);a.rain.setTargetAtTime(.13*gust,t,.5);a.wind.setTargetAtTime(.055*gust,t,.7);
+  const wet=clamp(ENV.rain,0,1);SND.rainG.gain.setTargetAtTime(.045*wet,t,.3);a.roof.setTargetAtTime(.10*gust*wet,t,.4);a.rain.setTargetAtTime(.13*gust*wet,t,.5);a.wind.setTargetAtTime(.055*gust*wet,t,.7);
   if(PCV.thunder>=0&&ENV.time>=PCV.thunder){PCV.thunder=-1;a.rumble.cancelScheduledValues(t);a.rumble.setValueAtTime(.001,t);a.rumble.linearRampToValueAtTime(.22,t+.55);a.rumble.exponentialRampToValueAtTime(.025,t+3.6);a.rumble.exponentialRampToValueAtTime(.001,t+7);}
 }
 function pcvSpots(){return [
@@ -297,7 +299,7 @@ function pcvStart(){
 defineLoc({
   id: 'conservatory', name: 'The Palm Court', short: 'A Victorian conservatory in a thunderstorm', brand: 'The Palm Court', title: 'The Palm Court · 1895',
   blurb: 'A private Victorian glasshouse during a summer thunderstorm. Wander beneath the soaring ivory ironwork, past palms, ferns and flowers, or settle into a wicker settee with tea as rain runs down the glass and thunder rolls across the estate.',
-  lat:51.2,lon:-.6,tz:1,bearing:180,doy:223,startHour:20.8,morningHour:9,weather:'storm',exposure:1,quiet:true,
+  lat:51.2,lon:-.6,tz:1,bearing:180,doy:223,startHour:20.8,morningHour:9,weather:'rain',exposure:1,quiet:true,
   site:{x0:-6.2,z0:-9.8,x1:6.2,z1:9.8},nav:{x0:-6.2,z0:-9.8,res:.10,nx:124,nz:196,R:.24},plan:{x0:-6.5,z0:-10,x1:6.5,z1:10},
   spotIds: ['pcv-entrance','pcv-tea','pcv-roof','pcv-read','pcv-doors'],
   surfaceY:()=>0,walkable:(x,z)=>Math.abs(x)<5.74&&Math.abs(z)<9.27,
