@@ -79,3 +79,9 @@ python3 tools/aurora/boarding.py
 ```
 
 The view trial writes the portable build, thumbnail and rendered views into `trial/`. Keep the output local. The checks trial tests the full build and then opens the same portable file with the network offline. The WebXR run uses the v79 fake headset, simulated frames and a simulated database. Treat the artificial frame cadence as test input. The original 960 × 540 run of `tools/fakexr.py riad aurora` hit its 18-minute runner limit without returning a result. The shorter check only tests switching, both eye buffers, and the loading veil. It does not cover resolution stepping or the extended logging exercise.
+
+### Guest walkthrough
+
+The [guest render run](https://github.com/trimbaland/Places/actions/runs/49491774709) sampled all eight walking legs (62.5 m in total) and captured the paper, throw, mooring line, companionway and view under the canopy. Read these alongside the eight full turns and downward views in the earlier revision trials.
+
+The covered promenade leads the guest to a closed door that reads as an entrance. Walk back around the stern to enter the salon through its central doors, a 14.5 m route from the promenade viewpoint. The porthole reads as a solid lamp, and the threshold becomes a black strip in the night close-up. The canopy obscures the lifeboats and davits from the angles tested. At the deckchair, the throw has cleared the forward view, but the stiff fold is visible from above and the headrest fills the reverse view. The near wake still lacks turbulence, and regular bottle spacing and rigid folds are visible in the close salon views.
