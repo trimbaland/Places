@@ -57,14 +57,19 @@ function auOcean() {
         float moonTrack=exp(-da*da*128.)*(.24+.76*crest);
         sea+=vec3(.31,.40,.57)*uMoonlight*toward*(moonTrack*.28+sparkle*.36);
         // Prop wash from two screws, ruffled edges and a broader V to either side.
-        float z=-xz.y-10., r=abs(xz.x+sin(z*.08)*.58+a.x*3.+b.y*1.4);
-        float age=max(z,0.);
-        float core=1.-smoothstep(1.35,3.+age*.024,abs(r-3.3-age*.021));
-        float boil=smoothstep(.22,.60,.53+a.y*.42+b.x*.39+c.y*.77);
-        float wing=1.-smoothstep(.35,2.5+age*.022,abs(r-6.-age*.22));
-        float foam=(core*exp(-age*.0045)+wing*.64*exp(-age*.006))*smoothstep(-2.,5.,z);
-        float fleck=clamp(.55+a.y*.94+b.x*.94+c.y*1.13+.17*sin(.91*p.y+a.x*9.+b.y*3.),0.,1.);
-        float spray=foam*(.37+.63*mix(boil,smoothstep(.25,.77,fleck),smoothstep(15.,80.,age)));
+        float z=-xz.y-10., age=max(z,0.);
+        float drift=(a.x*.72+b.y*.12)*min(1.8,.23+age*.012);
+        float r=abs(xz.x+drift+sin(z*.055)*.52);
+        float widthWash=1.95+age*.018;
+        float wander=2.85+age*.020+1.28*a.y+sin(age*.049)*.47;
+        float core=1.-smoothstep(widthWash*.48,widthWash*1.4,abs(r-wander));
+        float prop=smoothstep(.10,.86,.54+a.y*.39+b.x*.43+c.y*.62);
+        float wingAt=5.4+age*.216+2.9*b.x+1.1*a.y;
+        float wing=1.-smoothstep(.38,2.36+age*.016,abs(r-wingAt));
+        float ragged=smoothstep(.23,.78,.51+a.x*.54+b.y*.47+c.x*.39);
+        float wash=core*(.27+.73*prop)*exp(-age*.0049);
+        float outer=wing*(.065+.46*ragged)*exp(-age*.0081);
+        float spray=(wash+outer)*smoothstep(-2.,7.,z);
         sea=mix(sea,uFoam,clamp(spray,0.,.86));
         gl_FragColor=vec4(sea,1.);
         #include <tonemapping_fragment>
@@ -286,7 +291,7 @@ function auPromenade(){
     auChair(x-.91,-4.31,PI-.105); auChair(x+.91,-4.31,PI+.105);
     auTable(x,-5.45,true);
     PL[s<0?'auPort':'auStarboard']=[x,1.24,-5.65];
-    for(const [dx,z] of [[1.42,-8.10],[6.83,-2.08],[6.92,4.92]]){
+    for(const [dx,z] of [[1.42,-8.10],[6.83,-2.08],[7.43,4.92]]){
       const lx=s*dx, lamp=auFrame(lx,0,z);
       lamp.cyl('trim',0,.077,0,.122,.154,10);
       lamp.cyl('gold',0,.452,0,.046,.75,10);

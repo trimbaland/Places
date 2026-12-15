@@ -1,4 +1,5 @@
 """Capture the ship from its registered walking and seated eye positions."""
+import ast
 import base64
 import io
 import json
@@ -89,6 +90,36 @@ with sync_playwright() as runner:
            return camera.position.clone().addScaledVector(SHU.uMoonDir.value,800).toArray()}""")
         img,_=capture(pg,'au-deck',22.15,narrow=True,focus=moon)
         img.save(OUT/'moon-detail.jpg',quality=94)
-    (OUT/('review-'+subsets+'.json')).write_text(json.dumps({'frames':results,'errors':errors}, indent=2))
+    detail = {}
+    if subsets != 'deck':
+        pg.set_viewport_size({'width':720,'height':450})
+        pg.evaluate('onResize()')
+        for label, key, focus in [('club-detail','au-club',None),('tray-detail','au-doors',[-1.78,1.22,6.77])]:
+            img,_=capture(pg,key,narrow=True,focus=focus)
+            img.save(OUT/(label+'.jpg'),quality=94)
+        detail['turnDown'] = pg.evaluate("""()=>{
+            const values = h => {
+              __qa.view({spot:'au-bar',hour:h});
+              __qa.render(1);
+              return {dimming: ENV.tdn, chandelier: AU.m.ceiling.emissiveIntensity, bar: AU.m.bar.emissiveIntensity};
+            };
+            return {day:values(14.2), night:values(22.15)};
+        }""")
+        assert detail['turnDown']['night']['dimming']>.9
+    if subsets != 'salon':
+        seat_tree = ast.parse((ROOT/'tools'/'seatprobe.py').read_text())
+        seat_js = next(ast.literal_eval(term.value) for term in seat_tree.body
+                       if isinstance(term, ast.Assign) and getattr(term.targets[0],'id','')=='JS')
+        detail['seats'] = pg.evaluate(seat_js)
+        assert len(detail['seats']) == 2 and all(seat['seatTop'] for seat in detail['seats'])
+        paths = ['preflight_core.js','preflight_diff.js','preflight_scene.js']
+        for filename in paths:
+            pg.add_script_tag(content=(ROOT/'tools'/'rd'/filename).read_text())
+        result = pg.evaluate("()=>window.__rdPreflight.faces(90000)")
+        for frame in result.pop('evidence'):
+            (OUT/(frame['key']+'.png')).write_bytes(base64.b64decode(frame['png'].split(',',1)[1]))
+        detail['preflightFaces'] = result
+        assert result['scanned'] == result['expected']
+    (OUT/('review-'+subsets+'.json')).write_text(json.dumps({'frames':results,'errors':errors,**detail}, indent=2))
     assert not errors, errors[:6]
     browser.close()

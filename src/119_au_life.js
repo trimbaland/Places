@@ -172,11 +172,11 @@ function auAction(act) {
 function auSpots(){
   return [
     {id:'au-deck',name:'The boat deck',cap:'An eastbound crossing in September 1936. The sun is setting astern.',p:[1.93,-1.17],look:[2.58,1.07,-8.91]},
-    {id:'au-chair',name:'The deckchair',cap:'A blanket, a note and a drink. Watch the last of the sunlight on the Atlantic.',p:[2.794,-4.168],y:1.202,look:[4.10,-.18,-14],seat:true,walk:[1.85,-4.10],cut:true},
+    {id:'au-chair',name:'The deckchair',cap:'A blanket, a note and a drink. Watch the last of the sunlight on the Atlantic.',p:[2.794,-4.168],y:1.278,look:[4.10,-.18,-14],seat:true,walk:[1.85,-4.10],cut:true},
     {id:'au-wake',name:'The wake',cap:'Look down over the rail to see the two propeller trails opening out.',p:[-.72,-9.88],look:[.27,-3.5,-24.2],cut:true},
     {id:'au-ship',name:'Looking forward',cap:'The funnels, the lifeboats and the lit windows of the Meridian Room.',p:[-4.18,-8.54],look:[.73,4.63,1.22],cut:true},
     {id:'au-bar',name:'The Meridian Room',cap:'Follow the compass rose to the sunburst bar. Tap the lights to lower them.',p:[0,.14],look:[0,1.54,6.7],cut:true},
-    {id:'au-club',name:'The velvet chair',cap:'Watch the sky through the lounge windows with the sound of the sea softened by the panelling.',p:[-2.582,5.055],y:1.251,look:[-3.56,1.22,-1.25],seat:true,walk:[-1.47,4.83],cut:true},
+    {id:'au-club',name:'The velvet chair',cap:'Watch the sky through the lounge windows with the sound of the sea softened by the panelling.',p:[-2.582,5.055],y:1.296,look:[-3.56,1.22,-1.25],seat:true,walk:[-1.47,4.83],cut:true},
     {id:'au-doors',name:'From the bar',cap:'Beyond the chandelier, the last light of the day falls through the open doors.',p:[0,5.53],look:[0,1.53,-1.47],cut:true},
     {id:'au-port',name:'The covered promenade',cap:'A sheltered walk past the salon windows to the open stern.',p:[6.96,7.08],look:[6.62,1.393,-3.12],cut:true}
   ];

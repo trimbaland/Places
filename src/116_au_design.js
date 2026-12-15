@@ -111,6 +111,18 @@ function auPrints() {
     for(const y of [10,180])R(gold,15,y,994,3);
     T(ivory,'M E R I D I A N   R O O M',512,118,66);
   });
+  auPaint('menu',384,512,(g,R,D,P,T)=>{
+    R('#f2deb0',0,0,384,512);
+    g.strokeStyle='#aa6c38';g.lineWidth=4;g.strokeRect(21,21,342,470);
+    T('#5d352a','MERIDIAN ROOM',192,104,32);
+    T('#92713a','EVENING SERVICE',192,140,20);
+    R('#92713a',118,162,148,3);
+    T('#2b211c','Sidecar',192,221,27);
+    T('#2b211c','French 75',192,266,27);
+    T('#2b211c','Brandy Alexander',192,311,27);
+    T('#2b211c','Ginger cordial',192,356,27);
+    T('#92713a','AURORA',192,439,22);
+  });
   auPaint('paper',512,384,(g,R,D,P,T)=>{
     R('#dfcfab',0,0,512,384);
     T('#231f1b','THE ATLANTIC POST',256,58,43);
@@ -143,7 +155,7 @@ function auMaterials() {
       tex ? {map:tex.map,normalMap:tex.normal,normalScale:new THREE.Vector2(.56,.56)} : {},extra),{noWet:true,key:'auFinish'});
   }
   photo('wood','Wood',1.72,0xffe6ce,.29);
-  photo('rail','Teak',2.2,0xbca086,.43,{envMapIntensity:.27});
+  photo('rail','Teak',2.2,0xb9aa8c,.46,{envMapIntensity:.27});
   photo('throw','Linen',.52,0x68918a,.88);
   plain('rope',0xb69c76,.91);
   plain('paperEdge',0xd5c49f,.91);
