@@ -111,6 +111,19 @@ function auPrints() {
     for(const y of [10,180])R(gold,15,y,994,3);
     T(ivory,'M E R I D I A N   R O O M',512,118,66);
   });
+  auPaint('crewPlate',512,150,(g,R,D,P,T)=>{
+    R('#14272a',0,0,512,150);
+    g.strokeStyle='#bda87f';g.lineWidth=5;g.strokeRect(9,9,494,132);
+    T('#f4ebce','CREW ONLY',256,102,67,'sans-serif');
+    D('#bda87f',30,75,7);D('#bda87f',482,75,7);
+  });
+  auPaint('nightCard',512,300,(g,R,D,P,T)=>{
+    R('#e9d4a5',0,0,512,300);
+    g.strokeStyle='#845c35';g.lineWidth=3;g.strokeRect(14,14,484,272);
+    T('#634627','S. S. AURORA',256,86,34);
+    T('#263638','Good night',256,177,62);
+    T('#634627','FROM THE MERIDIAN ROOM',256,235,22);
+  });
   auPaint('menu',384,512,(g,R,D,P,T)=>{
     R('#f2deb0',0,0,384,512);
     g.strokeStyle='#aa6c38';g.lineWidth=4;g.strokeRect(21,21,342,470);
@@ -156,9 +169,16 @@ function auMaterials() {
   }
   photo('wood','Wood',1.72,0xffe6ce,.29);
   photo('rail','Teak',2.2,0xb9aa8c,.46,{envMapIntensity:.27});
-  photo('throw','Linen',.52,0x68918a,.88);
+  photo('throw','Linen',.52,0x68918a,.88,{side:THREE.DoubleSide});
   plain('rope',0xb69c76,.91);
   plain('paperEdge',0xd5c49f,.91);
+  photo('veneer','Wood',2.3,0xc0a38c,.55,{envMapIntensity:.30});
+  plain('crew',0x62777c,.66);
+  plain('chocolate',0x40251b,.57);
+  plain('bootStripe',0x404444,.70);
+  plain('portGlass',0xb3c9cc,.18,{transparent:true,opacity:.13,depthWrite:false,cast:false,envMapIntensity:1.2});
+  plain('cabinWall',0x674838,.69,{emissive:col(0xe5a45a),emissiveIntensity:0});
+  plain('cabinLamp',0xc1a176,.54,{emissive:col(0xffab50),emissiveIntensity:0});
   photo('burl','Walnut',1.42,0xe8bea0,.32);
   photo('gold','Brass',.64,0xffe1b1,.28,{metalness:.63,envMapIntensity:.82});
   photo('stone','Marble',1.2,0xfde6c9,.25);

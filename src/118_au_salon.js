@@ -1,6 +1,6 @@
 // The Meridian Room. Open centre doors and a 2.4 m clear path between the two seating groups.
 function auPier(f,x){
-  f.box('burl',x,1.79,0,.45,3.59,.36);
+  f.box('veneer',x,1.79,0,.45,3.59,.36);
   for(const s of [-1,1]){
     f.box('ink',x+s*.212,1.79,.194,.064,3.52,.065);
     f.box('trim',x+s*.172,1.81,.213,.019,3.4,.021);
@@ -41,9 +41,14 @@ function auWindow(f,x,w){
 function auSalon() {
   const f=auFrame();
   cover(-6,0,6,9,()=>3.59,.9);
-  cover(-8.27,-1.01,8.27,9,()=>3.62,1.2);
+  cover(-6.42,-1.02,6.42,9,()=>3.62,1.1);
+  cover(-8.36,4.42,-6.44,9.40,()=>3.64,.75);
+  cover(6.44,4.42,8.36,9.40,()=>3.64,.75);
   f.box('wood',0,.011,4.51,11.88,.02,8.90);
   f.panel('rug',0,.030,3.688,10.12,6.66,-PI/2);
+  f.box('teak',0,.027,.054,2.31,.046,.37);
+  f.box('trim',0,.027,-.11,2.18,.014,.028);
+  pool(0,-.55,2.35,1.14,2);
   // Recessed ceiling, concentric coves and a stepped fluted-glass pendant.
   f.box('cream',0,3.588,4.48,11.98,.07,9.03);
   for(const [w,d,y,h,m] of [[11.73,8.7,3.38,.265,'burl'],[11.46,8.45,3.32,.057,'trim'],[11.24,8.23,3.41,.095,'ceiling'],[11,8,3.493,.096,'wood'],[10.58,7.58,3.515,.037,'gold']]){
@@ -88,7 +93,11 @@ function auSalon() {
       auPier(W,s*d);halo(s*5.59,2.31,d,.64,[1,.55,.32],1);pool(s*5.38,d,2.11,.62,1);
       hitBox('Wall lamps',s*5.59,2.31,d,.34,.82,.43,'lanterns');
     }
-    for(const d of [1.73,4.59,7.45])auWindow(W,s*d,2.40);
+    for(const d of [1.73,4.59,7.45]){
+      auWindow(W,s*d,2.40);
+      pool(s*6.84,d,1.53,1.15,2);
+    }
+    pool(s*3.51,-.87,2.64,1.16,2);
     const b=auFrame(s*4.704,0,8.852,PI);
     b.box('burl',0,1.794,0,2.48,3.564,.19);
     b.box('ink',0,1.91,.135,1.32,1.91,.083);
@@ -103,14 +112,14 @@ function auSalon() {
   // Twin bands of metal along the promenade and individual lights under the eaves.
   for(const s of [-1,1]){
     for(const y of [.12,.583,3.07,3.39])f.box('trim',s*3.541,y,-.134,3.653,.019,.02);
-    for(const z of [1.48,4.48,7.48]){
+    for(const z of [4.64,7.48]){
       const x=s*7.03;
       f.cyl('gold',x,3.589,z,.237,.068,20);
       f.cyl('deck',x,3.525,z,.186,.074,20);
       pool(x,z,2.21,.66,0);
       halo(x,3.455,z,.45,[1,.6,.24],0);
     }
-    for(const x of [s*3.51,s*6.61]){
+    for(const x of [s*3.51,s*5.65]){
       f.cyl('gold',x,3.591,-.64,.194,.061,20);
       f.cyl('deck',x,3.535,-.64,.155,.057,20);
       pool(x,-.69,2.31,.53,0);
@@ -181,12 +190,18 @@ function auBar() {
       f.box('wood',s*2.312,y,.457,1.523,.086,.344);
       f.box('bar',s*2.312,y+.083,.322,1.41,.087,.064);
       f.box('trim',s*2.312,y+.009,.645,1.525,.034,.027);
-      for(let j=0;j<6;j++){
-        const x=s*(1.754+j*.222),h=.296+.038*((i*7+j*3)%4);
-        const m=['jade','drink','ruby','ink'][(i+j)%4];
-        f.turn(m,x,y+.043,.48,[[0,0],[.064,0],[.069,.022],[.068,h*.61],[.029,h*.73],[.026,h],[0,h]],10);
-        f.cyl('gold',x,y+h+.04,.48,.032,.049,10);
-        f.cyl('cream',x,y+.157,.48,.070,.092,10);
+      const stock=[
+        [[1.74,1.96,2.34,2.54,2.84],[1.77,2.04,2.22,2.72],[1.81,1.99,2.17,2.52,2.81]],
+        [[1.73,2.16,2.35,2.62,2.83],[1.81,2.08,2.46,2.65],[1.74,2.03,2.25,2.57,2.81]]
+      ][s===1?0:1][i];
+      for(const [j,bottleX] of stock.entries()){
+        const x=s*bottleX,h=.273+.054*((i*7+j*3+(s<0?2:0))%4);
+        const depth=j%3===1?.521:.472, broad=j%4===2?.082:.062;
+        const m=['jade','drink','ruby','ink'][(i+j+(s<0?1:0))%4];
+        f.turn(m,x,y+.043,depth,[[0,0],[broad*.92,0],[broad,.022],[broad*.97,h*.61],
+            [.029,h*.73],[.026,h],[0,h]],12);
+        f.cyl('gold',x,y+h+.043,depth,.030,.041,10);
+        f.cyl(j%3===2?'paperEdge':'cream',x,y+.149,depth,broad+.001,.064+j%2*.019,12);
       }
     }
     PL[s===1?'auBackL':'auBackR']=[-s*2.292,2.18,7.62];pool(s*2.29,7.81,2.3,.88,3);
@@ -222,7 +237,11 @@ function auBar() {
     tray.ring('gold',x+.055,.078,.031,.023,.004,true,12);
   }
   tray.box('paperEdge',.169,.054,-.043,.170,.019,.218,.006);
-  tray.panel('menu',.169,.065,-.043,.167,.218,-PI/2,.075);
+  tray.panel('menu',.169,.066,-.043,.156,.201,-PI/2,.075);
+  tray.box('paperEdge',-.129,.055,-.109,.223,.016,.098,.006,0,-.08);
+  tray.panel('nightCard',-.129,.065,-.109,.218,.095,-PI/2,-.08);
+  tray.box('chocolate',.035,.068,-.125,.055,.035,.055,.012,0,.3);
+  tray.box('gold',.035,.076,-.125,.025,.022,.056,.007,0,.3);
   kitFlowers(SB,-2.617,1.162,7.024,1.21,'grand');
   hitBox('Bar lights',0,2.16,8.245,6.41,2.02,.54,'barlamps');
 }

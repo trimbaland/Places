@@ -60,17 +60,30 @@ function auOcean() {
         float z=-xz.y-10., age=max(z,0.);
         float drift=(a.x*.72+b.y*.12)*min(1.8,.23+age*.012);
         float r=abs(xz.x+drift+sin(z*.055)*.52);
-        float widthWash=1.95+age*.018;
+        // Blend the turbulent wash immediately behind the hull into a widening, broken wake.
+        vec2 eddy=vec2(xz.x + 1.3*a.y,-xz.y);
+        vec2 q=eddy + vec2(.12,2.15)*t;
+        float undertow=slope(q*vec2(.083,.12)).x;
+        float churn=slope(q*vec2(.27,.32)+b*1.9).y;
+        float flecks=slope(q*vec2(.61,.77)+c*.41).x;
+        float whitecaps=smoothstep(-.26,.46,undertow*.52+churn*.65+flecks*.32);
+        float nearFeather=1.-smoothstep(2.0,5.9+age*.055,
+            abs(xz.x + 1.1*b.y + .63*undertow));
+        float nearWash=nearFeather*(.45+.55*whitecaps)
+            *(1.-smoothstep(22.,112.,age));
+        float widthWash=2.5+age*.024;
         float wander=2.85+age*.020+1.28*a.y+sin(age*.049)*.47;
         float core=1.-smoothstep(widthWash*.48,widthWash*1.4,abs(r-wander));
         float prop=smoothstep(.10,.86,.54+a.y*.39+b.x*.43+c.y*.62);
         float wingAt=5.4+age*.216+2.9*b.x+1.1*a.y;
         float wing=1.-smoothstep(.38,2.36+age*.016,abs(r-wingAt));
         float ragged=smoothstep(.23,.78,.51+a.x*.54+b.y*.47+c.x*.39);
-        float wash=core*(.27+.73*prop)*exp(-age*.0049);
+        float lobes=smoothstep(.29,.75,.47+a.y*.58+b.y*.47+churn*.31);
+        float wash=core*(.12+.68*lobes)*(.55+.45*prop)
+            *smoothstep(27.,105.,age)*(1.-smoothstep(170.,455.,age));
         float outer=wing*(.065+.46*ragged)*exp(-age*.0081);
-        float spray=(wash+outer)*smoothstep(-2.,7.,z);
-        sea=mix(sea,uFoam,clamp(spray,0.,.86));
+        float spray=(nearWash+wash+outer)*smoothstep(-2.0,4.0,z);
+        sea=mix(sea,uFoam*(.77+.42*whitecaps),clamp(spray,0.,.97));
         gl_FragColor=vec4(sea,1.);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
@@ -154,41 +167,55 @@ function auHull() {
   }
   // Two forward companionways, protective coamings and an extra boat deck above.
   F.box('hull',0,1.96,9.34,16.86,3.96,.54);
-  F.box('ink',0,.22,9,16.84,.36,.16);
+  F.box('bootStripe',0,.14,9.065,16.80,.23,.14);
   for(const s of [-1,1]){
-    F.box('wood',s*7.21,1.25,9.03,1.20,2.52,.19);
-    F.cyl('deck',s*7.21,1.65,8.924,.253,.051,32,.253,PI/2);
-    F.ring('gold',s*7.21,1.65,8.88,.272,.042,true);
-    F.box('trim',s*7.58,1.08,8.89,.06,.39,.075,.024);
+    F.box('crew',s*7.21,1.22,9.03,1.20,2.44,.19,.033);
+    F.box('crew',s*7.21,1.23,8.922,1.31,2.54,.029);
+    F.box('crew',s*7.21,1.18,8.89,1.15,2.35,.058,.021);
+    F.panel('crewPlate',s*7.21,1.68,8.855,.64,.188,0,PI);
+    F.box('ink',s*7.58,1.08,8.82,.06,.22,.075,.024);
+    auCabinPort(s*6.13,1.79,8.986);
+    pool(s*6.53,8.12,1.57,.88,2);
     for(let i=0;i<3;i++) {
       const z=8.38-i*.20;
-      F.box('rail',s*7.27,.18-i*.049,z,.98,.06,.273,.018);
+      F.box('teak',s*7.27,.18-i*.049,z,1.08,.058,.235,.016);
+      F.box('trim',s*7.27,.180-i*.049,z-.123,1.081,.032,.015);
     }
     colRect(s*7.27,8.18,.49,.34,0,'companionway sill');
     pool(s*7.25,8.2,2.3,.55,0);
   }
-  F.box('hull',0,3.78,4.28,16.96,.31,10.7,.09);
-  F.box('ink',0,3.98,4.32,16.99,.12,10.68);
-  F.box('hull',0,4.16,4.34,16.96,.26,10.65);
-  F.panel('badge',0,3.91,-1.078,3.21,.60,0,PI);
-  for(let i=-7;i<=7;i++) F.cyl('hull',i*1.18,4.77,-.925,.033,.98,8);
-  for(const y of [4.55,4.85,5.18]) F.box(y===5.18?'wood':'hull',0,y,-.925,16.55,.042,.055);
+  // Keep a shallow roof over the salon, with the wide promenade awning beginning forward of the first boats.
+  F.box('hull',0,3.78,4.28,12.80,.31,10.7,.09);
+  F.box('ink',0,3.99,4.32,12.83,.12,10.68);
+  F.box('hull',0,4.16,4.34,12.80,.24,10.65);
+  F.box('hull',0,4.91,5.16,9.03,1.50,7.28,.11);
+  F.box('hull',0,5.71,5.16,9.21,.155,7.38,.04);
+  F.box('ink',0,5.39,1.512,8.91,.16,.075);
+  for(const x of [-3.65,-2.55,-1.45,0,1.45,2.55,3.65]){
+    F.box('crew',x,5.02,1.466,.67,.36,.074,.025);
+    F.box('portGlass',x,5.02,1.422,.51,.24,.013);
+  }
   for(const s of [-1,1]){
-    for(const z of [-.75,2.4,5.55,8.7]){
-      F.cyl('hull',s*7.94,1.81,z,.094,3.64,12);
-      F.cyl('gold',s*7.94,.178,z,.123,.35,12);
-      F.cyl('wood',s*7.94,3.43,z,.12,.38,12);
-      colCirc(s*7.94,z,.105,'post');
+    F.box('hull',s*7.39,3.79,6.91,1.96,.24,4.99,.055);
+    F.box('ink',s*8.38,3.89,6.91,.09,.092,4.98);
+    for(const z of [5.65,8.32]){
+      F.cyl('hull',s*7.93,1.82,z,.081,3.65,10);
+      colCirc(s*7.93,z,.09,'awning post');
     }
-    auBuoy(7.84*s,-.75,-s*.79+PI);
-    auBuoy(8.22*s,4.1,-s*PI/2);
+  }
+  F.panel('badge',0,3.91,-1.078,3.21,.60,0,PI);
+  for(let i=-5;i<=5;i++) F.cyl('hull',i*1.18,4.77,-.925,.033,.98,8);
+  for(const y of [4.55,4.85,5.18]) F.box(y===5.18?'wood':'hull',0,y,-.925,12.1,.042,.055);
+  for(const s of [-1,1]){
+    auBuoy(s*8.14,1.9,-s*PI/2);
+    auBuoy(s*7.94,5.65,-s*PI/2);
     // Raked vermilion funnel, black cap, stays and two cowl vents.
-    const o=auFrame(0,4.24,s===1?5.2:14);
+    const o=auFrame(0,5.48,s===1?4.02:13.8);
     const at=y=>-.118*y;
-    for (const [y,h,r,m] of [[.35,.7,2.19,'ink'],[3.79,6.25,1.86,'red'],[6.94,.16,1.88,'trim'],[7.82,1.62,1.87,'ink'],[8.65,.14,1.93,'ink']])
+    for (const [y,h,r,m] of [[.21,.42,1.72,'ink'],[2.23,3.64,1.46,'red'],[4.09,.13,1.48,'trim'],[4.68,1.06,1.49,'ink'],[5.24,.12,1.55,'ink']])
       o.cyl(m,0,y,at(y),r,h,40,r,-.118);
-    for(let j=1;j<5;j++)o.put('ink',new THREE.TorusGeometry(1.87,.023,4,36),0,.68+1.22*j,at(.68+1.22*j),PI/2-.118);
-    for(const d of [-1,1])addRod(SB,M.ink,[d*1.68,11.24,(s===1?5.2:14)-1.48],[6.7*d,4.3,s===1?.1:7],.021,5);
+    for(let j=1;j<4;j++)o.put('ink',new THREE.TorusGeometry(1.46,.018,4,36),0,.69+.98*j,at(.69+.98*j),PI/2-.118);
+    for(const d of [-1,1])addRod(SB,M.ink,[d*1.38,9.22,(s===1?4.02:13.8)-.48],[5.6*d,4.34,s===1?.27:7],.021,5);
     const v=auFrame(s*4.73,4.29,1.24,s*.42+PI);
     v.cyl('hull',0,.91,0,.31,1.83,20);
     v.put('hull',cylG(.64,.32,.73,24,true),0,1.97,.22,PI/2);
@@ -196,19 +223,46 @@ function auHull() {
     v.cyl('ink',0,1.97,.148,.243,.022,24,.243,PI/2);
     v.ring('hull',0,1.97,.60,.62,.047,true);
   }
-  F.box('hull',0,3.81,21.2,16.8,.48,23.25);
-  // A pair of lifeboats seen from the lower promenade.
-  for(const s of [-1,1])for(const z of [3.5,10.5]){
-    const q=auFrame(s*8.23,4.96,z);
-    q.put('hull',ellG(.94,.77,3.04,18,9),0,0,0);
-    q.put('teak',ellG(.993,.27,3.115,18,8),0,.30,0);
-    for(const end of [-1,1]){
-      const X=s*7.22,Z=z+end*2.02;
-      addRod(SB,M.hull,[X,4.15,Z],[X,6.48,Z],.087,9);
-      addRod(SB,M.hull,[X,6.48,Z],[s*8.32,6.67,Z],.072,9);
-      addRod(SB,M.ink,[s*8.32,6.67,Z],[s*8.28,5.31,Z],.026,6);
-    }
+  F.box('hull',0,3.82,21.31,16.8,.48,23.25);
+  // Set the first pair across the aft edge of the boat deck, in sight from both sets of chairs.
+  for(const side of [-1,1])for(const z of [.68,6.96])auLifeboat(side,z);
+}
+function auCabinPort(x,y,z){
+  const f=auFrame(x,y,z,PI);
+  f.cyl('ink',0,0,.03,.278,.062,36,.278,PI/2);
+  f.cyl('cabinWall',0,0,.067,.218,.010,34,.218,PI/2);
+  f.box('veneer',0,-.095,.078,.34,.128,.022,.007);
+  f.box('cabinLamp',.057,.067,.084,.069,.078,.012,.005);
+  f.box('cabinWall',-.083,.076,.088,.056,.14,.013);
+  f.cyl('portGlass',0,0,.109,.222,.014,34,.222,PI/2);
+  f.ring('trim',0,0,.123,.238,.021,true,36);
+  for(let i=0;i<8;i++){
+    const a=i*TAU/8;
+    f.cyl('gold',.249*Math.sin(a),.249*Math.cos(a),.135,.010,.011,8,.010,PI/2);
   }
+}
+function auLifeboat(side,z){
+  const x=side*6.96,Y=4.57, M=AU.m,q=auFrame(x,Y,z);
+  // Lapstrake silhouette with a navy sheer line and a fitted canvas cover.
+  q.put('hull',ellG(.99,.54,2.63,28,11),0,0,0);
+  q.put('ink',ellG(1.006,.129,2.665,28,7),0,.167,0);
+  q.put('cream',ellG(.993,.285,2.629,28,9),0,.225,0);
+  for(const end of [-1,1]){
+    const hookZ=z+end*1.75, inner=side*5.70;
+    const points=[[inner,4.32,hookZ],[inner,5.31,hookZ],[side*5.91,5.94,hookZ],
+                  [side*6.39,6.21,hookZ],[x,6.15,hookZ]];
+    const davit = new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p)));
+    SB.add(new THREE.TubeGeometry(davit,18,.090,9,false),M.hull);
+    q.cyl('gold',0,1.54,end*1.75,.107,.10,12,.107,0,0,PI/2);
+    const wireX=x-side*.055;
+    for(const offset of [-.08,.08]){
+      addRod(SB,M.ink,[wireX,6.07,hookZ+offset],[wireX,Y+.52,hookZ+offset],.015,5);
+    }
+    q.box('rail',side*.11,-.39,end*1.31,.55,.16,.23,.03);
+  }
+  // The boat number boards are visible from the stern even if the cover is in shadow.
+  q.box('ink',0,.179,-2.54,.59,.14,.069,.015);
+  for(const dx of [-.215,0,.215])q.box('trim',dx,.179,-2.585,.046,.082,.018);
 }
 function auBuoy(x,z,yaw) {
   const f=auFrame(x,1.27,z,yaw);
@@ -225,7 +279,7 @@ function auChair(x,z,yaw) {
   // Slatted teak frames, brass hinge, stripe ticking, loose headrest and folded throw.
   for(const s of [-1,1]){
     f.box('wood',s*.382,.353,.11,.067,.09,1.58,.018);
-    f.box('wood',s*.38,.827,-.53,.067,1.13,.075,.018,-.40);
+    f.box('wood',s*.38,.789,-.51,.067,.982,.075,.018,-.40);
     for(const k of [-1,1]) f.box('wood',s*.378,.267,.035+k*.314,.064,.587,.078,.015,k*.58);
     f.box('wood',s*.405,.607,-.006,.099,.056,.86,.021);
     f.box('wood',s*.401,.49,.29,.054,.23,.051,.015);
@@ -233,19 +287,17 @@ function auChair(x,z,yaw) {
   }
   for(let j=0;j<10;j++)f.box('wood',0,.345,-.32+.132*j,.721,.038,.112);
   f.box('cream',0,.429,.294,.686,.129,1.28,.047);
-  f.box('cream',0,.839,-.47,.687,1.015,.142,.046,-.40);
+  f.box('cream',0,.789,-.45,.687,.907,.142,.046,-.40);
   f.panel('stripe',0,.498,.31,.60,1.14,-PI/2);
-  f.panel('stripe',0,.867,-.40,.60,.916,-.40);
-  f.panel('stripe',0,.811,-.540,.60,.916,.40,PI);
-  for(const y of [.52,1.212]){
+  f.panel('stripe',0,.817,-.38,.60,.809,-.40);
+  f.panel('stripe',0,.761,-.520,.60,.809,.40,PI);
+  for(const y of [.52,1.098]){
     const z=-.55-.423*(y-.839);
     f.box('wood',0,y,z,.776,.049,.049,.014,-.40);
     for(const s of [-1,1])f.cyl('gold',s*.328,y,z-.028,.018,.012,10,.018,1.17);
   }
-  f.box('cream',0,1.14,-.47,.556,.24,.17,.074,-.40);
-  f.box('throw',-.385,.651,-.098,.208,.034,.337,.016,0,-.07);
-  f.box('throw',-.466,.559,-.092,.041,.186,.332,.018,0,-.07,.13);
-  for(let j=0;j<12;j++)f.box('rope',-.469,.454,-.236+j*.026,.009,.031,.006);
+  f.box('cream',0,1.01,-.392,.497,.151,.106,.049,-.40);
+  auDrape(f);
   if(Math.abs(x)>4){
     f.box('paperEdge',.08,.512,.39,.284,.018,.212,.007,0,.17);
     f.panel('paper',.08,.522,.39,.28,.208,-PI/2,.17);
@@ -253,6 +305,26 @@ function auChair(x,z,yaw) {
   // A seat and a separate footrest. Seated viewpoints are valid inside a circular chair.
   colCirc(x-.29*Math.sin(yaw),z-.29*Math.cos(yaw),.464,'chair');
   colRect(x+.571*Math.sin(yaw),z+.571*Math.cos(yaw),.414,.387,yaw,'chair');aoBlob(x,z,.46,1.02,.54,yaw);
+}
+function auDrape(f){
+  // Continuous woven cloth as it bends over the arm and hangs with unequal folds.
+  const cloth=new THREE.PlaneGeometry(1,1,18,28), p=cloth.attributes.position;
+  const lip=[[-.284,.665],[-.401,.669],[-.468,.647],[-.492,.592],[-.477,.474]];
+  for(let i=0;i<p.count;i++){
+    const across=p.getX(i)+.5, drop=.5-p.getY(i);
+    const k=Math.min(lip.length-2,Math.floor(drop*(lip.length-1)));
+    const fraction=drop*(lip.length-1)-k;
+    const x=lerp(lip[k][0],lip[k+1][0],fraction);
+    const y=lerp(lip[k][1],lip[k+1][1],fraction);
+    const fold=Math.sin(across*TAU*3.1+drop*.9)*(.003+.017*drop);
+    p.setXYZ(i,x+fold,y+fold*.38-.012*across*drop,-.27+across*.355);
+  }
+  cloth.computeVertexNormals();
+  f.put('throw',cloth,0,0,0);
+  for(let j=0;j<13;j++){
+    const z=-.264+j*.028, x=-.477+Math.sin(j*TAU*.24+.9)*.017;
+    f.box('rope',x,.462-.012*j/12,z,.005,.026,.005,0,0,0,.13*Math.sin(j*.8));
+  }
 }
 function auDrink(x,y,z){
   const f=auFrame(x,y,z);

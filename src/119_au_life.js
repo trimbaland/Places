@@ -43,20 +43,24 @@ function auLight(el,sd,dt) {
   U.uGrOn.value=1;U.uGrLift.value.set(.007,.005,.012);U.uGrGain.value.set(1.03,1,.97);
   U.uGrGam.value.set(1,1,1);U.uGrSat.value=1.13;U.uGrCon.value=1.045;
   if(U.uGradeN)U.uGradeN.value=0;
-  renderer.toneMappingExposure=(.79+.12*dusk+.71*night+.11*storm)*(1+.19*AU.inside)*lerp(1,ENV.adapt,.23);
+  renderer.toneMappingExposure=(.79+.12*dusk+.71*night+.11*storm)*(1+.19*AU.inside)*(1-.18*dim*AU.inside)*lerp(1,ENV.adapt,.23);
   hemi.intensity=(.83+.13*day-.19*night)*(1-.31*storm);
   hemi.groundColor.multiplyScalar(1-.28*night);
   U.uAmbCol.value.copy(hemi.color).multiplyScalar(hemi.intensity*.87);
   if(el>-2.5)sunLight.intensity=(1.86+.5*day)*sstep(-1.4,3.5,el)*(1-.76*storm);
   // Fixed light list: leave meshes, shading programs and light counts intact when switching.
   const deck=ENV.sw.string?light*(1-.23*dim):0;
-  const main=ENV.sw.lanterns?(.22+.78*light)*(1-.61*dim):0;
+  const main=ENV.sw.lanterns?(.24+.76*light)*(1-.83*dim):0;
+  const lamps=ENV.sw.lanterns?(.28+.72*light)*(1-.30*dim):0;
+  const spill=sstep(4,-6,el)*(.42*lamps+.59*(ENV.sw.barlamps?1-.38*dim:0)+.17*deck);
   const bar=ENV.sw.barlamps?(.34+.66*light)*(1-.40*dim):0;
-  U.uLightOn.value.set(deck*.88,main*.44,.03,bar*.51);
-  HALO_GRP.value.set(deck*.62,main*.30,night*.49,bar*.42);
+  U.uLightOn.value.set(deck*.88,lamps*.46,spill,bar*.51);
+  HALO_GRP.value.set(deck*.62,lamps*.30,night*.49,bar*.42);
   for(const p of PLIGHTS) p.L.intensity=p.mult*(p.grp===0?deck:p.grp===1?main:bar);
-  M.deck.emissiveIntensity=deck*1.37;M.port.emissiveIntensity=main*1.37;
-  M.ceiling.emissiveIntensity=main*.92;M.bar.emissiveIntensity=bar*1.07;
+  M.deck.emissiveIntensity=deck*1.37;M.port.emissiveIntensity=lamps*1.47;
+  M.ceiling.emissiveIntensity=main*.87;M.bar.emissiveIntensity=bar*.88;
+  M.cabinWall.emissiveIntensity=.26*spill;
+  M.cabinLamp.emissiveIntensity=1.15*spill;
   M.far.emissiveIntensity=light*1.95;
   if(!u)return;
   const blue=sstep(-12,-3,el)*(1-day);
@@ -171,10 +175,10 @@ function auAction(act) {
 }
 function auSpots(){
   return [
-    {id:'au-deck',name:'The boat deck',cap:'An eastbound crossing in September 1936. The sun is setting astern.',p:[1.93,-1.17],look:[2.58,1.07,-8.91]},
+    {id:'au-deck',name:'The boat deck',cap:'An eastbound crossing in September 1936. The sun is setting astern.',p:[.15,-6.92],look:[3.14,1.08,-10.2]},
     {id:'au-chair',name:'The deckchair',cap:'A blanket, a note and a drink. Watch the last of the sunlight on the Atlantic.',p:[2.794,-4.168],y:1.278,look:[4.10,-.18,-14],seat:true,walk:[1.85,-4.10],cut:true},
     {id:'au-wake',name:'The wake',cap:'Look down over the rail to see the two propeller trails opening out.',p:[-.72,-9.88],look:[.27,-3.5,-24.2],cut:true},
-    {id:'au-ship',name:'Looking forward',cap:'The funnels, the lifeboats and the lit windows of the Meridian Room.',p:[-4.18,-8.54],look:[.73,4.63,1.22],cut:true},
+    {id:'au-ship',name:'Looking forward',cap:'Covered lifeboats hang in their davits above the Meridian Room.',p:[-4.18,-8.54],look:[.73,4.63,1.22],cut:true},
     {id:'au-bar',name:'The Meridian Room',cap:'Follow the compass rose to the sunburst bar. Tap the lights to lower them.',p:[0,.14],look:[0,1.54,6.7],cut:true},
     {id:'au-club',name:'The velvet chair',cap:'Watch the sky through the lounge windows with the sound of the sea softened by the panelling.',p:[-2.582,5.055],y:1.296,look:[-3.56,1.22,-1.25],seat:true,walk:[-1.47,4.83],cut:true},
     {id:'au-doors',name:'From the bar',cap:'Beyond the chandelier, the last light of the day falls through the open doors.',p:[0,5.53],look:[0,1.53,-1.47],cut:true},
@@ -221,7 +225,7 @@ defineLoc({
     gamma:.68,lo:.42,hi:1.42,ao:.43,aoR:.29,aoMin:.48},
   site:{x0:-9,z0:-11,x1:9,z1:10},nav:{x0:-9,z0:-11,res:.10,nx:180,nz:210,R:.25},plan:{x0:-10,z0:-12,x1:10,z1:11},
   spotIds: ['au-deck','au-chair','au-wake','au-ship','au-bar','au-club','au-doors','au-port'],
-  turnDown:{el0:-6,el1:-10,msg:'The chandelier dims for the night crossing.'},
+  turnDown:{el0:-6,el1:-10,msg:'Turn-down service. The chandelier dims and the salon lamps stay warm.'},
   surfaceY:()=>0,walkable:auWalk,
   stages:[
     ['Polishing the walnut',6,auPhotos],
