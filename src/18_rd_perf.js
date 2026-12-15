@@ -135,9 +135,9 @@ function rdPerfInstall() {
     if(XUI.tab==='rdperf') XUI.btns.push({id:'rdperf:start',label:(S.run||XC)?'Cancel test':'Run test',x:30,y:594,w:250,h:52,fs:22},{id:'rdperf:copy',label:'Copy report',x:300,y:594,w:250,h:52,fs:22},{id:'rdperf:back',label:'Settings',x:570,y:594,w:210,h:52,fs:22});
   });
   wrap('xuiPress',(old,self,args)=>{
-    const b=args[0];if(!b)return old.apply(self,args);if(!b.id.startsWith('rdperf')){if(S.run)finish('panel interaction');if(XC)xrCostStop('cancelled');return old.apply(self,args);}
+    const b=args[0];if(!b)return old.apply(self,args);if(!b.id.startsWith('rdperf')){if(S.run)finish('panel interaction');return old.apply(self,args);}
     if(XUI.t-XUI.lastPress<.28)return;XUI.lastPress=XUI.t;
-    if(b.id==='rdperf'){XUI.tab='rdperf';}
+    if(b.id==='rdperf'){XUI.tab='rdperf';if(XR.on&&!XC)start();} // v81b: in the headset the button starts the cost map at once
     else if(b.id==='rdperf:start'){XC?xrCostStop('cancelled'):S.run?finish('cancelled'):start();}
     else if(b.id==='rdperf:copy')copy();
     else if(b.id==='rdperf:back'){if(S.run)finish('cancelled');if(XC)xrCostStop('cancelled');XUI.tab='settings';}

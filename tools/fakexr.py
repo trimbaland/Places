@@ -61,7 +61,7 @@ with sync_playwright() as p:
     out['smooth'] = pg.evaluate("""() => { xrPicApply('smooth'); const r = []; XR.fov = XR.fovMax; for (let i = 0; i < 1300; i++) { XR.ft = 1 / 30; XR.cpuS = 0.008; XR.t += 1 / 72; xrResTick(1 / 72); if (i % 100 === 0) r.push(XR.resI); }
       const low = XR.resI; xrPicApply('sharp'); return { smoothSteps: r, smoothLow: low, sharpAfter: XR.resI, scale: XR.session.renderState.baseLayer.scale, fovMax: XR.fovMax }; }""")
     out['cost'] = pg.evaluate("""async () => { const vis0 = []; scene.traverse(o => { if (o.isMesh && o.visible) vis0.push(o); }); const sm = renderer.shadowMap, r0 = sm.render;
-      xrCostStart(); const B = XC.B.map(b => b.id + ':' + b.n); let n = 0;
+      XUI.tab = 'rdperf'; XUI.lastPress = -9; xuiPress({ id: 'rdperf' }); const started = !!XC; if (!XC) return { started, tab: XUI.tab, rd: !!window.__rdPerf }; const B = XC.B.map(b => b.id + ':' + b.n); let n = 0;
       while (XC && n < 20000) { const ms = 14 + (skyMesh.visible ? 6 : 0) + (sm.render === r0 ? 3 : 0) + (XR.scale < 0.9 ? 0 : 4); xrCostTick(ms / 1000); n++; }
       await new Promise(r => setTimeout(r, 300)); const d = window.__docs.filter(x => x[0].startsWith('perf/')), last = d.length ? d[d.length - 1][1] : null; let lost = 0; vis0.forEach(o => { if (!o.visible) lost++; });
       return { buckets: B, frames: n, running: !!XC, restoredShadow: sm.render === r0, skyVis: skyMesh.visible, lostVisible: lost, scale: XR.scale, rows: last && last.rows.map(r => r.id + ' ' + (r.saveMs == null ? '-' : r.saveMs.toFixed(1))), report: last && last.report.split(String.fromCharCode(10)).slice(0, 4) }; }""")

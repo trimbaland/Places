@@ -103,7 +103,7 @@ async function xrStart() {
   s.addEventListener('end', xrEnd); document.body.classList.add('xrOn');
   renderer.setAnimationLoop(xrLoop);
 }
-function xrEnd() {
+function xrEnd() { shadowLite(0);
   renderer.shadowMap.autoUpdate = true;
   XR.on = false; XR.space = null; XR.session = null; XR.loading = null; XR.settle = null; XR.fadeTo = 0; XR.resI = 1; XR.scale = XR_SCALE; renderer.setAnimationLoop(null); document.body.classList.remove('xrOn'); if (XR.rig) XR.rig.visible = false;
   // after a place was changed inside the headset the page's own menus still describe the old place: reload into the new one
@@ -126,6 +126,8 @@ function xrStats(dt) {
   S.n++; S.acc += dt; if (dt > tgt * 1.5) S.late++; S.w = Math.max(S.w, dt);
   if (S.acc >= 1) { S.fps = S.n / S.acc; S.latePct = 100 * S.late / S.n; S.worst = S.w; S.n = 0; S.late = 0; S.acc = 0; S.w = 0; S.ready = true; }
 }
+// v81b: the headset's cheap shadow filter (03): k 1 = 4-read PCF, 2 = none (cost map), 0 = the normal filter
+function shadowLite(k) { const sh = sunLight && sunLight.shadow; if (!sh) return; const r = sh.radius % 100; sh.radius = r + 100 * (k | 0); }
 function xrSetFov(v) { try { const L = XR.session ? XR.session.renderState.baseLayer : renderer.xr.getSession && renderer.xr.getSession() && renderer.xr.getSession().renderState.baseLayer; if (L && 'fixedFoveation' in L) L.fixedFoveation = v; } catch (e) { } }
 // Dynamic foveation: render the edges of the lenses at lower resolution only when the frame rate needs it. Fixed level 1
 // (the old setting) made the periphery visibly blocky, worst on glittering water.
@@ -198,6 +200,7 @@ function xrLoopBody(t, frame) {
   // the sun's shadow map is redrawn every other frame (36 times a second): the sun barely moves, and the full-scene
   // shadow pass is one of the costliest parts of a frame
   XR.fc = (XR.fc || 0) + 1; renderer.shadowMap.autoUpdate = false; if (XR.fc % 2 === 0 || XR.fc < 4) renderer.shadowMap.needsUpdate = true;
+  shadowLite(XC && XC.shOff ? 2 : 1);
   try { step(dt); } catch (e) { if (!xrLoop.warned) { xrLoop.warned = true; console.warn('xr frame skipped:', e); } }
   // the headset's depth buffer precision, read once from its own framebuffer (16-bit makes faces a few mm apart fight at a few
   // metres; 24-bit is fine down to a fraction of a mm). Shown on the panel's Settings tab next to Smoothness (v58)

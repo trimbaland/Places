@@ -25,6 +25,7 @@ function xcBuckets() {
   const vis = (id, label, objs) => { if (objs.length) B.push({ id, label, n: objs.length, off() { objs.forEach(o => o.visible = false); }, on() { objs.forEach(o => o.visible = true); } }); };
   B.push({ id: 'res', label: 'Resolution 0.74', n: 0, block: 2.0, pairs: 3, off() { xrResSet(XR_RES.indexOf(0.74), true); }, on() { xrResSet(XC.res0, true); } });
   B.push({ id: 'sky', label: 'Sky', n: 1, off() { skyMesh.visible = false; }, on() { skyMesh.visible = true; } });
+  B.push({ id: 'shlook', label: 'Shadow look-ups (in every lit pixel)', n: 1, off() { XC.shOff = true; }, on() { XC.shOff = false; } });
   const sm = renderer.shadowMap; B.push({ id: 'shadow', label: 'Shadow pass', n: 1, off() { sm._r = sm._r || sm.render; sm.render = () => {}; }, on() { if (sm._r) sm.render = sm._r; sm.needsUpdate = true; } });
   vis('blend', 'See-through (water, glass, glow, particles)', xcList(o => xcMats(o).some(m => m && (m.transparent || m.blending === THREE.AdditiveBlending))));
   vis('cut', 'Cut-outs (leaves, cards)', xcList(o => xcMats(o).some(m => m && !m.transparent && (m.alphaTest > 0 || m.alphaToCoverage))));
@@ -37,7 +38,8 @@ function xcBuckets() {
 function xrCostStart() {
   if (XC || !XR.on || XR.loading || !LOC) return false;
   XC = { place: LOC.id, t: 0, i: -1, pair: 0, phase: 'on', since: 0, B: xcBuckets(), rows: [], res0: XR.resI === undefined ? 1 : XR.resI, fov: XR.fov || 0, base: [], text: '' };
-  window.__xrCost = XC; ENV._xcRate = ENV.rate; ENV.rate = 0; if (typeof XUI !== 'undefined') XUI.dirty = true; return true;
+  window.__xrCost = XC; if (typeof labSave === 'function') labSave('perf', labS().sid + '_' + LOC.id + '_coststart_' + Date.now().toString(36), { kind: 'coststart', place: LOC.id, xr: true, parts: XC.B.map(b => b.id + ':' + b.n) });
+  ENV._xcRate = ENV.rate; ENV.rate = 0; if (typeof XUI !== 'undefined') XUI.dirty = true; return true;
 }
 function xrCostStop(why) {
   const C = XC; if (!C) return; const b = C.B[C.i]; if (b) try { b.on(); } catch (e) { }
@@ -49,7 +51,7 @@ function xrCostStop(why) {
   const lines = ['Cost map · ' + C.place + ' · ' + (why || 'complete'), 'frame ' + f(base) + ' ms (budget ' + (1000 / ((XR.session && XR.session.frameRate) || 72)).toFixed(1) + ') · scale ' + XR_RES[C.res0] + ' · edges ' + C.fov,
     'part | objects | on / off ms | saves'];
   rows.slice().sort((a, b) => (b.saveMs || 0) - (a.saveMs || 0)).forEach(r => lines.push(r.label + ' | ' + r.n + ' | ' + f(r.onMs) + ' / ' + f(r.offMs) + ' | ' + f(r.saveMs)));
-  C.text = lines.join('\n');
+  lines.push('Saved for Claude.'); C.text = lines.join('\n');
   if (window.__rdPerf) { window.__rdPerf.report = C.text; }
   if (typeof labSave === 'function') labSave('perf', labS().sid + '_' + C.place + '_cost_' + Date.now().toString(36),
     { kind: 'cost', place: C.place, xr: true, reason: why || 'complete', frameMs: base, scale: XR_RES[C.res0], fov: C.fov, tris: renderer.info.render.triangles, rows, report: C.text, ver: typeof LAB_VER !== 'undefined' ? LAB_VER : '' });
@@ -74,5 +76,5 @@ function xrCostLines() {
   const C = XC; if (!C) return null; const b = C.B[C.i], tot = C.B.reduce((s, x) => s + 2 * (x.block || 0.8) * (x.pairs || 5), 4);
   const done = 4 + C.B.slice(0, Math.max(0, C.i)).reduce((s, x) => s + 2 * (x.block || 0.8) * (x.pairs || 5), 0);
   return ['Measuring what each part of this place costs', C.i < 0 ? 'Getting a baseline…' : 'Now: ' + b.label + ' (it will blink off and on)',
-    Math.round(100 * Math.min(1, done / tot)) + ' % · about ' + Math.round(tot) + ' s in all', 'Look round normally; stay in this place.', 'Tap Cancel test to stop.'];
+    Math.round(100 * Math.min(1, done / tot)) + ' % · about ' + Math.round(tot) + ' s in all', 'Look round normally; you can hide the panel.', 'Stay in this place until it says done.'];
 }

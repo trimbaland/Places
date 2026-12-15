@@ -4,6 +4,17 @@
 (function () { const k = 'shadowmap_pars_fragment', s = THREE.ShaderChunk[k], i = s.indexOf('float getShadow('), j = s.indexOf('return shadow;', i);
   if (i >= 0 && j > i) THREE.ShaderChunk[k] = s.slice(0, j) + 'vec2 shE = min(shadowCoord.xy, 1.0 - shadowCoord.xy); return mix(1.0, shadow, clamp(min(shE.x, shE.y) * 10.0, 0.0, 1.0));' + s.slice(j + 14);
   else console.warn('shadow edge fade: chunk not found'); })();
+// v81b: a cheap shadow filter for the headset, switched by the sun's shadow.radius (a uniform three already sends to every
+// lit material, so no shader recompiles): radius > 99 = 2x2 bilinear PCF (4 reads instead of r128's ~16 for PCFSoft),
+// radius > 199 = no reads at all (the cost map's "shadow look-ups" test). XR sets it in xrLoopBody (shadowLite).
+(function () { const k = 'shadowmap_pars_fragment', s = THREE.ShaderChunk[k], a = 'if ( frustumTest ) {', i = s.indexOf(a, s.indexOf('float getShadow('));
+  if (i < 0) { console.warn('shadow lite: chunk not found'); return; }
+  const lite = 'if ( frustumTest && shadowRadius > 199.0 ) { shadow = 1.0; } else if ( frustumTest && shadowRadius > 99.0 ) {' +
+    ' vec2 ts = 1.0 / shadowMapSize; vec2 st = shadowCoord.xy * shadowMapSize - 0.5; vec2 fr = fract(st); vec2 b0 = (floor(st) + 0.5) * ts;' +
+    ' float s00 = texture2DCompare(shadowMap, b0, shadowCoord.z), s10 = texture2DCompare(shadowMap, b0 + vec2(ts.x, 0.0), shadowCoord.z),' +
+    ' s01 = texture2DCompare(shadowMap, b0 + vec2(0.0, ts.y), shadowCoord.z), s11 = texture2DCompare(shadowMap, b0 + ts, shadowCoord.z);' +
+    ' shadow = mix(mix(s00, s10, fr.x), mix(s01, s11, fr.x), fr.y); } else ';
+  THREE.ShaderChunk[k] = s.slice(0, i) + lite + s.slice(i); })();
 let renderer, scene, camera, sunLight, hemi, skyMesh, skyMat, skyScene, pmrem, envRT = null, GL2 = false;
 const MATS = {};
 const QUALITY = { level: IS_MOBILE ? 'standard' : 'high' };
