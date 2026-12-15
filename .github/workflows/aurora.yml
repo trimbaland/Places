@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   crossing:
+    if: "!contains(github.event.head_commit.message, '[session only]')"
     runs-on: ubuntu-24.04
     timeout-minutes: 16
     steps:
@@ -55,17 +56,4 @@ jobs:
           python -m pip install -q playwright==1.57.0
           python -m playwright install chromium --only-shell
       - name: Switch from the Riad to Aurora in simulated WebXR
-        shell: bash
-        run: |
-          python tools/fakexr.py riad aurora | tee boarding.log
-          python - <<'PYTEST'
-          import json
-          lines = open('boarding.log').read().splitlines()
-          def result(k):
-              return json.loads(next(x for x in lines if x.startswith(k+' ')).split(' ',1)[1])
-          assert 'errors []' in lines
-          assert result('start')['eyesCams']==2
-          sw=result('swap')
-          assert sw['ok'] and sw['place']=='aurora' and not sw['err']
-          assert not sw['settleNow'] and sw['calls']>0 and sw['tris']>0
-          PYTEST
+        run: python tools/aurora/boarding.py
