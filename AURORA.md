@@ -85,3 +85,25 @@ The view trial writes the portable build, thumbnail and rendered views into `tri
 The [guest render run](https://github.com/trimbaland/Places/actions/runs/49491774709) sampled all eight walking legs (62.5 m in total) and captured the paper, throw, mooring line, companionway and view under the canopy. Read these alongside the eight full turns and downward views in the earlier revision trials.
 
 The covered promenade leads the guest to a closed door that reads as an entrance. Walk back around the stern to enter the salon through its central doors, a 14.5 m route from the promenade viewpoint. The porthole reads as a solid lamp, and the threshold becomes a black strip in the night close-up. The canopy obscures the lifeboats and davits from the angles tested. At the deckchair, the throw has cleared the forward view, but the stiff fold is visible from above and the headrest fills the reverse view. The near wake still lacks turbulence, and regular bottle spacing and rigid folds are visible in the close salon views.
+
+## Final pass for draft integration
+
+[Final render and diagnostic run](https://github.com/trimbaland/Places/actions/runs/49538690043) at scene commit `14365395774b7848fba651dab682d147b65afeee`. The before capture uses `72b466a105e53f671cb0e70bb3453f20820c3c91`. The `Aurora-final-before` and `Aurora-final-after` artifacts contain 18 camera-matched pairs and their camera records. `Aurora-final-sheet` contains all eight views at sunset and night, looking forward and down from the deck, and the same evening with the engine's Lights up setting. Grab those artifacts while the run retains them.
+
+- The outboard awnings now start farther forward. The aft lifeboats have curved davits and visible suspension lines. The two aft boats, funnel, cowls and upper structure are visible together in both matched forward renders. The side views mainly show the nearer boat. The second pair remains much less legible from the lower deck.
+- The promenade terminates at painted, unglazed Crew Only doors. A separate, framed and glazed cabin porthole has a warm geometric insert and an unobstructed sightline. The insert is shallow and has a simplified interior. The side windows and stern glazing now light the exterior planks. The timber threshold is distinct from the narrower charcoal bulkhead stripe.
+- In the straight-down pair the wake is turbulent directly below the stern. The aft view shows the breakup and fade. The wake effect is still shader-driven. The render comparisons do not establish its motion in the headset.
+- The door pillars use a finer vertical veneer. The bar has uneven spacing and heights across its bottle groups. The woven throw uses one curved surface and the cushion no longer obscures the room behind the seat. The striped chair back still occupies the lower edge of the reverse view.
+- The v67 `LOC.turnDown` still owns the switch and its schedule. Aurora now reduces chandelier output and indoor exposure while keeping the low lamps and bar warm. The steward's tray has a Good night card and a chocolate. The tray dressing remains in place during the day.
+
+| Check | Result |
+| --- | --- |
+| `zfight.py` | 0 overlapping triangle pairs at 2 mm tolerance |
+| Inside-out probe | 48 of 48 directions. Nine material batches flagged for follow-up, including the bar wood and stone. The render suite did not establish their cause. |
+| `seatprobe.py` | 0.78 m and 0.73 m above the seat cushions |
+| `xrsession.py` | 0 new shader programs over 96 simulated frames across dusk and two weather changes |
+| `xrperf.py` | 25 draws and 96,113 triangles in the sampled mono frame. 50 draws in the simulated stereo pass. |
+| Riad → Aurora | Same simulated XR session and both eyes rendered after the loading veil cleared. No page or console errors. |
+| Aurora navigation | No blocked, unreachable or clipped viewpoints |
+
+The headset metrics are from Chromium and SwiftShader. Physical Quest performance and comfort remain unverified. Run `tools/aurora/final_review.py` with `after`, `sheet` or `inspect` after building to reproduce these checks. The matched before run sets `PLACES_REVIEW_ROOT` to the built baseline checkout.
