@@ -77,6 +77,8 @@ Square image: a 3×3 grid of nine equal square swatches separated by thin white 
 9. Flat New York rooftop seen from directly above: grey-white membrane, tar patches, small vents
 ```
 
+If Ollie is using Grok for the images, it works from `docs/ASSET_BRIEF.md` (it makes the whole set: hero pair, elevations, cut-outs, sheets) and you only list what you need; the same prompts below still apply.
+
 Use the same structure for every new place. List 9 swatches per image, left-to-right, top-to-bottom. One image for near materials, one for secondary/outdoor, one for far city or special cut-outs as needed. Always wrap the full request in a code block.
 
 ## The bar
