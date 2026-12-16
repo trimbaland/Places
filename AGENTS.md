@@ -85,28 +85,45 @@ like a real, lived-in, expensive place at the time of day and weather it opens i
 The standard to match is Claude's places: the Eiffel suite, the Grand Riad, the Lagoon Villa, Venice, Zermatt. Before you
 build, render two of them (`tools/review_place.py eiffel --no-budget`) and keep their sheets open beside yours.
 
-## Division of labour (from 16 Dec 2026): you build the structure, Claude does the final look
-The Madrid rooftop showed what outside agents reliably deliver and what they don't. After two rounds of review the structure
-was sound (layout, spots, sound, budget, no z-fighting) and the **look was still a low-poly game level**: one flat orange
-photo tile for the palace, lollipop trees, flat gravel, blobby furniture. Claude then took it over, and the step from
-"acceptable" to "New York level" came almost entirely from **photographic reference**, not from more geometry. So:
-- **You deliver, to the standard above:** the plan and scale of the place, a complete `defineLoc`, real spots at real eye
-  heights, walkable area and colliders, the lighting and time-of-day setup, the sound design, turn-down, the budget plan and
-  a passing `budget.py`, and clean geometry (no z-fighting, no inside-out faces, nothing in doorways). Give every surface a
-  **named material that is easy to swap** (`mdPalace`, `mdFloor`, `mdCushion` ...) and keep landmarks as one object each.
-- **Claude does the final polish pass:** surface realism and colour from Ollie's reference images, landmark façades as
-  keyed photo elevations, tree and plant cut-outs, furniture modelling at arm's length, night lighting, the grade.
-  Do not burn rounds trying to make surfaces photographic from flat colours and tiny tiles: say what you can't do.
-- **Ask Ollie for references before you build anything, in your first reply** (with the texture list): (1) a hero view at
-  golden hour and the same at night, from the seat, in the place's own weather; (2) a straight-on **elevation** of any
-  landmark that fills the view (a palace, a cathedral, a tower), evenly lit, no perspective; (3) a close view of the
-  furniture and surfaces; (4) planting as cut-outs on white (trees, cypress, olive, lavender); and the usual 3x3 texture
-  sheets. Use his images as your colour and composition target and say which one each viewpoint matches.
-- **Handover:** end `<ID>_HANDOVER.md` with a "Claude polish list": the views that are still weak and what reference
-  would fix each. Do not claim a view is finished that you haven't compared against a reference.
-- **Landmarks:** a keyed photo elevation on one card (sky transparent, a normal map baked from its luminance, a window
-  mask for night) beats any tiled texture and costs one draw; see `tools/tex/md_extra.py` and the Madrid notes in
-  `CLAUDE.md`. Trees: crossed cut-out cards from a photo, never spheres or icospheres.
+## Division of labour (from 16 Dec 2026): what each agent is for
+The aim is that Claude spends as little as possible: Claude only does the final look pass, and only on a place that already
+passes every gate below. A place that reaches Claude needing geometry repairs has cost more than it saved.
+
+**What the evidence says.** SS Aurora (ChatGPT, three rounds of Claude feedback, no photo textures) arrived structurally
+sound and needed only small polish (the wake, the lifeboats). Madrid (Grok, three rounds) did not: Claude rebuilt the city,
+palace and cathedral, and fixed a basic UV error (a plane with 0..1 UVs stretched one texture over a whole floor). About half
+of Grok's Madrid lines survive, mostly in the lighting/grade/sound module and terrace furniture built from the kit. So:
+
+### ChatGPT: owns the whole place, look included
+- Build structure *and* look. Aurora shows this works for places made of canvases and shaders; for places that depend on
+  photographic landmarks, ask Ollie for the references below and use them.
+- Work in rounds: build, run the gates, read your own review sheets, fix, repeat. Claude reviews from renders (never from
+  your notes: past handovers have claimed fixes the code didn't contain) and sends one batched list per round.
+- Tier may be loosened further after its next place.
+
+### Grok: unproven; give it only work that can be checked mechanically
+- **Do not build whole places, landmarks, city fill or anything that has to look right.** Madrid's modelling and layout did
+  not reach the bar and cost more to repair than to build. Be critical of your own geometry: look at every render.
+- **Good uses:** the sound design (layers, rare events, muffling), the time-of-day and look keyframes, `defineLoc` boilerplate,
+  spots and eye heights from `seatprobe`, turn-down, the budget plan, texture-sheet lists and research on the real place
+  (dimensions, orientation, sun, what is visible from where). One room or one area at a time, from kit pieces.
+- It is judged only by the gates: `check_place.py`, `budget.py` PASS, `zfight.py` clean, the review sheet with no inside-out
+  faces. If it fails them twice on the same task, stop and tell Ollie; do not hand Claude a broken place.
+
+### Both: before anything reaches Claude
+- A complete `defineLoc`, real spots, walkable area and colliders, lighting, sound, turn-down, a passing `budget.py`, and clean
+  geometry (no z-fighting, no inside-out faces, nothing in doorways, metric UVs with `planeM`, never a bare `PlaneGeometry`
+  under a tiled material). Give every surface a **named material that is easy to swap** (`mdPalace`, `mdFloor` ...) and keep
+  landmarks as one object each.
+- **Ask Ollie for references in your first reply** (with the texture list): (1) a hero view at golden hour and the same at
+  night, from the seat; (2) a straight-on **elevation** of any landmark that fills the view; (3) a close view of the
+  furniture and surfaces; (4) planting as cut-outs on white; and the usual 3x3 texture sheets. Say which reference each
+  viewpoint matches.
+- **Handover:** end `<ID>_HANDOVER.md` with a "Claude polish list": the views still weak and what reference would fix each.
+  Do not claim a view is finished that you haven't compared against a reference.
+- **Landmarks:** a keyed photo elevation on one card (sky transparent, a normal map baked from its luminance, a window mask
+  for night) beats any tiled texture and costs one draw; see `tools/tex/md_extra.py` and the Madrid notes in `CLAUDE.md`.
+  Trees: crossed cut-out cards from a photo, never spheres or icospheres.
 
 ## Done means all of these, with evidence (no exceptions)
 1. **Rendered by the real app.** Push to your `lab-place-<id>` branch; the "Place review" GitHub workflow builds the app
