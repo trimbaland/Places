@@ -36,6 +36,7 @@ function mdEnvPost(el, sd, dt) {
   if (MD.uFlood) MD.uFlood.value = flood;
   if (MD.uGold) MD.uGold.value = sstep(14, 4, el) * (1 - sstep(-1, -5, el)) * (1 - 0.3 * (ENV.cloud || 0));
   for (const k of ['mdPlaneA', 'mdPlaneB', 'mdCypressC', 'mdOliveC']) if (M[k]) M[k].emissiveIntensity = 0.32 * (1 - glow);
+  if (M.mdWinL) M.mdWinL.emissiveIntensity = 0.04 + 1.5 * glow * (1 - 0.3 * td);
   if (M.mdLit) M.mdLit.emissiveIntensity = 0.0 + 0.13 * flood;
   if (M.mdDome) M.mdDome.emissiveIntensity = 0.0 + 0.45 * flood;
   if (M.mdHeat) M.mdHeat.emissiveIntensity = 0.05 + 1.6 * Math.max(sstep(5, -2, el), glow) * (1 - 0.5 * td);
