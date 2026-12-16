@@ -166,7 +166,7 @@ Finished places are 55 KB (Aurora) to 230 KB (Eiffel suite, Midtown Penthouse) o
 under about 40 KB is a sketch.
 
 ## 10. The mistakes that cost the most rounds (short list)
-1. Spots missing or unreachable. 2. Lights created in `envPost`/`update`. 3. Sofas and plants built from single boxes.
+0. **Material names as strings in `SB.add`** (needs `MATS.name`): crashes the boot. 1. Spots missing or unreachable. 2. Lights created in `envPost`/`update`. 3. Sofas and plants built from single boxes.
 4. A far city made of identical boxes. 5. A hand-over that says "ready" without sheets or a budget run. 6. Inventing engine
 functions or `defineLoc` keys: grep a finished place first; an unknown key is ignored silently. 7. Coplanar faces
 (z-fighting) and inside-out faces. 8. Camera-facing cards at the same spot (flicker). 9. `texture2D` inside a per-pixel `if`

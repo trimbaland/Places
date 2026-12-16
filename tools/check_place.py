@@ -66,6 +66,15 @@ for f, t in src.items():
 npl = len(re.findall(r"new THREE\.PointLight", allsrc)) + len(re.findall(r"\bPL\.\w+\s*=|plights\s*:", allsrc)) * 0
 if len(re.findall(r"new THREE\.PointLight", allsrc)) > 6: W('more than 6 point lights are created; the cap is 6 for the whole place')
 
+# 4b. builders take material OBJECTS (MATS.name, M.name), not names: B.add(geo, 'mdStone', ...) crashes the boot ("reading 'tile'")
+names = set(re.findall(r"\b(?:stdMat|texMat|kitTM|TM|S)\(\s*'(\w+)'", allsrc)) | set(re.findall(r"\bMATS\[\s*'(\w+)'\s*\]\s*=", allsrc))
+for f, t in src.items():
+    for ln, line in enumerate(t.split('\n'), 1):
+        if re.match(r"\s*(//|\*)", line) or re.search(r"hitBox\(|\.build\(", line) or not re.search(r"\.add\(|\w*Box\(|\bP\(", line): continue
+        for nm in names:
+            if re.search(r",\s*'%s'\s*[,)]" % re.escape(nm), line) and not re.search(r"MATS\[|\b(stdMat|texMat|kitTM|TM|S)\(\s*'%s'" % re.escape(nm), line):
+                E("%s:%d material '%s' passed by name: builders (SB.add, mdBox-style helpers) need the material object (MATS.%s). The place will not boot." % (os.path.basename(f), ln, nm, nm)); break
+
 # 5. the things that make a place real, not boxes
 boxy = len(re.findall(r"\b(\w+Box|boxG)\(", allsrc)); kit = len(re.findall(r"\bkit(Shrub|Bouquet|Flowers|Orchid|Kentia|PillowG|Fold|Lamp|Chair|RoundTable|Fire|Mirror)\b", allsrc))
 notes.append('box calls: %d, kit furniture/plant calls: %d' % (boxy, kit))

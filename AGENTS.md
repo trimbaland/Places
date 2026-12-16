@@ -129,6 +129,7 @@ build, render two of them (`tools/review_place.py eiffel --no-budget`) and keep 
   "work in progress" and list what is missing.
 - **Inventing fields and function names.** Check every engine call and `defineLoc` key against a finished place (or grep
   `src/01_core.js`, `13_*`, `15_*`). An unknown key is silently ignored, and the feature simply isn't there.
+- **Materials passed by name.** `SB.add`/`Builder.add` need the material object (`MATS.name`), not the string `'name'`: a string crashes the boot (`reading 'tile'`). Madrid round 2 did this 65 times and never booted. Run `python3 tools/check_place.py <id>` before every push and boot the place once (`python3 tools/qa_all.py <id>`) before you say it works.
 - **Creating lights inside `envPost`** (see "Start here" 6).
 - **A city made of identical boxes.** A far view of 36 same-size boxes in a grid reads as a toy. Use photo bands and
   panoramas for the far city (Ollie's façade tiles on `geBand`/`grBand`-style bands, as the Eiffel suite and Riad do),
