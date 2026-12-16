@@ -196,7 +196,7 @@ defineLoc({
   walkHint: 'Drag to look and tap the floor to walk. Tap a lamp or ceiling light to switch it. ',
   groupNames: { string: 'Ceiling lights', lanterns: 'Lamps', barlamps: 'Bedside lamps' }, sunsetLede: 'Sit at the table by the window and watch a late-February afternoon turn to evening over the avenue.', music: 'none', ambience: 'city', quiet: false,
   action: act => lsAction(act),
-  plights: [['lsLiv', 5.5, 0, 0.55, 0xffc68c], ['lsHall', 5.0, 0, 0.5, 0xffc68c], ['lsBath', 4.5, 0, 0.5, 0xffc68c], ['lsKit', 2.6, 0, 0.3, 0xffd4a0], ['lsPend', 4.2, 1, 0.5, 0xffc080], ['lsFloor', 4.2, 1, 0.45, 0xffc080], ['lsBed1', 3.0, 3, 0.4, 0xffc888], ['lsBed2', 3.0, 3, 0.4, 0xffc888]],
+  plights: [['lsLiv', 6.2, 0, 0.62, 0xffc890, ['lsLiv', 'lsKit']], ['lsHall', 5.4, 0, 0.58, 0xffc68c, ['lsHall', 'lsBath']], ['lsPend', 5.2, 1, 0.62, 0xffc080, ['lsPend', 'lsFloor']], ['lsBed1', 3.8, 3, 0.62, 0xffc888, ['lsBed1', 'lsBed2']]],   // v84: 4 lights for 8 lamps (headset budget)
   envPost: (el, sd, dt) => lsEnvPost(el, sd, dt), soundInit: (c, loop) => lsSoundInit(c, loop), soundTick: t => lsSoundTick(t), qaKeys: [['desk', [2.32, -3.3]], ['kitchen', [1.65, -1.25]], ['bedroom', [10.1, -1.0]], ['window', [4.1, -3.0]]], qaWalk: [2.7, -3.3],
   rainCover: () => [-0.25, -5.2, 13.15, 0.25, 3.1], planImage: () => lsPlanImage(), recenterYaw: PI / 2, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: 3.4, sceneEnvZ: -2.5, shadowR: 9
 });

@@ -36,7 +36,7 @@ function buildPalm(x, z, H, leanDeg, leanAz, ph) {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(fp, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(fu, 2)); g.setAttribute('aWind', new THREE.Float32BufferAttribute(fw, 2)); g.setAttribute('aPhase', new THREE.Float32BufferAttribute(fph, 1)); g.setAttribute('color', new THREE.Float32BufferAttribute(fc, 3)); g.setIndex(fi); g.computeVertexNormals();
     SB.add(g, MATS.frond);
   }
-  for (let k = 0; k < rndi(4, 8); k++) { const a = k * 1.3 + rnd(0.4), r = rnd(0.14, 0.22); SB.add(ellG(0.1, 0.12, 0.1, 10, 8), MATS.nutVC, mtx(C[0] + Math.cos(a) * r, C[1] - rnd(0.2, 0.45), C[2] + Math.sin(a) * r), { color: col(pick([0x6f8a2e, 0x8a9a3a, 0x9a7a30, 0x7a6a2a])), wind: [1, 0], phase: ph }); }
+  for (let k = 0; k < rndi(4, 8); k++) { const a = k * 1.3 + rnd(0.4), r = rnd(0.14, 0.22); SB.add(ellG(0.1, 0.12, 0.1, 7, 5), MATS.nutVC, mtx(C[0] + Math.cos(a) * r, C[1] - rnd(0.2, 0.45), C[2] + Math.sin(a) * r), { color: col(pick([0x6f8a2e, 0x8a9a3a, 0x9a7a30, 0x7a6a2a])), wind: [1, 0], phase: ph }); }
   for (let k = 0; k < 7; k++) { const a = k * 0.9; const g = new THREE.ConeGeometry(0.09, 0.6, 5, 1, true); SB.add(g, MATS.nutVC, mtx(C[0] + Math.cos(a) * 0.12, C[1] - 0.15, C[2] + Math.sin(a) * 0.12, Math.sin(a) * 2.3, 0, -Math.cos(a) * 2.3), { color: col(0x7a6448), wind: [1, 0.05], phase: ph }); }
   const P = { x, z, H, pts, top: C, ph }; PALMS.push(P);
   colCirc(x, z, 0.26, 'palm'); aoBlob(x, z, 0.4, 0.4, 0.45); reg('palm', x, g0 - 0.35, z, 0.25, 'embed');

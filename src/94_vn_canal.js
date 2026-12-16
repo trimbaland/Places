@@ -15,7 +15,7 @@ const VNG = {
   SG: { x: -740, z: -380 }, CSM: { x: -470, z: -18 } };
 // ---------- the water ----------
 const VN_WATER_FRAG = `
-uniform vec4 uBP[10]; uniform vec4 uBQ[10]; uniform vec4 uBC[10]; uniform float uWL;
+uniform vec4 uBP[10]; uniform vec4 uBQ[10]; uniform vec4 uBC[10]; uniform float uWL; uniform float uLite;
 float vnWake(vec2 p, out float trail) { float w = 0.0; trail = 0.0;
   for (int i = 0; i < 10; i++) { vec4 b = uBP[i]; vec4 q = uBQ[i]; if (q.x < 0.5) continue; vec2 f = vec2(sin(b.z), -cos(b.z)); vec2 rt = vec2(-f.y, f.x); vec2 d = p - b.xy; float bk = -dot(d, f) - q.y; float lat = dot(d, rt);
     if (bk < -q.y * 2.2 || bk > q.z) continue; float k = clamp(b.w / 5.0, 0.0, 1.2); float arm = abs(abs(lat) - max(bk, 0.0) * 0.34 - q.w); float wid = 0.35 + bk * 0.035;
@@ -27,7 +27,8 @@ float vnWake(vec2 p, out float trail) { float w = 0.0; trail = 0.0;
 // it passes over the hull's footprint (a capsule from stern to bow)
 vec4 vnBoatRefl(vec2 p, vec2 away, float dxz, float hEye) { vec4 o = vec4(0.0);
   for (int i = 0; i < 10; i++) { vec4 b = uBP[i]; vec4 q = uBQ[i]; vec4 c = uBC[i]; if (q.x < 0.5) continue; vec2 f = vec2(sin(b.z), -cos(b.z));
-    vec2 a0 = b.xy - f * q.y, a1 = b.xy + f * q.y; float reach = c.w * dxz / max(hEye, 0.5);
+    float reach = c.w * dxz / max(hEye, 0.5); if (length(p - b.xy) > reach + q.y + q.w + 0.4) continue;   // v84: boats out of reach skipped (exact)
+    vec2 a0 = b.xy - f * q.y, a1 = b.xy + f * q.y;
     float m = 0.0; for (int k = 0; k < 3; k++) { vec2 s = p + away * reach * (float(k) * 0.45 + 0.08); vec2 pa = s - a0, ba = a1 - a0; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
       float d = length(pa - ba * h) - q.w * (1.0 - 0.6 * pow(abs(h * 2.0 - 1.0), 3.0)); m = max(m, 1.0 - smoothstep(-0.05, 0.22, d)); }
     if (m > o.a) o = vec4(c.rgb, m); }
@@ -36,7 +37,7 @@ void main(){
   vec2 p = vW.xz; float t = uTime; vec3 V = vW - cameraPosition; float dist = length(V); V /= dist;
   float fw = length(fwidth(p)) * uSoft, nb = (uSoft - 1.0) * 1.1;
   float det = 1.0 / (1.0 + dist * 0.004) * (1.0 - smoothstep(0.35, 1.6, fw)), det2 = 1.0 / (1.0 + dist * 0.012) * (1.0 - smoothstep(0.06, 0.4, fw));
-  vec3 n1 = texture2D(tN, p / 11.0 + vec2(t * 0.03, -t * 0.021), nb).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 3.7 - vec2(t * 0.05, t * 0.06), nb).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 1.15 + vec2(t * 0.09, -t * 0.11), nb).xzy * 2.0 - 1.0;
+  vec3 n1 = texture2D(tN, p / 11.0 + vec2(t * 0.03, -t * 0.021), nb).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 3.7 - vec2(t * 0.05, t * 0.06), nb).xzy * 2.0 - 1.0; vec3 n3 = vec3(0.0); if (uLite < 0.5) n3 = texture2D(tN, p / 1.15 + vec2(t * 0.09, -t * 0.11), nb).xzy * 2.0 - 1.0;
   vec3 n4 = texture2D(tN, p / 31.0 - vec2(t * 0.009, t * 0.013), nb).xzy * 2.0 - 1.0;
   float trail; float wk = vnWake(p, trail);
   vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n4.x, 0.0, n4.z) * 0.08 + vec3(n1.x + n2.x * det, 0.0, n1.z + n2.z * det) * 0.16 * (0.3 + 0.7 * det) + vec3(n3.x, 0.0, n3.z) * 0.12 * det2);
@@ -56,7 +57,7 @@ void main(){
   // the Grand Canal's jade-green water, opaque with silt
   vec3 body = vec3(0.07, 0.15, 0.115) * (0.9 + 0.2 * vn(p * 0.05));
   vec3 lightC = uSunCol * max(uSunDir.y, 0.0) * 0.45 + uAmbCol * 0.9 + uHazeCol * 0.45; vec3 c = refl * F + body * lightC * (1.0 - F);
-  float foam = clamp(wk * 0.8, 0.0, 1.0) * smoothstep(0.35, 0.75, vn(p * 2.4 + t * 0.7)); foam = max(foam, clamp(trail * 1.0, 0.0, 1.0) * smoothstep(0.3, 0.8, vn(p * 3.1 - t * 0.9)));
+  float foam = 0.0; if (wk + trail > 0.001) { foam = clamp(wk * 0.8, 0.0, 1.0) * smoothstep(0.35, 0.75, vn(p * 2.4 + t * 0.7)); foam = max(foam, clamp(trail * 1.0, 0.0, 1.0) * smoothstep(0.3, 0.8, vn(p * 3.1 - t * 0.9))); }
   vec3 foamC = vec3(0.86, 0.9, 0.86) * (uSunCol * max(uSunDir.y, 0.0) * 0.5 + uAmbCol * 0.9); c = mix(c, foamC, clamp(foam, 0.0, 1.0) * (0.75 * det2 + 0.25 * (1.0 - det2)));
   float hf = 1.0 - exp(-dist * uHazeDen); float sa = pow(max(dot(normalize(V.xz + vec2(1e-5)), normalize(uSunDir.xz + vec2(1e-5))), 0.0), 5.0) * uHazeSunAmt;
   c = mix(c, mix(uHazeCol, uHazeSun, sa), hf * 0.5);
@@ -185,7 +186,7 @@ function vnRow(B, pts, side, seed, o) { o = o || {}; const R = vnRng(seed), out 
     while (t < L - 4) { let w = 10 + R() * 12; if (t + w > L - 3) w = L - t; if (w < 6) break;
       const rio = !o.noRio && R() < 0.07 && t > 8; if (rio) { t += 4 + R() * 3; continue; }
       const p0 = [A[0] + dx / L * t, A[1] + dz / L * t], p1 = [A[0] + dx / L * (t + w), A[1] + dz / L * (t + w)], org = dir > 0 ? p0 : p1, jog = (R() - 0.5) * 0.8;
-      const cx = (p0[0] + p1[0]) / 2, cz = (p0[1] + p1[1]) / 2, dist = Math.hypot(cx, cz), lod = dist < 45 ? 0 : dist < 170 ? 1 : 2;
+      const cx = (p0[0] + p1[0]) / 2, cz = (p0[1] + p1[1]) / 2, dist = Math.hypot(cx, cz), lod = dist < 40 ? 0 : dist < 110 ? 1 : 2;   // v84: 110 m (was 170; headset budget)
       const sty = R() < 0.42 ? 'gothic' : R() < 0.45 ? 'ren' : 'plain', tc = VN_TINTS[Math.floor(R() * VN_TINTS.length)], tint = new THREE.Color(tc[0], tc[1], tc[2]);
       const mat = R() < 0.12 ? 'stone' : R() < 0.18 ? 'peel' : R() < 0.05 ? 'brick' : 'stuc', H = VN.WL + (o.hMin || 14.2) + R() * (o.hVar || 4.5);
       const M = vnFrame([org[0] + nx * jog, org[1] + nz * jog], [nx, nz]);

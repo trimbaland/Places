@@ -81,7 +81,10 @@ function buildHalos() {
   const m = BOAT_LAMPS.length, bg = new THREE.BufferGeometry();
   bg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(m * 3), 3)); bg.setAttribute('aSize', new THREE.BufferAttribute(new Float32Array(m).fill(0.9), 1)); bg.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(m * 3).fill(0.9), 3)); bg.setAttribute('aGrp', new THREE.BufferAttribute(new Float32Array(m), 1)); bg.setAttribute('aWind', new THREE.BufferAttribute(new Float32Array(m * 2), 2)); bg.setAttribute('aPhase', new THREE.BufferAttribute(new Float32Array(m), 1));
   BOAT_HALO = new THREE.Points(bg, haloMaterial(BOAT_GRP)); BOAT_HALO.frustumCulled = false; BOAT_HALO.renderOrder = 5; scene.add(BOAT_HALO);
-  for (const [k, d, grp, mult, pc] of LOC.plights) { if (!PL[k]) continue; const L = new THREE.PointLight(pc || 0xffb468, 0, d, 2); L.position.set(...PL[k]); scene.add(L); PLIGHTS.push({ L, grp, k, mult: mult || 1 }); }
+  // v84: an entry can stand for several lamps (its 6th element lists their PL keys): one light at their middle, so a
+  // pair of bedside lamps costs one light (the headset budget allows 6 point lights in a place)
+  for (const [k, d, grp, mult, pc, merge] of LOC.plights) { const P = merge ? merge.map(q => PL[q]).filter(Boolean) : [PL[k]]; if (!P.length || !P[0]) continue;
+    const pos = [0, 1, 2].map(i => P.reduce((a, p) => a + p[i], 0) / P.length); const L = new THREE.PointLight(pc || 0xffb468, 0, d, 2); L.position.set(...pos); scene.add(L); PLIGHTS.push({ L, grp, k, mult: mult || 1 }); }
   const N = 3600, rp = new Float32Array(N * 6), re = new Float32Array(N * 2);
   for (let i = 0; i < N; i++) { const x = rnd(-16, 16), y = rnd(0, 22), z = rnd(-16, 16); rp.set([x, y, z, x, y, z], i * 6); re[i * 2] = 0; re[i * 2 + 1] = 1; }
   const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3)); rg.setAttribute('aEnd', new THREE.BufferAttribute(re, 1));

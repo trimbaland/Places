@@ -66,12 +66,12 @@ float vnN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f)
 `;
 function vnWeather(k) { const WL = VN.WL.toFixed(2);
   return `{ vec3 wp = vWPos; float hz = wp.x * 0.73 + wp.z * 0.68; float fp = length(fwidth(wp));
-  float wy = wp.y - (${WL}); float nb = vnN(vec2(hz * 1.7, 0.5)) * 0.22 + vnN(vec2(hz * 6.1, 2.0)) * 0.08;
-  float alg = 1.0 - smoothstep(0.42 + nb, 0.8 + nb, wy); float slime = 1.0 - smoothstep(-0.05, 0.3 + nb * 0.5, wy);
-  float damp = (1.0 - smoothstep(0.6, 2.4 + nb * 3.0, wy)) * ${(k * 0.55).toFixed(2)};
-  float st = vnN(vec2(hz * 3.3, wp.y * 0.18)) * vnN(vec2(hz * 0.9 + 4.0, wp.y * 0.05)); float streak = smoothstep(0.25, 0.6, st) * ${(k * 0.35).toFixed(2)} * (1.0 - smoothstep(0.004, 0.02, fp) * 0.3);
+  float wy = wp.y - (${WL}), alg = 0.0, slime = 0.0, damp = 0.0;
+  if (wy < 3.6) { float nb = vnN(vec2(hz * 1.7, 0.5)) * 0.22 + vnN(vec2(hz * 6.1, 2.0)) * 0.08;   // v84: the waterline's noise only near the water
+    alg = 1.0 - smoothstep(0.42 + nb, 0.8 + nb, wy); slime = 1.0 - smoothstep(-0.05, 0.3 + nb * 0.5, wy); damp = (1.0 - smoothstep(0.6, 2.4 + nb * 3.0, wy)) * ${(k * 0.55).toFixed(2)}; }
+  float st = vnN(vec2(hz * 3.3, wp.y * 0.18)); if (uLite < 0.5) st *= vnN(vec2(hz * 0.9 + 4.0, wp.y * 0.05)); else st *= 0.62; float streak = smoothstep(0.25, 0.6, st) * ${(k * 0.35).toFixed(2)} * (1.0 - smoothstep(0.004, 0.02, fp) * 0.3);
   diffuseColor.rgb *= 1.0 - damp * 0.35 - streak;
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.075, 0.045) * (0.8 + 0.4 * vnN(vec2(hz * 9.0, wp.y * 7.0))), alg * 0.9);
+  if (alg > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.075, 0.045) * (0.8 + 0.4 * vnN(vec2(hz * 9.0, wp.y * 7.0))), alg * 0.9);
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.03, 0.045, 0.03), slime * 0.7); vnWet = max(alg * 0.75, slime); }
 `; }
 // smooth ashlar of Istrian stone: fine joints in courses (world-space, so they run on round as well as flat faces), each block a touch different

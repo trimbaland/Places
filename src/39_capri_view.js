@@ -60,11 +60,22 @@ function makeCpRockMat(name, veg, vc) {
   const VK = tri ? 'cpTV(p + 2.0, tb, 0.11)' : 'vn(p.xz * 0.11)', VK2 = tri ? 'cpTV(p, tb, 0.009)' : 'vn(p.xz * 0.009)';
   const VC1 = tri ? 'mix(cpTV(p + 3.0, tb, 0.6), 0.5, max(fdv, smoothstep(0.18, 0.55, pxw)))' : 'mix(vn(p.xz * 0.6), 0.5, fdv)', VC2 = tri ? 'mix(cpTV(p + 9.0, tb, 2.3), 0.5, max(fdv, smoothstep(0.05, 0.15, pxw)))' : 'mix(vn(p.xz * 2.3), 0.5, fdv)';
   const BUMP = tri ? `vec3 wn2 = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 tb2 = pow(abs(wn2), vec3(4.0)); tb2 /= (tb2.x + tb2.y + tb2.z); float px = length(fwidth(vWPos));
-  float h = cpTN(vWPos, tb2, 0.12) * 2.4 * (0.4 + 0.6 * fd) * (1.0 - smoothstep(1.4, 4.5, px)) + cpTN(vWPos + 7.0, tb2, 0.9) * 0.3 * (1.0 - fd) * (1.0 - smoothstep(0.17, 0.55, px)) + cpTN(vWPos + 13.0, tb2, 2.7) * 0.15 * (1.0 - fd) * (1.0 - smoothstep(0.05, 0.17, px));`
-    : 'float h = vn(vWPos.xz * 0.12 + vWPos.y * 0.09) * 5.0 * (0.4 + 0.6 * fd) + vn(vWPos.xz * 0.9 + vWPos.y * 0.7) * 0.6 * (1.0 - fd) + vn(vWPos.zy * 2.7 + vWPos.x * 1.9) * 0.3 * (1.0 - fd);';
+  float h = cpTN(vWPos, tb2, 0.12) * 2.4 * (0.4 + 0.6 * fd) * (1.0 - smoothstep(1.4, 4.5, px)); if (px < 0.55 && fd < 1.0) h += cpTN(vWPos + 7.0, tb2, 0.9) * 0.3 * (1.0 - fd) * (1.0 - smoothstep(0.17, 0.55, px)) ; if (uLite < 0.5 && px < 0.17 && fd < 1.0) h += cpTN(vWPos + 13.0, tb2, 2.7) * 0.15 * (1.0 - fd) * (1.0 - smoothstep(0.05, 0.17, px));`
+    : 'float h = vn(vWPos.xz * 0.12 + vWPos.y * 0.09) * 5.0 * (0.4 + 0.6 * fd) + vn(vWPos.xz * 0.9 + vWPos.y * 0.7) * 0.6 * (1.0 - fd) ; if (uLite < 0.5) h += vn(vWPos.zy * 2.7 + vWPos.x * 1.9) * 0.3 * (1.0 - fd);';
   return stdMat(name, { color: 0xffffff, roughness: 0.9, tile: 1, vertexColors: !!vc }, { key: 'cprk' + name, extraUniforms: U, fragPars: GLSL_NOISE + 'uniform sampler2D tRock, tVeg, tCliff2, tHill; uniform float uHasT, uSea, uVeg, uHasV, uHasC2, uHasH;\n' + CP_ROCK_FRAG + (tri ? CP_TNOISE : ''),
     mapFrag: `#include <map_fragment>
-{ vec3 wn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 p = vWPos; float hy = p.y - uSea;
+if (uLite > 0.5) { // v84: the headset's rock: one photo read each for rock and scrub (6 texture reads, not 12), a third of the noise
+  vec3 wn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 p = vWPos; float hy = p.y - uSea;
+  float fdv = clamp(length(vViewPosition) / 380.0, 0.0, 1.0);${TB} float n1 = ${N1};
+  vec3 lime = mix(vec3(0.36, 0.31, 0.235), vec3(0.47, 0.42, 0.33), n1); lime = mix(lime, vec3(0.42, 0.24, 0.12), smoothstep(0.62, 0.85, vn(p.xy * 0.06 + 3.0)) * 0.45);
+  if (uHasT > 0.5) { vec3 tc = cpTri(tRock, p, wn, 0.045); float tl = dot(tc, vec3(0.3, 0.59, 0.11)); lime *= mix(vec3(1.0), tc / max(tl, 0.02), 0.55) * (0.6 + 1.1 * tl); }
+  float wet = 1.0 - smoothstep(0.6, 1.8, hy + 0.4 * sin(p.x * 0.3 + uTime * 0.6)); float salt = smoothstep(1.2, 2.2, hy) * (1.0 - smoothstep(2.6, 5.0, hy));
+  lime = mix(lime, lime * vec3(1.06, 1.04, 0.98) + 0.05, salt * 0.6); lime = mix(lime, vec3(0.05, 0.045, 0.035), wet * 0.85);
+  float vlo = mix(0.5, 0.26, clamp((uVeg - 0.45) / 0.55, 0.0, 1.0)); float vegK = smoothstep(vlo, vlo + 0.28, wn.y + (n1 - 0.5) * 0.5) * smoothstep(0.35, 0.6, ${VK2} * 0.7 + 0.25 + 0.3 * uVeg - 0.08) * smoothstep(3.0, 9.0, hy);
+  vec3 veg = vec3(0.06, 0.07, 0.027); if (uHasV > 0.5) { vec3 vt = cpTri(tVeg, p, wn, 0.032); veg = mix(veg, vt * vec3(1.0, 1.02, 0.95), 0.85); }
+  veg *= mix(vec3(0.52, 0.6, 0.5), vec3(1.25, 1.18, 1.0), smoothstep(0.3, 0.75, vn(p.xz * 0.0019 + 7.0)));
+  lime *= 1.0 - 0.16 * uVeg; diffuseColor.rgb = mix(lime, veg, vegK * (0.55 + 0.45 * min(uVeg, 1.0))); }
+else { vec3 wn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 p = vWPos; float hy = p.y - uSea;
   float fdv = clamp(length(vViewPosition) / 380.0, 0.0, 1.0);${TB} float n1 = ${N1}, n2 = mix(${N2}, 0.5, fdv), n3 = mix(vn(vec2(p.x + p.z, p.y * 0.12) * 0.35), 0.5, fdv);
   vec3 lime = mix(vec3(0.36, 0.31, 0.235), vec3(0.47, 0.42, 0.33), n1); lime = mix(lime, vec3(0.26, 0.25, 0.235), smoothstep(0.55, 0.8, n2) * 0.55);
   lime = mix(lime, vec3(0.42, 0.24, 0.12), smoothstep(0.62, 0.85, vn(p.xy * 0.06 + 3.0)) * 0.45);
@@ -91,7 +102,7 @@ function buildCpTerrain() {
   const m = new THREE.Mesh(g, makeCpRockMat('cpLand', true)); m.receiveShadow = true; m.castShadow = false; scene.add(m); CP.land = m; CP.landXs = xs; CP.landZs = zs; }
 // ---------- the Faraglioni ----------
 function cpStackGeo(S, cx, cz, rx, rz, y0, y1, seed, prof, o) { // a sea stack: jointed limestone with flat faces, stepped ledges and a scrubby crown
-  o = o || {}; const NA = 176, NH = 120, pos = [], idx = [], H = y1 - y0, c0 = Math.cos(S.rot), s0 = Math.sin(S.rot);
+  o = o || {}; const NA = 120, NH = 84, pos = [], idx = [], H = y1 - y0, c0 = Math.cos(S.rot), s0 = Math.sin(S.rot);
   let rs = Math.floor(seed * 9973 + 17); const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647; for (let k = 0; k < 4; k++) R();
   const K = o.k || 8 + Math.floor(R() * 4), ang = [], base = []; for (let k = 0; k < K; k++) { ang.push((k + 0.5 + (R() - 0.5) * 0.62) / K * TAU); base.push(0.86 + R() * 0.3); }
   const NT = o.tiers || 5, tY = [0], tW = [0], tR = []; for (let t = 1; t < NT; t++) { tY.push(t / NT + (R() - 0.5) * 0.55 / NT); tW.push(0.012 + R() * 0.05); } tY.push(2);
@@ -197,7 +208,7 @@ function buildCpSea() {
   CP.seaU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tCoast: { value: CP.coastTex }, uCoastR: { value: new THREE.Vector4(...CP.coastRect) }, uSeaY: { value: CP.SEA }, uBP: { value: BP }, uBQ: { value: BQ } }, seaReflU(CP.landR));
   const mat = new THREE.ShaderMaterial({ uniforms: CP.seaU,
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = vec3(wp.x, uSeaY, wp.z); vW.y = wp.y; gl_Position = projectionMatrix * viewMatrix * wp; }',
-    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10];\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_SEAREFL + CP_SEA_FRAG,
+    fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10]; uniform float uLite;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_SEAREFL + CP_SEA_FRAG,
     depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); CP.sea = m; }
 const CP_SEA_FRAG = `
@@ -217,7 +228,7 @@ void main(){
   float fw = length(fwidth(p)) * uSoft;   // v60: in the headset every detail fades as if its pixels were 1.9x bigger (SHU.uSoft)
   float nb = (uSoft - 1.0) * 1.1;          // and the ripple normals are read a mip softer                                     // metres of sea under one pixel
   float det = 1.0 / (1.0 + dist * 0.0035) * (1.0 - smoothstep(0.35, 1.6, fw)), det2 = 1.0 / (1.0 + dist * 0.012) * (1.0 - smoothstep(0.08, 0.45, fw));
-  vec3 n1 = texture2D(tN, p / 23.0 + vec2(t * 0.022, -t * 0.03), nb).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 7.3 - vec2(t * 0.04, t * 0.052), nb).xzy * 2.0 - 1.0; vec3 n3 = texture2D(tN, p / 2.1 + vec2(t * 0.07, -t * 0.09), nb).xzy * 2.0 - 1.0;
+  vec3 n1 = texture2D(tN, p / 23.0 + vec2(t * 0.022, -t * 0.03), nb).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / 7.3 - vec2(t * 0.04, t * 0.052), nb).xzy * 2.0 - 1.0; vec3 n3 = vec3(0.0); if (uLite < 0.5) n3 = texture2D(tN, p / 2.1 + vec2(t * 0.07, -t * 0.09), nb).xzy * 2.0 - 1.0;   // v84: the finest ripples only off the headset (uSoft fades them there anyway)
   vec3 n4 = texture2D(tN, p / 71.0 - vec2(t * 0.006, t * 0.011), nb).xzy * 2.0 - 1.0;
   float trail; float wk = cpWake(p, trail);
   vec3 N = normalize(vec3(0.0, 1.0, 0.0) + vec3(n4.x, 0.0, n4.z) * 0.22 + vec3(n1.x + n2.x * det, 0.0, n1.z + n2.z * det) * 0.32 * (0.35 + 0.65 * det) + vec3(n3.x, 0.0, n3.z) * 0.22 * det2);
@@ -231,19 +242,20 @@ void main(){
   // sun glitter: a rough-ish lobe for the broad sheen and a tight one for the sparkles
   vec3 H = normalize(uSunDir - V); float nh = max(dot(N, H), 0.0); float rgh = mix(0.035, 0.12, 1.0 - det); float a2 = rgh * rgh + sv; float dd = nh * nh * (a2 - 1.0) + 1.0; float ggx = a2 / (3.14159 * dd * dd);
   float sunUp = smoothstep(-0.02, 0.03, uSunDir.y); refl += uSunCol * ggx * 0.012 * sunUp * (1.0 - uCloud * 0.6);
-  { vec3 Hm = normalize(uMoonDir - V); float nm = max(dot(N, Hm), 0.0); float rm = mix(0.045, 0.13, 1.0 - det); float am = rm * rm + sv; float dm = nm * nm * (am - 1.0) + 1.0;
+  if (uNightF > 0.0) { vec3 Hm = normalize(uMoonDir - V); float nm = max(dot(N, Hm), 0.0); float rm = mix(0.045, 0.13, 1.0 - det); float am = rm * rm + sv; float dm = nm * nm * (am - 1.0) + 1.0;
     refl += vec3(0.78, 0.84, 1.0) * am / (3.14159 * dm * dm) * 0.0035 * uNightF * smoothstep(0.0, 0.12, uMoonDir.y); }
-  float sg = max(dot(R, uSunDir), 0.0); float spk = powAA(sg, 2200.0, sv * 4.0) * smoothstep(0.58, 0.68, vn(p * 3.1 + t * 1.7)) * 60.0 * (1.0 - smoothstep(0.05, 0.16, fw)); refl += uSunCol * spk * sunUp * det;
+  if (sunUp * det > 0.001) { float sg = max(dot(R, uSunDir), 0.0); float spk = powAA(sg, 2200.0, sv * 4.0) * smoothstep(0.58, 0.68, vn(p * 3.1 + t * 1.7)) * 60.0 * (1.0 - smoothstep(0.05, 0.16, fw)); refl += uSunCol * spk * sunUp * det; }
   // water colour: turquoise over the pale sea floor near the rocks, cobalt in the deep
   float shallow = exp(-max(dRock + (vn(p * 0.012) - 0.5) * 40.0 + (vn(p * 0.05) - 0.5) * 14.0 - 2.0, 0.0) / 30.0); float vshal = 1.0 - smoothstep(0.5, 8.0, dRock);
   vec3 deep = vec3(0.004, 0.042, 0.15), turq = vec3(0.02, 0.24, 0.27), clear = vec3(0.08, 0.36, 0.33);
-  float bed = vn(p * 0.09) * 0.6 + vn(p * 0.31) * 0.4; vec3 body = mix(deep, turq, shallow * shallow); body = mix(body, clear * (0.6 + 0.6 * bed), vshal * 0.7);
+  float bed = 0.5; if (uLite < 0.5) bed = vn(p * 0.09) * 0.6 + vn(p * 0.31) * 0.4; vec3 body = mix(deep, turq, shallow * shallow); body = mix(body, clear * (0.6 + 0.6 * bed), vshal * 0.7);
   body = mix(body, body * vec3(0.55, 0.62, 0.6), vshal * smoothstep(0.55, 0.8, bed) * 0.8);
   vec3 lightC = uSunCol * max(uSunDir.y, 0.0) * 0.5 + uAmbCol * 0.85; vec3 c = refl * F + body * lightC * (1.0 - F);
   // foam: wash against the rocks and the boats' wakes
-  float fn = vn(p * 0.8 + vec2(t * 0.4, 0.0)) * 0.55 + mix(vn(p * 2.3 - t * 0.5), 0.5, smoothstep(0.12, 0.4, fw)) * 0.45; float surge = 0.5 + 0.5 * sin(t * 0.8 + p.x * 0.05 + p.y * 0.04);
-  float foam = (1.0 - smoothstep(0.3, 1.6 + surge * 1.4, dRock)) * smoothstep(0.45, 0.85, fn) * (0.6 + 0.4 * surge);
-  foam = max(foam, clamp(wk * 0.9, 0.0, 1.0) * smoothstep(0.3, 0.7, vn(p * 1.7 + t * 0.6))); foam = max(foam, clamp(trail * 1.1, 0.0, 1.0) * smoothstep(0.25, 0.75, vn(p * 2.2 - t * 0.8)));
+  float foam = 0.0, surge = 0.0;
+  if (dRock < 4.5 || wk + trail > 0.001) { float fn = vn(p * 0.8 + vec2(t * 0.4, 0.0)) * 0.55 + mix(vn(p * 2.3 - t * 0.5), 0.5, smoothstep(0.12, 0.4, fw)) * 0.45; surge = 0.5 + 0.5 * sin(t * 0.8 + p.x * 0.05 + p.y * 0.04);
+  foam = (1.0 - smoothstep(0.3, 1.6 + surge * 1.4, dRock)) * smoothstep(0.45, 0.85, fn) * (0.6 + 0.4 * surge);
+  foam = max(foam, clamp(wk * 0.9, 0.0, 1.0) * smoothstep(0.3, 0.7, vn(p * 1.7 + t * 0.6))); foam = max(foam, clamp(trail * 1.1, 0.0, 1.0) * smoothstep(0.25, 0.75, vn(p * 2.2 - t * 0.8))); }
   vec3 foamC = vec3(0.92, 0.95, 0.96) * (uSunCol * max(uSunDir.y, 0.0) * 0.55 + uAmbCol * 0.9); c = mix(c, foamC, clamp(foam, 0.0, 1.0) * 0.9 * det2 + clamp(foam, 0.0, 1.0) * 0.4 * (1.0 - det2) * 0.3);
   float hf = 1.0 - exp(-dist * uHazeDen); float sa = pow(max(dot(normalize(V.xz + vec2(1e-5)), normalize(uSunDir.xz + vec2(1e-5))), 0.0), 5.0) * uHazeSunAmt;
   c = mix(c, mix(uHazeCol, uHazeSun, sa), hf * 0.4);

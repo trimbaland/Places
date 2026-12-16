@@ -50,12 +50,21 @@ function grStackMat(name, key, bands) {
     const kk = b.k || [1, 1, 1], ss = b.s === undefined ? 1 : b.s;
     mix += `{ vec2 q = vec2(gAl / ${b.sx.toFixed(3)}, (gY - ${b.y0.toFixed(3)}) / ${sy.toFixed(3)}); vec3 c = pow(texture2D(tB${i}, q).rgb, vec3(2.2)); c = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, ${ss.toFixed(2)}) * vec3(${kk.map(v => v.toFixed(3)).join(', ')});
       float w = ${i === 0 ? '1.0' : `step(${b.y0.toFixed(3)}, gY)`} * ${i === bands.length - 1 ? '1.0' : `step(gY, ${b.y1.toFixed(3)})`}; gC = mix(gC, c, w); gR = mix(gR, ${b.r.toFixed(2)}, w); }\n`; });
+  // v84 (WebGL2): only the band under each pixel is read (one read, not one per band): a per-pixel choice, made safe by
+  // reading through textureGrad with the gradients taken before it (no mip jumps at the band edges)
+  let pick = ''; if (GL2) { const L = bands.length - 1, last = bands[L];
+    pick = `vec2 gP = vec2(gAl, gY), gdx = dFdx(gP), gdy = dFdy(gP), hP = vWPos.xz, hdx = dFdx(hP), hdy = dFdy(hP);
+      if (an.y > 0.7) { vec2 s = vec2(${last.sx.toFixed(3)}); vec3 c = pow(textureGrad(tB${L}, hP / s, hdx / s, hdy / s).rgb, vec3(2.2)); gC = c; gR = ${last.r.toFixed(2)}; }
+`;
+    for (let i = L; i >= 0; i--) { const b = bands[i], sy = b.sy || (b.y1 - b.y0), kk = b.k || [1, 1, 1], ss = b.s === undefined ? 1 : b.s;
+      const cond = i === 0 ? '' : i === L ? `if (gY >= ${b.y0.toFixed(3)}) ` : `if (gY >= ${b.y0.toFixed(3)} && gY <= ${b.y1.toFixed(3)}) `;
+      pick += `      else ${cond}{ vec2 s = vec2(${b.sx.toFixed(3)}, ${sy.toFixed(3)}), o = vec2(0.0, ${b.y0.toFixed(3)}); vec3 c = pow(textureGrad(tB${i}, (gP - o) / s, gdx / s, gdy / s).rgb, vec3(2.2)); gC = mix(vec3(dot(c, vec3(0.3, 0.59, 0.11))), c, ${ss.toFixed(2)}) * vec3(${kk.map(v => v.toFixed(3)).join(', ')}); gR = ${b.r.toFixed(2)}; }
+`; } }
   patchStd(m, { key: 'grst' + key, noWet: true, extraUniforms: U, fragPars: fs + 'float gR = 0.6;\n',
     mapFrag: `{ vec3 fn = normalize(cross(dFdx(vWPos), dFdy(vWPos))); vec3 an = abs(fn); float gY = vWPos.y, gAl = an.x > an.z ? vWPos.z : vWPos.x;
       if (an.y > 0.7) { gAl = vWPos.x; gY = 99.0; }
       vec3 gC = vec3(0.8);
-      ${mix}
-      if (an.y > 0.7) { vec3 c = pow(texture2D(tB${bands.length - 1}, vWPos.xz / ${bands[bands.length - 1].sx.toFixed(3)}).rgb, vec3(2.2)); gC = c; gR = ${bands[bands.length - 1].r.toFixed(2)}; }
+      ${GL2 ? pick : mix + `if (an.y > 0.7) { vec3 c = pow(texture2D(tB${bands.length - 1}, vWPos.xz / ${bands[bands.length - 1].sx.toFixed(3)}).rgb, vec3(2.2)); gC = c; gR = ${bands[bands.length - 1].r.toFixed(2)}; }`}
       diffuseColor.rgb *= gC; }`,
     roughFrag: 'float roughnessFactor = gR;' });
   MATS[name] = m; return m;

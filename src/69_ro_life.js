@@ -296,7 +296,7 @@ defineLoc({
   groupNames: { string: 'Ceiling lights', lanterns: 'Desk lamp', barlamps: 'Reading lamps' }, sunsetLede: 'Sit in the armchair and watch a late-November afternoon fade over Queen Street and Exeter Central.', music: 'none', ambience: 'city', quiet: true,
   soundInit: (c, loop) => roSoundInit(c, loop), soundUpdate: t => roSoundUpdate(t), soundTick: t => roSoundTick(t), action: act => roAction(act),
   xrOptions: () => psXrOptions(), xrOption: id => psXrOption(id), xrOptionsLabel: 'Photoshoot',
-  plights: [['roCeil', 6.0, 0, 0.5, 0xffe2c4], ['roHall', 3.5, 0, 0.32, 0xffe2c4], ['roBathL', 3.4, 0, 0.5, 0xfff2e6], ['roDesk', 3.0, 1, 0.3, 0xffd6ac], ['roLampL', 3.0, 3, 0.28, 0xffd8b0], ['roLampR', 3.0, 3, 0.28, 0xffd8b0]],
+  plights: [['roCeil', 6.0, 0, 0.5, 0xffe2c4], ['roHall', 3.9, 0, 0.5, 0xfff0dc, ['roHall', 'roBathL']], ['roDesk', 3.0, 1, 0.3, 0xffd6ac], ['roLampL', 3.6, 3, 0.45, 0xffd8b0, ['roLampL', 'roLampR']]],   // v84: 4 lights for 6 lamps (headset budget)
   envPost: (el, sd, dt) => roEnvPost(el, sd, dt), qaKeys: [['chair', [2.4, 3.1]], ['bed', [2.2, 2.75]], ['desk', [1.15, 1.45]], ['bath', [1.0, 4.9]]], qaWalk: [2.45, 3.05],
   rainCover: () => [0, 0, 3.4, 6.15, 2.95], planImage: () => roPlanImage(), recenterYaw: 0.3, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: 1.7, sceneEnvZ: 2.2, shadowR: 30
 });

@@ -64,7 +64,7 @@ function nyEnvPost(el, sd, dt) {
   if (M.nyGlassF) M.nyGlassF.emissiveIntensity = 0.05 + 0.8 * L.x; if (M.nyBarGlow) M.nyBarGlow.emissiveIntensity = 0.25 + 0.9 * Math.max(L.x, L.y); if (M.nyDownL) M.nyDownL.emissiveIntensity = 2.2 * L.z;
   if (M.nyTv) M.nyTv.emissiveIntensity = NY.tvOn ? 0.9 : 0.16;   // never a black box: the welcome screen glows faintly on standby
   if (M.nyVoile) M.nyVoile.emissiveIntensity = 0.16 * sstep(-4, 6, el);
-  if (NY.dayL) { const k = sstep(-5, 8, el) * (1 - 0.45 * NY.lowSun); NY.dayL.intensity = 0.75 * k; NY.dayB.intensity = 0.55 * k; NY.dayW.intensity = 0.5 * k; }
+  if (NY.dayL) { const k = sstep(-5, 8, el) * (1 - 0.45 * NY.lowSun); NY.dayL.intensity = 0.85 * k; }
   if (NY.tdG) NY.tdG.visible = td > 0.5;
   // the city: windows from dusk, the street lights, the Empire State Building's crown, the Chrysler's arches, Times Square, headlights, beacons
   const C = NY.cityU, wn = sstep(2, -6, el); C.uNight.value = wn; C.uLitK.value = lerp(0.16, 0.33, sstep(-2, -9, el)); C.uStreetK.value = sstep(0, -6, el); C.uTrafK.value = sstep(1, -5, el); C.uClk.value = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour;
@@ -80,19 +80,19 @@ function nyEnvPost(el, sd, dt) {
 function nyGasFlames(list, light) { const F = { ms: [], U: { value: 1 } };
   for (const [x, y, z, w, h, sd] of list) { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); const m = new THREE.ShaderMaterial({ uniforms: { uT: SHU.uTime, uSeed: { value: sd }, uI: F.U }, vertexShader: KIT_VS, fragmentShader: KIT_FLAME_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
     const ms = new THREE.Mesh(g, m); ms.position.set(x, y, z); ms.renderOrder = 6; scene.add(ms); F.ms.push(ms); }
-  F.L = new THREE.PointLight(0xff9a50, 0, light.range, 2); F.L.position.set(...light.pos); scene.add(F.L); F.base = light.intensity; F.flare = 0;
+  F.L = light ? new THREE.PointLight(0xff9a50, 0, light.range, 2) : { intensity: 0, position: new THREE.Vector3() }; if (light) { F.L.position.set(...light.pos); scene.add(F.L); } F.base = light ? light.intensity : 0; F.flare = 0;
   F.update = dt => { const t = ENV.time; F.flare = Math.max(0, F.flare - dt * 0.8); const fk = 0.88 + 0.06 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1) + 0.05 * Math.sin(t * 17 + Math.sin(t * 5.3)) + 0.2 * F.flare;
     F.U.value = 0.8 + 0.2 * fk + 0.3 * F.flare; F.L.intensity = F.base * fk * (0.35 + 0.65 * clamp(1 - sstep(-3, 8, ENV.el), 0, 1)); const cp = camera.position; for (const ms of F.ms) ms.rotation.y = Math.atan2(cp.x - ms.position.x, cp.z - ms.position.z); };
   return F; }
 function nyAfterMerge() {
   SCENV.ok = true; SCENV.key = '';
-  NY.dayL = new THREE.PointLight(0xf2f2f4, 0, 10, 1.4); NY.dayL.position.set(-3.5, 2.4, 2.0); scene.add(NY.dayL); NY.dayB = new THREE.PointLight(0xf2f2f4, 0, 7, 1.4); NY.dayB.position.set(-2.5, 2.4, 9.6); scene.add(NY.dayB);
-  NY.dayW = new THREE.PointLight(0xf2f2f4, 0, 6, 1.4); NY.dayW.position.set(-13, 2.2, 2.0); scene.add(NY.dayW);
+  // v84: one daylight fill for the living room and bedroom (was three, with the bathroom's): the headset budget allows 6 lights
+  NY.dayL = new THREE.PointLight(0xf2f2f4, 0, 12, 1.4); NY.dayL.position.set(-3.2, 2.4, 4.6); scene.add(NY.dayL);
   // the long gas fire in the wall, behind its glass; the fire bowl's flames over its beads
   { const [x, y, z] = NY.fireAt, [z0, z1] = NY.fireZ, L = []; for (let zz = z0 + 0.12; zz < z1 - 0.08; zz += 0.17) L.push([x, y, zz + (Math.random() - 0.5) * 0.04, 0.2, 0.22 + Math.random() * 0.14, Math.random()]);
     NY.fire = nyGasFlames(L, { pos: [x + 0.6, y + 0.4, (z0 + z1) / 2], range: 6, intensity: 0.9 }); }
   { const [x, y, z] = NY.bowlAt, L = []; for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, r = 0.08 + (k % 3) * 0.1; L.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r, 0.22, 0.3 + Math.random() * 0.2, Math.random()]); }
-    NY.bowl = nyGasFlames(L, { pos: [x, y + 0.5, z], range: 5, intensity: 0.8 }); }
+    NY.bowl = nyGasFlames(L, null); }   // v84: the bowl's glow comes from its flames, not a light of its own
   hitBox('The fireplace', NY.fireAt[0] + 0.1, NY.fireAt[1] + 0.2, (NY.fireZ[0] + NY.fireZ[1]) / 2, 0.4, 0.6, NY.fireZ[1] - NY.fireZ[0], 'nyFire'); hitBox('The fire bowl', NY.bowlAt[0], NY.bowlAt[1], NY.bowlAt[2], 1.2, 0.6, 1.2, 'nyFire');
   if (NY.esbAt) hitBox('The Empire State Building', NY.esbAt[0], NY.GY + 220, NY.esbAt[2], 140, 440, 80, 'nyEsb');
   // the terrace's lanterns glow with the dusk group; their halos
@@ -226,7 +226,7 @@ defineLoc({
   walkHint: 'Drag to look and tap the floor to walk. Tap the rings, a lamp or the bedside lamps; the fire; the piano to play it; the TV; or the Empire State Building to change its colours.',
   groupNames: { string: 'Ceiling rings', lanterns: 'Lamps and candles', barlamps: 'Bedside lamps' }, sunsetLede: 'Sit on the terrace sofa with champagne as the sun goes down over New Jersey, the Empire State Building turns gold, then lights up, and Manhattan comes on below.', music: 'none', ambience: 'city', quiet: true,
   soundInit: (c, loop) => nySoundInit(c, loop), soundUpdate: t => nySoundUpdate(t), soundTick: t => nySoundTick(t), action: act => nyAction(act),
-  plights: [['nyRingL', 7.0, 0, 0.3, 0xffdcb4], ['nyDine', 4.5, 0, 0.18, 0xffdcb4], ['nyBathL', 5.0, 1, 0.55, 0xffe8d0], ['nyVanL', 4.0, 1, 0.4, 0xffdcb4], ['nyNicheL', 2.8, 1, 0.18, 0xffc890], ['nyLampL', 4.5, 1, 0.24, 0xffd6ac], ['nyLampF', 4.0, 1, 0.2, 0xffd6ac], ['nyBedL', 4.5, 3, 0.3, 0xffd6ac], ['nyBedF', 3.6, 3, 0.18, 0xffd6ac]],
+  plights: [['nyRingL', 7.6, 0, 0.42, 0xffdcb4, ['nyRingL', 'nyDine']], ['nyBathL', 5.6, 1, 0.8, 0xffe4c8, ['nyBathL', 'nyVanL', 'nyNicheL']], ['nyLampL', 5.0, 1, 0.38, 0xffd6ac, ['nyLampL', 'nyLampF']], ['nyBedL', 5.0, 3, 0.42, 0xffd6ac, ['nyBedL', 'nyBedF']]],   // v84: 4 lights for 9 lamps (headset budget: 6 in all)
   envPost: (el, sd, dt) => nyEnvPost(el, sd, dt), qaKeys: [['living', [-4.6, 6.1]], ['terrace', [2.5, -0.9]], ['bedroom', [-2.0, 9.0]], ['bath', [-12.5, 3.5]], ['west', [2.0, 6.0]]], qaWalk: [-4.6, 6.1],
   rainCover: () => [-16, 0, 0, 12.6, 3.4], planImage: () => nyPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: -4.2, sceneEnvZ: 3.2, shadowR: 20,
   timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['blue', 'Blue hour'], ['night', 'Night']],

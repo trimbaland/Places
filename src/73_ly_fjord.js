@@ -63,10 +63,10 @@ function lyLandMat() {
     fragPars: GLSL_NOISE + 'uniform sampler2D tSnow, tGab, tWr, tGr; uniform float uHas, uWL;\n' + LY_SNOISE,
     mapFrag: `#include <map_fragment>
 { vec3 wn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 p = vWPos; float hy = p.y - uWL; float dist = length(vViewPosition);
-  vec3 tb = pow(abs(wn), vec3(4.0)); tb /= (tb.x + tb.y + tb.z); float n1 = lyTV(p, tb, 0.004), n2 = lyTV(p + 7.0, tb, 0.05), n3 = lyTV(p + 3.0, tb, 0.6);
+  vec3 tb = pow(abs(wn), vec3(4.0)); tb /= (tb.x + tb.y + tb.z); float n1 = lyTV(p, tb, 0.004), n2 = lyTV(p + 7.0, tb, 0.05), n3 = n2; if (uLite < 0.5) n3 = lyTV(p + 3.0, tb, 0.6);
   float near = 1.0 - smoothstep(30.0, 140.0, dist);
   // rock: dark gabbro on the mountains (two scales), grey lichen-spotted granite on our own shore
-  vec3 gab = uHas > 0.5 ? mix(lyTri(tGab, p, tb, 1.0 / 70.0), lyTri(tGab, p + 31.0, tb, 1.0 / 260.0), 0.5) : vec3(0.08, 0.085, 0.09);
+  vec3 gab = vec3(0.08, 0.085, 0.09); if (uHas > 0.5) { if (uLite > 0.5) gab = lyTri(tGab, p, tb, 1.0 / 110.0); else gab = mix(lyTri(tGab, p, tb, 1.0 / 70.0), lyTri(tGab, p + 31.0, tb, 1.0 / 260.0), 0.5); }   // v84: one gabbro scale in the headset
   vec3 gr = uHas > 0.5 ? lyTri(tGr, p, tb, 1.0 / 2.6) * 0.8 : vec3(0.2, 0.2, 0.19); vec3 rock = mix(gab, gr, near) * (0.85 + 0.3 * n2);
   // snow: holds wherever the slope lets it, a ragged edge against the rock, wind-scoured on the steepest ground
   float hold = smoothstep(0.52, 0.74, wn.y + (n2 - 0.5) * 0.22 + (n1 - 0.5) * 0.12);
@@ -77,12 +77,12 @@ function lyLandMat() {
   float dens = wood * smoothstep(0.3, 0.6, n1 * 0.6 + n2 * 0.4); sn = mix(sn, vec3(0.2, 0.18, 0.17), dens * 0.5);
   vec3 col = mix(rock, sn, hold);
   // the tideline: wrack and ice on the rocks, then a band of wet bare rock the tide keeps clear of snow
-  vec3 wr = uHas > 0.5 ? lyTri(tWr, p, tb, 1.0 / 1.6) : vec3(0.1, 0.09, 0.05); float tl = 1.0 - smoothstep(0.35, 0.75, hy + (n3 - 0.5) * 0.3);
+  vec3 wr = vec3(0.1, 0.09, 0.05); if (uHas > 0.5) { if (uLite > 0.5) wr = pow(texture2D(tWr, p.xz / 1.6).rgb, vec3(2.2)); else wr = lyTri(tWr, p, tb, 1.0 / 1.6); } float tl = 1.0 - smoothstep(0.35, 0.75, hy + (n3 - 0.5) * 0.3);
   float bare = 1.0 - smoothstep(0.9, 1.5, hy + (n3 - 0.5) * 0.5 + (n2 - 0.5) * 0.4); col = mix(col, gr * 0.55, bare * (1.0 - tl)); col = mix(col, wr * 0.9, tl);
   diffuseColor.rgb = col; }`,
     afterNormal: `{ vec3 vp = -vViewPosition; float d = length(vp); float fd = clamp(d / 160.0, 0.0, 1.0); vec3 wn2 = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz);
   vec3 tb2 = pow(abs(wn2), vec3(4.0)); tb2 /= (tb2.x + tb2.y + tb2.z); float px = length(fwidth(vWPos)); float rocky = 1.0 - smoothstep(0.6, 0.8, wn2.y);
-  float h = lyTN(vWPos, tb2, 0.012) * 6.0 * (1.0 - smoothstep(4.0, 14.0, px)) * (0.3 + 0.7 * rocky) + lyTN(vWPos + 7.0, tb2, 0.13) * 0.7 * (1.0 - smoothstep(0.6, 2.2, px)) * (0.25 + 0.75 * rocky) + lyTN(vWPos + 13.0, tb2, 1.6) * 0.06 * (1.0 - fd) * (1.0 - smoothstep(0.05, 0.2, px));
+  float h = lyTN(vWPos, tb2, 0.012) * 6.0 * (1.0 - smoothstep(4.0, 14.0, px)) * (0.3 + 0.7 * rocky) + lyTN(vWPos + 7.0, tb2, 0.13) * 0.7 * (1.0 - smoothstep(0.6, 2.2, px)) * (0.25 + 0.75 * rocky) ; if (uLite < 0.5 && px < 0.2 && fd < 1.0) h += lyTN(vWPos + 13.0, tb2, 1.6) * 0.06 * (1.0 - fd) * (1.0 - smoothstep(0.05, 0.2, px));
   vec3 dpx = dFdx(vp), dpy = dFdy(vp); float hx = dFdx(h), hyy = dFdy(h); vec3 bn1 = cross(dpy, normal), bn2 = cross(normal, dpx); float bdet = dot(dpx, bn1); vec3 bgr = sign(bdet) * (hx * bn1 + hyy * bn2); normal = normalize(abs(bdet) * normal - bgr * 1.2 / (1.0 + d * 0.004) * (1.0 - smoothstep(4000.0, 12000.0, d))); }` }); }
 // ---------- the ground: one polar grid round the deck, fine underfoot and coarser far away ----------
 function buildLyTerrain() {

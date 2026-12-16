@@ -45,9 +45,11 @@ function lbMatsO() {
     fragPars: 'varying vec2 vMix; uniform sampler2D tLawn, tCan, tSand;\n',
     mapFrag: `{ vec2 p = vWPos.xz; float dist = length(vWPos - cameraPosition);
       vec3 lw = mapTexelToLinear(texture2D(tLawn, p / 3.2)).rgb * mix(1.0, 0.86, smoothstep(0.4, 0.6, fract(p.x / 2.4 + 0.25)) * (1.0 - smoothstep(0.6, 0.8, fract(p.x / 2.4 + 0.25))) * step(abs(p.x), 15.0) * step(-2.3, vWPos.y));
-      vec3 lw2 = mapTexelToLinear(texture2D(tLawn, p / 23.0)).rgb; lw = mix(lw, lw2, smoothstep(20.0, 90.0, dist));
-      vec3 cn = mapTexelToLinear(texture2D(tCan, p / 22.0)).rgb, cf = mapTexelToLinear(texture2D(tCan, p / 160.0)).rgb, cff = mapTexelToLinear(texture2D(tCan, p / 700.0)).rgb;
-      cn = mix(cn, cf, smoothstep(60.0, 300.0, dist)); cn = mix(cn, cff, smoothstep(900.0, 2600.0, dist));
+      vec3 cn;
+      if (uLite > 0.5) cn = mapTexelToLinear(texture2D(tCan, p / 60.0)).rgb;   // v84: the headset reads one lawn and one canopy scale
+      else { vec3 lw2 = mapTexelToLinear(texture2D(tLawn, p / 23.0)).rgb; lw = mix(lw, lw2, smoothstep(20.0, 90.0, dist));
+        cn = mapTexelToLinear(texture2D(tCan, p / 22.0)).rgb; vec3 cf = mapTexelToLinear(texture2D(tCan, p / 160.0)).rgb, cff = mapTexelToLinear(texture2D(tCan, p / 700.0)).rgb;
+        cn = mix(cn, cf, smoothstep(60.0, 300.0, dist)); cn = mix(cn, cff, smoothstep(900.0, 2600.0, dist)); }
       vec3 sd = mapTexelToLinear(texture2D(tSand, p / 3.0)).rgb * vec3(0.78, 0.74, 0.66);
       vec3 c = mix(lw, cn * 0.92, vMix.x); c = mix(c, sd, vMix.y);
       vec3 wn = normalize((vec4(vNormal, 0.0) * viewMatrix).xyz); float rk = max(1.0 - smoothstep(0.5, 0.78, abs(wn.y)), smoothstep(650.0, 1050.0, vWPos.y) * 0.85) * smoothstep(250.0, 700.0, dist);

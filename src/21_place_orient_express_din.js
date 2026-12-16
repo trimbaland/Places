@@ -308,7 +308,7 @@ function oeChurchGeo() { const P = [], add = (g, c) => { vcolor(g, typeof c === 
   B(16, 9, 9, 0, 2.5, 0, 0xf2eee6); for (const s of [-1, 1]) { const g = new THREE.BoxGeometry(17, 0.6, 5.8); g.rotateX(s * 0.62); g.translate(0, 8.6, s * 2.3); add(g, (px, py) => py > 8.7 ? lin(0xf4f6fa) : lin(0x3a3028)); }
   B(5, 19, 5, -9.5, 6.5, 0, 0xf2eee6); B(5.2, 2.2, 5.2, -9.5, 14.6, 0, 0x8a8478); { const g = new THREE.ConeGeometry(3.5, 11, 8); g.translate(-9.5, 21.4, 0); add(g, (px, py) => py < 18 ? lin(0xe8ecf2) : lin(0x34302c)); } return mergeGeos(P); }
 function oeMountains(side) {
-  const LEN = 36000, NX = 1200, NZ = 80, z0 = 1400, z1 = 5600, pos = new Float32Array((NX + 1) * (NZ + 1) * 3), idx = [], sd = side > 0 ? 0 : 7;
+  const LEN = 36000, NX = 800, NZ = 56, z0 = 1400, z1 = 5600, pos = new Float32Array((NX + 1) * (NZ + 1) * 3), idx = [], sd = side > 0 ? 0 : 7;
   for (let j = 0; j <= NZ; j++) for (let i = 0; i <= NX; i++) { const k = j * (NX + 1) + i, x = -LEN / 2 + LEN * i / NX, v = j / NZ, zz = z0 + (z1 - z0) * v, u = (((x / 12000) % 1) + 1) % 1;
     const n = pfbm(u, v * 0.5 + sd * 0.07, 10, 3, 6, 301 + sd), r = 1 - Math.abs(2 * pfbm(u, v * 0.5 + 0.25, 22, 5, 5, 303 + sd) - 1), massif = pfbm(u, 0.3 + sd * 0.05, 3, 1, 2, 306 + sd), rise = Math.pow(sstep(0, 0.55, v), 1.2);
     let h = rise * (230 + 760 * massif * (0.55 + 0.45 * n) + 480 * r * r * (0.4 + massif)) + 20 * pfbm(u, v, 80, 8, 3, 305);

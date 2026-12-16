@@ -28,7 +28,7 @@ const RES = { scale: 1, cap: 1, lastChange: 0, frames: 0, acc: 0, slow: 0, fast:
 // shared uniforms (same objects referenced by every patched material)
 const SHU = {
   tSkyC: { value: null }, uSkyC: { value: 0 }, tSkyB: { value: null }, uSkyB: { value: 0 },
-  uTime: { value: 0 }, uSoft: { value: 1 }, uSite: { value: null }, uSiteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uLightMap: { value: null },
+  uTime: { value: 0 }, uSoft: { value: 1 }, uLite: { value: 0 }, uSite: { value: null }, uSiteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uLightMap: { value: null },
   uLightOn: { value: new THREE.Vector4() }, uCoverAmb: { value: 0.42 }, uCoverSpec: { value: 0.35 }, uWet: { value: 0 },
   uPoolCol: { value: new THREE.Color(1.0, 0.55, 0.24) }, uPT0: { value: new THREE.Color(1, 1, 1) }, uPT1: { value: new THREE.Color(1, 1, 1) }, uPT2: { value: new THREE.Color(1, 1, 1) }, uPT3: { value: new THREE.Color(1, 1, 1) }, uHazeCol: { value: new THREE.Color(0.5, 0.6, 0.7) }, uHazeSun: { value: new THREE.Color(0.8, 0.6, 0.4) },
   uHazeDen: { value: 0.0011 }, uHazeY0: { value: 0 }, uHazeK: { value: 0.01 }, uHazeInt: { value: 0 }, uHazeSunAmt: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uWind: { value: new THREE.Vector2(0.45, 0.89) }, uWindStr: { value: 1 },
@@ -379,7 +379,7 @@ vec2 pUv = vUv; vec2 pGx = dFdx(vUv), pGy = dFdy(vUv); float pAO = 0.0;
 const PATCH_FRAG_PARS = `
 varying vec3 vWPos;
 uniform sampler2D uSite; uniform vec4 uSiteRect; uniform sampler2D uLightMap; uniform vec4 uLightOn;
-uniform float uCoverAmb; uniform float uCoverSpec; uniform float uWet; uniform vec3 uPoolCol; uniform vec3 uPT0; uniform vec3 uPT1; uniform vec3 uPT2; uniform vec3 uPT3;
+uniform float uLite; uniform float uCoverAmb; uniform float uCoverSpec; uniform float uWet; uniform vec3 uPoolCol; uniform vec3 uPT0; uniform vec3 uPT1; uniform vec3 uPT2; uniform vec3 uPT3;
 uniform float uHazeY0; uniform float uHazeK; uniform float uHazeInt; uniform vec3 uHazeCol; uniform vec3 uHazeSun; uniform float uHazeDen; uniform float uHazeMul; uniform float uHazeSunAmt; uniform vec3 uSunDir; uniform float uTime; uniform vec3 uBounce; uniform vec3 uSunCol;
 `;
 const PATCH_SITE = `
@@ -402,22 +402,22 @@ const PATCH_LIGHT = `
   float underF=inSite*smoothstep(-0.08,-0.3,hab);
   irradiance*=aoS*cA*(1.0-0.72*underF); iblIrradiance*=aoS*cA*(1.0-0.72*underF); radiance*=aoS*cS*(1.0-0.6*underF);
   irradiance+=uBounce*covL*(0.55+0.45*max(-wnS.y,0.0))*3.14159;
-  vec4 lp=texture2D(uLightMap,clamp(sUV,0.0,1.0));
-  float pool=dot(lp,uLightOn)*inSite*(1.0-smoothstep(0.8,3.6,hab));
-  vec4 pw=lp*uLightOn*inSite*(1.0-smoothstep(0.8,3.6,hab)); irradiance+=uPoolCol*1.1*(pw.r*uPT0+pw.g*uPT1+pw.b*uPT2+pw.a*uPT3); }
+  if(dot(uLightOn,vec4(1.0))>0.0){ vec4 lp=texture2D(uLightMap,clamp(sUV,0.0,1.0));   // v84: only read when a light group is on (uniform test)
+  vec4 pw=lp*uLightOn*inSite*(1.0-smoothstep(0.8,3.6,hab)); irradiance+=uPoolCol*1.1*(pw.r*uPT0+pw.g*uPT1+pw.b*uPT2+pw.a*uPT3); } }
 `;
 const PATCH_HAZE = `
-{ vec3 vd=vWPos-cameraPosition; float dist=length(vd); vd/=max(dist,1e-3);
+{ vec3 vd=vWPos-cameraPosition; float dist=length(vd);
+  if(dist*uHazeDen*uHazeMul>0.0006){ vd/=max(dist,1e-3);   // v84: no haze maths where it can't reach 0.06 % (rooms, terraces)
   float hf=exp(-max(vWPos.y-uHazeY0,0.0)*uHazeK);
   if(uHazeInt>0.5){ float ha=max(cameraPosition.y-uHazeY0,0.0), hb=max(vWPos.y-uHazeY0,0.0), dh=hb-ha; hf=abs(dh)>1.0?(exp(-uHazeK*ha)-exp(-uHazeK*hb))/(uHazeK*dh):exp(-uHazeK*hb); }
   float fogA=1.0-exp(-dist*uHazeDen*uHazeMul*hf);
-  float sa=pow(max(dot(normalize(vd.xz+vec2(1e-5)),normalize(uSunDir.xz+vec2(1e-5))),0.0),5.0)*uHazeSunAmt;
+  if(fogA>0.0004){ float sa=pow(max(dot(normalize(vd.xz+vec2(1e-5)),normalize(uSunDir.xz+vec2(1e-5))),0.0),5.0)*uHazeSunAmt;
   vec3 hc=mix(uHazeCol,uHazeSun,sa);
   #ifdef TONE_MAPPING
   hc=toneMapping(hc);
   #endif
   hc=linearToOutputTexel(vec4(hc,1.0)).rgb;
-  gl_FragColor.rgb=mix(gl_FragColor.rgb,hc,fogA); }
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,hc,fogA); } } }
 `;
 const WIND_PARS = `uniform float uTime; uniform vec2 uWind; uniform float uWindStr;\n`;
 const WIND_CODE = {
@@ -491,7 +491,8 @@ function patchStd(mat, opt) {
   if (opt.a2c && !mat.userData.at0) { mat.userData.at0 = mat.alphaTest || 0.45; mat.alphaTest = 0.02; mat.alphaToCoverage = true; mat.extensions = Object.assign(mat.extensions || {}, { derivatives: true });
     if (mat.map && !mat.map.isDataTexture) { const nt = alphaMipTex(mat.map, mat.userData.at0, mat.map); if (nt) mat.map = nt; } }
   const pom = opt.pom && opt.pom.h && renderer && renderer.capabilities && renderer.capabilities.isWebGL2 ? opt.pom : null; if (pom) { if (!SHU.uPom) SHU.uPom = { value: 1 }; pomOn(); }
-  mat.onBeforeCompile = (sh) => {
+  const opt0 = opt;
+  mat.onBeforeCompile = (sh) => { const opt = window.__noPlace ? { key: opt0.key, noWet: opt0.noWet, a2c: opt0.a2c } : opt0;
     for (const k in SHU) sh.uniforms[k] = SHU[k];
     if (pom) { sh.uniforms.tPomH = { value: pom.h }; sh.uniforms.uPomD = { value: pom.d }; sh.uniforms.uPomTS = { value: pom.h.image ? pom.h.image.width : 512 }; }
     if (opt.extraUniforms) for (const k in opt.extraUniforms) sh.uniforms[k] = opt.extraUniforms[k];
@@ -501,7 +502,7 @@ function patchStd(mat, opt) {
     if (opt.afterProject) vs = vs.replace('#include <project_vertex>', '#include <project_vertex>\n' + opt.afterProject);
     vs = vs.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n{vec4 bw=vec4(transformed,1.0);\n#ifdef USE_INSTANCING\nbw=instanceMatrix*bw;\n#endif\nvWPos=(modelMatrix*bw).xyz+vec3(0.0,uYOff,0.0);}');
     sh.vertexShader = vs;
-    const rooms = typeof LOC !== 'undefined' && LOC && LOC.rooms;
+    const W = window, rooms = typeof LOC !== 'undefined' && LOC && LOC.rooms && !W.__noRooms;   // W.__no*: costab.py's switches (what each part costs)
     let fs = (rooms ? '#define ROOMS\n' : '') + 'uniform float uCanyon; uniform float uYOff;\n' + PATCH_FRAG_PARS + (rooms ? GLSL_ROOMS_PARS : '') + (opt.fragPars || '') + sh.fragmentShader;
     if (pom) { fs = 'uniform sampler2D tPomH; uniform float uPomD; uniform float uPomTS; uniform float uPom;\n' + fs; fs = fs.replace('#include <map_fragment>', GLSL_POM_PRE + '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - ' + (pom.ao || 0.2).toFixed(3) + ' * pAO;');
       fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#undef texture2D\n#define texture2D texture\n'); }
@@ -510,9 +511,10 @@ function patchStd(mat, opt) {
     // specular anti-aliasing (R&D v59): Toksvig from the normal map's own mip (the averaged normal shortens where its bumps go below
     // a pixel) plus the geometric term from the shading normal's screen derivatives. Both widen the highlight where detail is too fine
     // to show, instead of letting it sparkle as the head moves. Opt out with noSpecAA.
-    if (!opt.noSpecAA && !window.__noSpecAA) fs = fs.replace('#include <metalnessmap_fragment>', '#if defined( USE_NORMALMAP ) && defined( USE_UV ) && !defined( FLAT_SHADED )\n{ vec3 tnA = texture2D(normalMap, vUv).xyz * 2.0 - 1.0; float La = clamp(length(tnA), 0.05, 1.0), tvar = (1.0 - La) / La * normalScale.x * normalScale.x;\n  vec3 nG = normalize(vNormal), dnx = dFdx(nG), dny = dFdy(nG); float gvar = min(2.0 * max(dot(dnx, dnx), dot(dny, dny)), 0.18);\n  roughnessFactor = sqrt(clamp(roughnessFactor * roughnessFactor + tvar * 0.5 + gvar, 0.0, 1.0)); }\n#endif\n#include <metalnessmap_fragment>');
+    // v84: it reads the normal map's texel the normal map step already fetched (mapN) instead of fetching it again
+    if (!opt.noSpecAA && !window.__noSpecAA) fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n#if defined( TANGENTSPACE_NORMALMAP ) && defined( USE_UV ) && !defined( FLAT_SHADED )\n{ vec3 tnA = mapN / vec3(normalScale, 1.0); float La = clamp(length(tnA), 0.05, 1.0), tvar = (1.0 - La) / La * normalScale.x * normalScale.x;\n  vec3 nG = normalize(vNormal), dnx = dFdx(nG), dny = dFdy(nG); float gvar = min(2.0 * max(dot(dnx, dnx), dot(dny, dny)), 0.18);\n  roughnessFactor = sqrt(clamp(roughnessFactor * roughnessFactor + tvar * 0.5 + gvar, 0.0, 1.0)); }\n#endif');
     if (opt.afterEmissive) fs = fs.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + opt.afterEmissive);
-    fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + PATCH_SITE);
+    fs = fs.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n' + (W.__noSite ? 'vec2 sUV=vec2(0.0); float inSite=0.0; vec4 siteS=vec4(1.0,0.0,0.0,1.0); float hab=9.0; float aoK=0.0; float covK=0.0;' : PATCH_SITE));
     if (opt.mapFrag) fs = fs.replace('#include <map_fragment>', opt.mapFrag);
     // the mips keep their coverage (alphaMipTex), so the alpha only needs sharpening to a one-pixel ramp for alpha-to-coverage
     if (opt.a2c) fs = fs.replace('#include <alphatest_fragment>', '{ float aa = diffuseColor.a; diffuseColor.a = clamp((aa - ' + mat.userData.at0.toFixed(3) + ') / max(fwidth(aa), 1e-4) + 0.5, 0.0, 1.0); }\n#include <alphatest_fragment>');
@@ -521,13 +523,17 @@ function patchStd(mat, opt) {
     if (opt.afterNormal) fs = fs.replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + opt.afterNormal);
     if (!opt.noWet) fs = fs.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + PATCH_WET);
     if (rmBoxOn(mat)) fs = fs.replace('#include <envmap_physical_pars_fragment>', rmBoxChunk());
-    fs = fs.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + PATCH_LIGHT + PATCH_CANYON + (rooms ? GLSL_ROOMS : ''));
+    fs = fs.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n' + (W.__noSite ? '' : PATCH_LIGHT) + PATCH_CANYON + (rooms ? GLSL_ROOMS : ''));
     if (opt.trans) fs = fs.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n{ vec3 Vw=normalize(vWPos-cameraPosition); float bl=pow(max(dot(Vw,uSunDir),0.0),3.0)*smoothstep(-0.03,0.06,uSunDir.y); reflectedLight.directDiffuse+=diffuseColor.rgb*uSunCol*bl*' + opt.trans.toFixed(2) + '*(1.0-covK*0.75); }');
     fs = fs.replace('#include <tonemapping_fragment>', '{ vec3 cc = gl_FragColor.rgb; gl_FragColor.rgb = vec3(cc.r >= 0.0 && cc.r < 32.0 ? cc.r : (cc.r >= 32.0 ? 32.0 : 0.0), cc.g >= 0.0 && cc.g < 32.0 ? cc.g : (cc.g >= 32.0 ? 32.0 : 0.0), cc.b >= 0.0 && cc.b < 32.0 ? cc.b : (cc.b >= 32.0 ? 32.0 : 0.0)); }\n#include <tonemapping_fragment>');
-    fs = fs.replace('#include <fog_fragment>', PATCH_HAZE);
+    fs = fs.replace('#include <fog_fragment>', W.__noHaze ? '' : PATCH_HAZE);
+    // v84: in the headset the roughness map isn't read: the map's mean stands in (uRMean; about a tenth of a standard
+    // material's per-pixel cost, and the variation it gives is lost at headset distances anyway)
+    if (fs.indexOf('#include <roughnessmap_fragment>') >= 0) { const rm = mat.roughnessMap && mat.roughnessMap.userData && mat.roughnessMap.userData.mean; sh.uniforms.uRMean = { value: rm === undefined ? 0.8 : rm };
+      fs = 'uniform float uRMean;\n' + fs.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness;\n#ifdef USE_ROUGHNESSMAP\nif (uLite < 0.5) { vec4 texelRoughness = texture2D( roughnessMap, vUv ); roughnessFactor *= texelRoughness.g; } else roughnessFactor *= uRMean;\n#endif'); }
     sh.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '') + (typeof LOC !== 'undefined' && LOC && LOC.rooms ? 'R' : '') + (rmBoxOn(mat) ? 'B' : '') + (pom ? 'P' : '');
+  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '') + (typeof LOC !== 'undefined' && LOC && LOC.rooms ? 'R' : '') + (rmBoxOn(mat) ? 'B' : '') + (pom ? 'P' : '') + (window.__pk || '');
   return mat;
 }
 function patchDepthWind(mat, kind) {
