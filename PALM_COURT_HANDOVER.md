@@ -1,30 +1,38 @@
-# The Palm Court (1895) — integration and budget notes
+# Palm Court (1895) — Round 8 evidence and conditional handover
+16 December 2026. **Not ready for publication.** Eight refinement rounds completed; code frozen at `4940d4be9b83931540fce932ccb5cfa46bd92123` pending Claude's review and physical device verification. This supersedes the original CPU-only handover. No merge or deployment.
 
-## Creative direction
-Ollie's approved concept is an expansive Victorian private conservatory during a summer thunderstorm: warm amber lanterns, ivory iron ribs, lush foliage, a floral wicker settee, tea and a book, cool rain-streaked glazing. This implementation is an original 12 × 19.2 m rectangular glasshouse with a 7.4 m vault, two seating nooks, a continuous central promenade and closed garden doors. It is not a reproduction of the concept pixel for pixel. The exterior is a dark estate garden. Default dusk (20.8 h), rain, time paused; normal Places time/weather UI remains available.
+## Evidence
+- [Final actual app review](https://github.com/trimbaland/Places/actions/runs/49899726458), artifact 17050540176: conservatory_afternoon.jpg, conservatory_sunset.jpg, conservatory_night.jpg, conservatory_budget.txt, conservatory_errors.txt. Downloaded and inspected all 45 panels (five spots x ahead/behind/down x three times), rain throughout; no console errors.
+- [Final geometry QA](https://github.com/trimbaland/Places/actions/runs/49899733686), artifact 17047126582: zfight, preflight, seatprobe, test.py checks. QA source blob 88f98956e95ec641ff77da7dc6ac47eb10acf63e matches reviewed conservatory source exactly. All tools exited 0; that does NOT imply clean geometry.
+- [Round 7 review](https://github.com/trimbaland/Places/actions/runs/49894457217), estimated worst 0.72; Round 8 is slower. [Round 6 review](https://github.com/trimbaland/Places/actions/runs/49868988116); [Round 5](https://github.com/trimbaland/Places/actions/runs/49861917159); [Round 4](https://github.com/trimbaland/Places/actions/runs/49821130950); [Round 3](https://github.com/trimbaland/Places/actions/runs/49790752434); [Round 2](https://github.com/trimbaland/Places/actions/runs/49786080513); [Round 1](https://github.com/trimbaland/Places/actions/runs/49762566671). Earlier per-view critiques in source comments.
+- [Reference review](https://github.com/trimbaland/Places/actions/runs/49821198213): Grand Riad afternoon/sunset/night available; Eiffel afternoon/sunset available; Eiffel night unavailable, including retry cancelled. Riad's layers, varied materials, intimate staging and pools of light, Eiffel's coherent textured furnishings remain the quality benchmark. Reference renders obtained late in iteration, not before initial modelling.
 
-## Budget design (v84)
-- Hero views: entrance, tea settee, overhead vault, reading bench, garden doors. Central aisle remains open. Close plants have curved real geometry (palm leaflets, fern fronds, broad leaves, petals, vines), not cards.
-- One large see-through material: a single merged rain-glass mesh with one scrolling texture lookup. Exterior engine rain lines may still render beyond the cover. No large transparent halos, water or secondary sky dome. Rare lightning is a line mesh and a light/sky uniform pulse, not a fullscreen postprocess.
-- Two point lights at the seats; remaining lanterns emissive with existing cheap floor pools. No room reflection capture. Far garden is cheap instanced opaque silhouettes, no triplanar shading.
-- Material source: deterministic small canvases for floral upholstery, wicker, limestone, rug and rain; no new external assets. Engine shaders for solid materials; one Lambert vertex-colored foliage mesh. The floor is matte rather than mirror-wet, as the interior is sheltered.
-- Planned cap: 13.9 ms per frame at Quest 3S full scale 72 Hz, <=350k triangles, <=150 draws, <=4 point lights. Geometry headroom is not evidence of pixel cost.
+## Final measured estimate (SwiftShader-calibrated, NOT device timing)
+| Spot | Budget | Estimated ms | Triangles | Draws |
+|---|---:|---:|---:|---:|
+| Entrance | .88 | 12.3 | 252264 | 61 |
+| Tea | .77 | 10.6 | 251592 | 59 |
+| Reading | .78 | 10.9 | 251880 | 59 |
+6 point lights. PASS as reported by tools/budget.py; roof/doors were rendered but do not have separate budget rows. Caps 1.0 / 350000 / 150 / 6. Round 7 worst .72, Round 8 .88: compare device cost and consider reverting costly changes if necessary.
 
-## What is checked (15 Dec 2026)
-- Source parsed with JavaScript Function constructor, registration verified in build.py.
-- Executed the actual source's five scene stages and static merge with repository vendor Three.js r128, actual src/04_build_helpers.js, kitP and kitRoundTable; canvas, texture generation, material patch and lathe helper mocked. This is a CPU geometry test, not a browser/render test.
-- Final constructed scene: 101,556 triangles including all exterior instancing; 27 direct scene geometry draws (21 merged material batches; excludes shared engine sky, rain, shadow passes, pools/other engine objects). Zero non-finite position values. Two declared point lights.
-- All five spot approach coordinates passed collider/radius checks, as did 17 samples along x=0 from z=-8 to +8. This is not a continuous pathfinding test or a visual overlap test.
-- Storm update triggered a 0.64 flash, decayed to zero, and disabled rain-glass streaks with the engine rain value set to zero.
-- No WebGL screenshots, actual shader compilation, full app build, audio audition, z-fight/preflight, or budget.py measurement have been run here. Do not publish until those pass.
+## Visual critique of all directions, afternoon/sunset/night
+- Entrance: ahead reads as Victorian glasshouse, planted urn, warm hanging lantern and long clear aisle; foliage more layered than baseline but still repetitive, broad exposed floor and coarse pots. Behind shows actual photo trees, path and estate windows by day; dusk/night estate lights are visible but garden is very dark. Down is intentional repeating mosaic and simple geometric medallion; too dominant, not bespoke Minton.
+- Tea: ahead faces storm, teapot, cup/cake and shaded lamp; intimate and readable at all times, particularly night. Porcelain and food are stylised, window sill flat and garden near-black at night. Behind has room layers but repetitive pots and bare aisle; down shows reachable polished table, cup, linen and floral rug, with exaggerated damask on cushion and broad plain table.
+- Roof: ahead has rain streaks, visible iron ribs and lantern chandelier; geometric detailing rather than richly cast Victorian iron. Behind has a clear symmetrical axis, sparsely furnished central floor, dark garden at night. Down repeats floor medallion and tile; not a materially distinct experience. Lightning animation not tested in these stills.
+- Reading: ahead has warm lamp, orchid, glass and green plants; orchid leaves still angular and pot plain. Behind large planted urn now provides depth but silhouette of leaves is chunky, especially in night view. Down shows cup/books/wood/rug; book spines and upholstery need better fine detail.
+- Doors: ahead shows glass handles, wet-weather garden, lit estate windows and path; path disappears into dark grass and wet sheen/reflection not convincingly visible. Behind has coherent vaulted hall and urn focal point with still-visible exposed floor. Down mat and boots add human context but coarse weave and stylised boot shape, dark corner.
+- Overall: substantial improvement over original empty hall and toy trees; subjective ~8/10, below 8.5 target. Storm, seats, path and architecture strongest; photographic material realism, botanical richness, glass reflections and intimate composition weakest. No claim of photorealism.
 
-## Claude integration
-Branch lab-place-conservatory based on main v84 (8e7f9d0). Changes to build.py are only GROUP and PLACES registration; source is src/120_pcv_conservatory.js. No main merge or live artifact publish.
+## Geometry and navigation
+- preflight: 30/30 face views, 5/5 floor views, no skips/errors. Seven candidates: iron entrance (84 red pixels), bronze roof (16), boot entrance (52), weave tea (351), floral tea (377), stone doors (16); plus door floor repeat ACF .75. Inspected candidate thumbnails. Floor repeat is intended tile pattern but still visually prominent. Back-face candidates not proven harmless; tea upholstery/weave most conspicuous.
+- zfight: 248660 scanned triangles, 59 meshes, 6832 pairs; **0 COPLANAR but 10 fights@16bit groups** in report. Stone/base and stone/stone at x approx +/-5.8, y .57-.60, gap .0025 m, at distances 3-6m; reported separation needed up to .011m. Fix overlapping side plinth/trim geometry by removing hidden parallel faces or providing actual non-overlapping profiles, then rerun. Do not hide warnings with polygonOffset or dismiss because browser renders look clean.
+- seatprobe: eye 1.32, cushion .575, difference .745m both seats; ray first labels cushion as table at .15m (tool limitation), true table surface ~.79m, .35m tea / .40-.45m reading from ahead samples, eye-to-table .53m. Verify on device.
+- test.py checks: zero floating, overlap, coplanar, blocked, routeClip, unreachable. Two tourClip reports (pcv-tea / pcv-read inside wicker seat), likely intentional seated poses; validate seat approach and standing transition. No report suppression.
+- Not run: physical Quest 3S 72Hz performance, Android S24 interactive test, live audio audition, thunder/lightning temporal verification, all weather/time transitions, independently measured roof/doors cost, final picker thumbnail verification. No claim that these pass.
 
-1. Rebase on main and check module number 120 is still free. Build with tools/build.sh.
-2. Inspect the actual rendered geometry at all five spots in rain at 20.8 and 23.5 plus a daytime view. Check seat/table proximity, floral print and stone UVs, plant silhouettes, glass rain orientation and transparency, roof against the sky cache, lantern pools, and any z-fighting around the fanlights and door panels. Run preflight and zfight. Do not confuse the approved concept render with actual scene output.
-3. Add conservatory to VIEWS in tools/thumbs.py and generate thumbs/conservatory.webp from the scene (not the concept). Rebuild.
-4. Run python3 tools/budget.py conservatory and adjust per-pixel cost until it passes. Then ask Ollie for one real Quest Performance test from the start seat, per v84. Check weather changes, audio volume/muffling and lightning timing on device. If engine rain and custom roof layer are too costly, keep the glass layer and reduce outside rain lines for this location.
-5. Integrate and publish via the existing Places process only after the gates pass. No global engine changes required for the initial module.
-
-Known visual differences from the concept: fewer blooms, no classical figurative statue (urns instead), a simplified patterned rug and wicker furniture, no fully reflective indoor floor, and restrained lantern lighting. Refine against the real screenshots, not speculative detail additions.
+## Claude next steps, in priority order
+1. Fix the stone trim depth regression and inspect back-face candidate evidence (particularly tea weave/floral); re-run all four QA tools and real review. Verify seat transitions, do not suppress warnings.
+2. Review current branch against latest main before integration; keep module numbers and shared engine compatible. Reuse actual photographic walnut/period fabric/encaustic tile assets; the generated walnut and vein textures are interim, request bespoke Minton/fabric/plant sheets from Ollie if needed.
+3. Improve plant silhouette/scale and garden depth, introduce material variation, more natural room-within-room arrangements, credible wet glass/ground highlights while keeping single big transparent layer, six lights and budget. Avoid adding wholesale geometry; Round 8 already regressed relative to 7.
+4. Generate real picker thumbnail if absent, inspect all 45 panels again, confirm final visual quality with Ollie, then test Quest and Android (weather/time, audio, lightning, navigation). Only integrate/publish once AGENTS.md done list is met. 
+No additional scene changes authorized after Round 8 in this task. Handover notes only; the linked review validates the scene code, not this documentation-only commit.
