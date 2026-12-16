@@ -1,5 +1,19 @@
 // The Palm Court, 1895. Metres; +Z looks towards the fanlight and garden.
 // v85 budget: one animated glass surface, three point lights, no interior rain particles.
+// Round 4: critique of real Round 3 (run 49790752434, artifact 16998110822; all 45 panels).
+// Budget PASS 0.68 entrance, 0.55 tea, 0.58 read; 193216 triangles, 45 calls, 5 lights; no browser errors.
+// Entrance: improved layered plants, but rectangular staging and empty central floor lack botanical richness.
+// Behind: garden windows and path work, hard pale horizontal gap persists under tree crowns at dusk/day.
+// Down: medallion is too graphically simple for a luxury Victorian floor.
+// Tea: closer table and cup work; ahead has flat lawn and huge untextured fruit; down has strong rug, bare tabletop.
+// Roof: rain and chandelier are clear; night the central urn is a silhouette, more illuminated depth needed.
+// Reading: cup/books/orchid visible, leaves angular; behind has dark urn, night windows are mostly black.
+// Doors: window framing improved, down has blocky boots and repetitive mat; behind needs richer staging.
+// QA run 49790777192: 15 preflight candidates (down from 37), 30/30 face views, 5/5 floors, no errors.
+// Zfight top 80: only 2 COPLANAR boot groups; no fights@16bit in reported groups.
+// Seatprobe first hit is cushion, actual table top .79m at .35m tea/.40m reading, eye above cushion .745m.
+// QA checks: no floating/overlap/coplanar/blocked/routeClip/unreachable; 2 intentional seated tourClip.
+// Round 4 changes below are unverified until new review and diagnostics. Reference-place review still pending.
 // Round 3: geometry corrections and night/garden refinement after actual Round 2 review.
 // Evidence: actions/runs/49786080513 (all 45 panels reviewed), budget 0.72/0.56/0.59,
 // 190324 triangles max, 42 calls max, 3 lights, no browser errors.
@@ -43,7 +57,7 @@ function pcvMat(){
   plain('roof',0x4c5052,.85);plain('window',0xa27d46,.65,{emissive:col(0xffb35e),emissiveIntensity:.45});
   plain('mat',0xb19569,.94,{map:PCV.photo.rattan.tex,tile:.20});
   plain('inlay',0x65594c,.61);plain('inlayLight',0xbba17a,.56);plain('terracotta',0xa87b57,.84);plain('shade',0xe8cda0,.78,{emissive:col(0xffb86c),emissiveIntensity:.65});
-  plain('tea',0x603621,.58);plain('boot',0x332e26,.57);plain('umbrella',0x2b473e,.88);
+  plain('tea',0x603621,.58);plain('boot',0x332e26,.57);plain('sole',0x1d1a16,.85);plain('leather',0x483a2f,.62);plain('gilt',0x9c7844,.45,{metalness:.28});plain('umbrella',0x2b473e,.88);
 }
 function pcvRoof(x){return 4.35+3.05*Math.sqrt(Math.max(0,1-(x/6)**2));}
 function pcvShell(){
@@ -58,7 +72,8 @@ function pcvShell(){
   for(const side of [-1,1])for(const [x,w,m] of [[1.63,.060,'inlay'],[1.74,.028,'inlayLight']])pcvBox(m,side*x,.004,0,w,.004,15.9);
   for(const z of [-7.3,0]){
     for(const [a,b,m] of [[.80,.86,'inlay'],[.67,.70,'inlayLight'],[.11,.17,'inlay']])SB.add(new THREE.RingGeometry(a,b,48),PCV.m[m],mtx(0,.007,z,-PI/2));
-    for(let i=0;i<8;i++){const a=i*TAU/8;pcvBox('inlay',.38*Math.sin(a),.005,z+.38*Math.cos(a),.035,.004,.45,0,a);}
+    for(let i=0;i<8;i++){const a=i*TAU/8,x=.39*Math.sin(a),zz=z+.39*Math.cos(a);SB.add(new THREE.RingGeometry(.095,.121,24),PCV.m.inlayLight,mtx(x,.008,zz,-PI/2));pcvBox('inlay',.24*Math.sin(a),.005,z+.24*Math.cos(a),.027,.004,.20,0,a);}
+    for(let i=0;i<16;i++){const a=i*TAU/16;pcvBox('inlay',.775*Math.sin(a),.005,z+.775*Math.cos(a),.045,.004,.10,0,a+PI/4);}
   }
   for(const s of [-1,1]){
     pcvBox('base',s*6,.30,0,.30,.60,18.90);
@@ -201,20 +216,32 @@ function pcvFurniture(){
  PL.pcvWest=[-4.9,2.15,-1.6];PL.pcvEast=[4.9,2.15,1.6];
  pcvTurn('stone',0,0,3.0,[[.48,0],[.52,.10],[.43,.18],[.38,.38],[.52,.52],[.75,.67],[.76,.75],[.68,.80],[.59,.70],[.59,.64]],28);
  SB.add(new THREE.CircleGeometry(.59,24),PCV.m.soil,mtx(0,.66,3,-PI/2));kitShrub(SB,0,.68,3.0,{kind:'citrus',h:1.62,r:.76,n:340,lemon:true,seed:5});colCirc(0,3.0,.78,'central jardiniere');
+ pcvRing('gilt',0,.745,3,.758,.012,PI/2);
+ for(let i=0;i<12;i++){const a=i*TAU/12;pcvRod('gilt',[.54*Math.cos(a),.52,3+.54*Math.sin(a)],[.72*Math.cos(a),.68,3+.72*Math.sin(a)],.012,5);}
  // Underplant the central citrus specimen and frame the promenade with planted staging.
  for(let i=0;i<5;i++){const a=i*TAU/5;kitShrub(SB,.40*Math.cos(a),.72,3+.40*Math.sin(a),{kind:'citrus',h:.40,r:.26,n:85,seed:31+i});}
  for(const side of [-1,1])for(const z of [-5.05,1.25]){
-   const x=side*2.39;pcvBox('terracotta',x,.30,z,.66,.60,1.22);pcvBox('terracotta',x,.59,z,.74,.12,1.30);pcvBox('soil',x,.655,z,.61,.014,1.17);
+   const x=side*2.39;pcvBox('terracotta',x,.30,z,.66,.60,1.22);pcvBox('terracotta',x,.59,z,.74,.12,1.30);
+   for(const face of [-1,1]){for(const q of [-.36,0,.36])pcvBox('gilt',x+face*.337,.30,z+q,.012,.34,.025);pcvBox('gilt',x+face*.342,.49,z,.012,.024,1.16);}pcvBox('soil',x,.655,z,.61,.014,1.17);
    for(const dz of [-.37,0,.37])kitShrub(SB,x,.66,z+dz,{kind:'citrus',h:.49+.14*(dz===0),r:.31,n:110,seed:Math.round(50+side*9+z*3+dz*11)});
    colRect(x,z,.37,.65,0,'planted staging');
  }
  for(const side of [-1,1])for(const z of [-.9,5.8]){const x=side*2.52;pcvTurn('stone',x,0,z,[[.37,0],[.41,.10],[.33,.20],[.45,.43],[.48,.52],[.42,.56],[.39,.48]],18);SB.add(new THREE.CircleGeometry(.39,20),PCV.m.soil,mtx(x,.47,z,-PI/2));kitShrub(SB,x,.48,z,{kind:'citrus',h:1.15,r:.54,n:190,seed:Math.round(z*3+7)});colCirc(x,z,.48,'planted urn');}
  pcvRod('bronze',[0,7.39,1.6],[0,5.72,1.6],.018,8);
  for(let i=0;i<8;i++){let a=i*TAU/8,x=.43*Math.cos(a),z=1.6+.43*Math.sin(a);pcvRod('bronze',[0,5.77,1.6],[x,5.57,z],.023);pcvLamp(x,5.18,z,null);}
- pcvRing('bronze',0,5.34,1.6,.48,.035,PI/2);PL.pcvRidge=[0,5.1,1.6];
+ pcvRing('bronze',0,5.34,1.6,.48,.035,PI/2);PL.pcvRidge=[0,4.40,1.6];
+ // A smaller suspended lantern over the entrance, with its own warm pool.
+ pcvRod('bronze',[0,7.39,-4.8],[0,4.60,-4.8],.022,8);pcvLamp(0,4.16,-4.8,null);PL.pcvEntry=[0,3.95,-4.8];
+ pool(0,-4.8,3.2,.42,1);pool(0,3,2.7,.40,1);
  for(const side of [-1,1]){const z=side*8.35;SB.add(new THREE.PlaneGeometry(1.9,1.05),PCV.m.mat,mtx(0,.014,z,-PI/2));const ux=side*1.23;pcvTurn('bronze',ux,0,z,[[.16,0],[.22,.04],[.22,.60],[.24,.64],[.23,.68],[.18,.66]],20);
   for(let i=0;i<2;i++){const x=ux+i*.08-.04;pcvRod('bronze',[x,.09,z],[x+.04,.89,z],.012);pcvTurn('umbrella',x,.13,z,[[.015,0],[.06,.16],[.065,.50],[.019,.62]],9);}colCirc(ux,z,.25,'umbrella stand');
-  for(let i=0;i<2;i++){let x=-side*.81+i*.15-.075;pcvBox('boot',x,.065,z,.13,.13,.26);pcvBox('boot',x,.22,z+side*.065,.13,.34,.13);}
+  for(let i=0;i<2;i++){const x=-side*.81+i*.17-.085;const zz=z+(i?.045:-.025);
+    // Separate sole, rounded vamp and tapered shaft; no coincident side faces.
+    SB.add(roundBoxG(.14,.035,.31,.014,2),PCV.m.sole,mtx(x,.022,zz));
+    SB.add(roundBoxG(.126,.10,.285,.045,3),PCV.m.leather,mtx(x,.085,zz));
+    pcvTurn('boot',x,.136,zz+side*.070,[[.056,0],[.057,.04],[.049,.13],[.059,.22],[.064,.27],[.055,.28],[.047,.25]],16);
+    pcvRing('leather',x,.415,zz+side*.070,.059,.006,PI/2);
+  }
  }
 }
 function pcvPlants(){
@@ -310,10 +337,16 @@ function pcvOutside(){
   function lawn(x0,z0,x1,z1){const g=new THREE.PlaneGeometry(x1-x0,z1-z0),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(x0+u.getX(i)*(x1-x0))/5,(-z1+u.getY(i)*(z1-z0))/5);SB.add(g,PCV.m.lawn,mtx((x0+x1)/2,-.30,(z0+z1)/2,-PI/2));}
   lawn(-110,-110,-1.1,110);lawn(1.1,-110,110,110);lawn(-1.1,-110,1.1,-26.7);lawn(-1.1,-9.7,1.1,9.7);lawn(-1.1,26.7,1.1,110);
  for(const side of [-1,1]){const path=new THREE.PlaneGeometry(2.2,17),pu=path.attributes.uv;for(let i=0;i<pu.count;i++)pu.setXY(i,pu.getX(i)*1.5,pu.getY(i)*11);SB.add(path,PCV.m.flags,mtx(0,-.30,side*18.2,-PI/2));for(const x of [-2.1,2.1]){pcvBox('stone',x,.105,side*12,.65,.80,.65);pcvLamp(x,.80,side*12,null);}}
- for(const [k,n,rad] of [['plane',12,18],['bigTree',18,34],['willow',8,25],['cypress',18,50],['bigTree',34,78],['plane',30,60]]){
+ // Remove pale matte contamination only at cutout boundaries before generating alpha mips.
+ function cleanTree(im){const [cv,g]=kitCv(im.width,im.height);g.drawImage(im,0,0);const data=g.getImageData(0,0,im.width,im.height),p=data.data,orig=new Uint8ClampedArray(p),w=im.width,h=im.height;
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;if(!orig[i+3])continue;const lo=Math.min(orig[i],orig[i+1],orig[i+2]),hi=Math.max(orig[i],orig[i+1],orig[i+2]);if(lo<155||hi-lo>70)continue;
+   const edge=orig[i+3]<245||[-4,4,-w*4,w*4].some(d=>orig[i+d+3]<155);if(edge){p[i+3]=Math.min(p[i+3],100);p[i]=Math.min(p[i],85);p[i+1]=Math.min(p[i+1],100);p[i+2]=Math.min(p[i+2],62);}}
+  g.putImageData(data,0,0);return cv;}
+ const treeMaps={};
+ for(const [k,n,rad] of [['plane',12,18],['bigTree',18,34],['willow',8,25],['cypress',18,50],['bigTree',34,78],['plane',30,60],['willow',24,32],['plane',30,45]]){
   const {im}=PCV.photo[k],g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);
-  const m=new THREE.MeshStandardMaterial({map:alphaMipTex(im,.38),alphaTest:.44,side:THREE.DoubleSide,roughness:1,envMapIntensity:0,color:0x829477});m.name='pcvGarden'+k;m.alphaToCoverage=true;const obj=new THREE.InstancedMesh(g,m,n);obj.frustumCulled=false;
-  for(let i=0;i<n;i++){const a=i*TAU/n+pcvRange(.07,.22),d=rad+pcvRange(-2,4),x=Math.cos(a)*d,z=Math.sin(a)*d,h=rad>55?pcvRange(8,15):pcvRange(7,12);obj.setMatrixAt(i,mtx(x,-.29,z,0,Math.atan2(-x,-z),0,h*im.width/im.height,h,1));}obj.instanceMatrix.needsUpdate=true;scene.add(obj);PCV.cards.push(m);
+  const m=new THREE.MeshStandardMaterial({map:treeMaps[k]||(treeMaps[k]=alphaMipTex(cleanTree(im),.38)),alphaTest:.44,side:THREE.DoubleSide,roughness:1,envMapIntensity:0,color:0x829477});m.name='pcvGarden'+k;m.alphaToCoverage=true;const obj=new THREE.InstancedMesh(g,m,n);obj.frustumCulled=false;
+  for(let i=0;i<n;i++){const a=i*TAU/n+pcvRange(.07,.22),d=rad+pcvRange(-2,4),x=Math.cos(a)*d,z=Math.sin(a)*d,h=(k==='willow'&&rad===32||k==='plane'&&rad===45)?pcvRange(3.2,5.5):rad>55?pcvRange(8,15):pcvRange(7,12);obj.setMatrixAt(i,mtx(x,-.29,z,0,Math.atan2(-x,-z),0,h*im.width/im.height*((rad===32||rad===45)?1.9:1),h,1));}obj.instanceMatrix.needsUpdate=true;scene.add(obj);PCV.cards.push(m);
  }
  for(const side of [-1,1]){const z=side*28;pcvBox('house',0,2.35,z,12,5.2,5);pcvBox('stone',0,4.92,z,12.24,.24,5.18);
   for(const r of [-1,1])pcvBox('roof',0,5.49,z+r*1.40,12.55,.18,3.1,r*.32);
@@ -346,7 +379,7 @@ function pcvEnv(el,sd,dt){
   sunLight.intensity=sunLight.intensity*.17+flash*.85;
   for(const m of PCV.cards)m.color.setRGB(.65-.49*night+flash*.24,.73-.53*night+flash*.24,.62-.45*night+flash*.24);
   PCV.m.window.emissiveIntensity=.10+night*1.35;
-  for(const p of PLIGHTS)p.L.intensity=p.mult*light*(.72+.65*night)*(p.grp===0?(1-.78*dim):1);
+  for(const p of PLIGHTS)p.L.intensity=p.mult*light*(.72+.65*night)*(p.grp===0?(1-.55*dim):1);
   PCV.m.lamp.emissiveIntensity=light*(.65+.65*night);PCV.m.shade.emissiveIntensity=light*(.28+.43*night);
   U.uLightOn.value.set(light*(1-.78*dim),light,0,0);HALO_GRP.value.set(light*(1-.78*dim),light*.42,0,0);
 }
@@ -388,7 +421,7 @@ defineLoc({
   turnDown:{el0:-4,el1:-9,msg:'The lanterns soften as night settles over the glasshouse.'},
   groupNames:{string:'Roof lights',lanterns:'Lanterns',barlamps:'Reading lights'},
   music:'none',ambience:'conservatory',soundInit:pcvSound,soundUpdate:pcvSoundUpdate,
-  plights:[['pcvTea',4.2,1,.95,0xffca91],['pcvRead',4.2,1,.95,0xffca91],['pcvRidge',10,0,1.65,0xffc184],['pcvWest',5,1,.85,0xffc184],['pcvEast',5,1,.85,0xffc184]],
+  plights:[['pcvTea',4.2,1,.95,0xffca91],['pcvRead',4.2,1,.95,0xffca91],['pcvRidge',10,0,1.85,0xffc184],['pcvWest',5,1,.85,0xffc184],['pcvEast',5,1,.85,0xffc184],['pcvEntry',7,1,1.20,0xffc68b]],
   envPost:pcvEnv,qaKeys:[['entrance',[0,-7.3]],['centre',[0,0]],['doors',[0,7.55]],['tea',[-2.20,-3.20]],['read',[2.15,3.38]]],
   qaWalk:[0,-7.3],rainCover:()=>[-6,-9.6,6,9.6,7.5],planImage:pcvPlan,sceneEnv:false,shadowR:12,lightsEl:6,recenterYaw:0,
   timeChips:[['now','As it is'],['afternoon','Stormy afternoon'],['dusk','Storm at dusk'],['night','Midnight storm']],
