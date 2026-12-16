@@ -30,6 +30,7 @@ function mdEnvPost(el, sd, dt) {
   const lamps = sstep(3.5, -3, el) * (1 - 0.35 * td);
   const glow = sstep(-0.4, -8, el) * (1 - 0.22 * td);
   if (MD.uNight) MD.uNight.value = glow;
+  if (MATS.mdPool) MATS.mdPool.opacity = glow * 0.8;
   const flood = sstep(5, -3, el) * (1 - 0.1 * td);
   if (MD.uFlood) MD.uFlood.value = flood;
   if (MD.uGold) MD.uGold.value = sstep(14, 4, el) * (1 - sstep(-1, -5, el)) * (1 - 0.3 * (ENV.cloud || 0));

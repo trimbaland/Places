@@ -41,6 +41,7 @@ function mdLampPost(B, x, z, h) {
   mdBox(x - 0.28, x + 0.28, y + h - 0.08, y + h, z - 0.08, z + 0.16, MATS.mdMetal, B);
   B.add(new THREE.SphereGeometry(0.11, 8, 6), MATS.mdBulb, mtx(x, y + h + 0.02, z + 0.02));
   halo(x, y + h + 0.06, z, 0.7, [1, 0.8, 0.45], 2);
+  if (MATS.mdPool && z < -16) { const r = h > 4 ? 3.2 : 2.5, g = new THREE.PlaneGeometry(r * 2, r * 2); B.add(g, MATS.mdPool, mtx(x, y + 0.15, z + 0.3, -Math.PI / 2, 0, 0)); }
 }
 function mdBalcony(B, x0, x1, y, z) {
   mdBox(x0, x1, y, y + 0.08, z, z + 0.62, MATS.mdStone, B);
@@ -223,9 +224,31 @@ function mdPlaza(B) {
     B.add(boxG(0.06, 0.5, 1.7), MATS.mdWood, mtx(bx + (bx < 0 ? -0.22 : 0.22), y + 0.75, bz));
     mdBox(bx - 0.22, bx - 0.14, y + 0.03, y + 0.48, bz - 0.7, bz - 0.62, MATS.mdMetal, B); mdBox(bx - 0.22, bx - 0.14, y + 0.03, y + 0.48, bz + 0.62, bz + 0.7, MATS.mdMetal, B);
   }
+  mdGardenCards(B);
   // a statue on its plinth at the foot of the palace steps
   mdBox(-1.2, 1.2, y + 0.03, y + 2.6, -100.2, -97.8, MATS.mdStone, B);
   B.add(cylG(0.4, 0.55, 2.8, 8), MATS.mdStone, mtx(0, y + 4.0, -99));
+}
+// Garden planting as crossed cut-out cards (Grok's photos): box balls, lavender, rosemary, geraniums, olives. Far enough from the terrace (40 m +) that
+// a card never reads as one; anything you could walk up to stays 3-D (kitShrub).
+function mdCard(B, mat, x, z, h, asp, seed, y) {
+  if (!mat) return false;
+  const R = mdRand(seed), ry = Math.atan2(-x, -z) + (R() - 0.5) * 0.6, w = h * asp;
+  for (let k = 0; k < 2; k++) { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); B.add(g, mat, mtx(x + (k ? 0.03 : 0), (y === undefined ? MD.ST + 0.03 : y), z, 0, ry + k * Math.PI / 2, 0)); }
+  return true;
+}
+function mdGardenCards(B) {
+  if (!MATS.mdBoxC) return;
+  const R = mdRand(71);
+  for (const s of [-1, 1]) for (const [px, pz, w, d] of [[s * 16, -51, 14, 20], [s * 16, -80, 14, 28], [s * 38, -51, 16, 20], [s * 38, -80, 16, 28]]) {
+    // box balls at the corners of each panel, lavender and rosemary in a ring round the round bed, geraniums in a pair of urns on its axis
+    for (const [cx, cz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) mdCard(B, MATS.mdBoxC, px + cx * (w / 2 - 1.6), pz + cz * (d / 2 - 1.6), 1.0 + R() * 0.25, 1.04, Math.round(px * 3 + pz + cx * 5 + cz));
+    const rr = w * 0.3, n = 10;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.2; mdCard(B, i % 3 ? MATS.mdLavC : MATS.mdRosemC, px + Math.cos(a) * rr, pz + Math.sin(a) * rr * 1.05, 0.55 + R() * 0.2, i % 3 ? 0.86 : 1.14, Math.round(px + pz * 7 + i)); }
+    mdCard(B, MATS.mdGeraC, px, pz, 0.7, 1.19, Math.round(px - pz));
+  }
+  // olives beside the palace steps and along the plaza's back edge
+  for (const x of [-9, 9, -22, 22]) mdCard(B, MATS.mdOlive2C, x, -96, 3.6 + R() * 0.5, 1.0, Math.round(x * 3));
 }
 // A wing of the palace or cathedral: body, photo sheet above a rusticated plinth, cornice, balustrade. x edges are flush so
 // neighbouring wings never overlap; only the front projections stand proud.
@@ -301,6 +324,13 @@ function mdPalaceOld(B) {
   mdBox(-7, 7, y0, y0 + 1.0, P.zf, P.zf + 4.2, L, B);
 }
 function mdCathedral(B) {
+  const M = MATS.mdCathP; if (!M) return mdCathedralOld(B);
+  // the Almudena as one keyed photo elevation (Grok's, 16 Dec): 96 m wide, 54 m tall, its ground line 1.8 m up the card; wings low, the dome behind
+  const W = 96, Hc = W * 864 / 1536, x0 = 56, z = -100;
+  mdSheet(B, x0, x0 + W, MD.ST - 0.033 * Hc, MD.ST - 0.033 * Hc + Hc, z, M);
+  mdBox(x0 + 1, x0 + W - 1, MD.ST, MD.ST + 17, z - 6, z - 0.05, MATS.mdLit, B);
+}
+function mdCathedralOld(B) {
   const y0 = MD.ST, cx = MC.x, cz = MC.z, G = MATS.mdPalaceG, L = MATS.mdLit;
   mdWing(B, cx - 22, cx + 22, cz + 19, cz - 19, y0, y0 + 24, G, true, false);
   for (const tx of [cx - 22, cx + 12]) {

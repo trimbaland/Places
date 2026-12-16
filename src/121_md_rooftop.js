@@ -62,6 +62,15 @@ function mdTexLoad() {
     }, MD.tex2);
     for (const k of ['planeA', 'planeB', 'cypressP', 'oliveP', 'palace']) { const im = await kitImg(MD_TEXP2[k]); if (im) MD.img[k] = kitImgTex(im, false); await yieldFrame(); }
     for (const k of ['palaceN', 'palaceW']) { const im = await kitImg(MD_TEXP2[k]); if (im) { const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = k === 'palaceN'; t.minFilter = k === 'palaceN' ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; MD.img[k] = t; } }
+    // third round (16 Dec, Grok's images): brushed brass, chunky knit, limestone ashlar, garden cut-outs, the Almudena
+    if (typeof MD_TEXP3 !== 'undefined') {
+      MD.tex3 = { ok: false, n: 0 };
+      await phLoad(MD_TEXP3, {
+        brassG: ['mdBrassGT', { k: 0.1, rough: F(0.35) }], knitG: ['mdKnitGT', { k: 0.2, rough: F(0.97) }], limeB: ['mdLimeBT', { k: 0.22, rough: F(0.88) }]
+      }, MD.tex3);
+      for (const k of ['box', 'lav', 'gera', 'rosem', 'olive2', 'cath']) { const im = await kitImg(MD_TEXP3[k]); if (im) MD.img[k] = kitImgTex(im, false); await yieldFrame(); }
+      for (const k of ['cathN', 'cathW']) { const im = await kitImg(MD_TEXP3[k]); if (im) { const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = k === 'cathN'; t.minFilter = k === 'cathN' ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; MD.img[k] = t; } }
+    }
   })();
 }
 
@@ -85,7 +94,7 @@ function mdMats() {
   TM('mdTable', N('mdTravTT', 'mdTableT'), 0.8, { color: 0xfff0dc, roughness: 0.62, metalness: 0.04, envMapIntensity: 0.16, normalScale: new THREE.Vector2(0.18, 0.18) }, 0xc4a574, plain);
   TM('mdRug', N('mdJuteT', 'mdRugT'), TEX.mdJuteT ? 0.9 : 1.5, { color: 0xf6efe4, roughness: 0.97, normalScale: new THREE.Vector2(0.04, 0.04) }, 0xd8d0c0, plain);
   TM('mdPot', N('mdTerraPT', 'mdTerrT'), 0.5, { color: 0xfff0e4, envMapIntensity: 0.1 }, 0xc46a45, plain);
-  TM('mdBronze', N('mdBrassBT', 'mdBronzeT'), 0.4, { metalness: 0.82, roughness: 0.38, envMapIntensity: 0.4 }, 0x8a6a3a, plain);
+  TM('mdBronze', N('mdBrassGT', N('mdBrassBT', 'mdBronzeT')), 0.4, { metalness: 0.82, roughness: 0.38, envMapIntensity: 0.4 }, 0x8a6a3a, plain);
   TM('mdStreet', 'mdAsphaltT', 4.5, { color: 0xffffff, roughness: 0.96, normalScale: new THREE.Vector2(0.12, 0.12) }, 0x3a3836, plain);
   // Façade photos are a few storeys each. Tile is metres per repeat, so a 9 m tile is a couple of floors, not a skyscraper on the stair cupboard.
   TM('mdOchre', 'mdOchreT', 8.6, { color: 0xfff4e6, roughness: 0.9, normalScale: new THREE.Vector2(0.12, 0.12) }, 0xe6c48a, WIN(4, 3, 0.4, 0));
@@ -98,20 +107,25 @@ function mdMats() {
   TM('mdStucco', 'mdStuccoT', 8.4, { color: 0xfff6ec, roughness: 0.9, normalScale: new THREE.Vector2(0.1, 0.1) }, 0xf0ddc4, WIN(4, 3, 0.4, 0));
   TM('mdDark', 'mdDarkT', 9.5, { color: 0xd8dce2, roughness: 0.5, normalScale: new THREE.Vector2(0.08, 0.08) }, 0x3a4048, WIN(4, 3, 0.55, 0));
   TM('mdClose', 'mdCloseT', 6.4, { color: 0xfff6ee, roughness: 0.88, normalScale: new THREE.Vector2(0.08, 0.08) }, 0xe6d8c8, WIN(2, 2, 0.4, 0));
-  // the Palacio Real: Ollie's elevation as one keyed image, its relief baked into a normal map, a mask of window ids for the night
-  if (MD.img && MD.img.palace) {
-    const m = new THREE.MeshStandardMaterial({ map: MD.img.palace, normalMap: MD.img.palaceN || null, normalScale: new THREE.Vector2(0.8, 0.8), alphaTest: 0.5, roughness: 0.9, metalness: 0, envMapIntensity: 0.1, color: 0xfff2e2 });
-    m.name = 'mdPalaceP'; m.userData.tile = 128; m.userData.cast = false; m.dithering = true;
-    patchStd(m, { noWet: true, key: 'mdpal', a2c: true,
+  // Elevation cards (the Palacio Real, the Almudena): a keyed photo elevation on one card, its relief baked into a normal map, a mask of window ids for
+  // the night, an uplight from the base (floodlights), a golden-hour wash. o.h = the card's height in metres, o.foot = where the ground line sits (0..1 of
+  // the card), o.pulse = how the uplight varies along the front (the palace's pilasters).
+  const elev = (name, key, tex, nrm, win, o) => {
+    const m = new THREE.MeshStandardMaterial({ map: tex, normalMap: nrm || null, normalScale: new THREE.Vector2(0.8, 0.8), alphaTest: 0.5, roughness: 0.9, metalness: 0, envMapIntensity: 0.1, color: 0xfff2e2 });
+    m.name = name; m.userData.tile = o.w; m.userData.cast = false; m.dithering = true;
+    patchStd(m, { noWet: true, key: key, a2c: true,
       fragPars: 'uniform float uMdNight; uniform float uMdFlood; uniform float uMdGold; uniform sampler2D uMdWin;\n',
-      extraUniforms: { uMdNight: MD.uNight, uMdFlood: MD.uFlood, uMdGold: MD.uGold, uMdWin: { value: MD.img.palaceW } },
-      afterEmissive: '{ float wid = texture2D(uMdWin, vUv).r; float hm = max(0.0, vUv.y - 0.024) * 42.7; diffuseColor.rgb *= mix(1.0, 0.5, uMdNight); float on = step(0.02, wid) * step(fract(wid * 13.7), 0.4); vec3 wt = mix(vec3(1.0, 0.45, 0.14), vec3(1.0, 0.68, 0.36), fract(wid * 31.3)); totalEmissiveRadiance += wt * on * uMdNight * (0.9 + 0.8 * fract(wid * 7.9)) * (0.8 - 0.4 * dot(diffuseColor.rgb, vec3(0.333))); float up = 0.1 + 0.9 * exp(-hm / 8.0); up *= 0.78 + 0.22 * cos(vUv.x * 128.0 * 6.2832 / 4.6); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.8, 0.55) * up * uMdFlood * 1.0; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.42) * uMdGold * (0.3 + 0.7 * smoothstep(0.12, 0.7, vUv.y)) * 0.55; }' });
-    MATS.mdPalaceP = m;
-  }
+      extraUniforms: { uMdNight: MD.uNight, uMdFlood: MD.uFlood, uMdGold: MD.uGold, uMdWin: { value: win } },
+      afterEmissive: '{ float wid = texture2D(uMdWin, vUv).r; float hm = max(0.0, vUv.y - ' + o.foot + ') * ' + o.h + '; diffuseColor.rgb *= mix(1.0, 0.5, uMdNight); float on = step(0.02, wid) * step(fract(wid * 13.7), 0.4); vec3 wt = mix(vec3(1.0, 0.45, 0.14), vec3(1.0, 0.68, 0.36), fract(wid * 31.3)); totalEmissiveRadiance += wt * on * uMdNight * (0.9 + 0.8 * fract(wid * 7.9)) * (0.8 - 0.4 * dot(diffuseColor.rgb, vec3(0.333))); float up = 0.1 + 0.9 * exp(-hm / 8.0); up *= ' + o.pulse + '; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.8, 0.55) * up * uMdFlood * 1.0; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.42) * uMdGold * (0.3 + 0.7 * smoothstep(0.12, 0.7, vUv.y)) * 0.55; }' });
+    return m;
+  };
+  if (MD.img && MD.img.palace) MATS.mdPalaceP = elev('mdPalaceP', 'mdpal', MD.img.palace, MD.img.palaceN, MD.img.palaceW, { w: 128, foot: '0.024', h: '42.7', pulse: '(0.78 + 0.22 * cos(vUv.x * 128.0 * 6.2832 / 4.6))' });
+  // the Almudena: 96 m wide, 54 m tall; the ground line is 3.3 % up the card; its window mask is hand-placed (md_spec3 / the notes in CLAUDE.md)
+  if (MD.img && MD.img.cath) MATS.mdCathP = elev('mdCathP', 'mdcat', MD.img.cath, MD.img.cathN, MD.img.cathW, { w: 96, foot: '0.033', h: '54.0', pulse: '1.0' });
   // cut-out trees (crossed cards, one soft normal up and towards the eye so the planes don't light as halves)
   if (MD.img) {
     const CN = { afterNormal: '{ vec3 tcF = cameraPosition - vWPos; tcF.y = 0.0; normal = normalize((viewMatrix * vec4(normalize(vec3(0.0, 0.8, 0.0) + normalize(tcF + vec3(1e-4, 0.0, 0.0))), 0.0)).xyz); }' };
-    for (const [n, k] of [['mdPlaneA', 'planeA'], ['mdPlaneB', 'planeB'], ['mdCypressC', 'cypressP'], ['mdOliveC', 'oliveP']]) {
+    for (const [n, k] of [['mdPlaneA', 'planeA'], ['mdPlaneB', 'planeB'], ['mdCypressC', 'cypressP'], ['mdOliveC', 'oliveP'], ['mdBoxC', 'box'], ['mdLavC', 'lav'], ['mdGeraC', 'gera'], ['mdRosemC', 'rosem'], ['mdOlive2C', 'olive2']]) {
       const t = MD.img[k]; if (!t) continue;
       const m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: col(0xffffff), emissiveIntensity: 0.3, alphaTest: 0.5, roughness: 0.9, metalness: 0, envMapIntensity: 0.06, side: THREE.DoubleSide, color: 0xe8e4d8 });
       m.name = n; m.dithering = true; m.userData.tile = 1; m.userData.cast = false;
@@ -126,7 +140,8 @@ function mdMats() {
   stdMat('mdLit', { color: 0xd9ccb2, roughness: 0.9, metalness: 0, emissive: col(0xffa860), emissiveIntensity: 0.0 }, plain);
   stdMat('mdDome', { color: 0x5d6a78, roughness: 0.5, metalness: 0.3, emissive: col(0xffa860), emissiveIntensity: 0.0 }, plain);
   stdMat('mdPlaster', { color: 0xd8cbb4, roughness: 0.94, metalness: 0 }, plain);
-  stdMat('mdStone', { color: 0xd4c8b2, roughness: 0.9, metalness: 0 }, plain);
+  if (TEX.mdLimeBT) TM('mdStone', 'mdLimeBT', 1.2, { color: 0xf4ead8, roughness: 0.88, normalScale: new THREE.Vector2(0.15, 0.15) }, 0xd4c8b2, plain);
+  else stdMat('mdStone', { color: 0xd4c8b2, roughness: 0.9, metalness: 0 }, plain);
   stdMat('mdCream', { color: 0xdcd2c0, roughness: 0.88, metalness: 0 }, plain);
   stdMat('mdWood', { color: 0xc9a36b, roughness: 0.48, metalness: 0.04 }, plain);
   stdMat('mdDoor', { color: 0x4a3428, roughness: 0.6, metalness: 0.05 }, plain);
@@ -142,13 +157,23 @@ function mdMats() {
   stdMat('mdBird', { color: 0x1c1a22, roughness: 0.7 }, plain);
   stdMat('mdZinc', { color: 0x586270, roughness: 0.5, metalness: 0.3 }, plain);
   stdMat('mdLeaf2', { color: 0x6d8548, roughness: 0.92, metalness: 0 }, plain);
+  stdMat('mdLav', { color: 0x8a70b4, roughness: 0.9, metalness: 0 }, plain);
   stdMat('mdLeaf3', { color: 0x3a5230, roughness: 0.92, metalness: 0 }, plain);
   stdMat('mdShutter', { color: 0x3f5a46, roughness: 0.7, metalness: 0.02 }, plain);
   stdMat('mdSoil', { color: 0x3a2c22, roughness: 1, metalness: 0 }, plain);
-  TM('mdWool', N('mdKnitT', 'mdLinenT'), 0.32, { color: 0xf0e4cf, roughness: 0.97, normalScale: new THREE.Vector2(0.4, 0.4) }, 0xe6d8c0, plain);
-  TM('mdWool2', N('mdKnitT', 'mdLinenT'), 0.32, { color: 0xc9b99e, roughness: 0.97, normalScale: new THREE.Vector2(0.4, 0.4) }, 0xb8a888, plain);
+  TM('mdWool', N('mdKnitGT', N('mdKnitT', 'mdLinenT')), TEX.mdKnitGT ? 0.4 : 0.32, { color: 0xf0e4cf, roughness: 0.97, normalScale: new THREE.Vector2(0.4, 0.4) }, 0xe6d8c0, plain);
+  TM('mdWool2', N('mdKnitGT', N('mdKnitT', 'mdLinenT')), TEX.mdKnitGT ? 0.4 : 0.32, { color: 0xc9b99e, roughness: 0.97, normalScale: new THREE.Vector2(0.4, 0.4) }, 0xb8a888, plain);
   TM('mdRattan', N('mdRattanT', 'mdLinenT'), 0.45, { color: 0xf4dcb4, roughness: 0.6, normalScale: new THREE.Vector2(0.3, 0.3) }, 0xc4a070, plain);
   TM('mdCanvas', N('mdCanvasT', 'mdLinenT'), 0.3, { color: 0xfff8ee, roughness: 0.92, side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.1, 0.1) }, 0xe8dcc8, plain);
+  // warm pools of lamplight on the ground (additive; the opacity follows the night in 123)
+  {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 2, 64, 64, 62);
+    gr.addColorStop(0, 'rgba(255,196,120,1)'); gr.addColorStop(0.35, 'rgba(255,170,90,0.42)'); gr.addColorStop(0.7, 'rgba(255,150,70,0.1)'); gr.addColorStop(1, 'rgba(255,140,60,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    const t = new THREE.CanvasTexture(c); t.needsUpdate = true;
+    const m = new THREE.MeshBasicMaterial({ map: t, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.0, fog: false });
+    m.name = 'mdPool'; m.userData.cast = false; MATS.mdPool = m;
+  }
   stdMat('mdHeat', { color: 0x2a2622, roughness: 0.4, metalness: 0.2, emissive: col(0xff7a30), emissiveIntensity: 0.0 }, plain);
   stdMat('mdWater', { color: 0x8eafbc, roughness: 0.18, metalness: 0.08 }, plain);
 }
@@ -156,7 +181,7 @@ function mdMats() {
 
 // The façades are seen from 30 m and more: colour and windows only, no normal map (one texture read fewer on every pixel).
 function mdLiteFacades() {
-  for (const k of ['mdFloor', 'mdRug', 'mdLinen', 'mdPalaceG', 'mdCanvas', 'mdWool', 'mdWool2', 'mdRattan', 'mdTable', 'mdOchre', 'mdLime', 'mdPalaceF', 'mdPalaceG', 'mdBrick', 'mdStucco', 'mdDark', 'mdClose', 'mdRoof', 'mdStreet', 'mdCushion']) {
+  for (const k of ['mdFloor', 'mdRug', 'mdLinen', 'mdPalaceG', 'mdCanvas', 'mdWool', 'mdWool2', 'mdRattan', 'mdTable', 'mdStone', 'mdOchre', 'mdLime', 'mdPalaceF', 'mdPalaceG', 'mdBrick', 'mdStucco', 'mdDark', 'mdClose', 'mdRoof', 'mdStreet', 'mdCushion']) {
     const m = MATS[k]; if (m && m.normalMap) { m.normalMap = null; m.needsUpdate = true; }
   }
 }
@@ -198,7 +223,10 @@ function mdStillLife(B, x, y, z) {
   const W = MATS.mdWood, G = MATS.mdRail, F = MATS.mdFlame, Cd = MATS.mdCandle, Br = MATS.mdBronze, Cu = MATS.mdCushion;
   B.add(boxG(0.32, 0.04, 0.22), W, mtx(x - 0.16, y + 0.03, z));
   B.add(boxG(0.28, 0.012, 0.18), Cu, mtx(x - 0.14, y + 0.058, z, 0, 0.15, 0.04));
-  B.add(latheG([[0, 0], [0.055, 0], [0.06, 0.03], [0.045, 0.2], [0.07, 0.28], [0.025, 0.36], [0, 0.38]], 12), Br, mtx(x + 0.22, y, z - 0.04));
+  // a glazed cream bud vase with a brass collar and three sprigs of lavender (smooth, 28 segments: it is within arm's reach of the sofa)
+  B.add(latheG([[0, 0], [0.045, 0], [0.062, 0.018], [0.075, 0.085], [0.066, 0.17], [0.036, 0.225], [0.03, 0.262], [0.04, 0.278], [0.034, 0.284], [0, 0.28]], 28), MATS.mdCream || Cu, mtx(x + 0.22, y, z - 0.04));
+  B.add(cylG(0.036, 0.036, 0.012, 20), Br, mtx(x + 0.22, y + 0.232, z - 0.04));
+  for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.4; B.add(cylG(0.003, 0.003, 0.3, 5), MATS.mdLeaf, mtx(x + 0.22 + Math.cos(a) * 0.025, y + 0.4, z - 0.04 + Math.sin(a) * 0.025, Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18)); B.add(cylG(0.011, 0.007, 0.07, 8), MATS.mdLav || MATS.mdLeaf2, mtx(x + 0.22 + Math.cos(a) * 0.06, y + 0.57, z - 0.04 + Math.sin(a) * 0.06)); }
   B.add(cylG(0.04, 0.046, 0.14, 12, true), G, mtx(x + 0.02, y + 0.08, z + 0.1));
   B.add(cylG(0.034, 0.04, 0.12, 12, true), G, mtx(x + 0.1, y + 0.07, z + 0.12));
   B.add(cylG(0.028, 0.032, 0.12, 8), Cd, mtx(x - 0.28, y + 0.06, z + 0.08));
@@ -208,9 +236,11 @@ function mdStillLife(B, x, y, z) {
 }
 
 function mdPot(B, x, z, kind, h, r, seed) {
-  B.add(latheG([[0, 0], [0.18, 0], [0.22, 0.06], [0.18, 0.22], [0.26, 0.4], [0.2, 0.44], [0, 0.44]], 14), MATS.mdPot, mtx(x, 0, z));
-  kitShrub(B, x, 0.42, z, { kind: kind, h: h, r: r, seed: seed, n: kind === 'box' ? 160 : kind === 'olive' || kind === 'citrus' ? 200 : 80, lemon: kind === 'citrus', fruit: kind === 'citrus' ? 6 : 0 });
-  colCirc(x, z, 0.28, 'pot');
+  // a spun terracotta pot with a rolled rim, sized to its plant
+  const k = 0.75 + r;
+  B.add(latheG([[0, 0], [0.15, 0], [0.19, 0.02], [0.215, 0.1], [0.24, 0.28], [0.262, 0.41], [0.285, 0.435], [0.288, 0.462], [0.268, 0.474], [0.25, 0.448], [0.235, 0.43], [0, 0.42]], 30).scale(k, k, k), MATS.mdPot, mtx(x, 0, z));
+  kitShrub(B, x, 0.42 * k, z, { kind: kind, h: h, r: r, seed: seed, n: kind === 'box' ? 160 : kind === 'olive' || kind === 'citrus' ? 200 : 80, lemon: kind === 'citrus', fruit: kind === 'citrus' ? 6 : 0 });
+  colCirc(x, z, 0.28 * k, 'pot');
 }
 
 function mdShell(B) {
@@ -409,11 +439,17 @@ function mdDress(B) {
   };
   // December: patio heaters glow at dusk, wool blankets over the arms of the seats, a book left open on the sofa
   const heater = (x, z) => {
-    B.add(cylG(0.28, 0.32, 0.06, 14), MATS.mdMetal, mtx(x, 0.05, z));
-    B.add(cylG(0.035, 0.05, 2.0, 8), MATS.mdMetal, mtx(x, 1.05, z));
-    B.add(latheG([[0, 0], [0.12, 0], [0.16, 0.04], [0.5, 0.3], [0.54, 0.36], [0.5, 0.37], [0.14, 0.12], [0, 0.1]], 18).scale(0.7, 0.7, 0.7), MATS.mdZinc, mtx(x, 2.0, z));
-    B.add(cylG(0.11, 0.11, 0.1, 12), MATS.mdHeat, mtx(x, 2.0, z));
-    halo(x, 1.98, z, 0.65, [1, 0.5, 0.2], 2);
+    // a stainless pole heater: a weighted base housing the gas bottle, a brass band and a control knob, a slim pole, a glowing burner ring under a spun umbrella reflector
+    B.add(cylG(0.3, 0.34, 0.52, 22), MATS.mdMetal, mtx(x, 0.26, z));
+    B.add(cylG(0.31, 0.31, 0.035, 22), MATS.mdBronze, mtx(x, 0.5, z));
+    B.add(cylG(0.4, 0.42, 0.05, 22), MATS.mdMetal, mtx(x, 0.025, z));
+    B.add(cylG(0.045, 0.055, 1.5, 12), MATS.mdMetal, mtx(x, 1.27, z));
+    B.add(cylG(0.075, 0.075, 0.07, 14), MATS.mdBronze, mtx(x, 0.95, z, 0, 0, Math.PI / 2));
+    B.add(new THREE.TorusGeometry(0.19, 0.022, 8, 26), MATS.mdHeat, mtx(x, 1.93, z, Math.PI / 2, 0, 0));
+    B.add(cylG(0.16, 0.16, 0.018, 22), MATS.mdHeat, mtx(x, 1.915, z));
+    B.add(latheG([[0, 0.2], [0.12, 0.185], [0.3, 0.11], [0.48, 0.02], [0.55, -0.02], [0.575, -0.05], [0.55, -0.065], [0.5, -0.03], [0.3, 0.075], [0.12, 0.16], [0, 0.17]], 28), MATS.mdMetal, mtx(x, 2.06, z));
+    B.add(new THREE.SphereGeometry(0.035, 8, 6), MATS.mdBronze, mtx(x, 2.27, z));
+    halo(x, 1.9, z, 0.65, [1, 0.5, 0.2], 2);
     colCirc(x, z, 0.3, 'heater');
   };
   heater(8.1, -0.2);
