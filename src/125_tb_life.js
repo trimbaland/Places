@@ -49,9 +49,9 @@ function tbSpots() {
   const tub = [TB.tub[0], 0.45, TB.tub[1]];
   return [
     { id: 'tb-arrive', name: 'Bottom of the stair', cap: 'The red diamond-plate stair behind you, the round jacuzzi ahead, metal walls in violet.', p: [-0.15, 6.55], look: tub },
-    { id: 'tb-steps', name: 'On the stair', cap: 'Halfway down the red stair, the way the room is photographed: the jacuzzi below and the column to the right.', p: [-1.85, 6.85], y: 2.05, look: [2.1, 0.4, 4.0] },
-    { id: 'tb-bar', name: 'The bar bench', cap: 'On the black leather bench, under the duct, facing the blue neon scribble.', p: [-6.35, 2.95], y: 1.16, look: [-9.7, 1.45, 4.6], walk: [-5.4, 3.55], seat: true },
-    { id: 'tb-sauna', name: 'The dry sauna', cap: 'On the cedar bench. The heater is in the corner.', p: [-6.4, -2.4], y: 1.18, look: [-9.4, 0.9, -4.2], walk: [-6.4, -3.3], seat: true },
+    { id: 'tb-steps', name: 'On the stair', cap: 'Halfway down the red stair: diamond plate underfoot, the jacuzzi below, a steel column to the right.', p: [-1.85, 6.85], y: 2.05, look: [1.75, 0.45, 3.25] },
+    { id: 'tb-bar', name: 'The bar bench', cap: 'On the black leather bench, the neon scribble on the far wall and the duct overhead.', p: [-7.85, 4.55], y: 1.2, look: [-9.75, 1.5, 4.7], walk: [-6.4, 4.3], seat: true },
+    { id: 'tb-sauna', name: 'The dry sauna', cap: 'On the lower cedar bench, duckboards underfoot, the stove in the corner.', p: [-6.5, -1.45], y: 1.22, look: [-3.9, 1.0, -3.7], walk: [-6.2, -3.7], seat: true },
     { id: 'tb-steam', name: 'The steam room', cap: 'Glass at the door, the room full of mist, a tiled bench along the back.', p: [-0.4, -3.1], look: [-0.4, 1.1, -4.8] },
     { id: 'tb-cinema', name: 'The cinema', cap: 'A small screening room. The screen is blank.', p: [-6.4, -7.55], y: 1.12, look: [-6.3, 1.4, -10.7], walk: [-4.6, -7.6], seat: true },
     { id: 'tb-low', name: 'The low room', cap: 'The dim room south of the steam, a violet strip and two empty benches.', p: [-0.2, -8.15], look: [0.2, 0.7, -10.6] },
@@ -113,7 +113,7 @@ defineLoc({
   plights: [['tbRed', 7, 3, 0.9, 0xff2430], ['tbPurp', 8, 2, 1.15, 0x7a4cff], ['tbBlue', 8, 2, 1.05, 0x3a6bff],
     ['tbWarm', 7, 0, 0.7, 0xffb070], ['tbHeat', 6, 0, 0.55, 0xffa050], ['tbLow', 7, 1, 0.4, 0x6a5cff, ['tbLow', 'tbDim']]],
   envPost: (el, sd, dt) => tbEnvPost(el, sd, dt),
-  qaKeys: [['arrive', [-0.15, 6.55]], ['bar', [-5.4, 3.55]], ['sauna', [-6.4, -3.3]], ['steam', [-0.4, -3.1]]],
+  qaKeys: [['arrive', [-0.15, 6.55]], ['bar', [-6.4, 4.3]], ['sauna', [-6.2, -3.6]], ['steam', [-0.4, -3.1]]],
   qaWalk: [-0.15, 6.55],
   rainCover: () => [-11, -11, 12, 8, 3], planImage: () => tbPlan(), recenterYaw: 0, barAlways: false, lightsEl: 20, sceneEnv: true, sceneEnvY: 1.4, sceneEnvX: 0, sceneEnvZ: 2, shadowR: 12
 });

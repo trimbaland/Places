@@ -4,7 +4,7 @@
 // Floor y = 0. North is +Z (the stair and the jacuzzi hall). The bar is to the west.
 const TB = {
   H: 2.72,
-  tub: [2.05, 4.15],
+  tub: [1.75, 3.25],
   stair: { x0: -3.05, x1: -0.85, z0: 5.15, z1: 7.85 }
 };
 
@@ -92,30 +92,38 @@ function tbNameMap() {
   const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
 }
 
+function tbFrom(name, src, extra, fb) {
+  const opt = { noWet: true, key: 'tb' + name };
+  if (typeof TEX !== 'undefined' && TEX[src]) texMat(name, src, extra, opt);
+  else stdMat(name, Object.assign({ color: fb, roughness: 0.82 }, extra || {}), opt);
+}
 function tbMats() {
   const plain = { noWet: true, key: 'tb' };
-  const tread = tbDiamond(), dark = tbSpeckle('#1a191c', 700), tile = tbSpeckle('#3a4044', 500), wood = tbSpeckle('#8a5a32', 180);
-  const neon = tbNeonMap(), name = tbNameMap();
-  stdMat('tbWall', { color: 0x16141a, roughness: 0.9, metalness: 0.02 }, plain);
-  stdMat('tbWallP', { color: 0x2a2430, roughness: 0.72, metalness: 0.08 }, plain);
-  stdMat('tbMetal', { color: 0x8e9398, roughness: 0.38, metalness: 0.72 }, plain);
-  stdMat('tbDuct', { color: 0xc5ccd2, roughness: 0.32, metalness: 0.8 }, plain);
-  stdMat('tbBlack', { color: 0x0c0b0e, roughness: 0.6, metalness: 0.15 }, plain);
-  stdMat('tbLeather', { color: 0x1a1614, roughness: 0.55, metalness: 0.06 }, plain);
-  stdMat('tbWood', { map: wood, color: 0xffffff, roughness: 0.62, metalness: 0.04, tile: 0.45 }, plain);
-  stdMat('tbTread', { map: tread, color: 0xffffff, roughness: 0.45, metalness: 0.35, emissive: col(0xff3038), emissiveIntensity: 0.22, tile: 0.28 }, plain);
-  stdMat('tbFloorD', { map: dark, color: 0xffffff, roughness: 0.92, tile: 0.55 }, plain);
-  stdMat('tbFloorW', { map: tile, color: 0xffffff, roughness: 0.55, metalness: 0.08, tile: 0.4 }, plain);
-  stdMat('tbCeil', { color: 0x100e12, roughness: 0.95 }, plain);
-  stdMat('tbNeon', { map: neon, emissiveMap: neon, emissive: col(0xffffff), emissiveIntensity: 1.35, roughness: 0.4, color: 0xffffff, tile: 4.2 }, plain);
-  stdMat('tbSign', { map: name, emissiveMap: name, emissive: col(0xffffff), emissiveIntensity: 0.45, roughness: 0.5, color: 0xffffff, tile: 1 }, plain);
-  stdMat('tbGlass', { color: 0xd5e4ea, roughness: 0.06, metalness: 0.04, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }, plain);
-  stdMat('tbWater', { color: 0x6e8ec4, roughness: 0.18, metalness: 0.12, transparent: true, opacity: 0.92, emissive: col(0x6a48c8), emissiveIntensity: 0.45 }, plain);
-  stdMat('tbMist', { color: 0xf2f4f6, roughness: 1, transparent: true, opacity: 0.14, depthWrite: false, side: THREE.DoubleSide }, plain);
-  stdMat('tbScreen', { color: 0x14182a, roughness: 0.4, emissive: col(0x3a4a88), emissiveIntensity: 0.55 }, plain);
-  stdMat('tbPad', { color: 0x0a1628, roughness: 0.3, emissive: col(0x2a6bff), emissiveIntensity: 0.7 }, plain);
-  stdMat('tbAmber', { color: 0xffe2b8, roughness: 0.4, emissive: col(0xffa040), emissiveIntensity: 0.8 }, plain);
-  stdMat('tbTowel', { color: 0xf7f4ee, roughness: 0.92 }, plain);
+  const tread = tbDiamond(), neon = tbNeonMap(), name = tbNameMap();
+  stdMat('tbWall', { color: 0x121116, roughness: 0.92, metalness: 0.02 }, plain);
+  stdMat('tbWallP', { color: 0x3a3540, roughness: 0.62, metalness: 0.22 }, plain);
+  stdMat('tbMetal', { color: 0x9aa0a6, roughness: 0.34, metalness: 0.78 }, plain);
+  stdMat('tbDuct', { color: 0xd5dde4, roughness: 0.28, metalness: 0.84 }, plain);
+  stdMat('tbBlack', { color: 0x0b0a0d, roughness: 0.55, metalness: 0.2 }, plain);
+  stdMat('tbLeather', { color: 0x14110f, roughness: 0.48, metalness: 0.08 }, plain);
+  tbFrom('tbWood', 'wood', { tile: 0.55, color: 0xffe4c4, roughness: 0.55 }, 0x8a5a32);
+  tbFrom('tbCedar', 'woodWarm', { tile: 0.32, color: 0xffd0a0, roughness: 0.72 }, 0xa06a38);
+  tbFrom('tbDeck', 'deck', { tile: 0.7, color: 0xffffff, roughness: 0.84 }, 0x5c4636);
+  tbFrom('tbTile', 'tiles', { tile: 0.42, color: 0xe8e6e2, roughness: 0.42, metalness: 0.04 }, 0x8a9094);
+  tbFrom('tbFloorW', 'tiles', { tile: 0.38, color: 0xd8d6d2, roughness: 0.4, metalness: 0.06 }, 0x8a9094);
+  stdMat('tbFloorD', { color: 0x16141a, roughness: 0.9, metalness: 0.04 }, plain);
+  stdMat('tbCeil', { color: 0x0c0b0f, roughness: 0.96 }, plain);
+  stdMat('tbTread', { map: tread, color: 0xffffff, roughness: 0.42, metalness: 0.42, emissive: col(0xff2830), emissiveIntensity: 0.16, tile: 0.22 }, plain);
+  stdMat('tbNeon', { map: neon, emissiveMap: neon, emissive: col(0xffffff), emissiveIntensity: 1.5, roughness: 0.35, color: 0xffffff, tile: 5.2 }, plain);
+  stdMat('tbSign', { map: name, emissiveMap: name, emissive: col(0xffffff), emissiveIntensity: 0.4, roughness: 0.5, color: 0xffffff, tile: 1.6 }, plain);
+  stdMat('tbGlass', { color: 0xd7e6ec, roughness: 0.05, metalness: 0.05, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }, plain);
+  stdMat('tbWater', { color: 0x9ec4d8, roughness: 0.12, metalness: 0.15, transparent: true, opacity: 0.94, emissive: col(0x7a5cff), emissiveIntensity: 0.28 }, plain);
+  stdMat('tbMist', { color: 0xf4f6f8, roughness: 1, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }, plain);
+  stdMat('tbScreen', { color: 0x10141f, roughness: 0.35, emissive: col(0x2a3a78), emissiveIntensity: 0.4 }, plain);
+  stdMat('tbPad', { color: 0x071018, roughness: 0.25, emissive: col(0x3a78ff), emissiveIntensity: 0.85 }, plain);
+  stdMat('tbAmber', { color: 0xffe6c0, roughness: 0.4, emissive: col(0xffa040), emissiveIntensity: 0.7 }, plain);
+  stdMat('tbTowel', { color: 0xf6f3ee, roughness: 0.94 }, plain);
+  stdMat('tbNotice', { color: 0xf7f4ef, roughness: 0.7, emissive: col(0xfff6ea), emissiveIntensity: 0.15 }, plain);
 }
 
 function tbRoom(B, x0, x1, z0, z1, floor) {
@@ -127,6 +135,7 @@ function tbSteps(B) {
   for (let i = 0; i < 8; i++) {
     const y0 = i * 0.16, z0 = S.z0 + i * 0.32;
     tbBox(B, S.x0 + 0.08, S.x1 - 0.08, y0, y0 + 0.16, z0, z0 + 0.34, M.tbTread);
+    tbBox(B, S.x0 + 0.08, S.x1 - 0.08, y0 + 0.14, y0 + 0.175, z0 + 0.28, z0 + 0.36, M.tbMetal);
   }
   tbBox(B, S.x0, S.x0 + 0.06, 0, 1.55, S.z0, S.z1, M.tbMetal);
   addRod(B, M.tbMetal, [S.x0 + 0.04, 0.95, S.z0 + 0.1], [S.x0 + 0.04, 0.95, S.z1 - 0.1], 0.025, 8);
@@ -134,82 +143,132 @@ function tbSteps(B) {
   const sign = new THREE.PlaneGeometry(1.7, 0.42);
   B.add(sign, M.tbSign, mtx((S.x0 + S.x1) / 2, 2.15, S.z1 + 0.72, 0, Math.PI, 0));
 }
-function tbJacuzzi(B) {
-  const [x, z] = TB.tub, M = MATS, y = 0.04;
-  tbSlab(B, x - 2.3, x + 2.3, z - 2.1, z + 2.1, 0.04, 0.025, M.tbFloorW);
-  B.add(cylG(1.15, 1.15, 0.42, 28), M.tbMetal, mtx(x, 0.28, z));
-  B.add(cylG(1.02, 1.02, 0.08, 28), M.tbWater, mtx(x, 0.5, z));
-  B.add(new THREE.TorusGeometry(1.12, 0.045, 8, 28), M.tbDuct, mtx(x, 0.5, z, Math.PI / 2, 0, 0));
-  for (let i = 0; i < 8; i++) {
-    const a = i / 8 * Math.PI * 2;
-    B.add(new THREE.SphereGeometry(0.035, 8, 6), M.tbAmber, mtx(x + Math.cos(a) * 0.72, 0.46, z + Math.sin(a) * 0.72));
+function tbPanels(B, x0, x1, y0, y1, z, mat) {
+  const n = Math.max(2, Math.round((x1 - x0) / 0.78));
+  const w = (x1 - x0) / n;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + i * w;
+    tbBox(B, x + 0.015, x + w - 0.015, y0 + 0.02, y1, z, z + 0.035, mat);
   }
-  tbBox(B, 4.35, 4.62, 0, TB.H, 5.15, 6.55, M.tbMetal);
-  colCirc(x, z, 1.2, 'tub');
-  PL.tbPurp = [x, 2.35, z]; halo(x, 2.4, z, 1.4, [0.55, 0.35, 1], 2); pool(x, z, 2.2, 0.35, 2);
-  PL.tbRed = [-1.7, 1.7, 6.4]; halo(-1.7, 1.55, 6.2, 0.9, [1, 0.15, 0.18], 3);
+}
+function tbJacuzzi(B) {
+  const [x, z] = TB.tub, M = MATS;
+  tbSlab(B, -2.6, 4.55, 2.05, 7.7, 0.05, 0.018, M.tbTread);
+  B.add(cylG(1.18, 1.22, 0.46, 32), M.tbWallP, mtx(x, 0.28, z));
+  B.add(cylG(1.05, 1.05, 0.1, 32), M.tbWater, mtx(x, 0.52, z));
+  B.add(new THREE.TorusGeometry(1.16, 0.035, 8, 36), M.tbDuct, mtx(x, 0.52, z, Math.PI / 2, 0, 0));
+  for (let i = 0; i < 10; i++) {
+    const a = i / 10 * Math.PI * 2;
+    B.add(new THREE.SphereGeometry(0.03, 8, 6), M.tbAmber, mtx(x + Math.cos(a) * 0.78, 0.48, z + Math.sin(a) * 0.78));
+  }
+  tbPanels(B, -0.4, 4.35, 0.02, 2.48, 1.96, M.tbWallP);
+  tbBox(B, 0.55, 0.92, 1.15, 1.72, 2.0, 2.04, M.tbNotice);
+  tbBox(B, 1.05, 1.38, 0.85, 1.42, 2.0, 2.04, M.tbNotice);
+  tbBox(B, 3.55, 4.15, 0, 2.65, 4.35, 5.15, M.tbWallP);
+  tbBox(B, 4.12, 4.2, 1.3, 2.15, 4.55, 4.7, M.tbDuct);
+  for (let i = 0; i < 5; i++) tbBox(B, -2.4, 4.4, 2.52, 2.64, 2.3 + i * 1.05, 2.4 + i * 1.05, M.tbBlack);
+  colCirc(x, z, 1.28, 'tub');
+  PL.tbPurp = [x - 0.2, 2.15, z + 0.4]; halo(x, 2.2, z, 1.5, [0.62, 0.28, 1], 2); pool(x, z, 2.4, 0.4, 2);
+  PL.tbRed = [-1.9, 1.15, 6.5]; halo(-1.9, 0.7, 6.3, 1.1, [1, 0.12, 0.14], 3);
+}
+function tbBench(B, x, z, w, d, ry) {
+  const P = kitP(B, x, 0, z, ry || 0), M = MATS;
+  P(boxG(w, 0.38, 0.08), M.tbWood, 0, 0.22, 0.02);
+  P(roundBoxG(w, 0.1, d, 0.025, 2), M.tbLeather, 0, 0.46, 0);
+  P(roundBoxG(w, 0.62, 0.1, 0.03, 2), M.tbLeather, 0, 0.82, -d / 2 + 0.06);
+  P(roundBoxG(0.1, 0.42, d, 0.02, 2), M.tbLeather, -w / 2 + 0.05, 0.66, 0);
+  P(roundBoxG(0.1, 0.42, d, 0.02, 2), M.tbLeather, w / 2 - 0.05, 0.66, 0);
+  aoBlob(x, z, Math.max(w, d) * 0.42, Math.min(w, d) * 0.4, 0.32, ry || 0);
+  const hw = Math.abs(Math.cos(ry || 0)) * w / 2 + Math.abs(Math.sin(ry || 0)) * d / 2;
+  const hd = Math.abs(Math.sin(ry || 0)) * w / 2 + Math.abs(Math.cos(ry || 0)) * d / 2;
+  colRect(x, z, hw * 0.9, hd * 0.9, 0, 'bench');
+}
+function tbSquare(B, x, z, w, d) {
+  const M = MATS;
+  tbBox(B, x - w / 2, x + w / 2, 0.6, 0.645, z - d / 2, z + d / 2, M.tbWood);
+  tbBox(B, x - 0.035, x + 0.035, 0.04, 0.6, z - 0.035, z + 0.035, M.tbBlack);
+  B.add(boxG(0.2, 0.01, 0.14), M.tbPad, mtx(x, 0.66, z));
+  colCirc(x, z, Math.max(w, d) * 0.42, 'table');
 }
 function tbBar(B) {
   const M = MATS;
-  tbBox(B, -9.85, -9.55, 0.35, 2.45, 2.3, 7.5, M.tbNeon);
-  addRod(B, M.tbDuct, [-7.6, 2.52, 2.15], [-7.6, 2.52, 7.7], 0.16, 12);
-  addRod(B, M.tbMetal, [-8.15, 2.58, 2.3], [-8.15, 2.58, 7.6], 0.05, 8);
-  const bench = (x, z, w, d, ry) => {
-    const P = kitP(B, x, 0, z, ry || 0);
-    P(roundBoxG(w, 0.12, d, 0.03, 2), M.tbLeather, 0, 0.46, 0);
-    P(roundBoxG(w, 0.55, 0.1, 0.03, 2), M.tbLeather, 0, 0.78, -d / 2 + 0.05);
-    P(boxG(w, 0.42, 0.08), M.tbWood, 0, 0.24, 0);
-    aoBlob(x, z, w * 0.45, d * 0.4, 0.4, ry || 0);
-    colRect(x, z, w * 0.48, d * 0.42, ry || 0, 'bench');
-  };
-  bench(-6.3, 2.45, 3.2, 0.55, 0);
-  bench(-8.7, 5.1, 0.55, 2.4, Math.PI / 2);
-  bench(-5.1, 6.55, 2.6, 0.55, Math.PI);
-  kitRoundTable(B, -6.2, 3.7, 0.42, 0.62, M.tbWood);
-  kitRoundTable(B, -7.5, 5.6, 0.38, 0.62, M.tbWood);
-  B.add(boxG(0.22, 0.012, 0.16), M.tbPad, mtx(-6.2, 0.64, 3.7));
-  B.add(boxG(0.22, 0.012, 0.16), M.tbPad, mtx(-7.5, 0.64, 5.6));
-  B.add(cylG(0.16, 0.16, 0.03, 16), M.tbMetal, mtx(-6.6, 2.15, 7.72));
-  PL.tbBlue = [-7.2, 2.2, 4.8]; halo(-9.2, 1.6, 4.9, 1.6, [0.25, 0.45, 1], 2);
+  tbBox(B, -9.92, -9.62, 0.15, 2.55, 2.15, 7.65, M.tbNeon);
+  addRod(B, M.tbDuct, [-8.15, 2.48, 2.2], [-8.15, 2.48, 7.65], 0.18, 14);
+  addRod(B, M.tbMetal, [-8.55, 2.55, 2.3], [-8.55, 2.55, 7.55], 0.045, 8);
+  addRod(B, M.tbMetal, [-7.7, 2.42, 2.4], [-7.7, 2.42, 7.5], 0.03, 8);
+  tbBench(B, -7.35, 4.85, 3.1, 0.62, -Math.PI / 2);
+  tbBench(B, -6.15, 2.55, 2.2, 0.52, 0);
+  for (let i = 0; i < 3; i++) {
+    const x = -8.15 + i * 1.4;
+    tbBench(B, x, 7.2, 1.15, 0.55, Math.PI);
+    tbSquare(B, x, 6.4, 0.7, 0.52);
+  }
+  tbBox(B, -8.85, -7.2, 0.62, 0.66, 2.4, 3.2, M.tbWood);
+  tbBox(B, -8.15, -8.11, 0.08, 0.62, 2.6, 2.64, M.tbBlack);
+  tbBox(B, -8.15, -8.11, 0.08, 0.62, 3.0, 3.04, M.tbBlack);
+  tbBox(B, -5.5, -5.1, 1.7, 2.1, 7.74, 7.8, M.tbBlack);
+  tbBox(B, -4.65, -4.22, 1.5, 2.12, 7.74, 7.8, M.tbWood);
+  tbBox(B, -4.05, -3.62, 1.32, 1.92, 7.74, 7.8, M.tbWood);
+  PL.tbBlue = [-8.4, 2.05, 4.9]; halo(-9.5, 1.55, 4.8, 1.7, [0.22, 0.42, 1], 2);
 }
 function tbLockers(B) {
   const M = MATS;
-  for (let col = 0; col < 7; col++) for (let row = 0; row < 3; row++) {
-    const x = 5.15 + col * 0.62, y = 0.12 + row * 0.72;
-    tbBox(B, x, x + 0.56, y, y + 0.66, 7.35, 7.72, M.tbMetal);
-    tbBox(B, x + 0.46, x + 0.5, y + 0.28, y + 0.36, 7.28, 7.36, M.tbBlack);
+  const bank = (x0, z, face) => {
+    for (let col = 0; col < 6; col++) for (let row = 0; row < 4; row++) {
+      const x = x0 + col * 0.48, y = 0.08 + row * 0.58;
+      const z0 = face > 0 ? z : z - 0.32, z1 = face > 0 ? z + 0.32 : z;
+      tbBox(B, x, x + 0.44, y, y + 0.54, z0, z1, M.tbMetal);
+      tbBox(B, x + 0.36, x + 0.4, y + 0.24, y + 0.3, face > 0 ? z0 - 0.02 : z1, face > 0 ? z0 : z1 + 0.02, M.tbBlack);
+    }
+  };
+  bank(5.2, 7.35, 1);
+  for (let row = 0; row < 4; row++) for (let i = 0; i < 5; i++) {
+    const y = 0.08 + row * 0.58, z = 2.3 + i * 0.7;
+    tbBox(B, 9.45, 9.78, y, y + 0.54, z, z + 0.6, M.tbMetal);
   }
-  colRect(6.9, 7.5, 2.3, 0.28, 0, 'lockers');
-  PL.tbWarm = [7.2, 2.3, 4.6]; halo(7.2, 2.2, 4.8, 1.1, [1, 0.72, 0.45], 0);
+  tbBox(B, 6.3, 8.4, 0.4, 0.48, 4.3, 6.5, M.tbWood);
+  for (let i = 0; i < 5; i++) B.add(boxG(0.32, 0.07, 0.2), M.tbTowel, mtx(6.6 + (i % 3) * 0.28, 1.15 + Math.floor(i / 3) * 0.08, 2.55));
+  tbBox(B, 5.7, 7.5, 0.92, 1.08, 2.2, 2.95, M.tbBlack);
+  tbBox(B, 5.8, 7.4, 1.08, 1.14, 2.28, 2.88, M.tbWood);
+  colRect(6.6, 7.52, 1.6, 0.22, 0, 'lockers');
+  colRect(9.6, 4.2, 0.22, 2.0, 0, 'lockers');
+  colRect(6.6, 2.55, 0.95, 0.42, 0, 'desk');
+  PL.tbWarm = [7.1, 2.25, 4.4]; halo(7.1, 2.15, 4.5, 1.2, [1, 0.72, 0.45], 0);
 }
 function tbSauna(B) {
   const M = MATS;
-  tbBox(B, -9.7, -3.5, 0, 2.2, -4.95, -4.75, M.tbWood);
-  tbBox(B, -9.75, -3.55, 0, 2.2, 1.55, 1.75, M.tbWood);
-  tbBox(B, -9.7, -3.6, 0.42, 0.58, -4.7, -0.3, M.tbWood);
-  tbBox(B, -9.7, -3.6, 0.92, 1.08, -4.7, -1.5, M.tbWood);
-  tbBox(B, -9.55, -9.15, 0.15, 0.85, -4.5, -3.7, M.tbMetal);
-  B.add(new THREE.SphereGeometry(0.08, 8, 6), M.tbAmber, mtx(-9.35, 0.95, -4.1));
-  colRect(-6.6, -0.9, 2.8, 0.35, 0, 'sauna bench');
-  PL.tbHeat = [-7.2, 2.15, -1.6]; halo(-9.3, 0.9, -4.1, 0.45, [1, 0.55, 0.2], 0);
+  tbBox(B, -9.75, -3.45, 0.05, 2.35, -4.95, -4.78, M.tbCedar);
+  tbBox(B, -9.8, -3.5, 0.05, 2.35, 1.5, 1.68, M.tbCedar);
+  tbBox(B, -9.8, -9.62, 0.05, 2.35, -4.8, 1.5, M.tbCedar);
+  for (let i = 0; i < 8; i++) tbBox(B, -9.55, -3.7, 0.38 + (i % 2) * 0.02, 0.46, -4.5 + i * 0.7, -4.35 + i * 0.7, M.tbDeck);
+  tbBox(B, -9.65, -3.7, 0.46, 0.58, -4.55, -0.4, M.tbCedar);
+  tbBox(B, -9.65, -4.3, 0.58, 1.15, -4.55, -3.3, M.tbCedar);
+  tbBox(B, -9.65, -4.3, 1.15, 1.28, -4.55, -2.2, M.tbCedar);
+  tbBox(B, -4.15, -3.55, 0.2, 0.95, -4.3, -3.35, M.tbBlack);
+  for (let i = 0; i < 7; i++) B.add(new THREE.SphereGeometry(0.07, 8, 6), M.tbWallP, mtx(-3.85, 1.02 + (i % 3) * 0.02, -3.8 + (i % 4) * 0.12));
+  B.add(cylG(0.11, 0.13, 0.16, 10), M.tbWood, mtx(-5.2, 0.66, -1.1));
+  colRect(-6.7, -2.4, 2.6, 0.7, 0, 'sauna bench');
+  PL.tbHeat = [-6.8, 2.1, -1.4]; halo(-3.85, 1.05, -3.8, 0.4, [1, 0.5, 0.18], 0);
 }
 function tbSteam(B) {
   const M = MATS;
-  tbBox(B, -2.9, -0.5, 0.2, 2.3, -1.05, -0.92, M.tbGlass);
-  tbBox(B, 1.7, 1.95, 0.2, 2.3, -1.05, -0.92, M.tbGlass);
-  for (const z of [-2.2, -3.3, -4.4]) {
-    const g = new THREE.PlaneGeometry(3.6, 2.1);
-    B.add(g, M.tbMist, mtx(-0.5, 1.3, z));
-  }
-  tbBox(B, -2.6, 1.5, 0.42, 0.52, -4.7, -2.4, M.tbFloorW);
+  tbBox(B, -2.95, -0.35, 0.05, 2.35, -1.08, -0.98, M.tbMetal);
+  tbBox(B, 1.55, 1.95, 0.05, 2.35, -1.08, -0.98, M.tbMetal);
+  tbBox(B, -0.35, 1.55, 2.05, 2.35, -1.08, -0.96, M.tbMetal);
+  tbBox(B, -0.28, 1.48, 0.15, 2.0, -1.02, -0.96, M.tbGlass);
+  tbBox(B, -2.7, 1.6, 0.42, 0.52, -4.85, -3.5, M.tbTile);
+  tbBox(B, -2.85, -2.15, 0.42, 0.52, -4.7, -1.4, M.tbTile);
+  tbBox(B, 1.15, 1.8, 0.42, 0.52, -4.7, -1.4, M.tbTile);
+  for (const z of [-2.4, -3.8]) B.add(new THREE.PlaneGeometry(3.2, 1.8), M.tbMist, mtx(-0.4, 1.2, z));
 }
 function tbShowers(B) {
   const M = MATS;
-  for (let i = 0; i < 3; i++) {
-    const x = 2.55 + i * 1.45;
-    tbBox(B, x, x + 0.08, 0, 2.1, -4.6, -1.5, M.tbWallP);
-    B.add(cylG(0.08, 0.08, 0.02, 10), M.tbDuct, mtx(x + 0.55, 2.35, -3.1));
-    tbBox(B, x + 0.35, x + 0.75, 0.02, 0.08, -3.45, -2.75, M.tbFloorW);
+  for (let i = 0; i < 4; i++) {
+    const x = 2.4 + i * 1.1;
+    tbBox(B, x, x + 0.06, 0, 2.05, -4.7, -1.45, M.tbTile);
+    B.add(cylG(0.07, 0.07, 0.015, 10), M.tbDuct, mtx(x + 0.48, 2.28, -3.05));
+    tbBox(B, x + 0.42, x + 0.5, 1.7, 1.86, -3.15, -2.95, M.tbMetal);
+    tbBox(B, x + 0.2, x + 0.75, 0.02, 0.07, -3.4, -2.6, M.tbFloorW);
   }
 }
 function tbCabins(B) {
@@ -218,10 +277,12 @@ function tbCabins(B) {
   const bands = [[-5.05, -3.35], [-3.35, -1.65], [-1.65, 0.05], [0.05, 1.7]];
   bands.forEach((b, i) => {
     if (i) tbWallZ(B, b[0], 8.55, 11.2, [], M.tbWall);
-    tbBox(B, 8.9, 10.9, 0.4, 0.52, b[0] + 0.35, b[1] - 0.25, M.tbLeather);
-    const px = 9.9, pz = (b[0] + b[1]) / 2;
-    B.add(kitPillowG(0.55, 0.34, 0.08), M.tbTowel, mtx(px, 0.58, pz));
-    aoBlob(px, pz, 0.7, 0.4, 0.25);
+    tbBox(B, 8.9, 10.95, 0.42, 0.62, b[0] + 0.28, b[1] - 0.22, M.tbLeather);
+    const px = 9.85, pz = (b[0] + b[1]) / 2 + 0.15;
+    B.add(kitPillowG(0.42, 0.28, 0.1), M.tbTowel, mtx(px - 0.55, 0.72, pz));
+    B.add(boxG(0.45, 0.06, 0.28), M.tbTowel, mtx(px + 0.35, 0.68, pz - 0.15));
+    tbBox(B, 10.95, 11.05, 0.7, 1.35, pz - 0.22, pz + 0.22, M.tbMetal);
+    aoBlob(px, pz, 0.8, 0.45, 0.22);
   });
 }
 function tbSouth(B) {
@@ -242,9 +303,9 @@ function tbSouth(B) {
 function tbShell() {
   const B = SB, M = MATS;
   tbRoom(B, -10, -3.15, 1.85, 8.0, M.tbFloorD);
-  tbRoom(B, -3.15, 4.7, 1.85, 8.0, M.tbFloorW);
+  tbRoom(B, -3.15, 4.7, 1.85, 8.0, M.tbTread);
   tbRoom(B, 4.7, 10.05, 1.85, 8.0, M.tbFloorD);
-  tbRoom(B, -10, -3.15, -5.15, 1.85, M.tbWood);
+  tbRoom(B, -10, -3.15, -5.15, 1.85, M.tbCedar);
   tbRoom(B, -3.15, 2.1, -5.15, 1.85, M.tbFloorW);
   tbRoom(B, 2.1, 7.2, -5.15, 1.85, M.tbFloorW);
   tbRoom(B, 7.2, 11.35, -5.15, 1.85, M.tbFloorD);
