@@ -1,0 +1,41 @@
+name: Palm Court round 2 diagnostics
+on:
+  push:
+    branches: [qa-palm-court-round2]
+permissions:
+  contents: read
+jobs:
+  geometry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          python -m pip install -q playwright==1.57.0 pillow numpy
+          python -m playwright install --with-deps chromium --only-shell
+      - run: bash tools/build.sh
+      - name: Run place geometry diagnostics
+        shell: bash
+        run: |
+          mkdir -p diagnostics
+          set +e
+          python tools/zfight.py conservatory > diagnostics/zfight.txt 2>&1
+          z=$?
+          python tools/preflight.py conservatory --out diagnostics/preflight > diagnostics/preflight.txt 2>&1
+          p=$?
+          python tools/seatprobe.py conservatory > diagnostics/seatprobe.txt 2>&1
+          s=$?
+          PLACE=conservatory python test.py checks > diagnostics/checks.txt 2>&1
+          c=$?
+          printf 'zfight exit=%s\npreflight exit=%s\nseatprobe exit=%s\nchecks exit=%s\n' "$z" "$p" "$s" "$c" | tee diagnostics/exit-status.txt
+          cat diagnostics/exit-status.txt >> "$GITHUB_STEP_SUMMARY"
+          echo 'Diagnostic exit codes are not a visual or geometry pass verdict. Review reports and evidence.' >> "$GITHUB_STEP_SUMMARY"
+          test "$z$p$s$c" = 0000
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: palm-court-round2-diagnostics
+          path: diagnostics/
