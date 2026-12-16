@@ -17,7 +17,7 @@ JS = r"""async ([spot, HOUR]) => {
   const std = [...M].filter(m => m.isMeshStandardMaterial);
   const swap = (key, val) => { const old = std.map(m => m[key]); std.forEach(m => { m[key] = val; m.needsUpdate = true; }); return () => std.forEach((m, i) => { m[key] = old[i]; m.needsUpdate = true; }); };
   const out = []; const base = time(); out.push(['base', base]);
-  const T = (name, f) => { const undo = f(); const t = time(); undo(); out.push([name, t]); };
+  const T = (name, f) => { let undo = () => {}; try { undo = f(); const t = time(); undo(); out.push([name, t]); } catch (e) { try { undo(); } catch (e2) { } out.push([name + ' (failed)', NaN]); } };
   T('no env map', () => swap('envMap', null));
   T('no normal maps', () => swap('normalMap', null));
   T('no roughness maps', () => swap('roughnessMap', null));
@@ -28,6 +28,12 @@ JS = r"""async ([spot, HOUR]) => {
   T('no custom code', () => { const old = std.map(m => [m.onBeforeCompile, m.customProgramCacheKey]); std.forEach(m => { m.onBeforeCompile = () => {}; m.customProgramCacheKey = () => 'plain' ; m.needsUpdate = true; }); return () => std.forEach((m, i) => { m.onBeforeCompile = old[i][0]; m.customProgramCacheKey = old[i][1]; m.needsUpdate = true; }); });
   const flag = (k) => () => { window[k] = 1; window.__pk = k; std.forEach(m => m.needsUpdate = true); return () => { delete window[k]; window.__pk = ''; std.forEach(m => m.needsUpdate = true); }; };
   T('no rooms', flag('__noRooms')); T('no site maps', flag('__noSite')); T('no haze', flag('__noHaze')); T('no spec AA', flag('__noSpecAA')); T('no place code', flag('__noPlace'));
+  T('no transparent', () => { const L = []; scene.traverse(o => { if (o.visible && o.material && !Array.isArray(o.material) && o.material.transparent) { L.push(o); o.visible = false; } }); return () => L.forEach(o => o.visible = true); });
+  T('no tone map + grade', () => { const tm = renderer.toneMapping; renderer.toneMapping = THREE.NoToneMapping; [...M].forEach(m => m.needsUpdate = true); return () => { renderer.toneMapping = tm; [...M].forEach(m => m.needsUpdate = true); }; });
+  { // a depth-only pass first, then the scene shades only the surfaces that show (measures overdraw)
+    const dm = new THREE.MeshBasicMaterial({ colorWrite: false }); const t0 = performance.now(); const t = []; for (let i = 0; i < 5; i++) { const a = performance.now(); renderer.setRenderTarget(null); renderer.clear();
+      scene.overrideMaterial = dm; const ac = renderer.autoClear; renderer.autoClear = false; renderer.render(scene, camera); scene.overrideMaterial = null; renderer.render(scene, camera); renderer.autoClear = ac; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); t.push(performance.now() - a); }
+    t.sort((a, b) => a - b); out.push(['depth prepass', t[2]]); }
   T('basic materials', () => { const L = []; scene.traverse(o => { if (o.isMesh && o.material && o.material.isMeshStandardMaterial) { L.push([o, o.material]); const b = new THREE.MeshBasicMaterial({ color: o.material.color, map: o.material.map }); o.material = b; } }); return () => L.forEach(([o, m]) => o.material = m); });
   return out;
 }"""
