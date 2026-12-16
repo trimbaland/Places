@@ -25,13 +25,15 @@ function mdEnvPost(el, sd, dt) {
   U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con;
   hemi.color.r += 0.02 * night; hemi.color.g += 0.012 * night; hemi.groundColor.r += 0.03 * night;
   renderer.toneMappingExposure *= LK.ex;
-  U.uHazeDen.value = 0.00011 * (1 + night * 1.4);
+  U.uHazeDen.value = 0.00008 * (1 + night * 1.4);
   const M = MATS, td = ENV.tdn || 0;
   const lamps = sstep(3.5, -3, el) * (1 - 0.35 * td);
   const glow = sstep(-0.4, -8, el) * (1 - 0.22 * td);
   if (MD.uNight) MD.uNight.value = glow;
   const flood = sstep(5, -3, el) * (1 - 0.1 * td);
   if (MD.uFlood) MD.uFlood.value = flood;
+  if (MD.uGold) MD.uGold.value = sstep(14, 4, el) * (1 - sstep(-1, -5, el)) * (1 - 0.3 * (ENV.cloud || 0));
+  for (const k of ['mdPlaneA', 'mdPlaneB', 'mdCypressC', 'mdOliveC']) if (M[k]) M[k].emissiveIntensity = 0.32 * (1 - glow);
   if (M.mdLit) M.mdLit.emissiveIntensity = 0.0 + 0.13 * flood;
   if (M.mdDome) M.mdDome.emissiveIntensity = 0.0 + 0.45 * flood;
   if (M.mdHeat) M.mdHeat.emissiveIntensity = 0.05 + 1.6 * Math.max(sstep(5, -2, el), glow) * (1 - 0.5 * td);

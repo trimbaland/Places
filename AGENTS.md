@@ -85,6 +85,29 @@ like a real, lived-in, expensive place at the time of day and weather it opens i
 The standard to match is Claude's places: the Eiffel suite, the Grand Riad, the Lagoon Villa, Venice, Zermatt. Before you
 build, render two of them (`tools/review_place.py eiffel --no-budget`) and keep their sheets open beside yours.
 
+## Division of labour (from 16 Dec 2026): you build the structure, Claude does the final look
+The Madrid rooftop showed what outside agents reliably deliver and what they don't. After two rounds of review the structure
+was sound (layout, spots, sound, budget, no z-fighting) and the **look was still a low-poly game level**: one flat orange
+photo tile for the palace, lollipop trees, flat gravel, blobby furniture. Claude then took it over, and the step from
+"acceptable" to "New York level" came almost entirely from **photographic reference**, not from more geometry. So:
+- **You deliver, to the standard above:** the plan and scale of the place, a complete `defineLoc`, real spots at real eye
+  heights, walkable area and colliders, the lighting and time-of-day setup, the sound design, turn-down, the budget plan and
+  a passing `budget.py`, and clean geometry (no z-fighting, no inside-out faces, nothing in doorways). Give every surface a
+  **named material that is easy to swap** (`mdPalace`, `mdFloor`, `mdCushion` ...) and keep landmarks as one object each.
+- **Claude does the final polish pass:** surface realism and colour from Ollie's reference images, landmark façades as
+  keyed photo elevations, tree and plant cut-outs, furniture modelling at arm's length, night lighting, the grade.
+  Do not burn rounds trying to make surfaces photographic from flat colours and tiny tiles: say what you can't do.
+- **Ask Ollie for references before you build anything, in your first reply** (with the texture list): (1) a hero view at
+  golden hour and the same at night, from the seat, in the place's own weather; (2) a straight-on **elevation** of any
+  landmark that fills the view (a palace, a cathedral, a tower), evenly lit, no perspective; (3) a close view of the
+  furniture and surfaces; (4) planting as cut-outs on white (trees, cypress, olive, lavender); and the usual 3x3 texture
+  sheets. Use his images as your colour and composition target and say which one each viewpoint matches.
+- **Handover:** end `<ID>_HANDOVER.md` with a "Claude polish list": the views that are still weak and what reference
+  would fix each. Do not claim a view is finished that you haven't compared against a reference.
+- **Landmarks:** a keyed photo elevation on one card (sky transparent, a normal map baked from its luminance, a window
+  mask for night) beats any tiled texture and costs one draw; see `tools/tex/md_extra.py` and the Madrid notes in
+  `CLAUDE.md`. Trees: crossed cut-out cards from a photo, never spheres or icospheres.
+
 ## Done means all of these, with evidence (no exceptions)
 1. **Rendered by the real app.** Push to your `lab-place-<id>` branch; the "Place review" GitHub workflow builds the app
    and renders every viewpoint ahead, behind and looking down, at afternoon, sunset and night, in a real browser

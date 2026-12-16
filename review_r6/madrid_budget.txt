@@ -1,0 +1,10 @@
+reference aurora: 1708 ms SwiftShader = 1.35 budgets (its heaviest view)
+
+madrid: point lights 2
+  md-arrive      0.84 budgets ( 11.7 ms)  tris   169182  calls   66  ok
+  md-view        0.80 budgets ( 11.1 ms)  tris   165358  calls   62  ok
+  md-table       0.98 budgets ( 13.7 ms)  tris   169170  calls   65  ok
+  md-corner      0.58 budgets (  8.1 ms)  tris   168214  calls   63  ok
+  md-lounge      0.82 budgets ( 11.4 ms)  tris   165382  calls   64  ok
+  PASS  (worst 0.98)
+done

@@ -151,6 +151,18 @@ function mdBlob(r, seed, sy) {
 }
 function mdTree(B, x, z, s, seed, cyp) {
   const y = MD.ST + 0.03, R = mdRand(seed);
+  const cardM = cyp ? MATS.mdCypressC : (seed % 2 ? MATS.mdPlaneA : MATS.mdPlaneB);
+  if (!cardM) return mdTreeOld(B, x, z, s, seed, cyp);
+  // two crossed cut-out cards, one turned to the terrace: the photo of a plane tree (or a cypress) is the whole tree
+  const h = cyp ? 6.2 * s + 2 : 8.8 * s, w = cyp ? h * 0.36 : h * 1.02, u0 = cyp ? 0.33 : 0, u1 = cyp ? 0.66 : 1;
+  const face = Math.atan2(-x, -z) + (R() - 0.5) * 0.5;
+  for (let k = 0; k < 2; k++) {
+    const g = new THREE.PlaneGeometry(w, h), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, u0 + uv.getX(i) * (u1 - u0));
+    g.translate(0, h / 2, 0); B.add(g, cardM, mtx(x + (k ? 0.04 : 0), y, z, 0, face + k * Math.PI / 2, 0));
+  }
+}
+function mdTreeOld(B, x, z, s, seed, cyp) {
+  const y = MD.ST + 0.03, R = mdRand(seed);
   if (cyp) {
     // clipped cypress: a tall dark flame
     B.add(mdBlob(1.25 * s, seed, 3.6), MATS.mdLeaf3, mtx(x, y + 4.6 * s, z));
@@ -257,6 +269,14 @@ function mdDormer(B, x, y, z) {
   mdPrism(B, x - 0.85, x + 0.85, y + 1.7, z, z + 0.7, 0.55, MATS.mdLit);
 }
 function mdPalace(B) {
+  const P = MP, y0 = MD.ST, W = P.x1 - P.x0, Hh = W * 683 / 2048, M = MATS.mdPalaceP;
+  if (!M) return mdPalaceOld(B);
+  // Ollie's elevation, one image across the whole front (ground line 1.0 m above the card's foot, balustrade at 27.8 m). A shallow box behind it
+  // keeps the back of the card out of sight and the sky out of its windows.
+  mdSheet(B, P.x0, P.x1, y0 - 1.0, y0 - 1.0 + Hh, P.zf + 0.1, M);
+  mdBox(P.x0, P.x1, y0, y0 + 27.6, P.zb, P.zf - 0.05, MATS.mdLit, B);
+}
+function mdPalaceOld(B) {
   const P = MP, y0 = MD.ST, yt = y0 + P.H, G = MATS.mdPalaceG, Z = MATS.mdZinc, L = MATS.mdLit;
   const pw = 16, y4 = yt + 4;
   mdWing(B, P.x0 + pw, P.x1 - pw, P.zf, P.zb, y0, yt, G, true, true);
@@ -293,6 +313,7 @@ function mdCathedral(B) {
     mdBox(tx + 4.93, tx + 5.07, y0 + 49, y0 + 51.4, cz + 12.93, cz + 13.07, L, B);
     mdBox(tx + 4.55, tx + 5.45, y0 + 50.1, y0 + 50.25, cz + 12.93, cz + 13.07, L, B);
   }
+  for (let i = 0; i < 7; i++) { const wx = cx - 18 + i * 6; mdBox(wx - 0.7, wx + 0.7, y0 + 9, y0 + 16, cz + 19.02, cz + 19.14, MATS.mdGlow, B); mdBox(wx - 0.9, wx + 0.9, y0 + 16, y0 + 16.5, cz + 19.02, cz + 19.2, MATS.mdLit, B); }
   // the front: a portico of six columns under a pediment, a rose window above, steps below
   const fz = cz + 19;
   for (let i = 0; i < 6; i++) B.add(cylG(0.7, 0.78, 12, 14), L, mtx(cx - 7 + i * 2.8, y0 + 7.6, fz + 3.4));

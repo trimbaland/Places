@@ -1,0 +1,179 @@
+{
+ "out": "/home/claude/places/src/124_md_tex2_data.js",
+ "var": "MD_TEXP2",
+ "title": "124 MADRID PHOTO TILES, SECOND ROUND (Ollie's references 16 Dec: stone sheet, terrace materials, planting cut-outs; the palace elevation is keyed by md_extra.py)",
+ "sheets": [
+  {
+   "file": "/mnt/user-data/attachments/c46e3f59-671b-5caf-bfe2-3869e78f7958/78001932-image.png",
+   "inset": 10,
+   "tiles": [
+    "granite",
+    "limeA",
+    "pilaster",
+    "winS",
+    "balusP",
+    "slate",
+    "frWin",
+    "dome",
+    "travP"
+   ]
+  },
+  {
+   "file": "/mnt/user-data/attachments/c46e3f59-671b-5caf-bfe2-3869e78f7958/245b3bd4-image.png",
+   "inset": 10,
+   "tiles": [
+    "boucle",
+    "knit",
+    "jute",
+    "canvasL",
+    "rattan",
+    "brassB",
+    "terraP",
+    "travT",
+    "gravelP"
+   ]
+  },
+  {
+   "file": "/mnt/user-data/attachments/c46e3f59-671b-5caf-bfe2-3869e78f7958/25095cb8-image.png",
+   "inset": 6,
+   "tiles": [
+    "planeA",
+    "planeB",
+    "cypressP",
+    "oliveP",
+    "lavP",
+    "geraP",
+    "hedgeP",
+    "jasP",
+    "hydrP"
+   ]
+  }
+ ],
+ "tiles": {
+  "granite": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "limeA": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "pilaster": {
+   "mode": "rawonly"
+  },
+  "winS": {
+   "mode": "rawonly"
+  },
+  "balusP": {
+   "mode": "rawonly"
+  },
+  "slate": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "frWin": {
+   "mode": "rawonly"
+  },
+  "dome": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "travP": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "boucle": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "knit": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "jute": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "canvasL": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "rattan": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "brassB": {
+   "mode": "seamless",
+   "size": 256,
+   "q": 78
+  },
+  "terraP": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "travT": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "gravelP": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "planeA": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.05,
+   "minhole": 40
+  },
+  "planeB": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.05,
+   "minhole": 40
+  },
+  "cypressP": {
+   "mode": "cutout",
+   "size": 384,
+   "tol": 0.05
+  },
+  "oliveP": {
+   "mode": "cutout",
+   "size": 512,
+   "tol": 0.05,
+   "minhole": 40
+  },
+  "lavP": {
+   "mode": "rawonly"
+  },
+  "geraP": {
+   "mode": "rawonly"
+  },
+  "hedgeP": {
+   "mode": "rawonly"
+  },
+  "jasP": {
+   "mode": "rawonly"
+  },
+  "hydrP": {
+   "mode": "rawonly"
+  }
+ },
+ "extra": {
+  "palace": "/tmp/mdtex/x/x_palace.webp",
+  "palaceN": "/tmp/mdtex/x/x_palaceN.webp",
+  "palaceW": "/tmp/mdtex/x/x_palaceW.webp"
+ }
+}
