@@ -3,7 +3,7 @@
 import glob, os, re, json, hashlib, shutil, sys, base64
 sys.path.insert(0, 'tools'); from jsdecl import top_level
 # Places that are built but kept out of the picker unless "Show draft places" is on (Ollie isn't happy with them yet).
-DRAFTS = ['bangkok', 'portocervo']
+DRAFTS = ['bangkok', 'portocervo', 'madrid']
 # The picker's collections (v56): each place sits in one ('sea', 'winter', 'city' or 'grand'; labels in PLACE_GROUPS, 13).
 # A new place must be added here too, and given a thumbnail: python3 tools/thumbs.py <id> writes thumbs/<id>.webp (built into
 # dist/thumbs.<hash>.js; publish it with the place files).
