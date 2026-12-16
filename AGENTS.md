@@ -6,10 +6,11 @@ Ollie, and the mistakes that have kept coming back in your places (SS Aurora, th
 "Mistakes that keep coming back" whenever Ollie or Claude finds a new one.
 
 ## Requesting texture sheets from Ollie
-When a place needs photo textures, ask Ollie for them in this exact format (one message, square images, no labels on the images themselves). Copy the structure below and fill in the materials for the place. Do not invent flat colours or tiny canvases instead.
+When a place needs photo textures, ask Ollie for them in this exact format. Present the whole request as a single copy-paste code block so he can select and copy it in one go. Do not invent flat colours or tiny canvases instead.
 
-Example request (from the New York penthouse):
+Example request (from the New York penthouse) — put this in a code block:
 
+```
 Make these 3 images
 
 Square image: a 3×3 grid of nine equal square texture swatches separated by thin white gutters. No text, numbers or labels. Each swatch is a flat, evenly lit, straight-on photograph that fills its square edge to edge, seamlessly tileable, with no perspective, shadows, vignette or objects. Materials for a luxury New York penthouse suite, in order left to right, top to bottom:
@@ -47,8 +48,9 @@ Square image: a 3×3 grid of nine equal square swatches separated by thin white 
 7. 1960s white stone grid office facade, deep square windows
 8. Weathered grey-green copper patina sheet
 9. Flat New York rooftop seen from directly above: grey-white membrane, tar patches, small vents
+```
 
-Use the same structure for every new place. List 9 swatches per image, left-to-right, top-to-bottom. One image for near materials, one for secondary/outdoor, one for far city or special cut-outs as needed.
+Use the same structure for every new place. List 9 swatches per image, left-to-right, top-to-bottom. One image for near materials, one for secondary/outdoor, one for far city or special cut-outs as needed. Always wrap the full request in a code block.
 
 ## The bar
 Ollie views every place on his Android phone and in a Quest 3S. A place is ready when, from every viewpoint, it looks
