@@ -1,9 +1,33 @@
-# Building a place for Places: rules for ChatGPT (and any other agent)
+# Building a place for Places: rules for ChatGPT, Grok (and any other agent)
 
 Read this first, then `CLAUDE.md` ("What Ollie wants in every place", "Headset budget rules", "Gotchas", and the notes of
 the place nearest to yours). This file is the short version of what Claude does that makes a place good enough to show
-Ollie, and the mistakes that have kept coming back in your places (SS Aurora, the Palm Court). It is permanent: add to
-"Mistakes that keep coming back" whenever Ollie or Claude finds a new one.
+Ollie, and the mistakes that have kept coming back in outside-built places (SS Aurora and the Palm Court by ChatGPT, the
+Madrid rooftop by Grok). It is permanent: add to "Mistakes that keep coming back" whenever Ollie or Claude finds a new one.
+
+## Start here (every agent, every place)
+You do not have the context Claude has from earlier chats, so work from the repo, not from guesses.
+1. **Read `CLAUDE.md`'s headings, then these sections in full:** "What Ollie wants in every place", "Headset budget rules",
+   "Build and layout" (the module list and the New place recipe), "Gotchas that cost time before", "Testing". It is a
+   224 KB file: don't read it all and don't copy it; `grep -n '^## ' CLAUDE.md` lists the sections. Never read
+   `*_tex_data.js` or `*_photo_data.js` (megabytes of base64).
+2. **Open the place nearest to yours as your template, not a blank file.** Interiors/terraces: the Eiffel suite
+   (`src/86-90`), the Midtown Penthouse (`src/110-115`, a terrace over a city: the closest match for a rooftop), the Grand
+   Riad (`src/81-85`). Every finished place has at least four modules: textures, builders (shell, furniture), outside
+   scenery, and a last module with look, sound, spots and `defineLoc`. If your place has about 200 lines of code in total,
+   it is a sketch, not a place: the finished ones are 1,500 to 5,000 lines.
+3. **A `defineLoc` must be complete.** Copy the fields from `src/119_au_life.js` or `src/115_ny_life.js`: `lat`, `lon`,
+   `tz`, `bearing`, `doy`, `startHour`, `weather`, `rooms`, `site`, `nav`, `plan`, `spotIds` **and a `spots` function that
+   builds them**, `start`, `update`, `stages`, `envPost`, `plights`, `turnDown`, `timeChips`/`timeMap`/`xrTimes`/`duskRange`,
+   sound hooks, `walkable`, `surfaceY`. A place without real spots (a standing first spot, plus seats at real eye
+   heights) cannot be reviewed, toured or reached in the headset.
+4. **Build, then look, then fix.** `tools/build.sh`, then `python3 tools/review_place.py <id>` (see "Done means" below).
+   You may not describe a view you have not rendered.
+5. **Textures:** reuse `LIB_TEXP`/`EX_TEXP` and other places' tiles (a spec's `copy`) before asking Ollie for sheets, and
+   when you do ask, use the format in the next section.
+6. **Lights:** never create a light, or toggle `.visible`, after load (it recompiles every lit shader: a multi-second freeze
+   in the headset). Create all lights at build time and drive `intensity` from `envPost`. Declare them in `plights` so
+   the budget tool counts them.
 
 ## Requesting texture sheets from Ollie
 When a place needs photo textures, ask Ollie for them in this exact format. Present the whole request as a single copy-paste code block so he can select and copy it in one go. Do not invent flat colours or tiny canvases instead.
@@ -93,6 +117,23 @@ build, render two of them (`tools/review_place.py eiffel --no-budget`) and keep 
 - **Flat light.** Lamps must throw warm pools; there must be contrast between lit and unlit; night needs its own pass
   (turn-down, candles, moonlight). A place that is just darker at night is not done.
 - **Wrong scale.** Furniture too small or too far apart, tables out of reach, rails across the eye line. Check every seat.
+- **Furniture and plants built from single boxes** (Madrid, v1). A sofa is a seat, a back, two arms, cushions with a
+  crown, tapered legs and piping, not one box with a lighter box on top; a plant is real stems and leaves (`kitShrub`,
+  `kitBouquet`, `kitFlowers` in `18_kit.js`), not a green cuboid on a pot. Everything within reach is modelled; use the
+  kit's builders (cushions `kitPillowG`, lamps, chairs, round tables, flowers) before writing your own.
+- **A handover that says "ready" without evidence.** Madrid's handover said "ready for review and merge" while admitting
+  no budget run, no review sheets and no spots. "Ready" means the five items under "Done means". Otherwise write
+  "work in progress" and list what is missing.
+- **Inventing fields and function names.** Check every engine call and `defineLoc` key against a finished place (or grep
+  `src/01_core.js`, `13_*`, `15_*`). An unknown key is silently ignored, and the feature simply isn't there.
+- **Creating lights inside `envPost`** (see "Start here" 6).
+- **A city made of identical boxes.** A far view of 36 same-size boxes in a grid reads as a toy. Use photo bands and
+  panoramas for the far city (Ollie's façade tiles on `geBand`/`grBand`-style bands, as the Eiffel suite and Riad do),
+  plus a few hand-modelled landmarks (here the Royal Palace and the Almudena cathedral, with their real shapes), roofs
+  with chimneys and rooftop water tanks, and street life below.
+- **Walls, enclosure and sky.** A rooftop with a floor, a low parapet and a glass pane is not a rooftop yet: add the
+  building's own roof edge, the stair/lift housing, the neighbours' roofs at their real heights, the shade structure
+  (pergola, awning, umbrellas) and the sky with the engine's light (`LOC.rooms`/`autoAO`).
 - **Anything in "Mistakes that keep coming back" in `CLAUDE.md`** (z-fighting, inside-out faces, things through walls or
   in doorways, white fringes on cut-outs, tiled-looking floors, flat sprite plants close up, empty ground below views).
 
