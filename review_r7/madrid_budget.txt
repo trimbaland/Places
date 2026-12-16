@@ -1,0 +1,36 @@
+reference aurora: 1729 ms SwiftShader = 1.35 budgets (its heaviest view)
+
+madrid: point lights 2
+  md-arrive      0.86 budgets ( 12.0 ms)  tris   172900  calls   72  ok
+  md-view        0.88 budgets ( 12.2 ms)  tris   169076  calls   68  ok
+  md-table       0.94 budgets ( 13.1 ms)  tris   172888  calls   71  ok
+  md-corner      0.62 budgets (  8.7 ms)  tris   171932  calls   69  ok
+  md-lounge      0.81 budgets ( 11.2 ms)  tris   169100  calls   70  ok
+  PASS  (worst 0.94)
+  breakdown at md-table (0.99 budgets): budgets saved by hiding each material
+    +0.10  mdCushion                          MeshStandardMa   n1    tris   13194  static:mdCushion
+    +0.07  mdGround                           MeshStandardMa   n1    tris      12  static:mdGround
+    +0.05  mdPalaceF                          MeshStandardMa   n1    tris    1064  static:mdPalaceF
+    +0.04  mdLeaf                             MeshStandardMa   n1    tris    1548  static:mdLeaf
+    +0.04  kitLeafV                           MeshStandardMa   n1    tris   54388  static:kitLeafV
+    +0.03  mdRug                              MeshStandardMa   n1    tris      18  static:mdRug
+    +0.03  mdWood                             MeshStandardMa   n1    tris    3732  static:mdWood
+    +0.03  mdGlow                             MeshStandardMa   n1    tris     156  static:mdGlow
+    +0.03  mdCanvas                           MeshStandardMa   n1    tris     920  static:mdCanvas
+    +0.03  kitFlowerV                         MeshStandardMa   n1    tris   54414  static:kitFlowerV
+    +0.03  mdRattan                           MeshStandardMa   n1    tris    2880  static:mdRattan
+    +0.02  mdMetal                            MeshStandardMa   n1    tris    4672  static:mdMetal
+    +0.02  mdHeat                             MeshStandardMa   n1    tris    1008  static:mdHeat
+    +0.02  mdWool                             MeshStandardMa   n1    tris      36  static:mdWool
+    +0.02  mdClose                            MeshStandardMa   n1    tris    1110  static:mdClose
+    +0.02  mdLawn                             MeshStandardMa   n1    tris      60  static:mdLawn
+    +0.02  mdFloor                            MeshStandardMa   n1    tris      14  static:mdFloor
+    +0.02  mdRoof                             MeshStandardMa   n1    tris    1872  static:mdRoof
+    +0.02  mdStreet                           MeshStandardMa   n1    tris      12  static:mdStreet
+    +0.01  mdLeaf2                            MeshStandardMa   n1    tris     640  static:mdLeaf2
+    +0.01  mdOchre                            MeshStandardMa   n1    tris    1242  static:mdOchre
+    +0.01  mdBronze                           MeshStandardMa   n1    tris    1444  static:mdBronze
+    +0.01  mdCar                              MeshStandardMa   n5    tris     120  
+    +0.01  mdWater                            MeshStandardMa   n1    tris      96  static:mdWater
+  most triangles: kitFlowerV 54k, kitLeafV 54k, mdCushion 13k, mdBulb 5k, mdPot 4k, mdMetal 4k, mdWood 3k, mdStone 3k
+done

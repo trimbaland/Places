@@ -1,0 +1,13 @@
+{"out": "/home/claude/places/src/126_tb_tex_data.js", "var": "TB_TEXP", "title": "126 TROMBETA BATH PHOTO TILES (Ollie's three sheets, Dec 2026: diamond plate, riveted and brushed steel, mosaics, stone, pine, leather, rubber, neon, oak, carpet, wet slate, water, towel, scuffed steel, plaster)",
+ "sheets": [
+  {"file": "/mnt/user-data/uploads/2da4e6ca-image.png", "inset": 10, "tiles": ["diamond", "rivet", "brushed", "mosaicD", "stone", "pine", "perf", "leather", "rubber"]},
+  {"file": "/mnt/user-data/uploads/8a00505f-image.jpg", "inset": 10, "tiles": ["neon", "oak", null, null, "carpet", null, null, "water", "towel"]},
+  {"file": "/mnt/user-data/uploads/d0740625-image.jpg", "inset": 10, "tiles": [null, "terrazzo", null, null, "scuff", "pineV", "mosaicL", "plaster", null]}],
+ "tiles": {
+  "diamond": {"mode": "seamless", "flat": 0.4}, "rivet": {"mode": "seamless", "flat": 0.5}, "brushed": {"mode": "seamless", "flat": 0.6},
+  "mosaicD": {"mode": "seamless", "flat": 0.5}, "stone": {"mode": "seamless", "flat": 0.5}, "pine": {"mode": "seamless", "flat": 0.5},
+  "perf": {"mode": "seamless", "flat": 0.4}, "leather": {"mode": "seamless", "flat": 0.6}, "rubber": {"mode": "seamless", "flat": 0.5},
+  "neon": {"mode": "seamless", "flat": 0.2}, "oak": {"mode": "seamless", "flat": 0.5}, "carpet": {"mode": "seamless", "flat": 0.5},
+  "leatherG": {"mode": "seamless", "flat": 0.7}, "slate": {"mode": "seamless", "flat": 0.4}, "water": {"mode": "seamless", "flat": 0.3},
+  "towel": {"mode": "seamless", "flat": 0.5}, "terrazzo": {"mode": "seamless", "flat": 0.5}, "scuff": {"mode": "seamless", "flat": 0.5},
+  "pineV": {"mode": "seamless", "flat": 0.5}, "mosaicL": {"mode": "seamless", "flat": 0.5}, "plaster": {"mode": "seamless", "flat": 0.6}}}

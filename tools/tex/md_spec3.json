@@ -1,0 +1,80 @@
+{
+ "out": "/home/claude/places/src/125_md_tex3_data.js",
+ "var": "MD_TEXP3",
+ "title": "125 MADRID PHOTO TILES, THIRD ROUND (Grok's images, 16 Dec: brushed brass, chunky knit, limestone ashlar; plant cut-outs; the Almudena elevation keyed by md_extra.py, window mask hand-placed)",
+ "sheets": [
+  {
+   "file": "/tmp/mdtex3/brass2.jpg",
+   "inset": 0,
+   "boxes": [
+    [
+     0,
+     0,
+     1408,
+     1408
+    ]
+   ],
+   "tiles": [
+    "brassG"
+   ]
+  },
+  {
+   "file": "/tmp/mdtex3/knit2.jpg",
+   "inset": 0,
+   "boxes": [
+    [
+     0,
+     0,
+     1408,
+     1408
+    ]
+   ],
+   "tiles": [
+    "knitG"
+   ]
+  },
+  {
+   "file": "/tmp/mdtex3/limeB.png",
+   "inset": 0,
+   "boxes": [
+    [
+     0,
+     0,
+     1408,
+     1408
+    ]
+   ],
+   "tiles": [
+    "limeB"
+   ]
+  }
+ ],
+ "tiles": {
+  "brassG": {
+   "mode": "seamless",
+   "size": 384,
+   "q": 78
+  },
+  "knitG": {
+   "mode": "seamless",
+   "size": 512,
+   "q": 78
+  },
+  "limeB": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512,
+   "q": 80
+  }
+ },
+ "extra": {
+  "box": "/tmp/mdtex3/x_box.webp",
+  "lav": "/tmp/mdtex3/x_lav.webp",
+  "gera": "/tmp/mdtex3/x_gera.webp",
+  "rosem": "/tmp/mdtex3/x_rosem.webp",
+  "olive2": "/tmp/mdtex3/x_olive.webp",
+  "cath": "/tmp/mdtex3/x_cath.webp",
+  "cathN": "/tmp/mdtex3/x_cathN.webp",
+  "cathW": "/tmp/mdtex3/x_cathW.webp"
+ }
+}
