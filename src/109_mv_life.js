@@ -417,7 +417,7 @@ defineLoc({
   walkHint: 'Drag to look and tap the deck to walk. Tap the pendant, a lamp, the lanterns or the fans; tap the glass floor, the heron on the post, or the island for its drums.',
   groupNames: { string: 'Ceiling lights', lanterns: 'Lamps and candles', barlamps: 'Deck lanterns' }, sunsetLede: 'Sit in the sala with a coconut as the seaplane comes in, the sun goes down into the ocean and the lagoon turns from turquoise to gold.', music: 'none', ambience: 'maldives', quiet: true,
   soundInit: (c, loop) => mvSoundInit(c, loop), soundUpdate: t => mvSoundUpdate(t), soundTick: t => mvSoundTick(t), action: act => mvAction(act),
-  plights: [['mvPend', 7.0, 0, 0.32, 0xffd6b0], ['mvBathL', 4.5, 0, 0.26, 0xffd6b0], ['mvLampB', 3.6, 1, 0.26, 0xffd0a0], ['mvFloorL', 4.0, 1, 0.28, 0xffd0a0], ['mvDeckL', 4.0, 3, 0.2, 0xffb070], ['mvSalaL', 3.6, 3, 0.22, 0xffb070]],
+  plights: [['mvPend', 7.0, 0, 0.32, 0xffd6b0], ['mvBathL', 4.5, 0, 0.26, 0xffd6b0], ['mvLampB', 4.8, 1, 0.42, 0xffd0a0, ['mvLampB', 'mvFloorL']], ['mvDeckL', 5.6, 3, 0.32, 0xffb070, ['mvDeckL', 'mvSalaL']]],   // v84: 4 lights for 6 lamps (headset budget)
   envPost: (el, sd, dt) => mvEnvPost(el, sd, dt), qaKeys: [['room', [1.3, 7.7]], ['deck', [-2.0, -3.0]], ['bed', [-0.4, 6.4]], ['bath', [2.0, 11.2]]], qaWalk: [1.3, 7.7],
   rainCover: () => [-4.6, 0, 4.6, 12.2, 5], planImage: () => mvPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: false, shadowR: 18,
   timeChips: [['now', 'As it is'], ['morning', 'Morning'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['blue', 'Blue hour'], ['night', 'Night']],

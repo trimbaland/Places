@@ -167,16 +167,16 @@ function zmLandMat() {
     fragPars: GLSL_NOISE + 'uniform sampler2D tSnow, tRock, tFor, tMask; uniform float uMaskS, uHas, uEL0;\n' + ZM_SNOISE,
     mapFrag: `#include <map_fragment>
 { vec3 wn = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz); vec3 p = vWPos; float el = p.y + uEL0; float dist = length(vViewPosition);
-  vec3 tb = pow(abs(wn), vec3(4.0)); tb /= (tb.x + tb.y + tb.z); float n1 = zmTV(p, tb, 0.0025), n2 = zmTV(p + 7.0, tb, 0.03), n3 = zmTV(p + 3.0, tb, 0.4);
+  vec3 tb = pow(abs(wn), vec3(4.0)); tb /= (tb.x + tb.y + tb.z); float n1 = zmTV(p, tb, 0.0025), n2 = zmTV(p + 7.0, tb, 0.03), n3 = 0.5; if (uLite < 0.5) n3 = zmTV(p + 3.0, tb, 0.4);
   float near = 1.0 - smoothstep(60.0, 400.0, dist);
   // rock: the snowy rock face at two scales; it already carries snow on its ledges, so far away it reads as a snow-streaked face
-  vec3 rock = uHas > 0.5 ? mix(zmTri(tRock, p, tb, 1.0 / 95.0), zmTri(tRock, p + 31.0, tb, 1.0 / 390.0), 0.6) : vec3(0.2, 0.2, 0.21);
+  vec3 rock = vec3(0.2, 0.2, 0.21); if (uHas > 0.5) { if (uLite > 0.5) rock = zmTri(tRock, p, tb, 1.0 / 200.0); else rock = mix(zmTri(tRock, p, tb, 1.0 / 95.0), zmTri(tRock, p + 31.0, tb, 1.0 / 390.0), 0.6); }   // v84: one rock scale in the headset
   rock = mix(rock, vec3(dot(rock, vec3(0.33))), 0.3) * (0.72 + 0.5 * n1) * (0.85 + 0.3 * n2);
   // snow: holds wherever the slope lets it, a ragged edge against the rock; glaciers above 2900 m smoother and a touch bluer
   float gul = zmTV(p * vec3(1.0, 0.25, 1.0) + 11.0, tb, 0.012);   // snow lies in the gullies and on the ledges of the steep faces
   float hold = smoothstep(0.44, 0.68, wn.y + (n2 - 0.5) * 0.26 + (n1 - 0.5) * 0.16 + (gul - 0.5) * 0.3);
-  vec3 sn = vec3(0.9, 0.925, 0.97) * (0.95 + 0.07 * n2); if (uHas > 0.5) sn *= mix(vec3(1.0), (zmTri(tSnow, p, tb, 1.0 / 3.1) * 0.55 + zmTri(tSnow, p + 5.0, tb, 1.0 / 11.7) * 0.45) * 1.12, near * 0.5);
-  sn *= 0.96 + 0.06 * zmTV(p + 2.0, tb, 0.09);   // drifts and wind-scoured hollows
+  vec3 sn = vec3(0.9, 0.925, 0.97) * (0.95 + 0.07 * n2); if (uHas > 0.5) { vec3 st = uLite > 0.5 ? zmTri(tSnow, p, tb, 1.0 / 5.0) : zmTri(tSnow, p, tb, 1.0 / 3.1) * 0.55 + zmTri(tSnow, p + 5.0, tb, 1.0 / 11.7) * 0.45; sn *= mix(vec3(1.0), st * 1.12, near * 0.5); }
+  if (uLite < 0.5) sn *= 0.96 + 0.06 * zmTV(p + 2.0, tb, 0.09);   // drifts and wind-scoured hollows
   sn = mix(sn, sn * vec3(0.93, 0.97, 1.03), smoothstep(2850.0, 3100.0, el) * smoothstep(0.75, 0.9, wn.y));
   sn *= 1.0 - 0.12 * (1.0 - smoothstep(0.6, 0.85, wn.y));
   vec3 col = mix(rock, sn, hold);
@@ -186,19 +186,19 @@ function zmLandMat() {
   float fo = (1.0 - smoothstep(tl - 90.0, tl + 50.0, el)) * smoothstep(0.6, 0.78, wn.y + (n2 - 0.5) * 0.1) * smoothstep(1500.0, 1560.0, el) * fAllow;
   fo *= smoothstep(0.34, 0.52, n1 * 0.6 + n2 * 0.4 + 0.06);
   vec3 fc = uHas > 0.5 ? pow(texture2D(tFor, p.xz / 170.0).rgb, vec3(2.2)) : vec3(0.25, 0.28, 0.27);
-  fc = mix(fc, pow(texture2D(tFor, p.xz / 61.0 + 0.3).rgb, vec3(2.2)), near * 0.5);
+  if (uLite < 0.5) fc = mix(fc, pow(texture2D(tFor, p.xz / 61.0 + 0.3).rgb, vec3(2.2)), near * 0.5);
   float fl = dot(fc, vec3(0.33)); fc = mix(vec3(0.05, 0.065, 0.055), vec3(0.78, 0.8, 0.84), smoothstep(0.08, 0.75, fl)) * (0.8 + 0.4 * n3);   // dark boughs and the snow on them
   col = mix(col, fc, fo);
   diffuseColor.rgb = col; }`,
     afterNormal: `{ vec3 vp = -vViewPosition; float d = length(vp); vec3 wn2 = normalize((vec4(normalize(vNormal), 0.0) * viewMatrix).xyz);
   vec3 tb2 = pow(abs(wn2), vec3(4.0)); tb2 /= (tb2.x + tb2.y + tb2.z); float px = length(fwidth(vWPos)); float rocky = 1.0 - smoothstep(0.55, 0.75, wn2.y);
-  float h = zmTN(vWPos, tb2, 0.008) * 9.0 * (1.0 - smoothstep(6.0, 22.0, px)) * (0.25 + 0.75 * rocky) + zmTN(vWPos + 7.0, tb2, 0.09) * 1.0 * (1.0 - smoothstep(0.9, 3.0, px)) * (0.2 + 0.8 * rocky) + zmTN(vWPos + 13.0, tb2, 1.2) * 0.06 * (1.0 - smoothstep(0.06, 0.25, px));
+  float h = zmTN(vWPos, tb2, 0.008) * 9.0 * (1.0 - smoothstep(6.0, 22.0, px)) * (0.25 + 0.75 * rocky) + zmTN(vWPos + 7.0, tb2, 0.09) * 1.0 * (1.0 - smoothstep(0.9, 3.0, px)) * (0.2 + 0.8 * rocky) ; if (uLite < 0.5 && px < 0.25) h += zmTN(vWPos + 13.0, tb2, 1.2) * 0.06 * (1.0 - smoothstep(0.06, 0.25, px));
   vec3 dpx = dFdx(vp), dpy = dFdy(vp); float hx = dFdx(h), hyy = dFdy(h); vec3 bn1 = cross(dpy, normal), bn2 = cross(normal, dpx); float bdet = dot(dpx, bn1); vec3 bgr = sign(bdet) * (hx * bn1 + hyy * bn2); normal = normalize(abs(bdet) * normal - bgr * 1.1 / (1.0 + d * 0.003)); }` });
   return zmSunSwap(m); }
 // ---------- the ground: one polar grid round the chalet (fine underfoot, coarser far away) and, where the Matterhorn stands, a finer sector that
 // fits the grid's own cells exactly (no overlap, so nothing can fight at that distance) ----------
 function zmTerrain() {
-  const NA = 360, rs = [3.0]; while (rs[rs.length - 1] < 23000) { const r = rs[rs.length - 1]; rs.push(r + Math.max(0.4, r * 0.032)); }
+  const NA = 360, rs = [3.0]; while (rs[rs.length - 1] < 23000) { const r = rs[rs.length - 1]; rs.push(r + Math.max(0.45, r * 0.04)); }   // v84: about 20 % fewer triangles (NA stays 360: the Matterhorn sector assumes 1-degree cells)
   const NR = rs.length, SA = 12, j0 = rs.findIndex(r => r >= 5000), j1 = rs.findIndex(r => r >= 10400), inSec = (i, j) => (i >= NA - SA || i < SA) && j >= j0 && j < j1;
   const N = NR * NA, pos = new Float32Array(N * 3), hh = new Float32Array(N), idx = [];
   for (let j = 0; j < NR; j++) for (let i = 0; i < NA; i++) { const a = i / NA * TAU, x = Math.sin(a) * rs[j], z = -Math.cos(a) * rs[j], k = j * NA + i, h = zmH(x, z); hh[k] = h; pos[k * 3] = x; pos[k * 3 + 1] = h; pos[k * 3 + 2] = z; }

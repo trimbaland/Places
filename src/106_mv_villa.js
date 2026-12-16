@@ -122,10 +122,10 @@ function mvUW(mat, wl, pool, caus) {
   mat.onBeforeCompile = sh => { ob(sh);
     let fs = sh.fragmentShader.replace('uniform float uCanyon;', MV_UW_PARS + (sh.fragmentShader.indexOf('float mvCaus(') < 0 ? MV_NOISE : '') + 'uniform float uCanyon;');
     if (caus) fs = fs.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>
-{ float wd = ${W} - vWPos.y; float fwc = length(fwidth(vWPos.xz)); float ck = mvCaus(vWPos.xz + vec2(vWPos.y * 0.21), uTime, fwc) * smoothstep(0.0, 0.25, wd) * (1.0 - smoothstep(4.0, 9.0, wd)) * smoothstep(0.0, 0.3, uSunDir.y);
+{ float wd = ${W} - vWPos.y; float fwc = length(fwidth(vWPos.xz)); float ck = 0.0; if (wd > 0.0 && wd < 9.0 && uSunDir.y > 0.0) ck = mvCaus(vWPos.xz + vec2(vWPos.y * 0.21), uTime, fwc) * smoothstep(0.0, 0.25, wd) * (1.0 - smoothstep(4.0, 9.0, wd)) * smoothstep(0.0, 0.3, uSunDir.y);
   reflectedLight.directDiffuse *= 1.0 + ck * ${pool ? '0.5' : '1.1'}; }`);
     fs = fs.replace('#include <tonemapping_fragment>', `{ float wd = ${W} - vWPos.y;
-  vec3 lampL = vec3(0.0); ${pool ? 'lampL = vec3(0.35, 0.9, 1.0) * uMvPoolL * (0.6 + 0.4 * smoothstep(-1.3, -0.2, vWPos.y)) + vec3(0.55, 0.85, 0.9) * uMvPoolSky;' : 'for (int i = 0; i < 4; i++) { vec4 q = uMvUL[i]; vec3 d = vWPos - q.xyz; lampL += vec3(0.35, 0.95, 1.0) * q.w / (1.0 + dot(d, d) * 0.6); } lampL *= uMvULk;'}
+  vec3 lampL = vec3(0.0); ${pool ? 'lampL = vec3(0.35, 0.9, 1.0) * uMvPoolL * (0.6 + 0.4 * smoothstep(-1.3, -0.2, vWPos.y)) + vec3(0.55, 0.85, 0.9) * uMvPoolSky;' : 'if (uMvULk > 0.0) for (int i = 0; i < 4; i++) { vec4 q = uMvUL[i]; vec3 d = vWPos - q.xyz; lampL += vec3(0.35, 0.95, 1.0) * q.w / (1.0 + dot(d, d) * 0.6); } lampL *= uMvULk;'}
   if (wd > 0.0) { vec3 Vd = vWPos - cameraPosition; float ci = clamp(-Vd.y / max(length(Vd), 1e-4), 0.0, 1.0); float st = sqrt(max(1.0 - ci * ci, 0.0)) / 1.333, ct = sqrt(max(1.0 - st * st, 0.04));
     vec3 T = exp(-${A} * (wd / ct)); float sy = max(uSunDir.y, 0.06), ss = sqrt(max(1.0 - sy * sy, 0.0)) / 1.333; vec3 Ts = exp(-${A} * (wd / sqrt(max(1.0 - ss * ss, 0.04))));
     gl_FragColor.rgb = (gl_FragColor.rgb * mix(vec3(1.0), Ts, 0.8) * (1.0 - 0.8 * uMvNight * smoothstep(0.0, 0.5, wd)) + diffuseColor.rgb * lampL) * T + (${S} + lampL * 0.06) * (vec3(1.0) - T); } }

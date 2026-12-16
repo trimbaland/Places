@@ -220,7 +220,7 @@ function buildStPlants() {
   const O = stCards(), R = stCards(), Bc = stCards(), S = stCards();
   // olive trees in big pots: one in the left corner by the suite, one behind the pool by the right wall
   for (const [x, z, s, a0] of [[-3.55, -0.75, 1.0, 0.3], [3.55, -0.45, 0.92, 1.1]]) { stPot(x, z, 0.3, 0.58, 0.53); const w = 1.55 * s, h = w * (PH_IMG.olive ? PH_IMG.olive.height / PH_IMG.olive.width : 1);
-    void w; void h; kitShrub(SB, x, 0.53, z, { kind: 'olive', h: 1.55 * s, r: 0.58 * s, seed: a0 }); }   // v67: 3-D (they were three crossed cards)
+    void w; void h; kitShrub(SB, x, 0.53, z, { kind: 'olive', h: 1.55 * s, r: 0.58 * s, seed: a0, n: 900 }); }   // v84: 900 leaves (headset budget)   // v67: 3-D (they were three crossed cards)
   // rosemary in smaller pots along the left wall and either side of the door
   for (const [x, z] of [[-3.7, -1.62], [-3.7, -2.3], [0.62, -0.42], [2.62, -0.36]]) { stPot(x, z, 0.17, 0.3, 0.27); kitShrub(SB, x, 0.27, z, { kind: 'rosemary', h: 0.48, r: 0.2 }); }
   // the bougainvillea: a planter at the foot of the façade left of the door, a twisting trunk up the wall, and cascades hanging

@@ -84,7 +84,7 @@ function rawTerrain(x, z) {
   return h;
 }
 // height cache over the explorable site (0.6 m grid, matches the terrain mesh vertices)
-const HC = { x0: -90, z0: -66, step: 0.6, nx: 301, nz: 251, h: null };
+const HC = { x0: -90, z0: -66, step: 0.75, nx: 241, nz: 201, h: null };   // v84: 0.75 m (was 0.6; headset budget)
 function buildHeightCache() {
   HC.h = new Float32Array(HC.nx * HC.nz);
   for (let j = 0; j < HC.nz; j++) { const z = HC.z0 + j * HC.step; for (let i = 0; i < HC.nx; i++) HC.h[j * HC.nx + i] = rawTerrain(HC.x0 + i * HC.step, z); }

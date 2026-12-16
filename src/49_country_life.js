@@ -13,7 +13,7 @@ function drAfterMerge() {
   DR.xg = new THREE.Group(); DR.cg = new THREE.Group(); XB.build(DR.xg, 'xmas'); CB.build(DR.cg, 'classic'); scene.add(DR.xg); scene.add(DR.cg);
   drFireInit(); drSteamInit(); drSnowInit(); drPendulumInit(); drSkyInit(); if (DR.record) scene.add(DR.record);
   drGardenLife(); { const fm = scene.getObjectByName('static:drFrost'); if (fm) fm.renderOrder = 3; }
-  DR.treeL = new THREE.PointLight(0xffc480, 0, 3.0, 2); DR.treeL.position.set(DR.tree[0] + 0.45, 1.2, DR.tree[1] + 0.45); scene.add(DR.treeL);
+  // v84: the tree's own point light is gone (headset budget: 6 lights); its bulbs and halos carry it
   DR.dayL = new THREE.PointLight(0xc8d8f0, 0, 10, 2); DR.dayL.position.set(-2.6, 2.5, 0.75); scene.add(DR.dayL);
   drSetXmas(drXmasDefault(), true); drUI(); drMirrorInit();
 }

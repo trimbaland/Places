@@ -308,8 +308,8 @@ function chairGeos() {
   // seat outline: a squarish superellipse, the back edge pulled in to meet the hoop
   const outline = (k, y, i0) => { const out = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, c = Math.cos(a), s = Math.sin(a), e = 2 / 4.2;
     const x = Math.sign(c) * Math.pow(Math.abs(c), e) * 0.205 * k, zz = Math.sign(s) * Math.pow(Math.abs(s), e), z = (zz < 0 ? zz * 0.205 : zz * 0.175) * k + (zz > 0 ? -0.03 * x * x / 0.04 : 0); out.push([x, y, z]); } return out; };
-  cane.push(rattanTube(outline(1, S - 0.012, 0), 0.0165, 44, true, 5));
-  cane.push(rattanTube(outline(0.965, S - 0.045, 0), 0.012, 36, true, 4));
+  cane.push(rattanTube(outline(1, S - 0.012, 0), 0.0165, 30, true, 4));
+  cane.push(rattanTube(outline(0.965, S - 0.045, 0), 0.012, 24, true, 3));
   { const sh = new THREE.Shape(outline(0.985, 0, 0).map(p => new THREE.Vector2(p[0], -p[2]))), g = new THREE.ShapeGeometry(sh, 3); g.rotateX(-PI / 2); g.translate(0, S - 0.006, 0);
     const p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i); p.setY(i, S - 0.006 - 0.012 * (1 - (x * x) / 0.042) * (1 - Math.pow(z / 0.2, 2))); uv.setXY(i, x, z); } g.computeVertexNormals(); g.userData.metric = true; weave.push(g); }
   // the back: where the hoop runs across the top, and the woven band's curve (concave towards the sitter)
@@ -318,7 +318,7 @@ function chairGeos() {
     cane.push(rattanTube([[sd * 0.18, S - 0.02, -0.165], [sd * 0.192, 0.24, -0.185], [sd * 0.205, 0.004, -0.205]], 0.0145, 8, false, 5)); }
   { const H = [], side = sd => [[sd * 0.215, 0.004, 0.255], [sd * 0.2, 0.22, 0.215], [sd * 0.188, S - 0.02, 0.172], [sd * 0.192, 0.6, 0.2], [sd * 0.197, 0.74, backZ(sd * 0.197, 0.74)], [sd * 0.185, 0.85, backZ(sd * 0.185, 0.85) + 0.004]];
     H.push(...side(-1)); for (let k = 1; k <= 7; k++) { const x = -0.15 + k * 0.3 / 8; H.push([x, 0.885 - 0.012 * Math.pow(x / 0.15, 2), backZ(x, 0.885) + 0.006]); } H.push(...side(1).reverse());
-    cane.push(rattanTube(H, 0.0155, 72, false, 5)); }
+    cane.push(rattanTube(H, 0.0155, 44, false, 4)); }
   // the woven back band between y 0.63 and 0.83, with a cane top and bottom
   { const nx = 16, ny = 3, pos = [], uv = [], idx = [], y0 = 0.63, y1 = 0.83;
     for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { const x = -0.188 + i * 0.376 / nx, y = y0 + (y1 - y0) * j / ny; pos.push(x, y, backZ(x, y) - 0.004); uv.push(x, y); }
@@ -326,7 +326,7 @@ function chairGeos() {
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); g.userData.metric = true; weave.push(g);
     for (const y of [y0 - 0.004, y1 + 0.004]) { const P = []; for (let i = 0; i <= 8; i++) { const x = -0.19 + i * 0.38 / 8; P.push([x, y, backZ(x, y) - 0.004]); } cane.push(rattanTube(P, 0.0095, 14, false, 4)); } }
   // the leg ring and the little hoops under the seat front
-  { const y = 0.17, P = [[-0.198, y, -0.196], [0, y, -0.205], [0.198, y, -0.196], [0.207, y, 0.01], [0.207, y, 0.226], [0, y, 0.21], [-0.207, y, 0.226], [-0.207, y, 0.01]]; cane.push(rattanTube(P, 0.0105, 28, true, 4)); }
+  { const y = 0.17, P = [[-0.198, y, -0.196], [0, y, -0.205], [0.198, y, -0.196], [0.207, y, 0.01], [0.207, y, 0.226], [0, y, 0.21], [-0.207, y, 0.226], [-0.207, y, 0.01]]; cane.push(rattanTube(P, 0.0105, 18, true, 3)); }
   for (const sd of [-1, 1]) cane.push(rattanTube([[sd * 0.186, S - 0.05, -0.17], [sd * 0.12, S - 0.11, -0.19], [sd * 0.04, S - 0.05, -0.192]], 0.008, 8, false, 4));
   const merge = L => { const g = mergeGeos(L.map(q => { const c = q.clone(); if (!c.index) { const a = []; for (let i = 0; i < c.attributes.position.count; i++) a.push(i); c.setIndex(a); } return c; })); g.userData.metric = true; return g; };   // metric: each stamp gets its own UV offset, so no two chairs' weave lines up
   CHAIR_G = { cane: merge(cane), weave: merge(weave) }; return CHAIR_G;
@@ -621,14 +621,14 @@ function genPignon() {
 }
 const WEATHER_GLSL = `
 { float hz = vWPos.x * 0.83 + vWPos.z * 1.13, wy = vWPos.y;
-  float st = vnP(vec2(hz * 2.3, wy * 0.16)) * 0.65 + vnP(vec2(hz * 7.0, wy * 0.45)) * 0.35;
+  float st = vnP(vec2(hz * 2.3, wy * 0.16)); if (uLite < 0.5) st = st * 0.65 + vnP(vec2(hz * 7.0, wy * 0.45)) * 0.35;   // v84: one soot octave in the headset
   float soot = smoothstep(0.56, 0.86, st) * (0.45 + 0.55 * smoothstep(3.0, 18.0, wy));
-  float mac = vnP(vec2(hz * 0.12 + 3.7, wy * 0.07)), base = 1.0 - smoothstep(0.05, 1.3, wy), grime = vnP(vec2(hz * 1.3, wy * 1.3 + 11.0));
+  float mac = vnP(vec2(hz * 0.12 + 3.7, wy * 0.07)), base = 1.0 - smoothstep(0.05, 1.3, wy), grime = 0.5; if (base > 0.0) grime = vnP(vec2(hz * 1.3, wy * 1.3 + 11.0));
   diffuseColor.rgb *= (1.0 - 0.08 * soot) * (0.95 + 0.1 * mac) * (1.0 - base * (0.06 + 0.05 * grime));
   diffuseColor.rgb *= mix(vec3(1.0), vec3(0.95, 0.93, 0.9), soot); }
 `;
 const GROUND_GLSL = `
-{ vec2 gQ = vWPos.xz; float gM1 = vnP(gQ * 0.31 + 1.7), gM2 = vnP(gQ * 1.9 + 7.3), gOil = smoothstep(0.7, 0.92, vnP(gQ * 0.55 + 3.1));
+{ vec2 gQ = vWPos.xz; float gM1 = vnP(gQ * 0.31 + 1.7), gM2 = 0.5, gOil = 0.0; if (uLite < 0.5) { gM2 = vnP(gQ * 1.9 + 7.3); gOil = smoothstep(0.7, 0.92, vnP(gQ * 0.55 + 3.1)); }
   diffuseColor.rgb *= (0.84 + 0.22 * gM1 + 0.08 * (gM2 - 0.5)) * (1.0 - 0.3 * gOil); }
 `;
 const WINLIFE_GLSL = `
@@ -649,11 +649,11 @@ const SGLASS_GLSL = `
 const FRESNEL_A_GLSL = `{ float frA = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0); diffuseColor.a = clamp(diffuseColor.a + frA * 0.4, 0.0, 0.9); }`;
 const GLASS_GLSL = `normal = normalize(normal + 0.03 * vec3(sin(vWPos.y * 23.0 + vWPos.x * 7.0 + vWPos.z * 5.0), sin(vWPos.x * 19.0 + vWPos.z * 17.0 + vWPos.y * 3.0), 0.0));`;
 const PUDDLE_GLSL = `
-{ float pdl = smoothstep(0.6, 0.68, vnP(vWPos.xz * 0.28 + 9.1) * 0.7 + vnP(vWPos.xz * 1.3 + 2.3) * 0.3) * uWet * (1.0 - covK);
+if (uWet > 0.0) { float pdl = smoothstep(0.6, 0.68, vnP(vWPos.xz * 0.28 + 9.1) * 0.7 + vnP(vWPos.xz * 1.3 + 2.3) * 0.3) * uWet * (1.0 - covK);
   roughnessFactor = mix(roughnessFactor, 0.025, pdl); diffuseColor.rgb *= mix(1.0, 0.5, pdl); }
 `;
 const RIPPLE_GLSL = `
-{ float pdr = smoothstep(0.6, 0.68, vnP(vWPos.xz * 0.28 + 9.1) * 0.7 + vnP(vWPos.xz * 1.3 + 2.3) * 0.3) * uWet * (1.0 - covK) * uRainX;
+if (uWet * uRainX > 0.0) { float pdr = smoothstep(0.6, 0.68, vnP(vWPos.xz * 0.28 + 9.1) * 0.7 + vnP(vWPos.xz * 1.3 + 2.3) * 0.3) * uWet * (1.0 - covK) * uRainX;
   if (pdr > 0.01) { vec2 rq = vWPos.xz * 5.0, rci = floor(rq), rfq = fract(rq) - 0.5; float rph = fract(uTimeX * 0.8 + hP(rci) * 7.0), rrr = length(rfq);
     float ring = sin((rrr - rph * 0.45) * 70.0) * (1.0 - smoothstep(0.0, 0.08, abs(rrr - rph * 0.45))) * (1.0 - rph);
     normal = normalize(normal + vec3(rfq.x, 0.0, rfq.y) * ring * 1.2 * pdr); } }

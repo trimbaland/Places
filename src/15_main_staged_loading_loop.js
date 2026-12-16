@@ -32,7 +32,8 @@ function step(dt) {
   if (XR.on) xrUpdate(dt); else modeUpdate(dt); sndUpdate(dt); shadowFollow();
   skyMesh.position.copy(camera.position);
   if (QA_STATE.noRender) return;
-  SHU.uSoft.value = XR.on ? 1.9 : (window.__soft || 1);   // v60: water detail fades sooner in the headset (its pixels are ~3x finer than a test render's and move with the head)
+  SHU.uSoft.value = XR.on ? 1.9 : (window.__soft || 1);
+  SHU.uLite.value = XR.on || window.__lite ? 1 : 0;   // v84: the headset's cheaper shading paths (budget rules)   // v60: water detail fades sooner in the headset (its pixels are ~3x finer than a test render's and move with the head)
   if (VR.active) vrRender(); else { HALO_SCALE.value = XR.on ? 1900 * (XR.scale || XR_SCALE) / (2 * Math.tan(48 * DEG)) : renderer.domElement.height / (2 * Math.tan(camera.fov * DEG / 2)); renderFrame(); }
   if (!QA && !XR.on) resTick(dt); minimapTick(dt);
   if (MODE.cur === 'plan' && PLAN.dirty) { PLAN.dirty = false; planDraw(); }

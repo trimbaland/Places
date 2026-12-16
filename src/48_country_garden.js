@@ -84,10 +84,11 @@ uniform sampler2D uSnowMap; uniform vec3 uGlow; uniform float uShAmt; uniform ve
 varying vec3 vWN;
 float drSnowK = 0.0;
 vec3 drSRGB(vec4 c) { return pow(c.rgb, vec3(2.2)); }
-vec3 drSnowAt(vec2 p) { return drSRGB(texture2D(uSnowMap, p * 0.55)) * 0.55 + drSRGB(texture2D(uSnowMap, p * 0.137 + 0.31)) * 0.45; }
+vec3 drSnowAt(vec2 p) { vec3 c = drSRGB(texture2D(uSnowMap, p * 0.55)); if (uLite < 0.5) c = c * 0.55 + drSRGB(texture2D(uSnowMap, p * 0.137 + 0.31)) * 0.45; return c; }   // v84: one read in the headset
+float drFbm(vec2 p) { if (uLite > 0.5) return vn(p) * 0.7 + vn(p * 2.3 + 5.1) * 0.3; return fbm5(p); }
 float drTreeSh(vec2 p) { float s = 0.0;
   if (uShAmt > 0.002) { for (int i = 0; i < 14; i++) { vec4 t = uTrees[i]; vec2 d = p - t.xy; float al = dot(d, uShDir.xy), ac = abs(d.x * uShDir.y - d.y * uShDir.x), L = t.z * uShDir.z, w = abs(t.w) * (0.22 + 0.78 * smoothstep(0.0, L * 0.3, al));
-    float a = smoothstep(-0.6, 0.4, al) * (1.0 - smoothstep(L * 0.55, L, al)) * (1.0 - smoothstep(w * 0.3, w, ac)); a *= t.w < 0.0 ? 0.92 : 0.55 + 0.35 * vn(p * 0.9 + t.xy); s = max(s, a); } }
+    float a = smoothstep(-0.6, 0.4, al) * (1.0 - smoothstep(L * 0.55, L, al)) * (1.0 - smoothstep(w * 0.3, w, ac)); a *= t.w < 0.0 ? 0.92 : (uLite > 0.5 ? 0.72 : 0.55 + 0.35 * vn(p * 0.9 + t.xy)); s = max(s, a); } }
   return s; }
 `;
 const DR_TRIV = { vertPars: 'varying vec3 vWN;\n', vertMain: 'vWN = normalize(mat3(modelMatrix) * objectNormal);' }, DR_GLOWE = '{ vec3 gn = normalize(vWN); vec2 gs = uSunDir.xz / max(length(uSunDir.xz), 1e-3); totalEmissiveRadiance += uGlow * diffuseColor.rgb * drSnowK * (0.45 + 0.55 * clamp(dot(gn.xz, gs) * 3.0, 0.0, 1.0)); }';
@@ -107,11 +108,11 @@ function drTriMat(name, key, T, o) {
 function drGroundMat(name, key, T, kind) {
   const t = TEX[T]; if (!t) return stdMat(name, { color: 0xeef2f6, roughness: 0.85, envMapIntensity: 0.05, tile: 1, cast: false }, { noWet: true, key });
   const body = {
-    snow: 'vec3 c = drSnowAt(p) * (0.94 + 0.1 * fbm5(p * 0.045)); drSnowK = 1.0;',
+    snow: 'vec3 c = drSnowAt(p) * (0.94 + 0.1 * drFbm(p * 0.045)); drSnowK = 1.0;',
     // York flags with wind-scoured snow: deeper against the balustrade and the house, the stone showing through in the middle
-    terrace: 'vec3 fl = drSRGB(texture2D(map, p * 0.42)); float db = p.x + 8.79, dh = -4.5 - p.x, edge = max(1.0 - smoothstep(0.0, 1.4, db), 1.0 - smoothstep(0.0, 0.8, dh)); float sc = 0.4 + 0.6 * edge + (fbm5(p * 0.55) - 0.5) * 1.1; drSnowK = smoothstep(0.42, 0.62, sc + (vn(p * 6.0) - 0.5) * 0.2); vec3 c = mix(fl, drSnowAt(p), drSnowK);',
+    terrace: 'vec3 fl = drSRGB(texture2D(map, p * 0.42)); float db = p.x + 8.79, dh = -4.5 - p.x, edge = max(1.0 - smoothstep(0.0, 1.4, db), 1.0 - smoothstep(0.0, 0.8, dh)); float sc = 0.4 + 0.6 * edge + (drFbm(p * 0.55) - 0.5) * 1.1; drSnowK = smoothstep(0.42, 0.62, sc + (vn(p * 6.0) - 0.5) * 0.2); vec3 c = mix(fl, drSnowAt(p), drSnowK);',
     // a trodden gravel walk: gravel in the middle, snow creeping in from the edges and lying in drifts
-    gravel: 'vec3 sn = drSnowAt(p), gv = mix(drSRGB(texture2D(map, p * 0.75)) * 1.12, sn, 0.22); float e = min(vUv.y, 1.0 - vUv.y), bank = 1.0 - smoothstep(0.05, 0.2, e + (vn(p * 2.3) - 0.5) * 0.08); float sc = 0.3 + (fbm5(p * 0.45) - 0.5) * 0.9; drSnowK = max(bank, smoothstep(0.42, 0.62, sc + (vn(p * 7.0) - 0.5) * 0.25)); vec3 c = mix(gv, sn, drSnowK);',
+    gravel: 'vec3 sn = drSnowAt(p), gv = mix(drSRGB(texture2D(map, p * 0.75)) * 1.12, sn, 0.22); float e = min(vUv.y, 1.0 - vUv.y), bank = 1.0 - smoothstep(0.05, 0.2, e + (vn(p * 2.3) - 0.5) * 0.08); float sc = 0.3 + (drFbm(p * 0.45) - 0.5) * 0.9; drSnowK = max(bank, smoothstep(0.42, 0.62, sc + (vn(p * 7.0) - 0.5) * 0.25)); vec3 c = mix(gv, sn, drSnowK);',
     // the frozen basin, with snow blown against the kerb
     ice: 'vec3 ic = drSRGB(texture2D(map, p * 0.42)); float rr = length(p - vec2(' + DR_BAS[0].toFixed(2) + ', ' + DR_BAS[1].toFixed(2) + ')); drSnowK = smoothstep(1.45, 1.92, rr + (vn(p * 3.0) - 0.5) * 0.35); vec3 c = mix(ic * 0.9, drSnowAt(p), drSnowK);'
   }[kind];

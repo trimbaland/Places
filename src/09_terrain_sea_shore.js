@@ -70,7 +70,7 @@ function buildTerrain() {
 float pth=0.0; if(vWPos.z>6.0&&vWPos.z<46.0) pth=(1.0-smoothstep(0.7,1.6,abs(vWPos.x-pathXg(vWPos.z))))*0.9;
 sp=mix(sp,vec3(1.0,0.0,0.0),pth);
 vec3 cS=mapTexelToLinear(texture2D(map,vUv*0.5)).rgb*mix(0.88,1.08,vn(vUv*0.06));
-cS=mix(cS,mapTexelToLinear(texture2D(map,vUv*0.137+0.31)).rgb,0.3);
+if(uLite<0.5) cS=mix(cS,mapTexelToLinear(texture2D(map,vUv*0.137+0.31)).rgb,0.3);   // v84: one sand read in the headset
 vec3 cG=mapTexelToLinear(texture2D(tGround,vUv*0.333)).rgb;
 vec3 cR=mapTexelToLinear(texture2D(tRock,vUv*0.2)).rgb;
 // Ollie's photos (v31): granite on steep ground, barnacled rock along the waterline, rainforest canopy over the hills
@@ -78,9 +78,9 @@ vec3 cR=mapTexelToLinear(texture2D(tRock,vUv*0.2)).rgb;
 // the branch edge, and on the Quest/Android GPUs that sparkled along the grass/forest band as the head moved
 if(uPy>0.5){ vec3 wN=normalize((vec4(vNormal,0.0)*viewMatrix).xyz);
   float hk=smoothstep(2.5,11.0,vWPos.y)*(1.0-sp.x);
-  vec3 cC=mapTexelToLinear(texture2D(tCanopy,vWPos.xz/62.0)).rgb; vec2 q=mat2(0.8,0.6,-0.6,0.8)*vWPos.xz/171.0; cC=mix(cC,mapTexelToLinear(texture2D(tCanopy,q+0.5)).rgb,0.4)*vec3(0.78,0.84,0.74); cG=mix(cG,cC,hk);
+  vec3 cC=mapTexelToLinear(texture2D(tCanopy,vWPos.xz/62.0)).rgb; if(uLite<0.5){ vec2 q=mat2(0.8,0.6,-0.6,0.8)*vWPos.xz/171.0; cC=mix(cC,mapTexelToLinear(texture2D(tCanopy,q+0.5)).rgb,0.4); } cC*=vec3(0.78,0.84,0.74); cG=mix(cG,cC,hk);
   // bare granite only where the ground is really steep; forest climbs everything else, as on the real hills
-  float shK=1.0-smoothstep(0.8,3.2,vWPos.y); vec3 cK=mix(pyTri(tCliff,vWPos,wN,1.0/9.5)*vec3(1.02,1.0,0.97),pyTri(tShoreR,vWPos,wN,1.0/3.6),shK);
+  float shK=1.0-smoothstep(0.8,3.2,vWPos.y); vec3 cK=pyTri(tCliff,vWPos,wN,1.0/9.5)*vec3(1.02,1.0,0.97); if(uLite<0.5) cK=mix(cK,pyTri(tShoreR,vWPos,wN,1.0/3.6),shK); else cK=mix(cK,cK*vec3(0.62,0.6,0.55),shK);   // v84: the shore rock's own tile only off the headset
   cR=mix(cK,cC,hk*smoothstep(0.4,0.66,wN.y+0.12*(vn(vWPos.xz*0.05)-0.5))*(1.0-shK)); }
 vec3 tc=cS*sp.x+cG*sp.y+cR*sp.z;
 tc=mix(tc,tc*vec3(0.9,0.86,0.8),pth*0.6*(1.0-uStones));
@@ -94,9 +94,9 @@ float tWet=max(max(wetB*0.75,fresh)*sp.x,rockWet*0.8);
 tc*=mix(1.0,0.6,max(wetB*sp.x,rockWet*0.6));
 float uw=1.0-smoothstep(-0.3,0.03,yy);
 tc=mix(tc,tc*vec3(0.6,0.85,0.83),uw);
-float cau=pow(abs(sin(vn(vWPos.xz*1.3+uTime*0.3)*6.0+vn(vWPos.xz*2.1-uTime*0.25)*5.0)),6.0);
+float cau=0.0; if(uw>0.001) cau=pow(abs(sin(vn(vWPos.xz*1.3+uTime*0.3)*6.0+vn(vWPos.xz*2.1-uTime*0.25)*5.0)),6.0);
 tc+=uw*cau*0.3*exp(max(yy,-8.0)*0.3)*dot(uSunCol,vec3(0.3))*0.5;
-float wrk=(1.0-smoothstep(0.0,0.1,abs(yy-sMax-0.12+0.05*(vn(vWPos.xz*0.15)-0.5))))*smoothstep(0.4,0.65,vn(vWPos.xz*vec2(1.6,3.0)))*(0.55+0.45*vn(vWPos.xz*14.0))*bwt*sp.x;
+float wrk=0.0; if(bwt*sp.x>0.001) wrk=(1.0-smoothstep(0.0,0.1,abs(yy-sMax-0.12+0.05*(vn(vWPos.xz*0.15)-0.5))))*smoothstep(0.4,0.65,vn(vWPos.xz*vec2(1.6,3.0)))*(0.55+0.45*vn(vWPos.xz*14.0))*bwt*sp.x;
 tc=mix(tc,vec3(0.11,0.085,0.05),clamp(wrk*1.1,0.0,0.85));
 { vec2 cq=vWPos.xz*1.6; vec2 cid=floor(cq); vec2 cp=vec2(h21(cid),h21(cid+7.3))*0.8+0.1; float hole=step(0.93,h21(cid+3.1))*(1.0-smoothstep(0.012,0.024,length(fract(cq)-cp)/1.6))*(1.0-smoothstep(sMax+0.2,sMax+0.9,yy))*smoothstep(sMax-0.02,sMax+0.05,yy)*bwt*sp.x; tc*=1.0-0.75*hole; }
 float fpv=footprints(vWPos.xz)*(1.0-wetB);
@@ -119,14 +119,14 @@ const WATER = {};
 function buildShoreRocks() {
   if (typeof PYT === 'undefined' || !PYT.ok || !TEX.pyShore) return;
   const M = MATS.pyShoreRock || stdMat('pyShoreRock', { map: TEX.pyShore.map, normalMap: TEX.pyShore.normal, roughnessMap: TEX.pyShore.rough, roughness: 1, tile: 1 }, { noWet: true, key: 'pysr' });
-  RNG = mulberry32(4242); const geos = [0, 1, 2, 3].map(k => { const g = lumpy(new THREE.IcosahedronGeometry(1, 2), 0.28, 1.8, 50 + k); g.scale(1, 0.62, 0.9); g.computeVertexNormals(); return g; });
+  RNG = mulberry32(4242); const geos = [0, 1, 2, 3].map(k => { const g = lumpy(new THREE.IcosahedronGeometry(1, 2), 0.28, 1.8, 50 + k); g.scale(1, 0.62, 0.9); g.computeVertexNormals(); return g; }), geosF = [0, 1, 2, 3].map(k => { const g = lumpy(new THREE.IcosahedronGeometry(1, 1), 0.28, 1.8, 50 + k); g.scale(1, 0.62, 0.9); g.computeVertexNormals(); return g; });   // v84: a coarser rock past 150 m
   let n = 0; const placed = [];
   for (let z = -620; z < 40; z += 3.5) for (let x = -520; x < 520; x += 3.5) {
     const jx = x + rnd(-1.5, 1.5), jz = z + rnd(-1.5, 1.5), s = coastS(jx, jz); if (s < -4 || s > 2.5) continue;
     const wb = (1 - sstep(58, 96, Math.abs(jx))) * sstep(-95, -58, jz); if (wb > 0.05) continue;     // not on the beach in front of the bar
     if (Math.hypot(jx, jz) < 70 || rnd() > 0.5) continue; if (placed.some(p => Math.hypot(p[0] - jx, p[1] - jz) < 2.2)) continue;
     const r = rnd(0.9, 2.6) * (s > 0 ? 1.2 : 1), h = rawTerrain(jx, jz); placed.push([jx, jz]);
-    SB.add(geos[n % 4].clone(), M, mtx(jx, Math.max(h, -1.2) - r * 0.18, jz, rnd(-0.3, 0.3), rnd(TAU), rnd(-0.3, 0.3)).multiply(new THREE.Matrix4().makeScale(r * rnd(0.8, 1.3), r, r * rnd(0.8, 1.2)))); n++;
+    SB.add((Math.hypot(jx, jz) > 150 ? geosF : geos)[n % 4].clone(), M, mtx(jx, Math.max(h, -1.2) - r * 0.18, jz, rnd(-0.3, 0.3), rnd(TAU), rnd(-0.3, 0.3)).multiply(new THREE.Matrix4().makeScale(r * rnd(0.8, 1.3), r, r * rnd(0.8, 1.2)))); n++;
     if (n > 420) break; }
   TERRAIN.shoreRocks = n;
 }

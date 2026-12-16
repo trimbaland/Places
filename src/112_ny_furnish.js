@@ -243,7 +243,7 @@ function nyBlossomTree(B, x, y, z, h, seed, col) { kitFlMats(); const M = MATS, 
   for (let k = 0; k < 4; k++) { const az = k / 4 * TAU + R() * 0.8, d = [Math.cos(az) * 0.6, 0.8, Math.sin(az) * 0.6]; grow(trunkTop, d, h * 0.24, 0.04, 0); }
   // blossom: clusters of five-petalled florets along the last twigs and at their tips, a few fresh leaves among them
   const fl = (p, s) => { const dir = [p[0] - x + (R() - 0.5) * 0.6, 0.7 + R(), p[2] - z + (R() - 0.5) * 0.6]; kitFloret(L, kitHeadM(p, dir, s, R() * TAU), R() < 0.3 ? (col || 'blush') : 'white', 5); };
-  for (const t of tips) { for (let i = 0; i < 8; i++) fl([t[0] + (R() - 0.5) * 0.22, t[1] + (R() - 0.35) * 0.16, t[2] + (R() - 0.5) * 0.22], 0.03 + R() * 0.012);
+  for (const t of tips) { for (let i = 0; i < 5; i++) fl([t[0] + (R() - 0.5) * 0.22, t[1] + (R() - 0.35) * 0.16, t[2] + (R() - 0.5) * 0.22], 0.03 + R() * 0.012);
     for (let i = 0; i < 1; i++) G.push(kitColG(kitLeafG(3), kitHeadM([t[0] + (R() - 0.5) * 0.16, t[1] - 0.03, t[2] + (R() - 0.5) * 0.16], [R() - 0.5, 0.6, R() - 0.5], 0.055, R() * TAU).multiply(new THREE.Matrix4().makeScale(1.4, 1, 1)), [0.3, 0.5, 0.12], [0.5, 0.72, 0.24], 0.2)); }
   for (const [a, b] of twigs) for (let i = 0; i < 3; i++) { const f = 0.35 + R() * 0.6; fl([lerp(a[0], b[0], f) + (R() - 0.5) * 0.06, lerp(a[1], b[1], f) + 0.02, lerp(a[2], b[2], f) + (R() - 0.5) * 0.06], 0.028 + R() * 0.01); }
   for (const g of L) B.add(g, M.kitFlowerV, null); for (const g of G) B.add(g, M.kitLeafV, null);
@@ -252,7 +252,7 @@ function nyBlossomTree(B, x, y, z, h, seed, col) { kitFlMats(); const M = MATS, 
   colCirc(x, z, 0.6, 'planter'); aoBlob(x, z, 0.75, 0.75, 0.35); }
 // a clipped box ball: a dark core so it reads solid, then fewer leaves (the hedge and the ledge have twenty of them)
 function nyBoxBall(B, x, y, z, h, r) { const g = new THREE.IcosahedronGeometry(r * 0.86, 2); kitFlMats(); B.add(kitColG(g, mtx(x, y + r * 0.95, z), [0.05, 0.13, 0.04], [0.08, 0.18, 0.06], 0.3), MATS.kitLeafV, null);
-  kitShrub(B, x, y, z, { kind: 'box', h, r, n: 620 }); }
+  kitShrub(B, x, y, z, { kind: 'box', h, r, n: 300 }); }   // v84: 300 leaves (was 620; headset budget)
 function nyPot(B, x, y, z, r, h) { const M = MATS; B.add(latheG([[0, 0], [r * 0.8, 0], [r * 0.86, 0.03], [r, h * 0.92], [r * 1.04, h], [r * 0.96, h], [0, h * 0.96]], 28), M.nyBrzO, mtx(x, y, z)); B.add(cylG(r * 0.95, r * 0.95, 0.02, 24), M.nySoil, mtx(x, y + h * 0.93, z)); colCirc(x, z, r + 0.04, 'pot'); return y + h * 0.94; }
 function nyTerrace() {
   const B = SB, M = MATS, ty = NY.TY, T = NY.TER;

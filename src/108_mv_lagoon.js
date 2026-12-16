@@ -32,7 +32,7 @@ function mvIslGLSL() { const f = v => (+v).toFixed(3); let s = 'vec2 mvIslD(vec2
   return s + '  return vec2(sm, rm); }\n'; }
 // ---------- the water: the lagoon (to the horizon) and the pool share one shader (POOL leaves out the reef, the shore and the wakes) ----------
 const MV_WATER_FRAG = `
-uniform vec4 uBP[4]; uniform vec4 uBQ[4]; uniform float uWL; uniform float uBio; uniform vec4 uMvUL[4]; uniform float uMvULk;
+uniform vec4 uBP[4]; uniform vec4 uBQ[4]; uniform float uWL; uniform float uBio; uniform float uLite; uniform vec4 uMvUL[4]; uniform float uMvULk;
 #ifndef POOL
 float mvWake(vec2 p, out float trail) { float w = 0.0; trail = 0.0;
   for (int i = 0; i < 4; i++) { vec4 b = uBP[i]; vec4 q = uBQ[i]; if (q.x < 0.5) continue; vec2 f = vec2(sin(b.z), -cos(b.z)); vec2 rt = vec2(-f.y, f.x); vec2 d = p - b.xy; float bk = -dot(d, f) - q.y; float lat = dot(d, rt);
@@ -51,7 +51,8 @@ void main(){
   vec2 isl = mvIslD(p); float ds = isl.x, dr = isl.y, ocean = smoothstep(0.0, 70.0, dr), sc = 1.0;
 #endif
   vec3 n1 = texture2D(tN, p / (11.0 * sc) + vec2(t * 0.03, -t * 0.021), nb).xzy * 2.0 - 1.0; vec3 n2 = texture2D(tN, p / (3.7 * sc) - vec2(t * 0.05, t * 0.06), nb).xzy * 2.0 - 1.0;
-  vec3 n3 = texture2D(tN, p / (1.15 * sc) + vec2(t * 0.09, -t * 0.11), nb).xzy * 2.0 - 1.0; vec3 n4 = texture2D(tN, p / (31.0 * sc) - vec2(t * 0.009, t * 0.013), nb).xzy * 2.0 - 1.0;
+  vec3 n3 = vec3(0.0); if (uLite < 0.5) n3 = texture2D(tN, p / (1.15 * sc) + vec2(t * 0.09, -t * 0.11), nb).xzy * 2.0 - 1.0;   // v84: no finest ripples in the headset
+  vec3 n4 = texture2D(tN, p / (31.0 * sc) - vec2(t * 0.009, t * 0.013), nb).xzy * 2.0 - 1.0;
   float amp = mix(0.085, 0.2, ocean), trail = 0.0, wk = 0.0;
 #ifndef POOL
   wk = mvWake(p, trail);
@@ -74,20 +75,21 @@ void main(){
   float foam = 0.0, bio = 0.0;
 #ifndef POOL
   // the reef: the ocean's swell stands up over the crest and breaks, white water spilling across the reef flat into the lagoon
-  { float crest = exp(-pow(fract(dr / 16.0 + t * 0.085) * 16.0, 2.0) / 7.0) + exp(-pow((1.0 - fract(dr / 16.0 + t * 0.085)) * 16.0, 2.0) / 3.0);
+  float sh = 0.0, surf = 0.0;
+  if (dr > -30.0 && dr < 16.0) { float crest = exp(-pow(fract(dr / 16.0 + t * 0.085) * 16.0, 2.0) / 7.0) + exp(-pow((1.0 - fract(dr / 16.0 + t * 0.085)) * 16.0, 2.0) / 3.0);
     float zone = smoothstep(16.0, 2.0, dr) * smoothstep(-30.0, -2.0, dr); float along = vn(p * 0.05 + vec2(t * 0.015, 0.0)) * 0.6 + vn(p * 0.19) * 0.4;
-    float surf = zone * (0.22 + 0.78 * crest * smoothstep(-6.0, 4.0, dr)) * smoothstep(0.22, 0.6, along + 0.25 * crest); foam += surf * (0.65 + 0.35 * vn(p * 1.3 + t * 0.3));
+    surf = zone * (0.22 + 0.78 * crest * smoothstep(-6.0, 4.0, dr)) * smoothstep(0.22, 0.6, along + 0.25 * crest); foam += surf * (0.65 + 0.35 * vn(p * 1.3 + t * 0.3)); }
     // small waves lapping at the beaches
-    float sh = (1.0 - smoothstep(0.0, 2.4, ds)) * step(-0.2, ds) * (0.55 + 0.45 * sin(t * 1.3 + ds * 2.0 + vn(p * 0.4) * 6.0)) * smoothstep(0.3, 0.7, vn(p * 0.8 + t * 0.1)); foam += sh * 0.7;
+  if (ds > -0.2 && ds < 2.4) { sh = (1.0 - smoothstep(0.0, 2.4, ds)) * step(-0.2, ds) * (0.55 + 0.45 * sin(t * 1.3 + ds * 2.0 + vn(p * 0.4) * 6.0)) * smoothstep(0.3, 0.7, vn(p * 0.8 + t * 0.1)); foam += sh * 0.7; }
     // after dark the plankton glows blue where the water breaks
-    bio = uBio * (surf * 1.2 + sh * 1.6) * smoothstep(0.62, 0.92, vn(p * 5.0 + vec2(t * 1.7, -t * 1.1))); }
+  if (uBio > 0.0) bio = uBio * (surf * 1.2 + sh * 1.6) * smoothstep(0.62, 0.92, vn(p * 5.0 + vec2(t * 1.7, -t * 1.1)));
 #endif
   foam = clamp(foam, 0.0, 1.0);
   vec3 lightC = uSunCol * max(uSunDir.y, 0.0) * 0.5 + uAmbCol * 0.9; vec3 foamC = vec3(0.92, 0.95, 0.95) * lightC;
   float aT = F + foam * (1.0 - F); vec3 cc = (refl * F * (1.0 - foam) + foamC * foam) / max(aT, 1e-4);
 #ifndef POOL
   // the lamps under the deck glow turquoise in the water after dark; the plankton's blue
-  { float g = 0.0; for (int i = 0; i < 4; i++) { vec2 d = p - uMvUL[i].xz; g += uMvUL[i].w / (1.0 + dot(d, d) * 0.5); } g *= uMvULk;
+  { float g = 0.0; if (uMvULk > 0.0) for (int i = 0; i < 4; i++) { vec2 d = p - uMvUL[i].xz; g += uMvUL[i].w / (1.0 + dot(d, d) * 0.5); } g *= uMvULk;
     vec3 gC = vec3(0.1, 0.62, 0.66) * g * 0.6 + vec3(0.12, 0.5, 1.0) * bio * 2.2; float gA = clamp(g * 0.16 + bio * 0.7, 0.0, 0.8);
     if (gA > 0.001) { vec3 Lc = gC / gA; float a2t = gA + aT * (1.0 - gA); cc = (Lc * gA + cc * aT * (1.0 - gA)) / a2t; aT = a2t; } }
 #endif
@@ -124,7 +126,7 @@ function mvWater() {
     const g3 = new THREE.PlaneGeometry(P.x1 - P.x0, 0.32); const m3 = new THREE.Mesh(g3, sm); m3.position.set((P.x0 + P.x1) / 2, P.y - 0.2, P.z0 - 0.072); m3.rotation.y = PI; m3.renderOrder = 3; scene.add(m3); } }
 // ---------- the sand under the water and the islands' ground: one polar mesh round the villa ----------
 function mvSeabed() {
-  const M = MATS, NA = 300, rs = [0]; let r = 0.4, s = 0.4; while (r < 9500) { rs.push(r); s *= 1.034; r += s; } rs.push(9500);
+  const M = MATS, NA = 240, rs = [0]; let r = 0.4, s = 0.5; while (r < 9500) { rs.push(r); s *= 1.046; r += s; }   // v84: about half the triangles (headset budget) rs.push(9500);
   const pos = [], zon = [], uv = [], idx = [];
   for (let j = 0; j < rs.length; j++) for (let i = 0; i <= NA; i++) { const a = i / NA * TAU, x = Math.sin(a) * rs[j], z = -Math.cos(a) * rs[j], q = mvBedAt(x, z), y = mvBedY(x, z);
     pos.push(x, y, z); uv.push(x / 1.5, z / 1.5);
@@ -139,8 +141,9 @@ function mvSeabed() {
   diffuseColor.rgb *= vec3(1.0, 0.985, 0.94);
   float wet = (1.0 - smoothstep(0.05, 0.4, wy)) * smoothstep(-0.3, 0.0, wy); diffuseColor.rgb *= 1.0 - 0.3 * wet;
   float inland = smoothstep(0.9, 1.3, wy); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.16, 0.13, 0.09) * (0.8 + 0.4 * mvN(wp.xz * 0.7)), inland * 0.9);
-  float uw = 1.0 - smoothstep(-0.3, 0.0, wy), n1 = mvN(wp.xz * 0.35), n2 = mvN(wp.xz * 1.7 + 3.0), n3 = mvN(wp.xz * 6.0) * (1.0 - smoothstep(0.08, 0.3, fp)) + 0.5 * smoothstep(0.08, 0.3, fp);
-  vec3 gTx = pow(texture2D(tMvGrass, wp.xz / 1.9).rgb, vec3(2.2)), rTx = pow(texture2D(tMvRub, wp.xz / 1.25 + 0.37).rgb, vec3(2.2));
+  float uw = 1.0 - smoothstep(-0.3, 0.0, wy), n1 = mvN(wp.xz * 0.35), n2 = mvN(wp.xz * 1.7 + 3.0), n3 = 0.5; vec3 gTx = vec3(0.5), rTx = vec3(0.45, 0.4, 0.34);
+  if (uLite < 0.5) { n3 = mvN(wp.xz * 6.0) * (1.0 - smoothstep(0.08, 0.3, fp)) + 0.5 * smoothstep(0.08, 0.3, fp);   // v84: the headset's seabed: no grass or rubble photo reads, no fine noise
+    gTx = pow(texture2D(tMvGrass, wp.xz / 1.9).rgb, vec3(2.2)); rTx = pow(texture2D(tMvRub, wp.xz / 1.25 + 0.37).rgb, vec3(2.2)); }
   float grass = vZ.y * smoothstep(0.35, 0.6, n1 * 0.7 + n2 * 0.3); vec3 grassC = gTx * vec3(0.42, 0.56, 0.36) * (0.8 + 0.4 * n3);
   float coral = max(vZ.z, vZ.x * 0.85) * smoothstep(0.38, 0.62, n2 * 0.6 + n3 * 0.4); coral = max(coral, smoothstep(0.8, 0.88, mvN(wp.xz * 0.8 + 11.0)) * 0.85 * (1.0 - smoothstep(0.6, 1.2, -wy - 1.0) * 0.0));
   vec3 coralC = mix(rTx * vec3(0.92, 0.9, 0.86), mix(vec3(0.34, 0.25, 0.19), vec3(0.4, 0.3, 0.34), n3) * (0.7 + 0.5 * n1), smoothstep(0.42, 0.68, n1 * 0.6 + n2 * 0.4));

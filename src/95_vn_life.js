@@ -210,7 +210,7 @@ defineLoc({
   walkHint: 'Drag to look and tap the floor to walk. Tap the chandelier, the sconces, a lamp or the candle; tap the Salute to ring its bells.',
   groupNames: { string: 'Chandelier', lanterns: 'Lamps and candle', barlamps: 'Sconces' }, sunsetLede: 'Sit on the balcony with a spritz and watch the sun go down up the Grand Canal as the Salute turns gold across the water.', music: 'none', ambience: 'venice', quiet: true,
   soundInit: (c, loop) => vnSoundInit(c, loop), soundUpdate: t => vnSoundUpdate(t), soundTick: t => vnSoundTick(t), action: act => vnAction(act),
-  plights: [['vnChand', 8.0, 0, 0.32, 0xffd6b0], ['vnScon', 4.8, 3, 0.32, 0xffd2a0], ['vnLampC', 4.2, 1, 0.3, 0xffd6ac], ['vnLampD', 3.6, 1, 0.26, 0xffd6ac], ['vnCandle', 2.6, 1, 0.12, 0xffb060]],
+  plights: [['vnChand', 8.0, 0, 0.32, 0xffd6b0], ['vnScon', 4.8, 3, 0.32, 0xffd2a0], ['vnLampC', 4.2, 1, 0.3, 0xffd6ac], ['vnLampD', 3.6, 1, 0.26, 0xffd6ac]],   // v84: the balcony candle's own light dropped (headset budget: 6 lights); its flame still glows
   envPost: (el, sd, dt) => vnEnvPost(el, sd, dt), qaKeys: [['salon', [1.3, 6.7]], ['balcony', [0.3, -1.2]], ['desk', [-3.35, 2.2]], ['table', [2.2, 2.8]]], qaWalk: [1.3, 6.7],
   rainCover: () => [VN.R.x0, 0, VN.R.x1, VN.R.z1, VN.H], planImage: () => vnPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.6, sceneEnvX: 0, sceneEnvZ: 3.6, shadowR: 22,
   timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['blue', 'Blue hour'], ['night', 'Night']], get timeMap() { return { afternoon: 16.0, golden: SUNSET_H - 0.8, sunset: SUNSET_H, blue: SUNSET_H + 0.45, night: 22.3 }; },

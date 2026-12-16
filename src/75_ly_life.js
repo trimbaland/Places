@@ -62,6 +62,8 @@ function lyEnvPost(el, sd, dt) {
 }
 // ---------- per-frame life ----------
 function lyUpdate(dt) {
+  // v84: the headset draws 64 of the 120 steam puffs, each a little denser (they are overdraw right in front of the face)
+  if (LY.steamM) { const lite = SHU.uLite.value > 0.5; LY.steamM.geometry.instanceCount = lite ? 64 : 120; LY.steamU.uA.value = lite ? 1.45 : 1; }
   const t = ENV.time; LY.u.uGust.value = clamp(0.35 + 0.35 * Math.sin(t * 0.17) * Math.sin(t * 0.061 + 1.3) + 0.3 * Math.max(0, Math.sin(t * 0.41 + 2.0)) ** 6, 0, 1.1);
   lyAurState(dt); if (LY.warm > 0) LY.warm--;
   for (const f of LY.fires) f.update(dt);

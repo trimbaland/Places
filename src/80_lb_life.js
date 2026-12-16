@@ -100,7 +100,8 @@ defineLoc({
   groupNames: { string: 'Chandelier and candles', lanterns: 'Desk lamp', barlamps: 'Gallery lamp' }, sunsetLede: 'Sit in the blue bergère at the centre window and watch the October sun go down over the lake.', music: 'none', ambience: 'garden', quiet: true,
   turnDown: { msg: 'Turn-down: the chandelier low, the lamps amber, candles' },
   soundInit: (c, loop) => lbSoundInit(c, loop), soundUpdate: t => lbSoundUpdate(t), soundTick: t => lbSoundTick(t), action: act => lbAction(act),
-  plights: [['lbDay1', 12, 9, 0.36, 0xfff1dc], ['lbDay2', 11, 9, 0.26, 0xfff1dc], ['lbChand', 11, 0, 1.3, 0xffc078], ['lbAlc', 4.2, 0, 0.7, 0xffb868], ['lbPierL', 3.4, 0, 0.55, 0xffb868], ['lbPierR', 3.4, 0, 0.55, 0xffb868], ['lbDesk', 4.0, 1, 0.65, 0xffc890], ['lbGal', 3.8, 3, 0.65, 0xffc890]],
+  plights: [['lbDay1', 13, 9, 0.5, 0xfff1dc, ['lbDay1', 'lbDay2']], ['lbChand', 11, 0, 1.3, 0xffc078], ['lbAlc', 4.2, 0, 0.7, 0xffb868], ['lbPierL', 4.2, 0, 0.85, 0xffb868, ['lbPierL', 'lbPierR']],   // v84: 6 lights (headset budget)
+  ['lbDesk', 4.0, 1, 0.65, 0xffc890], ['lbGal', 3.8, 3, 0.65, 0xffc890]],
   envPost: (el, sd, dt) => lbEnvPost(el, sd, dt), qaKeys: [['hall', [0, 10.9]], ['window', [1.4, 2.7]], ['daybed', [-4.4, 4.1]], ['study', [-0.7, 8.7]]], qaWalk: [0, 10.9],
   rainCover: () => [-5.5, 0, 5.5, 12, 7.7], planImage: () => lbPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 3, sceneEnv: true, sceneEnvY: 2.0, sceneEnvX: 0, sceneEnvZ: 6.0, shadowR: 14
 });

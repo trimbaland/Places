@@ -56,7 +56,10 @@ const NY_FAC_AE = `{ vec2 cell = vUv * uBays, ci = floor(cell), f = fract(cell),
   // who is in: each block is offices or flats (its seed against the façade's share of offices). Offices light whole floors, in long runs, and go
   // dark floor by floor through the evening (most between seven and eleven; a few stay on all night). Flats light window by window, each between
   // its own hours: fullest around nine, thinning towards one. So the city changes slowly while you watch
-  float off = step(fract(vSeed * 7.13), uOffice), tO = clamp((uClk - 18.0) / 9.0, 0.0, 1.0), tq = pow(tO, 0.6);
+  float on = 0.0, halo = 0.0, off = 0.0; vec3 wc = vec3(0.0);
+  if (uNight > 0.0 && uLitF > 0.0) {   // v84: the lit windows only once it's dark (a uniform test: most of this shader's work)
+  off = step(fract(vSeed * 7.13), uOffice);
+  float tO = clamp((uClk - 18.0) / 9.0, 0.0, 1.0), tq = pow(tO, 0.6);
   float fh = nyH1(vec2(ci.y, vSeed * 53.1)), fh2 = nyH1(vec2(ci.y * 1.7 + 3.1, vSeed * 17.3));
   float floorOn = max(step(tq, fh), step(fh2, 0.07)), runL = 2.0 + floor(fh2 * 6.0), rh = nyH1(vec2(floor((ci.x + fh * 11.0) / runL), ci.y + vSeed * 7.7)), runOn = step(0.3, rh);
   float brO = (0.45 + 0.4 * fh2) * (0.55 + 0.45 * fract(rh * 7.1)) * (0.85 + 0.3 * h), litO = floorOn * runOn * step(0.1, h2);   // a lit floor: runs of desks lit, some dark, each run its own brightness
@@ -65,29 +68,29 @@ const NY_FAC_AE = `{ vec2 cell = vUv * uBays, ci = floor(cell), f = fract(cell),
   float lit = mix(litR, litO, off), br = mix(brR, brO, off);
   vec3 cR = mix(vec3(0.93, 0.62, 0.3), vec3(0.82, 0.8, 0.74), step(0.86, fract(h * 3.7)));
   cR = mix(cR, vec3(0.42, 0.56, 1.0) * (0.7 + 0.3 * sin(uTime * 7.0 + h * 40.0) * sin(uTime * 2.3 + h * 17.0)), step(0.965, fract(h2 * 4.3)));   // a television
-  vec3 cO = mix(vec3(0.7, 0.78, 0.92), vec3(0.95, 0.8, 0.58), step(0.75 + 0.15 * uCoolF, fract(fh2 * 3.3))), wc = mix(cR, cO, off);
+  vec3 cO = mix(vec3(0.7, 0.78, 0.92), vec3(0.95, 0.8, 0.58), step(0.75 + 0.15 * uCoolF, fract(fh2 * 3.3))); wc = mix(cR, cO, off);
   // once windows are smaller than a pixel along a floor, each floor keeps its own average (stable bands on the towers); once the floors are too,
   // the wall keeps the city's average for the hour
   float pO = 1.0 - 0.93 * tq, pR = 0.56 * clamp((uClk - 17.4) / 2.6, 0.0, 1.0) * (1.0 - pow(clamp((uClk - 21.0) / 5.0, 0.0, 1.0), 0.6667));
   float sx = smoothstep(0.18, 0.55, w.x), sy = smoothstep(0.18, 0.55, w.y);   // windows of three pixels or fewer already blend towards their averages (headset stability)
   float onW = lit * br * m * (0.7 + 0.45 * f.y), onRow = mix(pR * 0.62, floorOn * 0.7 * 0.9 * (0.45 + 0.4 * fh2) * 0.775, off) * ax * my * roof * 0.83, onWall = mix(pR * 0.62, pO * 0.7 * 0.9 * 0.65 * 0.775, off) * ax * ay * roof * 0.83;
   vec2 dc = max(abs(f - vec2(uWinR.x + uWinR.y, uWinR.z + uWinR.w) * 0.5) - vec2(ax, ay) * 0.5, 0.0);
-  float halo = lit * step(1.2, br) * exp(-dot(dc, dc) * 60.0) * (1.0 - m) * 0.3 * (1.0 - sx) * roof;   // the brightest windows glow onto their frames
+  halo = lit * step(1.2, br) * exp(-dot(dc, dc) * 60.0) * (1.0 - m) * 0.3 * (1.0 - sx) * roof;   // the brightest windows glow onto their frames
   // (the averages are held a little under the true mean: far walls read as dark towers sown with light rather than as glowing brown blocks)
-  float on = (mix(mix(onW, onRow * mix(1.0, 0.75, sx), sx), onWall * 0.62, sy) + halo) * uNight * step(0.001, uLitF);
+  on = (mix(mix(onW, onRow * mix(1.0, 0.75, sx), sx), onWall * 0.62, sy) + halo) * uNight * step(0.001, uLitF); }
   // the night: unlit walls go dark, flatter and a touch cooler, so the windows carry the towers; the lowest floors catch the street's light
   vec3 a0 = diffuseColor.rgb; float lu = dot(a0, vec3(0.3, 0.59, 0.11)), hb = vWPos.y - uGY;
   diffuseColor.rgb = mix(a0, mix(mix(a0, vec3(lu), 0.6), vec3(0.16), 0.4) * vec3(0.86, 0.92, 1.06) * 0.3, uNight);
   totalEmissiveRadiance += wc * on * uLitK + a0 * vec3(1.0, 0.7, 0.44) * exp(-max(hb, 0.0) / 26.0) * 0.07 * uNight * roof;
-  vec3 Nw = normalize(inverseTransformDirection(normal, viewMatrix)), V = normalize(vWPos - cameraPosition), R = reflect(V, Nw);
+  if (uGlass > 0.0) { vec3 Nw = normalize(inverseTransformDirection(normal, viewMatrix)), V = normalize(vWPos - cameraPosition), R = reflect(V, Nw);
   float fr = min(0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0), 0.42), gk = uGlass * mix(1.0, m, 0.5) * roof * (1.0 - min(on * 2.0, 0.85));
   // glass at night still mirrors the city's glow in the sky, so the glass towers read as dark mirrors, not dead walls
   totalEmissiveRadiance += nySkyR(R) * fr * gk * (1.0 - uNight * mix(0.8, 0.42, uGlass)) + uSunCol * pow(max(dot(R, uSunDir), 0.0), 500.0) * gk * 2.5;
-  diffuseColor.rgb *= 1.0 - gk * fr * 0.55;
+  diffuseColor.rgb *= 1.0 - gk * fr * 0.55; }
   // floodlights (the Empire State Building's crown): each setback's lamps wash the tier above it, brightest at its foot, the piers brighter than the
   // recessed windows, so the stepped form shows through the colour
-  float tb = 268.0 + 24.0 * step(292.0, hb) + 14.0 * step(306.0, hb) + 12.0 * step(318.0, hb), up = exp(-max(hb - tb, 0.0) / 7.0);
-  totalEmissiveRadiance += uFlood * uFloodK * (0.1 + 1.0 * up) * (1.0 - 0.6 * m) * (1.0 - vTop * 0.6) * (0.5 + 0.5 * dot(a0, vec3(0.33))); }`;
+  if (uFloodK > 0.0) { float tb = 268.0 + 24.0 * step(292.0, hb) + 14.0 * step(306.0, hb) + 12.0 * step(318.0, hb), up = exp(-max(hb - tb, 0.0) / 7.0);
+  totalEmissiveRadiance += uFlood * uFloodK * (0.1 + 1.0 * up) * (1.0 - 0.6 * m) * (1.0 - vTop * 0.6) * (0.5 + 0.5 * dot(a0, vec3(0.33))); } }`;
 // one façade material (inst: for an InstancedMesh; flood: a floodlit crown, its colour in uFlood)
 function nyFacMat(name, k, o) { o = o || {}; const F = NY_FAC[k], T = TEX[F.t], U = NY.cityU;
   const p = { tile: 1, roughness: F.g > 0.5 ? 0.22 : 0.86, metalness: 0, envMapIntensity: 0, cast: false, receive: !!o.receive }; if (T) p.map = T.map; else p.color = F.fb; if (o.color !== undefined) p.color = o.color;
@@ -260,12 +263,13 @@ function nyCity() {
       im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; im.name = 'nyCity:' + k; scene.add(im); NY.city.push(im); STATS.draws++; STATS.tris += C.length * 10; } }
   NY.nBuild = Object.values(list).reduce((t, L) => t + L.length, 0);
   // water towers: a cedar tank with a conical roof on a steel stand (one merged geometry, coloured by vertex)
+  // v84: none past 3 km (a few pixels at most) and no floor or round legs: about 40 % fewer triangles (headset budget)
+  { const W2 = wt.filter(w => Math.hypot(w[0], w[2]) < 3000); wt.length = 0; wt.push(...W2); }
   if (wt.length) { const parts = [], col = (g, c3) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c3, i * 3); g.setAttribute('color', new THREE.Float32BufferAttribute(a, 3)); return g; };
     // kept light (about 60 triangles): there are a couple of thousand, and from 280 m up each is a few pixels
     { const g = new THREE.CylinderGeometry(2.1, 2.2, 4.4, 7, 1, true); g.translate(0, 4.6 + 2.2, 0); parts.push(col(g, [0.34, 0.25, 0.18])); }
     { const g = new THREE.ConeGeometry(2.35, 1.5, 7, 1, true); g.translate(0, 4.6 + 4.4 + 0.75, 0); parts.push(col(g, [0.16, 0.15, 0.15])); }
-    { const g = new THREE.CircleGeometry(2.2, 7); g.rotateX(PI / 2); g.translate(0, 4.6, 0); parts.push(col(g, [0.2, 0.18, 0.17])); }
-    for (const [lx, lz] of [[-1.5, -1.5], [1.5, -1.5], [1.5, 1.5], [-1.5, 1.5]]) { const g = new THREE.CylinderGeometry(0.14, 0.14, 4.6, 4, 1, true); g.translate(lx, 2.3, lz); parts.push(col(g, [0.22, 0.14, 0.1])); }
+    for (const [lx, lz] of [[-1.5, -1.5], [1.5, -1.5], [1.5, 1.5], [-1.5, 1.5]]) { const g = new THREE.CylinderGeometry(0.14, 0.14, 4.6, 3, 1, true); g.translate(lx, 2.3, lz); parts.push(col(g, [0.22, 0.14, 0.1])); }
     const g = mergeGeos(parts), m = stdMat('nyWT', { vertexColors: true, roughness: 0.9, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainO' });
     nyInstMat(m);
     for (const C of nyCells(wt, w => [w[0], w[2]])) { const ic = nyInstCell(g, C, w => [w[0] - 3 * w[3], w[1], w[2] - 3 * w[3], w[0] + 3 * w[3], w[1] + 11 * w[3], w[2] + 3 * w[3]], m,
@@ -275,7 +279,7 @@ function nyCity() {
 }
 // v79 city cells: [inner radius m, sectors] round the tower, so each eye skips the part of the city outside its view. A cell is
 // cheap to draw (nyInstCell: a vertex-array bind and a draw), so they can be fine.
-const NY_CELLS = [[0, 4], [700, 8], [2000, 12], [4500, 16]];
+const NY_CELLS = [[0, 3], [700, 6], [2000, 8], [4500, 10]];   // v84: fewer, bigger cells (draw calls; headset budget)
 function nyCells(L, xz) {
   const cells = new Map();
   for (const b of L) { const [x, z] = xz(b), r = Math.hypot(x, z); let ri = 0; while (ri < NY_CELLS.length - 1 && r >= NY_CELLS[ri + 1][0]) ri++;

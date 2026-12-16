@@ -1,0 +1,41 @@
+# The standard review of a place in progress (v85). Every push to a lab-place-<id> branch builds the app, renders the
+# review sheets of place <id> in a real browser (every viewpoint ahead / behind / down at afternoon, sunset and night)
+# and runs the headset budget check. Download the "review-<id>" artifact and LOOK AT EVERY SHEET before handing over.
+# See AGENTS.md: a place is not ready until this run is green, the budget PASSES and the sheets have been reviewed.
+name: Place review
+on:
+  push:
+    branches: ['lab-place-*']
+  workflow_dispatch:
+    inputs:
+      place: { description: 'Place id (e.g. conservatory)', required: true }
+      weather: { description: 'Weather override (rain, snow, partly, clear; empty = the place''s own)', required: false, default: '' }
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          python -m pip install -q playwright==1.57.0 pillow
+          python -m playwright install --with-deps chromium --only-shell
+      - id: id
+        run: |
+          P="${{ github.event.inputs.place }}"; [ -z "$P" ] && P="${GITHUB_REF_NAME#lab-place-}"
+          echo "place=$P" >> "$GITHUB_OUTPUT"
+      - run: bash tools/build.sh
+      - run: python tools/review_place.py ${{ steps.id.outputs.place }} review
+        env: { WEATHER: '${{ github.event.inputs.weather }}' }
+      - if: always()
+        run: |
+          echo "## ${{ steps.id.outputs.place }}: headset budget" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"; cat review/*_budget.txt >> "$GITHUB_STEP_SUMMARY" || true; echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "## Console errors" >> "$GITHUB_STEP_SUMMARY"; echo '```' >> "$GITHUB_STEP_SUMMARY"; cat review/*_errors.txt >> "$GITHUB_STEP_SUMMARY" || true; echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'review-${{ steps.id.outputs.place }}', path: review/, retention-days: 30 }
