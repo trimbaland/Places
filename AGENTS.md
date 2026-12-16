@@ -5,6 +5,51 @@ the place nearest to yours). This file is the short version of what Claude does 
 Ollie, and the mistakes that have kept coming back in your places (SS Aurora, the Palm Court). It is permanent: add to
 "Mistakes that keep coming back" whenever Ollie or Claude finds a new one.
 
+## Requesting texture sheets from Ollie
+When a place needs photo textures, ask Ollie for them in this exact format (one message, square images, no labels on the images themselves). Copy the structure below and fill in the materials for the place. Do not invent flat colours or tiny canvases instead.
+
+Example request (from the New York penthouse):
+
+Make these 3 images
+
+Square image: a 3×3 grid of nine equal square texture swatches separated by thin white gutters. No text, numbers or labels. Each swatch is a flat, evenly lit, straight-on photograph that fills its square edge to edge, seamlessly tileable, with no perspective, shadows, vignette or objects. Materials for a luxury New York penthouse suite, in order left to right, top to bottom:
+
+1. Smoked walnut herringbone parquet, satin finish, about 8 blocks across
+2. Warm greige silk-linen wall upholstery fabric, fine slubbed weave
+3. Dark smoked walnut veneer, straight vertical grain, satin
+4. Plush silver-grey viscose rug with soft cloudy marbling in silver, taupe and charcoal
+5. Deep plum-aubergine velvet with a faint tonal pinstripe
+6. Mushroom-taupe velvet with a soft sheen
+7. Polished black marble with fine white and gold veins (Nero Portoro)
+8. Long-pile faux fur, mink brown-grey
+9. Heavy champagne-taupe silk curtain fabric, soft sheen
+
+Square image: a 3×3 grid of nine equal square texture swatches separated by thin white gutters. No text, numbers or labels. Swatches 1–8 are flat, evenly lit, straight-on photographs that fill their squares edge to edge, seamlessly tileable, with no perspective, shadows or vignette. In order left to right, top to bottom:
+
+1. Matte black stone mosaic, 2.5 cm squares, thin pale grey grout
+2. Ivory tufted shag bath rug, deep pile
+3. Honed pale grey limestone paving, subtle fossils, no joints
+4. Greige outdoor flat-weave rug with a subtle raised diamond pattern
+5. Hammered antique bronze, warm satin finish
+6. Ivory chenille upholstery, soft nubby weave
+7. Ivory channel-quilted upholstery, vertical channels about 10 cm wide
+8. Dark bronze anodised metal, finely brushed
+9. A single branch of white cherry blossom with a few fresh green leaves, isolated on pure white, crisp edges
+
+Square image: a 3×3 grid of nine equal square swatches separated by thin white gutters. No text, numbers or labels. Swatches 1–7 are straight-on elevation photographs of New York building facades in soft daylight, each showing about 3 storeys by 4 window bays, filling the square edge to edge, tileable left-right and top-bottom, with no sky, street, perspective or shadows. Swatches 8–9 are flat, seamlessly tileable textures. In order left to right, top to bottom:
+
+1. Pre-war red-brown brick apartment facade, punched sash windows, limestone sills
+2. Pale limestone pre-war Fifth Avenue facade, tall windows with carved lintels
+3. Modern blue-grey reflective glass curtain wall, slim silver mullions
+4. Bronze-black glass curtain wall with bronze vertical mullions (Seagram style)
+5. Buff Art Deco brick, continuous vertical piers, dark recessed spandrels
+6. Indiana limestone piers with bright aluminium strips between the windows (Empire State style)
+7. 1960s white stone grid office facade, deep square windows
+8. Weathered grey-green copper patina sheet
+9. Flat New York rooftop seen from directly above: grey-white membrane, tar patches, small vents
+
+Use the same structure for every new place. List 9 swatches per image, left-to-right, top-to-bottom. One image for near materials, one for secondary/outdoor, one for far city or special cut-outs as needed.
+
 ## The bar
 Ollie views every place on his Android phone and in a Quest 3S. A place is ready when, from every viewpoint, it looks
 like a real, lived-in, expensive place at the time of day and weather it opens in, and it runs at 72 Hz in the headset.
