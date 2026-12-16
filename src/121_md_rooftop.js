@@ -133,10 +133,10 @@ function mdMats() {
     }
   }
   // far ground: flat colour, no photo reads (the budget: far scenery is cheap)
-  stdMat('mdGravel', { color: 0xb09a74, roughness: 0.97, metalness: 0 }, plain);
-  stdMat('mdGround', { color: 0x4c4845, roughness: 0.96, metalness: 0 }, plain);
-  stdMat('mdLawn', { color: 0x4f6a36, roughness: 0.95, metalness: 0 }, plain);
-  stdMat('mdLeaf', { color: 0x4a6535, roughness: 0.92, metalness: 0 }, plain);
+  stdMat('mdGravel', { color: 0xb09a74, roughness: 0.97, metalness: 0 , envMapIntensity: 0 }, plain);
+  stdMat('mdGround', { color: 0x4c4845, roughness: 0.96, metalness: 0 , envMapIntensity: 0 }, plain);
+  stdMat('mdLawn', { color: 0x4f6a36, roughness: 0.95, metalness: 0 , envMapIntensity: 0 }, plain);
+  stdMat('mdLeaf', { color: 0x4a6535, roughness: 0.92, metalness: 0 , envMapIntensity: 0 }, plain);
   stdMat('mdLit', { color: 0xd9ccb2, roughness: 0.9, metalness: 0, emissive: col(0xffa860), emissiveIntensity: 0.0 }, plain);
   stdMat('mdDome', { color: 0x5d6a78, roughness: 0.5, metalness: 0.3, emissive: col(0xffa860), emissiveIntensity: 0.0 }, plain);
   stdMat('mdPlaster', { color: 0xd8cbb4, roughness: 0.94, metalness: 0 }, plain);

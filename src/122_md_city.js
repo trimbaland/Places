@@ -35,13 +35,22 @@ function mdPrism(B, x0, x1, y, z0, z1, h, mat) {
   g.setIndex(I); g.computeVertexNormals();
   B.add(g, mat, null);
 }
-function mdLampPost(B, x, z, h) {
-  const y = MD.ST;
-  mdBox(x - 0.06, x + 0.06, y, y + h, z - 0.06, z + 0.06, MATS.mdMetal, B);
-  mdBox(x - 0.28, x + 0.28, y + h - 0.08, y + h, z - 0.08, z + 0.16, MATS.mdMetal, B);
-  B.add(new THREE.SphereGeometry(0.11, 8, 6), MATS.mdBulb, mtx(x, y + h + 0.02, z + 0.02));
-  halo(x, y + h + 0.06, z, 0.7, [1, 0.8, 0.45], 2);
-  if (MATS.mdPool && z < -16) { const r = h > 4 ? 3.2 : 2.5, g = new THREE.PlaneGeometry(r * 2, r * 2); B.add(g, MATS.mdPool, mtx(x, y + 0.15, z + 0.3, -Math.PI / 2, 0, 0)); }
+function mdLampPost(B, x, z, h) {   // a cast-iron farola: stepped plinth, fluted foot, collar, slim shaft, two scrolled arms with glazed lanterns
+  const y = MD.ST, M = MATS;
+  mdBox(x - 0.2, x + 0.2, y, y + 0.14, z - 0.2, z + 0.2, M.mdStone, B);
+  B.add(latheG([[0, 0], [0.17, 0], [0.15, 0.05], [0.11, 0.2], [0.1, 0.9], [0.13, 0.96], [0.13, 1.0], [0.07, 1.06], [0.045, 1.12], [0.04, h - 0.95], [0.065, h - 0.9], [0.05, h - 0.84], [0, h - 0.84]], 6), M.mdMetal, mtx(x, y + 0.14, z));
+  const lant = (lx, lz, ly) => {
+    B.add(latheG([[0, 0], [0.07, 0], [0.12, 0.05], [0.13, 0.09], [0.15, 0.1], [0.15, 0.13], [0.0, 0.13]], 6), M.mdMetal, mtx(lx, ly, lz));
+    B.add(latheG([[0, 0], [0.13, 0], [0.145, 0.16], [0.115, 0.3], [0, 0.3]], 6), M.mdBulb, mtx(lx, ly + 0.13, lz));
+    B.add(latheG([[0, 0], [0.17, 0], [0.12, 0.06], [0.05, 0.14], [0.02, 0.2], [0.03, 0.26], [0, 0.3]], 6), M.mdMetal, mtx(lx, ly + 0.43, lz));
+    halo(lx, ly + 0.3, lz, 0.75, [1, 0.8, 0.45], 2);
+  };
+  const ty = y + 0.14 + h - 0.84;
+  mdBox(x - 0.55, x + 0.55, ty - 0.02, ty + 0.03, z - 0.02, z + 0.02, M.mdMetal, B);
+  for (const sx of [-1, 1]) { B.add(cylG(0.012, 0.012, 0.3, 5), M.mdMetal, mtx(x + sx * 0.5, ty + 0.13, z)); lant(x + sx * 0.5, z, ty + 0.03 - 0.0); }
+  B.add(new THREE.SphereGeometry(0.06, 8, 6), M.mdMetal, mtx(x, ty + 0.06, z));
+  if (M.mdPool && z < -16) { const r = h > 4 ? 3.2 : 2.5, g = new THREE.PlaneGeometry(r * 2, r * 2); B.add(g, M.mdPool, mtx(x, y + 0.15, z + 0.3, -Math.PI / 2, 0, 0)); }
+  colCirc(x, z, 0.2, 'lamp');
 }
 function mdBalcony(B, x0, x1, y, z) {
   mdBox(x0, x1, y, y + 0.08, z, z + 0.62, MATS.mdStone, B);
@@ -82,7 +91,8 @@ function mdRow(B, z, x0, x1, depth, seed, topAt) {
     const w = Math.min(8 + R() * 9, x1 - x - 0.2);
     if (w < 7) break;
     const top = topAt(x + w * 0.5, i, R);
-    mdHouse(B, x, z, w, depth * (0.82 + R() * 0.2), top, faces[Math.floor(R() * faces.length)], seed + i * 17);
+    const dd = depth * (0.82 + R() * 0.2), fc = faces[Math.floor(R() * faces.length)];
+    if (!mdBuilding(B, x, z, w, dd, top, 'mdW' + Math.floor(R() * 6), seed + i * 17)) mdHouse(B, x, z, w, dd, top, fc, seed + i * 17);
     x += w + gap; i++;
   }
 }
@@ -184,7 +194,8 @@ function mdTreeOld(B, x, z, s, seed, cyp) {
 function mdPlaza(B) {
   const y = MD.ST;
   mdBox(-14, 20, y + 0.06, y + 0.1, -37.6, -16.5, MATS.mdFloor, B);
-  mdBox(-6, 6, y + 0.12, y + 0.18, -28, -20, MATS.mdCream, B);
+  mdBox(-14.3, 20.3, y + 0.03, y + 0.14, -37.9, -37.55, MATS.mdStone, B); mdBox(-14.3, -13.95, y + 0.03, y + 0.14, -37.9, -16.5, MATS.mdStone, B); mdBox(19.95, 20.3, y + 0.03, y + 0.14, -37.9, -16.5, MATS.mdStone, B);
+  mdBox(-14, 20, y + 0.03, y + 0.06, -16.5, -16.2, MATS.mdFloor, B);
   // paved rings and radial inlay round the fountain
   B.add(cylG(6.4, 6.4, 0.03, 40), MATS.mdStone, mtx(0, y + 0.115, -24));
   B.add(cylG(5.4, 5.4, 0.03, 40), MATS.mdCream, mtx(0, y + 0.135, -24));
@@ -198,13 +209,13 @@ function mdPlaza(B) {
   B.add(cylG(0.7, 0.7, 0.02, 20), MATS.mdWater, mtx(0, y + 0.45 + 2.5, -24));
   B.add(cylG(1.2, 1.2, 0.02, 20), MATS.mdWater, mtx(0, y + 0.45 + 1.58, -24));
   for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, g = cylG(0.012, 0.03, 1.0, 5); g.rotateZ(-0.9); g.rotateY(-a); B.add(g, MATS.mdWater, mtx(Math.cos(a) * 1.6, y + 0.45 + 1.9, -24 + Math.sin(a) * 1.6)); }
-  for (let i = 0; i < 8; i++) {
-    const a = i / 8 * Math.PI * 2, x = Math.cos(a) * 5.2, z = -24 + Math.sin(a) * 3.3;
+  for (let i = 0; i < 6; i++) {
+    const a = i / 6 * Math.PI * 2 + 0.3, x = Math.cos(a) * 5.2, z = -24 + Math.sin(a) * 3.3;
     mdLampPost(B, x, z, 3.4);
   }
   for (const [x, z] of [[-10, -20], [-10, -30], [10, -20], [10, -30], [-5, -18], [5, -18]])
     kitShrub(B, x, y + 0.12, z, { kind: 'box', h: 0.55, r: 0.38, n: 70, seed: Math.round(x * 5 + z) });
-  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.26; B.add(mdBlob(0.62, i * 5, 0.9), MATS.mdLeaf, mtx(Math.cos(a) * 6.6, y + 0.55, -24 + Math.sin(a) * 4.7)); }
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.26; kitShrub(B, Math.cos(a) * 6.9, y + 0.12, -24 + Math.sin(a) * 4.9, { kind: 'box', h: 0.6, r: 0.42, n: 70, seed: i * 7 + 3 }); }
   for (const bx of [-9.4, 9.4]) for (const bz of [-20.5, -27.5]) { mdBox(bx - 0.3, bx + 0.3, y + 0.38, y + 0.46, bz - 1.0, bz + 1.0, MATS.mdWood, B); mdBox(bx - 0.28, bx - 0.2, y + 0.1, y + 0.38, bz - 0.9, bz - 0.8, MATS.mdMetal, B); mdBox(bx - 0.28, bx - 0.2, y + 0.1, y + 0.38, bz + 0.8, bz + 0.9, MATS.mdMetal, B); }
   mdBox(-13.2, -12.4, y + 0.12, y + 1.15, -22.2, -21.2, MATS.mdWood, B);
   mdBox(12.4, 13.2, y + 0.12, y + 1.15, -27.4, -26.4, MATS.mdWood, B);
@@ -403,10 +414,11 @@ function mdCrossStreets(B) {
 }
 // Madrid all round: blocks on a jittered grid behind and to the sides (low near, rising to a skyline), and a deep roofscape
 // behind the palace. Boxes only; the photo sheets' windows come from the box faces' own UVs.
-function mdBlocks(B, R, x, z, w, d, top, faces, roof) {
+function mdBlocks(B, R, x, z, w, d, top, faces, roof, face) {
   const y0 = MD.ST;
   if (top < y0 + 3) return;
   const f = faces[Math.floor(R() * faces.length)];
+  if (face !== undefined && mdBuilding(B, x, z, w, d, top, 'mdW' + Math.floor(R() * 6), Math.floor(R() * 1e6) + 3, face)) return;
   mdBox(x, x + w, y0, top, z, z + d, f, B);
   if (roof) {
     mdBox(x - 0.2, x + w + 0.2, top, top + 0.4, z - 0.2, z + d + 0.2, MATS.mdStone, B);
@@ -420,13 +432,13 @@ function mdRing(B) {
   for (let gz = 20; gz < 220; gz += 21) for (let gx = -190; gx < 190; gx += 23) {
     const x = gx + (R() - 0.5) * 6, z = gz + (R() - 0.5) * 5, w = 14 + R() * 6, d = 13 + R() * 6, r = Math.hypot(x, z);
     const top = r < 55 ? -7 + R() * 7.2 : r < 120 ? -3 + R() * 9 : 2 + R() * 13;
-    mdBlocks(B, R, x, z, w, d, top, faces, true);
+    mdBlocks(B, R, x, z, w, d, r < 130 ? Math.max(top, MD.ST + 9.9) : top, faces, true, r < 130 ? -1 : undefined);
   }
   // either side of our building, below the terrace and beyond the avenue's ends
   for (const s of [-1, 1]) for (let gx = 26; gx < 200; gx += 22) for (const gz of [-6, 14]) {
     const x = s * gx - (s < 0 ? 16 : 0) + (R() - 0.5) * 4, w = 14 + R() * 5, d = 12 + R() * 5;
     const top = -9 + R() * 6 + (gx > 120 ? 6 + R() * 6 : 0);
-    mdBlocks(B, R, x, gz + (R() - 0.5) * 3, w, d, top, faces, true);
+    mdBlocks(B, R, x, gz + (R() - 0.5) * 3, w, d, Math.max(top, MD.ST + 9.9), faces, true, -1);
   }
   // the deep city behind the palace and the cathedral
   for (let z = -196; z > -560; z -= 26) for (let x = -440; x < 440; x += 30) {
