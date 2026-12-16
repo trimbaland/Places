@@ -15,7 +15,7 @@ function tbWalk(x, z) {
   ];
   const doors = [
     [-3.5, -2.9, 3.55, 5.85], [4.35, 4.95, 3.2, 5.4],
-    [-7.45, -5.55, 1.55, 2.1], [-0.45, 1.85, 1.55, 2.1], [5.2, 6.65, 1.55, 2.1], [7.5, 8.85, 1.55, 2.1],
+    [-7.45, -5.55, 1.55, 2.1], [-2.8, -1.2, 1.55, 2.1], [5.2, 6.65, 1.55, 2.1], [7.5, 8.85, 1.55, 2.1],
     [-7.25, -5.35, -5.45, -4.95], [-1.25, 0.85, -5.45, -4.95], [3.35, 5.25, -5.45, -4.95],
     [6.95, 7.45, -3.25, -1.2],
     [8.25, 8.75, -4.5, -3.9], [8.25, 8.75, -2.8, -2.2], [8.25, 8.75, -1.1, -0.5], [8.25, 8.75, 0.6, 1.2]
@@ -27,29 +27,28 @@ function tbWalk(x, z) {
 
 function tbEnvPost(el) {
   const U = SHU, night = sstep(2, -6, el);
-  U.uGrOn.value = 1; U.uGrLift.value.set(0.012, 0.008, 0.02); U.uGrGain.value.set(0.92, 0.9, 1.06);
-  U.uGrGam.value.set(1, 1, 1); U.uGrSat.value = 1.18; U.uGrCon.value = 1.06;
-  U.uHazeDen.value = 0.0018;
-  renderer.toneMappingExposure *= 0.92 + 0.08 * night;
-  hemi.intensity = 0.07; hemi.color.setRGB(0.22, 0.18, 0.32); hemi.groundColor.setRGB(0.04, 0.02, 0.05);
-  const td = ENV.tdn || 0, k = 1 - 0.28 * td;
+  U.uGrOn.value = 1; U.uGrLift.value.set(0.04, 0.03, 0.05); U.uGrGain.value.set(1.05, 1.0, 1.12);
+  U.uGrGam.value.set(0.92, 0.92, 0.9); U.uGrSat.value = 1.22; U.uGrCon.value = 1.04;
+  U.uHazeDen.value = 0.0012;
+  renderer.toneMappingExposure *= 1.18;
+  hemi.intensity = 0.42; hemi.color.setRGB(0.42, 0.36, 0.55); hemi.groundColor.setRGB(0.08, 0.05, 0.07);
+  const td = ENV.tdn || 0, k = 1 - 0.12 * td;
   for (const P of PLIGHTS) {
-    const base = P.grp === 3 ? 0.85 : P.grp === 2 ? 1.15 : P.grp === 1 ? 0.45 : 0.7;
+    const base = P.grp === 3 ? 1.45 : P.grp === 2 ? 1.7 : P.grp === 1 ? 0.85 : 1.05;
     P.L.intensity = base * P.mult * k;
   }
   HALO_GRP.value.set(0.85 * k, 0.55 * k, 1, 0.9 * k);
   const M = MATS;
-  if (M.tbNeon) M.tbNeon.emissiveIntensity = 0.75 + 0.25 * night;
+  if (M.tbNeon) M.tbNeon.emissiveIntensity = 1.35 + 0.2 * night;
   if (M.tbWater) M.tbWater.emissiveIntensity = 0.06 + 0.04 * Math.sin(ENV.time * 1.7);
   if (M.tbAmber) M.tbAmber.emissiveIntensity = 0.55 + 0.25 * Math.sin(ENV.time * 7.0);
 }
 
 function tbSpots() {
-  const tub = [TB.tub[0], 0.45, TB.tub[1]];
   return [
-    { id: 'tb-arrive', name: 'Bottom of the stair', cap: 'The red diamond-plate stair behind you, the round jacuzzi ahead, metal walls in violet.', p: [-0.15, 6.55], look: tub },
-    { id: 'tb-steps', name: 'On the stair', cap: 'Halfway down the red stair: diamond plate underfoot, the jacuzzi below, a steel column to the right.', p: [-1.85, 6.85], y: 2.05, look: [1.75, 0.45, 3.25] },
-    { id: 'tb-bar', name: 'The bar bench', cap: 'On the black leather bench, the neon scribble on the far wall and the duct overhead.', p: [-7.85, 4.55], y: 1.2, look: [-9.75, 1.5, 4.7], walk: [-6.4, 4.3], seat: true },
+    { id: 'tb-arrive', name: 'Bottom of the stair', cap: 'The red diamond-plate stair behind you, the round jacuzzi ahead, metal walls in violet.', p: [-0.35, 5.15], look: [1.75, 1.05, 2.15] },
+    { id: 'tb-steps', name: 'On the stair', cap: 'Halfway down the red stair: diamond plate underfoot, the jacuzzi below, a steel column to the right.', p: [-1.9, 6.45], y: 1.48, look: [1.8, 0.55, 3.3] },
+    { id: 'tb-bar', name: 'The bar bench', cap: 'On the black leather bench, the neon scribble on the far wall and the duct overhead.', p: [-5.7, 3.35], y: 1.28, look: [-9.4, 1.45, 5.5], walk: [-5.2, 3.9], seat: true },
     { id: 'tb-sauna', name: 'The dry sauna', cap: 'On the lower cedar bench, duckboards underfoot, the stove in the corner.', p: [-6.5, -1.45], y: 1.22, look: [-3.9, 1.0, -3.7], walk: [-6.2, -3.7], seat: true },
     { id: 'tb-steam', name: 'The steam room', cap: 'Glass at the door, the room full of mist, a tiled bench along the back.', p: [-0.4, -3.1], look: [-0.4, 1.1, -4.8] },
     { id: 'tb-cinema', name: 'The cinema', cap: 'A small screening room. The screen is blank.', p: [-6.4, -7.55], y: 1.12, look: [-6.3, 1.4, -10.7], walk: [-4.6, -7.6], seat: true },
@@ -92,7 +91,7 @@ defineLoc({
   title: 'Trombeta Bath · Rua do Trombeta, Lisbon',
   blurb: 'The empty building: a red diamond-plate stair down to a round jacuzzi, a black-leather bar under a blue neon scribble, lockers, a cedar sauna, a steam room, showers, four cabins, a cinema and a dim room. Reconstructed from published photographs, not a measured plan.',
   lat: 38.713, lon: -9.144, tz: 0, bearing: 180, doy: 172, startHour: 22.0, weather: 'clear', exposure: 1.0,
-  rooms: { boxes: [{ a: [-11.4, 0, -11.3], b: [11.5, 2.85, 8.2], walls: 'xXyYzZ', ref: [0, 1.3, 3] }], windows: [], gamma: 0.22, lo: 0.35, hi: 0.7, ao: 0.45, aoR: 0.3, aoMin: 0.4 },
+  rooms: { boxes: [{ a: [-11.4, 0, -11.3], b: [11.5, 2.85, 8.2], walls: 'xXyYzZ', ref: [0, 1.3, 3] }], windows: [], gamma: 0.82, lo: 0.7, hi: 1.35, ao: 0.18, aoR: 0.4, aoMin: 0.72 },
   autoAO: { str: 0.35, r: 0.22 },
   site: { x0: -12, z0: -12, x1: 12, z1: 9 }, nav: { x0: -11.2, z0: -11.2, res: 0.15, nx: 160, nz: 140 }, plan: { x0: -12, z0: -12, x1: 12, z1: 9 },
   spotIds: ['tb-arrive', 'tb-steps', 'tb-bar', 'tb-sauna', 'tb-steam', 'tb-cinema', 'tb-low', 'tb-massage'],
@@ -102,7 +101,7 @@ defineLoc({
     ['Building the rooms', 16, () => { tbShell(); }]],
   afterMerge: () => { SCENV.ok = true; }, update: () => tbUpdate(), spots: () => tbSpots(),
   seats: () => [{ id: 'bar', label: 'The bar bench', spot: 'tb-bar' }, { id: 'sauna', label: 'The sauna bench', spot: 'tb-sauna' }, { id: 'cinema', label: 'The cinema', spot: 'tb-cinema' }],
-  start: () => { camera.far = 80; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -0.15; WALK.z = 6.55; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; },
+  start: () => { camera.far = 80; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -0.35; WALK.z = 5.15; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; },
   walkHint: 'Drag to look and tap the floor to walk. The building is empty. ',
   groupNames: { string: 'Lockers and sauna', lanterns: 'Cinema', barlamps: 'Stair', lanterns2: 'Bar and jacuzzi' },
   sunsetLede: 'The lights stay on. Sit on the bar bench and look at the neon.', music: 'none', ambience: 'night', quiet: true,
@@ -113,7 +112,7 @@ defineLoc({
   plights: [['tbRed', 7, 3, 0.9, 0xff2430], ['tbPurp', 8, 2, 1.15, 0x7a4cff], ['tbBlue', 8, 2, 1.05, 0x3a6bff],
     ['tbWarm', 7, 0, 0.7, 0xffb070], ['tbHeat', 6, 0, 0.55, 0xffa050], ['tbLow', 7, 1, 0.4, 0x6a5cff, ['tbLow', 'tbDim']]],
   envPost: (el, sd, dt) => tbEnvPost(el, sd, dt),
-  qaKeys: [['arrive', [-0.15, 6.55]], ['bar', [-6.4, 4.3]], ['sauna', [-6.2, -3.6]], ['steam', [-0.4, -3.1]]],
-  qaWalk: [-0.15, 6.55],
+  qaKeys: [['arrive', [-0.35, 5.15]], ['bar', [-5.2, 3.9]], ['sauna', [-6.2, -3.7]], ['steam', [-0.4, -3.1]]],
+  qaWalk: [-0.35, 5.15],
   rainCover: () => [-11, -11, 12, 8, 3], planImage: () => tbPlan(), recenterYaw: 0, barAlways: false, lightsEl: 20, sceneEnv: true, sceneEnvY: 1.4, sceneEnvX: 0, sceneEnvZ: 2, shadowR: 12
 });
