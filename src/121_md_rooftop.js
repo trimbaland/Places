@@ -1,8 +1,8 @@
 // ===================== 121 MADRID ROOFTOP: terrace, furniture, plants =====================
-// Budget plan: hero is the view sofa (near field, real cushions, a table with things on it).
-// One see-through: the glass rail on the city edge. Two point lights (view lamp + corner lamp),
-// declared in plights and placed with kitLamp. Far city stays boxes and one texture read.
-// Terrace y = 0. -Z is the view (WSW, toward the palace). Do not call defineLoc from here.
+// Budget: hero is the view sofa and the palace on the horizon. One see-through (the glass rail).
+// Two point lights, both declared in plights and created by the engine from kitLamp.
+// Builders take material OBJECTS (MATS.*). A string crashes the boot.
+// Terrace y = 0. -Z looks WSW toward the palace. The city (122) rises above the parapet.
 const MD = {
   BEAR: 248,
   TER: { x0: -9.2, x1: 9.2, z0: -7.15, z1: 5.35 },
@@ -11,6 +11,9 @@ const MD = {
   corner: [-6.15, -4.35],
   daybed: [6.15, 0.85],
   housing: { x0: -1.55, x1: 1.75, z0: 3.45, z1: 5.35 },
+  ST: -11,
+  uNight: { value: 0 },
+  bandMat: null,
   ready: false
 };
 
@@ -19,56 +22,75 @@ function mdTexLoad() {
   MD.tex = { ok: false, n: 0 };
   if (typeof MD_TEXP === 'undefined') return null;
   return phLoad(MD_TEXP, {
-    floor: ['mdFloorT', { k: 1.2, rough: F(0.75) }],
-    leather: ['mdLeatherT', { k: 0.5, rough: F(0.65) }],
-    cushion: ['mdCushionT', { k: 0.5, rough: F(0.82) }],
-    table: ['mdTableT', { k: 0.8, rough: F(0.4) }],
-    rug: ['mdRugT', { k: 1.0, rough: F(0.9) }],
-    bronze: ['mdBronzeT', { k: 0.6, rough: F(0.4) }],
-    foliage: ['mdFoliageT', { k: 0.4, rough: F(0.8) }],
-    terracotta: ['mdTerrT', { k: 0.5, rough: F(0.8) }],
-    railMetal: ['mdRailMT', { k: 0.4, rough: F(0.35) }],
-    asphalt: ['mdAsphaltT', { k: 1.5, rough: F(0.9) }],
-    ochre: ['mdOchreT', { k: 0.55, rough: F(0.85) }],
-    limestone: ['mdLimeT', { k: 0.5, rough: F(0.8) }],
-    palace: ['mdPalaceT', { k: 0.45, rough: F(0.82) }],
-    terracottaRoof: ['mdRoofT', { k: 0.7, rough: F(0.86) }],
-    brick: ['mdBrickT', { k: 0.5, rough: F(0.86) }],
-    stucco: ['mdStuccoT', { k: 0.5, rough: F(0.84) }],
-    darkStone: ['mdDarkT', { k: 0.45, rough: F(0.7) }],
-    bronzeGlass: ['mdGlassT', { k: 0.4, rough: F(0.25) }]
+    floor: ['mdFloorT', { k: 0.28, rough: F(0.94) }],
+    leather: ['mdLeatherT', { k: 0.35, rough: F(0.62) }],
+    cushion: ['mdCushionT', { k: 0.22, rough: F(0.9) }],
+    table: ['mdTableT', { k: 0.3, rough: F(0.55) }],
+    rug: ['mdRugT', { k: 0.08, rough: F(0.96) }],
+    bronze: ['mdBronzeT', { k: 0.4, rough: F(0.4) }],
+    foliage: ['mdFoliageT', { k: 0.3, rough: F(0.8) }],
+    terracotta: ['mdTerrT', { k: 0.35, rough: F(0.8) }],
+    railMetal: ['mdRailMT', { k: 0.3, rough: F(0.35) }],
+    asphalt: ['mdAsphaltT', { k: 0.35, rough: F(0.96) }],
+    ochre: ['mdOchreT', { k: 0.32, rough: F(0.9) }],
+    limestone: ['mdLimeT', { k: 0.28, rough: F(0.88) }],
+    palace: ['mdPalaceT', { k: 0.26, rough: F(0.86) }],
+    terracottaRoof: ['mdRoofT', { k: 0.4, rough: F(0.92) }],
+    brick: ['mdBrickT', { k: 0.32, rough: F(0.9) }],
+    stucco: ['mdStuccoT', { k: 0.28, rough: F(0.9) }],
+    darkStone: ['mdDarkT', { k: 0.22, rough: F(0.55) }],
+    bronzeGlass: ['mdGlassT', { k: 0.2, rough: F(0.3) }],
+    facadeClose: ['mdCloseT', { k: 0.22, rough: F(0.86) }],
+    linen: ['mdLinenT', { k: 0.2, rough: F(0.92) }],
+    haze: ['mdHazeT', { k: 0.05, rough: F(1), keep: true }]
   }, MD.tex);
 }
 
 function mdMats() {
-  const nw = { noWet: true, key: 'mdp' };
-  const TM = (n, t, tile, x, fb) => kitTM(n, t, Object.assign({ tile: tile }, x || {}), nw, fb);
-  TM('mdFloor', 'mdFloorT', 1.35, { envMapIntensity: 0.18 }, 0xd4c4a8);
-  TM('mdSofa', 'mdLeatherT', 0.55, { envMapIntensity: 0.35 }, 0x8a623f);
-  TM('mdCushion', 'mdCushionT', 0.55, { envMapIntensity: 0.22 }, 0xf3eadc);
-  TM('mdTable', 'mdTableT', 0.7, { metalness: 0.15, envMapIntensity: 0.4 }, 0x3a2a1c);
-  TM('mdRug', 'mdRugT', 1.1, { envMapIntensity: 0.08 }, 0xc8c0b0);
-  TM('mdPot', 'mdTerrT', 0.45, { envMapIntensity: 0.15 }, 0xb56a45);
-  TM('mdBronze', 'mdBronzeT', 0.4, { metalness: 0.85, envMapIntensity: 0.6 }, 0x8a6a3a);
-  TM('mdStreet', 'mdAsphaltT', 2.2, { envMapIntensity: 0.04 }, 0x1a1816);
-  TM('mdOchre', 'mdOchreT', 0.55, { envMapIntensity: 0.08 }, 0xc4a06a);
-  TM('mdLime', 'mdLimeT', 0.5, { envMapIntensity: 0.1 }, 0xe4d8c4);
-  TM('mdPalace', 'mdPalaceT', 0.42, { envMapIntensity: 0.1 }, 0xd8d0c0);
-  TM('mdRoof', 'mdRoofT', 0.8, { envMapIntensity: 0.06 }, 0xa85a32);
-  TM('mdBrick', 'mdBrickT', 0.5, { envMapIntensity: 0.06 }, 0x8a4030);
-  TM('mdStucco', 'mdStuccoT', 0.5, { envMapIntensity: 0.08 }, 0xe6d2b8);
-  TM('mdDark', 'mdDarkT', 0.45, { envMapIntensity: 0.12 }, 0x4a4e52);
-  TM('mdWin', 'mdGlassT', 0.35, { envMapIntensity: 0.35, emissive: col(0xffe0b0), emissiveIntensity: 0.0 }, 0x6a7278);
-  stdMat('mdStone', { color: 0xefe6d6, roughness: 0.84 }, nw);
-  stdMat('mdRail', { color: 0xe8f2f6, roughness: 0.04, metalness: 0.05, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide }, nw);
-  stdMat('mdMetal', { color: 0x3a342e, roughness: 0.35, metalness: 0.8 }, nw);
-  stdMat('mdBulb', { color: 0xfff0d0, roughness: 0.4, emissive: col(0xffc080), emissiveIntensity: 0.2 }, nw);
-  stdMat('mdCandle', { color: 0xf4efe4, roughness: 0.7, emissive: col(0xffaa55), emissiveIntensity: 0.15 }, nw);
-  stdMat('mdFlame', { color: 0xffe0a0, roughness: 0.4, emissive: col(0xffa040), emissiveIntensity: 1.2 }, nw);
-  stdMat('mdCar', { color: 0x2a2420, roughness: 0.55, metalness: 0.3 }, nw);
-  stdMat('mdHead', { color: 0xfff6e0, roughness: 0.3, emissive: col(0xfff0c0), emissiveIntensity: 0.15 }, nw);
-  stdMat('mdRidge', { color: 0x8a7e86, roughness: 0.95 }, nw);
-  stdMat('mdSkyBand', { color: 0xc8b8a8, roughness: 1 }, nw);
+  const plain = { noWet: true, key: 'mdplain' };
+  const win = {
+    noWet: true, key: 'mdwin',
+    fragPars: 'uniform float uMdNight;\n',
+    extraUniforms: { uMdNight: MD.uNight },
+    afterEmissive: '{ float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); float win = smoothstep(0.22, 0.04, lum); float col = floor(vUv.x * 2.2); float row = floor(vUv.y * 1.5); float hsh = fract(sin(dot(vec2(col, row), vec2(12.9898, 78.233))) * 43758.5453); float on = smoothstep(0.22, 0.7, hsh); totalEmissiveRadiance += vec3(1.0, 0.55, 0.24) * win * on * uMdNight * 2.2; }'
+  };
+  const TM = (n, t, tile, x, fb, opt) => kitTM(n, t, Object.assign({ tile: tile }, x || {}), opt || plain, fb);
+  // The floor photo is about two pavers across, so one repeat is ~1.2 m and a paver is ~0.6 m. Normal strength stays low.
+  TM('mdFloor', 'mdFloorT', 1.2, { color: 0xfff6ee, roughness: 0.94, envMapIntensity: 0.06, normalScale: new THREE.Vector2(0.1, 0.1) }, 0xf3ead8, plain);
+  TM('mdLeather', 'mdLeatherT', 0.42, { color: 0xffc8a4, roughness: 0.58, envMapIntensity: 0.2 }, 0x8d5a3c, plain);
+  TM('mdCushion', 'mdCushionT', 0.55, { color: 0xfffaf6, roughness: 0.92, envMapIntensity: 0.08, normalScale: new THREE.Vector2(0.12, 0.12) }, 0xf7f1e6, plain);
+  TM('mdLinen', 'mdLinenT', 0.48, { color: 0xfff8f2, roughness: 0.92, normalScale: new THREE.Vector2(0.1, 0.1) }, 0xf4efe6, plain);
+  TM('mdTable', 'mdTableT', 0.7, { color: 0xffedd4, roughness: 0.48, metalness: 0.04, envMapIntensity: 0.16, normalScale: new THREE.Vector2(0.18, 0.18) }, 0xc4a574, plain);
+  TM('mdRug', 'mdRugT', 2.4, { color: 0xf6efe4, roughness: 0.97, normalScale: new THREE.Vector2(0.04, 0.04) }, 0xd8d0c0, plain);
+  TM('mdPot', 'mdTerrT', 0.4, { color: 0xfff0e4, envMapIntensity: 0.1 }, 0xc46a45, plain);
+  TM('mdBronze', 'mdBronzeT', 0.28, { metalness: 0.82, roughness: 0.38, envMapIntensity: 0.4 }, 0x8a6a3a, plain);
+  TM('mdStreet', 'mdAsphaltT', 4.5, { color: 0xffffff, roughness: 0.96, normalScale: new THREE.Vector2(0.12, 0.12) }, 0x3a3836, plain);
+  // Façade photos are a few storeys each. Tile is metres per repeat, so a 9 m tile is a couple of floors, not a skyscraper on the stair cupboard.
+  TM('mdOchre', 'mdOchreT', 8.6, { color: 0xfff4e6, roughness: 0.9, normalScale: new THREE.Vector2(0.12, 0.12) }, 0xe6c48a, win);
+  TM('mdLime', 'mdLimeT', 8.8, { color: 0xfff7f0, roughness: 0.88, normalScale: new THREE.Vector2(0.1, 0.1) }, 0xe7dcc8, win);
+  TM('mdPalaceF', 'mdPalaceT', 9.2, { color: 0xfff8f2, roughness: 0.86, normalScale: new THREE.Vector2(0.1, 0.1) }, 0xf0e6d4, win);
+  TM('mdRoof', 'mdRoofT', 1.6, { color: 0xffe4d2, roughness: 0.92, normalScale: new THREE.Vector2(0.2, 0.2) }, 0xb85a32, plain);
+  TM('mdBrick', 'mdBrickT', 8.2, { color: 0xffefe6, roughness: 0.9, normalScale: new THREE.Vector2(0.12, 0.12) }, 0xa05040, win);
+  TM('mdStucco', 'mdStuccoT', 8.4, { color: 0xfff6ec, roughness: 0.9, normalScale: new THREE.Vector2(0.1, 0.1) }, 0xf0ddc4, win);
+  TM('mdDark', 'mdDarkT', 9.5, { color: 0xd8dce2, roughness: 0.5, normalScale: new THREE.Vector2(0.08, 0.08) }, 0x3a4048, win);
+  TM('mdClose', 'mdCloseT', 6.4, { color: 0xfff6ee, roughness: 0.88, normalScale: new THREE.Vector2(0.08, 0.08) }, 0xe6d8c8, win);
+  stdMat('mdPlaster', { color: 0xf4efe6, roughness: 0.94, metalness: 0 }, plain);
+  stdMat('mdStone', { color: 0xf2ece2, roughness: 0.9, metalness: 0 }, plain);
+  stdMat('mdCream', { color: 0xf7f2ea, roughness: 0.88, metalness: 0 }, plain);
+  stdMat('mdWood', { color: 0xc9a36b, roughness: 0.48, metalness: 0.04 }, plain);
+  stdMat('mdDoor', { color: 0x4a3428, roughness: 0.6, metalness: 0.05 }, plain);
+  stdMat('mdRail', { color: 0xe7f2f6, roughness: 0.04, metalness: 0.02, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false }, plain);
+  stdMat('mdMetal', { color: 0x3c3832, roughness: 0.4, metalness: 0.75 }, plain);
+  stdMat('mdBulb', { color: 0xfff3d2, roughness: 0.35, emissive: col(0xffb86a), emissiveIntensity: 0.15 }, plain);
+  stdMat('mdCandle', { color: 0xf7f1e4, roughness: 0.7, emissive: col(0xffb060), emissiveIntensity: 0.08 }, plain);
+  stdMat('mdFlame', { color: 0xffe2a8, roughness: 0.4, emissive: col(0xffa040), emissiveIntensity: 1.2 }, plain);
+  stdMat('mdGlow', { color: 0x241c16, roughness: 0.4, metalness: 0.02, emissive: col(0xffc080), emissiveIntensity: 0.02 }, plain);
+  stdMat('mdHead', { color: 0xfff6e0, roughness: 0.3, emissive: col(0xfff0c0), emissiveIntensity: 0.05 }, plain);
+  stdMat('mdCar', { color: 0x2c2824, roughness: 0.5, metalness: 0.25 }, plain);
+  stdMat('mdPerson', { color: 0x6a5348, roughness: 0.8 }, plain);
+  stdMat('mdBird', { color: 0x1c1a22, roughness: 0.7 }, plain);
+  stdMat('mdZinc', { color: 0x8e969e, roughness: 0.42, metalness: 0.42 }, plain);
+  stdMat('mdWater', { color: 0x8eafbc, roughness: 0.18, metalness: 0.08 }, plain);
 }
 
 function mdBox(x0, x1, y0, y1, z0, z1, mat, B) {
@@ -78,126 +100,194 @@ function mdBox(x0, x1, y0, y1, z0, z1, mat, B) {
 
 function mdRug(B, x, z, w, d, ry) {
   const g = new THREE.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2);
-  B.add(g, 'mdRug', mtx(x, 0.02, z, 0, ry || 0, 0));
-  aoBlob(x, z, w * 0.48, d * 0.48, 0.22, ry || 0);
+  B.add(g, MATS.mdRug, mtx(x, 0.025, z, 0, ry || 0, 0));
+  aoBlob(x, z, w * 0.46, d * 0.46, 0.18, ry || 0);
 }
 
 function mdSofa(B, x, z, ry) {
-  const P = kitP(B, x, 0, z, ry);
+  const P = kitP(B, x, 0, z, ry), C = MATS.mdCushion, L = MATS.mdLeather, W = MATS.mdMetal;
   for (const [lx, lz] of [[-0.82, 0.28], [0.82, 0.28], [-0.82, -0.26], [0.82, -0.26]])
-    P(latheG([[0, 0], [0.04, 0], [0.03, 0.05], [0.02, 0.11], [0, 0.13]], 8), 'mdMetal', lx, 0, lz);
-  P(roundBoxG(1.95, 0.14, 0.72, 0.04, 2), 'mdSofa', 0, 0.26, 0.02);
-  P(kitPillowG(1.82, 0.16, 0.66), 'mdCushion', 0, 0.4, 0.04);
-  P(roundBoxG(1.95, 0.48, 0.14, 0.05, 2), 'mdSofa', 0, 0.58, -0.3);
-  P(kitPillowG(0.48, 0.36, 0.12), 'mdCushion', -0.58, 0.58, -0.2, 0.18);
-  P(kitPillowG(0.48, 0.36, 0.12), 'mdCushion', 0.58, 0.58, -0.2, 0.18);
-  for (const s of [-1, 1]) P(roundBoxG(0.14, 0.26, 0.7, 0.04, 2), 'mdSofa', s * 0.94, 0.44, 0.02);
-  kitFold(B, 'mdCushion', [x - 0.35, z + 0.15], [x + 0.15, z + 0.22], [x + 0.05, z + 0.55], 0.46, 0.02);
-  aoBlob(x, z, 1.05, 0.48, 0.4, ry); colRect(x, z, 1.02, 0.46, ry, 'sofa');
+    P(latheG([[0, 0], [0.04, 0], [0.03, 0.05], [0.02, 0.11], [0, 0.13]], 8), W, lx, 0, lz);
+  P(roundBoxG(1.95, 0.14, 0.72, 0.04, 2), C, 0, 0.26, 0.02);
+  P(roundBoxG(1.8, 0.14, 0.64, 0.05, 2), C, 0, 0.4, 0.04);
+  P(roundBoxG(1.95, 0.48, 0.14, 0.05, 2), C, 0, 0.58, -0.3);
+  P(roundBoxG(0.46, 0.32, 0.12, 0.04, 2), C, -0.55, 0.62, -0.18);
+  P(roundBoxG(0.46, 0.32, 0.12, 0.04, 2), L, 0.55, 0.62, -0.18);
+  for (const s of [-1, 1]) P(roundBoxG(0.14, 0.26, 0.7, 0.04, 2), C, s * 0.94, 0.44, 0.02);
+  aoBlob(x, z, 1.05, 0.48, 0.35, ry); colRect(x, z, 1.02, 0.46, ry, 'sofa');
 }
 
 function mdDaybed(B, x, z, ry) {
-  const P = kitP(B, x, 0, z, ry);
-  P(roundBoxG(1.9, 0.12, 0.78, 0.04, 2), 'mdTable', 0, 0.22, 0);
-  P(kitPillowG(1.75, 0.14, 0.7), 'mdCushion', 0, 0.36, 0);
-  P(roundBoxG(0.16, 0.32, 0.74, 0.04, 2), 'mdSofa', -0.88, 0.42, 0);
-  P(kitPillowG(0.42, 0.28, 0.12), 'mdCushion', -0.62, 0.5, 0, 0.2);
-  aoBlob(x, z, 1.0, 0.45, 0.35, ry); colRect(x, z, 0.98, 0.42, ry, 'daybed');
+  const P = kitP(B, x, 0, z, ry), C = MATS.mdCushion;
+  P(roundBoxG(1.9, 0.1, 0.78, 0.03, 2), MATS.mdWood, 0, 0.2, 0);
+  P(roundBoxG(1.72, 0.12, 0.66, 0.04, 2), C, 0, 0.34, 0);
+  P(roundBoxG(0.14, 0.28, 0.7, 0.03, 2), C, -0.86, 0.4, 0);
+  P(roundBoxG(0.36, 0.22, 0.1, 0.03, 2), C, -0.55, 0.48, 0.02);
+  aoBlob(x, z, 1.0, 0.42, 0.3, ry); colRect(x, z, 0.98, 0.4, ry, 'daybed');
 }
 
 function mdStillLife(B, x, y, z) {
-  B.add(boxG(0.22, 0.035, 0.16), 'mdTable', mtx(x - 0.12, y + 0.02, z));
-  B.add(boxG(0.18, 0.012, 0.13), 'mdCushion', mtx(x - 0.1, y + 0.046, z + 0.01, 0, 0.2, 0));
-  B.add(latheG([[0, 0], [0.045, 0], [0.048, 0.02], [0.04, 0.16], [0.055, 0.22], [0.02, 0.28], [0, 0.3]], 12), 'mdBronze', mtx(x + 0.16, y, z - 0.02));
-  B.add(cylG(0.032, 0.038, 0.1, 12, true), 'mdRail', mtx(x + 0.02, y + 0.05, z + 0.08));
-  B.add(cylG(0.028, 0.034, 0.09, 12, true), 'mdRail', mtx(x + 0.08, y + 0.045, z + 0.1));
-  B.add(cylG(0.018, 0.02, 0.08, 8), 'mdCandle', mtx(x - 0.22, y + 0.04, z + 0.06));
-  B.add(new THREE.SphereGeometry(0.012, 8, 6), 'mdFlame', mtx(x - 0.22, y + 0.09, z + 0.06));
-  halo(x - 0.22, y + 0.1, z + 0.06, 0.18, [1, 0.62, 0.28], 2);
+  const W = MATS.mdWood, G = MATS.mdRail, F = MATS.mdFlame, Cd = MATS.mdCandle, Br = MATS.mdBronze, Cu = MATS.mdCushion;
+  B.add(boxG(0.32, 0.04, 0.22), W, mtx(x - 0.16, y + 0.03, z));
+  B.add(boxG(0.28, 0.012, 0.18), Cu, mtx(x - 0.14, y + 0.058, z, 0, 0.15, 0.04));
+  B.add(latheG([[0, 0], [0.055, 0], [0.06, 0.03], [0.045, 0.2], [0.07, 0.28], [0.025, 0.36], [0, 0.38]], 12), Br, mtx(x + 0.22, y, z - 0.04));
+  B.add(cylG(0.04, 0.046, 0.14, 12, true), G, mtx(x + 0.02, y + 0.08, z + 0.1));
+  B.add(cylG(0.034, 0.04, 0.12, 12, true), G, mtx(x + 0.1, y + 0.07, z + 0.12));
+  B.add(cylG(0.028, 0.032, 0.12, 8), Cd, mtx(x - 0.28, y + 0.06, z + 0.08));
+  B.add(new THREE.SphereGeometry(0.02, 8, 6), F, mtx(x - 0.28, y + 0.14, z + 0.08));
+  halo(x - 0.28, y + 0.15, z + 0.08, 0.28, [1, 0.62, 0.28], 2);
+  B.add(boxG(0.16, 0.02, 0.16), Cu, mtx(x + 0.05, y + 0.02, z - 0.12, 0, 0.4, 0));
 }
 
 function mdPot(B, x, z, kind, h, r, seed) {
-  B.add(latheG([[0, 0], [0.16, 0], [0.2, 0.06], [0.18, 0.22], [0.24, 0.38], [0.2, 0.42], [0, 0.42]], 16), 'mdPot', mtx(x, 0, z));
-  kitShrub(B, x, 0.4, z, { kind: kind, h: h, r: r, seed: seed, n: kind === 'box' ? 500 : 420, lemon: kind === 'citrus', fruit: kind === 'citrus' ? 8 : 0 });
+  B.add(latheG([[0, 0], [0.18, 0], [0.22, 0.06], [0.18, 0.22], [0.26, 0.4], [0.2, 0.44], [0, 0.44]], 14), MATS.mdPot, mtx(x, 0, z));
+  kitShrub(B, x, 0.42, z, { kind: kind, h: h, r: r, seed: seed, n: kind === 'box' ? 160 : kind === 'olive' || kind === 'citrus' ? 200 : 80, lemon: kind === 'citrus', fruit: kind === 'citrus' ? 6 : 0 });
   colCirc(x, z, 0.28, 'pot');
 }
 
 function mdShell(B) {
-  const T = MD.TER, H = MD.housing;
-  const fw = T.x1 - T.x0, fd = T.z1 - T.z0;
+  const T = MD.TER, H = MD.housing, S = MATS.mdStone, P = MATS.mdPlaster;
+  const fw = (T.x1 - T.x0) - 0.7, fd = (T.z1 - T.z0) - 0.7;
   const floor = new THREE.PlaneGeometry(fw, fd); floor.rotateX(-Math.PI / 2);
-  B.add(floor, 'mdFloor', mtx(0, 0.012, (T.z0 + T.z1) / 2));
-  // parapet all round. Glass only on the city edge, and it stops below a seated eye (1.16).
-  mdBox(T.x0, T.x1, 0, 0.4, T.z0, T.z0 + 0.16, 'mdStone', B);
-  const rail = new THREE.PlaneGeometry(fw - 0.5, 0.58); rail.translate(0, 0.71, 0);
-  B.add(rail, 'mdRail', mtx(0, 0, T.z0 + 0.1));
-  mdBox(T.x0, T.x0 + 0.16, 0, 1.05, T.z0, T.z1, 'mdStone', B);
-  mdBox(T.x1 - 0.16, T.x1, 0, 1.05, T.z0, T.z1, 'mdStone', B);
-  mdBox(T.x0, H.x0 - 0.05, 0, 1.05, T.z1 - 0.16, T.z1, 'mdStone', B);
-  mdBox(H.x1 + 0.05, T.x1, 0, 1.05, T.z1 - 0.16, T.z1, 'mdStone', B);
-  // stair and lift housing, door toward the terrace
-  mdBox(H.x0, H.x1, 0, 2.7, H.z0 + 0.18, H.z1, 'mdLime', B);
-  mdBox(H.x0 - 0.06, H.x1 + 0.06, 2.7, 2.82, H.z0 + 0.1, H.z1 + 0.06, 'mdStone', B);
-  mdBox(-0.48, 0.48, 0, 2.05, H.z0, H.z0 + 0.08, 'mdTable', B);
-  mdBox(-0.42, 0.42, 0.08, 1.95, H.z0 - 0.02, H.z0 + 0.04, 'mdOchre', B);
-  // pergola over the dining group (shade, not a second glass layer)
+  B.add(floor, MATS.mdFloor, mtx(0, 0.01, (T.z0 + T.z1) / 2));
+  // parapet on all four sides. Glass only on the city edge, and its top is below a seated eye (1.22).
+  mdBox(T.x0, T.x1, 0.04, 0.42, T.z0, T.z0 + 0.18, S, B);
+  const rail = new THREE.PlaneGeometry((T.x1 - T.x0) - 0.4, 0.52); rail.translate(0, 0.7, 0);
+  B.add(rail, MATS.mdRail, mtx(0, 0, T.z0 + 0.12));
+  mdBox(T.x0, T.x0 + 0.18, 0.04, 1.05, T.z0, T.z1, S, B);
+  mdBox(T.x1 - 0.18, T.x1, 0.04, 1.05, T.z0, T.z1, S, B);
+  mdBox(T.x0, H.x0 - 0.02, 0.04, 1.05, T.z1 - 0.18, T.z1, S, B);
+  mdBox(H.x1 + 0.02, T.x1, 0.04, 1.05, T.z1 - 0.18, T.z1, S, B);
+  // stair housing: plain plaster, one door, one vent. Never a façade tile.
+  mdBox(H.x0, H.x1, 0.04, 2.65, H.z0 + 0.2, H.z1, P, B);
+  mdBox(H.x0 - 0.04, H.x1 + 0.04, 2.65, 2.78, H.z0 + 0.12, H.z1 + 0.04, S, B);
+  mdBox(-0.42, 0.42, 0.08, 2.02, H.z0 + 0.02, H.z0 + 0.16, MATS.mdDoor, B);
+  mdBox(0.7, 1.15, 1.7, 1.95, H.z0 + 0.04, H.z0 + 0.16, MATS.mdMetal, B);
+  // pergola over the dining group
   const posts = [[-4.7, -2.35], [-2.0, -2.35], [-4.7, 0.25], [-2.0, 0.25]];
-  for (const [x, z] of posts) mdBox(x - 0.06, x + 0.06, 0, 2.45, z - 0.06, z + 0.06, 'mdMetal', B);
-  mdBox(-4.85, -1.85, 2.38, 2.5, -2.42, -2.3, 'mdMetal', B);
-  mdBox(-4.85, -1.85, 2.38, 2.5, 0.18, 0.3, 'mdMetal', B);
-  mdBox(-4.78, -4.66, 2.38, 2.5, -2.4, 0.28, 'mdMetal', B);
-  mdBox(-2.04, -1.92, 2.38, 2.5, -2.4, 0.28, 'mdMetal', B);
-  for (let i = 0; i < 8; i++) {
-    const z = -2.2 + i * 0.32;
-    mdBox(-4.7, -2.0, 2.5, 2.56, z, z + 0.06, 'mdTable', B);
-  }
+  for (const [x, z] of posts) mdBox(x - 0.055, x + 0.055, 0.04, 2.42, z - 0.055, z + 0.055, MATS.mdMetal, B);
+  mdBox(-4.8, -1.9, 2.36, 2.46, -2.4, -2.28, MATS.mdMetal, B);
+  mdBox(-4.8, -1.9, 2.36, 2.46, 0.18, 0.3, MATS.mdMetal, B);
   for (let i = 0; i < 7; i++) {
-    const x = -4.5 + i * 0.4;
-    B.add(new THREE.SphereGeometry(0.035, 8, 6), 'mdBulb', mtx(x, 2.28, -1.05));
-    halo(x, 2.28, -1.05, 0.22, [1, 0.78, 0.45], 2);
+    const z = -2.15 + i * 0.34;
+    mdBox(-4.65, -2.05, 2.46, 2.52, z, z + 0.05, MATS.mdWood, B);
   }
-  // the building under our feet, so looking down is a façade not a void
-  mdBox(T.x0 + 0.3, T.x1 - 0.3, -24, 0, T.z0 + 0.4, T.z1 - 0.2, 'mdOchre', B);
-  mdBox(T.x0 - 0.1, T.x1 + 0.1, -0.35, 0.012, T.z0 - 0.15, T.z1 + 0.1, 'mdStone', B);
+  for (let i = 0; i < 6; i++) {
+    const x = -4.4 + i * 0.46;
+    B.add(new THREE.SphereGeometry(0.055, 10, 8), MATS.mdBulb, mtx(x, 2.22, -1.05));
+    halo(x, 2.24, -1.05, 0.42, [1, 0.78, 0.42], 2);
+  }
+  // bulbs on a wire above the rail, with no posts through the palace
+  mdBox(T.x0 + 0.4, T.x1 - 0.4, 3.02, 3.06, T.z0 + 0.18, T.z0 + 0.24, MATS.mdMetal, B);
+  for (let i = 0; i < 9; i++) {
+    const x = -7.4 + i * 1.85;
+    B.add(new THREE.SphereGeometry(0.045, 8, 6), MATS.mdBulb, mtx(x, 2.92, T.z0 + 0.28));
+    halo(x, 2.94, T.z0 + 0.28, 0.36, [1, 0.75, 0.4], 2);
+  }
 }
 
 function mdFurnish() {
   const B = SB;
   mdShell(B);
+  const cream = { uph: MATS.mdCushion, wood: MATS.mdWood, cushion: MATS.mdCushion };
   const [sx, sz] = MD.sofa;
   mdRug(B, sx, sz - 0.85, 3.6, 2.6, Math.PI);
   mdSofa(B, sx, sz, Math.PI);
-  kitRoundTable(B, sx, sz - 1.35, 0.48, 0.42, 'mdTable');
-  mdStillLife(B, sx + 0.05, 0.43, sz - 1.32);
-  kitLamp(B, sx + 1.15, 0.42, sz - 1.15, 'mdLampV', 2, 0.85, { base: 'mdBronze', shade: 'mdCushion', bulb: 'mdBulb' });
+  kitRoundTable(B, sx, sz - 1.35, 0.52, 0.42, MATS.mdWood);
+  mdStillLife(B, sx + 0.02, 0.43, sz - 1.32);
+  kitLamp(B, sx + 1.25, 0.42, sz - 1.05, 'mdLampV', 2, 0.9, { base: MATS.mdBronze, shade: MATS.mdCushion, bulb: MATS.mdBulb });
   const [tx, tz] = MD.table;
-  mdRug(B, tx, tz, 3.3, 3.3, 0);
-  kitRoundTable(B, tx, tz, 0.62, 0.74, 'mdTable');
+  mdRug(B, tx, tz, 3.4, 3.4, 0);
+  kitRoundTable(B, tx, tz, 0.68, 0.74, MATS.mdWood);
   mdStillLife(B, tx, 0.75, tz);
-  kitChair(B, tx, tz + 0.95, Math.PI, { uph: 'mdSofa', wood: 'mdTable', cushion: 'mdCushion' });
-  kitChair(B, tx, tz - 0.95, 0, { uph: 'mdSofa', wood: 'mdTable', cushion: 'mdCushion' });
-  kitChair(B, tx - 0.95, tz, Math.PI / 2, { uph: 'mdSofa', wood: 'mdTable', cushion: 'mdCushion' });
-  kitChair(B, tx + 0.95, tz, -Math.PI / 2, { uph: 'mdSofa', wood: 'mdTable', cushion: 'mdCushion' });
+  kitChair(B, tx, tz + 1.05, Math.PI, cream);
+  kitChair(B, tx, tz - 1.05, 0, cream);
+  kitChair(B, tx - 1.05, tz, Math.PI / 2, cream);
+  kitChair(B, tx + 1.05, tz, -Math.PI / 2, cream);
   const [cx, cz] = MD.corner;
-  mdRug(B, cx + 0.3, cz, 2.8, 2.2, 0.4);
-  kitChair(B, cx, cz, 0.5, { uph: 'mdSofa', wood: 'mdMetal', cushion: 'mdCushion' });
-  kitChair(B, cx + 1.15, cz + 0.55, 2.4, { uph: 'mdSofa', wood: 'mdMetal', cushion: 'mdCushion' });
-  kitRoundTable(B, cx + 0.55, cz + 0.7, 0.36, 0.46, 'mdTable');
-  mdStillLife(B, cx + 0.55, 0.47, cz + 0.68);
-  kitLamp(B, cx + 1.5, 0, cz - 0.2, 'mdLampC', 2, 0.9, { base: 'mdBronze', shade: 'mdCushion', bulb: 'mdBulb' });
-  const [dx, dz] = MD.daybed;
-  mdDaybed(B, dx, dz, Math.PI / 2);
-  mdPot(B, 7.6, -5.3, 'olive', 1.25, 0.55, 2);
-  mdPot(B, -7.5, -5.0, 'citrus', 1.05, 0.48, 5);
-  mdPot(B, -7.6, 1.4, 'box', 0.7, 0.38, 3);
-  mdPot(B, 7.7, 2.6, 'rosemary', 0.65, 0.32, 8);
-  mdPot(B, 1.2, -5.6, 'lavender', 0.55, 0.28, 4);
-  // a cardigan over the daybed back, and a cup nobody asked for
-  B.add(boxG(0.08, 0.06, 0.12), 'mdCushion', mtx(dx, 0.48, dz + 0.2, 0.4, 0.2, 0.1));
+  mdRug(B, cx + 0.35, cz + 0.1, 2.8, 2.3, 0.35);
+  kitChair(B, cx, cz, 0.55, cream);
+  kitChair(B, cx + 1.2, cz + 0.6, 2.3, cream);
+  kitRoundTable(B, cx + 0.55, cz + 0.75, 0.38, 0.48, MATS.mdWood);
+  mdStillLife(B, cx + 0.55, 0.49, cz + 0.72);
+  kitLamp(B, cx + 1.7, 0.02, cz - 0.35, 'mdLampC', 2, 0.95, { base: MATS.mdBronze, shade: MATS.mdCushion, bulb: MATS.mdBulb });
+  mdDaybed(B, MD.daybed[0], MD.daybed[1], Math.PI / 2);
+  B.add(boxG(0.42, 0.06, 0.28), MATS.mdLeather, mtx(MD.daybed[0] - 0.15, 0.42, MD.daybed[1], 0.3, 0.4, 0.2));
+  B.add(boxG(0.7, 0.04, 0.46), MATS.mdLinen, mtx(MD.daybed[0] + 0.15, 0.41, MD.daybed[1] + 0.05, 0.05, 0.2, 0.08));
+  mdPot(B, 7.55, -5.15, 'olive', 1.2, 0.52, 2);
+  mdPot(B, 6.7, -4.7, 'lavender', 0.55, 0.28, 4);
+  mdPot(B, 7.7, -4.2, 'rosemary', 0.6, 0.3, 6);
+  mdPot(B, -7.45, -4.9, 'citrus', 1.05, 0.46, 5);
+  mdPot(B, -6.7, -4.45, 'geranium', 0.45, 0.28, 9);
+  mdPot(B, -7.55, 1.5, 'box', 0.65, 0.36, 3);
+  mdPot(B, 1.15, -5.55, 'lavender', 0.5, 0.26, 7);
+}
+
+function mdParasol(B, x, z) {
+  B.add(cylG(0.035, 0.045, 2.05, 8), MATS.mdWood, mtx(x, 1.02, z));
+  B.add(latheG([[0, 0], [1.15, 0], [0.15, 0.42], [0, 0.48]], 16), MATS.mdCream, mtx(x, 2.05, z));
+  B.add(cylG(0.9, 0.9, 0.02, 16), MATS.mdWood, mtx(x, 0.04, z));
+  colCirc(x, z, 0.4, 'parasol');
+}
+
+function mdCart(B, x, z, ry) {
+  const P = kitP(B, x, 0, z, ry), M = MATS.mdMetal, W = MATS.mdWood, Br = MATS.mdBronze;
+  P(boxG(0.7, 0.04, 0.42), W, 0, 0.72, 0);
+  P(boxG(0.62, 0.28, 0.36), M, 0, 0.5, 0);
+  for (const [lx, lz] of [[-0.28, 0.16], [0.28, 0.16], [-0.28, -0.16], [0.28, -0.16]])
+    P(cylG(0.045, 0.045, 0.04, 8), M, lx, 0.08, lz, Math.PI / 2, 0, 0);
+  P(latheG([[0, 0], [0.04, 0], [0.045, 0.02], [0.03, 0.2], [0.05, 0.26], [0, 0.28]], 10), Br, -0.16, 0.74, 0);
+  P(latheG([[0, 0], [0.035, 0], [0.04, 0.16], [0.015, 0.22], [0, 0.24]], 10), Br, 0.08, 0.74, 0.04);
+  P(cylG(0.03, 0.034, 0.1, 8, true), MATS.mdRail, 0.16, 0.8, -0.04);
+  colRect(x, z, 0.4, 0.28, ry, 'cart');
+}
+
+function mdExtras(B) {
+  mdParasol(B, 5.4, -4.6);
+  mdCart(B, -1.15, 0.55, 0.4);
+  mdBox(7.1, 8.4, 0.04, 0.42, 3.3, 4.6, MATS.mdWood, B);
+  mdBox(7.2, 8.3, 0.42, 0.5, 3.4, 4.5, MATS.mdCream, B);
+  B.add(boxG(0.28, 0.04, 0.2), MATS.mdWood, mtx(-0.4, 0.78, 0.4));
+  B.add(cylG(0.05, 0.06, 0.11, 10, true), MATS.mdRail, mtx(1.8, 0.46, -4.6));
+  const nap = new THREE.PlaneGeometry(0.34, 0.34); nap.rotateX(-Math.PI / 2);
+  B.add(nap, MATS.mdCushion, mtx(MD.table[0] + 0.2, 0.76, MD.table[1] + 0.15));
+}
+
+function mdDress(B) {
+  // Things at hand from the seats: a second parasol by the daybed, a tray, a low lantern,
+  // and a run of herbs along the sunny parapet. None of these are lights.
+  mdParasol(B, 6.6, -1.4);
+  const tray = (x, z) => {
+    B.add(cylG(0.16, 0.16, 0.015, 12), MATS.mdMetal, mtx(x, 0.755, z));
+    B.add(cylG(0.028, 0.032, 0.09, 8, true), MATS.mdRail, mtx(x - 0.05, 0.81, z));
+    B.add(cylG(0.028, 0.032, 0.09, 8, true), MATS.mdRail, mtx(x + 0.05, 0.81, z + 0.02));
+    B.add(boxG(0.12, 0.02, 0.08), MATS.mdCushion, mtx(x + 0.02, 0.77, z - 0.06));
+  };
+  tray(MD.table[0] - 0.15, MD.table[1] - 0.1);
+  tray(MD.sofa[0] - 0.2, MD.sofa[1] - 1.35);
+  for (let i = 0; i < 4; i++) {
+    const x = -6.4 + i * 0.7;
+    B.add(latheG([[0, 0], [0.08, 0], [0.1, 0.04], [0.07, 0.16], [0, 0.18]], 8), MATS.mdPot, mtx(x, 0, -6.55));
+    kitShrub(B, x, 0.16, -6.55, { kind: 'rosemary', h: 0.32, r: 0.14, stems: 18, seed: 20 + i });
+  }
+  B.add(boxG(0.55, 0.08, 0.4), MATS.mdLeather, mtx(MD.corner[0] + 0.4, 0.7, MD.corner[1] + 0.15, 0.2, 0.5, 0.1));
+  B.add(boxG(0.22, 0.35, 0.16), MATS.mdWood, mtx(-5.2, 0.2, 2.4));
+  B.add(boxG(0.18, 0.02, 0.12), MATS.mdCushion, mtx(-5.15, 0.39, 2.42, 0, 0.3, 0));
+  const lantern = (x, z) => {
+    B.add(boxG(0.16, 0.28, 0.16), MATS.mdMetal, mtx(x, 0.2, z));
+    B.add(boxG(0.1, 0.16, 0.1), MATS.mdGlow, mtx(x, 0.22, z));
+    halo(x, 0.24, z, 0.22, [1, 0.7, 0.35], 2);
+  };
+  lantern(-8.4, -2.2);
+  lantern(8.5, -2.4);
+  lantern(-8.5, 2.8);
+  lantern(8.4, 3.6);
 }
 
 function mdBuild() {
   if (MD.built) return;
   MD.built = true;
   mdFurnish();
+  mdExtras(SB);
+  mdDress(SB);
 }
