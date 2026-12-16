@@ -47,11 +47,11 @@ function tbEnvPost(el) {
 function tbSpots() {
   return [
     { id: 'tb-arrive', name: 'Bottom of the stair', cap: 'The red diamond-plate stair behind you, the round jacuzzi ahead, metal walls in violet.', p: [-0.35, 5.15], look: [1.75, 1.05, 2.15] },
-    { id: 'tb-steps', name: 'On the stair', cap: 'Halfway down the red stair: diamond plate underfoot, the jacuzzi below, a steel column to the right.', p: [-1.9, 6.45], y: 1.48, look: [1.8, 0.55, 3.3] },
+    { id: 'tb-steps', name: 'On the stair', cap: 'Red diamond plate underfoot, the round jacuzzi ahead, a steel column and a strip light on the right.', p: [-1.95, 6.55], y: 1.42, look: [1.7, 0.35, 3.35] },
     { id: 'tb-bar', name: 'The bar bench', cap: 'On the black leather bench, the neon scribble on the far wall and the duct overhead.', p: [-5.7, 3.35], y: 1.28, look: [-9.4, 1.45, 5.5], walk: [-5.2, 3.9], seat: true },
     { id: 'tb-sauna', name: 'The dry sauna', cap: 'On the lower cedar bench, duckboards underfoot, the stove in the corner.', p: [-6.5, -1.45], y: 1.22, look: [-3.9, 1.0, -3.7], walk: [-6.2, -3.7], seat: true },
-    { id: 'tb-steam', name: 'The steam room', cap: 'Glass at the door, the room full of mist, a tiled bench along the back.', p: [-0.4, -3.1], look: [-0.4, 1.1, -4.8] },
-    { id: 'tb-cinema', name: 'The cinema', cap: 'A small screening room. The screen is blank.', p: [-6.4, -7.55], y: 1.12, look: [-6.3, 1.4, -10.7], walk: [-4.6, -7.6], seat: true },
+    { id: 'tb-steam', name: 'The steam room', cap: 'From the glass door: grey mosaic, a tiled bench, a little steam.', p: [-0.6, 0.9], look: [0.3, 0.75, -4.6] },
+    { id: 'tb-cinema', name: 'The cinema', cap: 'Three rows of black leather seats and a blank blue screen.', p: [-6.5, -6.35], y: 1.15, look: [-6.5, 1.45, -10.6], walk: [-4.5, -6.5], seat: true },
     { id: 'tb-low', name: 'The low room', cap: 'The dim room south of the steam, a violet strip and two empty benches.', p: [-0.2, -8.15], look: [0.2, 0.7, -10.6] },
     { id: 'tb-massage', name: 'The massage room', cap: 'A padded table and a chair. Empty.', p: [5.9, -6.7], look: [4.6, 0.8, -8.6] }
   ];
