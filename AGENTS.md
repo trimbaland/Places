@@ -14,8 +14,11 @@ You do not have the context Claude has from earlier chats, so work from the repo
 2. **Open the place nearest to yours as your template, not a blank file.** Interiors/terraces: the Eiffel suite
    (`src/86-90`), the Midtown Penthouse (`src/110-115`, a terrace over a city: the closest match for a rooftop), the Grand
    Riad (`src/81-85`). Every finished place has at least four modules: textures, builders (shell, furniture), outside
-   scenery, and a last module with look, sound, spots and `defineLoc`. If your place has about 200 lines of code in total,
-   it is a sketch, not a place: the finished ones are 1,500 to 5,000 lines.
+   scenery, and a last module with look, sound, spots and `defineLoc`. Finished places are 55 KB (SS Aurora, the smallest)
+   to 230 KB (the Eiffel suite) of code, not counting texture data; below about 40 KB it is a sketch, not a place.
+   **`docs/BUILDER_KIT.md` is the manual** (module layout, `defineLoc` keys, spot format, the engine calls, tools, which
+   place to copy). Run `python3 tools/check_place.py <id>` as soon as you have a `defineLoc`: it takes seconds and the
+   review workflow runs it on every push.
 3. **A `defineLoc` must be complete.** Copy the fields from `src/119_au_life.js` or `src/115_ny_life.js`: `lat`, `lon`,
    `tz`, `bearing`, `doy`, `startHour`, `weather`, `rooms`, `site`, `nav`, `plan`, `spotIds` **and a `spots` function that
    builds them**, `start`, `update`, `stages`, `envPost`, `plights`, `turnDown`, `timeChips`/`timeMap`/`xrTimes`/`duskRange`,

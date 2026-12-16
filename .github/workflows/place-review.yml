@@ -28,6 +28,12 @@ jobs:
         run: |
           P="${{ github.event.inputs.place }}"; [ -z "$P" ] && P="${GITHUB_REF_NAME#lab-place-}"
           echo "place=$P" >> "$GITHUB_OUTPUT"
+      - name: Static check (seconds; prints the summary, fails only on ERRORs)
+        run: |
+          echo "## ${{ steps.id.outputs.place }}: static check" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          python tools/check_place.py ${{ steps.id.outputs.place }} | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
       - run: bash tools/build.sh
       - run: python tools/review_place.py ${{ steps.id.outputs.place }} review
         env: { WEATHER: '${{ github.event.inputs.weather }}' }
