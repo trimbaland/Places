@@ -25,6 +25,7 @@ VIEWS = {
     'maldives': {'A': {'pos': [15, 2.6, -15], 'look': [0, 1.2, 0], 'rel': -28}, 'B': {'seat': 'main', 'rel': -6}},
     'newyork': {'A': {'spot': 'ny-terrace', 'rel': 18}, 'B': {'spot': 'ny-sofa', 'rel': 30}},
     'aurora': {'A': {'spot': 'au-deck', 'rel': -23}, 'B': {'spot': 'au-bar', 'rel': 24}},
+    'madrid': {'A': {'spot': 'md-view', 'rel': -22}, 'B': {'spot': 'md-corner', 'rel': -18}},
 }
 PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "zermatt": "B"}'))   # which candidate each place uses (default the first)
 if sys.argv[1] == 'save':   # python3 tools/thumbs.py save paraty:B,capri:A  -> re-save an already rendered candidate

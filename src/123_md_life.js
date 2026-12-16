@@ -30,14 +30,23 @@ function mdEnvPost(el, sd, dt) {
   const lamps = sstep(3.5, -3, el) * (1 - 0.35 * td);
   const glow = sstep(-0.4, -8, el) * (1 - 0.22 * td);
   if (MD.uNight) MD.uNight.value = glow;
-  if (M.mdGlow) M.mdGlow.emissiveIntensity = 0.02 + 2.6 * glow;
+  const flood = sstep(5, -3, el) * (1 - 0.1 * td);
+  if (MD.uFlood) MD.uFlood.value = flood;
+  if (M.mdLit) M.mdLit.emissiveIntensity = 0.0 + 0.2 * flood;
+  if (M.mdDome) M.mdDome.emissiveIntensity = 0.0 + 0.45 * flood;
+  if (M.mdGlow) M.mdGlow.emissiveIntensity = 0.02 + 1.6 * glow;
   if (M.mdBulb) M.mdBulb.emissiveIntensity = 0.12 + 3.6 * lamps * (1 - 0.3 * td);
   if (M.mdHead) M.mdHead.emissiveIntensity = 0.04 + 2.4 * lamps;
   if (M.mdFlame) M.mdFlame.emissiveIntensity = (0.7 + 0.4 * Math.sin(ENV.time * 9.0)) * (0.35 + 0.85 * Math.max(glow, lamps * 0.5));
   if (M.mdCandle) M.mdCandle.emissiveIntensity = 0.06 + 0.7 * Math.max(glow, lamps * 0.4);
   if (MD.bandMat) {
-    const k = 1 - 0.82 * glow;
+    const k = 1 - 0.8 * glow;
     MD.bandMat.color.setRGB(k, k * 0.97, k * 0.92);
+  }
+  if (MD.bandCity) {
+    const k = 1 - 0.7 * glow;
+    MD.bandCity.color.setRGB(k, k * 0.97, k * 0.92);
+    MD.bandCity.emissiveIntensity = 1.5 * glow;
   }
 }
 
@@ -45,13 +54,13 @@ function mdAfterMerge() { SCENV.ok = true; mdCityLife(); MD.ready = true; }
 function mdUpdate(dt) { mdCityUpdate(dt); }
 
 function mdSpots() {
-  const palace = [-2, 7.2, -38], dome = [40, 15, -48];
+  const palace = [-14, 9, -112], dome = [88, 36, -108];
   const [sx, sz] = MD.sofa, [tx, tz] = MD.table, [cx, cz] = MD.corner, [dx, dz] = MD.daybed;
   return [
     { id: 'md-arrive', name: 'On the terrace', cap: 'A rooftop above Madrid at the end of the day, the palace and the Almudena ahead.', p: [0.35, 1.7], look: palace },
     { id: 'md-view', name: 'The view sofa', cap: 'Low on the cream sofa, a book and glasses within reach, the palace straight ahead.', p: [sx, sz + 0.05], y: 1.22, look: palace, walk: [sx, sz + 1.15], seat: true },
-    { id: 'md-table', name: 'The dining table', cap: 'A chair at the table under the pergola, the city beyond the glasses.', p: [tx, tz + 1.05], y: 1.32, look: [-8, 6.5, -40], walk: [tx, tz + 1.85], seat: true },
-    { id: 'md-corner', name: 'The corner', cap: 'An armchair in the corner, the dome of the Almudena to the right of the palace.', p: [cx, cz], y: 1.32, look: [36, 16, -32], walk: [cx + 0.2, cz + 1.15], seat: true },
+    { id: 'md-table', name: 'The dining table', cap: 'A chair at the table under the pergola, the city beyond the glasses.', p: [tx, tz + 1.05], y: 1.32, look: [-24, 9, -112], walk: [tx, tz + 1.85], seat: true },
+    { id: 'md-corner', name: 'The corner', cap: 'An armchair in the corner, the dome of the Almudena to the right of the palace.', p: [cx, cz], y: 1.32, look: dome, walk: [cx + 0.2, cz + 1.15], seat: true },
     { id: 'md-lounge', name: 'The daybed', cap: 'On the daybed along the side parapet as the light goes.', p: [dx, dz], y: 1.14, look: palace, walk: [dx - 1.3, dz], seat: true },
     { id: 'md-rail', name: 'At the rail', cap: 'Over the glass: the street, the roofs, the lamps and the cars.', p: [0.4, -6.55], look: [1.2, -4, -22] },
     { id: 'md-back', name: 'By the stairs', cap: 'Looking back at the plaster stair housing, the pergola and the seating.', p: [-3.6, 2.35], look: [0.2, 1.4, 4.5] }
