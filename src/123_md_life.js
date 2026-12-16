@@ -25,6 +25,7 @@ function mdEnvPost(el, sd, dt) {
   U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con;
   hemi.color.r += 0.02 * night; hemi.color.g += 0.012 * night; hemi.groundColor.r += 0.03 * night;
   renderer.toneMappingExposure *= LK.ex;
+  if (night > 0) { sunLight.intensity *= 1 - 0.6 * night; hemi.intensity *= 1 + 0.6 * night; }
   U.uHazeDen.value = 0.00008 * (1 + night * 1.4);
   const M = MATS, td = ENV.tdn || 0;
   const lamps = sstep(3.5, -3, el) * (1 - 0.35 * td);

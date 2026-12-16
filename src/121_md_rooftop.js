@@ -245,7 +245,7 @@ function mdPot(B, x, z, kind, h, r, seed) {
 
 function mdShell(B) {
   const T = MD.TER, H = MD.housing, S = MATS.mdStone, P = MATS.mdPlaster;
-  const fw = (T.x1 - T.x0) - 0.7, fd = (T.z1 - T.z0) - 0.7;
+  const fw = (T.x1 - T.x0), fd = (T.z1 - T.z0);
   const floor = planeM(fw, fd); floor.rotateX(-Math.PI / 2);
   B.add(floor, MATS.mdFloor, mtx(0, 0.01, (T.z0 + T.z1) / 2));
   // parapet on all four sides. Glass only on the city edge, and its top is below a seated eye (1.22).
@@ -327,20 +327,22 @@ function mdShell(B) {
     }
     g.computeVertexNormals(); B.add(g, MATS.mdCanvas, null);
   }
-  for (let i = 0; i < 6; i++) {
-    const x = -5.2 + i * 0.8;
-    B.add(new THREE.SphereGeometry(0.055, 10, 8), MATS.mdBulb, mtx(x, 2.22, -1.05));
-    if (i % 2 === 0) halo(x, 2.24, -1.05, 0.3, [1, 0.78, 0.42], 2);
+  {
+    // canopy lights: a wire along the canopy's front edge with a bulb every 0.3 m, ends included
+    const cw = [new THREE.Vector3(-5.6, 2.3, -1.05), new THREE.Vector3(-3.35, 2.18, -1.05), new THREE.Vector3(-1.1, 2.3, -1.05)];
+    B.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cw), 20, 0.004, 4, false), MATS.mdMetal, null);
+    const cc = new THREE.CatmullRomCurve3(cw);
+    for (let i = 0; i <= 15; i++) { const q = cc.getPoint(i / 15); B.add(new THREE.SphereGeometry(0.05, 8, 6), MATS.mdBulb, mtx(q.x, q.y - 0.06, q.z)); if (i % 3 === 0) halo(q.x, q.y - 0.05, q.z, 0.28, [1, 0.78, 0.42], 2); }
   }
   // bulbs on a sagging wire above the rail, with no posts through the palace
   {
     const wz = T.z0 + 0.22, xa = T.x0 + 0.4, xb = T.x1 - 0.4, sag = 0.34, wy = 3.0, n = 36, pts = [];
     for (let i = 0; i <= n; i++) { const t = i / n, x = xa + t * (xb - xa); pts.push(new THREE.Vector3(x, wy - sag * 4 * t * (1 - t), wz)); }
     B.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.005, 4, false), MATS.mdMetal, null);
-    for (let i = 1; i < 12; i++) {
-      const t = i / 12, x = xa + t * (xb - xa), y = wy - sag * 4 * t * (1 - t) - 0.1;
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, x = xa + t * (xb - xa), y = wy - sag * 4 * t * (1 - t) - 0.1;
       B.add(new THREE.SphereGeometry(0.045, 8, 6), MATS.mdBulb, mtx(x, y, wz + 0.02));
-      if (i % 2 === 0) halo(x, y + 0.02, wz + 0.02, 0.12, [1, 0.75, 0.4], 2);
+      if (i % 4 === 0) halo(x, y + 0.02, wz + 0.02, 0.16, [1, 0.75, 0.4], 2);
     }
   }
 }
@@ -383,9 +385,20 @@ function mdFurnish() {
 }
 
 function mdParasol(B, x, z) {
-  B.add(cylG(0.035, 0.045, 2.05, 8), MATS.mdWood, mtx(x, 1.02, z));
-  B.add(latheG([[0, 0], [1.15, 0], [0.15, 0.42], [0, 0.48]], 16), MATS.mdCream, mtx(x, 2.05, z));
+  const Cv = MATS.mdCanvas || MATS.mdCream, Y = 2.1;
+  B.add(cylG(0.035, 0.045, Y, 8), MATS.mdWood, mtx(x, Y / 2, z));
   B.add(cylG(0.9, 0.9, 0.02, 16), MATS.mdWood, mtx(x, 0.04, z));
+  // taut cloth: a sagging-edge dome, valance, ribs under it, vent cap and finial
+  const prof = [[1.15, 0], [1.0, 0.1], [0.78, 0.22], [0.5, 0.33], [0.24, 0.42], [0.1, 0.47], [0.0, 0.49]];
+  B.add(latheG(prof.map(p => [p[0], p[1]]), 24), Cv, mtx(x, Y, z));
+  B.add(latheG([[1.16, -0.15], [1.16, 0]], 24), Cv, mtx(x, Y, z));
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2, len = 1.12, g = cylG(0.012, 0.012, len, 5);
+    const m = mtx(x + Math.cos(a) * 0.57, Y + 0.16, z + Math.sin(a) * 0.57);
+    g.rotateZ(Math.PI / 2 - 0.36); g.rotateY(-a); B.add(g, MATS.mdWood, mtx(x + Math.cos(a) * 0.55, Y - 0.09, z + Math.sin(a) * 0.55));
+  }
+  B.add(new THREE.SphereGeometry(0.07, 10, 8), MATS.mdWood, mtx(x, Y + 0.5, z));
+  B.add(cylG(0.14, 0.14, 0.04, 12), MATS.mdWood, mtx(x, Y - 0.01, z));
   colCirc(x, z, 0.4, 'parasol');
 }
 

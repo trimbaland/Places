@@ -101,7 +101,7 @@ function mdPerson(B, x, z, h) {
 }
 function mdOurFace(B) {
   const T = MD.TER, y0 = MD.ST;
-  mdBox(T.x0 - 0.15, T.x1 + 0.15, y0, -0.05, T.z0 - 0.7, T.z0 - 0.2, MATS.mdClose, B);
+  mdBox(T.x0 - 0.15, T.x1 + 0.15, y0, -0.05, T.z0 - 0.7, T.z1 + 0.3, MATS.mdClose, B);
   mdBox(T.x0 - 0.3, T.x1 + 0.3, -0.14, 0.0, T.z0 - 0.9, T.z0 - 0.12, MATS.mdStone, B);
   mdBox(T.x0 - 11, T.x0 - 0.35, -1.6, 0.25, T.z0 - 0.15, T.z0 + 3.2, MATS.mdRoof, B);
   mdBox(T.x1 + 0.35, T.x1 + 12, -2.4, -0.2, T.z0 - 0.1, T.z0 + 2.8, MATS.mdStucco, B);
@@ -185,9 +185,19 @@ function mdPlaza(B) {
   const y = MD.ST;
   mdBox(-14, 20, y + 0.06, y + 0.1, -37.6, -16.5, MATS.mdFloor, B);
   mdBox(-6, 6, y + 0.12, y + 0.18, -28, -20, MATS.mdCream, B);
-  B.add(cylG(3.1, 3.25, 0.38, 28), MATS.mdStone, mtx(0, y + 0.28, -24));
-  B.add(cylG(2.15, 2.15, 0.12, 24), MATS.mdWater, mtx(0, y + 0.52, -24));
-  B.add(latheG([[0, 0], [0.22, 0], [0.28, 0.35], [0.1, 1.15], [0.22, 1.55], [0, 1.62]], 14), MATS.mdStone, mtx(0, y + 0.5, -24));
+  // paved rings and radial inlay round the fountain
+  B.add(cylG(6.4, 6.4, 0.03, 40), MATS.mdStone, mtx(0, y + 0.115, -24));
+  B.add(cylG(5.4, 5.4, 0.03, 40), MATS.mdCream, mtx(0, y + 0.135, -24));
+  B.add(cylG(4.9, 4.9, 0.03, 40), MATS.mdStone, mtx(0, y + 0.155, -24));
+  // tiered fountain: stepped basin with a moulded rim, pedestal, two bowls, finial and eight jets
+  B.add(cylG(4.0, 4.1, 0.16, 36), MATS.mdStone, mtx(0, y + 0.22, -24));
+  B.add(cylG(3.55, 3.55, 0.5, 36), MATS.mdStone, mtx(0, y + 0.42, -24));
+  B.add(cylG(3.7, 3.7, 0.09, 36), MATS.mdCream, mtx(0, y + 0.7, -24));
+  B.add(cylG(3.4, 3.4, 0.03, 36), MATS.mdWater, mtx(0, y + 0.6, -24));
+  B.add(latheG([[0, 0], [0.9, 0], [0.95, 0.12], [0.5, 0.2], [0.42, 1.0], [0.8, 1.15], [1.35, 1.5], [1.5, 1.62], [1.2, 1.62], [0.6, 1.4], [0.2, 1.3], [0.14, 2.1], [0.6, 2.25], [0.95, 2.55], [1.0, 2.62], [0.8, 2.62], [0.3, 2.4], [0.12, 2.35], [0.1, 3.0], [0.18, 3.1], [0.05, 3.4], [0, 3.5]], 24), MATS.mdStone, mtx(0, y + 0.45, -24));
+  B.add(cylG(0.7, 0.7, 0.02, 20), MATS.mdWater, mtx(0, y + 0.45 + 2.5, -24));
+  B.add(cylG(1.2, 1.2, 0.02, 20), MATS.mdWater, mtx(0, y + 0.45 + 1.58, -24));
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, g = cylG(0.012, 0.03, 1.0, 5); g.rotateZ(-0.9); g.rotateY(-a); B.add(g, MATS.mdWater, mtx(Math.cos(a) * 1.6, y + 0.45 + 1.9, -24 + Math.sin(a) * 1.6)); }
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * Math.PI * 2, x = Math.cos(a) * 5.2, z = -24 + Math.sin(a) * 3.3;
     mdLampPost(B, x, z, 3.4);
@@ -226,8 +236,11 @@ function mdPlaza(B) {
   }
   mdGardenCards(B);
   // a statue on its plinth at the foot of the palace steps
-  mdBox(-1.2, 1.2, y + 0.03, y + 2.6, -100.2, -97.8, MATS.mdStone, B);
-  B.add(cylG(0.4, 0.55, 2.8, 8), MATS.mdStone, mtx(0, y + 4.0, -99));
+  mdBox(-1.8, 1.8, y + 0.03, y + 0.4, -100.8, -97.2, MATS.mdStone, B);
+  mdBox(-1.4, 1.4, y + 0.4, y + 0.8, -100.4, -97.6, MATS.mdStone, B);
+  mdBox(-1.15, 1.15, y + 0.8, y + 2.7, -100.15, -97.85, MATS.mdStone, B);
+  mdBox(-1.35, 1.35, y + 2.7, y + 3.0, -100.35, -97.65, MATS.mdCream, B);
+  B.add(latheG([[0, 0], [0.9, 0], [0.75, 0.6], [0.45, 1.4], [0.5, 1.9], [0.36, 2.2], [0.2, 2.3], [0.18, 2.7], [0.27, 2.85], [0.26, 3.1], [0.1, 3.2], [0, 3.2]], 14), MATS.mdStone, mtx(0, y + 3.0, -99));
 }
 // Garden planting as crossed cut-out cards (Grok's photos): box balls, lavender, rosemary, geraniums, olives. Far enough from the terrace (40 m +) that
 // a card never reads as one; anything you could walk up to stays 3-D (kitShrub).
