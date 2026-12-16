@@ -91,14 +91,14 @@ function pcvMat(){
   plain('weave',0xc6a477,.77,{map:PCV.photo.rattan.tex,tile:.16});
   plain('cush',0xb2aa8a,.88);plain('burgundy',0x723b38,.85);plain('paper',0xe4d2a6,.94);
   plain('book',0x465f4c,.78);plain('lamp',0xffc076,.55,{emissive:col(0xffb04d),emissiveIntensity:1.5});
-  plain('floral',0xe0cbb6,.91,{map:PCV.photo.damaskC.tex,tile:.12});
+  plain('floral',0xe8d5bf,.91,{map:PCV.photo.damaskC.tex,tile:.065});
   plain('rug',0xffffff,.96,{map:PCV.photo.aubusson.tex,cast:false});
   plain('floor',0xd6c9b6,.39,{map:PCV.photo.mosaic.tex,tile:.76,cast:false});
   plain('flags',0xb5a38b,.38,{map:PCV.photo.flags.tex,tile:1.5,cast:false});
   plain('lawn',0x68794f,.88,{map:PCV.photo.lawn.tex,tile:5,cast:false});
   plain('house',0xc6b9a4,.87,{map:PCV.photo.lime.tex,tile:1.4});
   plain('roof',0x4c5052,.85);plain('window',0xa27d46,.65,{emissive:col(0xffb35e),emissiveIntensity:.45});
-  plain('mat',0xa79570,.98,{map:PCV.photo.rattan.tex,tile:.075});
+  plain('mat',0xc4b28a,.98,{map:PCV.photo.rattan.tex,tile:.045});
   plain('inlay',0x65594c,.61);plain('inlayLight',0xbba17a,.56);plain('terracotta',0xa87b57,.84);plain('shade',0xe8cda0,.78,{emissive:col(0xffb86c),emissiveIntensity:.65});
   plain('tea',0x603621,.58);plain('boot',0x332e26,.57);plain('sole',0x1d1a16,.85);plain('leather',0x483a2f,.62);plain('gilt',0x9c7844,.45,{metalness:.28});plain('umbrella',0x2b473e,.88);
 }
@@ -260,13 +260,22 @@ function pcvCup(x,y,z){
 function pcvBook(x,y,z,ry=0,m='book'){
  pcvBox(m,x,y+.006,z,.22,.012,.16,0,ry);pcvBox('paper',x,y+.026,z,.205,.028,.147,0,ry);pcvBox(m,x,y+.047,z,.22,.012,.16,0,ry);
 }
+// Round 8: reviewed all 45 Round 7 panels (run 49894457217); budget 0.72, 233340 tris, 61 draws, 6 lights, no errors.
+// Entrance: architecture and central urn legible, but foliage reads as stacked discs and aisle is repetitive.
+// Tea: close porcelain and lamp work; upholstery pattern oversized, garden becomes black at night.
+// Roof: rain clear, chandelier boxy; down view repeats tiles. Reading: orchid and books close, central foliage artificial.
+// Doors: lit house and path clear, mat dark and coarse. QA 49894478366: 7 back-face candidates, 1 tiling candidate,
+// 2 seated tour collision reports; no blocked routes, floating, overlap or coplanar reports. Do not hide seat collisions.
+// Round 8 focuses on organic leaf silhouettes, textile scale, and night garden legibility; re-review required.
 function pcvFurniture(){
  // Dense evergreen specimens without the kit citrus fruit default. Opaque, merged leaf geometry.
  function evergreen(x,y,z,h,r,n,seed){const rng=i=>{const v=Math.sin(i*127.1+seed*311.7)*43758.5453;return v-Math.floor(v);};
   const mats=['leafDeep','leafMid','leafLight'];
   pcvRod('wood',[x,y,z],[x,y+h*.85,z],.025,7);
   for(let i=0;i<n;i++){const a=i*2.39996, t=rng(i+1),yy=h*(.25+.75*t),rr=r*Math.sqrt(rng(i+1000))*Math.sin(Math.PI*(.15+.75*t));const xx=x+Math.cos(a)*rr,zz=z+Math.sin(a)*rr;
-   const len=.10+.13*rng(i+2000);SB.add(new THREE.SphereGeometry(1,6,4),PCV.m[mats[i%3]],mtx(xx,y+yy,zz,.25*Math.sin(a),a,.35*Math.cos(a),len,.018,len*.43));}
+   const len=.085+.115*rng(i+2000),pitch=(rng(i+3000)-.5)*1.5;
+   SB.add(new THREE.SphereGeometry(1,8,4),PCV.m[mats[i%3]],mtx(xx,y+yy,zz,pitch,a,.65*Math.cos(a),len,.012,len*.36));
+   if(i%13===0)pcvRod('wood',[x,y+yy*.83,z],[xx,y+yy,zz],.006,5);}
  }
 
  // Hero objects: small-scale turned legs, gilt edge and floral table linen.
@@ -314,7 +323,9 @@ function pcvFurniture(){
  for(const side of [-1,1])for(const z of [-.9,5.8]){const x=side*2.52;pcvTurn('stone',x,0,z,[[.37,0],[.41,.10],[.33,.20],[.45,.43],[.48,.52],[.42,.56],[.39,.48]],18);SB.add(new THREE.CircleGeometry(.39,20),PCV.m.soil,mtx(x,.47,z,-PI/2));evergreen(x,.48,z,1.02+(side>0?.25:0),.54,100,Math.round(z*3+7));colCirc(x,z,.48,'planted urn');}
  pcvRod('bronze',[0,7.39,1.6],[0,5.72,1.6],.018,8);
  for(let i=0;i<8;i++){let a=i*TAU/8,x=.43*Math.cos(a),z=1.6+.43*Math.sin(a);pcvRod('bronze',[0,5.77,1.6],[x,5.57,z],.023);pcvLamp(x,5.18,z,null);}
- pcvRing('bronze',0,5.34,1.6,.48,.035,PI/2);PL.pcvRidge=[0,4.40,1.6];
+ pcvRing('bronze',0,5.34,1.6,.48,.035,PI/2);
+ pcvTurn('bronze',0,5.03,1.6,[[0,0],[.045,.045],[.075,.09],[.035,.17],[.035,.48]],16);
+ for(let i=0;i<8;i++){const a=i*TAU/8;pcvRod('bronze',[0,5.12,1.6],[.43*Math.cos(a),5.34,1.6+.43*Math.sin(a)],.014,6);}PL.pcvRidge=[0,4.40,1.6];
  // A smaller suspended lantern over the entrance, with its own warm pool.
  pcvRod('bronze',[0,7.39,-4.8],[0,4.60,-4.8],.022,8);pcvLamp(0,4.16,-4.8,null);PL.pcvEntry=[0,3.95,-4.8];
  pool(0,-4.8,3.2,.42,1);pool(0,3,2.7,.40,1);
@@ -483,7 +494,7 @@ function pcvEnv(el,sd,dt){
   hemi.color.setRGB(.54+flash*.30,.60+flash*.30,.73+flash*.26);hemi.intensity=.67-.32*night+.82*flash;
   U.uAmbCol.value.copy(hemi.color).multiplyScalar(hemi.intensity*.88);
   sunLight.intensity=sunLight.intensity*.17+flash*.85;
-  for(const m of PCV.cards)m.color.setRGB(.65-.49*night+flash*.24,.73-.53*night+flash*.24,.62-.45*night+flash*.24);
+  for(const m of PCV.cards)m.color.setRGB(.65-.43*night+flash*.24,.73-.46*night+flash*.24,.62-.39*night+flash*.24);
   PCV.m.window.emissiveIntensity=.10+night*1.35;
   for(const p of PLIGHTS)p.L.intensity=p.mult*light*(.72+.78*night)*(p.grp===0?(1-.55*dim):1);
   PCV.m.lamp.emissiveIntensity=light*(.65+.65*night);PCV.m.shade.emissiveIntensity=light*(.28+.43*night);
