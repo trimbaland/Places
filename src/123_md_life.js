@@ -1,5 +1,5 @@
-// ===================== 123 MADRID: LIFE (golden hour, lighting, city glow) =====================
-// Late golden hour / early blue hour. Budget: ≤6 point lights total for the place.
+// ===================== 123 MADRID: light, sound, spots, defineLoc =====================
+// 16 December, a rooftop just east of the Royal Palace. The view looks WSW; the sun sets into that view.
 const MD_LOOK = [
   { el: 12, Kn: 0.25, Ti: 0.04, ex: 1.05, am: 1.05, Gc: 3.2, Bw: 0.08, Zr: 0.48, Up: 0.15, gain: [1.06, 1.0, 0.92], lift: [0.01, 0.006, 0.008], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.55, A: '#f4d0a0', B: '#c8d0e0', C: '#a8c0e0', D: '#78a0d4' },
   { el: 4, Kn: 0.2, Ti: 0.1, ex: 1.12, am: 1.15, Gc: 4.5, Bw: 0.07, Zr: 0.52, Up: 0.35, gain: [1.08, 0.99, 0.9], lift: [0.016, 0.008, 0.012], gam: [1, 1, 1], sat: 1.16, con: 1.06, k: 0.75, A: '#f0a060', B: '#b8a8c0', C: '#b0b8d0', D: '#80a0cc' },
@@ -15,26 +15,138 @@ function mdLookAt(el) {
   const mix = (x, y) => Array.isArray(x) ? x.map((v, j) => v + (y[j] - v) * f) : x + (y - x) * f, o = {};
   for (const k in a) o[k] = mix(a[k], b[k]); return o;
 }
+
 function mdEnvPost(el, sd, dt) {
-  // minimal hook so the place can drive grade and a couple of lights when the engine calls it
-  const LK = mdLookAt(el);
-  if (typeof SHU !== 'undefined' && SHU.uArtK) {
-    SHU.uArtK.value = LK.k; SHU.uArtA.value.setRGB(...LK.A); SHU.uArtB.value.setRGB(...LK.B);
-    SHU.uArtC.value.setRGB(...LK.C); SHU.uArtD.value.setRGB(...LK.D); SHU.uArtGc.value = LK.Gc;
-    SHU.uArtBw.value = LK.Bw; SHU.uArtZr.value = LK.Zr; SHU.uArtUp.value = LK.Up; SHU.uArtTi.value = LK.Ti; SHU.uArtKn.value = LK.Kn;
-  }
-  // terrace lamps (two of the allowed lights) — warm pools at the seating
-  if (!MD.lamp1) {
-    MD.lamp1 = new THREE.PointLight(0xffb060, 0, 6, 1.6); MD.lamp1.position.set(MD.seatView[0], 1.6, MD.seatView[1]); scene.add(MD.lamp1);
-    MD.lamp2 = new THREE.PointLight(0xffc080, 0, 5, 1.5); MD.lamp2.position.set(MD.seatCorner[0], 1.4, MD.seatCorner[1]); scene.add(MD.lamp2);
-  }
-  const dark = clamp(1 - sstep(-2, 6, el), 0, 1);
-  MD.lamp1.intensity = 0.35 * dark; MD.lamp2.intensity = 0.28 * dark;
-  if (MATS.mdLamp) MATS.mdLamp.emissiveIntensity = 0.3 + 0.7 * dark;
-  if (MATS.mdCityLit) MATS.mdCityLit.emissiveIntensity = 0.15 + 0.45 * dark;
+  const LK = mdLookAt(el), U = SHU, night = sstep(-2, -10, el), dark = clamp(1 - sstep(-2, 6, el), 0, 1);
+  U.uArtK.value = LK.k; U.uArtA.value.setRGB(...LK.A); U.uArtB.value.setRGB(...LK.B);
+  U.uArtC.value.setRGB(...LK.C); U.uArtD.value.setRGB(...LK.D); U.uArtGc.value = LK.Gc;
+  U.uArtBw.value = LK.Bw; U.uArtZr.value = LK.Zr; U.uArtUp.value = LK.Up; U.uArtTi.value = LK.Ti; U.uArtKn.value = LK.Kn;
+  U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam);
+  U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con;
+  hemi.color.r += 0.02 * night; hemi.color.g += 0.012 * night; hemi.groundColor.r += 0.03 * night;
+  renderer.toneMappingExposure *= LK.ex;
+  U.uHazeDen.value = 0.00035 * (1 + night * 1.4);
+  const M = MATS, td = ENV.tdn || 0, glow = dark * (1 - 0.35 * td);
+  if (M.mdWin) M.mdWin.emissiveIntensity = 0.05 + 0.55 * glow;
+  if (M.mdBulb) M.mdBulb.emissiveIntensity = 0.15 + 1.3 * glow;
+  if (M.mdHead) M.mdHead.emissiveIntensity = 0.1 + 1.1 * glow;
+  if (M.mdFlame) M.mdFlame.emissiveIntensity = (0.7 + 0.3 * Math.sin(ENV.time * 9.0)) * (0.35 + 0.65 * glow);
+  if (M.mdCandle) M.mdCandle.emissiveIntensity = 0.05 + 0.35 * glow;
 }
-function mdAfterMerge() {
-  SCENV.ok = true;
-  // two more budget lights if needed later; for now the two lamps + sun/hemi cover the scene
-  MD.ready = true;
+
+function mdAfterMerge() { SCENV.ok = true; mdCityLife(); MD.ready = true; }
+function mdUpdate(dt) { mdCityUpdate(dt); }
+
+function mdSpots() {
+  const palace = [2, 6, -62], [sx, sz] = MD.sofa, [tx, tz] = MD.table, [cx, cz] = MD.corner, [dx, dz] = MD.daybed;
+  return [
+    { id: 'md-arrive', name: 'On the terrace', cap: 'A rooftop above Madrid at the end of the day, the palace and the Almudena ahead.', p: [0.35, 1.7], look: palace },
+    { id: 'md-view', name: 'The view sofa', cap: 'Low on the sofa, a book and a glass within reach, the palace straight ahead.', p: [sx, sz + 0.05], y: 1.22, look: palace, walk: [sx, sz + 1.15], seat: true },
+    { id: 'md-table', name: 'The dining table', cap: 'A chair at the table under the pergola, the city beyond the glasses.', p: [tx, tz + 0.95], y: 1.32, look: [tx, 1.1, -40], walk: [tx, tz + 1.7], seat: true },
+    { id: 'md-corner', name: 'The corner', cap: 'An armchair in the corner, an olive tree beside you, the dome to the right of the view.', p: [cx, cz], y: 1.3, look: [12, 4, -50], walk: [cx + 0.2, cz + 1.15], seat: true },
+    { id: 'md-lounge', name: 'The daybed', cap: 'Stretched on the daybed along the side parapet as the light goes.', p: [dx, dz], y: 1.17, look: palace, walk: [dx - 1.3, dz], seat: true },
+    { id: 'md-rail', name: 'At the rail', cap: 'Over the glass: the street, the roofs, the lamps coming on.', p: [1.1, -6.35], look: [1.1, -16, -28] },
+    { id: 'md-back', name: 'By the stairs', cap: 'Looking back at the stair housing, the pergola and the seating.', p: [-3.6, 2.35], look: [0.2, 1.5, 4.6] }
+  ];
 }
+
+function mdWalk(x, z) {
+  const T = MD.TER, H = MD.housing;
+  if (x < T.x0 + 0.25 || x > T.x1 - 0.25 || z < T.z0 + 0.35 || z > T.z1 - 0.25) return false;
+  if (x > H.x0 + 0.05 && x < H.x1 - 0.05 && z > H.z0 + 0.15 && z < H.z1) return false;
+  return true;
+}
+
+function mdPlan() {
+  const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+  const Tm = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm];
+  g.fillStyle = '#d8d0c4'; g.fillRect(0, 0, W, H);
+  const [a, b] = Tm(MD.TER.x0, MD.TER.z0);
+  g.fillStyle = '#c4b49a'; g.fillRect(a, b, (MD.TER.x1 - MD.TER.x0) * PLAN.ppm, (MD.TER.z1 - MD.TER.z0) * PLAN.ppm);
+  const [hx, hz] = Tm(MD.housing.x0, MD.housing.z0);
+  g.fillStyle = '#8a8074'; g.fillRect(hx, hz, (MD.housing.x1 - MD.housing.x0) * PLAN.ppm, (MD.housing.z1 - MD.housing.z0) * PLAN.ppm);
+  PLAN.img = cv; return cv;
+}
+
+const MDS = {};
+function mdSoundInit(c, loop) {
+  MDS.c = c;
+  const out = (pos, ref) => { const p = sndPanner(pos[0], pos[1], pos[2], ref); p.connect(SND.amb); return p; };
+  MDS.out = out;
+  { const s = loop(SND.pink), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 280; const g = c.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out([0, -18, -20], 40)); MDS.hum = g; }
+  { const s = loop(SND.noise), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.6; const g = c.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out([2, 1.4, -4], 6)); MDS.wind = g; }
+  MDS.next = { bell: c.currentTime + 8, moped: c.currentTime + 12, siren: c.currentTime + 40, coo: c.currentTime + 6 };
+  MDS.lastHr = -1;
+}
+function mdSoundUpdate(t) {
+  if (!MDS.hum) return;
+  const el = ENV.el, day = sstep(-6, 8, el), near = camera.position.z > 3 ? 0.45 : 1;
+  MDS.hum.gain.setTargetAtTime(0.05 * (0.65 + 0.35 * day) * near, t, 1);
+  MDS.wind.gain.setTargetAtTime(0.018 * near, t, 0.8);
+}
+function mdSoundTick(t) {
+  const N = MDS.next; if (!N || !MDS.c) return;
+  const el = ENV.el;
+  if (t > N.coo) { if (el > -2) kitCoo(MDS.c, MDS.out([4, 2.2, -5], 6), t + 0.05, 0.5); N.coo = t + rnd(25, 70); }
+  if (t > N.moped) { kitMoped(MDS.c, MDS.out([-8, -20, -16], 30), t + 0.05, [[-20, -16], [20, -14]], 8, 0.35); N.moped = t + rnd(20, 55); }
+  if (t > N.siren) { kitSiren(MDS.c, MDS.out([10, -22, -30], 80), t + 0.1, 0.25); N.siren = t + rnd(90, 200); }
+  const hr = Math.floor(ENV.hour);
+  if (hr !== MDS.lastHr) {
+    if (ENV.rate > 0 && MDS.lastHr >= 0) kitBell(MDS.c, MDS.out([16, 8, -58], 70), t + 0.2, 220, ((hr + 11) % 12) + 1, 2.5, 0.7);
+    MDS.lastHr = hr;
+  }
+}
+
+function mdStart() {
+  camera.far = 8000; camera.updateProjectionMatrix();
+  setMode('walk');
+  const s = mdSpots()[0];
+  WALK.x = s.p[0]; WALK.z = s.p[1]; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0;
+  ENV.sunset = null; ENV.hour = SUNSET_H - 0.55; ENV.rate = 0.004;
+  if (typeof uiTime === 'function') uiTime();
+}
+
+defineLoc({
+  id: 'madrid', name: 'Madrid Rooftop', short: 'A terrace over the palace at golden hour', brand: 'Madrid', title: 'Madrid Rooftop',
+  blurb: 'A terrace above central Madrid at the end of the day, looking toward the Royal Palace and the Almudena.',
+  lat: 40.417, lon: -3.708, tz: 1, bearing: MD.BEAR, doy: 350, startHour: 17.4, weather: 'clear', exposure: 1.0, morningHour: 8.2,
+  autoAO: { str: 0.28, r: 0.22 }, starK: 0.35,
+  rooms: { boxes: [{ a: [-1.55, 0, 3.6], b: [1.75, 2.6, 5.35], walls: 'xXyYz', ref: [0.1, 1.2, 4.5] }],
+    windows: [{ room: 0, o: [-0.5, 0.05, 3.6], u: [1.0, 0, 0], v: [0, 2.05, 0], k: 1 }],
+    gamma: 0.5, lo: 0.5, hi: 1.15, ao: 0.28, aoR: 0.25, aoMin: 0.62 },
+  site: { x0: -10, z0: -8, x1: 10, z1: 6 }, nav: { x0: -9.4, z0: -7.3, res: 0.12, nx: 158, nz: 112, R: 0.28 },
+  plan: { x0: -10, z0: -8, x1: 10, z1: 6 },
+  spotIds: ['md-arrive', 'md-view', 'md-table', 'md-corner', 'md-lounge', 'md-rail', 'md-back'],
+  surfaceY: () => 0, walkable: (x, z) => mdWalk(x, z),
+  turnDown: { el0: -3, el1: -7, msg: 'Turn-down: the lamps low, the candles left burning' },
+  stages: [
+    ['Laying the limestone', 8, () => mdTexLoad()],
+    ['Warming the leather', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); mdMats(); }],
+    ['Setting the terrace', 14, () => { mdBuild(); }],
+    ['The city below', 12, () => { mdCityBuild(); }]
+  ],
+  afterMerge: () => mdAfterMerge(), update: dt => mdUpdate(dt), spots: () => mdSpots(), tourDwell: 14,
+  seats: () => [
+    { id: 'main', label: 'The view sofa', spot: 'md-view' },
+    { id: 'table', label: 'The dining table', spot: 'md-table' },
+    { id: 'corner', label: 'The corner', spot: 'md-corner' },
+    { id: 'lounge', label: 'The daybed', spot: 'md-lounge' }
+  ],
+  start: mdStart,
+  walkHint: 'Drag to look and tap the floor to walk. The palace is ahead, the street is under the rail.',
+  groupNames: { string: 'String lights', lanterns: 'Lamps', barlamps: 'Candles' },
+  sunsetLede: 'Sit on the view sofa as the palace goes gold, then the street lamps and the dome come on.',
+  music: 'none', ambience: 'city', quiet: true,
+  soundInit: (c, loop) => mdSoundInit(c, loop), soundUpdate: t => mdSoundUpdate(t), soundTick: t => mdSoundTick(t),
+  plights: [['mdLampV', 5.2, 2, 0.42, 0xffc080], ['mdLampC', 4.6, 2, 0.36, 0xffc890]],
+  envPost: (el, sd, dt) => mdEnvPost(el, sd, dt),
+  qaKeys: [['arrive', [0.35, 1.7]], ['view', [3.15, -2.0]], ['table', [-3.35, 0.7]], ['rail', [1.1, -6.35]], ['back', [-3.6, 2.35]]],
+  qaWalk: [0.35, 1.7],
+  rainCover: () => [-4.8, -2.5, -1.8, 0.4, 2.5],
+  planImage: () => mdPlan(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.4, sceneEnvX: 0.4, sceneEnvZ: 0.2, shadowR: 18,
+  timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['blue', 'Blue hour'], ['night', 'Night']],
+  get timeMap() { return { afternoon: 15.5, golden: SUNSET_H - 0.7, sunset: SUNSET_H, blue: SUNSET_H + 0.4, night: 21.5 }; },
+  xrTimes: () => [['Afternoon', 15.5], ['Golden hour', SUNSET_H - 0.7], ['Sunset', SUNSET_H], ['Blue hour', SUNSET_H + 0.4], ['Night', 21.5]],
+  get duskRange() { return [SUNSET_H - 0.45, SUNSET_H + 0.55]; }, duskLabel: 'Replay the sunset'
+});
