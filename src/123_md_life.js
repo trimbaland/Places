@@ -1,8 +1,8 @@
 // ===================== 123 MADRID: light, sound, spots, defineLoc =====================
 // 16 December, a rooftop just east of the Royal Palace. The view looks WSW; the sun sets into that view.
 const MD_LOOK = [
-  { el: 12, Kn: 0.25, Ti: 0.04, ex: 1.05, am: 1.05, Gc: 3.2, Bw: 0.08, Zr: 0.48, Up: 0.15, gain: [1.06, 1.0, 0.92], lift: [0.01, 0.006, 0.008], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.55, A: '#f4d0a0', B: '#c8d0e0', C: '#a8c0e0', D: '#78a0d4' },
-  { el: 4, Kn: 0.2, Ti: 0.1, ex: 1.12, am: 1.15, Gc: 4.5, Bw: 0.07, Zr: 0.52, Up: 0.35, gain: [1.08, 0.99, 0.9], lift: [0.016, 0.008, 0.012], gam: [1, 1, 1], sat: 1.16, con: 1.06, k: 0.75, A: '#f0a060', B: '#b8a8c0', C: '#b0b8d0', D: '#80a0cc' },
+  { el: 12, Kn: 0.25, Ti: 0.04, ex: 0.8, am: 1.0, Gc: 3.2, Bw: 0.08, Zr: 0.48, Up: 0.15, gain: [1.06, 1.0, 0.92], lift: [0.01, 0.006, 0.008], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.55, A: '#f4d0a0', B: '#c8d0e0', C: '#a8c0e0', D: '#78a0d4' },
+  { el: 4, Kn: 0.2, Ti: 0.1, ex: 0.98, am: 1.1, Gc: 4.5, Bw: 0.07, Zr: 0.52, Up: 0.35, gain: [1.08, 0.99, 0.9], lift: [0.016, 0.008, 0.012], gam: [1, 1, 1], sat: 1.16, con: 1.06, k: 0.75, A: '#f0a060', B: '#b8a8c0', C: '#b0b8d0', D: '#80a0cc' },
   { el: 0, Kn: 0.18, Ti: 0.18, ex: 1.2, am: 1.3, Gc: 5.5, Bw: 0.06, Zr: 0.55, Up: 0.55, gain: [1.05, 0.98, 0.9], lift: [0.02, 0.008, 0.022], gam: [1, 1, 1], sat: 1.15, con: 1.05, k: 0.85, A: '#e88850', B: '#a890b0', C: '#c8a0a8', D: '#90a0c8' },
   { el: -4, Kn: 0.28, Ti: 0.08, ex: 1.15, am: 1.4, Gc: 2.5, Bw: 0.05, Zr: 0.4, Up: 0.2, gain: [1.02, 0.98, 1.0], lift: [0.012, 0.01, 0.036], gam: [1, 1, 1], sat: 1.12, con: 1.04, k: 0.88, A: '#c08070', B: '#5860a8', C: '#5070b8', D: '#2848a0' },
   { el: -10, Kn: 0.35, Ti: 0, ex: 1.08, am: 1.5, Gc: 0.4, Bw: 0.04, Zr: 0.35, Up: 0.05, gain: [1.0, 0.99, 1.0], lift: [0.01, 0.012, 0.03], gam: [1, 1, 1], sat: 1.05, con: 1.06, k: 0.9, A: '#5a4a50', B: '#2c3a70', C: '#1c3060', D: '#0c1828' }
@@ -25,15 +25,16 @@ function mdEnvPost(el, sd, dt) {
   U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con;
   hemi.color.r += 0.02 * night; hemi.color.g += 0.012 * night; hemi.groundColor.r += 0.03 * night;
   renderer.toneMappingExposure *= LK.ex;
-  U.uHazeDen.value = 0.00035 * (1 + night * 1.4);
+  U.uHazeDen.value = 0.00011 * (1 + night * 1.4);
   const M = MATS, td = ENV.tdn || 0;
   const lamps = sstep(3.5, -3, el) * (1 - 0.35 * td);
   const glow = sstep(-0.4, -8, el) * (1 - 0.22 * td);
   if (MD.uNight) MD.uNight.value = glow;
   const flood = sstep(5, -3, el) * (1 - 0.1 * td);
   if (MD.uFlood) MD.uFlood.value = flood;
-  if (M.mdLit) M.mdLit.emissiveIntensity = 0.0 + 0.2 * flood;
+  if (M.mdLit) M.mdLit.emissiveIntensity = 0.0 + 0.13 * flood;
   if (M.mdDome) M.mdDome.emissiveIntensity = 0.0 + 0.45 * flood;
+  if (M.mdHeat) M.mdHeat.emissiveIntensity = 0.05 + 1.6 * Math.max(sstep(5, -2, el), glow) * (1 - 0.5 * td);
   if (M.mdGlow) M.mdGlow.emissiveIntensity = 0.02 + 1.6 * glow;
   if (M.mdBulb) M.mdBulb.emissiveIntensity = 0.12 + 3.6 * lamps * (1 - 0.3 * td);
   if (M.mdHead) M.mdHead.emissiveIntensity = 0.04 + 2.4 * lamps;

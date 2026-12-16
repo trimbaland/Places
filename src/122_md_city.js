@@ -113,7 +113,14 @@ function mdOurFace(B) {
 function mdGround(B) {
   const y = MD.ST;
   mdBox(-2600, 2600, y - 3, y, -2600, 1800, MATS.mdGround, B);
-  mdBox(-120, 150, y, y + 0.03, -176, -16.2, MATS.mdGravel, B);
+  // Plaza de Oriente: lawns with gravel walks, not one gravel slab (which read as a pale wall from the terrace)
+  mdBox(-120, 150, y, y + 0.03, -176, -16.2, MATS.mdLawn, B);
+  mdBox(-5.5, 5.5, y + 0.03, y + 0.06, -98, -37, MATS.mdGravel, B);
+  mdBox(-110, 140, y + 0.03, y + 0.06, -66, -62, MATS.mdGravel, B);
+  mdBox(-110, 140, y + 0.03, y + 0.06, -42.5, -39.5, MATS.mdGravel, B);
+  mdBox(-110, -106, y + 0.03, y + 0.06, -98, -16.2, MATS.mdGravel, B);
+  mdBox(104, 108, y + 0.03, y + 0.06, -98, -16.2, MATS.mdGravel, B);
+  mdBox(-110, 140, y + 0.03, y + 0.06, -101, -97, MATS.mdGravel, B);
 }
 function mdAvenue(B) {
   const y = MD.ST;
@@ -129,12 +136,36 @@ function mdAvenue(B) {
   const walkers = [[-16, -9.2], [-4, -9.35], [8, -9.15], [22, -9.4], [-28, -16.7], [-12, -16.85], [4, -16.7], [18, -16.9]];
   walkers.forEach((p, i) => mdPerson(B, p[0], p[1], 1.25 + (i % 3) * 0.06));
 }
-function mdTree(B, x, z, s, seed) {
+// A lumpy leaf mass: an icosahedron with its vertices pushed in and out by a function of position (so shared vertices stay joined),
+// soft radial normals so it lights as a ball. Three greens make a crown read as clumps, not one lollipop.
+function mdBlob(r, seed, sy) {
+  const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position, n = g.attributes.normal;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), l = Math.hypot(x, y, z) || 1;
+    const h = Math.sin(x * 2.9 + seed) * Math.cos(z * 2.4 + seed * 1.3) * Math.sin(y * 2.1 + seed * 0.7);
+    const k = 1 + 0.22 * h;
+    n.setXYZ(i, x / l, y / l, z / l);
+    p.setXYZ(i, x * k, y * k * (sy || 0.85), z * k);
+  }
+  return g;
+}
+function mdTree(B, x, z, s, seed, cyp) {
   const y = MD.ST + 0.03, R = mdRand(seed);
-  B.add(cylG(0.16 * s, 0.26 * s, 3.4 * s, 6), MATS.mdDoor, mtx(x, y + 1.7 * s, z));
-  for (let i = 0; i < 3; i++)
-    B.add(new THREE.SphereGeometry((1.9 + R() * 0.7) * s, 8, 6), MATS.mdLeaf,
-      mtx(x + (R() - 0.5) * 1.8 * s, y + (4.0 + R() * 1.5) * s, z + (R() - 0.5) * 1.8 * s));
+  if (cyp) {
+    // clipped cypress: a tall dark flame
+    B.add(mdBlob(1.25 * s, seed, 3.6), MATS.mdLeaf3, mtx(x, y + 4.6 * s, z));
+    B.add(mdBlob(0.8 * s, seed + 3, 2.4), MATS.mdLeaf, mtx(x + 0.15 * s, y + 8.2 * s, z));
+    return;
+  }
+  const lean = (R() - 0.5) * 0.12;
+  B.add(cylG(0.14 * s, 0.26 * s, 3.8 * s, 6), MATS.mdDoor, mtx(x, y + 1.9 * s, z, lean, 0, 0));
+  B.add(cylG(0.07 * s, 0.12 * s, 2.2 * s, 5), MATS.mdDoor, mtx(x + 0.55 * s, y + 4.3 * s, z + 0.2 * s, 0.1, 0, -0.6));
+  B.add(cylG(0.07 * s, 0.12 * s, 2.2 * s, 5), MATS.mdDoor, mtx(x - 0.5 * s, y + 4.2 * s, z - 0.25 * s, -0.1, 0, 0.6));
+  const mats = [MATS.mdLeaf3, MATS.mdLeaf, MATS.mdLeaf2];
+  for (let i = 0; i < 5; i++) {
+    const a = R() * Math.PI * 2, d = (0.9 + R() * 1.4) * s, up = (i < 2 ? 4.3 : 5.0 + R() * 1.6) * s;
+    B.add(mdBlob((1.25 + R() * 0.55) * s, seed + i * 7, 0.78), mats[i < 2 ? 0 : (i % 2 ? 1 : 2)], mtx(x + Math.cos(a) * d, y + up, z + Math.sin(a) * d));
+  }
 }
 // The plaza and the gardens in front of the palace: a stone square with the fountain, gravel walks, clipped hedges, rows of planes.
 function mdPlaza(B) {
@@ -150,6 +181,8 @@ function mdPlaza(B) {
   }
   for (const [x, z] of [[-10, -20], [-10, -30], [10, -20], [10, -30], [-5, -18], [5, -18]])
     kitShrub(B, x, y + 0.12, z, { kind: 'box', h: 0.55, r: 0.38, n: 70, seed: Math.round(x * 5 + z) });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + 0.26; B.add(mdBlob(0.62, i * 5, 0.9), MATS.mdLeaf, mtx(Math.cos(a) * 6.6, y + 0.55, -24 + Math.sin(a) * 4.7)); }
+  for (const bx of [-9.4, 9.4]) for (const bz of [-20.5, -27.5]) { mdBox(bx - 0.3, bx + 0.3, y + 0.38, y + 0.46, bz - 1.0, bz + 1.0, MATS.mdWood, B); mdBox(bx - 0.28, bx - 0.2, y + 0.1, y + 0.38, bz - 0.9, bz - 0.8, MATS.mdMetal, B); mdBox(bx - 0.28, bx - 0.2, y + 0.1, y + 0.38, bz + 0.8, bz + 0.9, MATS.mdMetal, B); }
   mdBox(-13.2, -12.4, y + 0.12, y + 1.15, -22.2, -21.2, MATS.mdWood, B);
   mdBox(12.4, 13.2, y + 0.12, y + 1.15, -27.4, -26.4, MATS.mdWood, B);
   // gardens: clipped hedges either side of the central walk, planes in rows, lamps along the walks
@@ -159,8 +192,24 @@ function mdPlaza(B) {
     mdBox(s * 12 - 5, s * 12 + 5, y + 0.03, y + 0.1, -42, -100, MATS.mdLawn, B);
     mdBox(s * 36 - 14, s * 36 + 14, y + 0.03, y + 0.1, -42, -100, MATS.mdLawn, B);
     for (let z = -46; z > -102; z -= 14) mdTree(B, s * 18.5, z - R() * 3, 1.15 + R() * 0.3, Math.round(z * 3 + s));
+    for (let z = -50; z > -100; z -= 10) mdTree(B, s * 8.6, z, 0.9 + R() * 0.2, Math.round(z * 2 + s * 5), true);
     for (let z = -52; z > -102; z -= 20) mdTree(B, s * 52, z - R() * 4, 1.3 + R() * 0.4, Math.round(z * 5 + s * 7));
     for (let z = -50; z > -102; z -= 16) mdLampPost(B, s * 7.5, z, 3.6);
+  }
+  // clipped box-hedge parterres either side of the walk: four panels each with a low hedge frame and a round bed
+  for (const s of [-1, 1]) for (const [px, pz, w, d] of [[s * 16, -51, 14, 20], [s * 16, -80, 14, 28], [s * 38, -51, 16, 20], [s * 38, -80, 16, 28]]) {
+    const hh = 0.75;
+    mdBox(px - w / 2, px + w / 2, y + 0.03, y + 0.03 + hh, pz - d / 2, pz - d / 2 + 0.6, MATS.mdLeaf, B);
+    mdBox(px - w / 2, px + w / 2, y + 0.03, y + 0.03 + hh, pz + d / 2 - 0.6, pz + d / 2, MATS.mdLeaf, B);
+    mdBox(px - w / 2, px - w / 2 + 0.6, y + 0.03, y + 0.03 + hh, pz - d / 2, pz + d / 2, MATS.mdLeaf, B);
+    mdBox(px + w / 2 - 0.6, px + w / 2, y + 0.03, y + 0.03 + hh, pz - d / 2, pz + d / 2, MATS.mdLeaf, B);
+    B.add(cylG(w * 0.22, w * 0.22, 0.2, 20), MATS.mdSoil, mtx(px, y + 0.13, pz));
+    B.add(mdBlob(w * 0.16, Math.round(px + pz), 0.5), MATS.mdLeaf2, mtx(px, y + 0.5, pz));
+  }
+  for (const [bx, bz, ry] of [[-6.9, -60, 0], [6.9, -60, Math.PI], [-6.9, -84, 0], [6.9, -84, Math.PI]]) {
+    B.add(boxG(0.5, 0.06, 1.7), MATS.mdWood, mtx(bx, y + 0.5, bz));
+    B.add(boxG(0.06, 0.5, 1.7), MATS.mdWood, mtx(bx + (bx < 0 ? -0.22 : 0.22), y + 0.75, bz));
+    mdBox(bx - 0.22, bx - 0.14, y + 0.03, y + 0.48, bz - 0.7, bz - 0.62, MATS.mdMetal, B); mdBox(bx - 0.22, bx - 0.14, y + 0.03, y + 0.48, bz + 0.62, bz + 0.7, MATS.mdMetal, B);
   }
   // a statue on its plinth at the foot of the palace steps
   mdBox(-1.2, 1.2, y + 0.03, y + 2.6, -100.2, -97.8, MATS.mdStone, B);
@@ -168,10 +217,31 @@ function mdPlaza(B) {
 }
 // A wing of the palace or cathedral: body, photo sheet above a rusticated plinth, cornice, balustrade. x edges are flush so
 // neighbouring wings never overlap; only the front projections stand proud.
-function mdWing(B, xa, xb, zf, zb, y0, yt, G, bal) {
+function mdWing(B, xa, xb, zf, zb, y0, yt, G, bal, bk) {
   const L = MATS.mdLit;
   mdBox(xa, xb, y0, yt, zb, zf, G, B);
   mdSheet(B, xa + 0.3, xb - 0.3, y0 + 1.7, yt - 1.2, zf + 0.06, G);
+  // Real relief over the photo (it already has its pilasters and balconies painted in): stone pilasters at its bay lines with capitals,
+  // and slab balconies at its two balustrade levels per repeat, so the sun and floodlights throw real shadow across the front.
+  if (G === MATS.mdPalaceG) {
+    const x0 = xa + 0.3, x1 = xb - 0.3, w = x1 - x0, reps = Math.max(1, Math.round(w / 16)), pitch = w / (reps * 4);
+    const ys = y0 + 1.7, ye = yt - 1.2, vr = Math.max(1, Math.round((ye - ys) / 16)), th = (ye - ys) / vr;
+    for (let k = 0; k <= reps * 4; k++) {
+      const px = x0 + k * pitch;
+      mdBox(px - 0.4, px + 0.4, ys, ye, zf + 0.04, zf + 0.62, L, B);
+      for (let j = 0; j < vr; j++) for (const f of [0.49, 0.94]) {
+        const cy = ys + (j + f) * th - 0.3;
+        mdBox(px - 0.58, px + 0.58, cy, cy + 0.5, zf + 0.04, zf + 0.82, L, B);
+      }
+    }
+    for (let j = 0; j < vr; j++) for (const f of [0.1, 0.59]) {
+      const by = ys + (j + f) * th;
+      for (let k = 0; k < reps * 4; k++) {
+        const cx = x0 + (k + 0.5) * pitch, hw = pitch * 0.3;
+        if (bk) { mdBox(cx - hw, cx + hw, by, by + 0.14, zf + 0.04, zf + 0.9, L, B); mdBox(cx - hw, cx + hw, by + 0.95, by + 1.03, zf + 0.82, zf + 0.9, L, B); }
+      }
+    }
+  }
   mdBox(xa, xb, y0, y0 + 1.6, zb, zf + 0.4, L, B);
   mdBox(xa, xb, yt - 1.0, yt + 0.3, zb, zf + 0.9, L, B);
   if (bal) {
@@ -189,7 +259,7 @@ function mdDormer(B, x, y, z) {
 function mdPalace(B) {
   const P = MP, y0 = MD.ST, yt = y0 + P.H, G = MATS.mdPalaceG, Z = MATS.mdZinc, L = MATS.mdLit;
   const pw = 16, y4 = yt + 4;
-  mdWing(B, P.x0 + pw, P.x1 - pw, P.zf, P.zb, y0, yt, G, true);
+  mdWing(B, P.x0 + pw, P.x1 - pw, P.zf, P.zb, y0, yt, G, true, true);
   for (const px of [P.x0, P.x1 - pw]) {
     mdWing(B, px, px + pw, P.zf + 3, P.zb, y0, y4, G, false);
     // mansard in two lead-grey steps, dormers lit after dark, a pair of chimneys
@@ -212,12 +282,27 @@ function mdPalace(B) {
 }
 function mdCathedral(B) {
   const y0 = MD.ST, cx = MC.x, cz = MC.z, G = MATS.mdPalaceG, L = MATS.mdLit;
-  mdWing(B, cx - 22, cx + 22, cz + 19, cz - 19, y0, y0 + 24, G, true);
+  mdWing(B, cx - 22, cx + 22, cz + 19, cz - 19, y0, y0 + 24, G, true, false);
   for (const tx of [cx - 22, cx + 12]) {
     mdWing(B, tx, tx + 10, cz + 21.5, cz + 4, y0, y0 + 34, G, false);
     mdBox(tx + 1, tx + 9, y0 + 34.3, y0 + 36.8, cz + 6, cz + 20, MATS.mdZinc, B);
     mdBox(tx + 3, tx + 7, y0 + 36.8, y0 + 40, cz + 8, cz + 18, MATS.mdZinc, B);
+    // belfry: tall dark arched openings on the front, a spire with a cross
+    for (const ax of [tx + 2.4, tx + 5, tx + 7.6]) mdBox(ax - 0.6, ax + 0.6, y0 + 27, y0 + 32, cz + 21.45, cz + 21.6, MATS.mdGlow, B);
+    B.add(new THREE.ConeGeometry(3.6, 9, 8), MATS.mdZinc, mtx(tx + 5, y0 + 44.5, cz + 13));
+    mdBox(tx + 4.93, tx + 5.07, y0 + 49, y0 + 51.4, cz + 12.93, cz + 13.07, L, B);
+    mdBox(tx + 4.55, tx + 5.45, y0 + 50.1, y0 + 50.25, cz + 12.93, cz + 13.07, L, B);
   }
+  // the front: a portico of six columns under a pediment, a rose window above, steps below
+  const fz = cz + 19;
+  for (let i = 0; i < 6; i++) B.add(cylG(0.7, 0.78, 12, 14), L, mtx(cx - 7 + i * 2.8, y0 + 7.6, fz + 3.4));
+  mdBox(cx - 8.4, cx + 8.4, y0 + 13.6, y0 + 15.2, fz + 0.4, fz + 4.4, L, B);
+  mdPrism(B, cx - 8.6, cx + 8.6, y0 + 15.2, fz + 0.3, fz + 4.5, 3.4, L);
+  mdBox(cx - 9, cx + 9, y0, y0 + 0.9, fz, fz + 5.4, L, B);
+  mdBox(cx - 8.6, cx + 8.6, y0 + 0.9, y0 + 1.5, fz, fz + 4.6, L, B);
+  B.add(cylG(2.6, 2.6, 0.2, 20), MATS.mdGlow, mtx(cx, y0 + 20.2, fz + 0.12, Math.PI / 2, 0, 0));
+  B.add(cylG(3.0, 3.0, 0.12, 20), L, mtx(cx, y0 + 20.2, fz + 0.1, Math.PI / 2, 0, 0));
+  {
   const dy = y0 + 24.3;
   B.add(cylG(10.2, 10.6, 11, 32), L, mtx(cx, dy + 5.5, cz));
   for (let i = 0; i < 16; i++) {
@@ -229,6 +314,7 @@ function mdCathedral(B) {
   B.add(cylG(1.4, 2.2, 4.2, 12), L, mtx(cx, dy + 11.8 + 12.4, cz));
   B.add(new THREE.SphereGeometry(0.8, 8, 6), L, mtx(cx, dy + 11.8 + 14.9, cz));
   halo(cx, dy + 11.8 + 15.4, cz, 3.4, [1, 0.88, 0.55], 2);
+  }
 }
 function mdFlanks(B) {
   const low = (x) => 0.4 + Math.abs(Math.sin(x * 0.17)) * 1.1;
