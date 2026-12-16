@@ -39,9 +39,8 @@ function tbEnvPost(el) {
   }
   HALO_GRP.value.set(0.85 * k, 0.55 * k, 1, 0.9 * k);
   const M = MATS;
-  if (M.tbNeon) M.tbNeon.emissiveIntensity = 1.15 + 0.25 * night;
-  if (M.tbWater) M.tbWater.emissiveIntensity = 0.35 + 0.2 * Math.sin(ENV.time * 1.7);
-  if (M.tbTread) M.tbTread.emissiveIntensity = 0.18 + 0.08 * night;
+  if (M.tbNeon) M.tbNeon.emissiveIntensity = 0.75 + 0.25 * night;
+  if (M.tbWater) M.tbWater.emissiveIntensity = 0.06 + 0.04 * Math.sin(ENV.time * 1.7);
   if (M.tbAmber) M.tbAmber.emissiveIntensity = 0.55 + 0.25 * Math.sin(ENV.time * 7.0);
 }
 
@@ -98,7 +97,8 @@ defineLoc({
   site: { x0: -12, z0: -12, x1: 12, z1: 9 }, nav: { x0: -11.2, z0: -11.2, res: 0.15, nx: 160, nz: 140 }, plan: { x0: -12, z0: -12, x1: 12, z1: 9 },
   spotIds: ['tb-arrive', 'tb-steps', 'tb-bar', 'tb-sauna', 'tb-steam', 'tb-cinema', 'tb-low', 'tb-massage'],
   surfaceY: () => 0, walkable: (x, z) => tbWalk(x, z),
-  stages: [['Mixing the paint', 6, () => { makeMaterials(); tbMats(); }],
+  stages: [['Unpacking the photographs', 8, () => tbTexLoad()],
+    ['Mixing the paint', 6, () => { makeMaterials(); tbMats(); }],
     ['Building the rooms', 16, () => { tbShell(); }]],
   afterMerge: () => { SCENV.ok = true; }, update: () => tbUpdate(), spots: () => tbSpots(),
   seats: () => [{ id: 'bar', label: 'The bar bench', spot: 'tb-bar' }, { id: 'sauna', label: 'The sauna bench', spot: 'tb-sauna' }, { id: 'cinema', label: 'The cinema', spot: 'tb-cinema' }],
