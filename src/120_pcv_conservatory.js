@@ -1,5 +1,15 @@
 // The Palm Court, 1895. Metres; +Z looks towards the fanlight and garden.
 // v85 budget: one animated glass surface, three point lights, no interior rain particles.
+// Round 7: real Round 6 review 49868988116 artifact 17034748402, all 45 panels inspected.
+// Budget PASS .86/.76/.78, max 221188 triangles, 58 calls, 6 lights, errors none.
+// QA 49869011556: 7 candidates (6 back-face, 1 floor repeat); 2 seated tourClip hits, no blocked routes.
+// Entrance: clear vault but rigid rows, orange fruit still present despite lemon:false; floor graphic dominates.
+// Tea: walnut and cup improved, foliage still angular, cushion pattern large, black garden at night.
+// Roof: rain clear, chandelier looks boxy, night vault dark. Reading: orchid and books legible, orange fruit distracting.
+// Doors: path and windows visible, mat reads as wood, dark lawn gap. Riad/Eiffel sunset references show richer
+// material contrast and near-field layering. Eiffel night unavailable (reference retry cancelled).
+// Round 7 replaces repetitive fruit shrubs with opaque botanical foliage, adds stone trim and a proper mat,
+// and adjusts night contrast without additional point lights or transparency. Requires fresh renders.
 // Round 6 refinement: Round 5 real review 49861917159, artifact 17032308900, all 45 panels inspected.
 // PASS 0.89 entrance / 0.74 tea / 0.77 reading; 305408 triangles, 57 calls, six lights, zero browser errors.
 // QA 49861938846 artifact 17028504674: 19 candidates, 30/30 face and 5/5 floor views; zfight no flagged groups.
@@ -64,7 +74,8 @@ async function pcvPhotos(){
 function pcvMat(){
   const M=PCV.m;
   const plain=(n,c,r=.7,extra={})=>M[n]=stdMat('pcv'+n,{color:c,roughness:r,envMapIntensity:0,...extra},{noWet:true,key:'pcvPlain'});
-  plain('iron',0xc9c3ab,.59);plain('bronze',0x59422a,.42,{metalness:.25});
+  plain('leafDeep',0x244b32,.75);plain('leafMid',0x426a3c,.68);plain('leafLight',0x63864b,.62);
+  plain('iron',0xc4c9b6,.49);plain('bronze',0x59422a,.42,{metalness:.25});
   plain('base',0x9b8b72,.88);plain('stone',0xc5b29a,.85);plain('soil',0x29251b,.98);
   plain('pot',0x92704e,.85);plain('china',0xcdd6cb,.41);plain('blue',0x304968,.55);
   // Dark satin walnut grain: longitudinal grain instead of enlarged wicker.
@@ -80,14 +91,14 @@ function pcvMat(){
   plain('weave',0xc6a477,.77,{map:PCV.photo.rattan.tex,tile:.16});
   plain('cush',0xb2aa8a,.88);plain('burgundy',0x723b38,.85);plain('paper',0xe4d2a6,.94);
   plain('book',0x465f4c,.78);plain('lamp',0xffc076,.55,{emissive:col(0xffb04d),emissiveIntensity:1.5});
-  plain('floral',0xe0cbb6,.91,{map:PCV.photo.damaskC.tex,tile:.18});
+  plain('floral',0xe0cbb6,.91,{map:PCV.photo.damaskC.tex,tile:.12});
   plain('rug',0xffffff,.96,{map:PCV.photo.aubusson.tex,cast:false});
   plain('floor',0xd6c9b6,.39,{map:PCV.photo.mosaic.tex,tile:.76,cast:false});
   plain('flags',0xb5a38b,.38,{map:PCV.photo.flags.tex,tile:1.5,cast:false});
   plain('lawn',0x68794f,.88,{map:PCV.photo.lawn.tex,tile:5,cast:false});
   plain('house',0xc6b9a4,.87,{map:PCV.photo.lime.tex,tile:1.4});
   plain('roof',0x4c5052,.85);plain('window',0xa27d46,.65,{emissive:col(0xffb35e),emissiveIntensity:.45});
-  plain('mat',0xb19569,.94,{map:PCV.photo.rattan.tex,tile:.20});
+  plain('mat',0xa79570,.98,{map:PCV.photo.rattan.tex,tile:.075});
   plain('inlay',0x65594c,.61);plain('inlayLight',0xbba17a,.56);plain('terracotta',0xa87b57,.84);plain('shade',0xe8cda0,.78,{emissive:col(0xffb86c),emissiveIntensity:.65});
   plain('tea',0x603621,.58);plain('boot',0x332e26,.57);plain('sole',0x1d1a16,.85);plain('leather',0x483a2f,.62);plain('gilt',0x9c7844,.45,{metalness:.28});plain('umbrella',0x2b473e,.88);
 }
@@ -109,6 +120,7 @@ function pcvShell(){
   }
   for(const s of [-1,1]){
     pcvBox('base',s*6,.30,0,.30,.60,18.90);
+    pcvBox('stone',s*5.84,.565,0,.075,.065,18.75);pcvBox('stone',s*5.84,.12,0,.075,.085,18.75);
     pcvBox('stone',s*6,.61,0,.40,.10,18.80);
     for(let j=0;j<=12;j++){
       const z=-9.6+j*1.6;
@@ -249,6 +261,14 @@ function pcvBook(x,y,z,ry=0,m='book'){
  pcvBox(m,x,y+.006,z,.22,.012,.16,0,ry);pcvBox('paper',x,y+.026,z,.205,.028,.147,0,ry);pcvBox(m,x,y+.047,z,.22,.012,.16,0,ry);
 }
 function pcvFurniture(){
+ // Dense evergreen specimens without the kit citrus fruit default. Opaque, merged leaf geometry.
+ function evergreen(x,y,z,h,r,n,seed){const rng=i=>{const v=Math.sin(i*127.1+seed*311.7)*43758.5453;return v-Math.floor(v);};
+  const mats=['leafDeep','leafMid','leafLight'];
+  pcvRod('wood',[x,y,z],[x,y+h*.85,z],.025,7);
+  for(let i=0;i<n;i++){const a=i*2.39996, t=rng(i+1),yy=h*(.25+.75*t),rr=r*Math.sqrt(rng(i+1000))*Math.sin(Math.PI*(.15+.75*t));const xx=x+Math.cos(a)*rr,zz=z+Math.sin(a)*rr;
+   const len=.10+.13*rng(i+2000);SB.add(new THREE.SphereGeometry(1,6,4),PCV.m[mats[i%3]],mtx(xx,y+yy,zz,.25*Math.sin(a),a,.35*Math.cos(a),len,.018,len*.43));}
+ }
+
  // Hero objects: small-scale turned legs, gilt edge and floral table linen.
  function table(x,z,r){pcvTurn('caneDark',x,0,z,[[.19,0],[.20,.035],[.12,.07],[.065,.12],[.045,.31],[.075,.45],[.047,.60],[.10,.70],[.13,.73]],24);
   for(let i=0;i<4;i++){const a=i*TAU/4;const pts=[[x,.30,z],[x+Math.cos(a)*.12,.19,z+Math.sin(a)*.12],[x+Math.cos(a)*.24,.07,z+Math.sin(a)*.24],[x+Math.cos(a)*.30,.045,z+Math.sin(a)*.30]];
@@ -279,19 +299,19 @@ function pcvFurniture(){
  for(const side of [-1,1])for(const z of [-8,-1.6,1.6,8]){pcvRod('bronze',[side*5.98,2.84,z],[side*5.72,2.84,z],.025);pcvRod('bronze',[side*5.72,2.84,z],[side*5.72,2.94,z],.017);pcvLamp(side*5.72,2.55,z,null);}
  PL.pcvWest=[-4.9,2.15,-1.6];PL.pcvEast=[4.9,2.15,1.6];
  pcvTurn('stone',0,0,3.0,[[.48,0],[.52,.10],[.43,.18],[.38,.38],[.52,.52],[.75,.67],[.76,.75],[.68,.80],[.59,.70],[.59,.64]],28);
- SB.add(new THREE.CircleGeometry(.59,24),PCV.m.soil,mtx(0,.66,3,-PI/2));kitShrub(SB,0,.68,3.0,{kind:'citrus',h:1.76,r:.87,n:310,lemon:false,seed:5});colCirc(0,3.0,.78,'central jardiniere');
+ SB.add(new THREE.CircleGeometry(.59,24),PCV.m.soil,mtx(0,.66,3,-PI/2));evergreen(0,.68,3.0,1.76,.87,220,5);colCirc(0,3.0,.78,'central jardiniere');
  pcvRing('gilt',0,.745,3,.758,.012,PI/2);
  for(const yy of [.12,.40])pcvRing('gilt',0,yy,3,yy<.2?.49:.41,.009,PI/2);
  for(let i=0;i<12;i++){const a=i*TAU/12;pcvRod('gilt',[.54*Math.cos(a),.52,3+.54*Math.sin(a)],[.72*Math.cos(a),.68,3+.72*Math.sin(a)],.012,5);}
  // Underplant the central citrus specimen and frame the promenade with planted staging.
- for(let i=0;i<5;i++){const a=i*TAU/5;kitShrub(SB,.40*Math.cos(a),.72,3+.40*Math.sin(a),{kind:'citrus',h:.32+i*.035,r:.26,n:65,lemon:false,seed:31+i});}
+ for(let i=0;i<5;i++){const a=i*TAU/5;evergreen(.40*Math.cos(a),.72,3+.40*Math.sin(a),.32+i*.035,.26,35,31+i);}
  for(const side of [-1,1])for(const z of [-5.05,1.25]){
    const x=side*2.39;pcvBox('terracotta',x,.30,z,.66,.60,1.22);pcvBox('glaze',x,.59,z,.74,.12,1.30);
    for(const face of [-1,1]){for(const q of [-.36,0,.36])pcvBox('gilt',x+face*.337,.30,z+q,.012,.34,.025);pcvBox('gilt',x+face*.342,.49,z,.012,.024,1.16);}pcvBox('soil',x,.655,z,.61,.014,1.17);
-   for(const dz of [-.37,0,.37])kitShrub(SB,x,.66,z+dz,{kind:'citrus',h:.38+.28*(dz===0)+.09*(side*dz>0),r:.31,n:80,lemon:false,seed:Math.round(50+side*9+z*3+dz*11)});
+   for(const dz of [-.37,0,.37])evergreen(x,.66,z+dz,.38+.28*(dz===0)+.09*(side*dz>0),.31,55,Math.round(50+side*9+z*3+dz*11));
    colRect(x,z,.37,.65,0,'planted staging');
  }
- for(const side of [-1,1])for(const z of [-.9,5.8]){const x=side*2.52;pcvTurn('stone',x,0,z,[[.37,0],[.41,.10],[.33,.20],[.45,.43],[.48,.52],[.42,.56],[.39,.48]],18);SB.add(new THREE.CircleGeometry(.39,20),PCV.m.soil,mtx(x,.47,z,-PI/2));kitShrub(SB,x,.48,z,{kind:'citrus',h:1.02+(side>0?.25:0),r:.54,n:145,lemon:false,seed:Math.round(z*3+7)});colCirc(x,z,.48,'planted urn');}
+ for(const side of [-1,1])for(const z of [-.9,5.8]){const x=side*2.52;pcvTurn('stone',x,0,z,[[.37,0],[.41,.10],[.33,.20],[.45,.43],[.48,.52],[.42,.56],[.39,.48]],18);SB.add(new THREE.CircleGeometry(.39,20),PCV.m.soil,mtx(x,.47,z,-PI/2));evergreen(x,.48,z,1.02+(side>0?.25:0),.54,100,Math.round(z*3+7));colCirc(x,z,.48,'planted urn');}
  pcvRod('bronze',[0,7.39,1.6],[0,5.72,1.6],.018,8);
  for(let i=0;i<8;i++){let a=i*TAU/8,x=.43*Math.cos(a),z=1.6+.43*Math.sin(a);pcvRod('bronze',[0,5.77,1.6],[x,5.57,z],.023);pcvLamp(x,5.18,z,null);}
  pcvRing('bronze',0,5.34,1.6,.48,.035,PI/2);PL.pcvRidge=[0,4.40,1.6];
@@ -460,12 +480,12 @@ function pcvEnv(el,sd,dt){
   if(PCV.bolt)PCV.bolt.material.opacity=flash;
   if(wet>.1)U.uCloud.value=Math.max(U.uCloud.value,.98*wet);
   renderer.toneMappingExposure=(1.03+.12*night)*(1-.07*dim);
-  hemi.color.setRGB(.54+flash*.30,.60+flash*.30,.73+flash*.26);hemi.intensity=.67-.37*night+.82*flash;
+  hemi.color.setRGB(.54+flash*.30,.60+flash*.30,.73+flash*.26);hemi.intensity=.67-.32*night+.82*flash;
   U.uAmbCol.value.copy(hemi.color).multiplyScalar(hemi.intensity*.88);
   sunLight.intensity=sunLight.intensity*.17+flash*.85;
   for(const m of PCV.cards)m.color.setRGB(.65-.49*night+flash*.24,.73-.53*night+flash*.24,.62-.45*night+flash*.24);
   PCV.m.window.emissiveIntensity=.10+night*1.35;
-  for(const p of PLIGHTS)p.L.intensity=p.mult*light*(.72+.65*night)*(p.grp===0?(1-.55*dim):1);
+  for(const p of PLIGHTS)p.L.intensity=p.mult*light*(.72+.78*night)*(p.grp===0?(1-.55*dim):1);
   PCV.m.lamp.emissiveIntensity=light*(.65+.65*night);PCV.m.shade.emissiveIntensity=light*(.28+.43*night);
   U.uLightOn.value.set(light*(1-.78*dim),light,0,0);HALO_GRP.value.set(light*(1-.78*dim),light*.42,0,0);
 }
