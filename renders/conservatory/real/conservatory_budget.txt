@@ -1,0 +1,7 @@
+reference aurora: 1805 ms SwiftShader = 1.35 budgets (its heaviest view)
+
+conservatory: point lights 2
+  pcv-entrance   0.36 budgets (  5.1 ms)  tris   103028  calls   25  ok
+  pcv-tea        0.51 budgets (  7.0 ms)  tris   103052  calls   26  ok
+  pcv-read       0.40 budgets (  5.5 ms)  tris   103076  calls   27  ok
+  PASS  (worst 0.51)

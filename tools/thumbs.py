@@ -7,6 +7,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = {
     'trombeta': {'A': {'spot': 'tb-hall'}, 'B': {'spot': 'tb-tub'}},
+    'conservatory': {'A': {'spot': 'pcv-entrance', 'rel': -60}, 'B': {'spot': 'pcv-tea', 'rel': 60}},
     'paraty': {'A': {'spot': 'veranda', 'rel': -30}, 'B': {'spot': 'beach', 'rel': -25}},
     'paris': {'A': {'spot': 'paris-terrace', 'hour': 17.6}, 'B': {'spot': 'paris-street', 'rel': 10}},
     'orient': {'A': {'spot': 'oe-table', 'hour': 14}, 'B': {'spot': 'oe-view', 'hour': 14.5}},

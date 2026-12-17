@@ -1,0 +1,38 @@
+# Palm Court (1895) — Round 8 evidence and conditional handover
+16 December 2026. **Not ready for publication.** Eight refinement rounds completed; code frozen at `4940d4be9b83931540fce932ccb5cfa46bd92123` pending Claude's review and physical device verification. This supersedes the original CPU-only handover. No merge or deployment.
+
+## Evidence
+- [Final actual app review](https://github.com/trimbaland/Places/actions/runs/49899726458), artifact 17050540176: conservatory_afternoon.jpg, conservatory_sunset.jpg, conservatory_night.jpg, conservatory_budget.txt, conservatory_errors.txt. Downloaded and inspected all 45 panels (five spots x ahead/behind/down x three times), rain throughout; no console errors.
+- [Final geometry QA](https://github.com/trimbaland/Places/actions/runs/49899733686), artifact 17047126582: zfight, preflight, seatprobe, test.py checks. QA source blob 88f98956e95ec641ff77da7dc6ac47eb10acf63e matches reviewed conservatory source exactly. All tools exited 0; that does NOT imply clean geometry.
+- [Round 7 review](https://github.com/trimbaland/Places/actions/runs/49894457217), estimated worst 0.72; Round 8 is slower. [Round 6 review](https://github.com/trimbaland/Places/actions/runs/49868988116); [Round 5](https://github.com/trimbaland/Places/actions/runs/49861917159); [Round 4](https://github.com/trimbaland/Places/actions/runs/49821130950); [Round 3](https://github.com/trimbaland/Places/actions/runs/49790752434); [Round 2](https://github.com/trimbaland/Places/actions/runs/49786080513); [Round 1](https://github.com/trimbaland/Places/actions/runs/49762566671). Earlier per-view critiques in source comments.
+- [Reference review](https://github.com/trimbaland/Places/actions/runs/49821198213): Grand Riad afternoon/sunset/night available; Eiffel afternoon/sunset available; Eiffel night unavailable, including retry cancelled. Riad's layers, varied materials, intimate staging and pools of light, Eiffel's coherent textured furnishings remain the quality benchmark. Reference renders obtained late in iteration, not before initial modelling.
+
+## Final measured estimate (SwiftShader-calibrated, NOT device timing)
+| Spot | Budget | Estimated ms | Triangles | Draws |
+|---|---:|---:|---:|---:|
+| Entrance | .88 | 12.3 | 252264 | 61 |
+| Tea | .77 | 10.6 | 251592 | 59 |
+| Reading | .78 | 10.9 | 251880 | 59 |
+6 point lights. PASS as reported by tools/budget.py; roof/doors were rendered but do not have separate budget rows. Caps 1.0 / 350000 / 150 / 6. Round 7 worst .72, Round 8 .88: compare device cost and consider reverting costly changes if necessary.
+
+## Visual critique of all directions, afternoon/sunset/night
+- Entrance: ahead reads as Victorian glasshouse, planted urn, warm hanging lantern and long clear aisle; foliage more layered than baseline but still repetitive, broad exposed floor and coarse pots. Behind shows actual photo trees, path and estate windows by day; dusk/night estate lights are visible but garden is very dark. Down is intentional repeating mosaic and simple geometric medallion; too dominant, not bespoke Minton.
+- Tea: ahead faces storm, teapot, cup/cake and shaded lamp; intimate and readable at all times, particularly night. Porcelain and food are stylised, window sill flat and garden near-black at night. Behind has room layers but repetitive pots and bare aisle; down shows reachable polished table, cup, linen and floral rug, with exaggerated damask on cushion and broad plain table.
+- Roof: ahead has rain streaks, visible iron ribs and lantern chandelier; geometric detailing rather than richly cast Victorian iron. Behind has a clear symmetrical axis, sparsely furnished central floor, dark garden at night. Down repeats floor medallion and tile; not a materially distinct experience. Lightning animation not tested in these stills.
+- Reading: ahead has warm lamp, orchid, glass and green plants; orchid leaves still angular and pot plain. Behind large planted urn now provides depth but silhouette of leaves is chunky, especially in night view. Down shows cup/books/wood/rug; book spines and upholstery need better fine detail.
+- Doors: ahead shows glass handles, wet-weather garden, lit estate windows and path; path disappears into dark grass and wet sheen/reflection not convincingly visible. Behind has coherent vaulted hall and urn focal point with still-visible exposed floor. Down mat and boots add human context but coarse weave and stylised boot shape, dark corner.
+- Overall: substantial improvement over original empty hall and toy trees; subjective ~8/10, below 8.5 target. Storm, seats, path and architecture strongest; photographic material realism, botanical richness, glass reflections and intimate composition weakest. No claim of photorealism.
+
+## Geometry and navigation
+- preflight: 30/30 face views, 5/5 floor views, no skips/errors. Seven candidates: iron entrance (84 red pixels), bronze roof (16), boot entrance (52), weave tea (351), floral tea (377), stone doors (16); plus door floor repeat ACF .75. Inspected candidate thumbnails. Floor repeat is intended tile pattern but still visually prominent. Back-face candidates not proven harmless; tea upholstery/weave most conspicuous.
+- zfight: 248660 scanned triangles, 59 meshes, 6832 pairs; **0 COPLANAR but 10 fights@16bit groups** in report. Stone/base and stone/stone at x approx +/-5.8, y .57-.60, gap .0025 m, at distances 3-6m; reported separation needed up to .011m. Fix overlapping side plinth/trim geometry by removing hidden parallel faces or providing actual non-overlapping profiles, then rerun. Do not hide warnings with polygonOffset or dismiss because browser renders look clean.
+- seatprobe: eye 1.32, cushion .575, difference .745m both seats; ray first labels cushion as table at .15m (tool limitation), true table surface ~.79m, .35m tea / .40-.45m reading from ahead samples, eye-to-table .53m. Verify on device.
+- test.py checks: zero floating, overlap, coplanar, blocked, routeClip, unreachable. Two tourClip reports (pcv-tea / pcv-read inside wicker seat), likely intentional seated poses; validate seat approach and standing transition. No report suppression.
+- Not run: physical Quest 3S 72Hz performance, Android S24 interactive test, live audio audition, thunder/lightning temporal verification, all weather/time transitions, independently measured roof/doors cost, final picker thumbnail verification. No claim that these pass.
+
+## Claude next steps, in priority order
+1. Fix the stone trim depth regression and inspect back-face candidate evidence (particularly tea weave/floral); re-run all four QA tools and real review. Verify seat transitions, do not suppress warnings.
+2. Review current branch against latest main before integration; keep module numbers and shared engine compatible. Reuse actual photographic walnut/period fabric/encaustic tile assets; the generated walnut and vein textures are interim, request bespoke Minton/fabric/plant sheets from Ollie if needed.
+3. Improve plant silhouette/scale and garden depth, introduce material variation, more natural room-within-room arrangements, credible wet glass/ground highlights while keeping single big transparent layer, six lights and budget. Avoid adding wholesale geometry; Round 8 already regressed relative to 7.
+4. Generate real picker thumbnail if absent, inspect all 45 panels again, confirm final visual quality with Ollie, then test Quest and Android (weather/time, audio, lightning, navigation). Only integrate/publish once AGENTS.md done list is met. 
+No additional scene changes authorized after Round 8 in this task. Handover notes only; the linked review validates the scene code, not this documentation-only commit.

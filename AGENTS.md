@@ -199,3 +199,5 @@ of Grok's Madrid lines survive, mostly in the lighting/grade/sound module and te
 - Per viewpoint: what it shows, what is still weak.
 - Checks run and their results; checks not run, and why.
 - What you want Claude to look at.
+- (Palm Court, 16 Dec) A texture's `tile` only works on geometry with metric UVs (`boxG`, `cylG`, or your own): `roundBoxG`, `PlaneGeometry` and `CircleGeometry` map 0-1 per face, so a fabric or mat shows one giant repeat. Give rounded cushions metric UVs.
+- (Palm Court) Don't build foliage from spheres or flat single-colour strips: use the kit's 3-D plants (`kitShrub`, `kitKentia`, `kitBouquet`, `kitOrchid`). Dense crowns are overdraw, so far or mid-distance ones can take a cheap Lambert material.
