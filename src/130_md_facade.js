@@ -47,7 +47,7 @@ function mdBalconyAt(B, cx, fy, hw, zf) {   // a stone slab on brackets, an iron
 }
 // x, z: the back-left corner; w wide, d deep; top = the cornice top (absolute y); wall = a MATS name 'mdW0'..'mdW5'
 function mdBuilding(B, x, z, w, d, top, wall, seed, face) {
-  mdFacadeMats(); MDF.s = face < 0 ? -1 : 1; MDF.zc = z + d / 2; { const dd = Math.hypot(x + w / 2, z + d / 2 + 6); if (dd > 105) return false; MDF.lod = dd < 48 ? 0 : 1; }
+  mdFacadeMats(); MDF.s = face < 0 ? -1 : 1; MDF.zc = z + d / 2; { const dd = Math.hypot(x + w / 2, z + d / 2 + 6); if (dd > 90) return false; MDF.lod = dd < 40 ? 0 : 1; }
   const R = mdRand(seed), M = MATS, y0 = MD.ST, zf = z + d, W = M[wall] || M.mdW0;
   const eave = top - 0.9, GH = 4.0, ATT = 2.2;
   if (eave - y0 < GH + ATT + 3) return false;

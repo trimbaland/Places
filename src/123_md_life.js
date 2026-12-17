@@ -26,7 +26,7 @@ function mdEnvPost(el, sd, dt) {
   hemi.color.r += 0.02 * night; hemi.color.g += 0.012 * night; hemi.groundColor.r += 0.03 * night;
   renderer.toneMappingExposure *= LK.ex;
   if (night > 0) { sunLight.intensity *= 1 - 0.6 * night; hemi.intensity *= 1 + 0.6 * night; }
-  U.uHazeDen.value = 0.00008 * (1 + night * 1.4);
+  U.uHazeDen.value = 0.00004 * (1 + night * 1.4);
   const M = MATS, td = ENV.tdn || 0;
   const lamps = sstep(3.5, -3, el) * (1 - 0.35 * td);
   const glow = sstep(-0.4, -8, el) * (1 - 0.22 * td);
@@ -65,7 +65,7 @@ function mdSpots() {
   return [
     { id: 'md-arrive', name: 'On the terrace', cap: 'A rooftop above Madrid at the end of the day, the palace and the Almudena ahead.', p: [0.35, 1.7], look: palace },
     { id: 'md-view', name: 'The view sofa', cap: 'Low on the cream sofa, a book and glasses within reach, the palace straight ahead.', p: [sx, sz + 0.05], y: 1.22, look: palace, walk: [sx, sz + 1.15], seat: true },
-    { id: 'md-table', name: 'The dining table', cap: 'A chair at the table under the pergola, the city beyond the glasses.', p: [tx, tz + 1.05], y: 1.32, look: [-24, 9, -112], walk: [tx, tz + 1.85], seat: true },
+    { id: 'md-table', name: 'The dining table', cap: 'A chair at the table at the stone table, the city beyond the glasses.', p: [tx, tz + 1.05], y: 1.25, look: [-24, 9, -112], walk: [tx, tz + 1.85], seat: true },
     { id: 'md-corner', name: 'The corner', cap: 'An armchair in the corner, the dome of the Almudena to the right of the palace.', p: [cx, cz], y: 1.32, look: dome, walk: [cx + 0.2, cz + 1.15], seat: true },
     { id: 'md-lounge', name: 'The daybed', cap: 'On the daybed along the side parapet as the light goes.', p: [dx, dz], y: 1.14, look: palace, walk: [dx - 1.3, dz], seat: true },
     { id: 'md-rail', name: 'At the rail', cap: 'Over the glass: the street, the roofs, the lamps and the cars.', p: [0.4, -6.55], look: [1.2, -4, -22] },

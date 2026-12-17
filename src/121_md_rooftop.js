@@ -164,6 +164,12 @@ function mdMats() {
   TM('mdWool', N('mdKnitGT', N('mdKnitT', 'mdLinenT')), TEX.mdKnitGT ? 0.4 : 0.32, { color: 0xf0e4cf, roughness: 0.97, normalScale: new THREE.Vector2(0.4, 0.4) }, 0xe6d8c0, plain);
   TM('mdWool2', N('mdKnitGT', N('mdKnitT', 'mdLinenT')), TEX.mdKnitGT ? 0.4 : 0.32, { color: 0xc9b99e, roughness: 0.97, normalScale: new THREE.Vector2(0.4, 0.4) }, 0xb8a888, plain);
   TM('mdRattan', N('mdRattanT', 'mdLinenT'), 0.45, { color: 0xf4dcb4, roughness: 0.6, normalScale: new THREE.Vector2(0.3, 0.3) }, 0xc4a070, plain);
+  TM('mdUph', 'mdLinenT', 0.7, { color: 0xf3ead9, roughness: 0.95, envMapIntensity: 0.05 }, 0xf3ead9, plain);
+  stdMat('mdTop', { color: 0xd8cab0, roughness: 0.55, metalness: 0.02, envMapIntensity: 0.12 }, plain);
+  stdMat('mdTeak', { color: 0xc48f52, roughness: 0.6, metalness: 0.02, envMapIntensity: 0.1 }, plain);
+  stdMat('mdAcc1', { color: 0xb2603a, roughness: 0.95, metalness: 0 }, plain);
+  stdMat('mdAcc2', { color: 0x8a9873, roughness: 0.95, metalness: 0 }, plain);
+  stdMat('mdAcc3', { color: 0x34445e, roughness: 0.95, metalness: 0 }, plain);
   TM('mdCanvas', N('mdCanvasT', 'mdLinenT'), 0.3, { color: 0xfff8ee, roughness: 0.92, side: THREE.DoubleSide, normalScale: new THREE.Vector2(0.1, 0.1) }, 0xe8dcc8, plain);
   // warm pools of lamplight on the ground (additive; the opacity follows the night in 123)
   {
@@ -181,7 +187,7 @@ function mdMats() {
 
 // The façades are seen from 30 m and more: colour and windows only, no normal map (one texture read fewer on every pixel).
 function mdLiteFacades() {
-  for (const k of ['mdFloor', 'mdRug', 'mdLinen', 'mdPalaceG', 'mdCanvas', 'mdWool', 'mdWool2', 'mdRattan', 'mdTable', 'mdStone', 'mdOchre', 'mdLime', 'mdPalaceF', 'mdPalaceG', 'mdBrick', 'mdStucco', 'mdDark', 'mdClose', 'mdRoof', 'mdStreet', 'mdCushion']) {
+  for (const k of ['mdFloor', 'mdRug', 'mdLinen', 'mdPalaceG', 'mdCanvas', 'mdWool', 'mdWool2', 'mdRattan', 'mdTable', 'mdStone', 'mdOchre', 'mdLime', 'mdPalaceF', 'mdPalaceG', 'mdBrick', 'mdStucco', 'mdDark', 'mdClose', 'mdRoof', 'mdStreet', 'mdCushion', 'mdUph']) {
     const m = MATS[k]; if (m && m.normalMap) { m.normalMap = null; m.needsUpdate = true; }
   }
 }
@@ -211,7 +217,7 @@ function mdSofa(B, x, z, ry) {
 }
 
 function mdDaybed(B, x, z, ry) {
-  const P = kitP(B, x, 0, z, ry), C = MATS.mdCushion;
+  const P = kitP(B, x, 0, z, ry), C = MATS.mdUph;
   P(roundBoxG(1.9, 0.1, 0.78, 0.03, 2), MATS.mdWood, 0, 0.2, 0);
   P(roundBoxG(1.72, 0.12, 0.66, 0.04, 2), C, 0, 0.34, 0);
   P(roundBoxG(0.14, 0.28, 0.7, 0.03, 2), C, -0.86, 0.4, 0);
@@ -311,70 +317,14 @@ function mdShell(B) {
   mdBox(-1.05, -0.95, 1.9, 2.15, H.z0 + 0.02, H.z0 + 0.16, MATS.mdMetal, B);
   B.add(new THREE.SphereGeometry(0.07, 8, 6), MATS.mdBulb, mtx(-1.0, 1.82, H.z0 + 0.2));
   halo(-1.0, 1.84, H.z0 + 0.2, 0.5, [1, 0.78, 0.42], 2);
-  // pergola over the dining group
-  const posts = [[-5.6, -2.35], [-1.1, -2.35], [-5.6, 0.25], [-1.1, 0.25]];
-  for (const [x, z] of posts) mdBox(x - 0.055, x + 0.055, 0.04, 2.42, z - 0.055, z + 0.055, MATS.mdMetal, B);
-  mdBox(-5.7, -1.0, 2.36, 2.46, -2.4, -2.28, MATS.mdMetal, B);
-  mdBox(-5.7, -1.0, 2.36, 2.46, 0.18, 0.3, MATS.mdMetal, B);
-  // a linen canopy draped between the beams: it sags in soft folds along x, and hangs a little lower mid-span
-  {
-    const x0 = -5.65, x1 = -1.05, z0 = -2.34, z1 = 0.24, nx = 46, nz = 10, g = new THREE.PlaneGeometry(1, 1, nx, nz), pa = g.attributes.position, uv = g.attributes.uv;
-    for (let i = 0; i < pa.count; i++) {
-      const u = pa.getX(i) + 0.5, v = pa.getY(i) + 0.5, x = x0 + u * (x1 - x0), z = z0 + v * (z1 - z0);
-      const fold = Math.pow(Math.abs(Math.sin(u * Math.PI * 4.2 + 0.5)), 1.4);
-      const y = 2.5 - 0.17 * fold - 0.1 * Math.sin(v * Math.PI) * (0.6 + 0.4 * Math.cos(u * Math.PI * 2));
-      pa.setXYZ(i, x, y, z); uv.setXY(i, x / 0.3, z / 0.3);
-    }
-    g.computeVertexNormals(); B.add(g, MATS.mdCanvas, null);
-  }
-  {
-    // canopy lights: a wire along the canopy's front edge with a bulb every 0.3 m, ends included
-    const cw = [new THREE.Vector3(-5.6, 2.3, -1.05), new THREE.Vector3(-3.35, 2.18, -1.05), new THREE.Vector3(-1.1, 2.3, -1.05)];
-    B.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cw), 20, 0.004, 4, false), MATS.mdMetal, null);
-    const cc = new THREE.CatmullRomCurve3(cw);
-    for (let i = 0; i <= 15; i++) { const q = cc.getPoint(i / 15); B.add(new THREE.SphereGeometry(0.05, 8, 6), MATS.mdBulb, mtx(q.x, q.y - 0.06, q.z)); if (i % 3 === 0) halo(q.x, q.y - 0.05, q.z, 0.28, [1, 0.78, 0.42], 2); }
-  }
-  // bulbs on a sagging wire above the rail, with no posts through the palace
-  {
-    const wz = T.z0 + 0.22, xa = T.x0 + 0.4, xb = T.x1 - 0.4, sag = 0.34, wy = 3.0, n = 36, pts = [];
-    for (let i = 0; i <= n; i++) { const t = i / n, x = xa + t * (xb - xa); pts.push(new THREE.Vector3(x, wy - sag * 4 * t * (1 - t), wz)); }
-    B.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.005, 4, false), MATS.mdMetal, null);
-    for (let i = 0; i <= 24; i++) {
-      const t = i / 24, x = xa + t * (xb - xa), y = wy - sag * 4 * t * (1 - t) - 0.1;
-      B.add(new THREE.SphereGeometry(0.045, 8, 6), MATS.mdBulb, mtx(x, y, wz + 0.02));
-      if (i % 4 === 0) halo(x, y + 0.02, wz + 0.02, 0.16, [1, 0.75, 0.4], 2);
-    }
-  }
+  // festoon lights: high on two slim posts at the front corners, so the wire crosses sky, never the palace
+  mdFestoon(B, [T.x0 + 0.5, 3.5, T.z0 + 0.35], [T.x1 - 0.5, 3.5, T.z0 + 0.35], 0.55, 0.12);
 }
 
 function mdFurnish() {
   const B = SB;
   mdShell(B);
-  const cream = { uph: MATS.mdCushion, wood: MATS.mdRattan || MATS.mdWood, cushion: MATS.mdCushion };
-  const [sx, sz] = MD.sofa;
-  mdRug(B, sx, sz - 0.85, 3.6, 2.6, Math.PI);
-  mdSofa(B, sx, sz, Math.PI);
-  kitRoundTable(B, sx, sz - 1.35, 0.52, 0.42, MATS.mdWood);
-  mdStillLife(B, sx + 0.02, 0.43, sz - 1.32);
-  kitLamp(B, sx + 1.25, 0.42, sz - 1.05, 'mdLampV', 2, 0.9, { base: MATS.mdBronze, shade: MATS.mdCushion, bulb: MATS.mdBulb });
-  const [tx, tz] = MD.table;
-  mdRug(B, tx, tz, 3.4, 3.4, 0);
-  kitRoundTable(B, tx, tz, 0.68, 0.74, MATS.mdWood);
-  mdStillLife(B, tx, 0.75, tz);
-  kitChair(B, tx, tz + 1.05, Math.PI, cream);
-  kitChair(B, tx, tz - 1.05, 0, cream);
-  kitChair(B, tx - 1.05, tz, Math.PI / 2, cream);
-  kitChair(B, tx + 1.05, tz, -Math.PI / 2, cream);
-  const [cx, cz] = MD.corner;
-  mdRug(B, cx + 0.35, cz + 0.1, 2.8, 2.3, 0.35);
-  kitChair(B, cx, cz, 0.55, cream);
-  kitChair(B, cx + 1.2, cz + 0.6, 2.3, cream);
-  kitRoundTable(B, cx + 0.55, cz + 0.75, 0.38, 0.48, MATS.mdWood);
-  mdStillLife(B, cx + 0.55, 0.49, cz + 0.72);
-  kitLamp(B, cx + 1.7, 0.02, cz - 0.35, 'mdLampC', 2, 0.95, { base: MATS.mdBronze, shade: MATS.mdCushion, bulb: MATS.mdBulb });
-  mdDaybed(B, MD.daybed[0], MD.daybed[1], Math.PI / 2);
-  B.add(boxG(0.42, 0.06, 0.28), MATS.mdLeather, mtx(MD.daybed[0] - 0.15, 0.42, MD.daybed[1], 0.3, 0.4, 0.2));
-  B.add(boxG(0.7, 0.04, 0.46), MATS.mdLinen, mtx(MD.daybed[0] + 0.15, 0.41, MD.daybed[1] + 0.05, 0.05, 0.2, 0.08));
+  mdFurnish2(B);
   mdPot(B, 7.55, -5.15, 'olive', 1.2, 0.52, 2);
   mdPot(B, 6.7, -4.7, 'lavender', 0.55, 0.28, 4);
   mdPot(B, 7.7, -4.2, 'rosemary', 0.6, 0.3, 6);
@@ -429,14 +379,14 @@ function mdDress(B) {
   // Things at hand from the seats: a second parasol by the daybed, a tray, a low lantern,
   // and a run of herbs along the sunny parapet. None of these are lights.
   mdParasol(B, 6.6, -1.4);
-  const tray = (x, z) => {
-    B.add(cylG(0.16, 0.16, 0.015, 12), MATS.mdMetal, mtx(x, 0.755, z));
-    B.add(cylG(0.028, 0.032, 0.09, 8, true), MATS.mdRail, mtx(x - 0.05, 0.81, z));
-    B.add(cylG(0.028, 0.032, 0.09, 8, true), MATS.mdRail, mtx(x + 0.05, 0.81, z + 0.02));
-    B.add(boxG(0.12, 0.02, 0.08), MATS.mdCushion, mtx(x + 0.02, 0.77, z - 0.06));
+  const tray = (x, z, y) => {
+    B.add(cylG(0.16, 0.16, 0.015, 24), MATS.mdBronze, mtx(x, y + 0.005, z));
+    B.add(cylG(0.028, 0.032, 0.09, 12, true), MATS.mdRail, mtx(x - 0.05, y + 0.06, z));
+    B.add(cylG(0.028, 0.032, 0.09, 12, true), MATS.mdRail, mtx(x + 0.05, y + 0.06, z + 0.02));
+    B.add(boxG(0.12, 0.02, 0.08), MATS.mdCushion, mtx(x + 0.02, y + 0.02, z - 0.06));
   };
-  tray(MD.table[0] - 0.15, MD.table[1] - 0.1);
-  tray(MD.sofa[0] - 0.2, MD.sofa[1] - 1.35);
+  tray(MD.table[0] - 0.15, MD.table[1] - 0.1, 0.75);
+  tray(MD.sofa[0] - 0.22, MD.sofa[1] - 1.55, 0.425);
   for (let i = 0; i < 4; i++) {
     const x = -6.4 + i * 0.7;
     B.add(latheG([[0, 0], [0.08, 0], [0.1, 0.04], [0.07, 0.16], [0, 0.18]], 8), MATS.mdPot, mtx(x, 0, -6.55));
