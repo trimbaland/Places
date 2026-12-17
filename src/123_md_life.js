@@ -69,7 +69,7 @@ function mdSpots() {
     { id: 'md-corner', name: 'The corner', cap: 'An armchair in the corner, the dome of the Almudena to the right of the palace.', p: [cx, cz], y: 1.32, look: dome, walk: [cx + 0.2, cz + 1.15], seat: true },
     { id: 'md-lounge', name: 'The daybed', cap: 'On the daybed along the side parapet as the light goes.', p: [dx, dz], y: 1.14, look: palace, walk: [dx - 1.3, dz], seat: true },
     { id: 'md-rail', name: 'At the rail', cap: 'Over the glass: the street, the roofs, the lamps and the cars.', p: [0.4, -6.55], look: [1.2, -4, -22] },
-    { id: 'md-back', name: 'By the stairs', cap: 'Looking back at the plaster stair housing, the pergola and the seating.', p: [-3.6, 2.35], look: [0.2, 1.4, 4.5] }
+    { id: 'md-back', name: 'By the stairs', cap: 'Looking back at the stair housing, the festoon lights and the seating.', p: [-3.6, 2.35], look: [0.2, 1.4, 4.5] }
   ];
 }
 

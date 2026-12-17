@@ -166,7 +166,7 @@ function mdMats() {
   TM('mdRattan', N('mdRattanT', 'mdLinenT'), 0.45, { color: 0xf4dcb4, roughness: 0.6, normalScale: new THREE.Vector2(0.3, 0.3) }, 0xc4a070, plain);
   TM('mdUph', 'mdLinenT', 0.7, { color: 0xf3ead9, roughness: 0.95, envMapIntensity: 0.05 }, 0xf3ead9, plain);
   stdMat('mdTop', { color: 0xd8cab0, roughness: 0.55, metalness: 0.02, envMapIntensity: 0.12 }, plain);
-  stdMat('mdTeak', { color: 0xc48f52, roughness: 0.6, metalness: 0.02, envMapIntensity: 0.1 }, plain);
+  stdMat('mdTeak', { color: 0xa27a52, roughness: 0.6, metalness: 0.02, envMapIntensity: 0.1 }, plain);
   stdMat('mdAcc1', { color: 0xb2603a, roughness: 0.95, metalness: 0 }, plain);
   stdMat('mdAcc2', { color: 0x8a9873, roughness: 0.95, metalness: 0 }, plain);
   stdMat('mdAcc3', { color: 0x34445e, roughness: 0.95, metalness: 0 }, plain);
@@ -181,7 +181,7 @@ function mdMats() {
     m.name = 'mdPool'; m.userData.cast = false; MATS.mdPool = m;
   }
   stdMat('mdHeat', { color: 0x2a2622, roughness: 0.4, metalness: 0.2, emissive: col(0xff7a30), emissiveIntensity: 0.0 }, plain);
-  stdMat('mdWater', { color: 0x8eafbc, roughness: 0.18, metalness: 0.08 }, plain);
+  stdMat('mdWater', { color: 0x3f6670, roughness: 0.4, metalness: 0.0, envMapIntensity: 0.1 }, plain);
 }
 
 
@@ -190,252 +190,11 @@ function mdLiteFacades() {
   for (const k of ['mdFloor', 'mdRug', 'mdLinen', 'mdPalaceG', 'mdCanvas', 'mdWool', 'mdWool2', 'mdRattan', 'mdTable', 'mdStone', 'mdOchre', 'mdLime', 'mdPalaceF', 'mdPalaceG', 'mdBrick', 'mdStucco', 'mdDark', 'mdClose', 'mdRoof', 'mdStreet', 'mdCushion', 'mdUph']) {
     const m = MATS[k]; if (m && m.normalMap) { m.normalMap = null; m.needsUpdate = true; }
   }
+  // the two elevation cards are 100 m and more away: their baked relief is below a pixel there, so the normal map read goes (one texture read fewer on a large share of the view)
+  for (const k of ['mdPalaceP', 'mdCathP']) { const m = MATS[k]; if (m && m.normalMap) { m.normalMap = null; m.needsUpdate = true; } }
 }
 
 function mdBox(x0, x1, y0, y1, z0, z1, mat, B) {
   (B || SB).add(boxG(Math.max(x1 - x0, 1e-3), Math.max(y1 - y0, 1e-3), Math.max(z1 - z0, 1e-3)), mat,
     mtx((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2));
-}
-
-function mdRug(B, x, z, w, d, ry) {
-  const g = planeM(w, d); g.rotateX(-Math.PI / 2);
-  B.add(g, MATS.mdRug, mtx(x, 0.025, z, 0, ry || 0, 0));
-  aoBlob(x, z, w * 0.46, d * 0.46, 0.18, ry || 0);
-}
-
-function mdSofa(B, x, z, ry) {
-  const P = kitP(B, x, 0, z, ry), C = MATS.mdCushion, L = MATS.mdLeather, W = MATS.mdMetal;
-  for (const [lx, lz] of [[-0.82, 0.28], [0.82, 0.28], [-0.82, -0.26], [0.82, -0.26]])
-    P(latheG([[0, 0], [0.04, 0], [0.03, 0.05], [0.02, 0.11], [0, 0.13]], 8), W, lx, 0, lz);
-  P(roundBoxG(1.95, 0.14, 0.72, 0.04, 2), C, 0, 0.26, 0.02);
-  P(roundBoxG(1.8, 0.14, 0.64, 0.05, 2), C, 0, 0.4, 0.04);
-  P(roundBoxG(1.95, 0.48, 0.14, 0.05, 2), C, 0, 0.58, -0.3);
-  P(roundBoxG(0.46, 0.32, 0.12, 0.04, 2), C, -0.55, 0.62, -0.18);
-  P(roundBoxG(0.46, 0.32, 0.12, 0.04, 2), L, 0.55, 0.62, -0.18);
-  for (const s of [-1, 1]) P(roundBoxG(0.14, 0.26, 0.7, 0.04, 2), C, s * 0.94, 0.44, 0.02);
-  aoBlob(x, z, 1.05, 0.48, 0.35, ry); colRect(x, z, 1.02, 0.46, ry, 'sofa');
-}
-
-function mdDaybed(B, x, z, ry) {
-  const P = kitP(B, x, 0, z, ry), C = MATS.mdUph;
-  P(roundBoxG(1.9, 0.1, 0.78, 0.03, 2), MATS.mdWood, 0, 0.2, 0);
-  P(roundBoxG(1.72, 0.12, 0.66, 0.04, 2), C, 0, 0.34, 0);
-  P(roundBoxG(0.14, 0.28, 0.7, 0.03, 2), C, -0.86, 0.4, 0);
-  P(roundBoxG(0.36, 0.22, 0.1, 0.03, 2), C, -0.55, 0.48, 0.02);
-  aoBlob(x, z, 1.0, 0.42, 0.3, ry); colRect(x, z, 0.98, 0.4, ry, 'daybed');
-}
-
-function mdStillLife(B, x, y, z) {
-  const W = MATS.mdWood, G = MATS.mdRail, F = MATS.mdFlame, Cd = MATS.mdCandle, Br = MATS.mdBronze, Cu = MATS.mdCushion;
-  B.add(boxG(0.32, 0.04, 0.22), W, mtx(x - 0.16, y + 0.03, z));
-  B.add(boxG(0.28, 0.012, 0.18), Cu, mtx(x - 0.14, y + 0.058, z, 0, 0.15, 0.04));
-  // a glazed cream bud vase with a brass collar and three sprigs of lavender (smooth, 28 segments: it is within arm's reach of the sofa)
-  B.add(latheG([[0, 0], [0.045, 0], [0.062, 0.018], [0.075, 0.085], [0.066, 0.17], [0.036, 0.225], [0.03, 0.262], [0.04, 0.278], [0.034, 0.284], [0, 0.28]], 28), MATS.mdCream || Cu, mtx(x + 0.22, y, z - 0.04));
-  B.add(cylG(0.036, 0.036, 0.012, 20), Br, mtx(x + 0.22, y + 0.232, z - 0.04));
-  for (let k = 0; k < 3; k++) { const a = k * 2.1 + 0.4; B.add(cylG(0.003, 0.003, 0.3, 5), MATS.mdLeaf, mtx(x + 0.22 + Math.cos(a) * 0.025, y + 0.4, z - 0.04 + Math.sin(a) * 0.025, Math.sin(a) * 0.18, 0, -Math.cos(a) * 0.18)); B.add(cylG(0.011, 0.007, 0.07, 8), MATS.mdLav || MATS.mdLeaf2, mtx(x + 0.22 + Math.cos(a) * 0.06, y + 0.57, z - 0.04 + Math.sin(a) * 0.06)); }
-  B.add(cylG(0.04, 0.046, 0.14, 12, true), G, mtx(x + 0.02, y + 0.08, z + 0.1));
-  B.add(cylG(0.034, 0.04, 0.12, 12, true), G, mtx(x + 0.1, y + 0.07, z + 0.12));
-  B.add(cylG(0.028, 0.032, 0.12, 8), Cd, mtx(x - 0.28, y + 0.06, z + 0.08));
-  B.add(new THREE.SphereGeometry(0.02, 8, 6), F, mtx(x - 0.28, y + 0.14, z + 0.08));
-  halo(x - 0.28, y + 0.15, z + 0.08, 0.28, [1, 0.62, 0.28], 2);
-  B.add(boxG(0.16, 0.02, 0.16), Cu, mtx(x + 0.05, y + 0.02, z - 0.12, 0, 0.4, 0));
-}
-
-function mdPot(B, x, z, kind, h, r, seed) {
-  // a spun terracotta pot with a rolled rim, sized to its plant
-  const k = 0.75 + r;
-  B.add(latheG([[0, 0], [0.15, 0], [0.19, 0.02], [0.215, 0.1], [0.24, 0.28], [0.262, 0.41], [0.285, 0.435], [0.288, 0.462], [0.268, 0.474], [0.25, 0.448], [0.235, 0.43], [0, 0.42]], 30).scale(k, k, k), MATS.mdPot, mtx(x, 0, z));
-  kitShrub(B, x, 0.42 * k, z, { kind: kind, h: h, r: r, seed: seed, n: kind === 'box' ? 160 : kind === 'olive' || kind === 'citrus' ? 200 : 80, lemon: kind === 'citrus', fruit: kind === 'citrus' ? 6 : 0 });
-  colCirc(x, z, 0.28 * k, 'pot');
-}
-
-function mdShell(B) {
-  const T = MD.TER, H = MD.housing, S = MATS.mdStone, P = MATS.mdPlaster;
-  const fw = (T.x1 - T.x0), fd = (T.z1 - T.z0);
-  const floor = planeM(fw, fd); floor.rotateX(-Math.PI / 2);
-  B.add(floor, MATS.mdFloor, mtx(0, 0.01, (T.z0 + T.z1) / 2));
-  // parapet on all four sides. Glass only on the city edge, and its top is below a seated eye (1.22).
-  mdBox(T.x0 + 0.18, T.x1 - 0.18, 0.04, 0.42, T.z0, T.z0 + 0.18, S, B);
-  const rail = new THREE.PlaneGeometry((T.x1 - T.x0) - 0.4, 0.52); rail.translate(0, 0.7, 0);
-  B.add(rail, MATS.mdRail, mtx(0, 0, T.z0 + 0.12));
-  mdBox(T.x0, T.x0 + 0.18, 0.04, 1.05, T.z0, T.z1, S, B);
-  mdBox(T.x1 - 0.18, T.x1, 0.04, 1.05, T.z0, T.z1, S, B);
-  mdBox(T.x0 + 0.18, H.x0 - 0.02, 0.04, 1.05, T.z1 - 0.18, T.z1, S, B);
-  mdBox(H.x1 + 0.02, T.x1 - 0.18, 0.04, 1.05, T.z1 - 0.18, T.z1, S, B);
-  // coping that overhangs, a shadow-line plinth, and a pier every three metres: the parapet reads as masonry, not a slab
-  const cop = MATS.mdCream;
-  mdBox(T.x0 - 0.04, T.x0 + 0.22, 1.05, 1.13, T.z0 - 0.04, T.z1 + 0.04, cop, B);
-  mdBox(T.x1 - 0.22, T.x1 + 0.04, 1.05, 1.13, T.z0 - 0.04, T.z1 + 0.04, cop, B);
-  mdBox(T.x0 + 0.22, H.x0 - 0.02, 1.05, 1.13, T.z1 - 0.22, T.z1 + 0.04, cop, B);
-  mdBox(H.x1 + 0.02, T.x1 - 0.22, 1.05, 1.13, T.z1 - 0.22, T.z1 + 0.04, cop, B);
-  mdBox(T.x0 + 0.14, T.x1 - 0.14, 0.42, 0.5, T.z0 - 0.03, T.z0 + 0.22, cop, B);
-  for (let z = T.z0 + 1.4; z < T.z1 - 0.5; z += 3.0) {
-    mdBox(T.x0 + 0.18, T.x0 + 0.3, 0.04, 1.0, z - 0.2, z + 0.2, cop, B);
-    mdBox(T.x1 - 0.3, T.x1 - 0.18, 0.04, 1.0, z - 0.2, z + 0.2, cop, B);
-  }
-  for (const side of [-1, 1]) for (let z = T.z0 + 1.4; z < T.z1 - 0.5; z += 3.0) {
-    const px = side < 0 ? T.x0 + 0.1 : T.x1 - 0.1;
-    mdBox(px - 0.2, px + 0.2, 1.13, 1.2, z - 0.2, z + 0.2, cop, B);
-  }
-  for (const sx of [-1, 1]) {
-    const px = sx < 0 ? T.x0 + 0.14 : T.x1 - 0.14, tx = px + sx * 0.0;
-    // flower troughs along the side parapets, geraniums and ivy
-    for (const z of [-4.9, -1.6]) {
-      const x = sx < 0 ? T.x0 + 0.58 : T.x1 - 0.58;
-      mdBox(x - 0.18, x + 0.18, 0.04, 0.36, z - 0.7, z + 0.7, MATS.mdPot, B);
-      mdBox(x - 0.15, x + 0.15, 0.34, 0.38, z - 0.67, z + 0.67, MATS.mdSoil, B);
-      for (let k = -1; k <= 1; k++) kitShrub(B, x, 0.36, z + k * 0.46, { kind: 'geranium', h: 0.34, r: 0.2, n: 40, seed: 40 + k + (sx > 0 ? 9 : 0) + Math.round(z) });
-    }
-  }
-  // stair housing: plain plaster, one door, one vent. Never a façade tile.
-  mdBox(H.x0, H.x1, 0.04, 2.65, H.z0 + 0.2, H.z1, P, B);
-  mdBox(H.x0 - 0.04, H.x1 + 0.04, 2.65, 2.78, H.z0 + 0.12, H.z1 + 0.04, S, B);
-  mdBox(-0.42, 0.42, 0.08, 2.02, H.z0 + 0.02, H.z0 + 0.16, MATS.mdDoor, B);
-  mdBox(0.7, 1.35, 1.55, 2.0, H.z0 + 0.04, H.z0 + 0.12, MATS.mdMetal, B);
-  for (let i = 0; i < 7; i++) mdBox(0.74, 1.31, 1.6 + i * 0.06, 1.63 + i * 0.06, H.z0 + 0.12, H.z0 + 0.2, MATS.mdPlaster, B);
-  mdBox(H.x0 - 0.05, H.x1 + 0.05, 0.04, 0.4, H.z0 + 0.15, H.z1 + 0.02, S, B);
-  for (const qx of [H.x0, H.x1 - 0.2]) for (let q = 0; q < 5; q++) mdBox(qx - (qx === H.x0 ? 0.04 : -0.04), qx + 0.24, 0.5 + q * 0.4, 0.78 + q * 0.4, H.z0 + 0.19, H.z0 + 0.25, S, B);
-  mdBox(H.x1 - 0.0, H.x1 + 0.05, 1.0, 1.9, 3.85, 4.55, MATS.mdGlow, B);
-  mdBox(H.x1 - 0.0, H.x1 + 0.12, 0.92, 1.0, 3.8, 4.6, S, B);
-  mdBox(H.x1 - 0.0, H.x1 + 0.08, 1.9, 1.98, 3.8, 4.6, S, B);
-  mdBox(H.x1 - 0.0, H.x1 + 0.08, 1.0, 1.9, 3.78, 3.84, S, B);
-  mdBox(H.x1 - 0.0, H.x1 + 0.08, 1.0, 1.9, 4.56, 4.62, S, B);
-  mdBox(H.x1 + 0.02, H.x1 + 0.1, 1.0, 1.9, 4.62, 5.12, MATS.mdShutter, B);
-  mdBox(H.x1 + 0.02, H.x1 + 0.1, 1.0, 1.9, 3.28, 3.78, MATS.mdShutter, B);
-  // a downpipe, a meter box, an aerial and a roof hatch
-  B.add(cylG(0.035, 0.035, 2.7, 8), MATS.mdMetal, mtx(H.x1 - 0.12, 1.4, H.z0 + 0.26));
-  mdBox(1.2, 1.6, 0.5, 0.95, H.z0 + 0.02, H.z0 + 0.12, MATS.mdMetal, B);
-  mdBox(-0.6, 0.6, 2.78, 2.9, H.z0 + 0.5, H.z0 + 1.4, MATS.mdZinc, B);
-  mdBox(1.0, 1.04, 2.78, 3.6, H.z0 + 1.1, H.z0 + 1.14, MATS.mdMetal, B);
-  mdBox(0.8, 1.24, 3.5, 3.53, H.z0 + 1.08, H.z0 + 1.16, MATS.mdMetal, B);
-  // door frame and step, a wall lamp, a doormat and a pot either side
-  mdBox(-0.52, -0.42, 0.08, 2.02, H.z0 + 0.0, H.z0 + 0.2, S, B);
-  mdBox(0.42, 0.52, 0.08, 2.02, H.z0 + 0.0, H.z0 + 0.2, S, B);
-  mdBox(-0.52, 0.52, 2.02, 2.12, H.z0 + 0.0, H.z0 + 0.2, S, B);
-  mdBox(-0.7, 0.7, 0.04, 0.1, H.z0 - 0.45, H.z0 + 0.2, S, B);
-  mdBox(-0.35, 0.35, 0.1, 0.12, H.z0 - 0.4, H.z0 - 0.02, MATS.mdRug, B);
-  mdBox(-1.05, -0.95, 1.9, 2.15, H.z0 + 0.02, H.z0 + 0.16, MATS.mdMetal, B);
-  B.add(new THREE.SphereGeometry(0.07, 8, 6), MATS.mdBulb, mtx(-1.0, 1.82, H.z0 + 0.2));
-  halo(-1.0, 1.84, H.z0 + 0.2, 0.5, [1, 0.78, 0.42], 2);
-  // festoon lights: high on two slim posts at the front corners, so the wire crosses sky, never the palace
-  mdFestoon(B, [T.x0 + 0.5, 3.5, T.z0 + 0.35], [T.x1 - 0.5, 3.5, T.z0 + 0.35], 0.55, 0.12);
-}
-
-function mdFurnish() {
-  const B = SB;
-  mdShell(B);
-  mdFurnish2(B);
-  mdPot(B, 7.55, -5.15, 'olive', 1.2, 0.52, 2);
-  mdPot(B, 6.7, -4.7, 'lavender', 0.55, 0.28, 4);
-  mdPot(B, 7.7, -4.2, 'rosemary', 0.6, 0.3, 6);
-  mdPot(B, -7.45, -4.9, 'citrus', 1.05, 0.46, 5);
-  mdPot(B, -6.7, -4.45, 'geranium', 0.45, 0.28, 9);
-  mdPot(B, -7.55, 1.5, 'box', 0.65, 0.36, 3);
-  mdPot(B, 1.15, -5.55, 'lavender', 0.5, 0.26, 7);
-}
-
-function mdParasol(B, x, z) {
-  const Cv = MATS.mdCanvas || MATS.mdCream, Y = 2.1;
-  B.add(cylG(0.035, 0.045, Y, 8), MATS.mdWood, mtx(x, Y / 2, z));
-  B.add(cylG(0.9, 0.9, 0.02, 16), MATS.mdWood, mtx(x, 0.04, z));
-  // taut cloth: a sagging-edge dome, valance, ribs under it, vent cap and finial
-  const prof = [[1.15, 0], [1.0, 0.1], [0.78, 0.22], [0.5, 0.33], [0.24, 0.42], [0.1, 0.47], [0.0, 0.49]];
-  B.add(latheG(prof.map(p => [p[0], p[1]]), 24), Cv, mtx(x, Y, z));
-  B.add(latheG([[1.16, -0.15], [1.16, 0]], 24), Cv, mtx(x, Y, z));
-  for (let i = 0; i < 8; i++) {
-    const a = i / 8 * Math.PI * 2, len = 1.12, g = cylG(0.012, 0.012, len, 5);
-    const m = mtx(x + Math.cos(a) * 0.57, Y + 0.16, z + Math.sin(a) * 0.57);
-    g.rotateZ(Math.PI / 2 - 0.36); g.rotateY(-a); B.add(g, MATS.mdWood, mtx(x + Math.cos(a) * 0.55, Y - 0.09, z + Math.sin(a) * 0.55));
-  }
-  B.add(new THREE.SphereGeometry(0.07, 10, 8), MATS.mdWood, mtx(x, Y + 0.5, z));
-  B.add(cylG(0.14, 0.14, 0.04, 12), MATS.mdWood, mtx(x, Y - 0.01, z));
-  colCirc(x, z, 0.4, 'parasol');
-}
-
-function mdCart(B, x, z, ry) {
-  const P = kitP(B, x, 0, z, ry), M = MATS.mdMetal, W = MATS.mdWood, Br = MATS.mdBronze;
-  P(boxG(0.7, 0.04, 0.42), W, 0, 0.72, 0);
-  P(boxG(0.62, 0.28, 0.36), M, 0, 0.5, 0);
-  for (const [lx, lz] of [[-0.28, 0.16], [0.28, 0.16], [-0.28, -0.16], [0.28, -0.16]])
-    P(cylG(0.045, 0.045, 0.04, 8), M, lx, 0.08, lz, Math.PI / 2, 0, 0);
-  P(latheG([[0, 0], [0.04, 0], [0.045, 0.02], [0.03, 0.2], [0.05, 0.26], [0, 0.28]], 10), Br, -0.16, 0.74, 0);
-  P(latheG([[0, 0], [0.035, 0], [0.04, 0.16], [0.015, 0.22], [0, 0.24]], 10), Br, 0.08, 0.74, 0.04);
-  P(cylG(0.03, 0.034, 0.1, 8, true), MATS.mdRail, 0.16, 0.8, -0.04);
-  colRect(x, z, 0.4, 0.28, ry, 'cart');
-}
-
-function mdExtras(B) {
-  mdParasol(B, 5.4, -4.6);
-  mdCart(B, -1.15, 0.55, 0.4);
-  mdBox(7.1, 8.4, 0.04, 0.42, 3.3, 4.6, MATS.mdWood, B);
-  mdBox(7.2, 8.3, 0.42, 0.5, 3.4, 4.5, MATS.mdCream, B);
-  B.add(boxG(0.28, 0.04, 0.2), MATS.mdWood, mtx(-0.4, 0.78, 0.4));
-  B.add(cylG(0.05, 0.06, 0.11, 10, true), MATS.mdRail, mtx(1.8, 0.46, -4.6));
-  const nap = new THREE.PlaneGeometry(0.34, 0.34); nap.rotateX(-Math.PI / 2);
-  B.add(nap, MATS.mdCushion, mtx(MD.table[0] + 0.2, 0.76, MD.table[1] + 0.15));
-}
-
-function mdDress(B) {
-  // Things at hand from the seats: a second parasol by the daybed, a tray, a low lantern,
-  // and a run of herbs along the sunny parapet. None of these are lights.
-  mdParasol(B, 6.6, -1.4);
-  const tray = (x, z, y) => {
-    B.add(cylG(0.16, 0.16, 0.015, 24), MATS.mdBronze, mtx(x, y + 0.005, z));
-    B.add(cylG(0.028, 0.032, 0.09, 12, true), MATS.mdRail, mtx(x - 0.05, y + 0.06, z));
-    B.add(cylG(0.028, 0.032, 0.09, 12, true), MATS.mdRail, mtx(x + 0.05, y + 0.06, z + 0.02));
-    B.add(boxG(0.12, 0.02, 0.08), MATS.mdCushion, mtx(x + 0.02, y + 0.02, z - 0.06));
-  };
-  tray(MD.table[0] - 0.15, MD.table[1] - 0.1, 0.75);
-  tray(MD.sofa[0] - 0.22, MD.sofa[1] - 1.55, 0.425);
-  for (let i = 0; i < 4; i++) {
-    const x = -6.4 + i * 0.7;
-    B.add(latheG([[0, 0], [0.08, 0], [0.1, 0.04], [0.07, 0.16], [0, 0.18]], 8), MATS.mdPot, mtx(x, 0, -6.55));
-    kitShrub(B, x, 0.16, -6.55, { kind: 'rosemary', h: 0.32, r: 0.14, stems: 18, seed: 20 + i });
-  }
-  B.add(boxG(0.55, 0.08, 0.4), MATS.mdLeather, mtx(MD.corner[0] + 0.4, 0.7, MD.corner[1] + 0.15, 0.2, 0.5, 0.1));
-  B.add(boxG(0.22, 0.35, 0.16), MATS.mdWood, mtx(-5.2, 0.2, 2.4));
-  B.add(boxG(0.18, 0.02, 0.12), MATS.mdCushion, mtx(-5.15, 0.39, 2.42, 0, 0.3, 0));
-  const lantern = (x, z) => {
-    B.add(boxG(0.16, 0.28, 0.16), MATS.mdMetal, mtx(x, 0.2, z));
-    B.add(boxG(0.1, 0.16, 0.1), MATS.mdGlow, mtx(x, 0.22, z));
-    halo(x, 0.24, z, 0.22, [1, 0.7, 0.35], 2);
-  };
-  // December: patio heaters glow at dusk, wool blankets over the arms of the seats, a book left open on the sofa
-  const heater = (x, z) => {
-    // a stainless pole heater: a weighted base housing the gas bottle, a brass band and a control knob, a slim pole, a glowing burner ring under a spun umbrella reflector
-    B.add(cylG(0.3, 0.34, 0.52, 22), MATS.mdMetal, mtx(x, 0.26, z));
-    B.add(cylG(0.31, 0.31, 0.035, 22), MATS.mdBronze, mtx(x, 0.5, z));
-    B.add(cylG(0.4, 0.42, 0.05, 22), MATS.mdMetal, mtx(x, 0.025, z));
-    B.add(cylG(0.045, 0.055, 1.5, 12), MATS.mdMetal, mtx(x, 1.27, z));
-    B.add(cylG(0.075, 0.075, 0.07, 14), MATS.mdBronze, mtx(x, 0.95, z, 0, 0, Math.PI / 2));
-    B.add(new THREE.TorusGeometry(0.19, 0.022, 8, 26), MATS.mdHeat, mtx(x, 1.93, z, Math.PI / 2, 0, 0));
-    B.add(cylG(0.16, 0.16, 0.018, 22), MATS.mdHeat, mtx(x, 1.915, z));
-    B.add(latheG([[0, 0.2], [0.12, 0.185], [0.3, 0.11], [0.48, 0.02], [0.55, -0.02], [0.575, -0.05], [0.55, -0.065], [0.5, -0.03], [0.3, 0.075], [0.12, 0.16], [0, 0.17]], 28), MATS.mdMetal, mtx(x, 2.06, z));
-    B.add(new THREE.SphereGeometry(0.035, 8, 6), MATS.mdBronze, mtx(x, 2.27, z));
-    halo(x, 1.9, z, 0.65, [1, 0.5, 0.2], 2);
-    colCirc(x, z, 0.3, 'heater');
-  };
-  heater(8.1, -0.2);
-  heater(-8.2, 0.3);
-  const [sx, sz] = MD.sofa;
-  B.add(boxG(0.4, 0.05, 0.78), MATS.mdWool, mtx(sx + 0.94, 0.585, sz, 0, 0.0, 0.0));
-  B.add(boxG(0.05, 0.42, 0.72), MATS.mdWool, mtx(sx + 1.14, 0.38, sz, 0, 0.0, 0.0));
-  B.add(boxG(0.9, 0.06, 0.55), MATS.mdWool2, mtx(sx - 0.42, 0.48, sz - 0.05, 0.0, 0.25, 0.03));
-  B.add(boxG(0.2, 0.035, 0.28), MATS.mdLeather, mtx(sx + 0.5, 0.485, sz + 0.02, 0, 0.5, 0.04));
-  B.add(boxG(0.18, 0.025, 0.25), MATS.mdCushion, mtx(sx + 0.5, 0.505, sz + 0.02, 0, 0.5, 0.04));
-  B.add(boxG(0.4, 0.05, 0.6), MATS.mdWool, mtx(MD.table[0] + 1.05, 0.56, MD.table[1], 0, 0.1, 0));
-  B.add(boxG(0.4, 0.05, 0.6), MATS.mdWool2, mtx(MD.corner[0] - 0.05, 0.62, MD.corner[1] + 0.1, 0, 0.6, 0));
-  lantern(-8.4, -2.2);
-  lantern(8.5, -2.4);
-  lantern(-8.5, 2.8);
-  lantern(8.4, 3.6);
-}
-
-function mdBuild() {
-  if (MD.built) return;
-  MD.built = true;
-  mdLiteFacades();
-  mdFurnish();
-  mdExtras(SB);
-  mdDress(SB);
 }
