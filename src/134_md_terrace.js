@@ -289,13 +289,15 @@ function mdShell(B) {
   // the stair housing: plaster block on a stone plinth, a roof slab with an overhang that sits ON the walls, a panelled door in a stone frame
   const hx0 = H.x0, hx1 = H.x1, hz0 = H.z0, hz1 = H.z1, hT = 2.7;
   mdBox(hx0, hx1, 0, hT, hz0, hz1, P, B);
-  mdBox(hx0 - 0.05, hx1 + 0.05, 0, 0.45, hz0 - 0.05, hz1, S, B);                          // plinth
+  // the plinth stops either side of the doorway (it used to run across it and hide the door's lower half)
+  mdBox(hx0 - 0.05, -0.45 - 0.08, 0, 0.45, hz0 - 0.05, hz1, S, B);
+  mdBox(0.45 + 0.08, hx1 + 0.05, 0, 0.45, hz0 - 0.05, hz1, S, B);
   mdBox(hx0 - 0.1, hx1 + 0.1, hT, hT + 0.1, hz0 - 0.12, hz1 + 0.04, C, B);                  // cornice/slab directly on the walls
   mdBox(hx0 - 0.02, hx1 + 0.02, hT + 0.1, hT + 0.2, hz0 - 0.02, hz1 + 0.02, S, B);          // low upstand
   // the door: stone jambs and lintel, a leaf set in the opening, six raised panels, a brass handle
   const dx0 = -0.45, dx1 = 0.45, fz = hz0 - 0.05;
-  mdBox(dx0 - 0.12, dx0, 0.1, 2.15, fz - 0.03, hz0 + 0.1, S, B);
-  mdBox(dx1, dx1 + 0.12, 0.1, 2.15, fz - 0.03, hz0 + 0.1, S, B);
+  mdBox(dx0 - 0.12, dx0, 0.0, 2.15, fz - 0.03, hz0 + 0.1, S, B);
+  mdBox(dx1, dx1 + 0.12, 0.0, 2.15, fz - 0.03, hz0 + 0.1, S, B);
   mdBox(dx0 - 0.14, dx1 + 0.14, 2.15, 2.3, fz - 0.04, hz0 + 0.1, S, B);
   mdBox(dx0, dx1, 0.1, 2.15, hz0 - 0.01, hz0 + 0.1, MATS.mdDoor, B);
   for (const py of [0.15, 0.78, 1.42]) for (const sx of [-1, 1]) mdBox(sx > 0 ? 0.06 : -0.38, sx > 0 ? 0.38 : -0.06, py + 0.1, py + (py > 1.4 ? 0.58 : 0.5), hz0 - 0.03, hz0 - 0.005, MATS.mdWood, B);

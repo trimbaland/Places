@@ -32,36 +32,59 @@ function mdFrustum(B, x0, x1, z0, z1, y0, y1, ins, mat) {
 }
 
 // ---------------------------------------------------------------- a town building: solid from the street to its cornice
+// The façade photos are storeys of windows, so the walls' UVs are metres from the cornice DOWN in whole storeys (v = y - top + n*storey):
+// the cornice and the stone base then always land on a storey line and never cut a window in half (v90b: the old box UVs had no such rule).
+const MD_STOREY = { mdOchre: 8.6 / 3, mdLime: 8.8 / 3, mdPalaceF: 9.2 / 2, mdBrick: 8.2 / 4, mdStucco: 8.4 / 3, mdDark: 9.5 / 3, mdClose: 6.4 / 2 };
+function mdStorey(mat) { for (const k in MD_STOREY) if (MATS[k] === mat) return MD_STOREY[k]; return 3; }
+// four walls (no bottom, a lid) from y0 to y1 whose texture rows line up with y1
+function mdFacade(B, x0, x1, y0, y1, z0, z1, mat) {
+  const s = mdStorey(mat), off = ((y1 - y0) % s + s) % s;   // v = y - y0 + (s - off): y1 falls on a storey boundary
+  const vv = y => y - y0 + (off > 1e-6 ? s - off : 0);
+  const P = [], UV = [];
+  const quad = (p, q, r, t, u0, u1, u2, u3) => { P.push(...p, ...q, ...r, ...p, ...r, ...t); UV.push(...u0, ...u1, ...u2, ...u0, ...u2, ...u3); };
+  const Y0 = vv(y0), Y1 = vv(y1);
+  quad([x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [x0, Y0], [x1, Y0], [x1, Y1], [x0, Y1]);            // +z
+  quad([x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [-x1, Y0], [-x0, Y0], [-x0, Y1], [-x1, Y1]);        // -z
+  quad([x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [z1, Y0], [z0, Y0], [z0, Y1], [z1, Y1]);            // +x
+  quad([x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [-z0, Y0], [-z1, Y0], [-z1, Y1], [-z0, Y1]);        // -x
+  quad([x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], [0, 0], [1, 0], [1, 1], [0, 1]);                      // lid
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(UV, 2));
+  g.computeVertexNormals(); g.userData.metric = true; B.add(g, mat, null);
+}
 // mode 'full' (near): stone base, stringcourse, cornice, slate mansard, chimneys. mode 'far': box, cornice, flat roof with a rooftop box.
 function mdBlock(B, x, z, w, d, top, mat, seed, far) {
-  const R = mdRand(seed), y0 = MD.ST - 0.3;
+  const R = mdRand(seed), y0 = MD.ST - 0.3, s = mdStorey(mat);
   if (top < y0 + 4 || w < 3) return;
-  mdBox(x, x + w, y0, top, z, z + d, mat, B);                                                                   // the whole body, one solid
-  mdBox(x - 0.2, x + w + 0.2, top - 0.45, top + 0.1, z - 0.2, z + d + 0.2, MATS.mdStone, B);                    // cornice, overlapping the body's top
+  top = y0 + Math.max(2, Math.round((top - y0) / s)) * s;                                                       // whole storeys
+  mdFacade(B, x, x + w, y0, top, z, z + d, mat);                                                                // the whole body, one solid
+  mdBox(x - 0.2, x + w + 0.2, top, top + 0.5, z - 0.2, z + d + 0.2, MATS.mdStone, B);                           // cornice, sitting ON the top storey line
   if (!far) {
-    mdBox(x - 0.06, x + w + 0.06, y0, MD.ST + 3.8, z - 0.06, z + d + 0.06, MATS.mdStone, B);                    // stone base
-    mdBox(x - 0.12, x + w + 0.12, MD.ST + 3.8, MD.ST + 4.0, z - 0.12, z + d + 0.12, MATS.mdCream, B);           // stringcourse
-    const mans = R() < 0.75;
+    const bt = top - s * Math.floor((top - (MD.ST + 3.5)) / s);                                                  // base height: the first storey line above 3.5 m
+    mdBox(x - 0.06, x + w + 0.06, y0, bt - 0.1, z - 0.06, z + d + 0.06, MATS.mdStone, B);                       // stone base, ending under a storey line
+    mdBox(x - 0.12, x + w + 0.12, bt - 0.1, bt + 0.1, z - 0.12, z + d + 0.12, MATS.mdCream, B);                  // stringcourse centred on the line
+    const mans = R() < 0.45;
     if (mans) {
-      mdFrustum(B, x + 0.5, x + w - 0.5, z + 0.5, z + d - 0.5, top + 0.1, top + 1.8, 1.4, MATS.mdZinc);          // slate mansard, exactly on the cornice
-      const n = Math.max(1, Math.round(w / 6));
+      mdFrustum(B, x + 0.5, x + w - 0.5, z + 0.5, z + d - 0.5, top + 0.5, top + 2.2, 1.4, MATS.mdZinc);          // slate mansard, exactly on the cornice
       for (let i = 0; i < 2; i++) {
         const cx = x + 1.2 + R() * Math.max(0.5, w - 3.2), cz = z + 1.2 + R() * Math.max(0.5, d - 3.2);
-        mdBox(cx, cx + 0.5, top + 0.3, top + 2.8, cz, cz + 0.5, MATS.mdBrick, B);                                // chimney, rooted inside the mansard
-        mdBox(cx - 0.05, cx + 0.55, top + 2.8, top + 2.9, cz - 0.05, cz + 0.55, MATS.mdStone, B);
+        mdBox(cx, cx + 0.5, top + 0.6, top + 3.0, cz, cz + 0.5, MATS.mdBrick, B);                                // chimney, rooted inside the mansard
+        mdBox(cx - 0.05, cx + 0.55, top + 3.0, top + 3.1, cz - 0.05, cz + 0.55, MATS.mdStone, B);
       }
     } else {
-      mdBox(x + 0.3, x + w - 0.3, top + 0.1, top + 0.55, z + 0.3, z + d - 0.3, MATS.mdRoof, B);                  // a low terracotta roof sitting on the cornice
+      mdFrustum(B, x + 0.3, x + w - 0.3, z + 0.3, z + d - 0.3, top + 0.5, top + 0.5 + Math.min(2.6, Math.min(w, d) * 0.17), Math.min(w, d) / 2 - 1.6, MATS.mdRoof);   // a terracotta hip roof on the cornice (the real roofs are mostly tile)
     }
   } else if (R() < 0.7) {
-    mdBox(x + 1, x + Math.min(w - 1, 4), top + 0.1, top + 1.6, z + 1, z + Math.min(d - 1, 4), MATS.mdStone, B);
+    mdFrustum(B, x + 0.3, x + w - 0.3, z + 0.3, z + d - 0.3, top + 0.5, top + 0.5 + Math.min(2.4, Math.min(w, d) * 0.15), Math.min(w, d) / 2 - 1.4, MATS.mdRoof);
+  } else {
+    mdBox(x + 1, x + Math.min(w - 1, 4), top + 0.5, top + 2.0, z + 1, z + Math.min(d - 1, 4), MATS.mdStone, B);
   }
 }
 
 // ---------------------------------------------------------------- our own building and its neighbours (the street frontage)
 function mdOurBuilding(B) {
   const T = MD.TER, y0 = MD.ST - 0.3, fz = T.z0 - 0.65;
-  mdBox(T.x0, T.x1, y0, -0.4, fz, T.z1, MATS.mdClose, B);                                                       // our façade, ground to the terrace's edge
+  mdFacade(B, T.x0, T.x1, y0, -0.4, fz, T.z1, MATS.mdClose);                                                   // our façade, ground to the terrace's edge
   mdBox(T.x0 - 0.12, T.x1 + 0.12, -0.4, 0.0, fz - 0.15, T.z1 + 0.12, MATS.mdStone, B);                           // the cornice under the parapet
   mdBox(T.x0 - 0.05, T.x1 + 0.05, y0, MD.ST + 3.8, fz - 0.05, T.z1 + 0.05, MATS.mdStone, B);                    // stone base
   mdBox(T.x0 - 0.1, T.x1 + 0.1, MD.ST + 3.8, MD.ST + 4.0, fz - 0.1, T.z1 + 0.1, MATS.mdCream, B);
@@ -217,31 +240,56 @@ function mdPlaza(B) {
 }
 
 // ---------------------------------------------------------------- the palace and the Almudena: keyed photo elevations on solid bodies
+function mdSideMat() {   // the plain stone of the sides and backs of the two big buildings (their photo cards are only the face)
+  if (!MATS.mdCathS) { const m = new THREE.MeshStandardMaterial({ color: 0x7c726a, roughness: 0.92, metalness: 0 }); m.name = 'mdCathS'; m.userData.cast = false; patchStd(m, { noWet: true, key: 'mdplain' }); MATS.mdCathS = m; }
+  return MATS.mdCathS;
+}
 function mdPalace(B) {
   const P = MP, y0 = MD.ST, W = P.x1 - P.x0, Hh = W * 683 / 2048, M = MATS.mdPalaceP;
   if (M) mdSheet(B, P.x0, P.x1, y0 - 1.0, y0 - 1.0 + Hh, P.zf + 0.1, M);
-  mdBox(P.x0 + 2, P.x1 - 2, y0 - 0.3, y0 + 27.6, P.zb, P.zf - 0.05, MATS.mdLit, B);
+  mdFacade(B, P.x0 + 2, P.x1 - 2, y0 - 0.3, y0 + 27.6, P.zb, P.zf - 0.05, MATS.mdDark);                        // the palace's ends and back: windowed stone, not a blank slab
 }
 function mdCathedral(B) {
+  // The photo elevation stays as the face, but the Almudena is now a real building behind it (v90b): the wings, the nave block, two square
+  // towers with stepped spires and a round drum and dome, all sized from the photo's own silhouette (read off its alpha), and all starting just
+  // BEHIND the card so nothing pokes through it. Seen from the terrace (the oblique left) their sides and the dome's flank show: it has depth.
   const M = MATS.mdCathP; if (!M) return;
-  const W = 96, Hc = W * 864 / 1536, x0 = 56, z = -100;
-  mdSheet(B, x0, x0 + W, MD.ST - 0.033 * Hc, MD.ST - 0.033 * Hc + Hc, z, M);
-  mdBox(x0 + 4, x0 + W - 4, MD.ST - 0.3, MD.ST + 17, z - 6, z - 0.05, MATS.mdLit, B);
+  const W = 96, Hc = W * 864 / 1536, x0 = 56, z = -100, ST = MD.ST, yb = ST - 0.033 * Hc;
+  mdSheet(B, x0, x0 + W, yb, yb + Hc, z, M);
+  const S = mdSideMat(), U = u => x0 + W * u, Yr = r => yb + Hc * (1 - r / 864), zf = z - 0.25;
+  const blk = (u0, u1, r0, r1, depth) => mdFacade(B, U(u0), U(u1), r0 == null ? ST - 0.3 : Yr(r0), Yr(r1), zf - depth, zf, MATS.mdDark);   // windowed flanks (the card is only the face)
+  blk(0.02, 0.98, null, 618, 28);               // the low wings
+  blk(0.26, 0.742, 616, 508, 38);               // the middle block
+  blk(0.322, 0.678, 512, 438, 46);              // the upper central block under the drum
+  for (const cu of [0.357, 0.644]) {            // the towers: a square shaft, then spire stages narrowing as the photo's silhouette does
+    const u0 = cu - 0.027, u1 = cu + 0.027;
+    blk(u0, u1, 442, 216, (u1 - u0) * W);
+    const st = [[216, 4.6], [180, 3.0], [144, 1.3], [108, 0.75], [72, 0.5], [36, 0.12]], cx = U(cu), dz = zf - (u1 - u0) * W / 2;
+    for (let i = 0; i < st.length - 1; i++) {
+      const [ra, wa] = st[i], [rb, wb] = st[i + 1];
+      mdFrustum(B, cx - wa / 2, cx + wa / 2, dz - wa / 2, dz + wa / 2, Yr(ra), Yr(rb), (wa - wb) / 2, S);
+    }
+  }
+  // the drum and dome: the back half of a solid of revolution (the front half would stand in front of the card)
+  const pr = [[0, Yr(438)], [6.2, Yr(438)], [6.2, Yr(292)], [5.1, Yr(254)], [3.4, Yr(218)], [1.4, Yr(184)], [0.8, Yr(152)], [0.45, Yr(120)], [0.2, Yr(62)], [0, Yr(32)]];
+  const dome = new THREE.LatheGeometry(pr.map(p => new THREE.Vector2(p[0], p[1])), 28, Math.PI / 2, Math.PI);
+  B.add(dome, MATS.mdZinc, mtx(U(0.5), 0, zf - 0.1));
 }
 
 // ---------------------------------------------------------------- the rest of Madrid: rows beside the plaza, blocks all round
 function mdRows(B) {
-  const R = mdRand(21), faces = [MATS.mdOchre, MATS.mdLime, MATS.mdStucco, MATS.mdBrick, MATS.mdPalaceF, MATS.mdClose, MATS.mdDark];
+  const R = mdRand(21), faces = [MATS.mdOchre, MATS.mdLime, MATS.mdStucco, MATS.mdBrick, MATS.mdBrick, MATS.mdOchre, MATS.mdClose, MATS.mdDark];
   const row = (z, x0, x1, depth, seed, lo, hi) => { const Q = mdRand(seed); let x = x0; while (x < x1 - 7) { const w = Math.min(9 + Q() * 8, x1 - x); mdBlock(B, x, z, w, depth, MD.ST + lo + Q() * (hi - lo), faces[Math.floor(Q() * faces.length)], seed + Math.floor(x), false); x += w + 0.1; } };
   // the plaza's two near sides, kept low so the palace shows over them
   row(-34, -128, -114, 12, 31, 7, 9); row(-34, 108, 160, 12, 32, 7, 9);
   row(-30, 162, 190, 12, 33, 8, 14); row(-30, -156, -128, 12, 34, 8, 14);
+  for (const sx of [-1, 1]) for (let z = -170; z < -40; z += 24) { const Q = mdRand(60 + z + sx * 7); mdBlock(B, sx < 0 ? -150 : 162, z + Q() * 4, 18, 20, MD.ST + 12 + Q() * 8, faces[Math.floor(Q() * faces.length)], 60 + z + sx, true); }   // the plaza's flanks (the ground showed bare)
   // the avenue's far side, behind the pavement: low and long, with the plaza's trees in front
   // behind us (+z): a deep roofscape, all solid blocks to the street
   for (let gz = 20; gz < 240; gz += 22) for (let gx = -200; gx < 200; gx += 24) {
     const x = gx + (R() - 0.5) * 5, z = gz + (R() - 0.5) * 4, w = 14 + R() * 6, d = 13 + R() * 6, r = Math.hypot(x, z);
     if (Math.abs(x) < 12 && z < 28) continue;            // our own building
-    const top = r < 130 ? MD.ST + 11 + R() * 3 : MD.ST + 12 + R() * 14;
+    const top = r < 70 ? MD.ST + 8.2 + R() * 1.6 : r < 130 ? MD.ST + 11 + R() * 3 : MD.ST + 12 + R() * 14;   // near ones stay under the terrace: a roof filling the view hid the street
     mdBlock(B, x, z, w, d, top, faces[Math.floor(R() * faces.length)], 500 + gz * 3 + gx, r > 70);
   }
   // either side of us and out along the avenue
@@ -285,35 +333,53 @@ function mdBands() {
     mesh.position.set(-250, MD.ST + 61, -900); mesh.frustumCulled = false; mesh.renderOrder = -1; scene.add(mesh);
     MD.bandCity = mat;
   }
-  // the Sierra de Guadarrama
+  // the Sierra de Guadarrama (v90b): three ranges of ridged noise, lit from the sunset side, snow on the crests in December, hazed towards the horizon.
+  // A mountain is slopes, not a silhouette: each column is shaded by the crest's slope and by gullies running down it, and the foot fades into the haze.
   {
-    const W = 2048, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
-    const g = c.getContext('2d');
-    const ridge = (base, amp, ph, f1, c0, c1) => {
-      const gr = g.createLinearGradient(0, base - amp, 0, H); gr.addColorStop(0, c0); gr.addColorStop(1, c1);
-      g.fillStyle = gr; g.beginPath(); g.moveTo(0, H);
-      for (let x = 0; x <= W; x += 4) {
-        const n = Math.sin(x * f1 + ph) * 0.5 + Math.sin(x * f1 * 2.7 + ph * 1.7) * 0.28 + Math.sin(x * f1 * 6.1 + ph * 0.6) * 0.12 + 0.5;
-        const edge = Math.min(1, x / 140, (W - x) / 140);
-        g.lineTo(x, base - amp * Math.max(0, n) * (0.25 + 0.75 * edge));
+    const W = 4096, H = 256, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), img = g.createImageData(W, H), D = img.data, Rn = mdRand(77);
+    const hash = (i, j) => { const n = Math.sin(i * 127.1 + j * 311.7 + 4.1) * 43758.5453; return n - Math.floor(n); };
+    const vnoise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+      return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+    const fbm = (x, y, o) => { let a = 0.5, t = 0, f = 1; for (let k = 0; k < o; k++) { t += a * vnoise(x * f, y * f); a *= 0.5; f *= 2.03; } return t; };
+    const ridged = (x, seed, o) => { let a = 0.55, t = 0, f = 1; for (let k = 0; k < o; k++) { const n = 1 - Math.abs(2 * vnoise(x * f + seed, seed * 0.7) - 1); t += a * n * n; a *= 0.5; f *= 2.1; } return t; };
+    // ranges: [foot row, crest amplitude px, scale, seed, haze 0..1]  (far ones first; the nearest is darkest)
+    const ranges = [[226, 80, 0.0009, 3.1, 0.55], [226, 98, 0.0013, 9.7, 0.38], [227, 56, 0.0022, 17.3, 0.2]];
+    const sky = [228, 150, 160];                       // the horizon's hue at sunset: what the haze fades into
+    for (let ri = 0; ri < ranges.length; ri++) {
+      const [foot, amp, sc, sd, haze] = ranges[ri];
+      const crest = new Float32Array(W);
+      for (let x = 0; x < W; x++) {
+        const edge = Math.min(1, x / 200, (W - x) / 200), n = 0.35 * ridged(x * sc * 2.2, sd, 3) + 0.65 * fbm(x * sc * 3.2 + sd, sd, 3);   // broad rounded massifs with a few sharper tops, as in the photo
+        const bump = Math.exp(-Math.pow((x - (ri === 1 ? 2350 : ri === 0 ? 1500 : 800)) / 520, 2)) * 0.5;     // one grouped massif per range (Peñalara and the Cuerda Larga)
+        crest[x] = foot - amp * (0.18 + 0.7 * n + bump) * (0.3 + 0.7 * edge);
       }
-      g.lineTo(W, H); g.closePath(); g.fill();
-    };
-    ridge(232, 105, 0.4, 0.0042, 'rgba(108,90,132,1)', 'rgba(170,140,160,1)');
-    ridge(238, 62, 2.1, 0.0063, 'rgba(92,76,116,1)', 'rgba(160,130,150,1)');
-    // a little snow on the highest crests
-    g.globalAlpha = 0.28; g.fillStyle = '#f2e6ee';
-    for (let x = 0; x < W; x += 4) {
-      const n = Math.sin(x * 0.0042 + 0.4) * 0.5 + Math.sin(x * 0.0042 * 2.7 + 0.68) * 0.28 + Math.sin(x * 0.0042 * 6.1 + 0.24) * 0.12 + 0.5;
-      const edge = Math.min(1, x / 140, (W - x) / 140), top = 232 - 105 * Math.max(0, n) * (0.25 + 0.75 * edge);
-      if (n > 0.95) g.fillRect(x, top, 4, 5 + (n - 0.95) * 30);
+      for (let x = 0; x < W; x++) {
+        const x0 = Math.max(0, x - 3), x1 = Math.min(W - 1, x + 3), slope = (crest[x1] - crest[x0]) / (x1 - x0);   // < 0: the crest climbs to the right
+        const lit = Math.max(-1, Math.min(1, -slope * 1.6));                                                    // slopes facing the sunset (left) catch it
+        for (let y = Math.max(0, Math.floor(crest[x])); y < H; y++) {
+          const depth = y - crest[x], px = x - depth * slope * 1.3, gul = fbm(px * 0.045, depth * 0.03 + sd, 4), strat = fbm(px * 0.02, depth * 0.06, 3);   // gullies run down the flanks, not straight down
+          let sh = 0.5 + 0.38 * lit + (gul - 0.5) * 0.7 * Math.min(1, depth / 12);
+          let r = 70 + sh * 70, gg = 84 + sh * 62, b = 106 + sh * 56;   // blue-grey rock under the snow                                           // violet-blue rock, warm where lit
+          r += (strat - 0.5) * 14; gg += (strat - 0.5) * 10;
+          const snowLine = amp * 0.62 - ri * 3, snow = (snowLine - depth) / 9 + (gul - 0.5) * 2.6 + (fbm(px * 0.05, depth * 0.05, 3) - 0.5) * 1.2;
+          if (snow > 0 && depth < snowLine + 6) { const k = Math.min(1, snow) * 0.95; const sr = 238 + lit * 14, sg = 228 + lit * 10, sb = 226 + lit * 4; r += (sr * (0.8 + sh * 0.3) - r) * k; gg += (sg * (0.8 + sh * 0.3) - gg) * k; b += (sb * (0.82 + sh * 0.25) - b) * k; }
+          const hz = haze * 0.6 + Math.max(0, (y - 215)) / 40 * 0.6;                  // thicker haze near the foot
+          const hk = Math.min(0.92, hz);
+          r += (sky[0] - r) * hk; gg += (sky[1] - gg) * hk; b += (sky[2] - b) * hk;
+          const a = Math.min(1, depth / 1.6) * Math.min(1, (H - y) / 22);                                        // anti-aliased crest, foot melts away
+          const o = (y * W + x) * 4, A = a * 255;
+          if (A > D[o + 3] * 0.0) { const ao = D[o + 3] / 255, na = a + ao * (1 - a); D[o] = (r * a + D[o] * ao * (1 - a)) / na; D[o + 1] = (gg * a + D[o + 1] * ao * (1 - a)) / na; D[o + 2] = (b * a + D[o + 2] * ao * (1 - a)) / na; D[o + 3] = na * 255; }
+        }
+      }
     }
-    g.globalAlpha = 1;
-    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding;
+    g.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 4;
     const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 1, metalness: 0, depthWrite: false });
     mat.name = 'mdRidge'; patchStd(mat, { noWet: true, key: 'mdband' });
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(4800, 600), mat);
-    mesh.position.set(-300, 219, -1600); mesh.frustumCulled = false; mesh.renderOrder = -2; scene.add(mesh);
+    tex.repeat.set(1, 160 / 256); tex.offset.set(0, 0);   // only the bottom 160 rows hold mountain: a smaller plane means fewer lit pixels drawn over the sky
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(4800, 375), mat);
+    mesh.position.set(-300, 106.5, -1600); mesh.frustumCulled = false; mesh.renderOrder = -2; scene.add(mesh);
     MD.bandMat = mat;
   }
 }
