@@ -63,9 +63,9 @@ function mdBlock(B, x, z, w, d, top, mat, seed, far) {
     const bt = top - s * Math.floor((top - (MD.ST + 3.5)) / s);                                                  // base height: the first storey line above 3.5 m
     mdBox(x - 0.06, x + w + 0.06, y0, bt - 0.1, z - 0.06, z + d + 0.06, MATS.mdStone, B);                       // stone base, ending under a storey line
     mdBox(x - 0.12, x + w + 0.12, bt - 0.1, bt + 0.1, z - 0.12, z + d + 0.12, MATS.mdCream, B);                  // stringcourse centred on the line
-    const mans = R() < 0.45;
+    const mans = R() < 0.18;
     if (mans) {
-      mdFrustum(B, x + 0.5, x + w - 0.5, z + 0.5, z + d - 0.5, top + 0.5, top + 2.2, 1.4, MATS.mdZinc);          // slate mansard, exactly on the cornice
+      mdFrustum(B, x + 0.3, x + w - 0.3, z + 0.3, z + d - 0.3, top + 0.5, top + 0.5 + Math.min(3.4, Math.min(w, d) * 0.22), Math.min(w, d) / 2 - 1.6, MATS.mdZinc);          // slate mansard, exactly on the cornice
       for (let i = 0; i < 2; i++) {
         const cx = x + 1.2 + R() * Math.max(0.5, w - 3.2), cz = z + 1.2 + R() * Math.max(0.5, d - 3.2);
         mdBox(cx, cx + 0.5, top + 0.6, top + 3.0, cz, cz + 0.5, MATS.mdBrick, B);                                // chimney, rooted inside the mansard

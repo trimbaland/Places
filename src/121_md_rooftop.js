@@ -155,7 +155,7 @@ function mdMats() {
   stdMat('mdCar', { color: 0x2c2824, roughness: 0.5, metalness: 0.25 }, plain);
   stdMat('mdPerson', { color: 0x6a5348, roughness: 0.8 }, plain);
   stdMat('mdBird', { color: 0x1c1a22, roughness: 0.7 }, plain);
-  stdMat('mdZinc', { color: 0x8a919b, roughness: 0.78, metalness: 0.0 }, plain);
+  stdMat('mdZinc', { color: 0x8a7f78, roughness: 0.78, metalness: 0.0 }, plain);
   stdMat('mdLeaf2', { color: 0x6d8548, roughness: 0.92, metalness: 0 }, plain);
   stdMat('mdLav', { color: 0x8a70b4, roughness: 0.9, metalness: 0 }, plain);
   stdMat('mdLeaf3', { color: 0x3a5230, roughness: 0.92, metalness: 0 }, plain);
