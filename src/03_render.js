@@ -924,6 +924,7 @@ function skyCubeStep(all) {
 }
 function renderFrame() {
   if (SCENV.job) sceneEnvStep();
+  if (BAKE.live) bakeTick();   // R9: baked-light gains from the live lights (18_bake.js; off unless ?bake=1)
   skyCubeStep(); skyBigStep(window.__skyB ? 'qa' : undefined);
   uniCachePatch();
   const G = LOC && LOC.glow, useBloom = !VR.active && !XR.on && (QUALITY.level === 'high' || !!G);

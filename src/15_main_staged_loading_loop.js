@@ -50,9 +50,10 @@ async function boot() {
     txt.textContent = 'Fetching ' + LOCS[pid].name + '…'; bar.style.width = '2%';
     try { await loadScript(PLACE_FILES[pid]); } catch (e) { }
     if (LOCS[pid].stub) { txt.textContent = 'This place could not be loaded. Check the connection and reload.'; window.__qaError = 'place file failed: ' + pid; return; } }
+  if (BAKE.want) await bakeLoad(pid);   // R9: the baked-light maps, only with ?bake=1 (18_bake.js)
   LOC = LOCS[pid]; SW.from = pid; try { localStorage.setItem('vr-place', pid); } catch (e) { } applyLoc();
   const stages = [['Setting up the renderer', 2, () => { initRenderer(); swSnapRenderer(); }], ...LOC.stages,
-    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); buildHalos(); }],
+    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); if (BAKE.want) bakeAttach(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
     ['Compiling shaders', 6, () => { instColorFix(); initUI(); initInput(); initPlanInput(); initCaps(); const p = poseOf(SPOTS[0]); camera.position.copy(p.pos); camera.quaternion.copy(p.q); envUpdate(0.016); updateEnvMap(true); renderer.compile(scene, camera); if (!window.__noWarm) warmUp(); }]];

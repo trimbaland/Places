@@ -12,7 +12,7 @@
 // into the new place. Outside the headset, switching still reloads the page.
 const SW = { snap: null, rnd: null, busy: false, switched: false, from: null };
 const SW_KEEP_LETS = new Set(['renderer', 'scene', 'camera', 'sunLight', 'hemi', 'skyMesh', 'skyMat', 'skyScene', 'pmrem', 'envRT', 'GL2', 'MAXANISO', 'LOC', 'LAST']);
-const SW_KEEP_CONSTS = new Set(['XR', 'SKYC', 'SKYB', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC']);
+const SW_KEEP_CONSTS = new Set(['XR', 'SKYC', 'SKYB', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_EXTRAS', 'BAKE', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC']);
 const swPlain = v => v && typeof v === 'object' && (Array.isArray(v) || v instanceof Map || v instanceof Set || Object.getPrototypeOf(v) === Object.prototype);
 function swCopy(v) {   // two levels: the object's own keys, and the contents of any plain array or object directly inside it
   if (Array.isArray(v)) return { t: 'a', ref: v, items: v.slice() };
@@ -116,10 +116,11 @@ async function swLoadPlace(id, progress) {
   await new Promise((res, rej) => { const s = document.createElement('script'); s.src = PLACE_FILES[id]; s.dataset.place = id; s.onload = res; s.onerror = () => rej(new Error('could not load ' + id)); document.head.appendChild(s); });
   before.forEach(s => s.remove());
   if (!LOCS[id] || LOCS[id].stub) throw new Error('place file did not define ' + id);
+  if (BAKE.want) await bakeLoad(id);   // R9 (18_bake.js)
   LOC = LOCS[id]; SW.from = id; try { localStorage.setItem('vr-place', id); history.replaceState(null, '', '#' + id); } catch (e) { }
   applyLoc();
   const stages = [...LOC.stages,
-    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); buildHalos(); }],
+    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); if (BAKE.want) bakeAttach(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
     // shaders first, in batches (the sky lights the scene meanwhile), then the room capture, which then compiles nothing
