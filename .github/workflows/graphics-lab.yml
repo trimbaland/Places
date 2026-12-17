@@ -1,0 +1,37 @@
+name: Graphics Lab / Blender smoke
+on:
+  push:
+    branches: [rd-graphics-lab]
+    paths: ['rd/graphics-lab/RUN.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: graphics-lab-smoke
+  cancel-in-progress: true
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install CPU Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends blender
+          blender --version
+      - name: Bake and export prototype
+        run: |
+          mkdir -p graphics-review
+          blender -b -t 4 --python-exit-code 1 --python rd/graphics-lab/smoke.py -- graphics-review
+      - name: Validate output and build phone gallery
+        run: python3 rd/graphics-lab/review.py graphics-review
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphics-lab-smoke
+          path: graphics-review/
+          retention-days: 7
+          if-no-files-found: warn
