@@ -8,7 +8,9 @@ s=bpy.context.scene
 s.render.engine='CYCLES'
 s.cycles.device='CPU'
 s.cycles.samples=16
-s.cycles.use_denoising=True
+s.cycles.use_denoising=False
+for layer in s.view_layers:
+    layer.cycles.use_denoising=False
 s.cycles.max_bounces=4
 s.render.resolution_x=720
 s.render.resolution_y=480
@@ -16,7 +18,9 @@ s.render.resolution_percentage=100
 s.render.image_settings.file_format='PNG'
 s.render.threads_mode='FIXED'
 s.render.threads=4
-s.view_settings.view_transform='AgX'
+s.view_settings.view_transform='Standard'
+s.view_settings.exposure=0.0
+s.view_settings.gamma=1.0
 def mat(name, rgb, rough=.65, metal=0):
     m=bpy.data.materials.new(name); m.use_nodes=True
     p=m.node_tree.nodes.get('Principled BSDF')
@@ -126,8 +130,10 @@ def bake(state):
     for l in lamps:l.energy=14 if day else 95
     bg.inputs['Color'].default_value=(.50,.64,1,1)
     bg.inputs['Strength'].default_value=.28 if day else .018
+    s.cycles.samples=16
     s.render.filepath=str(out/(state+'_reference.png'))
     bpy.ops.render.render(write_still=True)
+    s.cycles.samples=128
     img=bpy.data.images.new('bake_'+state,width=512,height=512,alpha=False,float_buffer=False)
     for m in original:
         m.use_nodes=True;nt=m.node_tree
@@ -141,6 +147,40 @@ def bake(state):
         for n in list(m.node_tree.nodes):
             if n.type=='TEX_IMAGE' and n.image==img:m.node_tree.nodes.remove(n)
 for state in ('day','night'):bake(state)
+
+# Production-direction proof: isolate two contributions on exactly the same UVs.
+# Float EXR is the source of truth. Cycles diffuse without COLOR is a
+# light-transfer factor, not automatically calibrated engine irradiance.
+# Keep real material colours on scene geometry for bounced light.
+def bake_group(group):
+    window.energy=950 if group=='sky' else 0
+    bg.inputs['Strength'].default_value=.28 if group=='sky' else 0
+    for l in lamps:
+        l.energy=95 if group=='lamps' else 0
+        l.color=(1,1,1)
+    s.cycles.samples=256
+    img=bpy.data.images.new('linear_'+group,width=512,height=512,alpha=False,float_buffer=True)
+    for m in original:
+        nt=m.node_tree
+        node=nt.nodes.new('ShaderNodeTexImage');node.image=img
+        for n in nt.nodes:n.select=False
+        node.select=True;nt.nodes.active=node
+    bpy.ops.object.select_all(action='DESELECT');mesh.select_set(True);bpy.context.view_layer.objects.active=mesh
+    bpy.ops.object.bake(type='DIFFUSE',pass_filter={'DIRECT','INDIRECT'},margin=6)
+    import array
+    pixels=array.array('f',[0])*(512*512*4)
+    img.pixels.foreach_get(pixels)
+    rgb=[pixels[i] for i in range(len(pixels)) if i%4!=3]
+    assert all(math.isfinite(x) for x in rgb),group
+    assert max(rgb)>0,group
+    # Image.save on a float buffer writes scene-linear EXR, without display transform.
+    img.filepath_raw=str(out/(group+'_irradiance.exr'));img.file_format='OPEN_EXR';img.save()
+    for m in original:
+        for n in list(m.node_tree.nodes):
+            if n.type=='TEX_IMAGE' and n.image==img:m.node_tree.nodes.remove(n)
+    return {'min':min(rgb),'max':max(rgb),'mean':sum(rgb)/len(rgb),'samples':256}
+groups={g:bake_group(g) for g in ('sky','lamps')}
+(out/'irradiance.json').write_text(json.dumps({'groups':groups,'pass_filter':['DIRECT','INDIRECT'],'encoding':'scene-linear float EXR; engine scale not calibrated','scope':'two groups on proxy room only; no runtime integration'},indent=2))
 # Export the same geometry and one embedded atlas per lighting state.
 # Explicitly rewrite glTF material to KHR_materials_unlit; no extra light.
 def unlit_glb(path):
@@ -168,4 +208,4 @@ for state in ('day','night'):
     path=out/(state+'.glb')
     bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True)
     unlit_glb(path)
-(out/'blender.json').write_text(json.dumps({'version':bpy.app.version_string,'triangles':tri,'atlas':512,'samples':16,'kind':'offline diffuse smoke only'},indent=2))
+(out/'blender.json').write_text(json.dumps({'version':bpy.app.version_string,'triangles':tri,'atlas':512,'reference_samples':16,'prelit_bake_samples':128,'irradiance_bake_samples':256,'denoising':False,'kind':'offline diffuse smoke plus isolated light-transfer proof only'},indent=2))

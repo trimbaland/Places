@@ -1,1 +1,1 @@
-Run 1: public repository CPU Blender smoke test.
+Run 2: CPU denoising compatibility, isolated float light-transfer maps, and actual Eiffel cost bound.
