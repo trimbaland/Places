@@ -287,8 +287,8 @@ function mdRows(B) {
   // the avenue's far side, behind the pavement: low and long, with the plaza's trees in front
   // behind us (+z): a deep roofscape, all solid blocks to the street
   for (let gz = 20; gz < 240; gz += 22) for (let gx = -200; gx < 200; gx += 24) {
-    const x = gx + (R() - 0.5) * 5, z = gz + (R() - 0.5) * 4, w = 14 + R() * 6, d = 13 + R() * 6, r = Math.hypot(x, z);
-    if (Math.abs(x) < 12 && z < 28) continue;            // our own building
+    const w = 14 + R() * 6, d = 12 + R() * 5, x = gx + R() * (22 - w), z = gz + R() * (20 - d), r = Math.hypot(x + w / 2, z + d / 2);   // each block stays inside its own cell: neighbours never overlap (a roof used to slice through the next block's windows)
+    if (x + w > -14 && x < 14 && z < 28) continue;       // our own building
     const top = r < 70 ? MD.ST + 8.2 + R() * 1.6 : r < 130 ? MD.ST + 11 + R() * 3 : MD.ST + 12 + R() * 14;   // near ones stay under the terrace: a roof filling the view hid the street
     mdBlock(B, x, z, w, d, top, faces[Math.floor(R() * faces.length)], 500 + gz * 3 + gx, r > 70);
   }
