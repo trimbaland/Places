@@ -69,6 +69,18 @@ function pcvRB(w,h,d,r,seg){const g=roundBoxG(w,h,d,r,seg),uv=g.attributes.uv,P=
 function pcvRod(m,a,b,r=.025,n=6){addRod(SB,PCV.m[m],a,b,r,n);}
 function pcvTurn(m,x,y,z,p,n=16){SB.add(latheG(p,n),PCV.m[m],mtx(x,y,z));}
 function pcvRing(m,x,y,z,r,t,rx=0,ry=0){SB.add(new THREE.TorusGeometry(r,t,5,24),PCV.m[m],mtx(x,y,z,rx,ry,0));}
+// A thin cast-iron plate w x h (centred, in the x-y plane) pierced with round holes [[x, r], ...] on its mid-line (v89).
+function pcvPierced(w,h,holes){const S=new THREE.Shape();S.moveTo(-w/2,-h/2);S.lineTo(w/2,-h/2);S.lineTo(w/2,h/2);S.lineTo(-w/2,h/2);S.closePath();
+  for(const [x,r] of holes){const H=new THREE.Path();H.absarc(x,0,r,0,TAU,true);S.holes.push(H);}
+  const g=new THREE.ExtrudeGeometry(S,{depth:.018,bevelEnabled:false,curveSegments:10});g.translate(0,0,-.009);return g;}
+// The spandrel between a roof strut (post head to the rib at x 3.7) and the rib above it, for side s, pierced with
+// circles sized to the gap; in the arch's plane (x-y), centred on z = 0.
+function pcvSpandrel(s){const x0=5.95,y0=4.25,x1=3.7,y1=pcvRoof(3.7)-.14,rib=x=>pcvRoof(x)-.05,S=new THREE.Shape(),N=14;
+  S.moveTo(s*x0,y0);S.lineTo(s*x0,rib(5.95));for(let i=1;i<=N;i++){const x=x0+(x1-x0)*i/N;S.lineTo(s*x,rib(x));}S.lineTo(s*x1,y1);S.closePath();
+  const ux=x1-x0,uy=y1-y0,ul=Math.hypot(ux,uy),nx=-uy/ul,ny=ux/ul;   // the chord's normal, towards the rib (up and outward)
+  for(const t of [.30,.53,.74]){const cx=x0+ux*t,cy=y0+uy*t;let d=0;while(d<1.2&&cy+ny*d<rib(cx+nx*d))d+=.005;
+    const r=Math.min(.17,d*.31);if(r<.035)continue;const H=new THREE.Path();H.absarc(s*(cx+nx*d/2),cy+ny*d/2,r,0,TAU,true);S.holes.push(H);}
+  const g=new THREE.ExtrudeGeometry(S,{depth:.02,bevelEnabled:false,curveSegments:12});g.translate(0,0,-.01);return g;}
 async function pcvPhotos(){
  const assets={...PCV_PHOTO,rattan:LIB_TEXP.rattan};
  await Promise.all(Object.entries(assets).map(async ([k,url])=>{const im=await kitImg(url);if(!im)throw Error('Palm Court photo '+k);const repeat=!['bigTree','willow','cypress','plane','aubusson'].includes(k);const tex=kitImgTex(im,repeat);if(repeat)tex.wrapT=THREE.RepeatWrapping;PCV.photo[k]={im,tex};}));
@@ -142,6 +154,7 @@ function pcvMat(){
 }
 function pcvRoof(x){return 4.35+3.05*Math.sqrt(Math.max(0,1-(x/6)**2));}
 function pcvShell(){
+  PCV.doorGlass=[];
   // 12 x 19.2 m, six 3.2 m bays, a continuous central promenade.
   cover(-6,-9.6,6,9.6,(x)=>pcvRoof(x),.95);
   pcvBox('base',0,-.15,0,12.1,.28,19.3);
@@ -165,16 +178,10 @@ function pcvShell(){
       }
     }
     for(const y of [1.03,2.75,4.31])pcvBox('iron',s*6,y,0,.10,.07,19.2);
-    for(let j=0;j<6;j++){
-      const z=-8+j*3.2;
-      // Cast-iron quatrefoils and diagonal brackets below the eaves.
-      pcvRing('iron',s*5.93,3.89,z,.21,.024,0,PI/2);
-      for(const d of [-1,1]){
-        pcvRod('iron',[s*5.93,3.55,z+d*1.20],[s*5.93,4.30,z+d*.45],.035);
-        pcvRing('iron',s*5.93,4.03,z+d*.51,.135,.018,0,PI/2);
-        pcvRod('iron',[s*5.93,3.92,z+d*.50],[s*5.93,4.29,z+d*.81],.018);
-      }
-    }
+    // v89: a pierced cast-iron valance under the eaves, one plate per bay between the posts (the rings used to float
+    // free of everything in the wall plane)
+    for(let j=0;j<12;j++){const zc=-8.8+j*1.6;SB.add(pcvPierced(1.52,.27,[[-.56,.09],[-.28,.045],[0,.09],[.28,.045],[.56,.09]]),PCV.m.iron,mtx(s*5.925,4.125,zc,0,PI/2,0));
+      pcvBox('iron',s*5.935,3.965,zc,.035,.03,1.52);}
   }
   const roofPts=[];for(let i=0;i<=16;i++){let a=PI-i*PI/16;roofPts.push([6*Math.cos(a),4.35+3.05*Math.sin(a)]);}
   for(let j=0;j<=12;j++){
@@ -184,23 +191,45 @@ function pcvShell(){
   for(const [x,y] of roofPts)pcvRod('iron',[x,y,-9.6],[x,y,9.6],.025,6);
   for(const z of [-6.4,-3.2,0,3.2,6.4])for(const side of [-1,1]){
     pcvRod('iron',[side*5.95,4.25,z],[side*3.7,pcvRoof(3.7)-.14,z],.046,8);
-    for(let i=0;i<3;i++)pcvRing('iron',side*(4.92-i*.48),4.71+i*.32,z,.20-i*.025,.024);
+    // v89: the strut and the rib are joined by a pierced spandrel plate (three rings used to hang in the air between them)
+    SB.add(pcvSpandrel(side),PCV.m.iron,mtx(0,0,z));
   }
   for(const z of [-9.6,9.6]){
-    pcvBox('base',0,.30,z,12.30,.60,.30);
-    pcvBox('stone',0,.61,z,12.40,.10,.40);
-    for(let x=-5.25;x<=5.25;x+=1.5)pcvBox('iron',x,(pcvRoof(x)+.65)/2,z,.075,pcvRoof(x)-.65,.10);
-    for(const y of [1.03,2.75,4.31])pcvBox('iron',0,y,z,12,.075,.10);
-    // Closed garden doors deliberately read as doors, not a walkable route.
-    pcvBox('iron',0,.42,z,2.38,.80,.13);
-    for(const x of [-1.19,0,1.19])pcvBox('iron',x,1.97,z,.12,3.94,.15);
+    // v89: the garden doors are a real way out. The plinth, sill and low rails stop at the doorway (they used to run
+    // straight across it, behind a centre post and a kick panel), the two leaves stand open to the garden and a stone
+    // threshold and step lead down to the path.
+    const sz=Math.sign(z),DW=1.19;
+    for(const s of [-1,1]){
+      pcvBox('base',s*3.72,.30,z,4.86,.60,.30);
+      pcvBox('stone',s*3.73,.61,z,4.94,.10,.40);
+      for(const y of [1.03,2.75])pcvBox('iron',s*3.595,y,z,4.81,.075,.10);
+    }
+    pcvBox('iron',0,4.31,z,12,.075,.10);
+    // the mullions over the doorway start at the fanlight's arc
+    for(let x=-5.25;x<=5.25;x+=1.5){const y0=Math.abs(x)<DW?2.90+Math.sqrt(DW*DW-x*x):.65;pcvBox('iron',x,(pcvRoof(x)+y0)/2,z,.075,pcvRoof(x)-y0,.10);}
+    for(const x of [-DW,DW])pcvBox('iron',x,1.97,z,.12,3.94,.15);
     pcvBox('iron',0,2.89,z,2.45,.12,.15);
+    pcvBox('stone',0,-.144,z+sz*.10,2.50,.312,.40);   // threshold, z 9.50-9.90, top 1 cm above the tiles
+    pcvBox('stone',0,-.225,z+sz*.475,2.62,.15,.35);   // the step down, top -0.15, onto the path at -0.30
+    // the leaves: hinged on the posts' inner faces, swung out 100 degrees, so they rest beside the path
+    for(const s of [-1,1]){
+      const hx=s*1.13,hz=z+sz*.085,a=100*PI/180,dx=-s*Math.cos(a),dz=sz*Math.sin(a),ry=Math.atan2(-dz,dx),L=1.12;
+      const P=(u,y)=>[hx+dx*u,y,hz+dz*u];
+      const B=(u,y,w,h,d,m='iron')=>SB.add(boxG(w,h,d),PCV.m[m],mtx(hx+dx*u,y,hz+dz*u,0,ry,0));
+      B(.0325,1.415,.065,2.82,.05);B(L-.0325,1.415,.065,2.82,.05);          // stiles
+      B(L/2,.07,L,.14,.05);B(L/2,.60,L,.06,.05);B(L/2,2.79,L,.07,.05);      // bottom, lock and top rails
+      B(L/2,.35,L-.11,.42,.03);                                             // kick panel
+      B(L/2,1.69,.028,2.13,.035);for(const y of [1.33,2.05])B(L/2,y,L-.12,.028,.035);   // glazing bars
+      for(const w of [-1,1]){const u=L-.075,ox=dz*w*.045*-1,oz=-dx*w*.045*-1;   // lever handles on both faces
+        SB.add(cylG(.011,.011,.12,8).rotateZ(PI/2),PCV.m.bronze,mtx(hx+dx*u+ox,1.04,hz+dz*u+oz,0,ry,0));
+        SB.add(boxG(.035,.11,.012),PCV.m.bronze,mtx(hx+dx*(u+.03)+ox*.75,1.04,hz+dz*(u+.03)+oz*.75,0,ry,0));}
+      PCV.doorGlass=PCV.doorGlass||[];PCV.doorGlass.push([P(.065,.63),P(L-.065,.63),P(L-.065,2.755),P(.065,2.755)]);
+    }
     for(let i=0;i<12;i++){
       const a=i*PI/12,b=(i+1)*PI/12;
       pcvRod('iron',[1.19*Math.cos(a),2.90+1.19*Math.sin(a),z],[1.19*Math.cos(b),2.90+1.19*Math.sin(b),z],.048);
       if(i%2===0)pcvRod('iron',[0,2.90,z],[1.19*Math.cos(a),2.90+1.19*Math.sin(a),z],.022);
     }
-    for(const s of [-1,1])pcvRing('bronze',s*.12,1.05,z-.10*Math.sign(z),.055,.014,0,0);
     for(let i=1;i<16;i++){
       const [x,y]=roofPts[i];pcvRod('iron',[x,4.35,z],[x,y,z],.024);
     }
@@ -217,8 +246,9 @@ function pcvShell(){
     quad([a[0],a[1],z],[a[0],a[1],z+1.6],[b[0],b[1],z+1.6],[b[0],b[1],z],i+j);
   }
   for(const z of [-9.59,9.59])for(let i=0;i<16;i++){
-    const a=roofPts[i],b=roofPts[i+1];quad([a[0],.65,z],[b[0],.65,z],[b[0],b[1],z],[a[0],a[1],z],i);
+    const a=roofPts[i],b=roofPts[i+1],y0=i===7||i===8?2.83:.65;quad([a[0],y0,z],[b[0],y0,z],[b[0],b[1],z],[a[0],a[1],z],i);   // open doorway below the transom
   }
+  for(const [k,q] of (PCV.doorGlass||[]).entries())quad(...q,k*3+1);
   const [cv,g]=kitCv(256,512);g.clearRect(0,0,256,512);
   for(let i=0;i<100;i++){
     const x=pcvRange(0,256),y=pcvRange(0,512),h=pcvRange(8,100),w=pcvRange(.4,1.6);
@@ -472,10 +502,18 @@ function pcvPlants(){
   const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));mesh.name='pcvLeaves';scene.add(mesh);
 }
 function pcvOutside(){
+  // v89: clipped box hedges line the paths, so the walk out past the lamps has an edge at knee height (no bare lawn
+  // up close); broken for the lamp plinths at z 12
+  { const [hc,hg]=kitCv(128,128);hg.fillStyle='#41622f';hg.fillRect(0,0,128,128);
+    for(let i=0;i<900;i++){const x=pcvRange(0,128),y=pcvRange(0,128),r=pcvRange(1,3.2),k=pcvRand();hg.fillStyle=k<.35?'rgba(22,40,18,.6)':k<.75?'rgba(104,140,66,.55)':'rgba(170,190,110,.45)';hg.beginPath();hg.ellipse(x,y,r,r*.7,pcvRange(0,3),0,TAU);hg.fill();}
+    const ht=canvasTex(hc);ht.wrapS=ht.wrapT=THREE.RepeatWrapping;
+    PCV.m.hedge=stdMat('pcvhedge',{color:0xdfe8cc,roughness:.9,envMapIntensity:0,map:ht,tile:.45},{noWet:true,key:'pcvPlain'});
+    for(const sd of [-1,1])for(const x of [-1.47,1.47])for(const [z0,z1] of [[10.45,11.55],[12.45,17.2],[17.4,24.2]]){const L=z1-z0,h=.52+pcvRange(-.03,.03);
+      SB.add(pcvRB(.46,h,L,.09,2),PCV.m.hedge,mtx(x,-.30+h/2,sd*(z0+z1)/2));} }
   // Nonoverlapping ground rectangles: paths occupy actual holes, not depth-offset decals.
   function lawn(x0,z0,x1,z1){const g=new THREE.PlaneGeometry(x1-x0,z1-z0),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,(x0+u.getX(i)*(x1-x0))/5,(-z1+u.getY(i)*(z1-z0))/5);SB.add(g,PCV.m.lawn,mtx((x0+x1)/2,-.30,(z0+z1)/2,-PI/2));}
   lawn(-110,-110,-1.1,110);lawn(1.1,-110,110,110);lawn(-1.1,-110,1.1,-26.7);lawn(-1.1,-9.7,1.1,9.7);lawn(-1.1,26.7,1.1,110);
- for(const side of [-1,1]){const path=new THREE.PlaneGeometry(2.2,17),pu=path.attributes.uv;for(let i=0;i<pu.count;i++)pu.setXY(i,pu.getX(i)*1.5,pu.getY(i)*11);SB.add(path,PCV.m.flags,mtx(0,-.30,side*18.2,-PI/2));for(const x of [-2.1,2.1]){pcvBox('stone',x,.105,side*12,.65,.80,.65);pcvLamp(x,.80,side*12,null);}}
+ for(const side of [-1,1]){const path=new THREE.PlaneGeometry(2.2,17),pu=path.attributes.uv;for(let i=0;i<pu.count;i++)pu.setXY(i,pu.getX(i)*1.5,pu.getY(i)*11);SB.add(path,PCV.m.flags,mtx(0,-.30,side*18.2,-PI/2));for(const x of [-2.1,2.1]){pcvBox('stone',x,-.22,side*12,.72,.16,.72);pcvBox('stone',x,.15,side*12,.52,.58,.52);pcvBox('stone',x,.47,side*12,.66,.08,.66);pcvBox('base',x,.52,side*12,.56,.03,.56);pcvLamp(x,.80,side*12,null);}}
  // Remove pale matte contamination only at cutout boundaries before generating alpha mips.
  function cleanTree(im){const [cv,g]=kitCv(im.width,im.height);g.drawImage(im,0,0);const data=g.getImageData(0,0,im.width,im.height),p=data.data,orig=new Uint8ClampedArray(p),w=im.width,h=im.height;
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;if(!orig[i+3])continue;const lo=Math.min(orig[i],orig[i+1],orig[i+2]),hi=Math.max(orig[i],orig[i+1],orig[i+2]);if(lo<155||hi-lo>70)continue;
@@ -531,7 +569,8 @@ function pcvSound(c,loop){
 }
 function pcvSoundUpdate(t){
   const a=PCV.audio;if(!a)return;const gust=.78+.15*Math.sin(t*.41)+.07*Math.sin(t*1.27);
-  const wet=clamp(ENV.rain,0,1);SND.rainG.gain.setTargetAtTime(.045*wet,t,.3);a.roof.setTargetAtTime(.10*gust*wet,t,.4);a.rain.setTargetAtTime(.13*gust*wet,t,.5);a.wind.setTargetAtTime(.055*gust*wet,t,.7);
+  const wet=clamp(ENV.rain,0,1),out=sstep(9.3,10.6,Math.abs(camera.position.z));   // v89: out on the path the open rain is loud and the glass's drumming falls behind
+  SND.rainG.gain.setTargetAtTime(.045*wet*(1+2.2*out),t,.3);a.roof.setTargetAtTime(.10*gust*wet*(1-.75*out),t,.4);a.rain.setTargetAtTime(.13*gust*wet*(1+.8*out),t,.5);a.wind.setTargetAtTime(.055*gust*wet,t,.7);
   if(PCV.thunder>=0&&ENV.time>=PCV.thunder){PCV.thunder=-1;a.rumble.cancelScheduledValues(t);a.rumble.setValueAtTime(.001,t);a.rumble.linearRampToValueAtTime(.22,t+.55);a.rumble.exponentialRampToValueAtTime(.025,t+3.6);a.rumble.exponentialRampToValueAtTime(.001,t+7);}
 }
 function pcvSpots(){return [
@@ -539,9 +578,10 @@ function pcvSpots(){return [
   {id:'pcv-tea',name:'Tea by the glass',cap:'A wicker settee, an unfinished book and a cup of tea while the storm passes.',p:[-3.25,-4.15],y:1.32,look:[-6.0,1.13,-4.15],seat:true,walk:[-2.20,-3.20],cut:true},
   {id:'pcv-roof',name:'Under the vault',cap:'Look up to see the rain running over the curved iron ribs.',p:[0,0],look:[0,5.9,1.6]},
   {id:'pcv-read',name:'The reading corner',cap:'Warm lantern light and the low roll of distant thunder.',p:[3.25,4.35],y:1.32,look:[6.1,1.13,4.35],seat:true,walk:[2.15,3.38],cut:true},
-  {id:'pcv-doors',name:'The garden doors',cap:'The estate garden disappears into the rain beyond the closed doors.',p:[0,6.5],look:[0,1.9,15]}
+  {id:'pcv-doors',name:'The garden doors',cap:'The doors stand open to the storm. Step down onto the path and into the rain.',p:[0,6.5],look:[0,1.9,15]},
+  {id:'pcv-garden',name:'In the rain',cap:'Out on the garden path, the glasshouse glows through the downpour.',p:[0,16.2],look:[0,3.1,0]}
 ];}
-function pcvPlan(){const [cv,g]=kitCv((PLAN.x1-PLAN.x0)*PLAN.ppm,(PLAN.z1-PLAN.z0)*PLAN.ppm);g.fillStyle='#354940';g.fillRect(0,0,cv.width,cv.height);g.scale(PLAN.ppm,PLAN.ppm);g.translate(-PLAN.x0,-PLAN.z0);g.fillStyle='#b6ac98';g.fillRect(-6,-9.6,12,19.2);g.fillStyle='#4f6550';for(const r of COLL.circ){g.beginPath();g.arc(r.x,r.z,r.r,0,TAU);g.fill();}g.fillStyle='#8c6a49';for(const r of COLL.rect){g.save();g.translate(r.x,r.z);g.rotate(-r.rot);g.fillRect(-r.hw,-r.hd,r.hw*2,r.hd*2);g.restore();}PLAN.img=cv;return cv;}
+function pcvPlan(){const [cv,g]=kitCv((PLAN.x1-PLAN.x0)*PLAN.ppm,(PLAN.z1-PLAN.z0)*PLAN.ppm);g.fillStyle='#354940';g.fillRect(0,0,cv.width,cv.height);g.scale(PLAN.ppm,PLAN.ppm);g.translate(-PLAN.x0,-PLAN.z0);g.fillStyle='#9d927f';for(const sd of [-1,1])g.fillRect(-1.1,sd>0?9.6:-24.6,2.2,15);g.fillStyle='#b6ac98';g.fillRect(-6,-9.6,12,19.2);g.fillStyle='#4f6550';for(const r of COLL.circ){g.beginPath();g.arc(r.x,r.z,r.r,0,TAU);g.fill();}g.fillStyle='#8c6a49';for(const r of COLL.rect){g.save();g.translate(r.x,r.z);g.rotate(-r.rot);g.fillRect(-r.hw,-r.hd,r.hw*2,r.hd*2);g.restore();}PLAN.img=cv;return cv;}
 function pcvStart(){
   setMode('walk');const s=pcvSpots()[0];WALK.x=s.p[0];WALK.z=s.p[1];WALK.y=1.6;[WALK.yaw,WALK.pitch]=yawPitchOf(poseOf(s).q);WALK.seat=null;TOUR.i=0;
   ENV.sunset=null;ENV.hour=20.8;ENV.rate=0;if(typeof uiTime==='function')uiTime();
@@ -550,9 +590,10 @@ defineLoc({
   id: 'conservatory', name: 'The Palm Court', short: 'A Victorian conservatory in a thunderstorm', brand: 'The Palm Court', title: 'The Palm Court · 1895',
   blurb: 'A private Victorian glasshouse during a summer thunderstorm. Wander beneath the soaring ivory ironwork, past palms, ferns and flowers, or settle into a wicker settee with tea as rain runs down the glass and thunder rolls across the estate.',
   lat:51.2,lon:-.6,tz:1,bearing:180,doy:223,startHour:20.8,morningHour:9,weather:'rain',exposure:1,quiet:true,
-  site:{x0:-6.2,z0:-9.8,x1:6.2,z1:9.8},nav:{x0:-6.2,z0:-9.8,res:.10,nx:124,nz:196,R:.24},plan:{x0:-6.5,z0:-10,x1:6.5,z1:10},
-  spotIds: ['pcv-entrance','pcv-tea','pcv-roof','pcv-read','pcv-doors'],
-  surfaceY:()=>0,walkable:(x,z)=>Math.abs(x)<5.74&&Math.abs(z)<9.27,
+  site:{x0:-6.2,z0:-9.8,x1:6.2,z1:9.8},nav:{x0:-6.2,z0:-24.6,res:.10,nx:124,nz:492,R:.24},plan:{x0:-6.5,z0:-24.8,x1:6.5,z1:24.8},
+  spotIds: ['pcv-entrance','pcv-tea','pcv-roof','pcv-read','pcv-doors','pcv-garden'],
+  // v89: out through either pair of garden doors, over the threshold, down the step and along the flagged path
+  surfaceY:(x,z)=>{const a=Math.abs(z);return a<9.9?0:a<10.25?-.15:-.30;},walkable:(x,z)=>(Math.abs(x)<5.74&&Math.abs(z)<9.27)||(Math.abs(x)<.95&&Math.abs(z)<24.3),
   stages:[['Loading photographic materials',4,pcvPhotos],['Polishing the ironwork',5,()=>{genWaterNormal();genWoodFine();genStucco();genFabric();genFoliage();genBark();genLabels();makeMaterials();pcvMat();}],
     ['Raising the glasshouse',9,pcvShell],['Arranging the drawing room',6,pcvFurniture],['Planting the palm court',8,pcvPlants],['Gathering the storm',4,pcvOutside]],
   start:pcvStart,spots:pcvSpots,tourDwell:20,seats:()=>[{id:'main',label:'Tea by the glass',spot:'pcv-tea'},{id:'reading',label:'The reading corner',spot:'pcv-read'}],
@@ -561,7 +602,7 @@ defineLoc({
   groupNames:{string:'Roof lights',lanterns:'Lanterns',barlamps:'Reading lights'},
   music:'none',ambience:'conservatory',soundInit:pcvSound,soundUpdate:pcvSoundUpdate,
   plights:[['pcvTea',4.2,1,.95,0xffca91],['pcvRead',4.2,1,.95,0xffca91],['pcvRidge',10,0,1.85,0xffc184],['pcvWest',5,1,.85,0xffc184],['pcvEast',5,1,.85,0xffc184],['pcvEntry',7,1,1.20,0xffc68b]],
-  envPost:pcvEnv,qaKeys:[['entrance',[0,-7.3]],['centre',[0,0]],['doors',[0,7.55]],['tea',[-2.20,-3.20]],['read',[2.15,3.38]]],
+  envPost:pcvEnv,qaKeys:[['entrance',[0,-7.3]],['centre',[0,0]],['doors',[0,7.55]],['garden',[0,16]],['tea',[-2.20,-3.20]],['read',[2.15,3.38]]],
   qaWalk:[0,-7.3],rainCover:()=>[-6,-9.6,6,9.6,7.5],planImage:pcvPlan,sceneEnv:false,shadowR:12,lightsEl:6,recenterYaw:0,
   timeChips:[['now','As it is'],['afternoon','Stormy afternoon'],['dusk','Storm at dusk'],['night','Midnight storm']],
   timeMap:{afternoon:15.5,dusk:20.8,night:23.5},xrTimes:()=>[['Stormy afternoon',15.5],['Storm at dusk',20.8],['Midnight storm',23.5]]
