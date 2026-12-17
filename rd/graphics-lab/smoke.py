@@ -1,5 +1,6 @@
 """Standalone CPU Blender smoke: Paris-inspired static room, two prelit diffuse states."""
 import bpy, math, sys, pathlib, json, struct
+import numpy as np
 from mathutils import Vector
 out = pathlib.Path(sys.argv[sys.argv.index('--') + 1]).resolve()
 out.mkdir(parents=True, exist_ok=True)
@@ -8,9 +9,9 @@ s=bpy.context.scene
 s.render.engine='CYCLES'
 s.cycles.device='CPU'
 s.cycles.samples=16
-s.cycles.use_denoising=False
+s.cycles.use_denoising=True
 for layer in s.view_layers:
-    layer.cycles.use_denoising=False
+    layer.cycles.use_denoising=True
 s.cycles.max_bounces=4
 s.render.resolution_x=720
 s.render.resolution_y=480
@@ -160,6 +161,7 @@ def bake_group(group):
         l.color=(1,1,1)
     s.cycles.samples=256
     img=bpy.data.images.new('linear_'+group,width=512,height=512,alpha=False,float_buffer=True)
+    img.colorspace_settings.name='Non-Color'
     for m in original:
         nt=m.node_tree
         node=nt.nodes.new('ShaderNodeTexImage');node.image=img
@@ -173,14 +175,16 @@ def bake_group(group):
     rgb=[pixels[i] for i in range(len(pixels)) if i%4!=3]
     assert all(math.isfinite(x) for x in rgb),group
     assert max(rgb)>0,group
-    # Image.save on a float buffer writes scene-linear EXR, without display transform.
-    img.filepath_raw=str(out/(group+'_irradiance.exr'));img.file_format='OPEN_EXR';img.save()
+    # Preserve the exact bake buffer, without Blender image-save colour transforms.
+    # Blender pixels begin at bottom-left; file rows are explicitly top-down.
+    data=np.asarray(pixels,dtype=np.float32).reshape(512,512,4)[::-1,:,:3].copy()
+    np.save(out/(group+'_irradiance.npy'),data,allow_pickle=False)
     for m in original:
         for n in list(m.node_tree.nodes):
             if n.type=='TEX_IMAGE' and n.image==img:m.node_tree.nodes.remove(n)
     return {'min':min(rgb),'max':max(rgb),'mean':sum(rgb)/len(rgb),'samples':256}
 groups={g:bake_group(g) for g in ('sky','lamps')}
-(out/'irradiance.json').write_text(json.dumps({'groups':groups,'pass_filter':['DIRECT','INDIRECT'],'encoding':'scene-linear float EXR; engine scale not calibrated','scope':'two groups on proxy room only; no runtime integration'},indent=2))
+(out/'irradiance.json').write_text(json.dumps({'groups':groups,'pass_filter':['DIRECT','INDIRECT'],'encoding':'raw float32 RGB, top-down rows; independent EXR encoding follows; engine scale not calibrated','scope':'two groups on proxy room only; no runtime integration'},indent=2))
 # Export the same geometry and one embedded atlas per lighting state.
 # Explicitly rewrite glTF material to KHR_materials_unlit; no extra light.
 def unlit_glb(path):
@@ -208,4 +212,4 @@ for state in ('day','night'):
     path=out/(state+'.glb')
     bpy.ops.export_scene.gltf(filepath=str(path),export_format='GLB',use_selection=True)
     unlit_glb(path)
-(out/'blender.json').write_text(json.dumps({'version':bpy.app.version_string,'triangles':tri,'atlas':512,'reference_samples':16,'prelit_bake_samples':128,'irradiance_bake_samples':256,'denoising':False,'kind':'offline diffuse smoke plus isolated light-transfer proof only'},indent=2))
+(out/'blender.json').write_text(json.dumps({'version':bpy.app.version_string,'triangles':tri,'atlas':512,'reference_samples':16,'prelit_bake_samples':128,'irradiance_bake_samples':256,'reference_denoising':True,'kind':'offline diffuse smoke plus isolated light-transfer proof only'},indent=2))

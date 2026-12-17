@@ -34,7 +34,7 @@ def glb(name):
 d,n=glb('day'),glb('night')
 assert d['geometry_sha256']==n['geometry_sha256'],'geometry differs'
 assert hashlib.sha256((p/'day_baked.png').read_bytes()).digest()!=hashlib.sha256((p/'night_baked.png').read_bytes()).digest(),'maps identical'
-r={'blender':json.loads((p/'blender.json').read_text()),'day':d,'night':n,'scope':'Standalone GLB structural checks only. No actual Places render or Quest performance.'}
+r={'blender':json.loads((p/'blender.json').read_text()),'day':d,'night':n,'irradiance':json.loads((p/'irradiance.json').read_text()),'scope':'Standalone GLB structural checks only. No actual Places render or Quest performance.'}
 (p/'report.json').write_text(json.dumps(r,indent=2))
 def image(name,label):
     data=base64.b64encode((p/name).read_bytes()).decode()

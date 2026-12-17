@@ -1,1 +1,1 @@
-Run 2: CPU denoising compatibility, isolated float light-transfer maps, and actual Eiffel cost bound.
+Run 3: pinned Blender + early export test, lossless float32 EXR, independent incremental cost ablations.

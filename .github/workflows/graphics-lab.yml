@@ -17,15 +17,31 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Install CPU Blender
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install pinned official Blender LTS
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends blender
+          set -euo pipefail
+          version=4.2.0
+          archive="blender-$version-linux-x64.tar.xz"
+          base="https://download.blender.org/release/Blender4.2"
+          curl -fL --retry 3 "$base/$archive" -o "/tmp/$archive"
+          curl -fL --retry 3 "$base/blender-$version.sha256" -o /tmp/blender.sha256
+          cd /tmp
+          grep -F "$archive" blender.sha256 | sha256sum -c -
+          tar -xf "$archive"
+          echo "/tmp/blender-$version-linux-x64" >> "$GITHUB_PATH"
+      - name: Preflight Blender and GLB export
+        run: |
           blender --version
+          blender -b -t 4 --python-exit-code 1 --python rd/graphics-lab/preflight.py
+          python -m pip install -q numpy==1.26.4 OpenEXR==3.3.3
       - name: Bake and export prototype
         run: |
           mkdir -p graphics-review
           blender -b -t 4 --python-exit-code 1 --python rd/graphics-lab/smoke.py -- graphics-review
+      - name: Verify float32 EXR round-trip
+        run: python rd/graphics-lab/encode_exr.py graphics-review
       - name: Validate output and build phone gallery
         run: python3 rd/graphics-lab/review.py graphics-review
       - name: Build offline Three.js r128 phone viewer
@@ -42,6 +58,10 @@ jobs:
           if-no-files-found: warn
 
   cost-bound:
+    strategy:
+      fail-fast: false
+      matrix:
+        spot: [ge-living, ge-sofa]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -61,13 +81,11 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p graphics-cost
-          for spot in ge-living ge-sofa; do
-            python rd/graphics-lab/cost_bound.py eiffel "$spot" | tee "graphics-cost/$spot.txt"
-          done
+          python -u rd/graphics-lab/cost_bound.py eiffel "${{ matrix.spot }}" | tee "graphics-cost/${{ matrix.spot }}.txt"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: graphics-lab-cost-bound
+          name: graphics-lab-cost-bound-${{ matrix.spot }}
           path: graphics-cost/
           retention-days: 7
           if-no-files-found: warn
