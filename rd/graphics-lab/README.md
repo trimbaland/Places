@@ -4,7 +4,7 @@ Pilot: La Suite Gustave Eiffel, living-room production method. This is a standal
 ## Phone-first run
 The repository is private. GitHub Actions can consume included minutes or paid minutes if enabled. Confirm allowance/billing first. To start a bounded CPU-only test, create or edit `rd/graphics-lab/RUN.txt` on branch `rd-graphics-lab` (any new text, e.g. run 1) using GitHub's mobile web UI. The push starts **Graphics Lab / Blender smoke**. The workflow is deliberately not triggered by changes to code alone. Branch-only workflow_dispatch may not be available until present on default branch, so use the marker. No Patch credentials, paid GPU, Fal call or secrets are needed. The workflow times out at 15 minutes; private runner usage is not guaranteed free.
 
-Download `graphics-lab-smoke` from the run: open `review.html` in a browser for embedded images and a JSON report; day/night GLBs and baked PNGs are separate in the archive. These are Blender outputs, NOT actual Places renderer screenshots. This is a CPU smoke test. If it fails, inspect log; do not call it ready. The gallery is embedded and requires no network after download.
+Download `graphics-lab-smoke` from the run: open `review.html` in a browser for embedded images and a JSON report; open `viewer.html` for a standalone embedded Three.js r128 model preview with drag-to-look and day/night buttons; day/night GLBs and baked PNGs are separate in the archive. These are Blender outputs, NOT actual Places renderer screenshots. This is a CPU smoke test. If it fails, inspect log; do not call it ready. The gallery and viewer are embedded and require no network after download. Viewer generation uses npm three@0.128.0, but runtime loading on a phone is not yet verified.
 
 ## What the prototype checks
 - Install Blender from Ubuntu packages and record version.
@@ -23,4 +23,4 @@ Download `graphics-lab-smoke` from the run: open `review.html` in a browser for 
 6. Fal is optional for hero props; keep the five free generations until there is a reference and asset budget. For every generated model verify license, mesh/material counts, silhouette, UVs, scale and mobile cost. No paid service without approval.
 
 ## Status
-Infrastructure and a prototype script only. Blender execution, artifact inspection, actual app import, full suite redesign, real GPU timing and visual acceptance are not yet verified. No claim of improved production graphics.
+Infrastructure and a prototype script only. Blender execution, artifact inspection, standalone viewer execution, actual app import, full suite redesign, real GPU timing and visual acceptance are not yet verified. No claim of improved production graphics.

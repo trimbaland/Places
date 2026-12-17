@@ -28,6 +28,11 @@ jobs:
           blender -b -t 4 --python-exit-code 1 --python rd/graphics-lab/smoke.py -- graphics-review
       - name: Validate output and build phone gallery
         run: python3 rd/graphics-lab/review.py graphics-review
+      - name: Build offline Three.js r128 phone viewer
+        run: |
+          mkdir -p /tmp/graphics-three
+          npm install --prefix /tmp/graphics-three --ignore-scripts --no-audit --no-fund three@0.128.0
+          python3 rd/graphics-lab/viewer.py graphics-review /tmp/graphics-three/node_modules/three
       - if: always()
         uses: actions/upload-artifact@v4
         with:
