@@ -1,0 +1,148 @@
+{
+  "source_commit": "3ef47ea698bd96e62ace03d354e4a9889988d6e5",
+  "page": "hall-00",
+  "samples": 128,
+  "method": "24-px nearest own-chart border; isolated OIDN RT with same guides; raw values and acceptance unchanged",
+  "groups": {
+    "sky": {
+      "grain_raw": 0.3067298800728688,
+      "grain_baseline": 0.24334952695957035,
+      "grain_isolated": 0.006225866653840591,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.3185172229708716,
+      "mean_irradiance_baseline": 0.0068719337253723084,
+      "mean_irradiance_isolated": 0.006803171685881256,
+      "seconds": 4.35
+    },
+    "lamps": {
+      "grain_raw": 0.5692757132169047,
+      "grain_baseline": 0.5409960217105406,
+      "grain_isolated": 0.02008700592477825,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.3372421589183073,
+      "mean_irradiance_baseline": 0.002089529601261824,
+      "mean_irradiance_isolated": 0.001933014732510918,
+      "seconds": 3.91
+    },
+    "chandelier": {
+      "grain_raw": 0.18028416191772328,
+      "grain_baseline": 0.09549069463238148,
+      "grain_isolated": 0.02740529535843432,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.41661862116957127,
+      "mean_irradiance_baseline": 0.0015673936349155176,
+      "mean_irradiance_isolated": 0.0015504064593720485,
+      "seconds": 3.65
+    },
+    "sunA": {
+      "grain_raw": 0.48204190589905394,
+      "grain_baseline": 0.3533592519765192,
+      "grain_isolated": 0.007034228589567545,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.3925519639696526,
+      "mean_irradiance_baseline": 0.0003197785946249058,
+      "mean_irradiance_isolated": 0.00030655758561103937,
+      "seconds": 3.91
+    },
+    "sunG": {
+      "grain_raw": 0.07339271903610509,
+      "grain_baseline": 0.0019705121539580215,
+      "grain_isolated": 0.0013458457073215122,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.4742924647772589,
+      "mean_irradiance_baseline": 0.0028298779584622603,
+      "mean_irradiance_isolated": 0.0028243058034534588,
+      "seconds": 3.67
+    },
+    "sunS": {
+      "grain_raw": 0.06036240886786218,
+      "grain_baseline": 0.001790075299483763,
+      "grain_isolated": 0.0013353623844494943,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.4804889869765539,
+      "mean_irradiance_baseline": 0.0038860869451264415,
+      "mean_irradiance_isolated": 0.003885345076851633,
+      "seconds": 3.57
+    },
+    "bed": {
+      "grain_raw": 0.7183470890575385,
+      "grain_baseline": 0.6715499288379152,
+      "grain_isolated": 0.17157705766349557,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.3615716651168102,
+      "mean_irradiance_baseline": 0.00385508430683155,
+      "mean_irradiance_isolated": 0.0035412521662357664,
+      "seconds": 4.16
+    },
+    "bath": {
+      "grain_raw": 0.8717610309743405,
+      "grain_baseline": 0.8581280667921347,
+      "grain_isolated": 0.7655801336388806,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.47455490795954924,
+      "mean_irradiance_baseline": 1.4505433959880677e-05,
+      "mean_irradiance_isolated": 1.2110500614605862e-05,
+      "seconds": 4.13
+    },
+    "terrace": {
+      "grain_raw": 0.7547016250836728,
+      "grain_baseline": 0.7527474637825191,
+      "grain_isolated": 0.13301307373177274,
+      "atlas_pages_processed": 2,
+      "baseline_oidn_fraction": 0.32423084144856384,
+      "mean_irradiance_baseline": 8.566635221221454e-06,
+      "mean_irradiance_isolated": 7.830820031389624e-06,
+      "seconds": 3.6
+    }
+  },
+  "synthetic_fixture": {
+    "method": "synthetic fixture, not actual Places shading",
+    "roi": {
+      "bright": {
+        "truth": 0.5,
+        "noisy": 0.5116895120879317,
+        "isolated": 0.5115105233838161
+      },
+      "4px_contact_strip": {
+        "truth": 0.08,
+        "noisy": 0.07829850713507627,
+        "isolated": 0.08699522198488314
+      },
+      "4px_edge_strip": {
+        "truth": 0.10000000000000002,
+        "noisy": 0.1040378459327952,
+        "isolated": 0.10433031473075971
+      }
+    },
+    "center_profile_truth": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.08000000000000004,
+      0.08000000000000004,
+      0.08000000000000004,
+      0.08000000000000004,
+      0.5,
+      0.5,
+      0.5,
+      0.5
+    ],
+    "center_profile_isolated": [
+      0.5084236636757851,
+      0.500681945681572,
+      0.4967706918716431,
+      0.45569775328040124,
+      0.109002023935318,
+      0.07091813748702407,
+      0.06238108826801181,
+      0.10260750167071819,
+      0.4349615156650543,
+      0.5391762547194958,
+      0.5188219733536243,
+      0.5096158310770988
+    ]
+  },
+  "quality_gate_pass": false,
+  "warning": "Experimental offline result only; real contact shadows/scene leak checks not run. Do not use for runtime."
+}
