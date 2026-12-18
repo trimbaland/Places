@@ -28,22 +28,24 @@ function modelGeo(piece, lod, si) {
   return (MODELS.slots[k] = g);
 }
 // ask for a piece at a world matrix; mats maps slot name -> material. Returns false (build the old one) when off.
-function modelPut(cluster, piece, m, mats) {
+function modelPut(cluster, piece, m, mats) { mats = mats || {};
   if (!MODELS.on) return false; const D = MODELS.data[LOC.id]; if (!D || !D.pieces[piece]) return false;
-  for (const L of D.pieces[piece]) for (const S of L.slots) if (!mats[S.slot]) { MODELS.log.push('no material for ' + piece + '.' + S.slot); return false; }
+  mats = Object.assign({}, mats); for (const L of D.pieces[piece]) for (const S of L.slots) { if (!mats[S.slot] && MATS[S.slot]) mats[S.slot] = MATS[S.slot];   // a slot named after a Places material needs no mapping
+    if (!mats[S.slot]) { MODELS.log.push('no material for ' + piece + '.' + S.slot); return false; } }
   MODELS.put.push({ cluster, piece, m: m.clone(), mats }); return true;
 }
 // after the builders (Merging stage): one mesh per cluster, LOD and material
 function modelsBuild() {
-  MODELS.clusters = []; if (!MODELS.on || !MODELS.put.length) return;
+  modelsUI(); MODELS.clusters = []; if (!MODELS.on || !MODELS.put.length) return;
   const by = new Map();
   for (const P of MODELS.put) { let C = by.get(P.cluster); if (!C) { C = { name: P.cluster, lods: [new Map(), new Map()], box: new THREE.Box3() }; by.set(P.cluster, C); }
     const lods = MODELS.data[LOC.id].pieces[P.piece];
-    lods.forEach((L, li) => L.slots.forEach((S, si) => { const mat = P.mats[S.slot], g = modelGeo(P.piece, li, si).clone(); g.applyMatrix4(P.m);
+    const use = lods.length > 1 ? lods.map((L, li) => [L, li, li]) : [[lods[0], 0, 0], [lods[0], 0, 1]];   // one level only: it stands in for LOD1 too
+    use.forEach(([L, li, slot]) => L.slots.forEach((S, si) => { const mat = P.mats[S.slot], g = modelGeo(P.piece, li, si).clone(); g.applyMatrix4(P.m);
       const t = 1 / ((mat.userData && mat.userData.tile) || 1); if (t !== 1) { const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * t, uv.getY(i) * t); }
       if (mat.vertexColors) { const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(1); g.setAttribute('color', new THREE.BufferAttribute(c, 3)); }
-      if (li === 0) { g.computeBoundingBox(); C.box.union(g.boundingBox); }
-      const M = C.lods[Math.min(li, 1)]; if (!M.has(mat)) M.set(mat, []); M.get(mat).push(g); })); }
+      if (slot === 0) { g.computeBoundingBox(); C.box.union(g.boundingBox); }
+      const M = C.lods[Math.min(slot, 1)]; if (!M.has(mat)) M.set(mat, []); M.get(mat).push(g); })); }
   MERGE_ATTRS.push('uv2');
   try { for (const C of by.values()) {
     C.ctr = C.box.getCenter(new THREE.Vector3()); C.meshes = [[], []]; C.lod = 0;
@@ -68,4 +70,17 @@ function modelsSwitch(on) {
   window.__models = on ? 1 : 0; MODELS.want = on;
   if (typeof XR !== 'undefined' && XR.on && typeof placeSwap === 'function') placeSwap(LOC.id);
   else { try { const u = new URL(location.href); u.searchParams.delete('models'); history.replaceState(null, '', u.toString()); } catch (e) { } location.reload(); }
+}
+// the switch's controls, for any place whose build has a models bundle: a Time-sheet row on the phone and a button added to
+// the place's own row on the headset panel (made here, so places need no code of their own for it)
+function modelsUI() {
+  const has = typeof PLACE_EXTRAS !== 'undefined' && LOC && PLACE_EXTRAS[LOC.id] && PLACE_EXTRAS[LOC.id].models; if (!has || LOC._mdlUI) return; LOC._mdlUI = true;
+  const sh = typeof document !== 'undefined' && document.getElementById('sheetTime');
+  if (sh) { let d = document.getElementById('mdlChips'); if (!d) { const h = document.createElement('h3'); h.textContent = 'Furniture (test)'; h.id = 'mdlHead'; d = document.createElement('div'); d.className = 'chips'; d.id = 'mdlChips';
+      d.innerHTML = '<button data-m="0">Current</button><button data-m="1">New models</button>'; sh.appendChild(h); sh.appendChild(d); }
+    d.querySelectorAll('[data-m]').forEach(b => { b.classList.toggle('on', (b.dataset.m === '1') === MODELS.on); b.onclick = () => { if ((b.dataset.m === '1') !== MODELS.on) modelsSwitch(b.dataset.m === '1'); }; }); }
+  const xo = LOC.xrOptions, xa = LOC.xrOption;
+  LOC.xrOptions = () => (xo ? xo() : []).concat([{ id: 'mdl', label: 'New furniture', on: MODELS.on }]);
+  LOC.xrOption = id => id === 'mdl' ? modelsSwitch(!MODELS.on) : xa && xa(id);
+  if (!LOC.xrOptionsLabel) LOC.xrOptionsLabel = 'Furniture';
 }

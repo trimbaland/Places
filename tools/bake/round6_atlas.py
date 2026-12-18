@@ -132,7 +132,7 @@ def make_contract(source,out,density_multiplier=1.15):
                 if k in seams and (val[0]!=seams[k][0] or max(abs(a-b) for a,b in zip(val[1:],seams[k][1:]))>1e-6):conflicts.add(k)
                 seams[k]=val
     assert corner_count==sum(len(m['receiver_triangles']) for m in d['meshes'])
-    con={'schema':3,'place':'eiffel','source_commit':d['source_commit'],'source_geometry_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'receivers':batches,
+    con={'schema':3,'place':d.get('place','eiffel'),'source_commit':d['source_commit'],'source_geometry_sha256':hashlib.sha256(source.read_bytes()).hexdigest(),'receivers':batches,
        'pages':pages,'receiver_triangles':corner_count,'vertices_with_uv_seams':len(conflicts),'density_multiplier':density_multiplier,
        'attach_policy':'Atomic precheck all original meshes by mesh_name+occurrence, original FNV + world matrix; split by page AND UV corner. Preserve all original attributes, index order and parent transform; unselected triangles remain. UV origin bottom-left; schema3 requires R6 loader, not R5.'}
     (out/'uv2_contract.json').write_text(json.dumps(con,separators=(',',':')))

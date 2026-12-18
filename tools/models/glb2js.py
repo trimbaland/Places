@@ -37,7 +37,7 @@ def read_glb(path):
     for m in j['meshes']:
         assert len(m['primitives']) == 1
         p = m['primitives'][0]; at = p['attributes']
-        pos, nrm, uv, uv2, idx = acc(at['POSITION']), acc(at['NORMAL']), acc(at['TEXCOORD_0']).copy(), acc(at['TEXCOORD_1']).copy(), acc(p['indices'])
+        pos, nrm, uv, uv2, idx = acc(at['POSITION']), acc(at['NORMAL']), acc(at['TEXCOORD_0']).copy(), (acc(at['TEXCOORD_1']).copy() if 'TEXCOORD_1' in at else np.zeros((len(acc(at['POSITION'])), 2), np.float32)), acc(p['indices'])
         uv[:, 1] = 1 - uv[:, 1]; uv2[:, 1] = 1 - uv2[:, 1]
         out.append(dict(slot=j['materials'][p['material']]['name'], pos=pos, nrm=nrm, uv=uv, uv2=uv2, idx=idx))
     return out

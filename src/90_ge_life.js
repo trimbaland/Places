@@ -174,10 +174,6 @@ function geUI() {
   try { GE.tdMode = localStorage.getItem('ge-td') || 'auto'; } catch (e) { GE.tdMode = 'auto'; }
   const sh = document.getElementById('sheetTime'); if (sh && !document.getElementById('geTD')) { const h = document.createElement('h3'); h.textContent = 'Turn-down'; const d = document.createElement('div'); d.className = 'chips'; d.id = 'geTD';
     d.innerHTML = '<button data-td="auto">After dark</button><button data-td="on">Now</button><button data-td="off">Lights up</button>'; sh.appendChild(h); sh.appendChild(d); d.querySelectorAll('[data-td]').forEach(b => { b.onclick = () => geSetTD(b.dataset.td); }); }
-  // R9 round 6: the furniture test (18_models.js): the old pieces or ChatGPT's new sofa, club chairs and curtains
-  if (sh && !document.getElementById('geMdl') && typeof PLACE_EXTRAS !== 'undefined' && PLACE_EXTRAS.eiffel && PLACE_EXTRAS.eiffel.models) { const h = document.createElement('h3'); h.textContent = 'Furniture (test)'; const d = document.createElement('div'); d.className = 'chips'; d.id = 'geMdl';
-    d.innerHTML = '<button data-m="0">Current</button><button data-m="1">New models</button>'; sh.appendChild(h); sh.appendChild(d);
-    d.querySelectorAll('[data-m]').forEach(b => { b.classList.toggle('on', (b.dataset.m === '1') === MODELS.on); b.onclick = () => { if ((b.dataset.m === '1') !== MODELS.on) modelsSwitch(b.dataset.m === '1'); }; }); }
   geTDChips(); }
 // the turn-down: 'auto' (after dark), 'on' (now), 'off' (the lights up all evening); remembered
 function geSetTD(m) { GE.tdMode = m; try { localStorage.setItem('ge-td', m); } catch (e) { } geTDChips(); if (typeof xrPanelDirty === 'function') xrPanelDirty();
@@ -193,6 +189,10 @@ defineLoc({
       { room: 0, o: [5.6, 0, 0.5], u: [0, 0, 1.4], v: [0, 2.78, 0], k: 1, beam: true }, { room: 1, o: [-3.5, 0, 0], u: [1.4, 0, 0], v: [0, 2.78, 0], k: 0.9, beam: true }],
     gamma: 0.45, lo: 0.66, hi: 1.45, ao: 0.28, aoR: 0.3, aoMin: 0.68, beamK: 0.55 },
   site: { x0: -6, z0: -4, x1: 9.5, z1: 8 }, nav: { x0: -5.6, z0: -3.2, res: 0.1, nx: 146, nz: 112, R: 0.24 }, plan: { x0: -6.2, z0: -4.0, x1: 9.6, z1: 8.2 },
+  // the bake profile (tools/bake/round6_export.py; docs/BAKE_AND_MODELS.md): only read by the offline exporter
+  bake: { rooms: () => Object.fromEntries([['salon', GE.L], ['bedroom', GE.B], ['hall', GE.hall], ['foyer', GE.foy], ['bathroom', GE.bath]].map(([k, r]) => [k, { min: [r.x0, 0, r.z0], max: [r.x1, k === 'hall' ? 2.75 : r.H || GE.H, r.z1] }])),
+    door: /^ge(Leaf[SBW][01]|BedDoor|BathDoor|Enf[AB]):/, outside: /^geCity:/, shell: /^ge(Ceil|Plaster|Paint|Silk|Carp[LBHG]|Slab|LimeO|Emper|DmskP|Calac|Cmar)$/, trim: /^ge(Ivory|Corn|GoldM|Gild|Panel|Bead)$/, ceil: 'geCeil',
+    members: { geLampS: ['geLampA', 'geLampB'], geBedL: ['geBedL0', 'geBedR'] }, group: (k, g) => k === 'geBathL' ? 'bath' : ({ 0: 'chandelier', 1: 'lamps', 2: 'terrace', 3: 'bed' })[g] },
   spotIds: ['ge-living', 'ge-terrace', 'ge-corner', 'ge-lounger', 'ge-sofa', 'ge-bed', 'ge-bath'], surfaceY: (x, z) => (z < -0.05 || x > GE.L.x1 + 0.05) ? GE.TY : 0, walkable: (x, z) => geWalk(x, z),
   stages: [['Unpacking the silk and the marquetry', 8, () => geTexLoad()],
     ['Laying the gold leaf', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); geCanvasTex(); geMats(); geMatsO(); physSkyInit(); }],
@@ -211,5 +211,5 @@ defineLoc({
   timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['sparkle', 'The sparkle'], ['night', 'Night']], get timeMap() { return { afternoon: 16.5, golden: SUNSET_H - 0.8, sunset: SUNSET_H, sparkle: 22.0, night: 23.0 }; },
   xrTimes: () => [['Afternoon', 16.5], ['Golden hour', SUNSET_H - 0.8], ['Sunset', SUNSET_H], ['Sparkle', 22.0], ['Night', 23.0]],
   get duskRange() { return [SUNSET_H - 0.4, SUNSET_H + 0.6]; }, duskLabel: 'Replay the sunset',
-  xrOptionsLabel: 'Evening', xrOptions: () => [{ id: 'spark', label: 'Sparkle now', on: GE.sparkT > 0 }, { id: 'td', label: 'Turn-down', on: (GE.td || 0) > 0.5 }].concat(typeof PLACE_EXTRAS !== 'undefined' && PLACE_EXTRAS.eiffel && PLACE_EXTRAS.eiffel.models ? [{ id: 'mdl', label: 'New furniture', on: MODELS.on }] : []), xrOption: id => id === 'mdl' ? modelsSwitch(!MODELS.on) : id === 'td' ? geSetTD((GE.td || 0) > 0.5 ? 'off' : 'on') : geAction('geSparkle')
+  xrOptionsLabel: 'Evening', xrOptions: () => [{ id: 'spark', label: 'Sparkle now', on: GE.sparkT > 0 }, { id: 'td', label: 'Turn-down', on: (GE.td || 0) > 0.5 }], xrOption: id => id === 'td' ? geSetTD((GE.td || 0) > 0.5 ? 'off' : 'on') : geAction('geSparkle')
 });

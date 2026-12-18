@@ -177,7 +177,7 @@ def encode(source,bd,validate_only=False,allow_invalid=False,room=None,use_oidn=
             maps.append(item);bytes_+=item['bytes'];print(id,g,item,flush=True)
         all_pages.append({'id':id,'room':pg['room'],'size':pg['size'],'groups':maps})
     completeness=sum(len(p['groups']) for p in all_pages)==len(expected);passed&=completeness
-    manifest={'schema':3,'place':'eiffel','source_commit':con['source_commit'],'source_geometry_sha256':con['source_geometry_sha256'],'enc':{'kind':'rgbm-sqrt','color_space':'linear','mipmaps':False},
+    manifest={'schema':3,'place':con.get('place','eiffel'),'source_commit':con['source_commit'],'source_geometry_sha256':con['source_geometry_sha256'],'enc':{'kind':'rgbm-sqrt','color_space':'linear','mipmaps':False},
       'room_scope':room or 'suite','pages':all_pages,'uv_gate_pass':report['uv_gate_pass'],'encode_gate_pass':bool(passed),'complete_for_scope':completeness,'complete_suite':completeness and not room,'webp_bytes':bytes_,'gpu_rgba8_bytes':sum(p['size']**2*4*len(p['groups']) for p in all_pages),
       'warning':'Offline manifest only. Uncalibrated, unreviewed, not compatible with R5 runtime. Grain metric is not a contact-shadow or leak test. Bilinear error is sampled only inside individual charts.'}
     (bd/'encode_report.json').write_text(json.dumps(manifest,indent=2));return passed
