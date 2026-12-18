@@ -50,7 +50,7 @@ with sync_playwright() as p:
         errs = []
         pg = b.new_context(viewport={'width': 480, 'height': 480}).new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:300]))
         pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
-        pg.goto('file://' + os.environ.get('HTML', ROOT + '/dist/bar-da-praia.html') + '?qa#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
+        pg.goto('file://' + os.environ.get('HTML', ROOT + '/dist/bar-da-praia.html') + '?qa' + os.environ.get('QS', '') + '#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
         e = pg.evaluate('window.__qaError || null')
         if e: print(place, 'BOOT ERROR', e[:300], flush=True); pg.close(); continue
         print(json.dumps(pg.evaluate(JS, {'n': FR, 'diag': []})), flush=True)

@@ -1,0 +1,242 @@
+{
+ "renderer": "SwiftShader, one eye 960x960 at 90 deg, standard quality, uLite 1 (tools/budget.py settings); CPU timing, not the Quest GPU",
+ "views": [
+  {
+   "mode": "flag off",
+   "spot": "ge-living",
+   "hour": 16,
+   "runs": [
+    [
+     "base",
+     2379.399999999907
+    ],
+    [
+     "base",
+     2358
+    ]
+   ],
+   "tris": 534576,
+   "calls": 179,
+   "programs": 194
+  },
+  {
+   "mode": "flag off",
+   "spot": "ge-sofa",
+   "hour": 16,
+   "runs": [
+    [
+     "base",
+     2233.2999999998137
+    ],
+    [
+     "base",
+     2212.600000000093
+    ]
+   ],
+   "tris": 534730,
+   "calls": 184,
+   "programs": 194
+  },
+  {
+   "mode": "flag off",
+   "spot": "ge-living",
+   "hour": 23,
+   "runs": [
+    [
+     "base",
+     2365.600000000093
+    ],
+    [
+     "base",
+     2377.4000000001397
+    ]
+   ],
+   "tris": 534872,
+   "calls": 184,
+   "programs": 194
+  },
+  {
+   "mode": "flag off",
+   "spot": "ge-sofa",
+   "hour": 23,
+   "runs": [
+    [
+     "base",
+     2261.399999999907
+    ],
+    [
+     "base",
+     2241.600000000093
+    ]
+   ],
+   "tris": 535026,
+   "calls": 189,
+   "programs": 194
+  },
+  {
+   "mode": "?bake=1",
+   "spot": "ge-living",
+   "hour": 16,
+   "runs": [
+    [
+     "A",
+     2383.8000000000466
+    ],
+    [
+     "B",
+     2377.100000000093
+    ],
+    [
+     "A",
+     2382.5
+    ],
+    [
+     "B",
+     2357.0999999998603
+    ],
+    [
+     "A",
+     2385.1999999999534
+    ]
+   ],
+   "tris": 534972,
+   "calls": 180,
+   "programs": 198,
+   "receiverShare": 0.33361111111111114,
+   "bake": {
+    "status": "on: 30 receiver triangles in 2 batches, 5 maps 512px (r9-5.674c25)",
+    "size": 512,
+    "groups": 5,
+    "gpuBytes": 5242880
+   },
+   "A_mean": 2383.8333333333335,
+   "B_mean": 2367.0999999999767,
+   "change_pct": -0.7019506397269115,
+   "A_drift_pct": 0.05872975920409029
+  },
+  {
+   "mode": "?bake=1",
+   "spot": "ge-sofa",
+   "hour": 16,
+   "runs": [
+    [
+     "A",
+     2271.899999999907
+    ],
+    [
+     "B",
+     2247.2999999998137
+    ],
+    [
+     "A",
+     2258.9000000001397
+    ],
+    [
+     "B",
+     2241
+    ],
+    [
+     "A",
+     2273.3000000000466
+    ]
+   ],
+   "tris": 535126,
+   "calls": 185,
+   "programs": 199,
+   "receiverShare": 0.3115277777777778,
+   "bake": {
+    "status": "on: 30 receiver triangles in 2 batches, 5 maps 512px (r9-5.674c25)",
+    "size": 512,
+    "groups": 5,
+    "gpuBytes": 5242880
+   },
+   "A_mean": 2268.033333333364,
+   "B_mean": 2244.149999999907,
+   "change_pct": -1.0530415484835798,
+   "A_drift_pct": 0.06162243057088457
+  },
+  {
+   "mode": "?bake=1",
+   "spot": "ge-living",
+   "hour": 23,
+   "runs": [
+    [
+     "A",
+     2419.3000000000466
+    ],
+    [
+     "B",
+     2401.5999999998603
+    ],
+    [
+     "A",
+     2413.7999999998137
+    ],
+    [
+     "B",
+     2389.100000000093
+    ],
+    [
+     "A",
+     2386
+    ]
+   ],
+   "tris": 535268,
+   "calls": 185,
+   "programs": 199,
+   "receiverShare": 0.3337673611111111,
+   "bake": {
+    "status": "on: 30 receiver triangles in 2 batches, 5 maps 512px (r9-5.674c25)",
+    "size": 512,
+    "groups": 5,
+    "gpuBytes": 5242880
+   },
+   "A_mean": 2406.36666666662,
+   "B_mean": 2395.3499999999767,
+   "change_pct": -0.45781330082600435,
+   "A_drift_pct": -1.3764311991090739
+  },
+  {
+   "mode": "?bake=1",
+   "spot": "ge-sofa",
+   "hour": 23,
+   "runs": [
+    [
+     "A",
+     2261.100000000093
+    ],
+    [
+     "B",
+     2253.1999999999534
+    ],
+    [
+     "A",
+     2254.899999999907
+    ],
+    [
+     "B",
+     2250.0999999998603
+    ],
+    [
+     "A",
+     2281.8000000000466
+    ]
+   ],
+   "tris": 535422,
+   "calls": 190,
+   "programs": 199,
+   "receiverShare": 0.3116319444444444,
+   "bake": {
+    "status": "on: 30 receiver triangles in 2 batches, 5 maps 512px (r9-5.674c25)",
+    "size": 512,
+    "groups": 5,
+    "gpuBytes": 5242880
+   },
+   "A_mean": 2265.933333333349,
+   "B_mean": 2251.649999999907,
+   "change_pct": -0.6303509959152298,
+   "A_drift_pct": 0.9154836141680001
+  }
+ ],
+ "errors": []
+}

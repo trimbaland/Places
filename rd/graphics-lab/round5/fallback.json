@@ -1,0 +1,35 @@
+{
+ "as built": {
+  "status": "on: 30 receiver triangles in 2 batches, 5 maps 512px (r9-5.d74f46)",
+  "log": [],
+  "baked": 2,
+  "paintIndex": 90,
+  "console": [
+   "info: [bake] on: 30 receiver triangles in 2 batches, 5 maps 512px (r9-5.d74f46)"
+  ]
+ },
+ "geometry changed": {
+  "status": "fallback: static:geCarpL positions differ (9c5a3d55 here, 0c5a3d55 baked)",
+  "log": [
+   "fallback: static:geCarpL positions differ (9c5a3d55 here, 0c5a3d55 baked)"
+  ],
+  "baked": 0,
+  "paintIndex": 174,
+  "console": [
+   "warning: [bake] fallback: static:geCarpL positions differ (9c5a3d55 here, 0c5a3d55 baked) (the place keeps its own lighting)"
+  ]
+ },
+ "bundle missing": {
+  "status": "fallback: no baked data for eiffel",
+  "log": [
+   "bake data did not load for eiffel",
+   "fallback: no baked data for eiffel"
+  ],
+  "baked": 0,
+  "paintIndex": 174,
+  "console": [
+   "warning: [bake] fallback: no baked data for eiffel (the place keeps its own lighting)"
+  ]
+ },
+ "pass": true
+}

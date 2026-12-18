@@ -4,7 +4,8 @@
 #    same function the runtime uses (bakeFnv in 18_bake.js), so the runtime can refuse a map baked for other geometry;
 #  - context materials carry their real albedo: colour x the mean of their colour map (linear) x their vertex colours' mean,
 #    instead of the flat material colour (the silk, carpet and marble were all being baked as white-ish greys);
-#  - the attribute list of each receiver batch is recorded (the runtime split must keep all of them).
+#  - the attribute list of each receiver batch is recorded (the runtime split must keep all of them);
+#  - lamp shades are kept in the context, marked translucent (round 4 left them out, so each bulb lit the wall behind it bare).
 # usage: python3 tools/bake/export_receivers.py OUTDIR   (needs a built dist/)
 import pathlib, sys, json, hashlib, base64, os
 from playwright.sync_api import sync_playwright
@@ -12,9 +13,11 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 JS = r"""()=>{
 scene.updateMatrixWorld(true);
-const bounds={min:[-.6,-.4,-.55],max:[6.2,3.45,7.45]}, room={min:[-.025,-.01,-.025],max:[5.625,3.075,7.025]};
+// context: the whole suite and the terrace round it. Round 4's box stopped 0.45 m past the living room, so the foyer and the hall
+// beyond its doorways were open to the sky in the bake: a light leak that blew out the north wall by the foyer.
+const bounds={min:[-6.0,-0.5,-3.6],max:[9.3,3.6,9.3]}, room={min:[-.025,-.01,-.025],max:[5.625,3.075,7.025]};
 const eligible=new Set(['gePaint','geCarpL','geCarpG']);
-const exclude=/Mirror|Glass|Voile|Flame|Ember|Tv|Bulb|Crys|LitWin|Shade|Wax|Leaf|Flower/i;
+const exclude=/Mirror|Glass|Voile|Flame|Ember|Tv|Bulb|Crys|LitWin|Shade|Wax|Leaf|Flower/i, shadeRe=/Shade/;   // lamp shades: kept as translucent occluders (round 5)
 const enc=(a)=>{const b=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s);};
 const texMean=(t)=>{ try{ const im=t&&t.image; if(!im||!im.width) return null; const c=document.createElement('canvas'); c.width=c.height=32; const g=c.getContext('2d'); g.drawImage(im,0,0,32,32); const d=g.getImageData(0,0,32,32).data; let r=0,gg=0,b=0,n=0; const L=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);}; for(let i=0;i<d.length;i+=4){ if(d[i+3]<128) continue; r+=L(d[i]);gg+=L(d[i+1]);b+=L(d[i+2]);n++; } return n?[r/n,gg/n,b/n]:null; }catch(e){ return null; } };
 const data=[],skip=[];let count=0;
@@ -22,7 +25,8 @@ const q=new THREE.Vector3();
 scene.traverse(o=>{
  if(!o.isMesh||!o.name.startsWith('static:')||!o.visible||!o.geometry||!o.material||Array.isArray(o.material))return;
  const g=o.geometry,m=o.material,a=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
- if(!a||!n||!uv||m.transparent||m.alphaTest>0||exclude.test(m.name)||!m.isMeshStandardMaterial){skip.push(o.name);return;}
+ const shade=shadeRe.test(m.name)&&m.isMeshStandardMaterial;
+ if(!a||!n||!uv||(!shade&&(m.transparent||m.alphaTest>0||exclude.test(m.name)||!m.isMeshStandardMaterial))){skip.push(o.name);return;}
  const p=new Float32Array(a.count*3), normals=new Float32Array(a.count*3);
  const nm=new THREE.Matrix3().getNormalMatrix(o.matrixWorld);
  for(let i=0;i<a.count;i++){q.fromBufferAttribute(a,i).applyMatrix4(o.matrixWorld).toArray(p,i*3);q.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(normals,i*3);}
@@ -37,10 +41,14 @@ scene.traverse(o=>{
  if(!ctx.length)return;count+=ctx.length;
  let alb=m.color.toArray(); const tm=texMean(m.map); if(tm) alb=alb.map((v,i)=>v*tm[i]);
  if(m.vertexColors&&g.attributes.color){ const c=g.attributes.color; let s=[0,0,0]; for(let i=0;i<c.count;i++){s[0]+=c.getX(i);s[1]+=c.getY(i);s[2]+=c.getZ(i);} alb=alb.map((v,i)=>v*s[i]/c.count); }
- data.push({name:o.name,material:m.name,color:m.color.toArray(),albedo:alb,map_mean:tm,roughness:m.roughness,metalness:m.metalness,source_vertex_count:a.count,source_index_count:ix.length,indexed:!!g.index,attributes:Object.keys(g.attributes),
+ data.push({name:o.name,material:m.name,translucent:shade,color:m.color.toArray(),albedo:alb,map_mean:tm,roughness:m.roughness,metalness:m.metalness,source_vertex_count:a.count,source_index_count:ix.length,indexed:!!g.index,attributes:Object.keys(g.attributes),
   fnv:bakeGeoHash(g),positions:enc(p),normals:enc(normals),indices:enc(ix),uv0:enc(Float32Array.from(uv.array)),context_triangles:ctx,receiver_triangles:recv});
 });
-const lights=PLIGHTS.map(p=>({key:p.k,group:p.grp,position:p.L.getWorldPosition(new THREE.Vector3()).toArray(),range:p.L.distance,decay:p.L.decay,mult:p.mult}));
+// v84 merged lights: one engine light stands for several lamps at their middle. The bake puts the light in each real lamp
+// (inside its shade) instead: the merged position is in mid-air between them (the sofa light hung 0.45 m in front of the wall).
+const MEMBERS={geLampS:['geLampA','geLampB'],geBedL:['geBedL0','geBedR']};
+const lights=PLIGHTS.map(p=>({key:p.k,group:p.grp,position:p.L.getWorldPosition(new THREE.Vector3()).toArray(),range:p.L.distance,decay:p.L.decay,mult:p.mult,
+  bake_at:(MEMBERS[p.k]||[]).filter(k=>PL[k]).map(k=>PL[k].slice())}));
 const extra=[]; scene.traverse(o=>{ if(o.isPointLight&&!PLIGHTS.some(p=>p.L===o)) extra.push({position:o.getWorldPosition(new THREE.Vector3()).toArray(),range:o.distance,decay:o.decay,intensity:o.intensity,role:o===GE.dayL?'dayL':o===GE.dayB?'dayB':'other'}); });
 return {schema:2,place:'eiffel',build:document.title,coordinate_system:'Three.js world metres, Y-up, right handed; arrays little endian',bounds,room,context_triangles:count,meshes:data,excluded:skip,lights,other_point_lights:extra,room_windows:LOC.rooms,scope:'Actual static batches from this build; albedo = colour x colour-map mean x vertex-colour mean (linear)'};
 }"""

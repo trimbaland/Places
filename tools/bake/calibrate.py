@@ -4,11 +4,23 @@
 # gain formula at k = 1. The least-squares ratio is the group's calibration factor. Sky: two runtime terms (the hemisphere light
 # and the daylight fill lights) fitted jointly over several hours. Also measured: how much of the engine's indirect light by day
 # comes from the sun (the bake has no sun yet). Writes calib.json and atlas-space comparison images.
-# usage: python3 tools/bake/calibrate.py OUTDIR      (needs a build with the bake data, tools/bake/encode.py)
+# Means are matched on the walls (gePaint): they are the most visible receivers and they meet the engine-lit mouldings, beads and
+# cornice, so a level difference there shows as a seam; the floor's resulting ratio is reported.
+# usage: python3 tools/bake/calibrate.py OUTDIR BAKEDIR      (needs a build with the bake data, tools/bake/encode.py)
 import sys, json, base64, pathlib, numpy as np
 from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).parent)); from harness import boot
-out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
+out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True); con = json.loads((pathlib.Path(sys.argv[2]) / 'uv2_contract.json').read_text())
+def chart_mask(n, batch):
+    cov = np.zeros((n, n), bool)
+    for e in con['corners']:
+        if e['batch'] != batch: continue
+        t = np.array(e['uv2_corners'], np.float64) * n; t[:, 1] = n - t[:, 1]
+        lo = np.maximum(np.floor(t.min(0)).astype(int), 0); hi = np.minimum(np.ceil(t.max(0)).astype(int), n)
+        x, y = np.meshgrid(np.arange(lo[0], hi[0]) + .5, np.arange(lo[1], hi[1]) + .5); a, b, c = t; v = b - a; w = c - a; det = v[0] * w[1] - v[1] * w[0]
+        xx = x - a[0]; yy = y - a[1]; ss = (xx * w[1] - yy * w[0]) / det; zz = (v[0] * yy - v[1] * xx) / det
+        cov[lo[1]:hi[1], lo[0]:hi[0]] |= (ss > -1e-3) & (zz > -1e-3) & (ss + zz < 1 + 1e-3)
+    return cov
 SKY_HOURS = [12.0, 16.5, 19.5, 20.9, 21.6, 22.2, 23.0]; LAMP_HOUR = 23.0
 JS = r"""
 window.__cal = {
@@ -30,6 +42,7 @@ window.__cal = {
     v.multiplyScalar(G.scale); return [v.x, v.y, v.z]; },
   run(gid, hour, comps, keepSun) {
     __qa.view({ spot: 'ge-living', hour }); window.__bkHold = 1; BAKE.U.uBk.value = 1;
+    BAKE.meshes.forEach(m => { const M = m.userData.bkMats; M.bake.userData.bkK.value.fill(1); if (M.dyn) M.dyn.userData.bkK.value.fill(1); });   // per-class factors at 1: measured here
     const S = this.save(); this.iso(gid, keepSun); const r = { eng: bakeProbe('engine'), hemi: [hemi.color.r * hemi.intensity, hemi.color.g * hemi.intensity, hemi.color.b * hemi.intensity], bake: {}, gains: {} };
     for (const c of comps) { r.gains[c] = this.gain(gid, c); r.bake[c] = bakeProbe('bake'); }
     this.restore(S); sceneEnvUpdate(true); window.__bkHold = 0; return r; } };
@@ -60,7 +73,8 @@ mask = None
 # finds occluded (under the sofa, behind the commode) are left out of the means: the engine lights them, nobody sees them.
 for h, r in sky:
     E = arr(r['eng'], n); m = E[..., 3] > 0.5; mask = m if mask is None else mask & m
-Rh0 = arr(sky[1][1]['bake']['h'], n)[..., :3] @ lumW; vis = mask & (Rh0 > 0.15 * np.median(Rh0[mask]))
+Rh0 = arr(sky[1][1]['bake']['h'], n)[..., :3] @ lumW; lit = mask & (Rh0 > 0.15 * np.median(Rh0[mask]))
+WALL, FLOOR = chart_mask(n, 'static:gePaint'), chart_mask(n, 'static:geCarpL'); vis = lit & WALL; flo = lit & FLOOR
 # per channel, so the bake keeps the engine's colour balance by day (the engine's room capture warms the sky light with the carpet's
 # bounce; the bake has that bounce too, but its sky term is tinted by the hemisphere colour, which is bluer)
 A, Bc = [], []
@@ -80,7 +94,8 @@ for h, r in sky:
     q = (E @ lumW)[vis] / np.maximum((B @ lumW)[vis], 1e-9)
     skyrep.append({'hour': h, 'engine_mean': float((E @ lumW)[vis].mean()), 'bake_mean': float((B @ lumW)[vis].mean()), 'mean_ratio': float((E @ lumW)[vis].mean() / max((B @ lumW)[vis].mean(), 1e-9)),
                    'texel_ratio_p10': float(np.percentile(q, 10)), 'texel_ratio_p50': float(np.median(q)), 'texel_ratio_p90': float(np.percentile(q, 90)),
-                   'engine_rgb_mean': E[vis].mean(0).round(5).tolist(), 'bake_rgb_mean': B[vis].mean(0).round(5).tolist()})
+                   'engine_rgb_mean': E[vis].mean(0).round(5).tolist(), 'bake_rgb_mean': B[vis].mean(0).round(5).tolist(),
+                   'floor_mean_ratio': float((E @ lumW)[flo].mean() / max((B @ lumW)[flo].mean(), 1e-9))})
     if h in (16.5, 21.6, 23.0):
         ex = 0.6 / max(np.percentile((E @ lumW)[mask], 90), 1e-6); img = np.concatenate([tm(E, ex), tm(B, ex)], 1); Image.fromarray(img).save(out / f'atlas_sky_{h}.png')
 res['groups']['sky'] = {'k': 1.0, 'a': a.round(5).tolist(), 'b': b.round(5).tolist(), 'hours': skyrep}
@@ -91,16 +106,24 @@ for h, r in sun.items():
 ks = {}
 for g, r in lamp.items():
     E = arr(r['eng'], n)[..., :3]; R = arr(r['bake']['l'], n)[..., :3]; e = (E @ lumW)[mask]; rr = (R @ lumW)[mask]
-    lit = rr > 0.15 * np.median(rr[rr > 0]) if (rr > 0).any() else rr >= 0
+    rrF = (R @ lumW); litF = (rrF > 0.15 * np.median(rrF[mask & (rrF > 0)])) if (rrF[mask] > 0).any() else mask
+    W2 = (WALL & litF)[mask]; F2 = (FLOOR & litF)[mask]; lit = W2
     k = float(e[lit].mean() / max(rr[lit].mean(), 1e-12)); ks[g] = k
     q = e / np.maximum(k * rr, 1e-9); sig = lit & (e > 0.02 * max(e.max(), 1e-9))
-    res['groups'][g] = {'k_fit': k, 'engine_mean': float(e.mean()), 'bake_mean_at_k1': float(rr.mean()), 'gain_at_k1': r['gains']['l'],
+    res['groups'][g] = {'k_fit': k, 'floor_ratio_at_k': float(e[F2].mean() / max(k * rr[F2].mean(), 1e-12)) if F2.any() else None, 'engine_mean': float(e.mean()), 'bake_mean_at_k1': float(rr.mean()), 'gain_at_k1': r['gains']['l'],
                         'ratio_p10': float(np.percentile(q[sig], 10)) if sig.any() else None, 'ratio_p50': float(np.median(q[sig])) if sig.any() else None, 'ratio_p90': float(np.percentile(q[sig], 90)) if sig.any() else None}
     ex = 0.6 / max(np.percentile(e, 90), 1e-6); Image.fromarray(np.concatenate([tm(E, ex), tm(k * R, ex)], 1)).save(out / f'atlas_{g}.png')
 inroom = [ks[g] for g in ('chandelier', 'lamps') if g in ks]; kin = float(np.exp(np.mean(np.log(inroom)))) if inroom else 1.0
 for g in ks:
     res['groups'][g]['k'] = ks[g] if g in ('chandelier', 'lamps') else kin
     res['groups'][g]['k_rule'] = 'own fit (light in the room)' if g in ('chandelier', 'lamps') else 'geometric mean of the in-room fits (the engine light is outside the room: it reaches it only through the doors, or through the walls, which the engine does not occlude)'
+# per receiver class: the walls set each group's level (above); the floor keeps the engine's own floor-to-wall balance through a
+# factor of its own per group (the bake's floor near the French doors came out 2-2.6x the engine's at the walls' level, and
+# blew out in the A/B close-ups). Not physical: it keeps the look the exposure system and Ollie's earlier rounds were tuned on.
+fr = [h['floor_mean_ratio'] for h in skyrep]
+res['batch_k'] = {'static:gePaint': {g: 1.0 for g in ['sky'] + list(ks)}, 'static:geCarpL': {'sky': float(np.exp(np.mean(np.log(fr))))}}
+for g in ks:
+    f = res['groups'][g].get('floor_ratio_at_k'); res['batch_k']['static:geCarpL'][g] = float(f) if (f and g in ('chandelier', 'lamps')) else 1.0
 res['summary'] = 'sky a=%s b=%s; lamps k: %s' % (np.round(a, 3).tolist(), np.round(b, 3).tolist(), ', '.join('%s %.3f' % (g, res['groups'][g]['k']) for g in ks))
-res['status'] = status; res['texels'] = int(mask.sum()); res['texels_in_means'] = int(vis.sum())
+res['status'] = status; res['texels'] = int(mask.sum()); res['wall_texels_in_means'] = int(vis.sum()); res['floor_texels'] = int(flo.sum())
 (out / 'calib.json').write_text(json.dumps(res, indent=1)); print(json.dumps(res, indent=1)); print('\n'.join(e for e in errs if 'map' not in e and 'ReadPixels' not in e)[:2000])

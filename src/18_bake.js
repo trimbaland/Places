@@ -72,34 +72,37 @@ function bakeSplit(o, R) {
   ng.setAttribute('uv2b', new THREE.BufferAttribute(new Float32Array(vuv), 2)); ng.setIndex(new THREE.BufferAttribute(new (vsrc.length > 65535 ? Uint32Array : Uint16Array)(idx), 1));
   ng.computeBoundingSphere(); ng.computeBoundingBox();
   g.setIndex(new THREE.BufferAttribute(new IA(keep), 1)); g.computeBoundingSphere();
-  const m = bakeMat(o.material), mesh = new THREE.Mesh(ng, m);
+  // three materials per receiver mesh: the production one (baked light compiled in), the source batch's own material (the engine's
+  // lighting, drawn while the maps decode and for A/B: window.__bkOff) and the probe's switchable variant (made when calibrating)
+  const m = bakeMat(o.material, true, R.k), mesh = new THREE.Mesh(ng, m);
+  mesh.userData.bkMats = { bake: m, src: o.material };
   mesh.name = o.name + ':baked'; mesh.castShadow = o.castShadow; mesh.receiveShadow = o.receiveShadow; mesh.renderOrder = o.renderOrder; mesh.layers.mask = o.layers.mask; mesh.frustumCulled = o.frustumCulled;
-  mesh.userData = Object.assign({}, o.userData, { baked: true }); mesh.matrixAutoUpdate = o.matrixAutoUpdate; mesh.position.copy(o.position); mesh.quaternion.copy(o.quaternion); mesh.scale.copy(o.scale); mesh.updateMatrix();
+  mesh.userData = Object.assign({}, o.userData, { baked: true, bkMats: mesh.userData.bkMats }); mesh.matrixAutoUpdate = o.matrixAutoUpdate; mesh.position.copy(o.position); mesh.quaternion.copy(o.quaternion); mesh.scale.copy(o.scale); mesh.updateMatrix();
   (o.parent || scene).add(mesh); mesh.updateMatrixWorld(true);
   mesh.userData.bakeSrc = o; return mesh;
 }
-function bakeMat(m0) {
-  const m = m0.clone(); m.name = m0.name; m.userData = Object.assign({}, m0.userData, { baked: true }); m.customDepthMaterial = m0.customDepthMaterial;
+function bakeMat(m0, stat, K) {
+  const m = m0.clone(); m.userData.bkK = { value: (K || [1, 1, 1, 1, 1]).concat([1, 1, 1, 1, 1]).slice(0, 5) };   // this receiver class's own factor per group (calibration) m.name = m0.name; m.userData = Object.assign({}, m0.userData, { baked: true, bkK: m.userData.bkK }); m.customDepthMaterial = m0.customDepthMaterial;
   const ob = m0.onBeforeCompile, ck = m0.customProgramCacheKey;
-  m.onBeforeCompile = (sh, r) => { if (ob) ob.call(m0, sh, r); bakePatch(sh); };
-  m.customProgramCacheKey = () => (ck ? ck.call(m0) : '') + 'K';
+  m.onBeforeCompile = (sh, r) => { if (ob) ob.call(m0, sh, r); bakePatch(sh, stat); sh.uniforms.uBkK = m.userData.bkK; };
+  m.customProgramCacheKey = () => (ck ? ck.call(m0) : '') + (stat ? 'KS' : 'K');
   return m;
 }
 const GLSL_BAKE_PARS = `
-uniform float uBk; uniform float uBkProbe; uniform float uBkUV; uniform float uBkR; uniform float uBkPL[16]; uniform vec3 uBkG[5];
+uniform float uBk; uniform float uBkProbe; uniform float uBkUV; uniform float uBkR; uniform float uBkPL[16]; uniform vec3 uBkG[5]; uniform float uBkK[5];
 uniform sampler2D tBk0; uniform sampler2D tBk1; uniform sampler2D tBk2; uniform sampler2D tBk3; uniform sampler2D tBk4;
 varying vec2 vBkUv;
 // RGBM on the square root: s = rgb * m * Rs, E = s^2 (the scale of each map is folded into uBkG)
 vec3 bkDec(vec4 c) { vec3 s = c.rgb * c.a * uBkR; return s * s; }
 vec3 bkIrr(vec2 uv) {
-  vec3 e = uBkG[0] * bkDec(texture2D(tBk0, uv));
-  if (uBkG[1].x + uBkG[1].y + uBkG[1].z > 0.0) e += uBkG[1] * bkDec(texture2D(tBk1, uv));   // uniform tests: a group that is off isn't read
-  if (uBkG[2].x + uBkG[2].y + uBkG[2].z > 0.0) e += uBkG[2] * bkDec(texture2D(tBk2, uv));
-  if (uBkG[3].x + uBkG[3].y + uBkG[3].z > 0.0) e += uBkG[3] * bkDec(texture2D(tBk3, uv));
-  if (uBkG[4].x + uBkG[4].y + uBkG[4].z > 0.0) e += uBkG[4] * bkDec(texture2D(tBk4, uv));
+  vec3 e = uBkG[0] * uBkK[0] * bkDec(texture2D(tBk0, uv));
+  if (uBkG[1].x + uBkG[1].y + uBkG[1].z > 0.0) e += uBkG[1] * uBkK[1] * bkDec(texture2D(tBk1, uv));   // uniform tests: a group that is off isn't read
+  if (uBkG[2].x + uBkG[2].y + uBkG[2].z > 0.0) e += uBkG[2] * uBkK[2] * bkDec(texture2D(tBk2, uv));
+  if (uBkG[3].x + uBkG[3].y + uBkG[3].z > 0.0) e += uBkG[3] * uBkK[3] * bkDec(texture2D(tBk3, uv));
+  if (uBkG[4].x + uBkG[4].y + uBkG[4].z > 0.0) e += uBkG[4] * uBkK[4] * bkDec(texture2D(tBk4, uv));
   return e; }
 `;
-function bakePatch(sh) {
+function bakePatch(sh, stat) {
   const U = BAKE.U; for (const k in U) sh.uniforms[k] = U[k];
   let vs = sh.vertexShader;
   vs = 'attribute vec2 uv2b; varying vec2 vBkUv; uniform float uBkUV;\n' + vs.replace('#include <project_vertex>', '#include <project_vertex>\nvBkUv = uv2b;\nif (uBkUV > 0.5) gl_Position = vec4(uv2b * 2.0 - 1.0, 0.0, 1.0);');
@@ -110,13 +113,16 @@ function bakePatch(sh) {
   fs = fs.replace('#include <normal_fragment_begin>', C.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', 'float faceDirection = ( uBkUV > 0.5 || gl_FrontFacing ) ? 1.0 : - 1.0;'));
   fs = fs.replace('#include <lights_physical_fragment>', 'if (uBkProbe > 0.5) diffuseColor.rgb = vec3(0.18);\n#include <lights_physical_fragment>');
   // baked point lights add nothing here (their diffuse light is in the maps; on these matt surfaces their highlight is negligible)
-  fs = fs.replace('#include <lights_fragment_begin>', C.lights_fragment_begin.replace('pointLight = pointLights[ i ];', 'pointLight = pointLights[ i ];\n\t\tif ( uBk > 0.5 && uBkPL[ i ] > 0.5 ) pointLight.color = vec3( 0.0 );'));
+  // stat (the production variant): the replaced code is compiled out; otherwise (the calibration probe's variant) a uniform, uBk,
+  // switches between the two paths in one program
+  const on = stat ? 'true' : '(uBk > 0.5)';
+  fs = fs.replace('#include <lights_fragment_begin>', C.lights_fragment_begin.replace('pointLight = pointLights[ i ];', 'pointLight = pointLights[ i ];\n\t\tif ( ' + on + ' && uBkPL[ i ] > 0.5 ) pointLight.color = vec3( 0.0 );'));
   // the engine's own indirect light (site AO and pools, the rooms' daylight falloff and corner AO) is skipped: it is in the maps
-  if (typeof PATCH_LIGHT !== 'undefined' && fs.indexOf(PATCH_LIGHT) >= 0) fs = fs.replace(PATCH_LIGHT, '\nif (uBk < 0.5) ' + PATCH_LIGHT);
-  if (typeof GLSL_ROOMS !== 'undefined' && fs.indexOf(GLSL_ROOMS) >= 0) fs = fs.replace(GLSL_ROOMS, '\nif (uBk < 0.5) {' + GLSL_ROOMS + '}\n');
+  if (typeof PATCH_LIGHT !== 'undefined' && fs.indexOf(PATCH_LIGHT) >= 0) fs = fs.replace(PATCH_LIGHT, stat ? '\n' : '\nif (uBk < 0.5) ' + PATCH_LIGHT);
+  if (typeof GLSL_ROOMS !== 'undefined' && fs.indexOf(GLSL_ROOMS) >= 0) fs = fs.replace(GLSL_ROOMS, stat ? '\n' : '\nif (uBk < 0.5) {' + GLSL_ROOMS + '}\n');
   // and replaced: hemisphere, ambient and the room capture's diffuse light give way to the maps (through iblIrradiance, so the
   // specular/diffuse energy split of the standard material still applies)
-  fs = fs.replace('#include <lights_fragment_end>', 'if (uBk > 0.5) { irradiance = vec3(0.0); iblIrradiance = bkIrr(vBkUv) * 3.14159265; }\n#include <lights_fragment_end>');
+  fs = fs.replace('#include <lights_fragment_end>', (stat ? '{' : 'if (uBk > 0.5) {') + ' irradiance = vec3(0.0); iblIrradiance = bkIrr(vBkUv) * 3.14159265; }\n#include <lights_fragment_end>');
   // the probe writes the linear radiance of an 18% grey card lit by everything but the sun (set to 0 by bakeProbe)
   fs = fs.replace(/#include <dithering_fragment>\s*}\s*$/, '#include <dithering_fragment>\nif (uBkProbe > 0.5) gl_FragColor = vec4(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, 1.0);\n}\n');
   sh.fragmentShader = fs;
@@ -139,6 +145,7 @@ function bakeTick() {
   if ((BAKE.frame++ % 120) === 0) bakeLightMap(D);
   if (window.__bkHold) return;   // the calibration sets the gains itself
   const on = D.groups.every(g => g.ready) && !window.__bkOff; U.uBk.value = on ? 1 : 0;
+  for (const m of BAKE.meshes) { const w = on ? m.userData.bkMats.bake : m.userData.bkMats.src; if (m.material !== w) m.material = w; }
   D.groups.forEach((G, i) => { const v = U.uBkG.value[i]; v.set(0, 0, 0);
     if (G.id === 'sky') { const h = hemi ? hemi.intensity : 0, a = [].concat(G.a), bb = [].concat(G.b), A = c => a[Math.min(c, a.length - 1)] * G.k, B = c => bb[Math.min(c, bb.length - 1)] * G.k;   // a, b per channel (calibration)
       v.set(hemi.color.r * h * A(0), hemi.color.g * h * A(1), hemi.color.b * h * A(2));
@@ -154,6 +161,7 @@ function bakeProbe(path, size) {
   const U = BAKE.U; size = size || BAKE.D.size;
   const rt = new THREE.WebGLRenderTarget(size, size, { type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const hid = []; scene.traverse(o => { if (o !== scene && o.visible && (o.isMesh || o.isPoints || o.isLine || o.isSprite) && !BAKE.meshes.includes(o)) { o.visible = false; hid.push(o); } });
+  BAKE.meshes.forEach(m => { const M = m.userData.bkMats; if (!M.dyn) M.dyn = bakeMat(M.src, false, M.bake.userData.bkK.value); M.keep = m.material; m.material = M.dyn; });
   const sv = BAKE.meshes.map(m => [m.frustumCulled, m.material.side, m.material.depthTest, m.material.depthWrite]);
   BAKE.meshes.forEach(m => { m.frustumCulled = false; m.material.side = THREE.DoubleSide; m.material.depthTest = false; m.material.depthWrite = false; m.material.needsUpdate = true; });
   const sun = sunLight.intensity, prev = renderer.getRenderTarget(), bk = U.uBk.value, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
@@ -161,6 +169,6 @@ function bakeProbe(path, size) {
   const out = new Float32Array(size * size * 4);
   try { renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, 0, 0, size, size, out); }
   finally { renderer.setRenderTarget(prev); renderer.setClearColor(cc, ca); sunLight.intensity = sun; U.uBkUV.value = 0; U.uBkProbe.value = 0; U.uBk.value = bk;
-    hid.forEach(o => o.visible = true); BAKE.meshes.forEach((m, i) => { [m.frustumCulled, m.material.side, m.material.depthTest, m.material.depthWrite] = sv[i]; m.material.needsUpdate = true; }); rt.dispose(); }
+    hid.forEach(o => o.visible = true); BAKE.meshes.forEach((m, i) => { [m.frustumCulled, m.material.side, m.material.depthTest, m.material.depthWrite] = sv[i]; m.material.needsUpdate = true; m.material = m.userData.bkMats.keep; }); rt.dispose(); }
   const b = new Uint8Array(out.buffer); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s);
 }

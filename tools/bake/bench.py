@@ -22,9 +22,9 @@ JS = r"""async ([spot, hour, ab]) => {
   window.__bkOff = 0; frame(); Object.assign(out, count()); out.programs = renderer.info.programs.length;
   // the receivers' share of the eye: draw them white over black with depth from the full scene
   const ov = new THREE.MeshBasicMaterial({ color: 0xffffff }), blk = new THREE.MeshBasicMaterial({ color: 0x000000 }), sv = [];
-  scene.traverse(o => { if (o.isMesh && o.material) { sv.push([o, o.material]); o.material = BAKE.meshes.includes(o) ? ov : blk; } });
+  const hid = []; scene.traverse(o => { if (!o.isMesh || !o.material || !o.visible) return; if (o.isInstancedMesh || o.geometry.isInstancedBufferGeometry || Array.isArray(o.material) || !o.material.isMeshStandardMaterial) { if (!BAKE.meshes.includes(o)) { o.visible = false; hid.push(o); } return; } sv.push([o, o.material]); o.material = BAKE.meshes.includes(o) ? ov : blk; });
   const rt = new THREE.WebGLRenderTarget(240, 240); const cam = camera; renderer.setRenderTarget(rt); renderer.render(scene, cam); const b = new Uint8Array(240 * 240 * 4); renderer.readRenderTargetPixels(rt, 0, 0, 240, 240, b); renderer.setRenderTarget(null);
-  sv.forEach(([o, m]) => o.material = m); let n = 0; for (let i = 0; i < b.length; i += 4) if (b[i] > 128) n++; out.receiverShare = n / (240 * 240); rt.dispose();
+  sv.forEach(([o, m]) => o.material = m); hid.forEach(o => o.visible = true); let n = 0; for (let i = 0; i < b.length; i += 4) if (b[i] > 128) n++; out.receiverShare = n / (240 * 240); rt.dispose();
   out.bake = { status: BAKE.status, size: BAKE.D.size, groups: BAKE.D.groups.length, gpuBytes: BAKE.D.groups.length * BAKE.D.size * BAKE.D.size * 4 };
   return out; }"""
 res = {'renderer': 'SwiftShader, one eye 960x960 at 90 deg, standard quality, uLite 1 (tools/budget.py settings); CPU timing, not the Quest GPU', 'views': []}

@@ -1,0 +1,217 @@
+{
+  "context_triangles": 144188,
+  "batches": 69,
+  "receivers": [
+    {
+      "name": "static:geCarpL",
+      "material": "geCarpL",
+      "source_vertex_count": 4,
+      "source_index_count": 6,
+      "indexed": true,
+      "attributes": [
+        "position",
+        "normal",
+        "uv"
+      ],
+      "fnv": {
+        "vc": 4,
+        "ic": 6,
+        "p": "9c5a3d55",
+        "n": "98c247fd",
+        "u": "f303c501",
+        "i": "07c0d37e"
+      },
+      "positions_sha256": "589fc75160f8e2689dcff9b332fdd9efdd108d5560d340c02c114e07b822c878",
+      "indices_sha256": "752a6e22358c492163d1de31bfafb249c23a54c303ce495a18abf04cf82e01b2",
+      "albedo": [
+        0.9215818562755338,
+        0.8631572134510892,
+        0.76052450467022
+      ],
+      "triangles": 2
+    },
+    {
+      "name": "static:gePaint",
+      "material": "gePaint",
+      "source_vertex_count": 116,
+      "source_index_count": 174,
+      "indexed": true,
+      "attributes": [
+        "position",
+        "normal",
+        "uv"
+      ],
+      "fnv": {
+        "vc": 116,
+        "ic": 174,
+        "p": "d4ea3de5",
+        "n": "d601730d",
+        "u": "b2789a0d",
+        "i": "814f47ae"
+      },
+      "positions_sha256": "a5f3cc9ae689a152e79706ecf8c1ffe956163ebdbc6a1a42611fe9d74ec84158",
+      "indices_sha256": "e16088a4a18c76bdc0f8dca9f821867efe64e6946bcc5146dec7b99433a86795",
+      "albedo": [
+        0.9301108583738498,
+        0.8962693533719567,
+        0.8387990117372213
+      ],
+      "triangles": 28
+    }
+  ],
+  "lights": [
+    {
+      "key": "geChand",
+      "group": 0,
+      "position": [
+        2.8,
+        2.31,
+        2.6
+      ],
+      "range": 7,
+      "decay": 2,
+      "mult": 0.3,
+      "bake_at": []
+    },
+    {
+      "key": "geLampS",
+      "group": 1,
+      "position": [
+        3.8,
+        1.55,
+        6.55
+      ],
+      "range": 4,
+      "decay": 2,
+      "mult": 0.24,
+      "bake_at": [
+        [
+          2.35,
+          1.4476999999999998,
+          6.66
+        ],
+        [
+          5.27,
+          1.4476999999999998,
+          6.66
+        ]
+      ]
+    },
+    {
+      "key": "geBedL",
+      "group": 3,
+      "position": [
+        -2.8,
+        1.05,
+        3.8500000000000005
+      ],
+      "range": 5.5,
+      "decay": 2,
+      "mult": 0.4,
+      "bake_at": [
+        [
+          -4.16,
+          1.122,
+          4.140000000000001
+        ],
+        [
+          -1.4399999999999997,
+          1.122,
+          4.140000000000001
+        ]
+      ]
+    },
+    {
+      "key": "geBathL",
+      "group": 0,
+      "position": [
+        -3.65,
+        2.4,
+        6.6
+      ],
+      "range": 3.6,
+      "decay": 2,
+      "mult": 0.4,
+      "bake_at": []
+    },
+    {
+      "key": "geTerr",
+      "group": 2,
+      "position": [
+        7.2,
+        2.2,
+        -1
+      ],
+      "range": 6,
+      "decay": 2,
+      "mult": 0.28,
+      "bake_at": []
+    }
+  ],
+  "other_point_lights": [
+    {
+      "position": [
+        0.9149478747812315,
+        0.55,
+        2.35
+      ],
+      "range": 4.2,
+      "decay": 2,
+      "intensity": 0.6969652797535825,
+      "role": "other"
+    },
+    {
+      "position": [
+        2.8,
+        2.3,
+        1.6
+      ],
+      "range": 9,
+      "decay": 1.4,
+      "intensity": 0.7969959725695004,
+      "role": "dayL"
+    },
+    {
+      "position": [
+        -2.8,
+        2.3,
+        1.4
+      ],
+      "range": 7,
+      "decay": 1.4,
+      "intensity": 0.6176718787413628,
+      "role": "dayB"
+    }
+  ],
+  "excluded": [
+    "static:geVoile",
+    "static:geBulb",
+    "static:geGlassBk",
+    "static:geCrysH",
+    "static:geFlowerV",
+    "static:geLeafV",
+    "static:geWax",
+    "static:geEmber",
+    "static:geMirror",
+    "static:geMountC",
+    "static:geCrystal",
+    "static:geGlass",
+    "static:geCham",
+    "static:geMirrorB",
+    "static:geTv",
+    "static:geVenice",
+    "static:geRailC",
+    "static:geBalC",
+    "static:geMansC",
+    "static:geIronC",
+    "static:geBoxC",
+    "static:gePlantC",
+    "static:gePlantMC",
+    "static:gePineC",
+    "static:geDrinkf0d890",
+    "static:geDrinkf0d890",
+    "static:geDrinkf0b0a0",
+    "static:geDrinkf0b0a0",
+    "static:geTerrL"
+  ]
+}

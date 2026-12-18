@@ -11,11 +11,12 @@
 #   BREAK=1          also time each material off in turn at the worst view (what to cut first)
 #   BREAK=spot-id    the same at that view
 #   PRE='js'         run before measuring (A/B experiments)
+#   QS='&bake=1'     extra query string for the measured places (not the reference)
 import os, sys, json
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.environ.get('REF', 'aurora'); N = int(os.environ.get('N', 5)); BRK = os.environ.get('BREAK', '')
-HOUR = os.environ.get('HOUR', ''); PRE = os.environ.get('PRE', '')
+HOUR = os.environ.get('HOUR', ''); PRE = os.environ.get('PRE', ''); QS = os.environ.get('QS', '')   # QS='&bake=1': extra query (R9 round 5)
 REF_X = 1.35          # Aurora's measured cost on the Quest at full resolution, in budgets
 CAP = dict(tris=350000, calls=150, lights=6)
 JS = r"""async ([N, BRK, HOUR, PRE]) => {
@@ -52,10 +53,10 @@ JS = r"""async ([N, BRK, HOUR, PRE]) => {
   }
   return res;
 }"""
-def run(b, place, brk=''):
+def run(b, place, brk='', qs=''):
     pg = b.new_page(viewport={'width': 960, 'height': 960})
     pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
-    pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
+    pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa' + qs + '#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
     r = pg.evaluate(JS, [N, brk, HOUR, PRE]); pg.close()
     if r.get('err'): raise SystemExit(r['err'])
     return r
@@ -65,7 +66,7 @@ with sync_playwright() as p:
     print(f'reference {REF}: {rms:.0f} ms SwiftShader = {REF_X} budgets (its heaviest view)', flush=True)
     summary = []
     for place in sys.argv[1:]:
-        r = run(b, place, BRK); fail = []
+        r = run(b, place, BRK, QS); fail = []
         print(f'\n{place}: point lights {r["lights"]}' + ('  OVER (cap %d)' % CAP['lights'] if r['lights'] > CAP['lights'] else ''))
         worst = 0
         for v in r['views']:

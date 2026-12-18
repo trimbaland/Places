@@ -1,0 +1,148 @@
+{
+ "bake": {
+  "blender": "5.2.6 LTS",
+  "resolution": 512,
+  "supersample": 2,
+  "samples": [
+   512,
+   512,
+   512,
+   256,
+   256
+  ],
+  "bounces": 4,
+  "receiver_triangles": 30,
+  "context_triangles": 144188,
+  "uv_seam_vertices": 0,
+  "groups": {
+   "sky": {
+    "min": 0.0,
+    "max": 0.42190414667129517,
+    "mean": 0.04943738067275982,
+    "p999": 0.37258201837539673,
+    "seconds": 616.5,
+    "samples": 512
+   },
+   "chandelier": {
+    "min": 0.0,
+    "max": 0.08063744008541107,
+    "mean": 0.020587551166622284,
+    "p999": 0.06911571323871613,
+    "seconds": 723.2,
+    "samples": 512
+   },
+   "lamps": {
+    "min": 0.0,
+    "max": 1.5110574960708618,
+    "mean": 0.030604725471731237,
+    "p999": 0.873323917388916,
+    "seconds": 1102.6,
+    "samples": 512
+   },
+   "terrace": {
+    "min": 0.0,
+    "max": 0.02513306215405464,
+    "mean": 0.0005234102297209236,
+    "p999": 0.0148500707000494,
+    "seconds": 183.5,
+    "samples": 256
+   },
+   "bed": {
+    "min": 0.0,
+    "max": 0.07577148824930191,
+    "mean": 0.0004987827769709767,
+    "p999": 0.024570278823375702,
+    "seconds": 305.5,
+    "samples": 256
+   }
+  },
+  "lamp_watts_per_mult": 45.0,
+  "sky_strength": 1.0,
+  "seconds": 2931.3,
+  "warning": "Actual Places geometry from this build; context albedo = colour x map mean; uncalibrated (the runtime calibration sets each scale). White sky and lamps; no direct sun."
+ },
+ "size": 512,
+ "uv": {
+  "coverage": 0.75732421875,
+  "overlap_texels": 0,
+  "charts_ccw": 30,
+  "charts_cw": 0,
+  "texel_m_at_bake": [
+   0.0209,
+   0.0209,
+   0.0209
+  ],
+  "texel_m_shipped": 0.0209
+ },
+ "encoding": {
+  "kind": "RGBM 8-bit on sqrt(E / max), one lossless WebP per group (edge-preserving denoise first), no mipmaps, linear filtering",
+  "groups": {
+   "sky": {
+    "scale": 0.39355073781970434,
+    "encode_only_rel_err_p50": 0.0008627618374588041,
+    "encode_only_rel_err_p99": 0.002805650087259378,
+    "vs_bake_size_rel_err_p50": 0.0008627618374588041,
+    "vs_bake_size_rel_err_p99": 0.002805650087259378,
+    "clipped_texels": 0,
+    "size": 512,
+    "webp_bytes": 240996,
+    "grain_before": 0.04799846255992037,
+    "grain_after": 0.01766629686046308
+   },
+   "chandelier": {
+    "scale": 0.06935084935664913,
+    "encode_only_rel_err_p50": 0.0008530709185373023,
+    "encode_only_rel_err_p99": 0.0027905620031538347,
+    "vs_bake_size_rel_err_p50": 0.0008530709185373023,
+    "vs_bake_size_rel_err_p99": 0.0027905620031538347,
+    "clipped_texels": 0,
+    "size": 512,
+    "webp_bytes": 245180,
+    "grain_before": 0.042438813727874725,
+    "grain_after": 0.010146224477354453
+   },
+   "lamps": {
+    "scale": 1.3795823485636491,
+    "encode_only_rel_err_p50": 0.0008748900745595273,
+    "encode_only_rel_err_p99": 0.002816716639951205,
+    "vs_bake_size_rel_err_p50": 0.0008748900745595273,
+    "vs_bake_size_rel_err_p99": 0.002816716639951205,
+    "clipped_texels": 0,
+    "size": 512,
+    "webp_bytes": 335216,
+    "grain_before": 0.06192410395187045,
+    "grain_after": 0.031242988982220898
+   },
+   "terrace": {
+    "scale": 0.0214818373303678,
+    "encode_only_rel_err_p50": 0.0008656702993523483,
+    "encode_only_rel_err_p99": 0.0027680911404094717,
+    "vs_bake_size_rel_err_p50": 0.08165859879293993,
+    "vs_bake_size_rel_err_p99": 0.4727868017269308,
+    "clipped_texels": 0,
+    "size": 256,
+    "webp_bytes": 86612,
+    "grain_before": 0.09641762735687057,
+    "grain_after": 0.07517938926594221
+   },
+   "bed": {
+    "scale": 0.05232215762649152,
+    "encode_only_rel_err_p50": 0.0009652504883582587,
+    "encode_only_rel_err_p99": 0.0030132703467755035,
+    "vs_bake_size_rel_err_p50": 0.3535960252809725,
+    "vs_bake_size_rel_err_p99": 1.6759129046884385,
+    "clipped_texels": 0,
+    "size": 256,
+    "webp_bytes": 110524,
+    "grain_before": 0.6034596064283796,
+    "grain_after": 0.5967163774083768
+   }
+  },
+  "webp_bytes_total": 1018528,
+  "base64_bytes_total": 1358159,
+  "gpu_bytes": 3670016,
+  "gpu_bytes_rgba32f_reference": 15728640
+ },
+ "data_js_bytes": 1361648,
+ "version": "r9-5.d74f46"
+}

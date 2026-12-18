@@ -1,0 +1,62 @@
+{
+  "blender": "5.2.6 LTS",
+  "resolution": 512,
+  "supersample": 2,
+  "samples": [
+    512,
+    512,
+    512,
+    256,
+    256
+  ],
+  "bounces": 4,
+  "receiver_triangles": 30,
+  "context_triangles": 144188,
+  "uv_seam_vertices": 0,
+  "groups": {
+    "sky": {
+      "min": 0.0,
+      "max": 0.42190414667129517,
+      "mean": 0.04943738067275982,
+      "p999": 0.37258201837539673,
+      "seconds": 616.5,
+      "samples": 512
+    },
+    "chandelier": {
+      "min": 0.0,
+      "max": 0.08063744008541107,
+      "mean": 0.020587551166622284,
+      "p999": 0.06911571323871613,
+      "seconds": 723.2,
+      "samples": 512
+    },
+    "lamps": {
+      "min": 0.0,
+      "max": 1.5110574960708618,
+      "mean": 0.030604725471731237,
+      "p999": 0.873323917388916,
+      "seconds": 1102.6,
+      "samples": 512
+    },
+    "terrace": {
+      "min": 0.0,
+      "max": 0.02513306215405464,
+      "mean": 0.0005234102297209236,
+      "p999": 0.0148500707000494,
+      "seconds": 183.5,
+      "samples": 256
+    },
+    "bed": {
+      "min": 0.0,
+      "max": 0.07577148824930191,
+      "mean": 0.0004987827769709767,
+      "p999": 0.024570278823375702,
+      "seconds": 305.5,
+      "samples": 256
+    }
+  },
+  "lamp_watts_per_mult": 45.0,
+  "sky_strength": 1.0,
+  "seconds": 2931.3,
+  "warning": "Actual Places geometry from this build; context albedo = colour x map mean; uncalibrated (the runtime calibration sets each scale). White sky and lamps; no direct sun."
+}

@@ -1,0 +1,41 @@
+{
+ "base_status": "no BAKE (old build)",
+ "base2_status": "no BAKE (old build)",
+ "new_status": "off",
+ "living16": {
+  "new_vs_base": {
+   "max_abs": 184,
+   "mean_abs": 2.16,
+   "pixels_over_8": 32156
+  },
+  "base_vs_base_again (load-to-load noise: random bouquets, mirror refresh)": {
+   "max_abs": 191,
+   "mean_abs": 2.756,
+   "pixels_over_8": 65118
+  }
+ },
+ "sofa23": {
+  "new_vs_base": {
+   "max_abs": 231,
+   "mean_abs": 1.921,
+   "pixels_over_8": 25633
+  },
+  "base_vs_base_again (load-to-load noise: random bouquets, mirror refresh)": {
+   "max_abs": 250,
+   "mean_abs": 2.295,
+   "pixels_over_8": 22089
+  }
+ },
+ "terrace21": {
+  "new_vs_base": {
+   "max_abs": 20,
+   "mean_abs": 0.487,
+   "pixels_over_8": 2355
+  },
+  "base_vs_base_again (load-to-load noise: random bouquets, mirror refresh)": {
+   "max_abs": 24,
+   "mean_abs": 0.433,
+   "pixels_over_8": 1437
+  }
+ }
+}

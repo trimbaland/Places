@@ -1,0 +1,9 @@
+reference aurora: 1152 ms SwiftShader = 1.35 budgets (its heaviest view)
+
+eiffel: point lights 8  OVER (cap 6)
+  ge-living      2.73 budgets ( 37.9 ms)  tris   534840  calls  180  OVER: cost 2.73x, tris, calls
+  ge-terrace     1.13 budgets ( 15.7 ms)  tris   381102  calls   97  OVER: cost 1.13x, tris
+  ge-lounger     2.19 budgets ( 30.4 ms)  tris   527370  calls  151  OVER: cost 2.19x, tris, calls
+  ge-sofa        2.58 budgets ( 35.8 ms)  tris   534994  calls  185  OVER: cost 2.58x, tris, calls
+  ge-bed         2.05 budgets ( 28.5 ms)  tris   527218  calls  145  OVER: cost 2.05x, tris
+  FAIL  (worst 2.73)

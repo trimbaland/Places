@@ -1,0 +1,257 @@
+{
+ "method": "uv2-space probe: receivers drawn into their charts with an 18% grey albedo; linear radiance without the sun, before tone mapping; engine = place lighting with one group on (room capture re-taken), bake = maps with the runtime gain at k = 1",
+ "groups": {
+  "sky": {
+   "k": 1.0,
+   "a": [
+    11.38145,
+    10.95379,
+    11.04119
+   ],
+   "b": [
+    6.87938,
+    6.59099,
+    6.81746
+   ],
+   "hours": [
+    {
+     "hour": 12.0,
+     "engine_mean": 0.1309462281387806,
+     "bake_mean": 0.10291665322093826,
+     "mean_ratio": 1.272352180532623,
+     "texel_ratio_p10": 0.6732374050190086,
+     "texel_ratio_p50": 1.2983869698608834,
+     "texel_ratio_p90": 3.449269383477171,
+     "engine_rgb_mean": [
+      0.13640999794006348,
+      0.1295900046825409,
+      0.12827999889850616
+     ],
+     "bake_rgb_mean": [
+      0.10233,
+      0.10239,
+      0.10985
+     ],
+     "floor_mean_ratio": 0.5451498420903691
+    },
+    {
+     "hour": 16.5,
+     "engine_mean": 0.12223991032986933,
+     "bake_mean": 0.10372013613185596,
+     "mean_ratio": 1.1785552438387643,
+     "texel_ratio_p10": 0.6389019336918761,
+     "texel_ratio_p50": 1.2041513202167418,
+     "texel_ratio_p90": 3.1947358062643616,
+     "engine_rgb_mean": [
+      0.12571999430656433,
+      0.12122000008821487,
+      0.12212999910116196
+     ],
+     "bake_rgb_mean": [
+      0.1034,
+      0.10318,
+      0.11001
+     ],
+     "floor_mean_ratio": 0.5236145797133566
+    },
+    {
+     "hour": 19.5,
+     "engine_mean": 0.10872075688154967,
+     "bake_mean": 0.10857389358286205,
+     "mean_ratio": 1.0013526575665772,
+     "texel_ratio_p10": 0.5264816895358425,
+     "texel_ratio_p50": 1.030095199686404,
+     "texel_ratio_p90": 2.734082722818609,
+     "engine_rgb_mean": [
+      0.11275999993085861,
+      0.10772000253200531,
+      0.10678999871015549
+     ],
+     "bake_rgb_mean": [
+      0.11155,
+      0.10776,
+      0.10785
+     ],
+     "floor_mean_ratio": 0.4312686370014065
+    },
+    {
+     "hour": 20.9,
+     "engine_mean": 0.08276225854579218,
+     "bake_mean": 0.09350824347397826,
+     "mean_ratio": 0.8850798119079576,
+     "texel_ratio_p10": 0.4697031023749517,
+     "texel_ratio_p50": 0.8999653582208076,
+     "texel_ratio_p90": 2.3944311877771036,
+     "engine_rgb_mean": [
+      0.08669999986886978,
+      0.08191999793052673,
+      0.07948999851942062
+     ],
+     "bake_rgb_mean": [
+      0.0976,
+      0.09281,
+      0.08837
+     ],
+     "floor_mean_ratio": 0.3879320516108343
+    },
+    {
+     "hour": 21.6,
+     "engine_mean": 0.03190319450848404,
+     "bake_mean": 0.03659229057409745,
+     "mean_ratio": 0.8718556288210972,
+     "texel_ratio_p10": 0.47366013368550286,
+     "texel_ratio_p50": 0.8942010008182337,
+     "texel_ratio_p90": 2.3740055445554322,
+     "engine_rgb_mean": [
+      0.031129999086260796,
+      0.031769998371601105,
+      0.03553000092506409
+     ],
+     "bake_rgb_mean": [
+      0.03747,
+      0.03621,
+      0.03779
+     ],
+     "floor_mean_ratio": 0.3899248378148346
+    },
+    {
+     "hour": 22.2,
+     "engine_mean": 0.007386114411336226,
+     "bake_mean": 0.007524595651717166,
+     "mean_ratio": 0.9815961884477691,
+     "texel_ratio_p10": 0.49967011492347707,
+     "texel_ratio_p50": 1.0555869410419148,
+     "texel_ratio_p90": 2.7193078082943942,
+     "engine_rgb_mean": [
+      0.0053900000639259815,
+      0.007449999917298555,
+      0.012670000083744526
+     ],
+     "bake_rgb_mean": [
+      0.00562,
+      0.00761,
+      0.01229
+     ],
+     "floor_mean_ratio": 0.3976993200175892
+    },
+    {
+     "hour": 23.0,
+     "engine_mean": 0.007065808581096762,
+     "bake_mean": 0.00673314081407696,
+     "mean_ratio": 1.0494075166710155,
+     "texel_ratio_p10": 0.5343242713295528,
+     "texel_ratio_p50": 1.139790047722012,
+     "texel_ratio_p90": 2.890073814584077,
+     "engine_rgb_mean": [
+      0.007300000172108412,
+      0.006850000005215406,
+      0.00851999968290329
+     ],
+     "bake_rgb_mean": [
+      0.0066,
+      0.00656,
+      0.00885
+     ],
+     "floor_mean_ratio": 0.3930293598791497
+    }
+   ]
+  },
+  "chandelier": {
+   "k_fit": 2.8243612958553617,
+   "floor_ratio_at_k": 0.7577116761474416,
+   "engine_mean": 0.0016897998471832349,
+   "bake_mean_at_k1": 0.0005703404279066068,
+   "gain_at_k1": [
+    0.012520040134526575,
+    0.008263226488787538,
+    0.004507214448429567
+   ],
+   "ratio_p10": 0.6853908501702275,
+   "ratio_p50": 0.8552019207799774,
+   "ratio_p90": 2.836764423688206,
+   "k": 2.8243612958553617,
+   "k_rule": "own fit (light in the room)"
+  },
+  "lamps": {
+   "k_fit": 0.7520746249255025,
+   "floor_ratio_at_k": 1.8068505751071002,
+   "engine_mean": 0.003890408109191425,
+   "bake_mean_at_k1": 0.003348597975255386,
+   "gain_at_k1": [
+    0.8905285106875142,
+    0.6589910979087604,
+    0.4452642553437571
+   ],
+   "ratio_p10": 0.46184276212851577,
+   "ratio_p50": 1.2775820965051379,
+   "ratio_p90": 4.687293527053371,
+   "k": 0.7520746249255025,
+   "k_rule": "own fit (light in the room)"
+  },
+  "terrace": {
+   "k_fit": 9.359562872847116,
+   "floor_ratio_at_k": 0.5509944659525073,
+   "engine_mean": 0.0005586119168793564,
+   "bake_mean_at_k1": 7.372655448714613e-05,
+   "gain_at_k1": [
+    0.020241190526395253,
+    0.014978480989532488,
+    0.010120595263197626
+   ],
+   "ratio_p10": 0.5756653023144507,
+   "ratio_p50": 1.253053254440721,
+   "ratio_p90": 4.518573970967422,
+   "k": 1.4574396942016252,
+   "k_rule": "geometric mean of the in-room fits (the engine light is outside the room: it reaches it only through the doors, or through the walls, which the engine does not occlude)"
+  },
+  "bed": {
+   "k_fit": 10.710389642227577,
+   "floor_ratio_at_k": 0.3539814591155566,
+   "engine_mean": 0.0004308305751140604,
+   "bake_mean_at_k1": 5.6523003327738036e-05,
+   "gain_at_k1": [
+    0.03823527126068228,
+    0.02829410073290489,
+    0.01911763563034114
+   ],
+   "ratio_p10": 0.41133751726678025,
+   "ratio_p50": 1.4788210434495692,
+   "ratio_p90": 5.4844149361578545,
+   "k": 1.4574396942016252,
+   "k_rule": "geometric mean of the in-room fits (the engine light is outside the room: it reaches it only through the doors, or through the walls, which the engine does not occlude)"
+  }
+ },
+ "sun_bounce": {
+  "16.5": {
+   "engine_with_sun_mean": 0.10811680956799294,
+   "engine_without_sun_mean": 0.10852589244692737,
+   "sun_share_of_indirect": -0.0037837120848185357
+  },
+  "20.9": {
+   "engine_with_sun_mean": 0.07260657450195909,
+   "engine_without_sun_mean": 0.07298091538796611,
+   "sun_share_of_indirect": -0.005155743657854428
+  }
+ },
+ "batch_k": {
+  "static:gePaint": {
+   "sky": 1.0,
+   "chandelier": 1.0,
+   "lamps": 1.0,
+   "terrace": 1.0,
+   "bed": 1.0
+  },
+  "static:geCarpL": {
+   "sky": 0.43422330550146504,
+   "chandelier": 0.7577116761474416,
+   "lamps": 1.8068505751071002,
+   "terrace": 1.0,
+   "bed": 1.0
+  }
+ },
+ "summary": "sky a=[11.381, 10.954, 11.041] b=[6.879, 6.591, 6.817]; lamps k: chandelier 2.824, lamps 0.752, terrace 1.457, bed 1.457",
+ "status": "on: 30 receiver triangles in 2 batches, 5 maps 512px (r9-5.8951d0)",
+ "texels": 198528,
+ "wall_texels_in_means": 89381,
+ "floor_texels": 82712
+}
