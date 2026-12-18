@@ -1,0 +1,529 @@
+{
+  "sofa_blush": {
+    "old_triangles": 5072,
+    "old_bounds": {
+      "min": [
+        -1.159999966621399,
+        2.38418573772492e-09,
+        -0.4641687870025635
+      ],
+      "max": [
+        1.159999966621399,
+        1.0063494443893433,
+        0.4641687870025635
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 6993,
+        "mesh_slots": {
+          "velBlush": {
+            "material": "velBlush",
+            "triangles": 4689,
+            "vertices": 3373
+          },
+          "geLegWood": {
+            "material": "geLegWood",
+            "triangles": 1344,
+            "vertices": 984
+          },
+          "damaskC": {
+            "material": "damaskC",
+            "triangles": 960,
+            "vertices": 687
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -1.159999966621399,
+            0.0,
+            -0.4641687870025635
+          ],
+          "max": [
+            1.159999966621399,
+            1.0063494443893433,
+            0.4641687870025635
+          ]
+        },
+        "max_bounds_error_m": 2.38418573772492e-09,
+        "bytes": 247656,
+        "sha256": "9265cf950eed1a5bdf5efa7bba295f836c992d7baac8dc3849baacabf9c9a7e0",
+        "glb_uv1_ccw_bottom_left": 6993,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 6993,
+          "charts": 104,
+          "coverage": 0.25992298126220703,
+          "overlap_texels": 0,
+          "triangles_ccw": 6993,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008590539230807031,
+          "texel_m_area_max": 0.009950248756219077,
+          "texel_m_max_axis_p99": 0.009522792284561706,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "velBlush": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9811530304206094,
+              0.9998591687352089,
+              1.0166609481700566
+            ],
+            "charts": 62
+          },
+          "geLegWood": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9546868239816663,
+              1.0074954887742948,
+              1.0620448374015892
+            ],
+            "charts": 24
+          },
+          "damaskC": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9668450019130304,
+              1.0011363773349256,
+              1.044606358528497
+            ],
+            "charts": 18
+          }
+        },
+        "source_triangles": 8004,
+        "source_sha256": "eba8ac9d253be11b942a544ffb1b1219a0d87576c8a49b531f86e72203466099"
+      },
+      "1": {
+        "triangles": 2338,
+        "mesh_slots": {
+          "velBlush": {
+            "material": "velBlush",
+            "triangles": 1610,
+            "vertices": 1351
+          },
+          "geLegWood": {
+            "material": "geLegWood",
+            "triangles": 280,
+            "vertices": 264
+          },
+          "damaskC": {
+            "material": "damaskC",
+            "triangles": 448,
+            "vertices": 311
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -1.159999966621399,
+            0.0,
+            -0.4641687870025635
+          ],
+          "max": [
+            1.159999966621399,
+            1.0063494443893433,
+            0.4641687870025635
+          ]
+        },
+        "max_bounds_error_m": 2.38418573772492e-09,
+        "bytes": 94988,
+        "sha256": "55463411ff2fee42e9038b019950894a1c3cfd6feab722fedca725a87494238e",
+        "glb_uv1_ccw_bottom_left": 2338,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 2338,
+          "charts": 98,
+          "coverage": 0.2627696990966797,
+          "overlap_texels": 0,
+          "triangles_ccw": 2338,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008578933051801053,
+          "texel_m_area_max": 0.00995024875621898,
+          "texel_m_max_axis_p99": 0.009950248756218472,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "velBlush": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9736357923193254,
+              1.0002857430580807,
+              1.0246312972007547
+            ],
+            "charts": 62
+          },
+          "geLegWood": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9547327707767689,
+              1.0026655140769458,
+              1.0536211121531824
+            ],
+            "charts": 24
+          },
+          "damaskC": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9632761398986179,
+              1.0022133152945991,
+              1.0679017628590264
+            ],
+            "charts": 12
+          }
+        },
+        "source_triangles": 8004,
+        "source_sha256": "eba8ac9d253be11b942a544ffb1b1219a0d87576c8a49b531f86e72203466099"
+      }
+    }
+  },
+  "club_chair": {
+    "old_triangles": 2976,
+    "old_bounds": {
+      "min": [
+        -0.44874289631843567,
+        -8.940696516468449e-10,
+        -0.4321318566799164
+      ],
+      "max": [
+        0.44874289631843567,
+        1.0399999618530273,
+        0.4321318566799164
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 5457,
+        "mesh_slots": {
+          "velMust": {
+            "material": "velMust",
+            "triangles": 3921,
+            "vertices": 2852
+          },
+          "geLegWood": {
+            "material": "geLegWood",
+            "triangles": 1344,
+            "vertices": 992
+          },
+          "damaskC": {
+            "material": "damaskC",
+            "triangles": 192,
+            "vertices": 151
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.44874289631843567,
+            0.0,
+            -0.4321318566799164
+          ],
+          "max": [
+            0.44874289631843567,
+            1.0399999618530273,
+            0.4321318566799164
+          ]
+        },
+        "max_bounds_error_m": 8.940696516468449e-10,
+        "bytes": 196484,
+        "sha256": "e7703e7aa9e77eaf04c753c639d997293cee5ebe97106399293e6c12f478c526",
+        "glb_uv1_ccw_bottom_left": 5457,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 5457,
+          "charts": 83,
+          "coverage": 0.11496448516845703,
+          "overlap_texels": 0,
+          "triangles_ccw": 5457,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008562143997398765,
+          "texel_m_area_max": 0.00940693169945761,
+          "texel_m_max_axis_p99": 0.009398669533452239,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "velMust": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9783033218267067,
+              0.9994052119212755,
+              1.0181217731482077
+            ],
+            "charts": 53
+          },
+          "geLegWood": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9653092881952284,
+              1.0008175565377893,
+              1.0346411748247952
+            ],
+            "charts": 24
+          },
+          "damaskC": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9643323677467142,
+              1.0010684535397691,
+              1.0384523103026069
+            ],
+            "charts": 6
+          }
+        },
+        "source_triangles": 8004,
+        "source_sha256": "eba8ac9d253be11b942a544ffb1b1219a0d87576c8a49b531f86e72203466099"
+      },
+      "1": {
+        "triangles": 1810,
+        "mesh_slots": {
+          "velMust": {
+            "material": "velMust",
+            "triangles": 1390,
+            "vertices": 1150
+          },
+          "geLegWood": {
+            "material": "geLegWood",
+            "triangles": 320,
+            "vertices": 300
+          },
+          "damaskC": {
+            "material": "damaskC",
+            "triangles": 100,
+            "vertices": 82
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.44874289631843567,
+            0.0,
+            -0.4321318566799164
+          ],
+          "max": [
+            0.44874289631843567,
+            1.0399999618530273,
+            0.4321318566799164
+          ]
+        },
+        "max_bounds_error_m": 8.940696516468449e-10,
+        "bytes": 76056,
+        "sha256": "12d89fd03a8c0a0dbd48fef1c1cfb2c7e6ea4a185c38459bed1b238c20d872e7",
+        "glb_uv1_ccw_bottom_left": 1810,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 1810,
+          "charts": 72,
+          "coverage": 0.12121391296386719,
+          "overlap_texels": 0,
+          "triangles_ccw": 1810,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008448019379434329,
+          "texel_m_area_max": 0.009950248756219084,
+          "texel_m_max_axis_p99": 0.009950248756218829,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "velMust": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9727057827240461,
+              1.0003672902307974,
+              1.0204404515076007
+            ],
+            "charts": 47
+          },
+          "geLegWood": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9495364129400715,
+              1.0077771055423401,
+              1.0456757010199527
+            ],
+            "charts": 20
+          },
+          "damaskC": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9578842474308497,
+              0.9987502759939354,
+              1.0521040103463606
+            ],
+            "charts": 5
+          }
+        },
+        "source_triangles": 8004,
+        "source_sha256": "eba8ac9d253be11b942a544ffb1b1219a0d87576c8a49b531f86e72203466099"
+      }
+    }
+  },
+  "curtain_frenchdoor": {
+    "old_triangles": 3332,
+    "old_bounds": {
+      "min": [
+        -1.0850000157952309,
+        -5.2452087118126656e-08,
+        -0.15100000768899918
+      ],
+      "max": [
+        1.0850000157952309,
+        3.0450000762939453,
+        0.15100000768899918
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 7748,
+        "mesh_slots": {
+          "damaskC": {
+            "material": "damaskC",
+            "triangles": 3448,
+            "vertices": 2667
+          },
+          "sheer": {
+            "material": "sheer",
+            "triangles": 1288,
+            "vertices": 735
+          },
+          "fringe": {
+            "material": "fringe",
+            "triangles": 2580,
+            "vertices": 3090
+          },
+          "gilt": {
+            "material": "gilt",
+            "triangles": 432,
+            "vertices": 337
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -1.0850000381469727,
+            0.0,
+            -0.1510000079870224
+          ],
+          "max": [
+            1.0850000381469727,
+            3.0450000762939453,
+            0.1510000079870224
+          ]
+        },
+        "max_bounds_error_m": 5.2452087118126656e-08,
+        "bytes": 324748,
+        "sha256": "c5633f22b60ae430595244aa24fc1c47df89d51534b1f0129a858a27982b1919",
+        "glb_uv1_ccw_bottom_left": 7748,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 7748,
+          "charts": 435,
+          "coverage": 0.04191780090332031,
+          "overlap_texels": 0,
+          "triangles_ccw": 7748,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.016609382482707963,
+          "texel_m_area_max": 0.019900497512438314,
+          "texel_m_max_axis_p99": 0.019900497512438085,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.02,
+          "max_target_m": 0.02
+        },
+        "metric_uv0": null,
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 2260,
+        "mesh_slots": {
+          "damaskC": {
+            "material": "damaskC",
+            "triangles": 956,
+            "vertices": 758
+          },
+          "sheer": {
+            "material": "sheer",
+            "triangles": 416,
+            "vertices": 270
+          },
+          "fringe": {
+            "material": "fringe",
+            "triangles": 588,
+            "vertices": 688
+          },
+          "gilt": {
+            "material": "gilt",
+            "triangles": 300,
+            "vertices": 216
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -1.0850000381469727,
+            0.0,
+            -0.1510000079870224
+          ],
+          "max": [
+            1.0850000381469727,
+            3.0450000762939453,
+            0.1510000079870224
+          ]
+        },
+        "max_bounds_error_m": 5.2452087118126656e-08,
+        "bytes": 95908,
+        "sha256": "e408787f28cac0af61014e24b77f4e4a7dc0d8404108d4d69c3c4586a6622244",
+        "glb_uv1_ccw_bottom_left": 2260,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 2260,
+          "charts": 109,
+          "coverage": 0.03884696960449219,
+          "overlap_texels": 0,
+          "triangles_ccw": 2260,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.017103854624916433,
+          "texel_m_area_max": 0.019900497512438015,
+          "texel_m_max_axis_p99": 0.019900497512438012,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.02,
+          "max_target_m": 0.02
+        },
+        "metric_uv0": null,
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  }
+}

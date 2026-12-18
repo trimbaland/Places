@@ -149,7 +149,7 @@ def curtain(lod):
     for t in np.linspace(0,1,5 if lod else 9):
         row=[]
         for x in np.linspace(-1.04,1.04,27 if lod else 57):
-            sag=.085*(.5+.5*math.cos(3*PI*x/1.04));y=2.88-t*(.28+sag)
+            sag=.085*(.5+.5*math.cos(3*PI*x/1.04));y=2.94-t*(.34+sag)
             row.append([x,y,-.075+.032*math.cos(x*2*PI/.14)*(1-.3*t)])
         P.append(row)
     P=np.asarray(P);m['damaskC'].patch(P,metric(P),True)

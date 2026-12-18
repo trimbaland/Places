@@ -1,0 +1,189 @@
+{
+  "schema": 3,
+  "source_geometry_sha256": "578d5fe054e19a5b900722ed84aa380e7402eca7fa84e5e295159f5e61f4577a",
+  "source_commit": "3ef47ea698bd96e62ace03d354e4a9889988d6e5",
+  "blender": "4.3.2",
+  "samples": 128,
+  "supersample": 1,
+  "threads": 2,
+  "seconds": 435.76,
+  "groups": [
+    "sky",
+    "chandelier",
+    "lamps",
+    "sunA",
+    "sunG",
+    "sunS",
+    "bed",
+    "bath",
+    "terrace"
+  ],
+  "pages": {
+    "hall-00": {
+      "guide_albedo": {
+        "min": 0.0,
+        "max": 0.949999988079071,
+        "mean": 0.23263362507852983,
+        "p999": 0.949999988079071,
+        "seconds": 1.58,
+        "samples": 1,
+        "seed": 923601,
+        "pass_filter": [
+          "COLOR"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "5b979637fd32abacdd60d8b61fac9037cae01e46c3eb6d2ad24eacfceda129ea"
+      },
+      "guide_normal": {
+        "min": 0.0,
+        "max": 1.0000100135803223,
+        "mean": 0.14824439842457163,
+        "p999": 1.0000100135803223,
+        "seconds": 0.66,
+        "samples": 1,
+        "seed": 923601,
+        "pass_filter": [
+          "NORMAL_OBJECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "9a71bd33466b46f491c8d6f506ed122be3f2311c91ef886f41fb1d962e4d1206"
+      },
+      "sky": {
+        "min": 0.0,
+        "max": 0.17636080086231232,
+        "mean": 0.0017073733312823428,
+        "p999": 0.10312142223119736,
+        "seconds": 34.39,
+        "samples": 128,
+        "seed": 923601,
+        "pass_filter": [
+          "DIRECT",
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "05f64cdd09fd5f085a1c219b4918c3aba442343226c5ed1bf756b0d6ce0772bf"
+      },
+      "chandelier": {
+        "min": 0.0,
+        "max": 0.09986525028944016,
+        "mean": 0.0005153402157172259,
+        "p999": 0.01616470143198967,
+        "seconds": 57.45,
+        "samples": 128,
+        "seed": 923605,
+        "pass_filter": [
+          "DIRECT",
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "54c9327057d9d38af6157576251b141c156bad6eaa8b4130e8e88f103ab6e91a"
+      },
+      "lamps": {
+        "min": 0.0,
+        "max": 0.21457506716251373,
+        "mean": 0.0006228157719896924,
+        "p999": 0.04834010824561119,
+        "seconds": 59.39,
+        "samples": 128,
+        "seed": 923606,
+        "pass_filter": [
+          "DIRECT",
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "ef77cbdd2767958299d17e0417d6b20dc33e717b678166dfcbfe5dec2bc99e77"
+      },
+      "sunA": {
+        "min": 0.0,
+        "max": 0.016886092722415924,
+        "mean": 7.468318816365942e-05,
+        "p999": 0.0068877218291163445,
+        "seconds": 40.94,
+        "samples": 128,
+        "seed": 923602,
+        "pass_filter": [
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "d6e71193c2612aaaa822407dbe98e5cb9aca2f016de7d72815148e3afb8b31d7"
+      },
+      "sunG": {
+        "min": 0.0,
+        "max": 0.08882281184196472,
+        "mean": 0.0005542186473317019,
+        "p999": 0.06143311411142349,
+        "seconds": 41.88,
+        "samples": 128,
+        "seed": 923603,
+        "pass_filter": [
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "8a80b2338d1ba90e2bf74d02c887f6bcea18b8bdc3cd9bc598a5905ce6cf6c7b"
+      },
+      "sunS": {
+        "min": 0.0,
+        "max": 0.13071700930595398,
+        "mean": 0.0007519502110790527,
+        "p999": 0.08202514797449112,
+        "seconds": 42.14,
+        "samples": 128,
+        "seed": 923604,
+        "pass_filter": [
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "90aebcc3226ab8d6097ee22b431d5bc53bdd176b35e550116f9ee2898e51b768"
+      },
+      "bed": {
+        "min": 0.0,
+        "max": 0.6290950179100037,
+        "mean": 0.0013605612625929716,
+        "p999": 0.1233058050274849,
+        "seconds": 66.17,
+        "samples": 128,
+        "seed": 923607,
+        "pass_filter": [
+          "DIRECT",
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "f3fb1f06a158e1e3ebb90209da9f8d43ea904688c720c188ebdc91c2a646ac1c"
+      },
+      "bath": {
+        "min": 0.0,
+        "max": 0.03726028650999069,
+        "mean": 4.832164912518507e-06,
+        "p999": 0.0005918472306802869,
+        "seconds": 44.23,
+        "samples": 128,
+        "seed": 923608,
+        "pass_filter": [
+          "DIRECT",
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "ae2de4c982c37e993e809ec808379cc0f45b43a95faee7c995630b84f6ebd3d8"
+      },
+      "terrace": {
+        "min": 0.0,
+        "max": 0.0018522879108786583,
+        "mean": 2.7707898634831577e-06,
+        "p999": 0.00026165827875956893,
+        "seconds": 46.54,
+        "samples": 128,
+        "seed": 923609,
+        "pass_filter": [
+          "DIRECT",
+          "INDIRECT"
+        ],
+        "float32_npy_roundtrip_exact": true,
+        "sha256": "a4413cff57dab8b908dd9e671de94a0f715a636192673dc914bbcef138936ff5"
+      }
+    }
+  },
+  "context_triangles": 150890,
+  "receiver_triangles": 95759,
+  "lamp_watts_per_mult": 45,
+  "warning": "Uncalibrated original geometry diffuse context. Direct sun files are diagnostic only, never runtime maps. No actual Places image or headset claim."
+}

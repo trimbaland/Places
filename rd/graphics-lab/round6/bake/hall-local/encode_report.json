@@ -1,0 +1,190 @@
+{
+  "schema": 3,
+  "place": "eiffel",
+  "source_commit": "3ef47ea698bd96e62ace03d354e4a9889988d6e5",
+  "source_geometry_sha256": "578d5fe054e19a5b900722ed84aa380e7402eca7fa84e5e295159f5e61f4577a",
+  "enc": {
+    "kind": "rgbm-sqrt",
+    "color_space": "linear",
+    "mipmaps": false
+  },
+  "room_scope": "hall",
+  "pages": [
+    {
+      "id": "hall-00",
+      "room": "hall",
+      "size": 1024,
+      "groups": [
+        {
+          "id": "sky",
+          "file": "hall-00/sky.webp",
+          "scale": 0.16819263752100025,
+          "bytes": 201166,
+          "sha256": "f97b90866e6fa2026582e642c60b37053f081af3e463e93b0008ebb15d8d8128",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.3185172229708716,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.3067298800728688,
+          "grain_after": 0.2433495269848368,
+          "grain_limit": 0.008,
+          "encode_only_rel_err_p99_at_texel_centers": 0.0038433444934771956,
+          "runtime_bilinear_relative_p99": 0.9817000548446008,
+          "gate_pass": false
+        },
+        {
+          "id": "sunA",
+          "file": "hall-00/sunA.webp",
+          "scale": 0.014911706296312383,
+          "bytes": 162680,
+          "sha256": "5a8957cf9093948e2ab77123f89388ba7fb1eac73ed370341f6a66fa7bc44905",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.3925519639696526,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.48204190589905394,
+          "grain_after": 0.35335933618323884,
+          "grain_limit": 0.008,
+          "encode_only_rel_err_p99_at_texel_centers": 0.004170954946559592,
+          "runtime_bilinear_relative_p99": 0.996154851792032,
+          "gate_pass": false
+        },
+        {
+          "id": "sunG",
+          "file": "hall-00/sunG.webp",
+          "scale": 0.07430887746760939,
+          "bytes": 142576,
+          "sha256": "021568e0cd69a8c6396b35beeddc2bffb6236027cd52cfb6c863af18d8063f26",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.4742924647772589,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.07339271903610509,
+          "grain_after": 0.0019705249194129143,
+          "grain_limit": 0.008,
+          "encode_only_rel_err_p99_at_texel_centers": 0.0036278547657960496,
+          "runtime_bilinear_relative_p99": 0.901469858334265,
+          "gate_pass": false
+        },
+        {
+          "id": "sunS",
+          "file": "hall-00/sunS.webp",
+          "scale": 0.1241170297500897,
+          "bytes": 126674,
+          "sha256": "c951f018321b38a84089e9eb07022cc03b03fc8654bfeae717657551ef6a21a0",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.4804889869765539,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.06036240886786218,
+          "grain_after": 0.0017897619033808024,
+          "grain_limit": 0.008,
+          "encode_only_rel_err_p99_at_texel_centers": 0.0035703574883875063,
+          "runtime_bilinear_relative_p99": 0.9018793684750596,
+          "gate_pass": false
+        },
+        {
+          "id": "chandelier",
+          "file": "hall-00/chandelier.webp",
+          "scale": 0.08609767258167265,
+          "bytes": 193454,
+          "sha256": "e33489a1f512e75d934077e95e481a8cf71573d847547e3f957dc315a7dedab5",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.41661862116957127,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.18028416191772328,
+          "grain_after": 0.0954903122879542,
+          "grain_limit": 0.008,
+          "encode_only_rel_err_p99_at_texel_centers": 0.003835423989178766,
+          "runtime_bilinear_relative_p99": 0.7674073230832303,
+          "gate_pass": false
+        },
+        {
+          "id": "lamps",
+          "file": "hall-00/lamps.webp",
+          "scale": 0.21457043941638704,
+          "bytes": 220162,
+          "sha256": "7f4368216f8965dac1132be681deb1b6951eaf887cc98d091de69504791e88a5",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.3372421589183073,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.5692757132169047,
+          "grain_after": 0.5409960201684559,
+          "grain_limit": 0.008,
+          "encode_only_rel_err_p99_at_texel_centers": 0.00391022418883836,
+          "runtime_bilinear_relative_p99": 0.5520073917329271,
+          "gate_pass": false
+        },
+        {
+          "id": "bed",
+          "file": "hall-00/bed.webp",
+          "scale": 0.5227579183011273,
+          "bytes": 208020,
+          "sha256": "b0d65129f3a1bc528070b2fa5959ecc79b8a5b4fcf7ef4eb7d581b6496bfff8b",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.3615716651168102,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.7183470890575385,
+          "grain_after": 0.6715499324950334,
+          "grain_limit": 0.02,
+          "encode_only_rel_err_p99_at_texel_centers": 0.0038504936200403233,
+          "runtime_bilinear_relative_p99": 0.5357235295809303,
+          "gate_pass": false
+        },
+        {
+          "id": "bath",
+          "file": "hall-00/bath.webp",
+          "scale": 0.03726028650999069,
+          "bytes": 116042,
+          "sha256": "552ffcfff78d35c5de88a0f3e19f8ebb22f79538b642b08e480885bb7c9d6484",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.47455490795954924,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.8717610309743405,
+          "grain_after": 0.8581280667921347,
+          "grain_limit": 0.02,
+          "encode_only_rel_err_p99_at_texel_centers": 0.004101243492772609,
+          "runtime_bilinear_relative_p99": 0.9964239285998878,
+          "gate_pass": false
+        },
+        {
+          "id": "terrace",
+          "file": "hall-00/terrace.webp",
+          "scale": 0.0018522879106795717,
+          "bytes": 283192,
+          "sha256": "1800c2276053fe278addb37eb212b4bf67ee12e530e86b1f5aaf12196122fabd",
+          "denoise": {
+            "oidn_version": "1.4.3",
+            "oidn_weighted_chart_fraction": 0.32423084144856384,
+            "normal_albedo_guides": true
+          },
+          "grain_before": 0.7547016250836728,
+          "grain_after": 0.7527474637825191,
+          "grain_limit": 0.02,
+          "encode_only_rel_err_p99_at_texel_centers": 0.004091815783701518,
+          "runtime_bilinear_relative_p99": 0.9718772099745592,
+          "gate_pass": false
+        }
+      ]
+    }
+  ],
+  "uv_gate_pass": true,
+  "encode_gate_pass": false,
+  "complete_for_scope": true,
+  "complete_suite": false,
+  "webp_bytes": 1653966,
+  "gpu_rgba8_bytes": 37748736,
+  "warning": "Offline manifest only. Uncalibrated, unreviewed, not compatible with R5 runtime. Grain metric is not a contact-shadow or leak test. Bilinear error is sampled only inside individual charts."
+}
