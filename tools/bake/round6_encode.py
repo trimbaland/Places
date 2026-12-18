@@ -164,7 +164,16 @@ def encode(source,bd,validate_only=False,allow_invalid=False,room=None,use_oidn=
                 def bil(q):return (q[y,x]*(1-fx)+q[y,x+1]*fx)*(1-fy)+(q[y+1,x]*(1-fx)+q[y+1,x+1]*fx)*fy
                 linear=bil(F)@np.array([.2126,.7152,.0722]);encoded=bil(c.astype('float64')/255);got=((encoded[:,:3]*encoded[:,3:])**2*S)@np.array([.2126,.7152,.0722])
                 use=linear>.02*linear.max();p99=float(np.percentile(abs(got[use]-linear[use])/linear[use],99)) if use.any() else None
-            else:p99=None
+                            # Diagnostic candidates only: decode four packed samples before
+                # blending, or hardware-filter linear half floats. These use
+                # exactly the same sampled coordinates/brightness threshold.
+                # Neither changes the current RGBM acceptance gate.
+                def relative_p99(q):
+                    lumq=bil(q)@np.array([.2126,.7152,.0722])
+                    return float(np.percentile(abs(lumq[use]-linear[use])/linear[use],99)) if use.any() else None
+                decoded_first_p99=relative_p99(D)
+                linear_half_p99=relative_p99(F.astype(np.float16).astype(np.float64))
+            else:p99=decoded_first_p99=linear_half_p99=None
             output=directory/(g+'.webp');Image.fromarray(c,'RGBA').save(output,'WEBP',lossless=True,quality=100,method=6,exact=True)
             assert np.array_equal(np.asarray(Image.open(output).convert('RGBA')),c)
             # Tone-compressed diagnostic atlas, not a Places render.
@@ -173,7 +182,7 @@ def encode(source,bd,validate_only=False,allow_invalid=False,room=None,use_oidn=
             limit=.008 if g in ('sky','sunA','sunG','sunS','chandelier','lamps') else .02
             good=g1 is not None and g1<limit and p99 is not None and p99<.005;passed&=good
             item={'id':g,'file':str(output.relative_to(bd)),'scale':S,'bytes':output.stat().st_size,'sha256':hashlib.sha256(output.read_bytes()).hexdigest(),
-                 'denoise':denoise_info,'grain_before':g0,'grain_after':g1,'grain_limit':limit,'encode_only_rel_err_p99_at_texel_centers':center_p99,'runtime_bilinear_relative_p99':p99,'gate_pass':good}
+                 'denoise':denoise_info,'grain_before':g0,'grain_after':g1,'grain_limit':limit,'encode_only_rel_err_p99_at_texel_centers':center_p99,'runtime_bilinear_relative_p99':p99,'diagnostic_rgbm_decode_before_filter_p99':decoded_first_p99,'diagnostic_linear_float16_filter_p99':linear_half_p99,'gate_pass':good}
             maps.append(item);bytes_+=item['bytes'];print(id,g,item,flush=True)
         all_pages.append({'id':id,'room':pg['room'],'size':pg['size'],'groups':maps})
     completeness=sum(len(p['groups']) for p in all_pages)==len(expected);passed&=completeness

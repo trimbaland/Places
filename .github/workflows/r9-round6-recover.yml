@@ -1,0 +1,88 @@
+# Recover expensive 512-spp work from existing artifacts. No runtime/deploy.
+name: R9 Round 6 recover bake encoding
+on:
+  push:
+    branches: ['rd-bake-eiffel-r6']
+    paths: ['.github/workflows/r9-round6-recover.yml']
+  workflow_dispatch:
+    inputs:
+      rooms:
+        description: 'JSON array of rooms whose raw artifact is available; hall rebakes from existing geometry'
+        required: true
+        default: '["salon","bedroom"]'
+      source_run:
+        description: Original bake Actions run ID
+        required: true
+        default: '50249085243'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover-room:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        room: ${{ fromJSON(github.event.inputs.rooms || '["foyer","bathroom","shared","hall"]') }}
+    env:
+      ROOM: ${{ matrix.room }}
+      SOURCE_RUN: ${{ github.event.inputs.source_run || '50249085243' }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - name: Install and smoke-test OIDN before processing any raw maps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libtbb12
+          python -m pip install numpy xatlas==0.0.11 scipy pillow oidn==0.2.1
+          python -c 'import oidn; print(oidn.oidn_version); d=oidn.NewDevice(oidn.DEVICE_TYPE_CPU); oidn.CommitDevice(d); assert oidn.GetDeviceError(d)==0; oidn.ReleaseDevice(d)'
+      - uses: actions/download-artifact@v4
+        with:
+          name: r6-eiffel-geometry
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+      - if: matrix.room != 'hall'
+        uses: actions/download-artifact@v4
+        with:
+          name: r6-bake-${{ matrix.room }}
+          run-id: ${{ env.SOURCE_RUN }}
+          github-token: ${{ github.token }}
+          path: r6-bake
+      # Hall failed at the binary-download stage and has no 512-spp raw maps.
+      # Cache reuse from the successful original jobs is preferred. If not
+      # available, retry the pinned official Blender release.
+      - if: matrix.room == 'hall'
+        uses: actions/cache@v4
+        with:
+          path: blender-r6
+          key: blender-official-linux-4.3.2
+      - if: matrix.room == 'hall'
+        name: Recover hall bake only
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x blender-r6/blender ]; then
+            curl -fL --retry 5 --retry-all-errors 'https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz' -o /tmp/r6-blender.tar.xz
+            mkdir -p blender-r6
+            tar -xf /tmp/r6-blender.tar.xz --strip-components=1 -C blender-r6
+          fi
+          blender-r6/blender --version
+          blender-r6/blender -b -t 2 --python-exit-code 1 --python tools/bake/bake_cycles.py -- --full r6-export/eiffel_geometry.json r6-bake --room hall --samples 512 --threads 2
+      - name: Verify raw hashes and run unchanged quality gates
+        run: |
+          python tools/bake/round6_recover_verify.py r6-bake "$ROOM"
+          python tools/bake/encode.py --full r6-bake r6-export/eiffel_geometry.json --oidn --room "$ROOM"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r6-recovered-${{ matrix.room }}
+          path: |
+            r6-bake/bake_report.json
+            r6-bake/encode_report.json
+            r6-bake/uv_report.json
+            r6-bake/${{ matrix.room }}-*/**
+          retention-days: 7
+          if-no-files-found: warn
