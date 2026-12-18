@@ -25,7 +25,7 @@ with sync_playwright() as p:
         pg = b.new_context(viewport={'width': 400, 'height': 300}).new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)[:200]))
         pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
-        pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
+        pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa' + os.environ.get('QS', '') + '#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
         print('##', place, pg.evaluate('window.__qaError || "ok"'), flush=True)
         for r in pg.evaluate(JS): print(json.dumps(r), flush=True)
         if errs: print(' errors', errs[:3])

@@ -145,6 +145,8 @@ function gePicture(W, a, y, w, h, mat, fw) { const M = MATS, p = kitOnWall(W, a,
 // ---------- pieces from the hotel's photos (v65) ----------
 // a club armchair in mustard velvet: a rounded back, flared track arms, dark tapered legs, a damask cushion. Faces +z before ry
 function geClubChair(B, x, z, ry, o) { o = o || {}; const M = MATS, U = o.uph || M.geVelM, P = kitP(B, x, 0, z, ry), cs = Math.cos(ry), sn = Math.sin(ry), W = (lx, lz) => [x + lx * cs + lz * sn, z - lx * sn + lz * cs];
+  // R9 round 6: ChatGPT's model (18_models.js; only with the Models switch). It is the old chair turned by PI, so ry - PI places it
+  if (modelPut(x < 0 ? 'bedroom' : 'salon', 'club_chair', mtx(x, 0, z, 0, ry - PI, 0), { velMust: U, damaskC: o.cushion || M.geDamC, geLegWood: M.geLacq })) { aoBlob(x, z, 0.46, 0.46, 0.5, ry); colCirc(x, z, 0.42, 'chair'); return; }
   P(geRB(0.78, 0.26, 0.8, 0.05, 3), U, 0, 0.29, 0); P(geRB(0.6, 0.12, 0.62, 0.05, 3), U, 0, 0.47, 0.06);
   for (const s of [-1, 1]) { P(geRB(0.16, 0.36, 0.82, 0.07, 3), U, s * 0.33, 0.5, 0.0, 0, s * 0.06, 0); P(new THREE.CylinderGeometry(0.085, 0.08, 0.84, 18), U, s * 0.34, 0.66, 0.0, PI / 2, s * 0.06, 0); }
   P(geRB(0.76, 0.5, 0.2, 0.09, 3), U, 0, 0.72, -0.32, -0.1, 0, 0); P(new THREE.CylinderGeometry(0.1, 0.1, 0.72, 20), U, 0, 0.94, -0.34, 0, 0, PI / 2);
@@ -154,6 +156,7 @@ function geClubChair(B, x, z, ry, o) { o = o || {}; const M = MATS, U = o.uph ||
   aoBlob(x, z, 0.46, 0.46, 0.5, ry); colCirc(x, z, 0.42, 'chair'); }
 // a roll-arm sofa in blush crushed velvet: two seat cushions, three back cushions, damask throw pillows. Faces +z before ry
 function geRollSofa(B, x, z, ry, wd) { const M = MATS, U = M.geVelB, P = kitP(B, x, 0, z, ry), cs = Math.cos(ry), sn = Math.sin(ry), W = (lx, lz) => [x + lx * cs + lz * sn, z - lx * sn + lz * cs];
+  if (Math.abs(wd - 2.3) < 0.01 && modelPut('salon', 'sofa_blush', mtx(x, 0, z, 0, ry - PI, 0), { velBlush: U, damaskC: M.geDamC, geLegWood: M.geLacq })) { aoBlob(x, z, wd / 2 + 0.1, 0.52, 0.55, ry); return; }
   P(geRB(wd, 0.3, 0.92, 0.05, 3), U, 0, 0.27, 0); for (const s of [-1, 1]) { P(geRB(wd / 2 - 0.2, 0.16, 0.66, 0.07, 3), U, s * (wd / 4 - 0.05), 0.5, 0.08);
     P(geRB(0.2, 0.36, 0.9, 0.06, 3), U, s * (wd / 2 - 0.1), 0.5, 0); P(new THREE.CylinderGeometry(0.11, 0.1, 0.92, 20), U, s * (wd / 2 - 0.1), 0.7, 0, PI / 2, 0, 0); }
   P(geRB(wd - 0.1, 0.44, 0.2, 0.08, 3), U, 0, 0.66, -0.36, -0.06, 0, 0); const nb = 3; for (let k = 0; k < nb; k++) P(geRB((wd - 0.46) / nb - 0.02, 0.46, 0.2, 0.1, 3), U, -((wd - 0.46) / 2) + ((wd - 0.46) / nb) * (k + 0.5), 0.78, -0.2, -0.22, 0, 0);

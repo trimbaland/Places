@@ -272,6 +272,8 @@ function geWindows() {
   geOpening(Ws, GE.winB[0], GE.winB[1], GE.DH, false, 'geLeafB');
   // curtains at every opening: ivory silk drapes gathered to the sides on a gilt pole, voile sheers behind them
   const cur = (W, a0, a1) => { const M = MATS, y1 = GE.H - 0.12, ext = 0.3;
+    // R9 round 6: ChatGPT's curtain set (rod, board, valance, fringe, drapes, sheers, tie-backs) when the Models switch is on; the set's footprint is 0.302 m deep from the wall
+    { const am = (a0 + a1) / 2, p = kitOnWall(W, am, 0, 0.151); if (Math.abs(a1 - a0 - 1.4) < 0.01 && modelPut(W.ax === 'z' && am < 0 ? 'bedroom' : 'salon', 'curtain_frenchdoor', mtx(p.x, 0, p.z, 0, p.ry + PI, 0), { damaskC: M.geDamC, sheer: M.geVoile, fringe: M.geGoldM, gilt: M.geGild })) return; }
     { const p0 = kitOnWall(W, a0 - ext, y1, 0.13), p1 = kitOnWall(W, a1 + ext, y1, 0.13); addRod(SB, M.geGold, [p0.x, p0.y, p0.z], [p1.x, p1.y, p1.z], 0.016, 10);
       for (const p of [p0, p1]) SB.add(new THREE.SphereGeometry(0.035, 12, 8), M.geGold, mtx(p.x, p.y, p.z));
       // (v66) a pleated damask valance with a gold fringe under a gilt cornice board

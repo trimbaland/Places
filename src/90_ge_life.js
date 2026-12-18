@@ -174,6 +174,10 @@ function geUI() {
   try { GE.tdMode = localStorage.getItem('ge-td') || 'auto'; } catch (e) { GE.tdMode = 'auto'; }
   const sh = document.getElementById('sheetTime'); if (sh && !document.getElementById('geTD')) { const h = document.createElement('h3'); h.textContent = 'Turn-down'; const d = document.createElement('div'); d.className = 'chips'; d.id = 'geTD';
     d.innerHTML = '<button data-td="auto">After dark</button><button data-td="on">Now</button><button data-td="off">Lights up</button>'; sh.appendChild(h); sh.appendChild(d); d.querySelectorAll('[data-td]').forEach(b => { b.onclick = () => geSetTD(b.dataset.td); }); }
+  // R9 round 6: the furniture test (18_models.js): the old pieces or ChatGPT's new sofa, club chairs and curtains
+  if (sh && !document.getElementById('geMdl') && typeof PLACE_EXTRAS !== 'undefined' && PLACE_EXTRAS.eiffel && PLACE_EXTRAS.eiffel.models) { const h = document.createElement('h3'); h.textContent = 'Furniture (test)'; const d = document.createElement('div'); d.className = 'chips'; d.id = 'geMdl';
+    d.innerHTML = '<button data-m="0">Current</button><button data-m="1">New models</button>'; sh.appendChild(h); sh.appendChild(d);
+    d.querySelectorAll('[data-m]').forEach(b => { b.classList.toggle('on', (b.dataset.m === '1') === MODELS.on); b.onclick = () => { if ((b.dataset.m === '1') !== MODELS.on) modelsSwitch(b.dataset.m === '1'); }; }); }
   geTDChips(); }
 // the turn-down: 'auto' (after dark), 'on' (now), 'off' (the lights up all evening); remembered
 function geSetTD(m) { GE.tdMode = m; try { localStorage.setItem('ge-td', m); } catch (e) { } geTDChips(); if (typeof xrPanelDirty === 'function') xrPanelDirty();
@@ -207,5 +211,5 @@ defineLoc({
   timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['sparkle', 'The sparkle'], ['night', 'Night']], get timeMap() { return { afternoon: 16.5, golden: SUNSET_H - 0.8, sunset: SUNSET_H, sparkle: 22.0, night: 23.0 }; },
   xrTimes: () => [['Afternoon', 16.5], ['Golden hour', SUNSET_H - 0.8], ['Sunset', SUNSET_H], ['Sparkle', 22.0], ['Night', 23.0]],
   get duskRange() { return [SUNSET_H - 0.4, SUNSET_H + 0.6]; }, duskLabel: 'Replay the sunset',
-  xrOptionsLabel: 'Evening', xrOptions: () => [{ id: 'spark', label: 'Sparkle now', on: GE.sparkT > 0 }, { id: 'td', label: 'Turn-down', on: (GE.td || 0) > 0.5 }], xrOption: id => id === 'td' ? geSetTD((GE.td || 0) > 0.5 ? 'off' : 'on') : geAction('geSparkle')
+  xrOptionsLabel: 'Evening', xrOptions: () => [{ id: 'spark', label: 'Sparkle now', on: GE.sparkT > 0 }, { id: 'td', label: 'Turn-down', on: (GE.td || 0) > 0.5 }].concat(typeof PLACE_EXTRAS !== 'undefined' && PLACE_EXTRAS.eiffel && PLACE_EXTRAS.eiffel.models ? [{ id: 'mdl', label: 'New furniture', on: MODELS.on }] : []), xrOption: id => id === 'mdl' ? modelsSwitch(!MODELS.on) : id === 'td' ? geSetTD((GE.td || 0) > 0.5 ? 'off' : 'on') : geAction('geSparkle')
 });

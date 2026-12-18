@@ -31,7 +31,8 @@ JS = r"""()=>{
  const inside=(p,r,eps=.035)=>p.every((v,i)=>v>=r.min[i]-eps&&v<=r.max[i]+eps);
  scene.traverse(o=>{
    if(!o.isMesh||o.isInstancedMesh||!o.geometry||!o.material||Array.isArray(o.material)||!visible(o))return;
-   const isStatic=o.name.startsWith('static:'), isDoor=door.test(o.name), isCity=/^geCity:/.test(o.name);
+   const isStatic=o.name.startsWith('static:')||/^model:[^:]+:0:/.test(o.name),   // R9 R6: Claude's replacement models (18_models.js), LOD0 only
+    isDoor=door.test(o.name), isCity=/^geCity:/.test(o.name);
    if(!isStatic&&!isDoor&&!isCity)return;
    const idx=occ.get(o.name)||0;occ.set(o.name,idx+1); const id=o.name+'#'+idx;
    const g=o.geometry,m=o.material,a=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;
@@ -103,8 +104,10 @@ def main():
         b=pw.chromium.launch(executable_path=a.chromium or None,args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
         pg=b.new_page(viewport={'width':640,'height':480})
         pg.route('**/three.min.js',lambda r:r.fulfill(path=str(ROOT/'vendor/three.min.js'),content_type='application/javascript'))
-        pg.goto((ROOT/'dist/bar-da-praia.html').as_uri()+'?qa#eiffel')
+        pg.goto((ROOT/'dist/bar-da-praia.html').as_uri()+'?qa'+os.environ.get('QS','')+'#eiffel')   # QS='&models=1': the new furniture
         pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError',timeout=900000,polling=1000)
+        pg.evaluate('()=>{ if (typeof MODELS !== "undefined" && MODELS.clusters.length) { window.__modelLod = 0; modelsTick(); } }')
+        print('models:', pg.evaluate('typeof MODELS === "undefined" ? "none" : MODELS.status'), flush=True)
         if pg.evaluate('window.__qaError || null'):raise RuntimeError(pg.evaluate('window.__qaError'))
         d=pg.evaluate(JS);b.close()
     d['source_commit']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()

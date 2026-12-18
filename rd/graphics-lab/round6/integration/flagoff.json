@@ -1,0 +1,41 @@
+{
+ "base_status": "off",
+ "base2_status": "off",
+ "new_status": "off",
+ "living16": {
+  "new_vs_base": {
+   "max_abs": 188,
+   "mean_abs": 2.634,
+   "pixels_over_8": 37589
+  },
+  "base_vs_base_again (load-to-load noise: random bouquets, mirror refresh)": {
+   "max_abs": 186,
+   "mean_abs": 2.159,
+   "pixels_over_8": 32472
+  }
+ },
+ "sofa23": {
+  "new_vs_base": {
+   "max_abs": 244,
+   "mean_abs": 2.2,
+   "pixels_over_8": 31630
+  },
+  "base_vs_base_again (load-to-load noise: random bouquets, mirror refresh)": {
+   "max_abs": 215,
+   "mean_abs": 1.903,
+   "pixels_over_8": 26782
+  }
+ },
+ "terrace21": {
+  "new_vs_base": {
+   "max_abs": 20,
+   "mean_abs": 0.337,
+   "pixels_over_8": 396
+  },
+  "base_vs_base_again (load-to-load noise: random bouquets, mirror refresh)": {
+   "max_abs": 19,
+   "mean_abs": 0.335,
+   "pixels_over_8": 284
+  }
+ }
+}

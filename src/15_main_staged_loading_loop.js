@@ -34,7 +34,8 @@ function step(dt) {
   if (QA_STATE.noRender) return;
   SHU.uSoft.value = XR.on ? 1.9 : (window.__soft || 1);
   SHU.uLite.value = XR.on || window.__lite ? 1 : 0;   // v84: the headset's cheaper shading paths (budget rules)   // v60: water detail fades sooner in the headset (its pixels are ~3x finer than a test render's and move with the head)
-  if (BAKE.live) bakeTick();   // R9: the baked-light gains from the live lights, before any of the render paths (18_bake.js; off unless ?bake=1)
+  if (BAKE.live) bakeTick();
+  if (MODELS.clusters.length) modelsTick();   // R9: the baked-light gains from the live lights, before any of the render paths (18_bake.js; off unless ?bake=1)
   if (VR.active) vrRender(); else { HALO_SCALE.value = XR.on ? 1900 * (XR.scale || XR_SCALE) / (2 * Math.tan(48 * DEG)) : renderer.domElement.height / (2 * Math.tan(camera.fov * DEG / 2)); renderFrame(); }
   if (!QA && !XR.on) resTick(dt); minimapTick(dt);
   if (MODE.cur === 'plan' && PLAN.dirty) { PLAN.dirty = false; planDraw(); }
@@ -51,10 +52,11 @@ async function boot() {
     txt.textContent = 'Fetching ' + LOCS[pid].name + '…'; bar.style.width = '2%';
     try { await loadScript(PLACE_FILES[pid]); } catch (e) { }
     if (LOCS[pid].stub) { txt.textContent = 'This place could not be loaded. Check the connection and reload.'; window.__qaError = 'place file failed: ' + pid; return; } }
-  if (BAKE.want) await bakeLoad(pid);   // R9: the baked-light maps, only with ?bake=1 (18_bake.js)
+  if (BAKE.want) await bakeLoad(pid);
+  await modelsLoad(pid);   // R9 round 6: replacement furniture, only with the Models switch (18_models.js)   // R9: the baked-light maps, only with ?bake=1 (18_bake.js)
   LOC = LOCS[pid]; SW.from = pid; try { localStorage.setItem('vr-place', pid); } catch (e) { } applyLoc();
   const stages = [['Setting up the renderer', 2, () => { initRenderer(); swSnapRenderer(); }], ...LOC.stages,
-    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); if (LOC.afterMerge) LOC.afterMerge(); if (BAKE.want) bakeAttach(); buildHalos(); }],
+    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); if (BAKE.want) bakeAttach(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
     ['Compiling shaders', 6, () => { instColorFix(); initUI(); initInput(); initPlanInput(); initCaps(); const p = poseOf(SPOTS[0]); camera.position.copy(p.pos); camera.quaternion.copy(p.q); envUpdate(0.016); updateEnvMap(true); renderer.compile(scene, camera); if (!window.__noWarm) warmUp(); }]];
