@@ -100,8 +100,14 @@ uniform sampler2D tBk0; uniform sampler2D tBk1; uniform sampler2D tBk2; uniform 
 varying vec2 vBkUv;
 // RGBM on the square root: s = rgb * m * Rs, E = s^2 (the scale of each map is folded into uBkG)
 vec3 bkDec(vec4 c) { vec3 s = c.rgb * c.a * uBkR; return s * s; }
+// the sky map is RGBM: blending encoded texels first is wrong where M changes (ChatGPT's R6 test: 13-100 % p99 error).
+// Decode four texels, then blend them (< 0.5 % in the same test). WebGL2 only, as is all baking.
+vec3 bkSkyF(vec2 uv) { vec2 sz = vec2(textureSize(tBk0, 0)); vec2 p = uv * sz - 0.5, f = fract(p); ivec2 i = ivec2(floor(p)), mx = ivec2(sz) - 1;
+  vec3 a = bkDec(texelFetch(tBk0, clamp(i, ivec2(0), mx), 0)), b = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 0), ivec2(0), mx), 0));
+  vec3 c = bkDec(texelFetch(tBk0, clamp(i + ivec2(0, 1), ivec2(0), mx), 0)), d = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 1), ivec2(0), mx), 0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
 vec3 bkIrr(vec2 uv) {
-  vec3 e = uBkG[0] * uBkK[0] * bkDec(texture2D(tBk0, uv));
+  vec3 e = uBkG[0] * uBkK[0] * bkSkyF(uv);
   if (uBkG[1].x + uBkG[1].y + uBkG[1].z > 0.0) e += uBkG[1] * uBkK[1] * bkDec(texture2D(tBk1, uv));   // uniform tests: a group that is off isn't read
   if (uBkG[2].x + uBkG[2].y + uBkG[2].z > 0.0) e += uBkG[2] * uBkK[2] * bkDec(texture2D(tBk2, uv));
   if (uBkG[3].x + uBkG[3].y + uBkG[3].z > 0.0) e += uBkG[3] * uBkK[3] * bkDec(texture2D(tBk3, uv));
@@ -116,8 +122,14 @@ uniform float uBk; uniform float uBkProbe; uniform float uBkUV; uniform float uB
 uniform sampler2D tBk0; uniform sampler2D tBk1; uniform sampler2D tBk2;
 varying vec2 vBkUv;
 vec3 bkDec(vec4 c) { vec3 s = c.rgb * c.a * uBkR; return s * s; }
+// the sky map is RGBM: blending encoded texels first is wrong where M changes (ChatGPT's R6 test: 13-100 % p99 error).
+// Decode four texels, then blend them (< 0.5 % in the same test). WebGL2 only, as is all baking.
+vec3 bkSkyF(vec2 uv) { vec2 sz = vec2(textureSize(tBk0, 0)); vec2 p = uv * sz - 0.5, f = fract(p); ivec2 i = ivec2(floor(p)), mx = ivec2(sz) - 1;
+  vec3 a = bkDec(texelFetch(tBk0, clamp(i, ivec2(0), mx), 0)), b = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 0), ivec2(0), mx), 0));
+  vec3 c = bkDec(texelFetch(tBk0, clamp(i + ivec2(0, 1), ivec2(0), mx), 0)), d = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 1), ivec2(0), mx), 0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
 vec3 bkIrr(vec2 uv) {
-  vec3 e = uBkG[0] * uBkK[0] * bkDec(texture2D(tBk0, uv));
+  vec3 e = uBkG[0] * uBkK[0] * bkSkyF(uv);
   vec3 a = texture2D(tBk1, uv).rgb; a *= a;
   e += uBkG[1] * uBkK[1] * a.r + uBkG[2] * uBkK[2] * a.g + uBkG[3] * uBkK[3] * a.b;
   if (dot(uBkG[4] + uBkG[5] + uBkG[6], vec3(1.0)) > 0.0) { vec3 b = texture2D(tBk2, uv).rgb; b *= b; e += uBkG[4] * uBkK[4] * b.r + uBkG[5] * uBkK[5] * b.g + uBkG[6] * uBkK[6] * b.b; }
