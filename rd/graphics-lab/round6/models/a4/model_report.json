@@ -1,0 +1,1931 @@
+{
+  "bergere": {
+    "old_triangles": 7836,
+    "anchor_world": [
+      0,
+      -0.002315328223630786,
+      0.03023955225944519
+    ],
+    "source_to_local_yaw": 0,
+    "old_bounds": {
+      "min": [
+        -0.37888482213020325,
+        0,
+        -0.4072377681732178
+      ],
+      "max": [
+        0.37888482213020325,
+        1.097028300864622,
+        0.4072377681732178
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 6213,
+        "mesh_slots": {
+          "geGold": {
+            "material": "geGold",
+            "triangles": 4311,
+            "vertices": 4921
+          },
+          "geDamC": {
+            "material": "geDamC",
+            "triangles": 1314,
+            "vertices": 1132
+          },
+          "geVelM": {
+            "material": "geVelM",
+            "triangles": 588,
+            "vertices": 384
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.37888482213020325,
+            0.0,
+            -0.4072377681732178
+          ],
+          "max": [
+            0.37888482213020325,
+            1.0970282554626465,
+            0.4072377681732178
+          ]
+        },
+        "max_bounds_error_m": 4.540197551250458e-08,
+        "bytes": 298696,
+        "sha256": "36de9977e24ccb3a47955c77d5f0387642ce07469fed46715ebb411700e03da5",
+        "glb_uv1_ccw_bottom_left": 6213,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 6213,
+          "charts": 743,
+          "coverage": 0.03758525848388672,
+          "overlap_texels": 0,
+          "triangles_ccw": 6213,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008961842571479866,
+          "texel_m_area_max": 0.00995024875621983,
+          "texel_m_max_axis_p99": 0.00995024875621937,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.8979645488235648,
+              0.996972658390488,
+              1.0716854676134522
+            ],
+            "charts": 669
+          },
+          "geDamC": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.958701515626287,
+              1.0001677812709522,
+              1.0209360079833525
+            ],
+            "charts": 85
+          },
+          "geVelM": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9852304772871903,
+              1.0085616563803765,
+              1.0755700566076707
+            ],
+            "charts": 6
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 2151,
+        "mesh_slots": {
+          "geGold": {
+            "material": "geGold",
+            "triangles": 1420,
+            "vertices": 1814
+          },
+          "geDamC": {
+            "material": "geDamC",
+            "triangles": 431,
+            "vertices": 413
+          },
+          "geVelM": {
+            "material": "geVelM",
+            "triangles": 300,
+            "vertices": 296
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.37888482213020325,
+            0.0,
+            -0.4072377681732178
+          ],
+          "max": [
+            0.37888482213020325,
+            1.0970282554626465,
+            0.4072377681732178
+          ]
+        },
+        "max_bounds_error_m": 4.540197551250458e-08,
+        "bytes": 117752,
+        "sha256": "b3bf39413e1ceeffc6a604e81fc53bf170eedc2ae3a63ba4bf0667ffab864b7d",
+        "glb_uv1_ccw_bottom_left": 2151,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 2151,
+          "charts": 340,
+          "coverage": 0.038143157958984375,
+          "overlap_texels": 0,
+          "triangles_ccw": 2151,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008862657767743835,
+          "texel_m_area_max": 0.00995024875621931,
+          "texel_m_max_axis_p99": 0.009950248756219054,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9230717411036352,
+              0.9960770405668486,
+              1.0448854838377735
+            ],
+            "charts": 279
+          },
+          "geDamC": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9665342711503031,
+              1.0003641230778095,
+              1.0157095122287363
+            ],
+            "charts": 40
+          },
+          "geVelM": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9364570896584996,
+              1.0075881910930788,
+              1.0554097938891451
+            ],
+            "charts": 38
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "commode": {
+    "old_triangles": 1934,
+    "anchor_world": [
+      0,
+      0,
+      -0.01305951178073883
+    ],
+    "source_to_local_yaw": 0,
+    "old_bounds": {
+      "min": [
+        -0.6150000095367432,
+        0,
+        -0.2780594974756241
+      ],
+      "max": [
+        0.6150000095367432,
+        0.8799999952316284,
+        0.2780594974756241
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 4888,
+        "mesh_slots": {
+          "geOak": {
+            "material": "geOak",
+            "triangles": 294,
+            "vertices": 221
+          },
+          "geMarble": {
+            "material": "geMarble",
+            "triangles": 294,
+            "vertices": 207
+          },
+          "geGoldM": {
+            "material": "geGoldM",
+            "triangles": 378,
+            "vertices": 458
+          },
+          "geGold": {
+            "material": "geGold",
+            "triangles": 1808,
+            "vertices": 1862
+          },
+          "geMarq": {
+            "material": "geMarq",
+            "triangles": 886,
+            "vertices": 679
+          },
+          "geCrysH": {
+            "material": "geCrysH",
+            "triangles": 1228,
+            "vertices": 886
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.6150000095367432,
+            0.0,
+            -0.27807679772377014
+          ],
+          "max": [
+            0.6150000095367432,
+            0.8799999952316284,
+            0.2780594825744629
+          ]
+        },
+        "max_bounds_error_m": 1.730024814605713e-05,
+        "bytes": 209252,
+        "sha256": "393b6fd917f0d3e09b17cc44d7ee932fc051381bcc469fd40a6de01e202d9718",
+        "glb_uv1_ccw_bottom_left": 4888,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 4888,
+          "charts": 354,
+          "coverage": 0.0852060317993164,
+          "overlap_texels": 0,
+          "triangles_ccw": 4888,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008332176927780672,
+          "texel_m_area_max": 0.00995024875621937,
+          "texel_m_max_axis_p99": 0.00995024875621898,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geOak": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9964208391843551,
+              1.0010834485617117,
+              1.0262306738657727
+            ],
+            "charts": 10
+          },
+          "geMarble": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9270234386527949,
+              1.0038068141139584,
+              1.0796442327782048
+            ],
+            "charts": 6
+          },
+          "geGoldM": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.73193264462569,
+              0.9946339832975826,
+              1.3126615299488744
+            ],
+            "charts": 87
+          },
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.8971951533827329,
+              0.9894924327782154,
+              1.1062798886485408
+            ],
+            "charts": 186
+          },
+          "geMarq": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9232206398551197,
+              1.00090180422401,
+              1.0969148868828407
+            ],
+            "charts": 35
+          },
+          "geCrysH": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9151777664100559,
+              0.9842977022447288,
+              1.1026330569823957
+            ],
+            "charts": 36
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 2048,
+        "mesh_slots": {
+          "geOak": {
+            "material": "geOak",
+            "triangles": 106,
+            "vertices": 107
+          },
+          "geMarble": {
+            "material": "geMarble",
+            "triangles": 142,
+            "vertices": 125
+          },
+          "geGoldM": {
+            "material": "geGoldM",
+            "triangles": 360,
+            "vertices": 449
+          },
+          "geGold": {
+            "material": "geGold",
+            "triangles": 510,
+            "vertices": 592
+          },
+          "geMarq": {
+            "material": "geMarq",
+            "triangles": 390,
+            "vertices": 381
+          },
+          "geCrysH": {
+            "material": "geCrysH",
+            "triangles": 540,
+            "vertices": 461
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.6150000095367432,
+            0.0,
+            -0.2780594825744629
+          ],
+          "max": [
+            0.6150000095367432,
+            0.8799999952316284,
+            0.2780594825744629
+          ]
+        },
+        "max_bounds_error_m": 1.4901161193847656e-08,
+        "bytes": 104260,
+        "sha256": "0978bb34065318cddd08a176b937d0a62811c7361a91afe9c379490c38635e70",
+        "glb_uv1_ccw_bottom_left": 2048,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 2048,
+          "charts": 283,
+          "coverage": 0.0849294662475586,
+          "overlap_texels": 0,
+          "triangles_ccw": 2048,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.007885954802114663,
+          "texel_m_area_max": 0.009950248756219476,
+          "texel_m_max_axis_p99": 0.009950248756219204,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geOak": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9970009002971396,
+              1.0004317478359082,
+              1.0028062154924546
+            ],
+            "charts": 12
+          },
+          "geMarble": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9780858406518645,
+              0.9950095224727095,
+              1.0239644367803562
+            ],
+            "charts": 12
+          },
+          "geGoldM": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.7270047698584859,
+              0.9978471432931064,
+              1.3606070555085574
+            ],
+            "charts": 86
+          },
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.8496957105464586,
+              0.973953454165722,
+              1.161731266712884
+            ],
+            "charts": 102
+          },
+          "geMarq": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.8915780688045056,
+              0.9859480287095648,
+              1.186812142820488
+            ],
+            "charts": 40
+          },
+          "geCrysH": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9060626274481464,
+              0.9914736098409476,
+              1.1029686763991626
+            ],
+            "charts": 37
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "bed_turndown": {
+    "old_triangles": 38,
+    "anchor_world": [
+      -3.4189141988754272,
+      0.7425000071525574,
+      3.3189141750335693
+    ],
+    "source_to_local_yaw": 0,
+    "old_bounds": {
+      "min": [
+        -0.3681567907333374,
+        0,
+        -0.36815690994262695
+      ],
+      "max": [
+        0.3681567907333374,
+        0.05069613456726074,
+        0.36815690994262695
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 938,
+        "mesh_slots": {
+          "geLinenW": {
+            "material": "geLinenW",
+            "triangles": 325,
+            "vertices": 183
+          },
+          "geBed": {
+            "material": "geBed",
+            "triangles": 325,
+            "vertices": 183
+          },
+          "geGoldM": {
+            "material": "geGoldM",
+            "triangles": 288,
+            "vertices": 250
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.3681567907333374,
+            0.0,
+            -0.36815690994262695
+          ],
+          "max": [
+            0.3681567907333374,
+            0.05069613456726074,
+            0.36815690994262695
+          ]
+        },
+        "max_bounds_error_m": 0.0,
+        "bytes": 32096,
+        "sha256": "1222f86b2d2ae6a7640ea725120c87be3e3774be6b782d9d43b103e413920f53",
+        "glb_uv1_ccw_bottom_left": 938,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 938,
+          "charts": 6,
+          "coverage": 0.0055027008056640625,
+          "overlap_texels": 0,
+          "triangles_ccw": 938,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.009831931387009284,
+          "texel_m_area_max": 0.009906029284475665,
+          "texel_m_max_axis_p99": 0.009939363355968513,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geLinenW": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9993702654023439,
+              1.00029420837621,
+              1.0004297922012102
+            ],
+            "charts": 1
+          },
+          "geBed": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9988747820468361,
+              1.0001951374751323,
+              1.0008136719364396
+            ],
+            "charts": 1
+          },
+          "geGoldM": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.6321074398637516,
+              0.8143742325527055,
+              1.5821030290243707
+            ],
+            "charts": 4
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 276,
+        "mesh_slots": {
+          "geLinenW": {
+            "material": "geLinenW",
+            "triangles": 66,
+            "vertices": 43
+          },
+          "geBed": {
+            "material": "geBed",
+            "triangles": 66,
+            "vertices": 43
+          },
+          "geGoldM": {
+            "material": "geGoldM",
+            "triangles": 144,
+            "vertices": 130
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.3681567907333374,
+            0.0,
+            -0.36815690994262695
+          ],
+          "max": [
+            0.3681567907333374,
+            0.05069613456726074,
+            0.36815690994262695
+          ]
+        },
+        "max_bounds_error_m": 0.0,
+        "bytes": 13648,
+        "sha256": "c54b45a5e2c04b165ccf3bc110d88066b8b1d1b6945f904f02024730e14cdbd7",
+        "glb_uv1_ccw_bottom_left": 276,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 276,
+          "charts": 6,
+          "coverage": 0.005433082580566406,
+          "overlap_texels": 0,
+          "triangles_ccw": 276,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.0075322560567603804,
+          "texel_m_area_max": 0.009908741845434318,
+          "texel_m_max_axis_p99": 0.009938066838663672,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geLinenW": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9994526567533254,
+              1.000246900565725,
+              1.0003779147024487
+            ],
+            "charts": 1
+          },
+          "geBed": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9990708357844693,
+              1.0001391165511577,
+              1.0007488565195322
+            ],
+            "charts": 1
+          },
+          "geGoldM": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.6320910588950049,
+              0.8098937044333024,
+              1.5820852474464386
+            ],
+            "charts": 4
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "chimneypiece": {
+    "old_triangles": 936,
+    "anchor_world": [
+      0.3000000059604644,
+      -0.005999999586492777,
+      2.349999964237213
+    ],
+    "source_to_local_yaw": 1.5707963267948966,
+    "old_bounds": {
+      "min": [
+        -0.9300000071525574,
+        0,
+        -0.3000000178813936
+      ],
+      "max": [
+        0.9300000071525574,
+        1.1659999662078917,
+        0.3000000178813936
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 4999,
+        "mesh_slots": {
+          "geMarble": {
+            "material": "geMarble",
+            "triangles": 4999,
+            "vertices": 3997
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.9300000071525574,
+            0.0,
+            -0.30000001192092896
+          ],
+          "max": [
+            0.9300000071525574,
+            1.1660000085830688,
+            0.30000001192092896
+          ]
+        },
+        "max_bounds_error_m": 4.237517714500427e-08,
+        "bytes": 191260,
+        "sha256": "4cd4036102555e6b5ecdff886b8ad71f3b71a4c3138295391a37ef33888afe95",
+        "glb_uv1_ccw_bottom_left": 4999,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 4999,
+          "charts": 184,
+          "coverage": 0.15999221801757812,
+          "overlap_texels": 0,
+          "triangles_ccw": 4999,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008254640500200035,
+          "texel_m_area_max": 0.009950248756217882,
+          "texel_m_max_axis_p99": 0.009042040632251617,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geMarble": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9565150776246379,
+              1.0025766618089706,
+              1.0530674280159227
+            ],
+            "charts": 184
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 1631,
+        "mesh_slots": {
+          "geMarble": {
+            "material": "geMarble",
+            "triangles": 1631,
+            "vertices": 1503
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.9300000071525574,
+            0.0,
+            -0.30000001192092896
+          ],
+          "max": [
+            0.9300000071525574,
+            1.1660000085830688,
+            0.30000001192092896
+          ]
+        },
+        "max_bounds_error_m": 4.237517714500427e-08,
+        "bytes": 71288,
+        "sha256": "eb3a066898912fd5064d9b7dd2b31d15c174620c47a3b630727f991a903ba0e7",
+        "glb_uv1_ccw_bottom_left": 1631,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 1631,
+          "charts": 141,
+          "coverage": 0.15528202056884766,
+          "overlap_texels": 0,
+          "triangles_ccw": 1631,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008458902867071036,
+          "texel_m_area_max": 0.009950248756219157,
+          "texel_m_max_axis_p99": 0.009927932036672334,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geMarble": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9414102050881153,
+              0.9960075888776598,
+              1.0447416043490383
+            ],
+            "charts": 141
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "tub": {
+    "old_triangles": 1216,
+    "anchor_world": [
+      -3.9000000953674316,
+      0,
+      8.079999923706055
+    ],
+    "source_to_local_yaw": 0,
+    "old_bounds": {
+      "min": [
+        -0.8880000114440918,
+        0,
+        -0.36999988555908203
+      ],
+      "max": [
+        0.8880000114440918,
+        0.6200000047683716,
+        0.36999988555908203
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 5298,
+        "mesh_slots": {
+          "gePorc": {
+            "material": "gePorc",
+            "triangles": 3008,
+            "vertices": 1874
+          },
+          "geGold": {
+            "material": "geGold",
+            "triangles": 2290,
+            "vertices": 1639
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.8880000114440918,
+            -7.904846484052541e-07,
+            -0.36999988555908203
+          ],
+          "max": [
+            0.8880000114440918,
+            0.6200000047683716,
+            0.36999988555908203
+          ]
+        },
+        "max_bounds_error_m": 7.904846484052541e-07,
+        "bytes": 174872,
+        "sha256": "d6bd6f22f562d0ee4ee9de24e8866fbe468fb4143ae888ae9e8d1b5ae5e887d0",
+        "glb_uv1_ccw_bottom_left": 5298,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 5298,
+          "charts": 44,
+          "coverage": 0.07004928588867188,
+          "overlap_texels": 0,
+          "triangles_ccw": 5298,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.00861671966737421,
+          "texel_m_area_max": 0.009950248756219407,
+          "texel_m_max_axis_p99": 0.00949784624250334,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "gePorc": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9907611808943833,
+              1.0021993383782095,
+              1.0155594755386481
+            ],
+            "charts": 11
+          },
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9450167548619224,
+              0.9819956167157203,
+              1.0414197264540532
+            ],
+            "charts": 33
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 1408,
+        "mesh_slots": {
+          "gePorc": {
+            "material": "gePorc",
+            "triangles": 640,
+            "vertices": 498
+          },
+          "geGold": {
+            "material": "geGold",
+            "triangles": 768,
+            "vertices": 880
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.8880000114440918,
+            0.0,
+            -0.36999988555908203
+          ],
+          "max": [
+            0.8880000114440918,
+            0.6200000047683716,
+            0.36999988555908203
+          ]
+        },
+        "max_bounds_error_m": 0.0,
+        "bytes": 66092,
+        "sha256": "6ade98c7232413916c25beca614704c44ec3b71c3059223006caedb10e13f4bd",
+        "glb_uv1_ccw_bottom_left": 1408,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 1408,
+          "charts": 68,
+          "coverage": 0.06867218017578125,
+          "overlap_texels": 0,
+          "triangles_ccw": 1408,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008579799391549705,
+          "texel_m_area_max": 0.008852323832141209,
+          "texel_m_max_axis_p99": 0.009920109399804918,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "gePorc": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9884695138704269,
+              1.0029966408707884,
+              1.0669206830323366
+            ],
+            "charts": 12
+          },
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9524006592996952,
+              0.9977955813659182,
+              1.0394388643358485
+            ],
+            "charts": 56
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "chandelier_salon": {
+    "old_triangles": 8644,
+    "anchor_world": [
+      0,
+      1.781999945640564,
+      0
+    ],
+    "source_to_local_yaw": 0,
+    "old_bounds": {
+      "min": [
+        -0.4638717472553253,
+        0,
+        -0.4650000035762787
+      ],
+      "max": [
+        0.4638717472553253,
+        1.2680000066757202,
+        0.4650000035762787
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 12995,
+        "mesh_slots": {
+          "geCeil": {
+            "material": "geCeil",
+            "triangles": 512,
+            "vertices": 460
+          },
+          "geCrysH": {
+            "material": "geCrysH",
+            "triangles": 1530,
+            "vertices": 3630
+          },
+          "geWax": {
+            "material": "geWax",
+            "triangles": 448,
+            "vertices": 828
+          },
+          "geBulb": {
+            "material": "geBulb",
+            "triangles": 1960,
+            "vertices": 1924
+          },
+          "geGold": {
+            "material": "geGold",
+            "triangles": 8545,
+            "vertices": 8494
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.460999995470047,
+            0.0,
+            -0.460999995470047
+          ],
+          "max": [
+            0.460999995470047,
+            1.2680000066757202,
+            0.460999995470047
+          ]
+        },
+        "max_bounds_error_m": 0.0040000081062316895,
+        "bytes": 697596,
+        "sha256": "d5b6b94c7a29c9e76b4d7ff322bd209e4c93d9a940db32a4e02c6dbce560800d",
+        "glb_uv1_ccw_bottom_left": 12995,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 12995,
+          "charts": 2072,
+          "coverage": 0.019211769104003906,
+          "overlap_texels": 0,
+          "triangles_ccw": 12995,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008764903490001945,
+          "texel_m_area_max": 0.009950248756220097,
+          "texel_m_max_axis_p99": 0.009950248756218994,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geCeil": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9446988937517062,
+              0.9999999596204782,
+              1.0543355732900115
+            ],
+            "charts": 5
+          },
+          "geCrysH": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9306043269217946,
+              1.0262429871956067,
+              1.0793889548285533
+            ],
+            "charts": 1123
+          },
+          "geWax": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9453385632447946,
+              1.0000016472461468,
+              1.0461711267594342
+            ],
+            "charts": 92
+          },
+          "geBulb": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9123253992509168,
+              1.005497831062626,
+              1.1126073901220415
+            ],
+            "charts": 81
+          },
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.8459056977543877,
+              0.9966396650707746,
+              1.0741726142673222
+            ],
+            "charts": 773
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 4495,
+        "mesh_slots": {
+          "geCeil": {
+            "material": "geCeil",
+            "triangles": 512,
+            "vertices": 460
+          },
+          "geCrysH": {
+            "material": "geCrysH",
+            "triangles": 675,
+            "vertices": 1991
+          },
+          "geWax": {
+            "material": "geWax",
+            "triangles": 448,
+            "vertices": 828
+          },
+          "geBulb": {
+            "material": "geBulb",
+            "triangles": 1960,
+            "vertices": 1924
+          },
+          "geGold": {
+            "material": "geGold",
+            "triangles": 900,
+            "vertices": 1333
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.4597398340702057,
+            0.0,
+            -0.4671075642108917
+          ],
+          "max": [
+            0.4546184837818146,
+            1.2680000066757202,
+            0.4631153345108032
+          ]
+        },
+        "max_bounds_error_m": 0.009253263473510742,
+        "bytes": 294592,
+        "sha256": "5f51039b9d6cf6c475d64d1db6cf92abe32750ab37c70c1824dcd3400e661283",
+        "glb_uv1_ccw_bottom_left": 4495,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 4495,
+          "charts": 1082,
+          "coverage": 0.015209197998046875,
+          "overlap_texels": 0,
+          "triangles_ccw": 4495,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008583117874049015,
+          "texel_m_area_max": 0.00995024875621908,
+          "texel_m_max_axis_p99": 0.009950248756218924,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geCeil": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9446988937517062,
+              0.9999999453541172,
+              1.0543355732900115
+            ],
+            "charts": 5
+          },
+          "geCrysH": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9306040684324488,
+              1.03689269806962,
+              1.040454935294281
+            ],
+            "charts": 658
+          },
+          "geWax": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9453385482269666,
+              1.0000003923705412,
+              1.0461709426794006
+            ],
+            "charts": 92
+          },
+          "geBulb": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9123258176974706,
+              1.005499214274013,
+              1.112575172483944
+            ],
+            "charts": 81
+          },
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.8661705451165025,
+              0.9901094651587418,
+              1.0565634679106088
+            ],
+            "charts": 246
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "chandelier_bedroom": {
+    "old_triangles": 5356,
+    "anchor_world": [
+      0,
+      1.6720000505447388,
+      0
+    ],
+    "source_to_local_yaw": 0,
+    "old_bounds": {
+      "min": [
+        -0.4638717472553253,
+        0,
+        -0.4650000035762787
+      ],
+      "max": [
+        0.4638717472553253,
+        1.3779999017715454,
+        0.4650000035762787
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 8999,
+        "mesh_slots": {
+          "geCeil": {
+            "material": "geCeil",
+            "triangles": 512,
+            "vertices": 460
+          },
+          "geCrysH": {
+            "material": "geCrysH",
+            "triangles": 1362,
+            "vertices": 3011
+          },
+          "geWax": {
+            "material": "geWax",
+            "triangles": 256,
+            "vertices": 472
+          },
+          "geBulb": {
+            "material": "geBulb",
+            "triangles": 1120,
+            "vertices": 1100
+          },
+          "geGold": {
+            "material": "geGold",
+            "triangles": 5749,
+            "vertices": 5270
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.460999995470047,
+            0.0,
+            -0.460999995470047
+          ],
+          "max": [
+            0.460999995470047,
+            1.3779999017715454,
+            0.460999995470047
+          ]
+        },
+        "max_bounds_error_m": 0.0040000081062316895,
+        "bytes": 472692,
+        "sha256": "3a69daf48586135a7e9eb9a7e5799f73445d0114ae06c3b76c53d7d14ebb941d",
+        "glb_uv1_ccw_bottom_left": 8999,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 8999,
+          "charts": 1428,
+          "coverage": 0.014942169189453125,
+          "overlap_texels": 0,
+          "triangles_ccw": 8999,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008972530972161885,
+          "texel_m_area_max": 0.009950248756219636,
+          "texel_m_max_axis_p99": 0.00995024875621899,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geCeil": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9446999080298679,
+              0.9999999453541172,
+              1.0543380861903913
+            ],
+            "charts": 5
+          },
+          "geCrysH": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9306037035083347,
+              1.025471684764695,
+              1.0966630024168094
+            ],
+            "charts": 907
+          },
+          "geWax": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.955865921326399,
+              1.0000027938372644,
+              1.046171140383549
+            ],
+            "charts": 52
+          },
+          "geBulb": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9252070780748274,
+              1.0039577599103022,
+              1.0960599845258625
+            ],
+            "charts": 45
+          },
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9079930178581026,
+              0.9925499759842219,
+              1.062975960396675
+            ],
+            "charts": 420
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 3098,
+        "mesh_slots": {
+          "geCeil": {
+            "material": "geCeil",
+            "triangles": 512,
+            "vertices": 460
+          },
+          "geCrysH": {
+            "material": "geCrysH",
+            "triangles": 638,
+            "vertices": 1813
+          },
+          "geWax": {
+            "material": "geWax",
+            "triangles": 256,
+            "vertices": 472
+          },
+          "geBulb": {
+            "material": "geBulb",
+            "triangles": 1120,
+            "vertices": 1100
+          },
+          "geGold": {
+            "material": "geGold",
+            "triangles": 572,
+            "vertices": 814
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.460999995470047,
+            0.0,
+            -0.45973825454711914
+          ],
+          "max": [
+            0.4606951177120209,
+            1.3779999017715454,
+            0.4631153345108032
+          ]
+        },
+        "max_bounds_error_m": 0.005261749029159546,
+        "bytes": 211116,
+        "sha256": "46ba46e66fbde9aa87e83a692c82da4830235c5185ffaea87535b6ce781a46ad",
+        "glb_uv1_ccw_bottom_left": 3098,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 3098,
+          "charts": 827,
+          "coverage": 0.013338088989257812,
+          "overlap_texels": 0,
+          "triangles_ccw": 3098,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008752730001695443,
+          "texel_m_area_max": 0.009950248756219107,
+          "texel_m_max_axis_p99": 0.009950248756218959,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geCeil": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9446999080298679,
+              0.9999999453541172,
+              1.0543380861903913
+            ],
+            "charts": 5
+          },
+          "geCrysH": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.930603682183517,
+              1.0368491855868993,
+              1.096662879511705
+            ],
+            "charts": 593
+          },
+          "geWax": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.955865921326399,
+              1.0000019670524214,
+              1.0461718298444607
+            ],
+            "charts": 52
+          },
+          "geBulb": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9252095506918032,
+              1.0039738149989745,
+              1.0960589716611102
+            ],
+            "charts": 45
+          },
+          "geGold": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.914768717434701,
+              0.9817697234882854,
+              1.0459796958356953
+            ],
+            "charts": 142
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "bed_frame": {
+    "old_triangles": 1816,
+    "anchor_world": [
+      -2.799999952316284,
+      0.004999997094273567,
+      3.284999966621399
+    ],
+    "source_to_local_yaw": 0,
+    "old_bounds": {
+      "min": [
+        -1.0750000476837158,
+        0,
+        -1.0649999380111694
+      ],
+      "max": [
+        1.0750000476837158,
+        1.715000031515956,
+        1.0649999380111694
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 3783,
+        "mesh_slots": {
+          "geSilkO": {
+            "material": "geSilkO",
+            "triangles": 2275,
+            "vertices": 1863
+          },
+          "geGoldM": {
+            "material": "geGoldM",
+            "triangles": 1132,
+            "vertices": 1070
+          },
+          "geLacq": {
+            "material": "geLacq",
+            "triangles": 376,
+            "vertices": 255
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -1.0750000476837158,
+            0.0,
+            -1.066994547843933
+          ],
+          "max": [
+            1.0750000476837158,
+            1.715000033378601,
+            1.066994547843933
+          ]
+        },
+        "max_bounds_error_m": 8.348709057415249e-09,
+        "bytes": 154056,
+        "sha256": "49dc7a9750e831b460b908433f4cb43fa74f7ef9866a8d7e0daea23f39686561",
+        "glb_uv1_ccw_bottom_left": 3783,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 3783,
+          "charts": 233,
+          "coverage": 0.3265562057495117,
+          "overlap_texels": 0,
+          "triangles_ccw": 3783,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008969405232998561,
+          "texel_m_area_max": 0.009950248756219646,
+          "texel_m_max_axis_p99": 0.00995024875621903,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geSilkO": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9517556227147309,
+              1.000831922878632,
+              1.0218322187862994
+            ],
+            "charts": 142
+          },
+          "geGoldM": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.8246289210979574,
+              0.9872542783862643,
+              1.0615912695648226
+            ],
+            "charts": 85
+          },
+          "geLacq": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.986273443392043,
+              1.0005558249609068,
+              1.0270461934395427
+            ],
+            "charts": 8
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 1834,
+        "mesh_slots": {
+          "geSilkO": {
+            "material": "geSilkO",
+            "triangles": 838,
+            "vertices": 695
+          },
+          "geGoldM": {
+            "material": "geGoldM",
+            "triangles": 784,
+            "vertices": 818
+          },
+          "geLacq": {
+            "material": "geLacq",
+            "triangles": 212,
+            "vertices": 170
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -1.0750000476837158,
+            -0.0022033227141946554,
+            -1.0669732093811035
+          ],
+          "max": [
+            1.0750000476837158,
+            1.715000033378601,
+            1.0669732093811035
+          ]
+        },
+        "max_bounds_error_m": 8.740176804522548e-09,
+        "bytes": 82156,
+        "sha256": "be9c523aca2ecb6e4fe0df28aecc11218d9a169d85f8ac8256b83804b6b57eb9",
+        "glb_uv1_ccw_bottom_left": 1834,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 1834,
+          "charts": 139,
+          "coverage": 0.3332099914550781,
+          "overlap_texels": 0,
+          "triangles_ccw": 1834,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.008955863853910485,
+          "texel_m_area_max": 0.009950248756219724,
+          "texel_m_max_axis_p99": 0.009950248756219197,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geSilkO": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9261009210319604,
+              1.0001372577846392,
+              1.0205401374774876
+            ],
+            "charts": 44
+          },
+          "geGoldM": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.8622072179804238,
+              0.9999999999999081,
+              1.1274510853366508
+            ],
+            "charts": 85
+          },
+          "geLacq": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9671303320456153,
+              0.9971900294531063,
+              1.0360202006718755
+            ],
+            "charts": 12
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "bed_bedding": {
+    "old_triangles": 5384,
+    "anchor_world": [
+      -2.799999952316284,
+      0.004999997094273567,
+      3.284999966621399
+    ],
+    "source_to_local_yaw": 0,
+    "old_bounds": {
+      "min": [
+        -1.0750000476837158,
+        0,
+        -1.0649999380111694
+      ],
+      "max": [
+        1.0750000476837158,
+        1.715000031515956,
+        1.0649999380111694
+      ]
+    },
+    "levels": {
+      "0": {
+        "triangles": 5212,
+        "mesh_slots": {
+          "geBed": {
+            "material": "geBed",
+            "triangles": 4555,
+            "vertices": 3951
+          },
+          "geDamC": {
+            "material": "geDamC",
+            "triangles": 657,
+            "vertices": 606
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.9984625577926636,
+            0.39013999700546265,
+            -1.0476303100585938
+          ],
+          "max": [
+            0.9984625577926636,
+            1.4013690948486328,
+            1.0303833484649658
+          ]
+        },
+        "max_bounds_error_m": 5.333666508455792e-08,
+        "bytes": 216328,
+        "sha256": "ac599705bde18b6fe529647deceedc158d3b8cc77809f703ca3fefc8cf38096b",
+        "glb_uv1_ccw_bottom_left": 5212,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 5212,
+          "charts": 322,
+          "coverage": 0.22146224975585938,
+          "overlap_texels": 0,
+          "triangles_ccw": 5212,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.009409407033811979,
+          "texel_m_area_max": 0.009950248756219077,
+          "texel_m_max_axis_p99": 0.009950248756218907,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geBed": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9679474875276682,
+              0.999488339055667,
+              1.0237061871605062
+            ],
+            "charts": 278
+          },
+          "geDamC": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9187512644788391,
+              0.9973073613455544,
+              1.041300214271813
+            ],
+            "charts": 45
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      },
+      "1": {
+        "triangles": 1562,
+        "mesh_slots": {
+          "geBed": {
+            "material": "geBed",
+            "triangles": 1396,
+            "vertices": 1203
+          },
+          "geDamC": {
+            "material": "geDamC",
+            "triangles": 166,
+            "vertices": 170
+          }
+        },
+        "glb_bounds": {
+          "min": [
+            -0.9984930157661438,
+            0.38679391145706177,
+            -1.04763925075531
+          ],
+          "max": [
+            0.9984930157661438,
+            1.3980867862701416,
+            1.030339002609253
+          ]
+        },
+        "max_bounds_error_m": 5.6917357715846606e-08,
+        "bytes": 67048,
+        "sha256": "cd50911724bdf6051a9c95c7edb14a42773367d591db01ea519f3467d2b65039",
+        "glb_uv1_ccw_bottom_left": 1562,
+        "glb_uv1_cw_bottom_left": 0,
+        "glb_uv1_degenerate": 0,
+        "uv1_pre_export": {
+          "id": "model-00",
+          "room": "model",
+          "triangles": 1562,
+          "charts": 104,
+          "coverage": 0.2413177490234375,
+          "overlap_texels": 0,
+          "triangles_ccw": 1562,
+          "triangles_cw": 0,
+          "degenerate_uv_triangles": 0,
+          "padding_conflicting_texels": 0,
+          "atlas_edge_padding_px": 4.5,
+          "texel_m_area_p50": 0.00928609352823625,
+          "texel_m_area_max": 0.009950248756220928,
+          "texel_m_max_axis_p99": 0.009950248756219028,
+          "area_target_violations": 0,
+          "max_axis_target_violations": 0,
+          "min_target_m": 0.01,
+          "max_target_m": 0.01
+        },
+        "metric_uv0": {
+          "geBed": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9800162102371256,
+              1.0028021595642749,
+              1.0300084186920877
+            ],
+            "charts": 90
+          },
+          "geDamC": {
+            "metric_uv0_edge_ratio_p10_p50_p90": [
+              0.9561039018136054,
+              0.9991671715337163,
+              1.03498355449853
+            ],
+            "charts": 18
+          }
+        },
+        "source_triangles": null,
+        "source_sha256": null
+      }
+    }
+  },
+  "bed_union": {
+    "0": {
+      "max_bounds_error_m": 0.001994609832763672,
+      "triangle_count": 8995
+    },
+    "1": {
+      "max_bounds_error_m": 0.0022033227141946554,
+      "triangle_count": 3396
+    }
+  },
+  "curtain_reuse": {
+    "curtain_set_1": {
+      "anchor_world": [
+        1.2500000223517418,
+        -5.2452087118126656e-08,
+        0.1510000082850456
+      ],
+      "source_to_local_yaw": 3.141592653589793,
+      "bounds": {
+        "min": [
+          -1.0850000157952309,
+          0,
+          -0.15100000768899932
+        ],
+        "max": [
+          1.0850000157952309,
+          3.0450001287460324,
+          0.1510000076889993
+        ]
+      },
+      "source_triangles": 3332
+    },
+    "curtain_set_2": {
+      "anchor_world": [
+        4,
+        -5.2452087118126656e-08,
+        0.1510000082850456
+      ],
+      "source_to_local_yaw": 3.141592653589793,
+      "bounds": {
+        "min": [
+          -1.0850000381469727,
+          0,
+          -0.15100000768899932
+        ],
+        "max": [
+          1.0850000381469727,
+          3.0450001287460324,
+          0.1510000076889993
+        ]
+      },
+      "source_triangles": 3332
+    },
+    "curtain_set_3": {
+      "anchor_world": [
+        5.448999881744385,
+        -5.2452087118126656e-08,
+        1.2000000439584255
+      ],
+      "source_to_local_yaw": -1.5707963267948966,
+      "bounds": {
+        "min": [
+          -1.085000041872263,
+          0,
+          -0.1510000228881836
+        ],
+        "max": [
+          1.085000041872263,
+          3.0450001287460324,
+          0.1510000228881836
+        ]
+      },
+      "source_triangles": 3332
+    },
+    "curtain_set_4": {
+      "anchor_world": [
+        -2.800000011920929,
+        -5.2452087118126656e-08,
+        0.1510000082850456
+      ],
+      "source_to_local_yaw": 3.141592653589793,
+      "bounds": {
+        "min": [
+          -1.0849999785423279,
+          0,
+          -0.15100000768899932
+        ],
+        "max": [
+          1.0849999785423279,
+          3.0450001287460324,
+          0.1510000076889993
+        ]
+      },
+      "source_triangles": 3332
+    }
+  }
+}

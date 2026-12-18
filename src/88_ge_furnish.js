@@ -213,10 +213,12 @@ function geLiving() {
     for (const [a, rr] of [[0.6, 0.38], [2.5, 0.4], [4.4, 0.37]]) { const cx = x + Math.cos(a) * rr, cz = z + Math.sin(a) * rr; B.add(latheG([[0, 0], [0.04, 0], [0.035, 0.012], [0.012, 0.03], [0.01, 0.1], [0.024, 0.11], [0, 0.11]], 12), M.geGold, mtx(cx, h, cz)); geCyl(cx, cz, h + 0.11, h + 0.27, 0.011, 0.011, M.geWax, 8); geCyl(cx, cz, h + 0.27, h + 0.29, 0.004, 0.007, M.geFlame, 6); }
     aoBlob(x, z, r + 0.05, r + 0.05, 0.5); colCirc(x, z, r, 'table'); }
   // by the fire: a bergère in damask turned to the hearth, a little marble table, a footstool
-  { geBergere(B, 1.02, 0, 3.8, -2.76, { uph: M.geDamC || M.geDamask, cushion: M.geVelM }); geCyl(0.5, 4.3, 0.6, 0.625, 0.19, 0.19, M.geMarble, 28); geLeg(B, M.geGold, [0.5, 0, 4.3], [0.5, 0.6, 4.3], 0.018, 0.014, 10); geCyl(0.5, 4.3, 0, 0.02, 0.12, 0.12, M.geGold, 20);
+  { const unBg = modelPutRef('salon', 'bergere', mtx(1.02, 0, 3.8, 0, -2.76 - PI, 0)) ? modelHide() : null;   // R9 R6 model (18_models.js), only with the Models switch
+    geBergere(B, 1.02, 0, 3.8, -2.76, { uph: M.geDamC || M.geDamask, cushion: M.geVelM }); if (unBg) unBg(); geCyl(0.5, 4.3, 0.6, 0.625, 0.19, 0.19, M.geMarble, 28); geLeg(B, M.geGold, [0.5, 0, 4.3], [0.5, 0.6, 4.3], 0.018, 0.014, 10); geCyl(0.5, 4.3, 0, 0.02, 0.12, 0.12, M.geGold, 20);
     geOrchid(B, 0.5, 0.625, 4.3, 0.75, 0.8); colCirc(0.5, 4.3, 0.2, 'table'); }
   // the chimneypiece on the east wall: white marble, a mirror in a gilt frame above it, a clock and candlesticks on the shelf
-  { const W = kitWall('x', 0, 1), zc = 2.35, w = 1.56, h = 1.16, d = 0.36, P = (g, m, a, y, off) => SB.add(g, m, kitWM(W, zc + a, y, off));
+  { let cut = modelPutRef('salon', 'chimneypiece');   // R9 R6 model: its marble surround and hearth (to the mirror) come from the model
+    const W = kitWall('x', 0, 1), zc = 2.35, w = 1.56, h = 1.16, d = 0.36, P = (g, m, a, y, off) => cut && m === MATS.geMarble ? g : SB.add(g, m, kitWM(W, zc + a, y, off));
     P(boxG(w, 0.06, d + 0.06), M.geMarble, 0, h - 0.03, (d + 0.06) / 2); P(boxG(w - 0.08, 0.05, d), M.geMarble, 0, h - 0.085, d / 2);
     for (const s of [-1, 1]) { P(boxG(0.22, h - 0.11, d), M.geMarble, s * (w / 2 - 0.11), (h - 0.11) / 2, d / 2); P(geRB(0.06, h - 0.25, 0.05, 0.02), M.geMarble, s * (w / 2 - 0.12), (h - 0.11) / 2, d + 0.02); }
     P(boxG(w - 0.44, 0.24, d), M.geMarble, 0, h - 0.23, d / 2); P(boxG(w - 0.36, 0.06, 0.02), M.geBrass, 0, 0.04, d + 0.12);
@@ -234,7 +236,7 @@ function geLiving() {
       GE.fire = kitFire([fa.x, fa.y, fa.z], { flames: [[0.0, -0.15, 0.15, 0.24, 0.1], [0.01, -0.04, 0.19, 0.32, 0.37], [-0.01, 0.07, 0.17, 0.28, 0.71], [0.0, 0.17, 0.12, 0.19, 0.93], [0.02, 0.0, 0.22, 0.18, 0.55]],
         light: { pos: [fl.x, fl.y, fl.z], color: 0xff8a3c, intensity: 0.75, range: 4.2 }, sparkTop: ih - 0.04 }); }
     P(boxG(w + 0.3, 0.02, 0.6), M.geMarble, 0, 0.004, 0.3);
-    P(planeUV(1.24, 1.32, [0, 0, 1, 1]), M.geMirror, 0, h + 0.82, 0.02);
+    cut = false; P(planeUV(1.24, 1.32, [0, 0, 1, 1]), M.geMirror, 0, h + 0.82, 0.02);
     for (const s of [-1, 1]) { P(geRB(1.4, 0.08, 0.05, 0.015, 2), M.geGild, 0, h + 0.82 + s * 0.7, 0.03); P(geRB(0.08, 1.32, 0.05, 0.015, 2), M.geGild, s * 0.66, h + 0.82, 0.03); }
     P(geRB(0.3, 0.14, 0.06, 0.02, 2), M.geGild, 0, h + 1.56, 0.03);
     // the clock: a Louis XVI pendule in white marble and ormolu, an enamel dial with Roman hours and blued hands, columns, an urn on top
@@ -264,7 +266,8 @@ function geLiving() {
     aoBlob(x, z, 0.6, 0.34, 0.4); colRect(x, z, 0.56, 0.3, 0, 'desk'); geChairS(B, x + 0.05, z + 0.62, PI, M.geStripe);
     geMirrorFrame(kitWall('z', 0, 1), x, 1.75, 0.82, 1.05); }
   // the chandelier: gilt and crystal, eight arms, hung from a plaster rose
-  geChandelier(SB, GE.ctr[0], GE.ctr[1], H, 'geChand', true);
+  { const unCh = modelPutRef('salon', 'chandelier_salon', mtx(GE.ctr[0], H - GE.H, GE.ctr[1])) ? modelHide() : null;   // R9 R6 model: lights, halo and hit box stay the builder's
+    geChandelier(SB, GE.ctr[0], GE.ctr[1], H, 'geChand', true); if (unCh) unCh(); }
 }
 // a gilt sconce with two candle bulbs on a wall
 function geSconce(W, a, y) { const M = MATS, p = kitOnWall(W, a, y, 0.0), cs = Math.cos(p.ry), sn = Math.sin(p.ry), T = (lx, ly, lz) => [p.x + lx * cs + lz * sn, p.y + ly, p.z - lx * sn + lz * cs];
@@ -304,6 +307,7 @@ function geBedroom() {
   const B = SB, M = MATS, bx = GE.seatBed[0], zw = 4.4;
   // the bed: a black lacquer headboard frame round an ochre silk panel with a gilt fillet, a gold silk skirt, white bedding with gold piping
   { const W = 1.95, Lg = 2.12, z0 = zw - 0.06, P = kitP(B, bx, 0, z0, PI), hw = 2.15, y0 = 0.42, y1 = 1.72, hz = zw - 0.05;
+    const unBd = modelRef('bed_frame') && modelRef('bed_bedding') && modelPutRef('bedroom', 'bed_frame') && modelPutRef('bedroom', 'bed_bedding') ? modelHide() : null;   // R9 R6 model
     geBox(bx - hw / 2 + 0.07, bx + hw / 2 - 0.07, y0 + 0.07, y1 - 0.07, hz - 0.035, hz, M.geSilkO); geBox(bx - hw / 2 + 0.085, bx + hw / 2 - 0.085, y0 + 0.085, y1 - 0.085, hz - 0.042, hz - 0.034, M.geGoldM);
     geBox(bx - hw / 2 + 0.1, bx + hw / 2 - 0.1, y0 + 0.1, y1 - 0.1, hz - 0.045, hz - 0.036, M.geSilkO);
     for (const [a0, a1, b0, b1] of [[bx - hw / 2, bx + hw / 2, y1 - 0.07, y1], [bx - hw / 2, bx + hw / 2, y0, y0 + 0.07], [bx - hw / 2, bx - hw / 2 + 0.07, y0 + 0.07, y1 - 0.07], [bx + hw / 2 - 0.07, bx + hw / 2, y0 + 0.07, y1 - 0.07]]) geBox(a0, a1, b0, b1, hz - 0.08, hz, M.geLacq);
@@ -315,14 +319,16 @@ function geBedroom() {
     P(gePillowG(1.0, 0.3, 0.15), M.geSilkO, 0, 0.87, 0.58, -0.62, 0, 0); P(gePillowG(0.36, 0.36, 0.13), M.geDamC || M.geSilkO, 0.02, 0.92, 0.62, -0.45, 0, 0.06);
     // a gold runner across the foot of the bed
     P(geRB(W + 0.12, 0.02, 0.5, 0.008, 2), M.geSilkO, 0, 0.752, Lg - 0.42); for (const s of [-1, 1]) P(geRB(0.5, 0.25, 0.012, 0.004, 2), M.geSilkO, s * (W / 2 + 0.06), 0.62, Lg - 0.42, 0, PI / 2, 0);
-    aoBlob(bx, z0 - Lg / 2, W / 2 + 0.12, Lg / 2 + 0.05, 0.5); colRect(bx, z0 - Lg + 0.5, W / 2 + 0.04, 0.48, 0, 'bed'); colRect(bx, z0 - 0.08, W / 2 + 0.04, 0.08, 0, 'bed'); }
+    if (unBd) unBd(); aoBlob(bx, z0 - Lg / 2, W / 2 + 0.12, Lg / 2 + 0.05, 0.5); colRect(bx, z0 - Lg + 0.5, W / 2 + 0.04, 0.48, 0, 'bed'); colRect(bx, z0 - 0.08, W / 2 + 0.04, 0.08, 0, 'bed'); }
   // the turn-down (shown at night, see geEnvPost): the duvet's corner folded back on the bathroom side, chocolates and a card on the pillow,
   // towelling slippers on a mat, a carafe of water and a glass on the bedside chest
   { const W = 1.95, Lg = 2.12, z0 = zw - 0.06, B2 = new Builder(), P = kitP(B2, bx, 0, z0, PI), yt = 0.742, c0 = 0.66, f = 0.72;
     const tri = (pts, y, m) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(q => [q[0], y, q[1]]), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1], 2)); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) geFlip(g); P(g, m, 0, 0, 0); };
     const xa = W / 2 + 0.01, xb = W / 2 - f;
+    const unF = modelPutRef('bedroom', 'bed_turndown', null, {}, { parent: () => GE.tdG, parentName: 'td' }) ? modelHide() : null;   // R9 R6 model, in the turn-down group
     tri([[xa, c0], [xb, c0], [xa, c0 + f]], yt + 0.004, M.geLinenW); tri([[xb, c0 + 0.002], [xa - 0.002, c0 + f], [xb, c0 + f]], yt + 0.045, M.geBed);
     { const L = Math.hypot(f, f), g = boxG(L, 0.045, 0.02); P(g, M.geBed, (xa + xb) / 2, yt + 0.023, c0 + f / 2, 0, -PI / 4, 0); P(cylG(0.006, 0.006, L, 6).rotateZ(PI / 2), M.geGoldM, (xa + xb) / 2 - 0.005, yt + 0.046, c0 + f / 2 + 0.005, 0, -PI / 4, 0); }
+    if (unF) unF();
     { const yf = yt + 0.048; P(boxG(0.1, 0.003, 0.14), M.geLinenW, xb + 0.22, yf + 0.0015, c0 + 0.56, 0, 0.3, 0);
       for (const [lx, lz, ry] of [[0.2, 0.42, 0.2], [0.26, 0.46, -0.3]]) { P(boxG(0.04, 0.012, 0.04), M.geBlack, xb + lx, yf + 0.006, c0 + lz, 0, ry, 0); P(boxG(0.03, 0.002, 0.03), M.geGold, xb + lx, yf + 0.0125, c0 + lz, 0, ry, 0); } }
     const sx = bx - (W / 2 + 0.38), sz = z0 - 0.9, Q = kitP(B2, sx, 0, sz, 0.1); Q(boxG(0.42, 0.006, 0.6), M.geTowel, 0, 0.008, 0);

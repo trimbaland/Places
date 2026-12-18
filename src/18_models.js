@@ -28,17 +28,17 @@ function modelGeo(piece, lod, si) {
   return (MODELS.slots[k] = g);
 }
 // ask for a piece at a world matrix; mats maps slot name -> material. Returns false (build the old one) when off.
-function modelPut(cluster, piece, m, mats) { mats = mats || {};
+function modelPut(cluster, piece, m, mats, opt) { mats = mats || {}; opt = opt || {};
   if (!MODELS.on) return false; const D = MODELS.data[LOC.id]; if (!D || !D.pieces[piece]) return false;
   mats = Object.assign({}, mats); for (const L of D.pieces[piece]) for (const S of L.slots) { if (!mats[S.slot] && MATS[S.slot]) mats[S.slot] = MATS[S.slot];   // a slot named after a Places material needs no mapping
     if (!mats[S.slot]) { MODELS.log.push('no material for ' + piece + '.' + S.slot); return false; } }
-  MODELS.put.push({ cluster, piece, m: m.clone(), mats }); return true;
+  MODELS.put.push({ cluster: cluster + (opt.parent ? '@' + opt.parentName : ''), piece, m: m.clone(), mats, parent: opt.parent }); return true;
 }
 // after the builders (Merging stage): one mesh per cluster, LOD and material
 function modelsBuild() {
   modelsUI(); MODELS.clusters = []; if (!MODELS.on || !MODELS.put.length) return;
   const by = new Map();
-  for (const P of MODELS.put) { let C = by.get(P.cluster); if (!C) { C = { name: P.cluster, lods: [new Map(), new Map()], box: new THREE.Box3() }; by.set(P.cluster, C); }
+  for (const P of MODELS.put) { let C = by.get(P.cluster); if (!C) { C = { name: P.cluster, parent: P.parent, lods: [new Map(), new Map()], box: new THREE.Box3() }; by.set(P.cluster, C); }
     const lods = MODELS.data[LOC.id].pieces[P.piece];
     const use = lods.length > 1 ? lods.map((L, li) => [L, li, li]) : [[lods[0], 0, 0], [lods[0], 0, 1]];   // one level only: it stands in for LOD1 too
     use.forEach(([L, li, slot]) => L.slots.forEach((S, si) => { const mat = P.mats[S.slot], g = modelGeo(P.piece, li, si).clone(); g.applyMatrix4(P.m);
@@ -52,7 +52,7 @@ function modelsBuild() {
     C.lods.forEach((M, li) => { for (const [mat, list] of M) { const geo = mergeGeos(list); if (!geo) continue;
       const mesh = new THREE.Mesh(geo, mat); mesh.name = 'model:' + C.name + ':' + li + ':' + (mat.name || 'm');
       mesh.castShadow = mat.userData.cast !== false; mesh.receiveShadow = mat.userData.receive !== false; mesh.matrixAutoUpdate = false; mesh.updateMatrix();
-      mesh.visible = li === 0; scene.add(mesh); C.meshes[li].push(mesh); } });
+      mesh.visible = li === 0; ((C.parent && C.parent()) || scene).add(mesh); C.meshes[li].push(mesh); } });
     MODELS.clusters.push(C); } } finally { MERGE_ATTRS.pop(); }
   MODELS.status = 'on ' + MODELS.data[LOC.id].ver + ', ' + MODELS.put.length + ' pieces in ' + MODELS.clusters.length + ' clusters';
 }
@@ -84,3 +84,14 @@ function modelsUI() {
   LOC.xrOption = id => id === 'mdl' ? modelsSwitch(!MODELS.on) : xa && xa(id);
   if (!LOC.xrOptionsLabel) LOC.xrOptionsLabel = 'Furniture';
 }
+
+// ---- pieces placed from their capture (ChatGPT's A4 set: the GLB is R(yaw) x the builder's geometry, recentred) ----
+// modelRef(piece): the matrix from the GLB back to the capture's frame (T(anchor) R(-yaw)), or null if the data has no ref
+function modelRef(piece) { const D = MODELS.on && MODELS.data[LOC.id], r = D && D.refs && D.refs[piece]; if (!r || !D.pieces[piece]) return null;
+  return new THREE.Matrix4().makeTranslation(r.anchor[0], r.anchor[1], r.anchor[2]).multiply(new THREE.Matrix4().makeRotationY(-r.yaw)); }
+// place a captured piece: w = where the builder call stands relative to the capture's call (identity when it was captured in place)
+function modelPutRef(cluster, piece, w, mats, opt) { const r = modelRef(piece); return !!r && modelPut(cluster, piece, (w || new THREE.Matrix4()).clone().multiply(r), mats || {}, opt); }
+// while a model stands in, its builder still runs (colliders, lights, hit boxes, contact shade) but adds no geometry:
+// modelHide(only) drops every Builder add (only: just those materials' names) until the function it returns is called
+function modelHide(only) { const pa = Builder.prototype.add; Builder.prototype.add = function (g, m, mt, o) { return only && !(m && only.includes(m.name)) ? pa.call(this, g, m, mt, o) : g; };
+  return () => { Builder.prototype.add = pa; }; }
