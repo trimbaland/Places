@@ -1,3 +1,4 @@
+# R9 round 6: --full delegates schema-3 page validation/encoding; does not overwrite the R5 runtime module.
 # R9 round 5: validate a bake and encode it for the runtime (src/135_ge_bake_data.js, loaded only with ?bake=1).
 #  - UV2 checks (after rd/graphics-lab/validate_eiffel.py): coverage, overlapping interior texels, chart orientation, texel density
 #  - encoding: per map, E / scale (scale = the map's max), square root, RGBM 8-bit (m = max channel rounded up), PNG
@@ -7,6 +8,9 @@
 # usage: python3 tools/bake/encode.py BAKEDIR EXPORT.json [calib.json] [size]
 import sys, json, base64, io, pathlib, hashlib, numpy as np
 from PIL import Image
+if '--full' in sys.argv:
+    import runpy
+    sys.argv.remove('--full'); runpy.run_module('round6_encode',run_name='__main__'); sys.exit(0)
 bd, exp = pathlib.Path(sys.argv[1]), json.loads(pathlib.Path(sys.argv[2]).read_text())
 cal = json.loads(pathlib.Path(sys.argv[3]).read_text()) if len(sys.argv) > 3 and sys.argv[3] not in ('', '-') else {}
 rep = json.loads((bd / 'bake_report.json').read_text()); con = json.loads((bd / 'uv2_contract.json').read_text())

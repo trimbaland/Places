@@ -1,0 +1,99 @@
+# R9 Round 6 original-geometry suite reference. Public-repo standard CPU
+# runners only. Nothing is deployed or attached to the R5 runtime.
+name: R9 Round 6 original Eiffel suite CPU bake
+on:
+  push:
+    branches: ['rd-bake-eiffel-r6']
+    paths: ['.github/workflows/r9-round6.yml']
+  workflow_dispatch:
+    inputs:
+      samples:
+        description: Cycles samples per group per page
+        default: '512'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: r9-r6-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  export-and-uv:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: |
+          python -m pip install playwright==1.57.0 numpy xatlas==0.0.11 scipy pillow
+          python -m playwright install --with-deps chromium --only-shell
+          bash tools/build.sh
+      - name: Export actual current flag-off build and validate UV2
+        run: |
+          python tools/bake/export_receivers.py --full r6-export
+          python tools/bake/round6_atlas.py r6-export/eiffel_geometry.json r6-bake
+          python tools/bake/encode.py --full r6-bake r6-export/eiffel_geometry.json --validate-only
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r6-eiffel-geometry
+          path: |
+            r6-export/
+            r6-bake/uv2_contract.json
+            r6-bake/uv_report.json
+            r6-bake/*/uv_coverage.png
+          retention-days: 7
+  bake-room:
+    needs: export-and-uv
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        room: [salon, bedroom, hall, foyer, bathroom, shared]
+    env:
+      BLENDER_VERSION: '4.3.2'
+      SAMPLES: ${{ github.event.inputs.samples || '512' }}
+      ROOM: ${{ matrix.room }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python -m pip install numpy xatlas==0.0.11 scipy pillow oidn==0.2.1
+      - uses: actions/cache@v4
+        with:
+          path: blender-r6
+          key: blender-official-linux-${{ env.BLENDER_VERSION }}
+      - name: Official pinned Blender CPU release
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -x blender-r6/blender ]; then
+            curl -fL --retry 3 "https://download.blender.org/release/Blender4.3/blender-${BLENDER_VERSION}-linux-x64.tar.xz" -o /tmp/r6-blender.tar.xz
+            mkdir -p blender-r6
+            tar -xf /tmp/r6-blender.tar.xz --strip-components=1 -C blender-r6
+          fi
+          blender-r6/blender --version
+      - uses: actions/download-artifact@v4
+        with: {name: r6-eiffel-geometry}
+      - name: Bake all room pages and independent groups
+        run: |
+          set -euo pipefail
+          groups=sky,sunA,sunG,sunS,chandelier,lamps,bed,bath,terrace
+          if [ "$ROOM" = salon ] || [ "$ROOM" = bedroom ]; then groups="$groups,sunA_direct,sunG_direct,sunS_direct"; fi
+          blender-r6/blender -b -t 2 --python-exit-code 1 --python tools/bake/bake_cycles.py -- --full r6-export/eiffel_geometry.json r6-bake --room "$ROOM" --samples "$SAMPLES" --groups "$groups" --threads 2
+      - name: Validate and encode with OIDN guide passes
+        run: python tools/bake/encode.py --full r6-bake r6-export/eiffel_geometry.json --oidn --room "$ROOM"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r6-bake-${{ matrix.room }}
+          path: |
+            r6-bake/bake_report.json
+            r6-bake/encode_report.json
+            r6-bake/uv_report.json
+            r6-bake/${{ matrix.room }}-*/**
+          retention-days: 7
+          if-no-files-found: warn

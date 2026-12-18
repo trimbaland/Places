@@ -1,9 +1,14 @@
+# R9 R6: --full delegates schema-3 page bake with independent bath and sun bounce keys; legacy Round 5 unchanged.
 # R9 round 5: bake the receivers' irradiance groups with Cycles (bpy, CPU). Based on ChatGPT's rd/graphics-lab/bake_eiffel.py
 # (round 4). Changes: context albedo from the export (colour x map mean), a WHITE sky and white lamps (the runtime tints each group
 # with its light's live colour, so a coloured sky here would tint twice), size / samples as arguments, supersampling (bake at
 # SS x size and box-filter down), lamp shades as translucent occluders, the export's FNV hashes carried into the contract, timings.
 # usage: python3 tools/bake/bake_cycles.py EXPORT.json OUTDIR [size=512] [samples=256 or one per group, comma-separated] [ss=2] [groups=sky,chandelier,lamps,terrace,bed]
 import bpy, numpy as np, json, sys, pathlib, base64, hashlib, math, time
+if '--full' in sys.argv:
+    sys.argv.remove('--full'); sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent))
+    from round6_cycles import main
+    main(); sys.exit(0)
 args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
 inp, out = pathlib.Path(args[0]), pathlib.Path(args[1]); out.mkdir(parents=True, exist_ok=True)
 SIZE = int(args[2]) if len(args) > 2 else 512; SAMPLES = [int(x) for x in args[3].split(',')] if len(args) > 3 else [256]; SS = int(args[4]) if len(args) > 4 else 2

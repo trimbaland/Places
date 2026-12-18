@@ -1,3 +1,4 @@
+# R9 round 6: --full exports schema-3 suite-wide receivers, transforms and sun keys; Round 5 mode unchanged.
 # R9 round 5: export the Eiffel suite's living-room receivers and their context from the CURRENT build (dist/), read-only.
 # Based on ChatGPT's rd/graphics-lab/export_eiffel.py (round 4), with three changes:
 #  - every batch also carries an FNV-1a 32-bit hash of its position, index, normal and uv bytes, computed in the page by the
@@ -7,8 +8,12 @@
 #  - the attribute list of each receiver batch is recorded (the runtime split must keep all of them);
 #  - lamp shades are kept in the context, marked translucent (round 4 left them out, so each bulb lit the wall behind it bare).
 # usage: python3 tools/bake/export_receivers.py OUTDIR   (needs a built dist/)
-import pathlib, sys, json, hashlib, base64, os
+import pathlib, sys, json, hashlib, base64, os, shutil
 from playwright.sync_api import sync_playwright
+if '--full' in sys.argv:
+    sys.argv.remove('--full')
+    from round6_export import main
+    main(); sys.exit(0)
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 out = pathlib.Path(sys.argv[1]); out.mkdir(parents=True, exist_ok=True)
 JS = r"""()=>{
@@ -53,7 +58,7 @@ const extra=[]; scene.traverse(o=>{ if(o.isPointLight&&!PLIGHTS.some(p=>p.L===o)
 return {schema:2,place:'eiffel',build:document.title,coordinate_system:'Three.js world metres, Y-up, right handed; arrays little endian',bounds,room,context_triangles:count,meshes:data,excluded:skip,lights,other_point_lights:extra,room_windows:LOC.rooms,scope:'Actual static batches from this build; albedo = colour x colour-map mean x vertex-colour mean (linear)'};
 }"""
 with sync_playwright() as p:
-    b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+    b = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or None, args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     page = b.new_page(viewport={'width': 640, 'height': 480})
     page.route('**/three.min.js', lambda r: r.fulfill(path=str(ROOT / 'vendor/three.min.js'), content_type='application/javascript'))
     page.goto((ROOT / 'dist/bar-da-praia.html').as_uri() + '?qa#eiffel')
