@@ -530,6 +530,15 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
 - **For any other place: read `docs/BAKE_AND_MODELS.md` first; ChatGPT works from `docs/CHATGPT_PLACE_PASS.md` (its standing brief for "do <place>")** (the generic steps: `export_piece.py` reference GLBs, `modelPut` hooks, the `LOC.bake` profile the exporter reads, the contract, the lessons). The models switch's UI is generic (any place with a models bundle); slots named after a Places material bind with no mapping.
 - `src/18_bake.js` also reads schema 3 (pages: sky RGBM + up to two RGB lamp maps of three mono channels; batches split across pages; 64 MiB cap). Contract and evidence: `rd/graphics-lab/round6/integration/CONTRACT.md`. `tools/bake/to_schema3.py` rewrites round 5's data as schema 3 (test). rv2.py, seatprobe.py and round6_export.py take `QS`.
 
+## Texture-array bake (R6.5, branch `rd-bake-eiffel-r65-arrays`, not on main)
+- ChatGPT's R6.4 design in `src/18_bake.js`: `BAKE.mode` off (default) / pages / arrays (`?bake=`, `places-bake`, Time sheet
+  "Lighting (test)", headset row "Light:"). Arrays: one mesh per batch, flat `aBkA`/`aBkB` per vertex, two `sampler2DArray`s
+  built with `texStorage3D` and handed to three as uploaded `DataTexture2DArray`s. Data `src/137_ge_bakea_data.js` is the
+  remodel's **engine-captured test maps** (`tools/bake/r65_capture.py`), not a Cycles bake. Report and numbers:
+  `rd/graphics-lab/round6/r65/README.md`. Test copy: artifact `d9f6b7f1-e02f-439e-a2f2-83bb0589f88f` (db declared).
+- Arrays cut the remodel's receivers from 528 meshes to 82 (draws +17 a eye over the engine instead of +290). Quest cost not measured.
+- `placeSwap(id, true)` rebuilds the place you're in (the furniture and bake switches).
+
 ## Place picker (v56)
 - Ollie found the headset panel's Places tab ran off the bottom (two columns of fixed buttons, no paging): from the ninth place on (Lyngen, the library, the riad) they could not be reached in VR. The phone's first-run picker (a centred overlay) didn't scroll either.
 - Collections: `GROUP` in build.py puts each place in one ('sea' Sea & sun, 'winter' Winter, 'city' City life, 'grand' Grand rooms; labels and order in `PLACE_GROUPS`, 13). The stub carries `group`; `defineLoc` keeps it when the full definition replaces the stub (01).

@@ -19,6 +19,22 @@ R6.4 projected 394 → 85 partitions for the *original* geometry. On the remodel
 +700 over the engine (pages) to +33 (arrays). These are SwiftShader counts, which are exact; **frame time on the Quest 3S is
 not measured.**
 
+### budget.py (one headset eye, 960×960, SwiftShader; per eye)
+| View | Draws off / pages / arrays | Cost estimate off / pages / arrays (budgets) |
+|---|---|---|
+| ge-living | 187 / 478 / 204 | 3.03 / 1.97 / 2.93 |
+| ge-sofa | 197 / 488 / 214 | 3.46 / 2.79 / 2.44 |
+| ge-lounger | 149 / 269 / 164 | 2.17 / 1.92 / 1.70 |
+| ge-bed | 151 / 320 / 163 | 2.46 / 1.61 / 1.57 |
+| ge-terrace | 97 / 97 / 97 | 1.43 / 0.86 / 0.99 |
+
+The draw counts are exact. The cost column swings far more between runs than the modes differ (living: pages 1.97 vs
+arrays 2.93 on the same shading), so it ranks nothing; the suite fails the budget in every mode, as before. Only the
+headset's Performance test can say what arrays cost or save on the GPU.
+
+Also checked: `xrsession` in arrays mode (0 shaders compiled mid-session), switching pages → arrays → engine → arrays in
+one page (`placeSwap(id, true)`, maps freed, no errors), the furniture switch in the headset (it never rebuilt before: fixed).
+
 ## Switch
 - Off by default. `?bake=arrays` / `?bake=pages`, `window.__bake`, or the switch (remembered as `places-bake`).
 - Phone: Time sheet → **Lighting (test)**: Engine / Baked pages / Baked arrays (reloads), Compare: engine light (instant A/B on
