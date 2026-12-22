@@ -41,6 +41,8 @@ function lbGueridon(B, x, y, z, R, h, top) { const M = MATS; B.add(cylG(R, R, 0.
   B.add(new THREE.TorusGeometry(R * 0.55, 0.01, 6, 32), M.lbGoldP, mtx(x, y + h * 0.3, z, PI / 2, 0, 0)); B.add(cylG(R * 0.55, R * 0.55, 0.015, 32), M.lbMarb, mtx(x, y + h * 0.3, z));
   aoBlob(x, z, R + 0.05, R + 0.05, 0.4); colCirc(x, z, R, 'table'); }
 // a bouquet: three crossed cut-out cards rising from a vase rim at (x, y, z)
+// heads of hydrangea in 3-D (v90; indoors they were crossed photo cards)
+function lbHyd(B, x, y, z, s, col) { kitBouquet(B, x, y + 0.02, z, { R: s * 0.34, h: s * 0.06, n: Math.max(5, Math.round(s * 24)), s: s * 0.13, th: 1.3, lv: 8, mix: [['hyd', col, 4], ['rose', col === 'white' ? 'ivory' : 'blush', 1]] }); }
 function lbFlowers(B, x, y, z, s, mats, rot) { const r = rot || 0; mats.forEach((m, i) => { for (let k = 0; k < 3; k++) { const g = new THREE.PlaneGeometry(s, s); g.translate(0, s * 0.42, 0); B.add(g, m, mtx(x + (i - (mats.length - 1) / 2) * s * 0.18, y, z, 0, r + k * PI / 3 + i * 0.5, 0)); } }); }
 function lbBowl(B, x, y, z, r, mat) { B.add(latheG([[0, 0], [r * 0.45, 0], [r * 0.5, 0.02], [r * 0.3, 0.05], [r * 0.32, 0.07], [r * 0.85, 0.14], [r, 0.22], [r * 0.97, 0.235], [r * 0.9, 0.17], [r * 0.4, 0.08], [0, 0.075]].map(p => [p[0], p[1] * r / 0.22 * 0.8]), 28), mat || MATS.lbSilver, mtx(x, y, z)); return y + r * 0.8; }
 function lbVase(B, x, y, z, s) { B.add(latheG([[0, 0], [0.05, 0], [0.055, 0.01], [0.04, 0.03], [0.06, 0.09], [0.075, 0.15], [0.06, 0.2], [0.045, 0.23], [0.055, 0.25], [0.05, 0.255], [0.04, 0.24], [0, 0.23]].map(p => [p[0] * s, p[1] * s]), 24), MATS.lbCrystal, mtx(x, y, z)); return y + 0.25 * s; }
@@ -96,7 +98,7 @@ function lbWindowGroup() {
   lbBergere(B, cx, 0, cz, ry, { uph: M.lbBlue, cushion: M.lbBlue });
   lbFootstool(B, cx + ux * 0.72, 0, cz + uz * 0.72, ry, M.lbBlue);
   const tx = cx + 0.78, tz = cz - 0.12; lbGueridon(B, tx, 0, tz, 0.27, 0.66);
-  const vy = lbVase(B, tx - 0.06, 0.675, tz + 0.04, 0.9); lbFlowers(B, tx - 0.06, vy - 0.02, tz + 0.04, 0.34, [M.lbHydP], 0.3);
+  const vy = lbVase(B, tx - 0.06, 0.675, tz + 0.04, 0.9); lbHyd(B, tx - 0.06, vy - 0.02, tz + 0.04, 0.34, 'blush');
   lbFlatBook(tx + 0.09, 0.675, tz - 0.08, 0.5, 0.24, 0.035, 0.17, 30); lbFlatBook(tx + 0.09, 0.71, tz - 0.08, 0.62, 0.2, 0.03, 0.14, 2);
   LB.blue = { x: cx - ux * 0.06, z: cz - uz * 0.06, ux, uz };
 }
@@ -108,7 +110,7 @@ function lbGalleryCorner() {
   { const g = new THREE.PlaneGeometry(0.36, 0.6, 4, 8), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const yy = p.getY(i), xx = p.getX(i); p.setXYZ(i, xx, yy, Math.sin((yy + 0.3) / 0.6 * PI) * 0.09 + Math.sin(xx * 12) * 0.008); } g.computeVertexNormals(); lbUV(g);
     const cs = Math.cos(ry), sn = Math.sin(ry), ax = 0.36, px = cx + ax * cs + 0.02 * sn, pz = cz - ax * sn + 0.02 * cs; B.add(g, M.lbThrow, mtx(px, Y + 0.52, pz, 0, ry + PI / 2, 0)); }
   const tx = 4.5, tz = 0.4; lbGueridon(B, tx, Y, tz, 0.25, 0.68, M.lbMarb); lbLamp(B, tx + 0.03, Y + 0.695, tz - 0.02, 'lbGal', 1.0, 'barlamps');
-  const vy = lbBowl(B, tx - 0.13, Y + 0.695, tz + 0.12, 0.09); lbFlowers(B, tx - 0.13, vy - 0.03, tz + 0.12, 0.28, [M.lbHydP], 0.8);
+  const vy = lbBowl(B, tx - 0.13, Y + 0.695, tz + 0.12, 0.09); lbHyd(B, tx - 0.13, vy - 0.03, tz + 0.12, 0.28, 'blush');
   B.add(new THREE.PlaneGeometry(0.3, 0.21), M.lbOpenBook, mtx(tx - 0.02, Y + 0.70, tz + 0.18, -PI / 2, 0, 0.5));
   // the oval portrait on the gallery's end wall, with a gilt crest
   { const Wz = kitWall('z', 0, 1), ox = 4.72, oy = Y + 1.92, rx = 0.36, rh = 0.46, p = kitOnWall(Wz, ox, oy, 0.04);
@@ -128,7 +130,7 @@ function lbCentre() {
     const g = new THREE.ExtrudeGeometry(s, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2, curveSegments: 18 }); g.rotateX(-PI / 2); lbUV(g); B.add(g, M.lbMarb, mtx(x, h - 0.035, z));
     const ed = s.getPoints(16).map(p => [x + p.x * 0.97, h - 0.06, z - p.y * 0.97]); ed.push(ed[0]); B.add(lbTubeG(ed, 0.03, 96, 8), M.lbGoldP, null);
     for (const [lx, lz] of [[-0.56, -0.3], [0.56, -0.3], [-0.56, 0.3], [0.56, 0.3]]) lbLeg(B, x + lx, h - 0.06, z + lz, lx, lz, h - 0.06, 0.028);
-    const by = lbBowl(B, x - 0.18, h + 0.003, z, 0.16); lbFlowers(B, x - 0.24, by - 0.04, z, 0.42, [M.lbHydW], 0.2); lbFlowers(B, x - 0.1, by - 0.05, z + 0.03, 0.36, [M.lbHydP], 1.1);
+    const by = lbBowl(B, x - 0.18, h + 0.003, z, 0.16); lbHyd(B, x - 0.24, by - 0.04, z, 0.42, 'white'); lbHyd(B, x - 0.1, by - 0.05, z + 0.03, 0.36, 'blush');
     lbFlatBook(x + 0.33, h + 0.002, z + 0.08, 0.2, 0.3, 0.04, 0.22, 27); lbFlatBook(x + 0.33, h + 0.042, z + 0.08, 0.32, 0.26, 0.035, 0.19, 7); lbFlatBook(x + 0.33, h + 0.077, z + 0.08, 0.15, 0.22, 0.03, 0.16, 21);
     lbBox(x + 0.22, x + 0.38, h, h + 0.07, z - 0.24, z - 0.12, M.lbGold); lbBox(x + 0.21, x + 0.39, h + 0.07, h + 0.08, z - 0.25, z - 0.11, M.lbGold);
     aoBlob(x, z, 0.8, 0.5, 0.45); colRect(x, z, 0.68, 0.42, 0, 'table'); }

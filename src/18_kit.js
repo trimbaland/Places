@@ -145,8 +145,10 @@ function kitFlMats() { if (MATS.kitFlowerV) return; stdMat('kitPorc', { color: 0
   stdMat('kitFlowerV', { color: 0xffffff, roughness: 0.62, vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.45 }, { noWet: true, key: 'kitflv' });
   stdMat('kitLeafV', { color: 0xffffff, roughness: 0.48, vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.6 }, { noWet: true, key: 'kitlfv' }); }
 // a unit petal: base at the origin, 1 long up +y, cupped towards +z (the flower's axis); rf curls the tip back
+// v90: a round, softly rolled tip instead of a point (the old petals read as folded paper close up)
 function kitPetalG(rf, seg) { const k = (rf || 0).toFixed(2) + (seg || 3); if (KITF[k]) return KITF[k]; const n = seg || 3, g = new THREE.PlaneGeometry(1, 1, n, n); g.translate(0, 0.5, 0); const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), w = Math.pow(Math.sin(PI * (0.1 + 0.88 * y)), 0.65) * (0.3 + 0.7 * Math.min(1, y * 1.8)), X = x * w; p.setXYZ(i, X, y, 1.0 * X * X - (rf || 0) * y * y * y); }
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), e = x * 2, w = n < 2 ? 0.42 + 0.5 * y : y < 0.67 ? 0.28 + 0.72 * Math.sin(y / 0.67 * PI / 2) : 1 - 0.46 * Math.pow((y - 0.67) / 0.33, 2), X = x * w;
+    p.setXYZ(i, X, y - (n < 2 ? 0.1 : 0.13) * e * e * y * y * y, 0.95 * X * X * (1 - 0.35 * y) - (rf || 0) * y * y * y - 0.1 * Math.pow(y, 5) * (0.4 + e * e)); }
   g.computeVertexNormals(); return KITF[k] = g; }
 // a unit leaf: 1 long up +y, folded along the midrib, arching back
 function kitLeafG(seg) { const k = 'leaf' + (seg || 5); if (KITF[k]) return KITF[k]; const g = new THREE.PlaneGeometry(1, 1, 2, seg || 5); g.translate(0, 0.5, 0); const p = g.attributes.position;
@@ -167,7 +169,9 @@ const KIT_FCOL = { white: [[0.78, 0.8, 0.66], [0.98, 0.97, 0.92]], ivory: [[0.8,
 function kitBloom(L, m, kind, colr) { const C = KIT_FCOL[colr] || KIT_FCOL.white, tmp = new THREE.Matrix4(), ring = (n, th, len, r0, yb, rf, ph, wd) => {
     for (let i = 0; i < n; i++) { const f = (i + ph) / n * TAU + (Math.random() - 0.5) * 0.3, l = len * (0.9 + Math.random() * 0.2), w = (wd || 0.8) * l;
       tmp.makeRotationY(f).multiply(new THREE.Matrix4().makeTranslation(0, yb, r0)).multiply(new THREE.Matrix4().makeRotationX(th + (Math.random() - 0.5) * 0.15)).multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(new THREE.Matrix4().makeScale(w, l, w));
-      L.push(kitColG(kitPetalG(rf, kind === 'hyd' ? 1 : 2), m.clone().multiply(tmp), C[0], C[1], 0.08)); } };
+      const q = kitColG(kitPetalG(rf, kind === 'hyd' ? 1 : 3), m.clone().multiply(tmp), C[0], C[1], 0.08); L.push(q);
+      // shade the head as one soft ball: each petal's normals lean out from the middle of the flower
+      { const c = [m.elements[12], m.elements[13], m.elements[14]], P = q.attributes.position, N = q.attributes.normal; for (let v = 0; v < P.count; v++) { let x = P.getX(v) - c[0], y = P.getY(v) - c[1], z = P.getZ(v) - c[2]; const l = Math.hypot(x, y, z) || 1, sg = N.getX(v) * x + N.getY(v) * y + N.getZ(v) * z < 0 ? -1 : 1, k = 0.9 * sg / l; x = N.getX(v) + x * k; y = N.getY(v) + y * k; z = N.getZ(v) + z * k; const h = Math.hypot(x, y, z) || 1; N.setXYZ(v, x / h, y / h, z / h); } } } };
   if (kind === 'rose') { ring(3, 0.12, 0.5, 0.02, 0.1, 0, 0, 1.0); ring(5, 0.3, 0.64, 0.06, 0.06, 0, 0.5, 1.1); ring(7, 0.55, 0.8, 0.1, 0.02, 0.06, 0.2, 1.15); ring(8, 0.85, 0.92, 0.14, -0.02, 0.2, 0.7, 1.2); ring(8, 1.15, 0.95, 0.16, -0.06, 0.35, 0.1, 1.2); }
   else if (kind === 'peony') { ring(8, 0.2, 0.5, 0.05, 0.14, 0, 0, 0.9); ring(10, 0.45, 0.62, 0.1, 0.1, 0.05, 0.3, 1.0); ring(12, 0.75, 0.78, 0.15, 0.05, 0.12, 0.6, 1.1); ring(13, 1.05, 0.92, 0.2, 0.0, 0.25, 0.1, 1.15); ring(12, 1.35, 0.95, 0.24, -0.05, 0.35, 0.4, 1.2); }
   else if (kind === 'hyd') { // a dome of four-petalled florets
@@ -191,9 +195,12 @@ function kitBouquet(B, x, y, z, o) { kitFlMats(); const L = [], G = [], R = o.R,
   for (let k = 0; k < (o.lv || 10); k++) { const az = k / (o.lv || 10) * TAU + Math.random() * 0.4, d = [Math.cos(az), 0.1 + Math.random() * 0.4, Math.sin(az)];
     G.push(kitColG(kitLeafG(), kitHeadM([x + d[0] * R * 0.3, y + o.h * 0.5 + R * 0.1, z + d[2] * R * 0.3], d, (o.s || 0.05) * 2.6 * (0.8 + Math.random() * 0.4), Math.random() * TAU), [0.06, 0.16, 0.05], [0.14, 0.28, 0.09], 0.25)); }
   for (const g of L) B.add(g, MATS.kitFlowerV, null); for (const g of G) B.add(g, MATS.kitLeafV, null); }
+// a turned profile rounded through its points (Catmull-Rom, k steps a span; the ends on the axis stay sharp)
+function kitCurve(P, k) { const n = P.length, o = [P[0]]; for (let i = 0; i < n - 1; i++) { const a = P[Math.max(0, i - 1)], b = P[i], c = P[i + 1], d = P[Math.min(n - 1, i + 2)]; if (i === 0 || i === n - 2) { o.push(c); continue; }
+    for (let j = 1; j <= k; j++) { const t = j / k, t2 = t * t, t3 = t2 * t; o.push([0, 1].map(q => Math.max(0, 0.5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t2 + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t3)))); } } return o; }
 // vases (the mouth's height is returned): crystal, silver or blanc-de-chine porcelain
 function kitVase(B, x, y, z, s, kind) { kitFlMats(); const M = MATS, pr = kind === 'urn' ? [[0, 0], [0.07, 0], [0.075, 0.02], [0.04, 0.05], [0.05, 0.09], [0.11, 0.17], [0.12, 0.24], [0.09, 0.3], [0.07, 0.33], [0.1, 0.36], [0, 0.36]] : kind === 'bud' ? [[0, 0], [0.035, 0], [0.04, 0.02], [0.03, 0.12], [0.012, 0.2], [0.016, 0.22], [0, 0.22]] : [[0, 0], [0.05, 0], [0.06, 0.02], [0.045, 0.06], [0.07, 0.16], [0.075, 0.2], [0, 0.2]];
-  B.add(latheG(pr.map(p => [p[0] * s, p[1] * s]), 20), kind === 'urn' ? M.kitPorc : kind === 'silver' ? M.kitSilver : M.kitCrys, mtx(x, y, z)); return y + pr[pr.length - 1][1] * s; }
+  B.add(latheG(kitCurve(pr, 4).map(p => [p[0] * s, p[1] * s]), 32), kind === 'urn' ? M.kitPorc : kind === 'silver' ? M.kitSilver : M.kitCrys, mtx(x, y, z)); return y + pr[pr.length - 1][1] * s; }
 // the old signature, now in 3-D: s = 1 is a table bouquet about 0.35 m across
 function kitFlowers(B, x, y, z, s, kind) { const top = kitVase(B, x, y, z, s, kind === 'urn' ? 'urn' : 'crystal');
   kitBouquet(B, x, top, z, { R: 0.12 * s, h: 0.015 * s, n: Math.round(12 * Math.min(1.6, s)), s: 0.036 * s, th: 1.35, lv: 12, mix: kind === 'grand' ? [['peony', 'blush', 3], ['rose', 'ivory', 4], ['hyd', 'white', 2], ['rose', 'peach', 2]] : kind === 'blush' ? [['rose', 'blush', 3], ['peony', 'blush', 1], ['rose', 'ivory', 2]] : [['rose', 'white', 5], ['rose', 'ivory', 2]] }); }

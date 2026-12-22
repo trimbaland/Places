@@ -44,9 +44,7 @@ function geFlMats() { if (MATS.geFlowerV) return;
   stdMat('geFlowerV', { color: 0xffffff, roughness: 0.62, vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.45 }, { noWet: true, key: 'geflv' });
   stdMat('geLeafV', { color: 0xffffff, roughness: 0.48, vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.6 }, { noWet: true, key: 'gelfv' }); }
 // a unit petal: base at the origin, 1 long up +y, cupped towards +z (the flower's axis); rf curls the tip back
-function gePetalG(rf, seg) { const k = (rf || 0).toFixed(2) + (seg || 3); if (GEF[k]) return GEF[k]; const n = seg || 3, g = new THREE.PlaneGeometry(1, 1, n, n); g.translate(0, 0.5, 0); const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), w = Math.pow(Math.sin(PI * (0.1 + 0.88 * y)), 0.65) * (0.3 + 0.7 * Math.min(1, y * 1.8)), X = x * w; p.setXYZ(i, X, y, 1.0 * X * X - (rf || 0) * y * y * y); }
-  g.computeVertexNormals(); return GEF[k] = g; }
+const gePetalG = kitPetalG;   // the kit's own (rounded petals, v90)
 // a unit leaf: 1 long up +y, folded along the midrib, arching back
 function geLeafG(seg) { const k = 'leaf' + (seg || 5); if (GEF[k]) return GEF[k]; const g = new THREE.PlaneGeometry(1, 1, 2, seg || 5); g.translate(0, 0.5, 0); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), w = 0.4 * Math.pow(Math.sin(PI * Math.min(0.999, y * 0.96 + 0.02)), 0.8), X = x * w; p.setXYZ(i, X, y, 0.3 * Math.abs(X) - 0.28 * y * y); }
@@ -61,16 +59,7 @@ function geHeadM(p, dir, s, spin) { _gv.set(dir[0], dir[1], dir[2]).normalize();
   return m.multiply(new THREE.Matrix4().makeRotationY(spin || 0)); }
 const GE_FCOL = { white: [[0.78, 0.8, 0.66], [0.98, 0.97, 0.92]], ivory: [[0.8, 0.74, 0.55], [0.98, 0.93, 0.82]], blush: [[0.86, 0.6, 0.58], [0.99, 0.86, 0.84]], pink: [[0.8, 0.42, 0.5], [0.97, 0.7, 0.76]],
   peach: [[0.9, 0.62, 0.42], [0.99, 0.84, 0.7]], lav: [[0.62, 0.62, 0.86], [0.86, 0.86, 0.98]], cream: [[0.86, 0.8, 0.5], [0.99, 0.96, 0.8]] };
-// petals of one bloom into L (kind: rose, peony, hyd), head frame m
-function geBloom(L, m, kind, colr) { const C = GE_FCOL[colr] || GE_FCOL.white, tmp = new THREE.Matrix4(), ring = (n, th, len, r0, yb, rf, ph, wd) => {
-    for (let i = 0; i < n; i++) { const f = (i + ph) / n * TAU + (Math.random() - 0.5) * 0.3, l = len * (0.9 + Math.random() * 0.2), w = (wd || 0.8) * l;
-      tmp.makeRotationY(f).multiply(new THREE.Matrix4().makeTranslation(0, yb, r0)).multiply(new THREE.Matrix4().makeRotationX(th + (Math.random() - 0.5) * 0.15)).multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(new THREE.Matrix4().makeScale(w, l, w));
-      L.push(geColG(gePetalG(rf, kind === 'hyd' ? 1 : 2), m.clone().multiply(tmp), C[0], C[1], 0.08)); } };
-  if (kind === 'rose') { ring(3, 0.12, 0.5, 0.02, 0.1, 0, 0, 1.0); ring(5, 0.3, 0.64, 0.06, 0.06, 0, 0.5, 1.1); ring(7, 0.55, 0.8, 0.1, 0.02, 0.06, 0.2, 1.15); ring(8, 0.85, 0.92, 0.14, -0.02, 0.2, 0.7, 1.2); ring(8, 1.15, 0.95, 0.16, -0.06, 0.35, 0.1, 1.2); }
-  else if (kind === 'peony') { ring(8, 0.2, 0.5, 0.05, 0.14, 0, 0, 0.9); ring(10, 0.45, 0.62, 0.1, 0.1, 0.05, 0.3, 1.0); ring(12, 0.75, 0.78, 0.15, 0.05, 0.12, 0.6, 1.1); ring(13, 1.05, 0.92, 0.2, 0.0, 0.25, 0.1, 1.15); ring(12, 1.35, 0.95, 0.24, -0.05, 0.35, 0.4, 1.2); }
-  else if (kind === 'hyd') { // a dome of four-petalled florets
-    const n = 46; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, a = Math.acos(1 - t * 1.25), az = i * 2.39996, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], fm = m.clone().multiply(geHeadM([d[0] * 0.8, d[1] * 0.8, d[2] * 0.8], d, 0.32, az));
-      for (let k = 0; k < 4; k++) { tmp.makeRotationY(k * PI / 2 + 0.4).multiply(new THREE.Matrix4().makeRotationX(1.35)).multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(new THREE.Matrix4().makeScale(0.75, 0.62, 0.75)); L.push(geColG(gePetalG(0, 1), fm.clone().multiply(tmp), C[0], C[1], 0.12)); } } } }
+const geBloom = kitBloom;
 // a stem from a to b and a few leaves along it (into G)
 function geStem(G, a, b, r, nl, ls) { const q = beamM(a[0], a[1], a[2], b[0], b[1], b[2]), g = cylG(r, r * 1.2, q.L, 4, true); g.rotateZ(-PI / 2); G.push(geColG(g, q.m || q, [0.2, 0.32, 0.12], [0.26, 0.4, 0.16]));
   for (let k = 0; k < (nl || 0); k++) { const t = 0.3 + 0.5 * k / Math.max(1, nl), p = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], az = Math.random() * TAU, d = [Math.cos(az) * 0.8, 0.45, Math.sin(az) * 0.8];
@@ -91,7 +80,7 @@ function geBouquet(B, x, y, z, o) { geFlMats(); const L = [], G = [], R = o.R, n
   for (const g of L) B.add(g, MATS.geFlowerV, null); for (const g of G) B.add(g, MATS.geLeafV, null); }
 // vases (the mouth's height is returned): crystal, silver or blanc-de-chine porcelain
 function geVase(B, x, y, z, s, kind) { const M = MATS, pr = kind === 'urn' ? [[0, 0], [0.07, 0], [0.075, 0.02], [0.04, 0.05], [0.05, 0.09], [0.11, 0.17], [0.12, 0.24], [0.09, 0.3], [0.07, 0.33], [0.1, 0.36], [0, 0.36]] : kind === 'bud' ? [[0, 0], [0.035, 0], [0.04, 0.02], [0.03, 0.12], [0.012, 0.2], [0.016, 0.22], [0, 0.22]] : [[0, 0], [0.05, 0], [0.06, 0.02], [0.045, 0.06], [0.07, 0.16], [0.075, 0.2], [0, 0.2]];
-  B.add(latheG(pr.map(p => [p[0] * s, p[1] * s]), 20), kind === 'urn' ? M.gePorc : kind === 'silver' ? M.geSilver : M.geCrysH, mtx(x, y, z)); return y + pr[pr.length - 1][1] * s; }
+  B.add(latheG(kitCurve(pr, 4).map(p => [p[0] * s, p[1] * s]), 32), kind === 'urn' ? M.gePorc : kind === 'silver' ? M.geSilver : M.geCrysH, mtx(x, y, z)); return y + pr[pr.length - 1][1] * s; }
 // the old signature, now in 3-D: s = 1 is a table bouquet about 0.35 m across
 function geFlowers(B, x, y, z, s, kind) { const top = geVase(B, x, y, z, s, kind === 'urn' ? 'urn' : 'crystal');
   geBouquet(B, x, top, z, { R: 0.12 * s, h: 0.015 * s, n: Math.round(12 * Math.min(1.6, s)), s: 0.036 * s, th: 1.35, lv: 12, mix: kind === 'grand' ? [['peony', 'blush', 3], ['rose', 'ivory', 4], ['hyd', 'white', 2], ['rose', 'peach', 2]] : kind === 'blush' ? [['rose', 'blush', 3], ['peony', 'blush', 1], ['rose', 'ivory', 2]] : [['rose', 'white', 5], ['rose', 'ivory', 2]] }); }

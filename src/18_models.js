@@ -1,12 +1,13 @@
 // ---------- R9 round 6: replacement furniture models (ChatGPT's CC0-first sofa, club chair and curtain set) ----------
-// Off unless ?models=1, window.__models = 1, or the place's Models switch (localStorage 'places-models' = 'new').
+// On wherever a place has them (v90, Dec 2026); off with ?models=0, window.__models = 0 or the place's own switch (localStorage 'places-models' = 'old').
 // The data is a separate bundle (PLACE_EXTRAS[pid].models, src/136_ge_models_data.js, made by tools/models/glb2js.py):
 // no GLTFLoader. A builder that has a model asks modelPut(); if it says yes, the builder skips its own geometry
 // but keeps its colliders and contact shade. Pieces are merged per cluster (a group of pieces seen together),
 // per level of detail and per Places material; LOD1 shows past MODELS.far metres from the cluster's middle.
 // A model's uv is in metres (divided by the material's tile, as the Builder does); uv2 is its lightmap chart.
 const MODELS = { want: false, on: false, data: {}, put: [], clusters: [], log: [], status: 'off', far: 6.5, slots: {} };
-try { MODELS.want = /[?&]models=1(&|#|$)/.test(location.search) || window.__models === 1 || localStorage.getItem('places-models') === 'new'; } catch (e) { }
+MODELS.want = true;   // on wherever a place has them (v90); the switch goes back
+try { MODELS.want = !(/[?&]models=0(&|#|$)/.test(location.search) || localStorage.getItem('places-models') === 'old'); } catch (e) { }
 if (typeof window !== 'undefined' && window.__models === 0) MODELS.want = false;
 function modelsData(d) { MODELS.data[d.place] = d; }
 async function modelsLoad(pid) {
@@ -76,8 +77,8 @@ function modelsSwitch(on) {
 function modelsUI() {
   const has = typeof PLACE_EXTRAS !== 'undefined' && LOC && PLACE_EXTRAS[LOC.id] && PLACE_EXTRAS[LOC.id].models; if (!has || LOC._mdlUI) return; LOC._mdlUI = true;
   const sh = typeof document !== 'undefined' && document.getElementById('sheetTime');
-  if (sh) { let d = document.getElementById('mdlChips'); if (!d) { const h = document.createElement('h3'); h.textContent = 'Furniture (test)'; h.id = 'mdlHead'; d = document.createElement('div'); d.className = 'chips'; d.id = 'mdlChips';
-      d.innerHTML = '<button data-m="0">Current</button><button data-m="1">New models</button>'; sh.appendChild(h); sh.appendChild(d); }
+  if (sh) { let d = document.getElementById('mdlChips'); if (!d) { const h = document.createElement('h3'); h.textContent = 'Furniture'; h.id = 'mdlHead'; d = document.createElement('div'); d.className = 'chips'; d.id = 'mdlChips';
+      d.innerHTML = '<button data-m="1">New models</button><button data-m="0">As before</button>'; sh.appendChild(h); sh.appendChild(d); }
     d.querySelectorAll('[data-m]').forEach(b => { b.classList.toggle('on', (b.dataset.m === '1') === MODELS.on); b.onclick = () => { if ((b.dataset.m === '1') !== MODELS.on) modelsSwitch(b.dataset.m === '1'); }; }); }
   const xo = LOC.xrOptions, xa = LOC.xrOption;
   LOC.xrOptions = () => (xo ? xo() : []).concat([{ id: 'mdl', label: 'New furniture', on: MODELS.on }]);
