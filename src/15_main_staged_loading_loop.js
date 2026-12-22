@@ -62,9 +62,10 @@ async function boot() {
     ['Compiling shaders', 6, () => { instColorFix(); initUI(); initInput(); initPlanInput(); initCaps(); const p = poseOf(SPOTS[0]); camera.position.copy(p.pos); camera.quaternion.copy(p.q); envUpdate(0.016); updateEnvMap(true); renderer.compile(scene, camera); if (!window.__noWarm) warmUp(); }]];
   const total = stages.reduce((a, s) => a + s[1], 0); let done = 0;
   try {
-    bakeSeed(true);   // the same flowers and sprigs every time, so the baked light fits them (18_bake.js)
+    let si = 0;
     for (const [label, w, fn] of stages) {
       txt.textContent = label + '…'; await yieldFrame();
+      bakeSeed(++si);   // the same flowers and sprigs every time, so the baked light fits them (18_bake.js)
       const t0 = performance.now(); const r = fn(); if (r && r.then) await r; STAGE_TIMES.push([label, Math.round(performance.now() - t0)]);
       done += w; bar.style.width = (done / total * 100).toFixed(1) + '%';
     }

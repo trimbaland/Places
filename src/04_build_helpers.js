@@ -3,7 +3,7 @@ class Builder {
   constructor() { this.b = new Map(); }
   add(geo, mat, m, o) {
     o = o || {};
-    const g = geo.clone();
+    const g = softUp(geo.clone(), mat);   // soft things get their stuffing (18_soft.js)
     const metric = geo.userData && geo.userData.metric;
     if (m) g.applyMatrix4(m);
     if (!g.attributes.normal) g.computeVertexNormals();
@@ -142,7 +142,7 @@ function roundBoxG(w, h, d, r, seg) {
     let dx = x - cx, dy = y - cy, dz = z - cz; const l = Math.hypot(dx, dy, dz) || 1;
     p.setXYZ(i, cx + dx / l * r, cy + dy / l * r, cz + dz / l * r);
   }
-  g.computeVertexNormals(); return g;
+  g.computeVertexNormals(); g.userData.rb = [w, h, d, r, seg]; return g;
 }
 // oriented beam (box) between two points; width along "side", height along "up"
 const _bx = new THREE.Vector3(), _by = new THREE.Vector3(), _bz = new THREE.Vector3();

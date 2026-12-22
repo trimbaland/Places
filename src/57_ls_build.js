@@ -82,6 +82,9 @@ function lsBoxP(x0, x1, y0, y1, z0, z1, mat, rx, ry, rz) { SB.add(boxG(Math.max(
 const LS_PLAIN = new Set(['lsWall', 'lsCeil', 'lsSlab', 'lsSkirt', 'lsPine', 'lsTile', 'lsZel', 'lsGrille', 'lsLed', 'lsMatte', 'lsTv', 'lsHob', 'lsHobSteel', 'lsGlass', 'lsGlassB']);
 function lsBox(x0, x1, y0, y1, z0, z1, mat, rx, ry, rz) { const w = Math.max(x1 - x0, 1e-3), h = Math.max(z1 - z0, 1e-3), d = Math.max(y1 - y0, 1e-3), mn = Math.min(w, h, d);
   if (!mat || LS_PLAIN.has(mat.name) || mn < 0.012 || Math.max(w, h, d) > 2.6) return lsBoxP(x0, x1, y0, y1, z0, z1, mat, rx, ry, rz);
+  if (softMat(mat) && mn > 0.02) { const g = roundBoxG(w, h, d, Math.min(0.05, mn * 0.45), 2), P = g.attributes.position, N = g.attributes.normal, uv = g.attributes.uv; g.userData.metric = true;   // cushions, mattress, towels (18_soft.js)
+    for (let f = 0; f < 6; f++) for (let k = 0; k < P.count / 6; k++) { const i = f * P.count / 6 + k; uv.setXY(i, f < 2 ? P.getZ(i) : P.getX(i), f === 2 || f === 3 ? P.getZ(i) : P.getY(i)); }
+    SB.add(g, mat, mtx((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2, rx, ry, rz)); return; }
   SB.add(lsChamferG(w, h, d, Math.min(0.009, mn * 0.22)), mat, mtx((x0 + x1) / 2, (z0 + z1) / 2, -(y0 + y1) / 2, rx, ry, rz)); }
 // a box with chamfered edges and corners (flat-shaded: 6 faces, 12 edge strips, 8 corner triangles), metric UVs like boxG
 function lsChamferG(w, h, d, r) { const a = w / 2, b = h / 2, c = d / 2, P = [], N = [], U = [], I = [], V = (x, y, z) => [x, y, z];

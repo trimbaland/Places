@@ -167,14 +167,14 @@ for z in range(-1, int(Eg['rmN'])):
         u = (1 + aN[m][:, 1]) / 2; x = (Tl[m] / (u + .22 * (1 - u))) ** gao; a = np.clip(A_[m], .03, 1) ** gao; x = np.clip(x, .02, 1.7)
         x *= np.exp(np.clip(local(np.log(f[m]) - np.log(x), m), np.log(.7), np.log(9))); a *= np.exp(np.clip(local(np.log(f2[m]) - np.log(a), m), np.log(.7), np.log(4))); lohi = (.05, 2.2); gl = (.9, 1.12)
     else:
-        w = np.maximum(aN[m] @ LB.T, 0) ** 2 + 1e-6; w /= w.sum(1, keepdims=True); W_ = w * wt[m][:, None]; tk = np.exp((W_ * np.log(Tl[m])[:, None]).sum(0) / np.maximum(W_.sum(0), 1e-9)); tk = np.where(W_.sum(0) > 1e-6, tk, np.median(Tl[m])); x = (Tl[m] / np.exp(w @ np.log(tk))) ** gam; a = (np.maximum(A_[m], .02) / wm(np.maximum(A_, .02), m)) ** PROF.get('gammaNight', 1.15); lohi = (.14, 2.3); gl = (.12, 1.7)
+        w = np.maximum(aN[m] @ LB.T, 0) ** 2 + 1e-6; w /= w.sum(1, keepdims=True); W_ = w * wt[m][:, None]; tk = np.exp((W_ * np.log(Tl[m])[:, None]).sum(0) / np.maximum(W_.sum(0), 1e-9)); tk = np.where(W_.sum(0) > 1e-6, tk, np.median(Tl[m])); x = (Tl[m] / np.exp(w @ np.log(tk))) ** gam; a = (np.maximum(A_[m], .02) / wm(np.maximum(A_, .02), m)) ** PROF.get('gammaNight', 1.15); lohi = (min(.14, Eg['dl'][2] * .4), max(Eg['dl'][3], 1.25) * 1.12); gl = (.12, 1.7)
     x = np.clip(x, *lohi); g1 = np.clip(np.exp(wm(np.log(f), m) - (np.log(x) * wt[m]).sum() / max(wt[m].sum(), 1e-9)), *gl); g2 = np.clip(np.exp(wm(np.log(f2), m) - (np.log(np.maximum(a, .02)) * wt[m]).sum() / max(wt[m].sum(), 1e-9)), *gl)
     Rd[m] = (x * g1)[:, None] * cr; Rn[m] = np.clip(a, .06, 1.8) * g2; info[z] = (round(float(g1), 2), round(float(g2), 2), int(m.sum())); pc = np.percentile(x * g1, [5, 50, 95]); log(f'zone {z}: engine {np.exp(wm(np.log(f), m)):.2f}, sky share {np.exp(wm(np.log(Tl), m)):.3f}, gain {g1:.2f}/{g2:.2f}, R {pc.round(2)}')
 Rs = float(np.clip(np.percentile(Rd[ok], 99.9), 1, 2.6)) if ok.any() else 1.
 # ---------- lamps: level kept (what a lamp lights in plain sight averages as before), shadows and bounces added ----------
 LS = []
 for j, l in enumerate(lamps):
-    lit = ok & (U[:, j] > .02) & (L[:, j] > .35 * U[:, j]); k_ = float(np.clip(wm(U[:, j], lit) / max(wm(L[:, j], lit), 1e-9), .5, 1.05)) if lit.any() else 1; k_ *= PROF.get('lampK', 1); v = L[:, j] * k_; s = float(max(np.percentile(v[ok], 99.95), 1e-4)); LS.append(s); L[:, j] = v / s; l['lvl'] = k_
+    lit = ok & (U[:, j] > .02) & (L[:, j] > .35 * U[:, j]); k_ = float(np.clip(wm(U[:, j], lit) / max(wm(L[:, j], lit), 1e-9), .5, 1.05)) if lit.any() else 1; k_ *= PROF.get('lampK', 1.12); v = L[:, j] * k_; s = float(max(np.percentile(v[ok], 99.95), 1e-4)); LS.append(s); L[:, j] = v / s; l['lvl'] = k_
 SS = []
 for j, s in enumerate(suns):
     v = Sn[:, j]; lm = v @ lum; mt = (v * wt[:, None]).sum(0) / max((lm * wt).sum(), 1e-9); t = np.clip(mt, .3, 2.2) if lm.max() > 0 else np.ones(3); q = float(max(np.percentile(lm[ok], 99.95), 1e-4)); SS.append((q * PROF.get('sunK', 1.), t.round(3).tolist())); Sn[:, j, 0] = lm / q

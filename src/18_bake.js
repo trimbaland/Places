@@ -26,8 +26,8 @@ async function bakeLoad(pid) {
     D.bin = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); D.z = null; } catch (e) { BAKE.log.push('baked light did not unpack: ' + e.message); BAKE.data[pid] = null; }
 }
 // places build some of their geometry with Math.random (flowers, sprigs): seeded while a place builds, so the same build gives the
-// same geometry everywhere and the baked data fits it. bakeSeed(false) puts the browser's own back.
-function bakeSeed(on) { if (on) { if (!BAKE.rand) BAKE.rand = Math.random; Math.random = mulberry32(987654321); } else if (BAKE.rand) { Math.random = BAKE.rand; BAKE.rand = null; } }
+// same geometry everywhere and the baked data fits it (from a new seed at each stage, 1, 2, 3...). bakeSeed(false) puts the browser's own back.
+function bakeSeed(on) { if (on) { if (!BAKE.rand) BAKE.rand = Math.random; Math.random = mulberry32(987654321 + on * 7919); } else if (BAKE.rand) { Math.random = BAKE.rand; BAKE.rand = null; } }
 
 // ---------- geometry: charts and split triangles ----------
 // codes: per source triangle 0 = on its vertices, 1 = on its vertices, split where an edge is long, n >= 2 = lightmap chart n - 2.
@@ -101,15 +101,15 @@ function bakeMat(m0, tex) {
   const own = (n, v) => Object.defineProperty(m, n, { value: v, writable: true, configurable: true, enumerable: false });
   own('uuid', id.uuid); own('_listeners', undefined);
   const gloss = !m0.roughnessMap && m0.roughness < 0.5 || m0.metalness > 0.3 || (m0.roughnessMap && m0.roughnessMap.userData && m0.roughnessMap.userData.mean * m0.roughness < 0.45);   // a sheen worth keeping: the lamps' highlights stay dynamic
-  own('onBeforeCompile', (sh, r) => { m0.onBeforeCompile(sh, r); bakePatch(sh, tex, gloss); });
-  own('customProgramCacheKey', () => m0.customProgramCacheKey() + (tex ? 'T' : 'V') + (gloss ? 'g' : '') + '4');
+  own('onBeforeCompile', (sh, r) => { m0.onBeforeCompile(sh, r); bakePatch(sh, tex, gloss, softSheen(m0)); });
+  own('customProgramCacheKey', () => m0.customProgramCacheKey() + (tex ? 'T' : 'V') + (gloss ? 'g' : '') + (softSheen(m0) ? 's' : '') + '4');
   m0.userData[k] = m; return m;
 }
 const GLSL_BK = `
 uniform sampler2D tBk0; uniform sampler2D tBk1; uniform sampler2D tBk2; uniform sampler2D tBk3; uniform float uBkR; uniform float uBkDay; uniform float uBkPL[16]; uniform vec2 uBkOn; uniform vec3 uBkL[6]; uniform vec3 uBkS[3]; uniform vec4 uBkP[6];
 varying vec3 vBkR; varying vec3 vBkL; varying vec3 vBkS; varying vec3 vBkUv;
 `;
-function bakePatch(sh, tex, gloss) {
+function bakePatch(sh, tex, gloss, soft) {
   const U = BAKE.U; for (const k in U) sh.uniforms[k] = U[k];
   sh.vertexShader = 'attribute vec4 aBk0; attribute vec4 aBk1; attribute vec4 aBk2; attribute vec2 uv2b; uniform float uBkR; uniform float uBkDay; uniform vec3 uBkL[6]; uniform vec3 uBkS[3]; varying vec3 vBkR; varying vec3 vBkL; varying vec3 vBkS; varying vec3 vBkUv;\n' +
     sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
@@ -136,8 +136,11 @@ function bakePatch(sh, tex, gloss) {
   irradiance *= bR; iblIrradiance *= bR; radiance *= mix(1.0, so, 0.75);
   { float covL = wnS.y < -0.2 && vWPos.y < siteS.a * 8.0 + 0.3 ? inSite * siteS.g : covK;   // the place's own warm fill under its roofs, now shaped by what reaches each point
     irradiance += uBounce * covL * (0.55 + 0.45 * max(-wnS.y, 0.0)) * 3.14159265 * min(bR / mix(1.0, uCoverAmb, covL), vec3(2.0)); }
+  // the sun's bounce adds to the shaded light without running away with a room that is already bright (at most about half as much again)
+  { float b0 = (dot(irradiance, vec3(0.3333)) + dot(iblIrradiance, vec3(0.3333))) * 0.31831, s0 = dot(bS, vec3(0.3333)); bS /= 1.0 + s0 / (0.55 * b0 + 0.004); }
   irradiance += (bL + bS) * 3.14159265;
-  if (dot(uLightOn, vec4(1.0)) > 0.0) { vec4 lp = texture2D(uLightMap, clamp(sUV, 0.0, 1.0)); vec4 pw = lp * uLightOn * inSite * (1.0 - smoothstep(0.8, 3.6, hab)); irradiance += uPoolCol * 1.1 * (pw.r * uPT0 + pw.g * uPT1 + pw.b * uPT2 + pw.a * uPT3); } }
+` + (soft ? `  { float fz = 1.0 - clamp(dot(geometry.normal, geometry.viewDir), 0.0, 1.0); fz = 0.94 + 0.75 * fz * fz * fz; irradiance *= fz; iblIrradiance *= fz; }   // the fuzz of cloth
+` : '') + `  if (dot(uLightOn, vec4(1.0)) > 0.0) { vec4 lp = texture2D(uLightMap, clamp(sUV, 0.0, 1.0)); vec4 pw = lp * uLightOn * inSite * (1.0 - smoothstep(0.8, 3.6, hab)); irradiance += uPoolCol * 1.1 * (pw.r * uPT0 + pw.g * uPT1 + pw.b * uPT2 + pw.a * uPT3); } }
 `;
   if (fs.indexOf(PATCH_LIGHT) >= 0) fs = fs.replace(PATCH_LIGHT, () => LIGHT); else BAKE.log.push('no light hook in a material');
   if (fs.indexOf(GLSL_ROOMS) >= 0) fs = fs.replace(GLSL_ROOMS, () => '\n');

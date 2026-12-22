@@ -127,7 +127,7 @@ async function swLoadPlace(id, progress) {
     // shaders first, in batches (the sky lights the scene meanwhile), then the room capture, which then compiles nothing
     ['Compiling shaders', 10, (sub) => { instColorFix(); const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); envPrime(); return swCompile(sub).then(() => { updateEnvMap(true); warmUp(); }); }]];
   const total = stages.reduce((a, s) => a + s[1], 0); let done = 0; SW.times = [];
-  bakeSeed(true); try { for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); const t0 = performance.now(); const r = fn(f => progress(label, (done + w * f) / total)); if (r && r.then) await r; SW.times.push([label, Math.round(performance.now() - t0)]); done += w; } } finally { bakeSeed(false); }
+  let si = 0; try { for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); bakeSeed(++si); const t0 = performance.now(); const r = fn(f => progress(label, (done + w * f) / total)); if (r && r.then) await r; SW.times.push([label, Math.round(performance.now() - t0)]); done += w; } } finally { bakeSeed(false); }
   progress('Ready', 1);
 }
 // Shaders compile in small batches (about six new materials at a time) with a yield between them, so the headset keeps
