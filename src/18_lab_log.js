@@ -7,7 +7,7 @@
 // Silent no-op wherever there is no db: the offline app, the test harness, a viewer who isn't signed in.
 // The first db call happens on the flat page after boot (never inside VR), so any consent prompt shows where it can be answered.
 // State lives on window, not in an engine global: the in-headset place swap restores engine globals to their boot values.
-const LAB_VER = 'v90d';   // the build that wrote a log entry (bump with each published version)
+const LAB_VER = 'r65a';   // the build that wrote a log entry (bump with each published version)
 function labS() { return window.__labS || (window.__labS = { p: null, sid: Math.random().toString(36).slice(2, 8), n: 0, vis: null, last: 0 }); }
 function labDev() { const u = navigator.userAgent || '', q = u.match(/Quest[ \w]*?(?=[;)])/), ob = u.match(/OculusBrowser\/([\d.]+)/);
   return (q ? q[0] : /Android/.test(u) ? ((u.match(/Android [\d.]+; ([^;)]+)/) || [])[1] || 'Android') : /iPhone|iPad/.test(u) ? 'iOS' : 'desktop') + (ob ? ' · Browser ' + ob[1] : ''); }
@@ -17,6 +17,7 @@ function labDb() {
   return L.p;
 }
 async function labSave(col, id, data) {
+  if (typeof bakeInfo === 'function' && typeof PLACE_EXTRAS !== 'undefined' && LOC && PLACE_EXTRAS[LOC.id] && PLACE_EXTRAS[LOC.id].bake) data = Object.assign({ bake: bakeInfo() }, data);   // R6.5: which lighting the numbers are for
   try { const d = await labDb(); if (!d) return false; const doc = Object.assign({ at: new Date().toISOString(), device: labDev(), session: labS().sid }, data);
     await d.doc(col + '/' + id).set(JSON.parse(JSON.stringify(doc))); return true; } catch (e) { return false; }
 }

@@ -16,12 +16,22 @@
 //    re-indexed per (source vertex, uv2) so chart seams duplicate a vertex but every attribute is kept; the rest of the
 //    batch keeps its triangles and its material.
 //  - Encoding: RGBM on sqrt(E / scale), 8-bit PNG, one map per light group (see tools/bake/encode.py and the R9 report).
-const BAKE = { want: false, data: {}, live: false, status: 'off', meshes: [], U: null, D: null, lights: [], frame: 0, log: [] };
-try { BAKE.want = /[?&]bake=1(&|#|$)/.test(location.search) || window.__bake === 1; } catch (e) { }
+const BAKE = { want: false, mode: 'off', data: {}, live: false, status: 'off', meshes: [], U: null, D: null, lights: [], frame: 0, log: [] };
+// R6.5: the layout of the baked light. 'off' (the default: the place's own lighting, nothing loaded), 'pages' (one receiver mesh per
+// batch and page, 2D maps: the R6 runtime) or 'arrays' (one receiver mesh per batch, every page a layer of two texture arrays and
+// a flat page id per vertex: ChatGPT's R6.4 design). From ?bake=1 / ?bake=arrays, window.__bake, or the switch ('places-bake').
+try { const q = (location.search.match(/[?&]bake=([a-z0-9]+)/) || [])[1], w = window.__bake, ls = localStorage.getItem('places-bake');
+  BAKE.mode = q === '1' || q === 'pages' || w === 1 || w === 'pages' ? 'pages' : q === 'arrays' || w === 'arrays' ? 'arrays' : q === '0' ? 'off' : (ls === 'pages' || ls === 'arrays') ? ls : 'off';
+  BAKE.want = BAKE.mode !== 'off'; } catch (e) { }
 function bakeData(d) { BAKE.data[d.place] = d; }
 function bakeFnv(arr) { const b = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); let h = 0x811c9dc5; for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); }
 function bakeGeoHash(g) { const A = g.attributes; return { vc: A.position.count, ic: g.index ? g.index.count : 0, p: bakeFnv(A.position.array), n: bakeFnv(A.normal.array), u: A.uv ? bakeFnv(A.uv.array) : 'none', i: g.index ? bakeFnv(g.index.array) : 'none' }; }
 function bakeFail(why) { BAKE.live = false; BAKE.status = 'fallback: ' + why; BAKE.log.push(BAKE.status); console.warn('[bake] fallback: ' + why + ' (the place keeps its own lighting)'); return false; }
+// R6.5: a mode switch in the headset rebuilds the place in the same page: free the last attach's maps and forget its meshes
+function bakeReset() {
+  try { if (BAKE.arr && BAKE.arr.texS) { BAKE.arr.texS.dispose(); BAKE.arr.texL.dispose(); } if (BAKE.pages) for (const P of BAKE.pages.values()) new Set(P.t.map(u => u.value)).forEach(t => t && t.dispose()); } catch (e) { }
+  BAKE.live = false; BAKE.meshes = []; BAKE.D = null; BAKE.frame = 0; BAKE.pages = null; BAKE.arr = null; BAKE.readyMs = 0; BAKE.mib = 0; BAKE.batches = 0; BAKE.recvTris = 0; BAKE.status = 'off';
+}
 // fetched before the place's stages run (boot, placeSwap)
 async function bakeLoad(pid) {
   if (!BAKE.want || BAKE.data[pid] || typeof PLACE_EXTRAS === 'undefined' || !PLACE_EXTRAS[pid] || !PLACE_EXTRAS[pid].bake) return;
@@ -29,7 +39,7 @@ async function bakeLoad(pid) {
 }
 // after LOC.afterMerge (boot and placeSwap): check every receiver batch, then split and attach
 function bakeAttach() {
-  BAKE.live = false; BAKE.meshes = []; BAKE.D = null; BAKE.frame = 0; BAKE.pages = null;
+  bakeReset(); BAKE.t0 = performance.now();
   if (!BAKE.want) { BAKE.status = 'off'; return false; }
   const D = LOC && BAKE.data[LOC.id]; if (!D) return bakeFail('no baked data for ' + (LOC && LOC.id));
   if (!renderer || !renderer.capabilities.isWebGL2) return bakeFail('needs WebGL2');
@@ -73,6 +83,7 @@ function bakeSplit(o, R, opt) {
   for (const k in A) { const a = A[k], sz = a.itemSize, arr = new a.array.constructor(vsrc.length * sz);
     vsrc.forEach((s, n) => { for (let c = 0; c < sz; c++) arr[n * sz + c] = a.array[s * sz + c]; }); ng.setAttribute(k, new THREE.BufferAttribute(arr, sz, a.normalized)); }
   ng.setAttribute('uv2b', new THREE.BufferAttribute(new Float32Array(vuv), 2)); ng.setIndex(new THREE.BufferAttribute(new (vsrc.length > 65535 ? Uint32Array : Uint16Array)(idx), 1));
+  if (opt.P) ng.setAttribute('aBkA', new THREE.BufferAttribute(new Float32Array(vsrc.length * 4).fill(opt.P.i || 0), 4));   // R6.5: the page, for the debug view
   ng.computeBoundingSphere(); ng.computeBoundingBox();
   if (rs) { g.setIndex(new THREE.BufferAttribute(new IA(keep), 1)); g.computeBoundingSphere(); }
   // three materials per receiver mesh: the production one (baked light compiled in), the source batch's own material (the engine's
@@ -90,8 +101,8 @@ function bakeMat(m0, stat, K, P) {
   m.name = m0.name; if (P) m.userData.bkP = P;
   const ob = m0.onBeforeCompile, ck = m0.customProgramCacheKey;
   m.onBeforeCompile = (sh, r) => { if (ob) ob.call(m0, sh, r); bakePatch(sh, stat, P); sh.uniforms.uBkK = m.userData.bkK;
-    if (P) { sh.uniforms.uBkG = P.G; sh.uniforms.tBk0 = P.t[0]; sh.uniforms.tBk1 = P.t[1]; sh.uniforms.tBk2 = P.t[2]; } };
-  m.customProgramCacheKey = () => (ck ? ck.call(m0) : '') + (P ? 'K3' : 'K') + (stat ? 'S' : '');
+    if (P && P !== 'A') { sh.uniforms.uBkG = P.G; sh.uniforms.tBk0 = P.t[0]; sh.uniforms.tBk1 = P.t[1]; sh.uniforms.tBk2 = P.t[2]; } };
+  m.customProgramCacheKey = () => (ck ? ck.call(m0) : '') + (P === 'A' ? 'KA' : P ? 'K3' : 'K') + (stat ? 'S' : '');
   return m;
 }
 const GLSL_BAKE_PARS = `
@@ -118,9 +129,13 @@ vec3 bkIrr(vec2 uv) {
 // one per RGB channel, sqrt-encoded mono (alpha unused: browsers lose RGB where alpha is 0). uBkG[0] = sky, [1..6] = the page's
 // channels in order, each the group's live gain x its colour x the channel's scale. Three textures read per pixel at most.
 const GLSL_BAKE_PARS3 = `
-uniform float uBk; uniform float uBkProbe; uniform float uBkUV; uniform float uBkR; uniform float uBkPL[16]; uniform vec3 uBkG[7]; uniform float uBkK[7];
+uniform float uBk; uniform float uBkProbe; uniform float uBkUV; uniform float uBkR; uniform float uBkPL[16]; uniform vec3 uBkG[7]; uniform float uBkK[7]; uniform float uBkDbg; uniform float uBkEnv;
 uniform sampler2D tBk0; uniform sampler2D tBk1; uniform sampler2D tBk2;
-varying vec2 vBkUv;
+varying vec2 vBkUv; flat varying vec4 vBkA;
+uniform float uBkHemi; uniform vec3 uBkHs; uniform vec3 uBkHg; uniform vec3 uBkHs0; uniform vec3 uBkHg0; float bkW = 1.0;
+// R6.5: a sky map captured from the engine's hemisphere light follows its sky AND ground colours by the surface's facing
+// (a ceiling sees the ground colour), not one gain: now over capture, per pixel. Off (1) for an offline bake.
+vec3 bkHemi() { if (uBkHemi < 0.5) return vec3(1.0); return mix(uBkHg, uBkHs, bkW) / max(mix(uBkHg0, uBkHs0, bkW), vec3(1e-4)); }
 vec3 bkDec(vec4 c) { vec3 s = c.rgb * c.a * uBkR; return s * s; }
 // the sky map is RGBM: blending encoded texels first is wrong where M changes (ChatGPT's R6 test: 13-100 % p99 error).
 // Decode four texels, then blend them (< 0.5 % in the same test). WebGL2 only, as is all baking.
@@ -129,18 +144,42 @@ vec3 bkSkyF(vec2 uv) { vec2 sz = vec2(textureSize(tBk0, 0)); vec2 p = uv * sz - 
   vec3 c = bkDec(texelFetch(tBk0, clamp(i + ivec2(0, 1), ivec2(0), mx), 0)), d = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 1), ivec2(0), mx), 0));
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
 vec3 bkIrr(vec2 uv) {
-  vec3 e = uBkG[0] * uBkK[0] * bkSkyF(uv);
+  vec3 e = uBkG[0] * uBkK[0] * bkHemi() * bkSkyF(uv);
   vec3 a = texture2D(tBk1, uv).rgb; a *= a;
   e += uBkG[1] * uBkK[1] * a.r + uBkG[2] * uBkK[2] * a.g + uBkG[3] * uBkK[3] * a.b;
   if (dot(uBkG[4] + uBkG[5] + uBkG[6], vec3(1.0)) > 0.0) { vec3 b = texture2D(tBk2, uv).rgb; b *= b; e += uBkG[4] * uBkK[4] * b.r + uBkG[5] * uBkK[5] * b.g + uBkG[6] * uBkK[6] * b.b; }
   return e; }
 `;
+// R6.5 arrays (ChatGPT's R6.4 design): one program for every page. vBkA = (layer, channel groups x3), vBkB = (sky scale, channel
+// scales x3), flat per triangle; uBkGA = every group's live gain (0 sky, 7 nothing). Sky: decode four texels, then blend.
+const GLSL_BAKE_PARSA = `
+uniform float uBk; uniform float uBkProbe; uniform float uBkUV; uniform float uBkR; uniform float uBkPL[16]; uniform vec3 uBkGA[8]; uniform float uBkK[7]; uniform float uBkDbg; uniform float uBkEnv;
+uniform highp sampler2DArray tBkS; uniform highp sampler2DArray tBkL;
+varying vec2 vBkUv; flat varying vec4 vBkA; flat varying vec4 vBkB;
+uniform float uBkHemi; uniform vec3 uBkHs; uniform vec3 uBkHg; uniform vec3 uBkHs0; uniform vec3 uBkHg0; float bkW = 1.0;
+// R6.5: a sky map captured from the engine's hemisphere light follows its sky AND ground colours by the surface's facing
+// (a ceiling sees the ground colour), not one gain: now over capture, per pixel. Off (1) for an offline bake.
+vec3 bkHemi() { if (uBkHemi < 0.5) return vec3(1.0); return mix(uBkHg, uBkHs, bkW) / max(mix(uBkHg0, uBkHs0, bkW), vec3(1e-4)); }
+vec3 bkDec(vec4 c) { vec3 s = c.rgb * c.a * uBkR; return s * s; }
+vec3 bkSkyF(vec2 uv, int L) { vec2 sz = vec2(textureSize(tBkS, 0).xy); vec2 p = uv * sz - 0.5, f = fract(p); ivec2 i = ivec2(floor(p)), mx = ivec2(sz) - 1;
+  vec3 a = bkDec(texelFetch(tBkS, ivec3(clamp(i, ivec2(0), mx), L), 0)), b = bkDec(texelFetch(tBkS, ivec3(clamp(i + ivec2(1, 0), ivec2(0), mx), L), 0));
+  vec3 c = bkDec(texelFetch(tBkS, ivec3(clamp(i + ivec2(0, 1), ivec2(0), mx), L), 0)), d = bkDec(texelFetch(tBkS, ivec3(clamp(i + ivec2(1, 1), ivec2(0), mx), L), 0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
+vec3 bkIrr(vec2 uv) { int L = int(vBkA.x + 0.5);
+  vec3 e = uBkGA[0] * vBkB.x * bkHemi() * bkSkyF(uv, L);
+  vec3 a = texture(tBkL, vec3(uv, float(L))).rgb; a *= a;
+  e += uBkGA[int(vBkA.y + 0.5)] * (vBkB.y * a.r) + uBkGA[int(vBkA.z + 0.5)] * (vBkB.z * a.g) + uBkGA[int(vBkA.w + 0.5)] * (vBkB.w * a.b);
+  return e; }
+`;
+const GLSL_BAKE_HUE = `vec3 bkHue(float x) { vec3 h = clamp(abs(fract(fract(x * 0.618034) + vec3(0.0, 2.0, 1.0) / 3.0) * 6.0 - 3.0) - 1.0, 0.0, 1.0); return 0.15 + 0.85 * h; }
+`;
 function bakePatch(sh, stat, P) {
   const U = BAKE.U; for (const k in U) sh.uniforms[k] = U[k];
   let vs = sh.vertexShader;
-  vs = 'attribute vec2 uv2b; varying vec2 vBkUv; uniform float uBkUV;\n' + vs.replace('#include <project_vertex>', '#include <project_vertex>\nvBkUv = uv2b;\nif (uBkUV > 0.5) gl_Position = vec4(uv2b * 2.0 - 1.0, 0.0, 1.0);');
+  const va = P === 'A' ? 'attribute vec4 aBkA; attribute vec4 aBkB; flat varying vec4 vBkA; flat varying vec4 vBkB;\n' : P ? 'attribute vec4 aBkA; flat varying vec4 vBkA;\n' : '';
+  vs = 'attribute vec2 uv2b; varying vec2 vBkUv; uniform float uBkUV;\n' + va + vs.replace('#include <project_vertex>', '#include <project_vertex>\nvBkUv = uv2b;' + (P ? ' vBkA = aBkA;' : '') + (P === 'A' ? ' vBkB = aBkB;' : '') + '\nif (uBkUV > 0.5) gl_Position = vec4(uv2b * 2.0 - 1.0, 0.0, 1.0);');
   sh.vertexShader = vs;
-  let fs = (P ? GLSL_BAKE_PARS3 : GLSL_BAKE_PARS) + sh.fragmentShader;
+  let fs = (P === 'A' ? GLSL_BAKE_PARSA + GLSL_BAKE_HUE : P ? GLSL_BAKE_PARS3 + GLSL_BAKE_HUE : GLSL_BAKE_PARS) + sh.fragmentShader;
   const C = THREE.ShaderChunk;
   // the probe (calibration): every face counts as front-facing when drawn into its uv2 chart
   fs = fs.replace('#include <normal_fragment_begin>', C.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', 'float faceDirection = ( uBkUV > 0.5 || gl_FrontFacing ) ? 1.0 : - 1.0;'));
@@ -155,9 +194,15 @@ function bakePatch(sh, stat, P) {
   if (typeof GLSL_ROOMS !== 'undefined' && fs.indexOf(GLSL_ROOMS) >= 0) fs = fs.replace(GLSL_ROOMS, stat ? '\n' : '\nif (uBk < 0.5) {' + GLSL_ROOMS + '}\n');
   // and replaced: hemisphere, ambient and the room capture's diffuse light give way to the maps (through iblIrradiance, so the
   // specular/diffuse energy split of the standard material still applies)
-  fs = fs.replace('#include <lights_fragment_end>', (stat ? '{' : 'if (uBk > 0.5) {') + ' irradiance = vec3(0.0); iblIrradiance = bkIrr(vBkUv) * 3.14159265; }\n#include <lights_fragment_end>');
+  // R6.5 (schema 3): uBkEnv 1 = keep the engine's room-capture diffuse beside the maps (engine-captured test maps leave it out),
+  // -1 = a probe without it (how those test maps are captured), 0 = the maps replace it (an offline bake carries its own bounce)
+  const env = P ? 'bkW = 0.5 + 0.5 * inverseTransformDirection(normal, viewMatrix).y;\nif (uBkEnv < -0.5) iblIrradiance = vec3(0.0);\n' : '', keep = P ? '(uBkEnv > 0.5 ? iblIrradiance : vec3(0.0)) + ' : '';
+  fs = fs.replace('#include <lights_fragment_end>', env + (stat ? '{' : 'if (uBk > 0.5) {') + ' irradiance = vec3(0.0); iblIrradiance = ' + keep + 'bkIrr(vBkUv) * 3.14159265; }\n#include <lights_fragment_end>');
   // the probe writes the linear radiance of an 18% grey card lit by everything but the sun (set to 0 by bakeProbe)
-  fs = fs.replace(/#include <dithering_fragment>\s*}\s*$/, '#include <dithering_fragment>\nif (uBkProbe > 0.5) gl_FragColor = vec4(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, 1.0);\n}\n');
+  // R6.5 debug views (schema 3): 1 = each page/layer in its own colour over the lit surface, 2 = the baked light alone on 18% grey
+  const dbg = P ? 'if (uBkDbg > 0.5 && uBkDbg < 1.5) gl_FragColor.rgb = mix(gl_FragColor.rgb, bkHue(vBkA.x), 0.6);\n' +
+    'if (uBkDbg > 1.5) { vec3 bq = bkIrr(vBkUv) * 0.18;\n#if defined( TONE_MAPPING )\nbq = toneMapping(bq);\n#endif\ngl_FragColor = linearToOutputTexel(vec4(bq, 1.0)); }\n' : '';
+  fs = fs.replace(/#include <dithering_fragment>\s*}\s*$/, '#include <dithering_fragment>\n' + dbg + 'if (uBkProbe > 0.5) gl_FragColor = vec4(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, 1.0);\n}\n');
   sh.fragmentShader = fs;
 }
 // which of three's point lights are baked: three orders lights as scene.traverseVisible meets them, shadow casters first
@@ -181,7 +226,8 @@ function bakeTick() {
   const on = D.groups.every(g => g.ready) && !window.__bkOff; U.uBk.value = on ? 1 : 0;
   for (const m of BAKE.meshes) { const w = on ? m.userData.bkMats.bake : m.userData.bkMats.src; if (m.material !== w) m.material = w; }
   D.groups.forEach((G, i) => { const v = U.uBkG.value[i]; v.set(0, 0, 0);
-    if (G.id === 'sky') { const h = hemi ? hemi.intensity : 0, a = [].concat(G.a), bb = [].concat(G.b), A = c => a[Math.min(c, a.length - 1)] * G.k, B = c => bb[Math.min(c, bb.length - 1)] * G.k;   // a, b per channel (calibration)
+    if (G.id === 'sky' && G.hemi0) return v.set(G.k, G.k, G.k);   // R6.5: the hemisphere ratio is worked out per pixel (bkHemi)
+  if (G.id === 'sky') { const h = hemi ? hemi.intensity : 0, a = [].concat(G.a), bb = [].concat(G.b), A = c => a[Math.min(c, a.length - 1)] * G.k, B = c => bb[Math.min(c, bb.length - 1)] * G.k;   // a, b per channel (calibration)
       v.set(hemi.color.r * h * A(0), hemi.color.g * h * A(1), hemi.color.b * h * A(2));
       for (const b of D.lights) if (b.group === 'sky' && b.L) { v.x += b.L.color.r * b.L.intensity * B(0); v.y += b.L.color.g * b.L.intensity * B(1); v.z += b.L.color.b * b.L.intensity * B(2); }
     } else for (const b of D.lights) if (b.group === G.id && b.L) { const f = b.L.intensity / (b.mult || 1) * b.w * G.k; v.x += b.L.color.r * f; v.y += b.L.color.g * f; v.z += b.L.color.b * f; }
@@ -221,36 +267,94 @@ function bakeProbe1(path, size) {
 function bakeTex(url, P, D) { const t = new THREE.Texture(); t.flipY = true; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   t.encoding = THREE.LinearEncoding; t.premultiplyAlpha = false; P.wait++;
   const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; if (--P.wait === 0) { P.ready = true; if (renderer && renderer.initTexture) P.t.forEach(u => u.value && renderer.initTexture(u.value)); } }; im.onerror = () => BAKE.log.push('page ' + P.id + ' map did not decode'); im.src = url; return t; }
+// R6.5: a receiver's batch is found by its content, not only its name: name#n is the n-th batch of that name in the export,
+// but which batches are visible at load (the turn-down group after dark) can change that count. So: every mesh of that name
+// whose geometry hash and world matrix match the export's; the n-th of those if several match (identical copies).
+function bakeFind(R, cache) {
+  const name = R.batch.replace(/#\d+$/, ''); if (cache.has(R.batch)) return cache.get(R.batch);
+  const c = []; scene.traverse(o => { if (o.isMesh && o.name === name && o.geometry && !o.userData.baked) c.push(o); });
+  if (!c.length) return 'batch ' + R.batch + ' is missing';
+  const why = [], hit = c.filter(o => { const h = bakeGeoHash(o.geometry); for (const k of ['vc', 'ic', 'p', 'n', 'u', 'i']) if (h[k] !== R.h[k]) { why.push(({ vc: 'vertex count', ic: 'index count', p: 'positions', n: 'normals', u: 'uvs', i: 'index' })[k] + ' differ (' + h[k] + ' here, ' + R.h[k] + ' baked)'); return false; }
+    o.updateMatrixWorld(true); const e = o.matrixWorld.elements, w = R.wm || new THREE.Matrix4().elements; for (let j = 0; j < 16; j++) if (Math.abs(e[j] - w[j]) > 1e-4) { why.push('world matrix differs'); return false; } return true; });
+  const occ = +(R.batch.match(/#(\d+)$/) || [0, 0])[1], same = hit.filter(o => bakeGeoHash(o.geometry).p === R.h.p);
+  const o = hit.length ? hit[Math.min(occ, hit.length - 1)] : null; if (!o) return R.batch + ': ' + why[0];
+  if (same.length > 1 && occ >= same.length) return R.batch + ': only ' + same.length + ' copies here';
+  cache.set(R.batch, o); return o;
+}
 function bakeAttach3(D) {
-  const pages = new Map(), by = new Map();
-  let mib = 0; for (const p of D.pages) mib += p.size * p.size * 4 * (1 + p.lamps.length) / 1048576;
+  const pages = new Map(), by = new Map(), cache = new Map(), arrays = BAKE.mode === 'arrays';
+  let mib = 0; for (const p of D.pages) mib += p.size * p.size * 4 * (arrays ? 2 : 1 + p.lamps.length) / 1048576;
   if (mib > (D.maxMiB || 64)) return bakeFail('pages need ' + mib.toFixed(1) + ' MiB, over ' + (D.maxMiB || 64));
-  for (const p of D.pages) { if (p.ch.length > 3 * p.lamps.length || p.ch.length > 6) return bakeFail('page ' + p.id + ' has more channels than maps'); for (const c of p.ch) if (!D.groups.find(g => g.id === c)) return bakeFail('page ' + p.id + ' channel ' + c + ' is not a group'); }
+  for (const p of D.pages) { if (p.ch.length > 3 * p.lamps.length || p.ch.length > (arrays ? 3 : 6)) return bakeFail('page ' + p.id + ' has more channels than maps'); for (const c of p.ch) if (!D.groups.find(g => g.id === c)) return bakeFail('page ' + p.id + ' channel ' + c + ' is not a group');
+    if (arrays && p.size !== D.pages[0].size) return bakeFail('arrays need every page the same size'); }
   for (const R of D.receivers) {
     if (!D.pages.find(p => p.id === R.page)) return bakeFail('receiver ' + R.batch + ' names page ' + R.page + ', not in the data');
-    if (!by.has(R.batch)) { const o = scene.getObjectByName(R.batch); if (!o || !o.isMesh || !o.geometry) return bakeFail('batch ' + R.batch + ' is missing');
-      const h = bakeGeoHash(o.geometry);
-      for (const k of ['vc', 'ic', 'p', 'n', 'u', 'i']) if (h[k] !== R.h[k]) return bakeFail(R.batch + ' ' + ({ vc: 'vertex count', ic: 'index count', p: 'positions', n: 'normals', u: 'uvs', i: 'index' })[k] + ' differ (' + h[k] + ' here, ' + R.h[k] + ' baked)');
-      if (!o.matrixWorld.equals(new THREE.Matrix4())) return bakeFail(R.batch + ' is not at the origin');
+    if (!by.has(R.batch)) { const o = bakeFind(R, cache); if (typeof o === 'string') return bakeFail(o);
+      if (!R.wm && !o.matrixWorld.equals(new THREE.Matrix4())) return bakeFail(R.batch + ' is not at the origin');
       by.set(R.batch, { o, list: [] }); }
     if (R.uv2.length !== R.tris.length * 6) return bakeFail(R.batch + ' uv2 table is the wrong length');
     by.get(R.batch).list.push(R); }
   for (const { o, list } of by.values()) { const seen = new Set(); for (const R of list) for (const t of R.tris) { if (seen.has(t)) return bakeFail(R.batch + ' triangle ' + t + ' is on two pages'); seen.add(t); } }
   BAKE.U = bakeUniforms3(D);
-  for (const p of D.pages) { const P = { id: p.id, src: p, wait: 0, ready: false, G: { value: new Array(7).fill(0).map(() => new THREE.Vector3()) }, t: [{ value: null }, { value: null }, { value: null }] };
-    P.t[0].value = bakeTex(p.sky, P, D); p.lamps.forEach((u, i) => P.t[1 + i].value = bakeTex(u, P, D)); if (!P.t[2].value) P.t[2].value = P.t[1].value; pages.set(p.id, P); }
+  D.pages.forEach((p, i) => { const P = { id: p.id, i, src: p, wait: 0, ready: false, G: { value: new Array(7).fill(0).map(() => new THREE.Vector3()) }, t: [{ value: null }, { value: null }, { value: null }] };
+    if (!arrays) { P.t[0].value = bakeTex(p.sky, P, D); p.lamps.forEach((u, j) => P.t[1 + j].value = bakeTex(u, P, D)); if (!P.t[2].value) P.t[2].value = P.t[1].value; }
+    pages.set(p.id, P); });
   BAKE.pages = pages;
-  for (const { o, list } of by.values()) {
+  if (arrays) { BAKE.gi = bakeGroupIndex(D); bakeArrays(D);
+    for (const { o, list } of by.values()) BAKE.meshes.push(bakeSplitA(o, list)); }
+  else for (const { o, list } of by.values()) {
     const all = new Set(); list.forEach(R => R.tris.forEach(t => all.add(t)));
     list.forEach((R, j) => BAKE.meshes.push(bakeSplit(o, R, { P: pages.get(R.page), drop: j === list.length - 1 ? all : null, part: list.length > 1 ? R.page : '' }))); }
-  BAKE.D = D; BAKE.lights = bakeLightMap(D); BAKE.live = true;
-  const tri = D.receivers.reduce((a, R) => a + R.tris.length, 0);
-  BAKE.status = 'on: ' + tri + ' receiver triangles in ' + by.size + ' batches, ' + D.pages.length + ' pages, ' + mib.toFixed(1) + ' MiB (' + D.ver + ')';
+  BAKE.D = D; BAKE.lights = bakeLightMap(D); BAKE.live = true; BAKE.mib = mib; BAKE.batches = by.size;
+  const tri = BAKE.recvTris = D.receivers.reduce((a, R) => a + R.tris.length, 0);
+  BAKE.status = BAKE.mode + ': ' + tri + ' receiver triangles in ' + by.size + ' batches, ' + BAKE.meshes.length + ' meshes, ' + D.pages.length + (arrays ? ' layers' : ' pages') + ', ' + mib.toFixed(1) + ' MiB (' + D.ver + ')';
   console.info('[bake] ' + BAKE.status); return true;
 }
-function bakeUniforms3(D) { return { uBk: { value: 0 }, uBkProbe: { value: 0 }, uBkUV: { value: 0 }, uBkR: { value: D.enc.Rs }, uBkPL: { value: new Array(16).fill(0) } }; }
+function bakeUniforms3(D) { return { uBk: { value: 0 }, uBkProbe: { value: 0 }, uBkUV: { value: 0 }, uBkR: { value: D.enc.Rs }, uBkPL: { value: new Array(16).fill(0) }, uBkDbg: { value: 0 }, uBkEnv: { value: D.keepEnv ? 1 : 0 }, uBkHemi: { value: 0 }, uBkHs: { value: new THREE.Vector3() }, uBkHg: { value: new THREE.Vector3() }, uBkHs0: { value: new THREE.Vector3() }, uBkHg0: { value: new THREE.Vector3() },
+  uBkGA: { value: new Array(8).fill(0).map(() => new THREE.Vector3()) }, tBkS: { value: null }, tBkL: { value: null } }; }
+// arrays: the sky group is slot 0, the others 1.. in the data's order, 7 = nothing (gain 0)
+function bakeGroupIndex(D) { const m = { sky: 0 }; let n = 1; for (const G of D.groups) if (G.id !== 'sky') m[G.id] = n++; return m; }
+// the two texture arrays, made straight in WebGL2 (texStorage3D, one texSubImage3D a layer from the decoded page image, the
+// same unpack state three uses for the page textures: flipped, not premultiplied, no colour conversion) and handed to three as
+// already-uploaded DataTexture2DArrays. Layer i = page i. All layers are resident; uploaded once, when every image has decoded.
+function bakeArrays(D) {
+  const N = D.pages.length, S = D.pages[0].size, A = BAKE.arr = { n: N, size: S, ready: false, wait: 0, sky: [], lamp: [] };
+  const done = () => { if (--A.wait > 0) return; const gl = renderer.getContext(), t0 = performance.now();
+    const mk = (imgs) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D_ARRAY, t); gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, S, S, N);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      imgs.forEach((im, i) => { if (im) gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, S, S, 1, gl.RGBA, gl.UNSIGNED_BYTE, im); });
+      for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
+      const T = new THREE.DataTexture2DArray(null, S, S, N); const pr = renderer.properties.get(T); pr.__webglTexture = t; pr.__webglInit = true; return T; };
+    A.texS = mk(A.sky); A.texL = mk(A.lamp); A.uploadMs = Math.round(performance.now() - t0);
+    if (renderer.resetState) renderer.resetState(); else renderer.state.reset();
+    BAKE.U.tBkS.value = A.texS; BAKE.U.tBkL.value = A.texL; A.sky = A.lamp = null; A.ready = true; BAKE.readyMs = Math.round(performance.now() - BAKE.t0); };
+  const load = (url, arr, i) => { A.wait++; const im = new Image(); im.onload = () => { arr[i] = im; done(); }; im.onerror = () => { BAKE.log.push('layer ' + i + ' did not decode'); done(); }; im.src = url; };
+  D.pages.forEach((p, i) => { load(p.sky, A.sky, i); if (p.lamps[0]) load(p.lamps[0], A.lamp, i); });
+}
+// arrays: every receiver triangle of a batch, on whatever page, goes into one mesh; each vertex carries its page's layer and
+// channel groups (aBkA) and scales (aBkB), constant over a triangle (flat). A vertex on two pages is two vertices.
+function bakeSplitA(o, list) {
+  const g = o.geometry, A = g.attributes, src = g.index ? g.index.array : null, nt = (src ? src.length : A.position.count) / 3, gi = BAKE.gi;
+  const drop = new Set(); list.forEach(R => R.tris.forEach(t => drop.add(t)));
+  const keep = []; for (let t = 0; t < nt; t++) if (!drop.has(t)) for (let k = 0; k < 3; k++) keep.push(src ? src[t * 3 + k] : t * 3 + k);
+  const map = new Map(), vsrc = [], vuv = [], va = [], vb = [], idx = [];
+  for (const R of list) { const P = BAKE.pages.get(R.page), p = P.src, ch = [0, 1, 2].map(j => p.ch[j] !== undefined ? gi[p.ch[j]] : 7), sc = [p.sSky || 1].concat([0, 1, 2].map(j => (p.sCh && p.sCh[j]) || 0));
+    R.tris.forEach((t, j) => { for (let k = 0; k < 3; k++) { const s = src ? src[t * 3 + k] : t * 3 + k, u = R.uv2[j * 6 + k * 2], v = R.uv2[j * 6 + k * 2 + 1], key = s + '|' + u + '|' + v + '|' + P.i;
+      let n = map.get(key); if (n === undefined) { n = vsrc.length; map.set(key, n); vsrc.push(s); vuv.push(u, v); va.push(P.i, ch[0], ch[1], ch[2]); vb.push(...sc); } idx.push(n); } }); }
+  const ng = new THREE.BufferGeometry();
+  for (const k in A) { const a = A[k], sz = a.itemSize, arr = new a.array.constructor(vsrc.length * sz);
+    vsrc.forEach((s, n) => { for (let c = 0; c < sz; c++) arr[n * sz + c] = a.array[s * sz + c]; }); ng.setAttribute(k, new THREE.BufferAttribute(arr, sz, a.normalized)); }
+  ng.setAttribute('uv2b', new THREE.BufferAttribute(new Float32Array(vuv), 2)); ng.setAttribute('aBkA', new THREE.BufferAttribute(new Float32Array(va), 4)); ng.setAttribute('aBkB', new THREE.BufferAttribute(new Float32Array(vb), 4));
+  ng.setIndex(new THREE.BufferAttribute(new (vsrc.length > 65535 ? Uint32Array : Uint16Array)(idx), 1)); ng.computeBoundingSphere(); ng.computeBoundingBox();
+  g.setIndex(new THREE.BufferAttribute(new (A.position.count > 65535 ? Uint32Array : Uint16Array)(keep), 1)); g.computeBoundingSphere();
+  const m = bakeMat(o.material, true, null, 'A'), mesh = new THREE.Mesh(ng, m);
+  mesh.name = o.name + ':baked'; mesh.castShadow = o.castShadow; mesh.receiveShadow = o.receiveShadow; mesh.renderOrder = o.renderOrder; mesh.layers.mask = o.layers.mask; mesh.frustumCulled = o.frustumCulled;
+  mesh.userData = Object.assign({}, o.userData, { baked: true, bkMats: { bake: m, src: o.material, P: null } }); mesh.matrixAutoUpdate = o.matrixAutoUpdate; mesh.position.copy(o.position); mesh.quaternion.copy(o.quaternion); mesh.scale.copy(o.scale); mesh.updateMatrix();
+  (o.parent || scene).add(mesh); mesh.updateMatrixWorld(true); mesh.userData.bakeSrc = o; return mesh;
+}
 // a group's live gain (as bakeTick works it out for schema 1), into v
 function bakeGain(D, G, v) { v.set(0, 0, 0);
+  if (G.id === 'sky' && G.hemi0) return v.set(G.k, G.k, G.k);   // R6.5: the hemisphere ratio is worked out per pixel (bkHemi)
   if (G.id === 'sky') { const h = hemi ? hemi.intensity : 0, a = [].concat(G.a), bb = [].concat(G.b), A = c => a[Math.min(c, a.length - 1)] * G.k, B = c => bb[Math.min(c, bb.length - 1)] * G.k;
     v.set(hemi.color.r * h * A(0), hemi.color.g * h * A(1), hemi.color.b * h * A(2));
     for (const b of D.lights) if (b.group === 'sky' && b.L) { v.x += b.L.color.r * b.L.intensity * B(0); v.y += b.L.color.g * b.L.intensity * B(1); v.z += b.L.color.b * b.L.intensity * B(2); } }
@@ -258,8 +362,62 @@ function bakeGain(D, G, v) { v.set(0, 0, 0);
   return v; }
 function bakeTick3(D, on) {
   const g = {}; for (const G of D.groups) g[G.id] = bakeGain(D, G, new THREE.Vector3());
-  for (const P of BAKE.pages.values()) { const p = P.src, V = P.G.value;
+  BAKE.U.uBkDbg.value = window.__bkDbg || 0;
+  const sk = D.groups.find(G => G.id === 'sky'), U = BAKE.U;
+  if (sk && sk.hemi0 && hemi) { U.uBkHemi.value = 1; const i = hemi.intensity; U.uBkHs.value.set(hemi.color.r * i, hemi.color.g * i, hemi.color.b * i); U.uBkHg.value.set(hemi.groundColor.r * i, hemi.groundColor.g * i, hemi.groundColor.b * i);
+    U.uBkHs0.value.fromArray(sk.hemi0.s); U.uBkHg0.value.fromArray(sk.hemi0.g); } else U.uBkHemi.value = 0;
+  if (BAKE.arr) { const V = BAKE.U.uBkGA.value; V.forEach(v => v.set(0, 0, 0)); for (const id in BAKE.gi) if (g[id]) V[BAKE.gi[id]].copy(g[id]); }
+  else for (const P of BAKE.pages.values()) { const p = P.src, V = P.G.value;
     V[0].copy(g.sky || V[0].set(0, 0, 0)).multiplyScalar(p.sSky || 1);
     for (let i = 1; i < 7; i++) { const c = p.ch[i - 1]; if (c && g[c]) V[i].copy(g[c]).multiplyScalar((p.sCh && p.sCh[i - 1]) || 1); else V[i].set(0, 0, 0); } }
-  for (const m of BAKE.meshes) { const P = m.userData.bkMats.P, w = on && (!P || P.ready) ? m.userData.bkMats.bake : m.userData.bkMats.src; if (m.material !== w) m.material = w; }
+  const rdy = BAKE.arr ? BAKE.arr.ready : true;
+  if (rdy && !BAKE.readyMs) BAKE.readyMs = Math.round(performance.now() - BAKE.t0);
+  for (const m of BAKE.meshes) { const P = m.userData.bkMats.P, w = on && rdy && (!P || P.ready) ? m.userData.bkMats.bake : m.userData.bkMats.src; if (m.material !== w) m.material = w;
+    const s = m.userData.bakeSrc; if (s && m.visible !== s.visible) m.visible = s.visible; }   // follows the models' LOD switch
+}
+// what the headset readout and the lab log show
+function bakeInfo() {
+  const i = renderer && renderer.info ? renderer.info.render : null;
+  return { mode: BAKE.mode, live: BAKE.live, status: BAKE.status, compare: !!window.__bkOff, debug: window.__bkDbg || 0, meshes: BAKE.meshes.length, batches: BAKE.batches || 0,
+    layers: BAKE.D && BAKE.D.pages ? BAKE.D.pages.length : 0, mib: BAKE.mib ? +BAKE.mib.toFixed(1) : 0, recvTris: BAKE.recvTris || 0, readyMs: BAKE.readyMs || null,
+    uploadMs: BAKE.arr ? BAKE.arr.uploadMs || null : null, ver: BAKE.D ? BAKE.D.ver : null, models: typeof MODELS !== 'undefined' ? !!MODELS.on : null, calls: i ? i.calls : null, tris: i ? i.triangles : null };
+}
+
+// ---------- R6.5 controls (any place whose build has a bake bundle) ----------
+// mode (off / pages / arrays): remembered, then the place is rebuilt, a reload on the phone or a swap in the headset; compare
+// (the place's own lighting on the same split meshes) and the debug views switch at once.
+function bakeSwitch(mode) {
+  try { localStorage.setItem('places-bake', mode); if (mode !== 'off') localStorage.setItem('places-models', 'new'); } catch (e) { }
+  BAKE.mode = mode; BAKE.want = mode !== 'off'; window.__bake = mode === 'off' ? 0 : mode; if (BAKE.want && typeof MODELS !== 'undefined') { MODELS.want = true; window.__models = 1; }
+  window.__bkOff = 0; window.__bkDbg = 0; bakeReset();
+  if (typeof XR !== 'undefined' && XR.on && typeof placeSwap === 'function') placeSwap(LOC.id, true);
+  else { try { const u = new URL(location.href); u.searchParams.delete('bake'); u.searchParams.delete('models'); history.replaceState(null, '', u.toString()); } catch (e) { } location.reload(); }
+}
+const BAKE_MODES = [['off', 'Engine'], ['pages', 'Baked pages'], ['arrays', 'Baked arrays']];
+function bakeHas() { return typeof PLACE_EXTRAS !== 'undefined' && LOC && PLACE_EXTRAS[LOC.id] && PLACE_EXTRAS[LOC.id].bake; }
+function bakeHud() {
+  if (!bakeHas()) return ''; const I = bakeInfo();
+  if (I.mode === 'off') return 'Light: engine (no bake loaded) · ' + (I.calls || 0) + ' draws · ' + Math.round((I.tris || 0) / 1000) + 'k tris a frame';
+  if (!I.live) return 'Light: ' + I.mode + ' FELL BACK: ' + String(I.status).replace(/^fallback: /, '').slice(0, 70);
+  return 'Light: ' + I.mode + (I.compare ? ' (showing engine)' : '') + ' · ' + I.meshes + ' meshes · ' + I.layers + ' ' + (I.mode === 'arrays' ? 'layers' : 'pages') + ' · ' + I.mib + ' MiB · ' + (I.calls || 0) + ' draws · ' + Math.round((I.tris || 0) / 1000) + 'k tris';
+}
+function bakeUI() {
+  if (!bakeHas() || LOC._bkUI) return; LOC._bkUI = true;
+  const sh = typeof document !== 'undefined' && document.getElementById('sheetTime');
+  if (sh && !document.getElementById('bkChips')) {
+    const h = document.createElement('h3'); h.textContent = 'Lighting (test)'; const d = document.createElement('div'); d.className = 'chips'; d.id = 'bkChips';
+    d.innerHTML = BAKE_MODES.map(([k, l]) => '<button data-bm="' + k + '">' + l + '</button>').join('') + '<button data-bc="1">Compare: engine light</button><button data-bd="1">Show pages</button><button data-bd="2">Baked light only</button>';
+    const st = document.createElement('div'); st.id = 'bkStat'; st.style.cssText = 'font-size:12px;opacity:.75;margin:4px 0 8px';
+    sh.appendChild(h); sh.appendChild(d); sh.appendChild(st);
+    const sync = () => { d.querySelectorAll('[data-bm]').forEach(b => b.classList.toggle('on', b.dataset.bm === BAKE.mode)); d.querySelector('[data-bc]').classList.toggle('on', !!window.__bkOff);
+      d.querySelectorAll('[data-bd]').forEach(b => b.classList.toggle('on', +b.dataset.bd === (window.__bkDbg || 0))); st.textContent = bakeHud(); };
+    d.querySelectorAll('[data-bm]').forEach(b => b.onclick = () => { if (b.dataset.bm !== BAKE.mode) bakeSwitch(b.dataset.bm); });
+    d.querySelector('[data-bc]').onclick = () => { window.__bkOff = window.__bkOff ? 0 : 1; sync(); };
+    d.querySelectorAll('[data-bd]').forEach(b => b.onclick = () => { window.__bkDbg = (window.__bkDbg || 0) === +b.dataset.bd ? 0 : +b.dataset.bd; sync(); });
+    sync(); setInterval(() => { if (sh.offsetParent) st.textContent = bakeHud(); }, 1000); }
+  const xo = LOC.xrOptions, xa = LOC.xrOption;
+  LOC.xrOptions = () => (xo ? xo() : []).filter(o => o.id !== 'mdl' || BAKE.mode === 'off').concat([{ id: 'bkm', label: 'Light: ' + (BAKE_MODES.find(m => m[0] === BAKE.mode) || BAKE_MODES[0])[1].replace('Baked ', ''), on: BAKE.mode !== 'off' }])
+    .concat(BAKE.live ? [{ id: 'bkc', label: 'A/B engine', on: !!window.__bkOff }, { id: 'bkd', label: ['Debug', 'Pages', 'Light only'][window.__bkDbg || 0], on: !!window.__bkDbg }] : []);
+  LOC.xrOption = id => { if (id === 'bkm') { const i = BAKE_MODES.findIndex(m => m[0] === BAKE.mode); return bakeSwitch(BAKE_MODES[(i + 1) % 3][0]); }
+    if (id === 'bkc') { window.__bkOff = window.__bkOff ? 0 : 1; return; } if (id === 'bkd') { window.__bkDbg = ((window.__bkDbg || 0) + 1) % 3; return; } return xa && xa(id); };
 }

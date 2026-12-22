@@ -7,6 +7,8 @@
 // A model's uv is in metres (divided by the material's tile, as the Builder does); uv2 is its lightmap chart.
 const MODELS = { want: false, on: false, data: {}, put: [], clusters: [], log: [], status: 'off', far: 6.5, slots: {} };
 try { MODELS.want = /[?&]models=1(&|#|$)/.test(location.search) || window.__models === 1 || localStorage.getItem('places-models') === 'new'; } catch (e) { }
+// R6.5: the baked light is of the new furniture, so baking turns it on (unless ?models=0: then the bake must fall back)
+try { if (typeof BAKE !== 'undefined' && BAKE.want && !/[?&]models=0/.test(location.search) && window.__models !== 0) MODELS.want = true; } catch (e) { }
 if (typeof window !== 'undefined' && window.__models === 0) MODELS.want = false;
 function modelsData(d) { MODELS.data[d.place] = d; }
 async function modelsLoad(pid) {
@@ -36,7 +38,7 @@ function modelPut(cluster, piece, m, mats, opt) { mats = mats || {}; opt = opt |
 }
 // after the builders (Merging stage): one mesh per cluster, LOD and material
 function modelsBuild() {
-  modelsUI(); MODELS.clusters = []; if (!MODELS.on || !MODELS.put.length) return;
+  modelsUI(); if (typeof bakeUI === 'function') bakeUI(); MODELS.clusters = []; if (!MODELS.on || !MODELS.put.length) return;
   const by = new Map();
   for (const P of MODELS.put) { let C = by.get(P.cluster); if (!C) { C = { name: P.cluster, parent: P.parent, lods: [new Map(), new Map()], box: new THREE.Box3() }; by.set(P.cluster, C); }
     const lods = MODELS.data[LOC.id].pieces[P.piece];
@@ -66,9 +68,10 @@ function modelsTick() {
 }
 // the old/new switch: remembered, then the place is rebuilt (a reload on the phone, a swap in the headset)
 function modelsSwitch(on) {
-  try { localStorage.setItem('places-models', on ? 'new' : 'old'); } catch (e) { }
+  try { localStorage.setItem('places-models', on ? 'new' : 'old'); if (!on) localStorage.setItem('places-bake', 'off'); } catch (e) { }   // the bake needs the new furniture
+  if (!on && typeof BAKE !== 'undefined') { BAKE.mode = 'off'; BAKE.want = false; }
   window.__models = on ? 1 : 0; MODELS.want = on;
-  if (typeof XR !== 'undefined' && XR.on && typeof placeSwap === 'function') placeSwap(LOC.id);
+  if (typeof XR !== 'undefined' && XR.on && typeof placeSwap === 'function') placeSwap(LOC.id, true);
   else { try { const u = new URL(location.href); u.searchParams.delete('models'); history.replaceState(null, '', u.toString()); } catch (e) { } location.reload(); }
 }
 // the switch's controls, for any place whose build has a models bundle: a Time-sheet row on the phone and a button added to

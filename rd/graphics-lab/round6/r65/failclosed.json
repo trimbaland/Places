@@ -1,0 +1,30 @@
+[
+ {
+  "status": "fallback: static:geCeil#0: vertex count differ (999 here, 572 baked)",
+  "live": false,
+  "meshes": 0,
+  "baked": 0,
+  "case": "remodel data, original furniture"
+ },
+ {
+  "status": "fallback: static:geCeil#0: vertex count differ (572 here, 999 baked)",
+  "live": false,
+  "meshes": 0,
+  "baked": 0,
+  "case": "original contract, remodel"
+ },
+ {
+  "status": "fallback: static:geCeil#0: world matrix differs",
+  "live": false,
+  "meshes": 0,
+  "baked": 0,
+  "case": "one batch moved 1 cm"
+ },
+ {
+  "status": "fallback: static:geCream#0 uv2 table is the wrong length",
+  "live": false,
+  "meshes": 0,
+  "baked": 0,
+  "case": "uv2 table cut short"
+ }
+]

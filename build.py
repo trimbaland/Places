@@ -11,7 +11,7 @@ GROUP = {'paraty': 'sea', 'capri': 'sea', 'santorini': 'sea', 'portocervo': 'sea
          'paris': 'city', 'lisbon': 'city', 'exeter': 'city', 'bangkok': 'city', 'library': 'grand', 'riad': 'grand', 'eiffel': 'grand', 'venice': 'grand', 'zermatt': 'winter', 'maldives': 'sea', 'newyork': 'city', 'aurora': 'sea', 'madrid': 'city', 'trombeta': 'city', 'conservatory': 'grand'}
 PLACES = {'paraty': [19, 34, 35, 59], 'paris': [20, 32, 33], 'orient': [21, 30, 31], 'bangkok': list(range(22, 30)), 'capri': list(range(38, 44)), 'country': list(range(44, 50)) + [60], 'portocervo': list(range(50, 56)), 'lisbon': list(range(56, 59)), 'santorini': list(range(61, 66)), 'exeter': list(range(66, 71)), 'lyngen': list(range(71, 76)), 'library': list(range(76, 81)), 'riad': list(range(81, 86)), 'eiffel': [86, 87, 88, 89, 90], 'venice': [91, 92, 93, 94, 95], 'zermatt': [100, 101, 102, 103, 104], 'maldives': [105, 106, 107, 108, 109], 'newyork': [110, 111, 112, 113, 114, 115], 'aurora': [116, 117, 118, 119], 'madrid': [120, 121, 122, 123, 124, 125, 134], 'trombeta': [126, 127, 128, 129], 'conservatory': [130, 131]}
 # R9 round 5: extra bundles a place loads only on request (the baked-light maps, fetched with ?bake=1; see 18_bake.js)
-EXTRAS = {'eiffel': {'bake': [135], 'models': [136]}}
+EXTRAS = {'eiffel': {'bake': [137], 'models': [136], 'bake5': [135]}}   # R6.5: 137 = the remodel's engine-captured test maps (135, round 5's, is for the old geometry)
 os.makedirs('dist', exist_ok=True); shutil.rmtree('dist/places', ignore_errors=True); os.makedirs('dist/places')
 for f in glob.glob('dist/thumbs*'): shutil.rmtree(f) if os.path.isdir(f) else os.remove(f)
 ui = open('src/00_ui.html', encoding='utf-8').read(); assert ui.count('/*__APP__*/') == 1

@@ -5,7 +5,8 @@ import argparse,base64,hashlib,json,pathlib,time,math
 from collections import defaultdict
 import numpy as np
 import xatlas
-SIZE=1024
+import os
+SIZE=int(os.environ.get("ATLAS_SIZE","1024"))   # R6.5: 512 for the array test (all layers one size)
 def raw(m,k,dtype,n):
     b=base64.b64decode(m[k]);assert hashlib.sha256(b).hexdigest()==m[k+'_sha256']
     return np.frombuffer(b,dtype).reshape(-1,n)
@@ -112,7 +113,7 @@ def make_contract(source,out,density_multiplier=1.15):
                 dst=fi[j];ai=aa[dst];ch=cc[dst]
                 assert len(set(ai))==len(set(ch))==1 and ai[0]!=np.uint32(0xffffffff),(room,name,int(t),ai,ch)
                 pg=pp[int(ai[0])];source_ix=vertices[vm[dst]].tolist();u=uv[dst].tolist()
-                e={'batch':name,'triangle':int(t),'source_indices':source_ix,'uv2_corners':u,'chart':f'{i}:{int(ch[0])}','target_m':target}
+                e={'batch':name,'triangle':int(t),'source_indices':source_ix,'uv2_corners':u,'chart':f'{i}:{int(ch[0])}','target_m':target/density_multiplier}   # R6.5: the texel size actually asked for (a multiplier < 1 made every face 'distorted')
                 pg['corners'].append(e);corner_count+=1
                 for v,x in zip(source_ix,u):
                     k=(name,v);val=(pg['id'],*x)

@@ -1,0 +1,405 @@
+[
+ {
+  "page": "bathroom-00",
+  "coverage": 0.307,
+  "channels": [
+   "bath",
+   "bed",
+   "chandelier"
+  ],
+  "dropped_share": {
+   "lamps": 0.1471,
+   "terrace": 0.0102
+  }
+ },
+ {
+  "page": "bathroom-01",
+  "coverage": 0.261,
+  "channels": [
+   "bath",
+   "bed",
+   "chandelier"
+  ],
+  "dropped_share": {
+   "lamps": 0.1472,
+   "terrace": 0.0102
+  }
+ },
+ {
+  "page": "bathroom-02",
+  "coverage": 0.154,
+  "channels": [
+   "bath",
+   "bed",
+   "chandelier"
+  ],
+  "dropped_share": {
+   "lamps": 0.1472,
+   "terrace": 0.0102
+  }
+ },
+ {
+  "page": "bathroom-03",
+  "coverage": 0.001,
+  "channels": [
+   "bath",
+   "bed",
+   "chandelier"
+  ],
+  "dropped_share": {
+   "lamps": 0.1478,
+   "terrace": 0.01
+  }
+ },
+ {
+  "page": "bedroom-00",
+  "coverage": 0.31,
+  "channels": [
+   "chandelier",
+   "bath",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0046,
+   "bed": 0.1144
+  }
+ },
+ {
+  "page": "bedroom-01",
+  "coverage": 0.45,
+  "channels": [
+   "chandelier",
+   "bath",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0061,
+   "bed": 0.1396
+  }
+ },
+ {
+  "page": "bedroom-02",
+  "coverage": 0.322,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.002,
+   "bed": 0.0543
+  }
+ },
+ {
+  "page": "bedroom-03",
+  "coverage": 0.333,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0019,
+   "bed": 0.0429
+  }
+ },
+ {
+  "page": "bedroom-04",
+  "coverage": 0.179,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.001,
+   "bed": 0.0221
+  }
+ },
+ {
+  "page": "bedroom-05",
+  "coverage": 0.179,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0042,
+   "bed": 0.0954
+  }
+ },
+ {
+  "page": "bedroom-06",
+  "coverage": 0.033,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.005,
+   "bed": 0.1084
+  }
+ },
+ {
+  "page": "bedroom-07",
+  "coverage": 0.001,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0024,
+   "bed": 0.091
+  }
+ },
+ {
+  "page": "foyer-00",
+  "coverage": 0.238,
+  "channels": [
+   "bath",
+   "bed",
+   "chandelier"
+  ],
+  "dropped_share": {
+   "lamps": 0.1475,
+   "terrace": 0.0105
+  }
+ },
+ {
+  "page": "foyer-01",
+  "coverage": 0.016,
+  "channels": [
+   "bath",
+   "bed",
+   "chandelier"
+  ],
+  "dropped_share": {
+   "lamps": 0.1474,
+   "terrace": 0.0092
+  }
+ },
+ {
+  "page": "hall-00",
+  "coverage": 0.18,
+  "channels": [
+   "bath",
+   "chandelier",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0058,
+   "bed": 0.1715
+  }
+ },
+ {
+  "page": "salon-00",
+  "coverage": 0.261,
+  "channels": [
+   "bath",
+   "chandelier",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0302,
+   "bed": 0.1502
+  }
+ },
+ {
+  "page": "salon-01",
+  "coverage": 0.231,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0385,
+   "bed": 0.1378
+  }
+ },
+ {
+  "page": "salon-02",
+  "coverage": 0.211,
+  "channels": [
+   "bath",
+   "chandelier",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0307,
+   "bed": 0.1731
+  }
+ },
+ {
+  "page": "salon-03",
+  "coverage": 0.299,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0184,
+   "bed": 0.0655
+  }
+ },
+ {
+  "page": "salon-04",
+  "coverage": 0.335,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0435,
+   "bed": 0.1356
+  }
+ },
+ {
+  "page": "salon-05",
+  "coverage": 0.297,
+  "channels": [
+   "chandelier",
+   "bath",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0166,
+   "bed": 0.1397
+  }
+ },
+ {
+  "page": "salon-06",
+  "coverage": 0.174,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0101,
+   "bed": 0.0722
+  }
+ },
+ {
+  "page": "salon-07",
+  "coverage": 0.287,
+  "channels": [
+   "chandelier",
+   "bath",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0151,
+   "bed": 0.1401
+  }
+ },
+ {
+  "page": "salon-08",
+  "coverage": 0.168,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0266,
+   "bed": 0.1153
+  }
+ },
+ {
+  "page": "salon-09",
+  "coverage": 0.174,
+  "channels": [
+   "chandelier",
+   "bath",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0194,
+   "bed": 0.1462
+  }
+ },
+ {
+  "page": "salon-10",
+  "coverage": 0.116,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0435,
+   "bed": 0.1138
+  }
+ },
+ {
+  "page": "salon-11",
+  "coverage": 0.041,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0237,
+   "bed": 0.0762
+  }
+ },
+ {
+  "page": "salon-12",
+  "coverage": 0.011,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0605,
+   "bed": 0.1027
+  }
+ },
+ {
+  "page": "salon-13",
+  "coverage": 0.008,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0425,
+   "bed": 0.1175
+  }
+ },
+ {
+  "page": "shared-00",
+  "coverage": 0.28,
+  "channels": [
+   "chandelier",
+   "lamps",
+   "bath"
+  ],
+  "dropped_share": {
+   "terrace": 0.0144,
+   "bed": 0.1133
+  }
+ },
+ {
+  "page": "shared-01",
+  "coverage": 0.55,
+  "channels": [
+   "chandelier",
+   "bath",
+   "lamps"
+  ],
+  "dropped_share": {
+   "terrace": 0.0208,
+   "bed": 0.1408
+  }
+ }
+]

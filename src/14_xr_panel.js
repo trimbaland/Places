@@ -158,7 +158,9 @@ function xuiDraw() {
   const y0 = 180;
   if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); if (XUI.optLabel) xuiLabel(c, XUI.optLabel, 30, y0 + 425, 24); }
   if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Options', 30, y0 + 229, 24); xuiLabel(c, 'Viewpoints', 30, y0 + 325, 24);
-    xuiLabel(c, 'Each seat sets your eyes at its height.', 30, H - 30, 18, 'rgba(244,239,228,0.45)');
+    // R6.5: a place with a baked-light bundle shows the bake's state here instead (mode, meshes, layers, draws and triangles per frame)
+    const bk = typeof bakeHud === 'function' ? bakeHud() : '';
+    xuiLabel(c, bk || 'Each seat sets your eyes at its height.', 30, H - 30, 18, bk ? '#e3b26b' : 'rgba(244,239,228,0.45)');
     // how smoothly it is running: if "late" stays above a few per cent, turning your head shows black at the edges
     const st = XR.st; XUI.statTxt = st && st.ready ? Math.round(st.fps) + ' fps · ' + (st.latePct < 0.5 ? 'none' : Math.round(st.latePct) + '%') + ' late · edge detail ' + (['full', 'high', 'medium', 'low'][Math.round(XR.fov / 0.25)] || 'low') + (XR.depthBits > 0 ? ' · depth ' + XR.depthBits + '-bit' : '') : 'measuring…';
     xuiLabel(c, 'Smoothness', 30, y0 + 412, 22); xuiLabel(c, XUI.statTxt, 170, y0 + 412, 20, st && st.ready && st.latePct >= 3 ? '#f0a070' : 'rgba(244,239,228,0.75)'); }

@@ -186,8 +186,8 @@ function warmUp() {
   return texs.size;
 }
 // the whole switch. In the headset: veil, loading card, swap, drop the viewer at the first seat.
-async function placeSwap(id) {
-  if (SW.busy || !LOCS[id] || !PLACE_FILES[id] || (LOC && LOC.id === id)) return false;
+async function placeSwap(id, force) {   // force: rebuild the place you are in (the furniture and baked-light test switches)
+  if (SW.busy || !LOCS[id] || !PLACE_FILES[id] || (LOC && LOC.id === id && !force)) return false;
   SW.busy = true; const name = LOCS[id].name || id, inXR = XR.on;
   // v79: the old place fades to black first (a quarter of a second) instead of cutting to the loading card
   if (inXR) { XR.fadeTo = 1; const t0 = performance.now(); while (XR.fade < 0.98 && performance.now() - t0 < 600) await new Promise(r => setTimeout(r, 16)); XR.fadeTo = 0; XR.fade = 1;
