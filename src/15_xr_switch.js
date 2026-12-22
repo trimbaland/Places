@@ -116,18 +116,18 @@ async function swLoadPlace(id, progress) {
   await new Promise((res, rej) => { const s = document.createElement('script'); s.src = PLACE_FILES[id]; s.dataset.place = id; s.onload = res; s.onerror = () => rej(new Error('could not load ' + id)); document.head.appendChild(s); });
   before.forEach(s => s.remove());
   if (!LOCS[id] || LOCS[id].stub) throw new Error('place file did not define ' + id);
-  if (BAKE.want) await bakeLoad(id);
+  await bakeLoad(id);
   await modelsLoad(id);   // R9 round 6 (18_models.js)   // R9 (18_bake.js)
   LOC = LOCS[id]; SW.from = id; try { localStorage.setItem('vr-place', id); history.replaceState(null, '', '#' + id); } catch (e) { }
   applyLoc();
   const stages = [...LOC.stages,
-    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); if (BAKE.want) bakeAttach(); buildHalos(); }],
+    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); bakeAttach(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
     // shaders first, in batches (the sky lights the scene meanwhile), then the room capture, which then compiles nothing
     ['Compiling shaders', 10, (sub) => { instColorFix(); const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); envPrime(); return swCompile(sub).then(() => { updateEnvMap(true); warmUp(); }); }]];
   const total = stages.reduce((a, s) => a + s[1], 0); let done = 0; SW.times = [];
-  for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); const t0 = performance.now(); const r = fn(f => progress(label, (done + w * f) / total)); if (r && r.then) await r; SW.times.push([label, Math.round(performance.now() - t0)]); done += w; }
+  bakeSeed(true); try { for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); const t0 = performance.now(); const r = fn(f => progress(label, (done + w * f) / total)); if (r && r.then) await r; SW.times.push([label, Math.round(performance.now() - t0)]); done += w; } } finally { bakeSeed(false); }
   progress('Ready', 1);
 }
 // Shaders compile in small batches (about six new materials at a time) with a yield between them, so the headset keeps

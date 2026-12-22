@@ -1,265 +1,170 @@
-// ===================== 18 BAKE (R9 round 5, Dec 2026): offline-baked light on chosen surfaces, behind ?bake=1 =====================
-// Approach B from the R9 review: the procedural geometry and its tiled material maps stay as they are; a place can ship
-// irradiance maps baked offline (Blender Cycles, tools/bake/) for some of its static surfaces ("receivers"), and those
-// surfaces then take their indirect light and their baked lamps' light from the maps instead of the engine's real-time
-// approximations (hemisphere, room capture diffuse, rooms daylight falloff and corner AO, site AO and lamp pools, and the
-// baked point lights). The sun stays dynamic (direct light and its shadows), so do specular reflections, the fire and any
-// light that was not baked. Each baked lamp group is scaled every frame by its light's live intensity and colour, so the
-// switches, the turn-down and the flicker carry on as before.
-//  - Off unless the page is opened with ?bake=1 (or window.__bake = 1 before boot). Off = nothing here runs.
-//  - The maps live in a separate bundle (build.py EXTRAS -> dist/places/<id>-bake.<hash>.js, PLACE_EXTRAS), fetched only
-//    with the flag, so the place's own file and its download are unchanged.
-//  - The bundle carries an FNV-1a hash of every receiver batch's positions, normals, uvs and index as exported. If any
-//    batch differs in this build (a place edit moved a wall), nothing is changed: the place keeps its own lighting and the
-//    reason is logged ([bake] fallback: ...). BAKE.status says what happened.
-//  - Receivers are split out of their static batch into their own mesh (same material, cloned, plus a 'K' cache key),
-//    re-indexed per (source vertex, uv2) so chart seams duplicate a vertex but every attribute is kept; the rest of the
-//    batch keeps its triangles and its material.
-//  - Encoding: RGBM on sqrt(E / scale), 8-bit PNG, one map per light group (see tools/bake/encode.py and the R9 report).
-const BAKE = { want: false, data: {}, live: false, status: 'off', meshes: [], U: null, D: null, lights: [], frame: 0, log: [] };
-try { BAKE.want = /[?&]bake=1(&|#|$)/.test(location.search) || window.__bake === 1; } catch (e) { }
+// ===================== 18 BAKED LIGHT v2 (schema 4, Dec 2026): every static surface near you, in every place =====================
+// Replaces the R9 trial (schemas 1 and 3: Cycles lightmaps on chosen batches). The procedural geometry, its tiled material
+// maps, the sun, its shadows and all reflections stay as they are. What changes is the light the engine used to guess:
+//  R  how much of the sky's / the room's light reaches each point (RGB, with the colour that walls, floors and furniture
+//     bounce), relative to the place's own level; and one for the night, when a room is lit evenly rather than from its windows. Stands in for the site map's AO and cover, and LOC.rooms' falloff and corner AO.
+//  L  each point light (up to 5): its light with real shadows and one more bounce or two. Stands in for the light itself on matt
+//     surfaces; glossy ones keep its highlight.
+//  S  sunlight bounced off whatever it falls on, for three directions of the sun; blended by where the sun is now.
+// Where it is kept: large flat faces (walls, floors, table tops) in one lightmap page per place; everything else (furniture,
+// mouldings, vaults) on its vertices, with long triangles split first. Values are square-root encoded in 8 bits.
+// The data is a separate bundle, dist/places/<id>-bake.<hash>.js (build.py EXTRAS), made by tools/bake2/ (see docs/BAKED_LIGHT.md).
+//  - Each batch is checked on its own (vertex and index counts, and sampled positions to 3 mm: not a byte hash, since another CPU's
+//    Math.sin may differ in the last bit). A batch that doesn't match keeps the engine's lighting; BAKE.log says which and why.
+//  - Receivers get a material that inherits from their own (Object.create), so every live change to MATS.x still shows.
+//  - Switch: headset panel / Time sheet "Light: baked", localStorage 'places-bake' = 'old', ?bake=0; window.__bkOff = 1 swaps in place.
+const BAKE = { want: true, data: {}, live: false, status: 'off', meshes: [], frame: 0, log: [], U: null, D: null, rand: null };
+try { BAKE.want = !(/[?&]bake=0(&|#|$)/.test(location.search) || window.__bake === 0 || localStorage.getItem('places-bake') === 'old'); } catch (e) { }
+if (typeof window !== 'undefined' && window.__bake === 1) BAKE.want = true;
 function bakeData(d) { BAKE.data[d.place] = d; }
-function bakeFnv(arr) { const b = new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength); let h = 0x811c9dc5; for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, '0'); }
-function bakeGeoHash(g) { const A = g.attributes; return { vc: A.position.count, ic: g.index ? g.index.count : 0, p: bakeFnv(A.position.array), n: bakeFnv(A.normal.array), u: A.uv ? bakeFnv(A.uv.array) : 'none', i: g.index ? bakeFnv(g.index.array) : 'none' }; }
-function bakeFail(why) { BAKE.live = false; BAKE.status = 'fallback: ' + why; BAKE.log.push(BAKE.status); console.warn('[bake] fallback: ' + why + ' (the place keeps its own lighting)'); return false; }
-// fetched before the place's stages run (boot, placeSwap)
 async function bakeLoad(pid) {
-  if (!BAKE.want || BAKE.data[pid] || typeof PLACE_EXTRAS === 'undefined' || !PLACE_EXTRAS[pid] || !PLACE_EXTRAS[pid].bake) return;
-  try { await loadScript(PLACE_EXTRAS[pid].bake); } catch (e) { BAKE.log.push('bake data did not load for ' + pid); }
+  BAKE.D = null; BAKE.live = false;
+  if (!BAKE.want || typeof PLACE_EXTRAS === 'undefined' || !PLACE_EXTRAS[pid] || !PLACE_EXTRAS[pid].bake) return;
+  if (!BAKE.data[pid]) { try { await loadScript(PLACE_EXTRAS[pid].bake); } catch (e) { BAKE.log.push('baked light did not load for ' + pid); return; } }
+  const D = BAKE.data[pid]; if (!D || D.schema !== 4 || D.bin) return;
+  try { const b = atob(D.z), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    D.bin = await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer(); D.z = null; } catch (e) { BAKE.log.push('baked light did not unpack: ' + e.message); BAKE.data[pid] = null; }
 }
-// after LOC.afterMerge (boot and placeSwap): check every receiver batch, then split and attach
-function bakeAttach() {
-  BAKE.live = false; BAKE.meshes = []; BAKE.D = null; BAKE.frame = 0; BAKE.pages = null;
-  if (!BAKE.want) { BAKE.status = 'off'; return false; }
-  const D = LOC && BAKE.data[LOC.id]; if (!D) return bakeFail('no baked data for ' + (LOC && LOC.id));
-  if (!renderer || !renderer.capabilities.isWebGL2) return bakeFail('needs WebGL2');
-  if (D.schema === 3) return bakeAttach3(D);
-  const plan = [];
-  for (const R of D.receivers) {
-    const o = scene.getObjectByName(R.batch); if (!o || !o.isMesh || !o.geometry) return bakeFail('batch ' + R.batch + ' is missing');
-    const h = bakeGeoHash(o.geometry);
-    for (const k of ['vc', 'ic', 'p', 'n', 'u', 'i']) if (h[k] !== R.h[k]) return bakeFail(R.batch + ' ' + ({ vc: 'vertex count', ic: 'index count', p: 'positions', n: 'normals', u: 'uvs', i: 'index' })[k] + ' differ (' + h[k] + ' here, ' + R.h[k] + ' baked)');
-    if (!o.matrixWorld.equals(new THREE.Matrix4())) return bakeFail(R.batch + ' is not at the origin');
-    if (R.uv2.length !== R.tris.length * 6) return bakeFail(R.batch + ' uv2 table is the wrong length');
-    plan.push([o, R]); }
-  const U = BAKE.U = bakeUniforms(D);
-  for (const [o, R] of plan) BAKE.meshes.push(bakeSplit(o, R));
-  BAKE.D = D; BAKE.lights = bakeLightMap(D); BAKE.live = true;
-  const tri = D.receivers.reduce((a, R) => a + R.tris.length, 0);
-  BAKE.status = 'on: ' + tri + ' receiver triangles in ' + plan.length + ' batches, ' + D.groups.length + ' maps ' + D.size + 'px (' + D.ver + ')';
-  console.info('[bake] ' + BAKE.status); return true;
-}
-function bakeUniforms(D) {
-  const U = { uBk: { value: 0 }, uBkProbe: { value: 0 }, uBkUV: { value: 0 }, uBkR: { value: D.enc.Rs }, uBkPL: { value: new Array(16).fill(0) },
-    uBkG: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector3()) } };
-  D.groups.forEach((G, i) => { const t = new THREE.Texture(); t.flipY = true; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-    t.encoding = THREE.LinearEncoding; t.premultiplyAlpha = false; G.tex = t; U['tBk' + i] = { value: null };
-    const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; U['tBk' + i].value = t; G.ready = true; if (D.groups.every(g => g.ready)) U.uBk.value = BAKE.live ? 1 : 0; }; im.src = G.map; });
-  for (let i = D.groups.length; i < 5; i++) U['tBk' + i] = { value: null };
-  return U;
-}
-// split the receivers out of their batch: the batch keeps every other triangle; the new mesh gets each receiver triangle with
-// all of the batch's attributes, plus uv2b, re-indexed per (source vertex, uv2) so seams duplicate a vertex but nothing else moves
-function bakeSplit(o, R, opt) {
-  // opt (schema 3): P = the page, part = a name suffix, drop = the triangles to take out of the batch (given once, with the last part;
-  // until then the batch keeps its index, so every part reads the same source triangles)
-  opt = opt || {}; const g = o.geometry, A = g.attributes, src = (opt.src || (opt.src = g.index ? g.index.array : null)), nt = (src ? src.length : A.position.count) / 3, rs = opt.P ? opt.drop : new Set(R.tris);
-  const keep = []; if (rs) for (let t = 0; t < nt; t++) if (!rs.has(t)) for (let k = 0; k < 3; k++) keep.push(src ? src[t * 3 + k] : t * 3 + k);
-  const IA = A.position.count > 65535 ? Uint32Array : Uint16Array;
-  const map = new Map(), vsrc = [], vuv = [], idx = [];
-  R.tris.forEach((t, j) => { for (let k = 0; k < 3; k++) { const s = src ? src[t * 3 + k] : t * 3 + k, u = R.uv2[j * 6 + k * 2], v = R.uv2[j * 6 + k * 2 + 1], key = s + '|' + u + '|' + v;
-    let n = map.get(key); if (n === undefined) { n = vsrc.length; map.set(key, n); vsrc.push(s); vuv.push(u, v); } idx.push(n); } });
-  const ng = new THREE.BufferGeometry();
-  for (const k in A) { const a = A[k], sz = a.itemSize, arr = new a.array.constructor(vsrc.length * sz);
-    vsrc.forEach((s, n) => { for (let c = 0; c < sz; c++) arr[n * sz + c] = a.array[s * sz + c]; }); ng.setAttribute(k, new THREE.BufferAttribute(arr, sz, a.normalized)); }
-  ng.setAttribute('uv2b', new THREE.BufferAttribute(new Float32Array(vuv), 2)); ng.setIndex(new THREE.BufferAttribute(new (vsrc.length > 65535 ? Uint32Array : Uint16Array)(idx), 1));
-  ng.computeBoundingSphere(); ng.computeBoundingBox();
-  if (rs) { g.setIndex(new THREE.BufferAttribute(new IA(keep), 1)); g.computeBoundingSphere(); }
-  // three materials per receiver mesh: the production one (baked light compiled in), the source batch's own material (the engine's
-  // lighting, drawn while the maps decode and for A/B: window.__bkOff) and the probe's switchable variant (made when calibrating)
-  const m = bakeMat(o.material, true, R.k, opt.P), mesh = new THREE.Mesh(ng, m);
-  mesh.userData.bkMats = { bake: m, src: o.material, P: opt.P };
-  mesh.name = o.name + ':baked' + (opt.part ? ':' + opt.part : ''); mesh.castShadow = o.castShadow; mesh.receiveShadow = o.receiveShadow; mesh.renderOrder = o.renderOrder; mesh.layers.mask = o.layers.mask; mesh.frustumCulled = o.frustumCulled;
-  mesh.userData = Object.assign({}, o.userData, { baked: true, bkMats: mesh.userData.bkMats }); mesh.matrixAutoUpdate = o.matrixAutoUpdate; mesh.position.copy(o.position); mesh.quaternion.copy(o.quaternion); mesh.scale.copy(o.scale); mesh.updateMatrix();
-  (o.parent || scene).add(mesh); mesh.updateMatrixWorld(true);
-  mesh.userData.bakeSrc = o; return mesh;
-}
-function bakeMat(m0, stat, K, P) {
-  const m = m0.clone(), n = P ? 7 : 5;
-  m.userData = Object.assign({}, m0.userData, { baked: true, bkK: { value: (K || []).concat(new Array(n).fill(1)).slice(0, n) } });   // this receiver class's own factor per group (calibration)
-  m.name = m0.name; if (P) m.userData.bkP = P;
-  const ob = m0.onBeforeCompile, ck = m0.customProgramCacheKey;
-  m.onBeforeCompile = (sh, r) => { if (ob) ob.call(m0, sh, r); bakePatch(sh, stat, P); sh.uniforms.uBkK = m.userData.bkK;
-    if (P) { sh.uniforms.uBkG = P.G; sh.uniforms.tBk0 = P.t[0]; sh.uniforms.tBk1 = P.t[1]; sh.uniforms.tBk2 = P.t[2]; } };
-  m.customProgramCacheKey = () => (ck ? ck.call(m0) : '') + (P ? 'K3' : 'K') + (stat ? 'S' : '');
-  return m;
-}
-const GLSL_BAKE_PARS = `
-uniform float uBk; uniform float uBkProbe; uniform float uBkUV; uniform float uBkR; uniform float uBkPL[16]; uniform vec3 uBkG[5]; uniform float uBkK[5];
-uniform sampler2D tBk0; uniform sampler2D tBk1; uniform sampler2D tBk2; uniform sampler2D tBk3; uniform sampler2D tBk4;
-varying vec2 vBkUv;
-// RGBM on the square root: s = rgb * m * Rs, E = s^2 (the scale of each map is folded into uBkG)
-vec3 bkDec(vec4 c) { vec3 s = c.rgb * c.a * uBkR; return s * s; }
-// the sky map is RGBM: blending encoded texels first is wrong where M changes (ChatGPT's R6 test: 13-100 % p99 error).
-// Decode four texels, then blend them (< 0.5 % in the same test). WebGL2 only, as is all baking.
-vec3 bkSkyF(vec2 uv) { vec2 sz = vec2(textureSize(tBk0, 0)); vec2 p = uv * sz - 0.5, f = fract(p); ivec2 i = ivec2(floor(p)), mx = ivec2(sz) - 1;
-  vec3 a = bkDec(texelFetch(tBk0, clamp(i, ivec2(0), mx), 0)), b = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 0), ivec2(0), mx), 0));
-  vec3 c = bkDec(texelFetch(tBk0, clamp(i + ivec2(0, 1), ivec2(0), mx), 0)), d = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 1), ivec2(0), mx), 0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
-vec3 bkIrr(vec2 uv) {
-  vec3 e = uBkG[0] * uBkK[0] * bkSkyF(uv);
-  if (uBkG[1].x + uBkG[1].y + uBkG[1].z > 0.0) e += uBkG[1] * uBkK[1] * bkDec(texture2D(tBk1, uv));   // uniform tests: a group that is off isn't read
-  if (uBkG[2].x + uBkG[2].y + uBkG[2].z > 0.0) e += uBkG[2] * uBkK[2] * bkDec(texture2D(tBk2, uv));
-  if (uBkG[3].x + uBkG[3].y + uBkG[3].z > 0.0) e += uBkG[3] * uBkK[3] * bkDec(texture2D(tBk3, uv));
-  if (uBkG[4].x + uBkG[4].y + uBkG[4].z > 0.0) e += uBkG[4] * uBkK[4] * bkDec(texture2D(tBk4, uv));
-  return e; }
-`;
-// schema 3 (R9 round 6, the whole suite): per page, tBk0 = sky RGBM on sqrt (as above), tBk1/tBk2 = up to three lamp groups each,
-// one per RGB channel, sqrt-encoded mono (alpha unused: browsers lose RGB where alpha is 0). uBkG[0] = sky, [1..6] = the page's
-// channels in order, each the group's live gain x its colour x the channel's scale. Three textures read per pixel at most.
-const GLSL_BAKE_PARS3 = `
-uniform float uBk; uniform float uBkProbe; uniform float uBkUV; uniform float uBkR; uniform float uBkPL[16]; uniform vec3 uBkG[7]; uniform float uBkK[7];
-uniform sampler2D tBk0; uniform sampler2D tBk1; uniform sampler2D tBk2;
-varying vec2 vBkUv;
-vec3 bkDec(vec4 c) { vec3 s = c.rgb * c.a * uBkR; return s * s; }
-// the sky map is RGBM: blending encoded texels first is wrong where M changes (ChatGPT's R6 test: 13-100 % p99 error).
-// Decode four texels, then blend them (< 0.5 % in the same test). WebGL2 only, as is all baking.
-vec3 bkSkyF(vec2 uv) { vec2 sz = vec2(textureSize(tBk0, 0)); vec2 p = uv * sz - 0.5, f = fract(p); ivec2 i = ivec2(floor(p)), mx = ivec2(sz) - 1;
-  vec3 a = bkDec(texelFetch(tBk0, clamp(i, ivec2(0), mx), 0)), b = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 0), ivec2(0), mx), 0));
-  vec3 c = bkDec(texelFetch(tBk0, clamp(i + ivec2(0, 1), ivec2(0), mx), 0)), d = bkDec(texelFetch(tBk0, clamp(i + ivec2(1, 1), ivec2(0), mx), 0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
-vec3 bkIrr(vec2 uv) {
-  vec3 e = uBkG[0] * uBkK[0] * bkSkyF(uv);
-  vec3 a = texture2D(tBk1, uv).rgb; a *= a;
-  e += uBkG[1] * uBkK[1] * a.r + uBkG[2] * uBkK[2] * a.g + uBkG[3] * uBkK[3] * a.b;
-  if (dot(uBkG[4] + uBkG[5] + uBkG[6], vec3(1.0)) > 0.0) { vec3 b = texture2D(tBk2, uv).rgb; b *= b; e += uBkG[4] * uBkK[4] * b.r + uBkG[5] * uBkK[5] * b.g + uBkG[6] * uBkK[6] * b.b; }
-  return e; }
-`;
-function bakePatch(sh, stat, P) {
-  const U = BAKE.U; for (const k in U) sh.uniforms[k] = U[k];
-  let vs = sh.vertexShader;
-  vs = 'attribute vec2 uv2b; varying vec2 vBkUv; uniform float uBkUV;\n' + vs.replace('#include <project_vertex>', '#include <project_vertex>\nvBkUv = uv2b;\nif (uBkUV > 0.5) gl_Position = vec4(uv2b * 2.0 - 1.0, 0.0, 1.0);');
-  sh.vertexShader = vs;
-  let fs = (P ? GLSL_BAKE_PARS3 : GLSL_BAKE_PARS) + sh.fragmentShader;
-  const C = THREE.ShaderChunk;
-  // the probe (calibration): every face counts as front-facing when drawn into its uv2 chart
-  fs = fs.replace('#include <normal_fragment_begin>', C.normal_fragment_begin.replace('float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', 'float faceDirection = ( uBkUV > 0.5 || gl_FrontFacing ) ? 1.0 : - 1.0;'));
-  fs = fs.replace('#include <lights_physical_fragment>', 'if (uBkProbe > 0.5) diffuseColor.rgb = vec3(0.18);\n#include <lights_physical_fragment>');
-  // baked point lights add nothing here (their diffuse light is in the maps; on these matt surfaces their highlight is negligible)
-  // stat (the production variant): the replaced code is compiled out; otherwise (the calibration probe's variant) a uniform, uBk,
-  // switches between the two paths in one program
-  const on = stat ? 'true' : '(uBk > 0.5)';
-  fs = fs.replace('#include <lights_fragment_begin>', C.lights_fragment_begin.replace('pointLight = pointLights[ i ];', 'pointLight = pointLights[ i ];\n\t\tif ( ' + on + ' && uBkPL[ i ] > 0.5 ) pointLight.color = vec3( 0.0 );'));
-  // the engine's own indirect light (site AO and pools, the rooms' daylight falloff and corner AO) is skipped: it is in the maps
-  if (typeof PATCH_LIGHT !== 'undefined' && fs.indexOf(PATCH_LIGHT) >= 0) fs = fs.replace(PATCH_LIGHT, stat ? '\n' : '\nif (uBk < 0.5) ' + PATCH_LIGHT);
-  if (typeof GLSL_ROOMS !== 'undefined' && fs.indexOf(GLSL_ROOMS) >= 0) fs = fs.replace(GLSL_ROOMS, stat ? '\n' : '\nif (uBk < 0.5) {' + GLSL_ROOMS + '}\n');
-  // and replaced: hemisphere, ambient and the room capture's diffuse light give way to the maps (through iblIrradiance, so the
-  // specular/diffuse energy split of the standard material still applies)
-  fs = fs.replace('#include <lights_fragment_end>', (stat ? '{' : 'if (uBk > 0.5) {') + ' irradiance = vec3(0.0); iblIrradiance = bkIrr(vBkUv) * 3.14159265; }\n#include <lights_fragment_end>');
-  // the probe writes the linear radiance of an 18% grey card lit by everything but the sun (set to 0 by bakeProbe)
-  fs = fs.replace(/#include <dithering_fragment>\s*}\s*$/, '#include <dithering_fragment>\nif (uBkProbe > 0.5) gl_FragColor = vec4(reflectedLight.indirectDiffuse + reflectedLight.directDiffuse, 1.0);\n}\n');
-  sh.fragmentShader = fs;
-}
-// which of three's point lights are baked: three orders lights as scene.traverseVisible meets them, shadow casters first
-// (WebGLLights.setup, r128). A baked light is matched by position (the export recorded them).
-function bakeLightMap(D) {
-  const L = []; scene.traverseVisible(o => { if (o.isLight && o.layers.test(camera.layers)) L.push(o); });
-  const order = L.map((o, i) => [o, i]).sort((a, b) => ((b[0].castShadow ? 1 : 0) - (a[0].castShadow ? 1 : 0)) || a[1] - b[1]).map(a => a[0]).filter(o => o.isPointLight);
-  const out = order.map(o => { const p = o.getWorldPosition(new THREE.Vector3()); return D.lights.find(b => p.distanceTo(new THREE.Vector3(...b.pos)) < 0.02) || null; });
-  order.forEach((o, i) => { if (out[i]) out[i].L = o; });
-  BAKE.U.uBkPL.value = order.map((o, i) => out[i] ? 1 : 0).concat(new Array(16).fill(0)).slice(0, 16);
+// places build some of their geometry with Math.random (flowers, sprigs): seeded while a place builds, so the same build gives the
+// same geometry everywhere and the baked data fits it. bakeSeed(false) puts the browser's own back.
+function bakeSeed(on) { if (on) { if (!BAKE.rand) BAKE.rand = Math.random; Math.random = mulberry32(987654321); } else if (BAKE.rand) { Math.random = BAKE.rand; BAKE.rand = null; } }
+
+// ---------- geometry: charts and split triangles ----------
+// codes: per source triangle 0 = on its vertices, 1 = on its vertices, split where an edge is long, n >= 2 = lightmap chart n - 2.
+// charts: [ox, oy, oz, ux, uy, uz, vx, vy, vz] per chart (a plane's origin and axes; u, v in metres). Returns the new geometry with
+// uv2b = metres on the chart (the packing turns them into page coordinates) or -1, and which source vertices each vertex came from.
+const BK_EDGE = 0.4173;
+function bakePrep(g, codes, charts) {
+  const A = g.attributes, keys = Object.keys(A), nv0 = A.position.count, src = g.index ? g.index.array : null, nt = codes.length, P = A.position.array;
+  const pa = [], pb = [], uv = [], idx = [], used = new Int32Array(nv0).fill(-1), cm = new Map(), em = new Map();   // pa/pb: the two source (or earlier) vertices a vertex averages
+  const vert = s => { if (used[s] < 0) { used[s] = pa.length; pa.push(s); pb.push(-1); uv.push(-1, -1); } return used[s]; };
+  const pos = []; const px = n => { const a = pa[n]; if (pb[n] < 0) return [P[a * 3], P[a * 3 + 1], P[a * 3 + 2]]; return pos[n]; };
+  const mid = (a, b) => { const k = a < b ? a * 4194304 + b : b * 4194304 + a; let n = em.get(k); if (n === undefined) { n = pa.length; em.set(k, n); const i = Math.min(a, b), j = Math.max(a, b), p = px(i), q = px(j); pa.push(i); pb.push(j); pos[n] = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2]; uv.push(-1, -1); } return n; };
+  const len = (a, b) => { const p = px(a), q = px(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+  const split = (a, b, c, d) => { const x = len(a, b) > BK_EDGE, y = len(b, c) > BK_EDGE, z = len(c, a) > BK_EDGE;
+    if (d > 7 || !(x || y || z)) { idx.push(a, b, c); return; }
+    if (x && y && z) { const p = mid(a, b), q = mid(b, c), r = mid(c, a); split(a, p, r, d + 1); split(p, b, q, d + 1); split(r, q, c, d + 1); split(p, q, r, d + 1); }
+    else if (x && y) { const p = mid(a, b), q = mid(b, c); split(p, b, q, d + 1); split(a, p, q, d + 1); split(a, q, c, d + 1); }
+    else if (y && z) { const q = mid(b, c), r = mid(c, a); split(q, c, r, d + 1); split(b, q, r, d + 1); split(b, r, a, d + 1); }
+    else if (z && x) { const r = mid(c, a), p = mid(a, b); split(r, a, p, d + 1); split(c, r, p, d + 1); split(c, p, b, d + 1); }
+    else if (x) { const p = mid(a, b); split(a, p, c, d + 1); split(p, b, c, d + 1); }
+    else if (y) { const q = mid(b, c); split(b, q, a, d + 1); split(q, c, a, d + 1); }
+    else { const r = mid(c, a); split(c, r, b, d + 1); split(r, a, b, d + 1); } };
+  for (let t = 0; t < nt; t++) { const s = [0, 1, 2].map(k => src ? src[t * 3 + k] : t * 3 + k), c = codes[t];
+    if (c < 2) { const v = s.map(vert); if (c === 1) split(v[0], v[1], v[2], 0); else idx.push(v[0], v[1], v[2]); continue; }
+    const C = (c - 2) * 9; for (const q of s) { const k = q * 65536 + c; let n = cm.get(k); if (n === undefined) { n = pa.length; cm.set(k, n); pa.push(q); pb.push(-1);
+      const x = P[q * 3] - charts[C], y = P[q * 3 + 1] - charts[C + 1], z = P[q * 3 + 2] - charts[C + 2]; uv.push(x * charts[C + 3] + y * charts[C + 4] + z * charts[C + 5], x * charts[C + 6] + y * charts[C + 7] + z * charts[C + 8]); } idx.push(n); } }
+  const nv = pa.length, out = new THREE.BufferGeometry();
+  for (const k of keys) { const a = A[k], n = a.itemSize, s = a.array, d = new s.constructor(nv * n);
+    for (let i = 0; i < nv; i++) { const p = pa[i], q = pb[i]; if (q < 0) for (let c = 0; c < n; c++) d[i * n + c] = s[p * n + c]; else for (let c = 0; c < n; c++) d[i * n + c] = (d[p * n + c] + d[q * n + c]) / 2; }
+    if (k === 'normal') for (let i = 0; i < nv; i++) if (pb[i] >= 0) { const l = Math.hypot(d[i * 3], d[i * 3 + 1], d[i * 3 + 2]) || 1; d[i * 3] /= l; d[i * 3 + 1] /= l; d[i * 3 + 2] /= l; }
+    out.setAttribute(k, new THREE.BufferAttribute(d, n, a.normalized)); }
+  out.setAttribute('uv2b', new THREE.BufferAttribute(new Float32Array(uv), 2)); out.setIndex(new THREE.BufferAttribute(new (nv > 65535 ? Uint32Array : Uint16Array)(idx), 1));
   return out;
 }
-// every frame (renderFrame): the maps' gains from the live lights. Sky: the hemisphere light (what the engine's daylight
-// follows) plus the daylight fill lights; lamps: each baked light's intensity / its mult (its switch, flicker and turn-down)
-// x its colour, shared by energy where a group has several lights.
-function bakeTick() {
-  const D = BAKE.D, U = BAKE.U; if (!D) return;
-  if ((BAKE.frame++ % 120) === 0) bakeLightMap(D);
-  if (window.__bkHold) return;   // the calibration sets the gains itself
-  if (D.schema === 3) { const on3 = !window.__bkOff; U.uBk.value = on3 ? 1 : 0; return bakeTick3(D, on3); }
-  const on = D.groups.every(g => g.ready) && !window.__bkOff; U.uBk.value = on ? 1 : 0;
-  for (const m of BAKE.meshes) { const w = on ? m.userData.bkMats.bake : m.userData.bkMats.src; if (m.material !== w) m.material = w; }
-  D.groups.forEach((G, i) => { const v = U.uBkG.value[i]; v.set(0, 0, 0);
-    if (G.id === 'sky') { const h = hemi ? hemi.intensity : 0, a = [].concat(G.a), bb = [].concat(G.b), A = c => a[Math.min(c, a.length - 1)] * G.k, B = c => bb[Math.min(c, bb.length - 1)] * G.k;   // a, b per channel (calibration)
-      v.set(hemi.color.r * h * A(0), hemi.color.g * h * A(1), hemi.color.b * h * A(2));
-      for (const b of D.lights) if (b.group === 'sky' && b.L) { v.x += b.L.color.r * b.L.intensity * B(0); v.y += b.L.color.g * b.L.intensity * B(1); v.z += b.L.color.b * b.L.intensity * B(2); }
-    } else for (const b of D.lights) if (b.group === G.id && b.L) { const f = b.L.intensity / (b.mult || 1) * b.w * G.k; v.x += b.L.color.r * f; v.y += b.L.color.g * f; v.z += b.L.color.b * f; }
-    if (G.scale) v.multiplyScalar(G.scale); });
-}
-// ---------- calibration probe (tools/bake/calibrate.py) ----------
-// Draws the receivers into their uv2 charts (one texel per baked texel) with an 18% grey card's albedo and returns the linear
-// radiance each texel would send, without the sun: path 'engine' = the place's own lighting, 'bake' = the maps with the
-// gains in uBkG as they stand. Float32 RGB, rows bottom-up, base64.
-function bakeProbe(path, size, page) {   // page (schema 3): only that page's receivers, each page has its own uv2 space
-  const U = BAKE.U; size = size || BAKE.D.size || (page && BAKE.pages.get(page).src.size) || 1024;
-  const all = BAKE.meshes, only = page ? all.filter(m => m.userData.bkMats.P && m.userData.bkMats.P.id === page) : all, off = all.filter(m => !only.includes(m)); off.forEach(m => m.visible = false); BAKE.meshes = only;
-  try { return bakeProbe1(path, size); } finally { BAKE.meshes = all; off.forEach(m => m.visible = true); } }
-function bakeProbe1(path, size) {
-  const U = BAKE.U;
-  const rt = new THREE.WebGLRenderTarget(size, size, { type: THREE.FloatType, format: THREE.RGBAFormat, depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-  const hid = []; scene.traverse(o => { if (o !== scene && o.visible && (o.isMesh || o.isPoints || o.isLine || o.isSprite) && !BAKE.meshes.includes(o)) { o.visible = false; hid.push(o); } });
-  BAKE.meshes.forEach(m => { const M = m.userData.bkMats; if (!M.dyn) M.dyn = bakeMat(M.src, false, M.bake.userData.bkK.value, M.P); M.keep = m.material; m.material = M.dyn; });
-  const sv = BAKE.meshes.map(m => [m.frustumCulled, m.material.side, m.material.depthTest, m.material.depthWrite]);
-  BAKE.meshes.forEach(m => { m.frustumCulled = false; m.material.side = THREE.DoubleSide; m.material.depthTest = false; m.material.depthWrite = false; m.material.needsUpdate = true; });
-  const sun = sunLight.intensity, prev = renderer.getRenderTarget(), bk = U.uBk.value, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
-  sunLight.intensity = 0; U.uBkUV.value = 1; U.uBkProbe.value = 1; U.uBk.value = path === 'bake' ? 1 : 0;
-  const out = new Float32Array(size * size * 4);
-  try { renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(rt, 0, 0, size, size, out); }
-  finally { renderer.setRenderTarget(prev); renderer.setClearColor(cc, ca); sunLight.intensity = sun; U.uBkUV.value = 0; U.uBkProbe.value = 0; U.uBk.value = bk;
-    hid.forEach(o => o.visible = true); BAKE.meshes.forEach((m, i) => { [m.frustumCulled, m.material.side, m.material.depthTest, m.material.depthWrite] = sv[i]; m.material.needsUpdate = true; m.material = m.userData.bkMats.keep; }); rt.dispose(); }
-  const b = new Uint8Array(out.buffer); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s);
-}
+// can this mesh take baked light? (one of the engine's own materials, opaque or cut-out, not moving in the wind)
+function bakeCan(o) { const m = o.material; return !!(o.isMesh && !o.isInstancedMesh && o.geometry && o.geometry.attributes.position && o.geometry.attributes.normal && m && !Array.isArray(m) && m.isMeshStandardMaterial && !m.transparent && m.customProgramCacheKey && /^bp/.test(String(m.customProgramCacheKey())) && !o.geometry.attributes.aWind && (/^static:/.test(o.name) || /^model:/.test(o.name) || o.userData.bakeMe)); }
+// the check: counts, then up to 48 vertices to 3 mm
+function bakeFits(o, R) { const g = o.geometry, p = g.attributes.position; if (p.count !== R.vc || (g.index ? g.index.count : 0) !== R.ic) return 'has ' + p.count + ' vertices, baked with ' + R.vc;
+  for (let i = 0; i < R.at.length; i++) for (let c = 0; c < 3; c++) if (Math.abs(p.array[R.at[i] * 3 + c] * 1000 - R.p[i * 3 + c]) > 3) return 'moved'; return ''; }
 
-// ---------- schema 3 (R9 round 6): the whole suite, per-room pages ----------
-// D = { schema: 3, place, ver, enc: { Rs }, maxMiB, groups: [{ id, k, a?, b? }],
-//   pages: [{ id, room, size, sky: url, lamps: [url, url?], ch: [group id per channel, up to 6], sSky, sCh: [scale per channel] }],
-//   receivers: [{ batch, h, page, k?, tris, uv2 }], lights: [...] }
-// A batch may appear in several receivers (one per page); every receiver of a batch is split out in one pass. A model mesh
-// ('model:<cluster>:0:<material>', 18_models.js) is a receiver like any static batch. Pages stay resident (all decoded and
-// uploaded at load: no texture uploads in a headset session); D.maxMiB (default 64) is the GPU memory they may take.
-function bakeTex(url, P, D) { const t = new THREE.Texture(); t.flipY = true; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-  t.encoding = THREE.LinearEncoding; t.premultiplyAlpha = false; P.wait++;
-  const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; if (--P.wait === 0) { P.ready = true; if (renderer && renderer.initTexture) P.t.forEach(u => u.value && renderer.initTexture(u.value)); } }; im.onerror = () => BAKE.log.push('page ' + P.id + ' map did not decode'); im.src = url; return t; }
-function bakeAttach3(D) {
-  const pages = new Map(), by = new Map();
-  let mib = 0; for (const p of D.pages) mib += p.size * p.size * 4 * (1 + p.lamps.length) / 1048576;
-  if (mib > (D.maxMiB || 64)) return bakeFail('pages need ' + mib.toFixed(1) + ' MiB, over ' + (D.maxMiB || 64));
-  for (const p of D.pages) { if (p.ch.length > 3 * p.lamps.length || p.ch.length > 6) return bakeFail('page ' + p.id + ' has more channels than maps'); for (const c of p.ch) if (!D.groups.find(g => g.id === c)) return bakeFail('page ' + p.id + ' channel ' + c + ' is not a group'); }
-  for (const R of D.receivers) {
-    if (!D.pages.find(p => p.id === R.page)) return bakeFail('receiver ' + R.batch + ' names page ' + R.page + ', not in the data');
-    if (!by.has(R.batch)) { const o = scene.getObjectByName(R.batch); if (!o || !o.isMesh || !o.geometry) return bakeFail('batch ' + R.batch + ' is missing');
-      const h = bakeGeoHash(o.geometry);
-      for (const k of ['vc', 'ic', 'p', 'n', 'u', 'i']) if (h[k] !== R.h[k]) return bakeFail(R.batch + ' ' + ({ vc: 'vertex count', ic: 'index count', p: 'positions', n: 'normals', u: 'uvs', i: 'index' })[k] + ' differ (' + h[k] + ' here, ' + R.h[k] + ' baked)');
-      if (!o.matrixWorld.equals(new THREE.Matrix4())) return bakeFail(R.batch + ' is not at the origin');
-      by.set(R.batch, { o, list: [] }); }
-    if (R.uv2.length !== R.tris.length * 6) return bakeFail(R.batch + ' uv2 table is the wrong length');
-    by.get(R.batch).list.push(R); }
-  for (const { o, list } of by.values()) { const seen = new Set(); for (const R of list) for (const t of R.tris) { if (seen.has(t)) return bakeFail(R.batch + ' triangle ' + t + ' is on two pages'); seen.add(t); } }
-  BAKE.U = bakeUniforms3(D);
-  for (const p of D.pages) { const P = { id: p.id, src: p, wait: 0, ready: false, G: { value: new Array(7).fill(0).map(() => new THREE.Vector3()) }, t: [{ value: null }, { value: null }, { value: null }] };
-    P.t[0].value = bakeTex(p.sky, P, D); p.lamps.forEach((u, i) => P.t[1 + i].value = bakeTex(u, P, D)); if (!P.t[2].value) P.t[2].value = P.t[1].value; pages.set(p.id, P); }
-  BAKE.pages = pages;
-  for (const { o, list } of by.values()) {
-    const all = new Set(); list.forEach(R => R.tris.forEach(t => all.add(t)));
-    list.forEach((R, j) => BAKE.meshes.push(bakeSplit(o, R, { P: pages.get(R.page), drop: j === list.length - 1 ? all : null, part: list.length > 1 ? R.page : '' }))); }
-  BAKE.D = D; BAKE.lights = bakeLightMap(D); BAKE.live = true;
-  const tri = D.receivers.reduce((a, R) => a + R.tris.length, 0);
-  BAKE.status = 'on: ' + tri + ' receiver triangles in ' + by.size + ' batches, ' + D.pages.length + ' pages, ' + mib.toFixed(1) + ' MiB (' + D.ver + ')';
-  console.info('[bake] ' + BAKE.status); return true;
+// ---------- attaching ----------
+function bakeAttach() {
+  BAKE.live = false; BAKE.meshes = []; BAKE.D = null; BAKE.U = null; BAKE.frame = 0; bakeUI();
+  if (!BAKE.want) { BAKE.status = 'off'; return false; }
+  const D = LOC && BAKE.data[LOC.id]; if (!D || !D.bin) { BAKE.status = 'no baked light for ' + (LOC && LOC.id); return false; }
+  if (!renderer || !renderer.capabilities.isWebGL2) { BAKE.status = 'needs WebGL2'; return false; }
+  const U = BAKE.U = { tBk0: { value: null }, tBk1: { value: null }, tBk2: { value: null }, tBk3: { value: null }, uBkR: { value: D.Rs }, uBkDay: { value: 1 }, uBkPL: { value: new Array(16).fill(0) }, uBkOn: { value: new THREE.Vector2() },
+    uBkL: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, uBkS: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, uBkP: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, 0, 0, 1)) } };
+  BAKE.D = D; D.wait = 0; D.maps.forEach((url, i) => { if (url) U['tBk' + i].value = bakeTex(url, D); });
+  let bad = 0, tri = 0;
+  for (const R of D.receivers) { const o = scene.getObjectByName(R.name), why = !o ? 'is missing' : !bakeCan(o) ? 'has another material' : bakeFits(o, R);
+    if (why) { bad++; BAKE.log.push(R.name + ' ' + why); continue; }
+    const codes = new Uint16Array(R.nt); { const rl = new Uint32Array(D.bin, R.codes[0], R.codes[1] * 2); let t = 0; for (let i = 0; i < rl.length; i += 2) { codes.fill(rl[i], t, t + rl[i + 1]); t += rl[i + 1]; } }
+    const ch = new Float32Array(D.bin, R.charts[0], R.charts[1] * 9), rc = new Float32Array(D.bin, R.rects[0], R.charts[1] * 4), g = bakePrep(o.geometry, codes, ch), n = g.attributes.position.count;
+    if (n !== R.nv) { bad++; BAKE.log.push(R.name + ' split into ' + n + ' vertices, baked with ' + R.nv); continue; }
+    if (R.charts[1]) { const uv = g.attributes.uv2b.array, id = new Uint16Array(D.bin, R.cid[0], n); for (let i = 0; i < n; i++) if (id[i]) { const q = (id[i] - 1) * 4; uv[i * 2] = rc[q] + uv[i * 2] * rc[q + 2]; uv[i * 2 + 1] = rc[q + 1] + uv[i * 2 + 1] * rc[q + 3]; } }
+    for (let k = 0; k < 3; k++) if (R.v[k] >= 0) g.setAttribute('aBk' + k, new THREE.BufferAttribute(new Uint8Array(D.bin, R.v[k], n * 4), 4, true));
+    const old = o.geometry; o.userData.bkGeo = old; o.geometry = g; g.computeBoundingSphere(); g.computeBoundingBox(); tri += g.index.count / 3;
+    const src = o.material, m = bakeMat(src, !!R.charts[1]); o.material = m; o.userData.bkSrc = src; o.userData.bkMat = m; BAKE.meshes.push(o); }
+  BAKE.live = BAKE.meshes.length > 0;
+  BAKE.status = (BAKE.live ? 'on: ' : 'fallback: ') + BAKE.meshes.length + ' surfaces, ' + Math.round(tri) + ' triangles' + (bad ? ', ' + bad + ' keep the engine\'s light' : '') + ' (' + D.ver + ')';
+  console.info('[bake] ' + BAKE.status); if (bad) console.info('[bake] ' + BAKE.log.slice(-bad).join('; '));
+  return BAKE.live;
 }
-function bakeUniforms3(D) { return { uBk: { value: 0 }, uBkProbe: { value: 0 }, uBkUV: { value: 0 }, uBkR: { value: D.enc.Rs }, uBkPL: { value: new Array(16).fill(0) } }; }
-// a group's live gain (as bakeTick works it out for schema 1), into v
-function bakeGain(D, G, v) { v.set(0, 0, 0);
-  if (G.id === 'sky') { const h = hemi ? hemi.intensity : 0, a = [].concat(G.a), bb = [].concat(G.b), A = c => a[Math.min(c, a.length - 1)] * G.k, B = c => bb[Math.min(c, bb.length - 1)] * G.k;
-    v.set(hemi.color.r * h * A(0), hemi.color.g * h * A(1), hemi.color.b * h * A(2));
-    for (const b of D.lights) if (b.group === 'sky' && b.L) { v.x += b.L.color.r * b.L.intensity * B(0); v.y += b.L.color.g * b.L.intensity * B(1); v.z += b.L.color.b * b.L.intensity * B(2); } }
-  else for (const b of D.lights) if (b.group === G.id && b.L) { const f = b.L.intensity / (b.mult || 1) * b.w * G.k; v.x += b.L.color.r * f; v.y += b.L.color.g * f; v.z += b.L.color.b * f; }
-  return v; }
-function bakeTick3(D, on) {
-  const g = {}; for (const G of D.groups) g[G.id] = bakeGain(D, G, new THREE.Vector3());
-  for (const P of BAKE.pages.values()) { const p = P.src, V = P.G.value;
-    V[0].copy(g.sky || V[0].set(0, 0, 0)).multiplyScalar(p.sSky || 1);
-    for (let i = 1; i < 7; i++) { const c = p.ch[i - 1]; if (c && g[c]) V[i].copy(g[c]).multiplyScalar((p.sCh && p.sCh[i - 1]) || 1); else V[i].set(0, 0, 0); } }
-  for (const m of BAKE.meshes) { const P = m.userData.bkMats.P, w = on && (!P || P.ready) ? m.userData.bkMats.bake : m.userData.bkMats.src; if (m.material !== w) m.material = w; }
+function bakeTex(url, D) { const t = new THREE.Texture(); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.encoding = THREE.LinearEncoding; t.format = THREE.RGBFormat; D.wait++;
+  const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; if (renderer && renderer.initTexture) renderer.initTexture(t); D.wait--; }; im.onerror = () => BAKE.log.push('a light map did not decode'); im.src = url; return t; }
+// a material that inherits everything from the place's own (colour, maps, live changes) and adds the baked light
+function bakeMat(m0, tex) {
+  const k = tex ? '_bkT' : '_bkV'; if (m0.userData[k]) return m0.userData[k];
+  const m = Object.create(m0), id = new THREE.Material(); Object.defineProperty(m, 'id', { value: id.id, writable: true, configurable: true });
+  const own = (n, v) => Object.defineProperty(m, n, { value: v, writable: true, configurable: true, enumerable: false });
+  own('uuid', id.uuid); own('_listeners', undefined);
+  const gloss = !m0.roughnessMap && m0.roughness < 0.5 || m0.metalness > 0.3 || (m0.roughnessMap && m0.roughnessMap.userData && m0.roughnessMap.userData.mean * m0.roughness < 0.45);   // a sheen worth keeping: the lamps' highlights stay dynamic
+  own('onBeforeCompile', (sh, r) => { m0.onBeforeCompile(sh, r); bakePatch(sh, tex, gloss); });
+  own('customProgramCacheKey', () => m0.customProgramCacheKey() + (tex ? 'T' : 'V') + (gloss ? 'g' : '') + '4');
+  m0.userData[k] = m; return m;
+}
+const GLSL_BK = `
+uniform sampler2D tBk0; uniform sampler2D tBk1; uniform sampler2D tBk2; uniform sampler2D tBk3; uniform float uBkR; uniform float uBkDay; uniform float uBkPL[16]; uniform vec2 uBkOn; uniform vec3 uBkL[6]; uniform vec3 uBkS[3]; uniform vec4 uBkP[6];
+varying vec3 vBkR; varying vec3 vBkL; varying vec3 vBkS; varying vec3 vBkUv;
+`;
+function bakePatch(sh, tex, gloss) {
+  const U = BAKE.U; for (const k in U) sh.uniforms[k] = U[k];
+  sh.vertexShader = 'attribute vec4 aBk0; attribute vec4 aBk1; attribute vec4 aBk2; attribute vec2 uv2b; uniform float uBkR; uniform float uBkDay; uniform vec3 uBkL[6]; uniform vec3 uBkS[3]; varying vec3 vBkR; varying vec3 vBkL; varying vec3 vBkS; varying vec3 vBkUv;\n' +
+    sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+{ vec4 b0 = aBk0 * aBk0, b1 = aBk1 * aBk1, b2 = aBk2 * aBk2; vBkR = mix(b2.ggg, b0.rgb, uBkDay) * uBkR; vBkS = uBkS[0] * b0.a + uBkS[1] * b2.b + uBkS[2] * b2.a;
+  vBkL = uBkL[0] * b1.r + uBkL[1] * b1.g + uBkL[2] * b1.b + uBkL[3] * b1.a + uBkL[4] * b2.r; vBkUv = vec3(max(uv2b, vec2(0.0)), uv2b.x < -0.5 ? 0.0 : 1.0); }`);
+  let fs = GLSL_BK + sh.fragmentShader; const C = THREE.ShaderChunk;
+  // the lamps: on matt surfaces the light is skipped, on glossy ones it runs for its highlight and its diffuse part is dropped
+  let lb = C.lights_fragment_begin, i = lb.indexOf('getPointDirectLightIrradiance'), j = lb.indexOf('if ( directLight.visible )', i);
+  if (i > 0 && j > 0) { const e = lb.indexOf(';', j) + 1, call = lb.slice(j, e);
+    lb = lb.slice(0, j) + (gloss ? '{ vec3 bkD = reflectedLight.directDiffuse; ' + call + ' if ( uBkPL[ i ] > 0.5 ) reflectedLight.directDiffuse = bkD; }' : 'if ( uBkPL[ i ] < 0.5 ) { ' + call + ' }') + lb.slice(e); }
+  fs = fs.replace('#include <lights_fragment_begin>', lb);
+  const LIGHT = `
+{ vec3 wnS = inverseTransformDirection(geometry.normal, viewMatrix); vec3 bR = vBkR, bL = vBkL, bS = vBkS;` + (tex ? `
+  { vec2 q = vBkUv.xy; float w = step(0.5, vBkUv.z); vec3 a = texture2D(tBk0, q).rgb, tL = vec3(0.0), tS = vec3(0.0); a *= a * uBkR;
+    if (uBkOn.x > 0.0) { vec3 c = texture2D(tBk1, q).rgb; c *= c; tS = uBkS[0] * c.r + uBkS[1] * c.g + uBkS[2] * c.b; }
+    if (uBkOn.y > 0.0) { vec3 c = texture2D(tBk2, q).rgb; c *= c; tL = uBkL[0] * c.r + uBkL[1] * c.g + uBkL[2] * c.b; }
+    if (uBkOn.y > 3.0 || uBkDay < 1.0) { vec3 d = texture2D(tBk3, q).rgb; d *= d; tL += uBkL[3] * d.r + uBkL[4] * d.g; a = mix(d.bbb * uBkR, a, uBkDay); }
+    bR = mix(bR, a, w); bL = mix(bL, tL, w); bS = mix(bS, tS, w); }` : '') + `
+  // the weave and the grain under lamplight: the baked light knows the surface, not its normal map, so lean it by how much more the bump faces the lamps
+  if (uBkOn.y > 0.0) { vec3 ng = inverseTransformDirection(normalize(vNormal), viewMatrix), La = vec3(0.0); ng *= dot(ng, wnS) < 0.0 ? -1.0 : 1.0;
+    for (int i = 0; i < 6; i++) { vec3 d = uBkP[i].xyz - vWPos; float l = length(d) + 0.05; La += d / l * (uBkL[i].r + uBkL[i].g + uBkL[i].b) * max(1.0 - l / uBkP[i].w, 0.0); }
+    float l = length(La); if (l > 1e-6) bL *= clamp(1.0 + 1.25 * dot(wnS - ng, La / l), 0.35, 1.9); }
+  float so = clamp(dot(bR, vec3(0.34)), 0.12, 1.15);
+  irradiance *= bR; iblIrradiance *= bR; radiance *= mix(1.0, so, 0.75);
+  { float covL = wnS.y < -0.2 && vWPos.y < siteS.a * 8.0 + 0.3 ? inSite * siteS.g : covK;   // the place's own warm fill under its roofs, now shaped by what reaches each point
+    irradiance += uBounce * covL * (0.55 + 0.45 * max(-wnS.y, 0.0)) * 3.14159265 * min(bR / mix(1.0, uCoverAmb, covL), vec3(2.0)); }
+  irradiance += (bL + bS) * 3.14159265;
+  if (dot(uLightOn, vec4(1.0)) > 0.0) { vec4 lp = texture2D(uLightMap, clamp(sUV, 0.0, 1.0)); vec4 pw = lp * uLightOn * inSite * (1.0 - smoothstep(0.8, 3.6, hab)); irradiance += uPoolCol * 1.1 * (pw.r * uPT0 + pw.g * uPT1 + pw.b * uPT2 + pw.a * uPT3); } }
+`;
+  if (fs.indexOf(PATCH_LIGHT) >= 0) fs = fs.replace(PATCH_LIGHT, () => LIGHT); else BAKE.log.push('no light hook in a material');
+  if (fs.indexOf(GLSL_ROOMS) >= 0) fs = fs.replace(GLSL_ROOMS, () => '\n');
+  sh.fragmentShader = fs;
+}
+// three's point lights in the order the shader sees them (scene.traverseVisible), matched to the baked lamps by their key
+function bakeLights() { const D = BAKE.D, L = []; scene.traverseVisible(o => { if (o.isPointLight && o.layers.test(camera.layers)) L.push(o); });
+  D.lamps.forEach(b => { const P = PLIGHTS.find(p => p.k === b.k); b.L = P ? P.L : null; });
+  BAKE.U.uBkPL.value = L.map(o => D.lamps.some(b => b.L === o) ? 1 : 0).concat(new Array(16).fill(0)).slice(0, 16); }
+const _bkV = new THREE.Vector3();
+function bakeTick() {
+  const D = BAKE.D, U = BAKE.U; if (!D) return; if ((BAKE.frame++ % 120) === 0) bakeLights();
+  const on = !window.__bkOff && D.wait === 0; if (BAKE.on !== on) { BAKE.on = on; for (const o of BAKE.meshes) { const w = on ? o.userData.bkMat : o.userData.bkSrc; if (o.material === o.userData.bkMat || o.material === o.userData.bkSrc) o.material = w; } }
+  let nl = 0, ns = 0; const kl = window.__bkL === undefined ? 1 : window.__bkL, ks = window.__bkS === undefined ? 1 : window.__bkS;
+  for (let i = 0; i < 6; i++) { const b = D.lamps[i], v = U.uBkL.value[i], L = b && b.L; if (!L || L.intensity <= 0) { v.set(0, 0, 0); continue; }
+    const f = L.intensity * b.s * kl; v.set(L.color.r * f * b.t[0], L.color.g * f * b.t[1], L.color.b * f * b.t[2]); nl++; L.getWorldPosition(_bkV); U.uBkP.value[i].set(_bkV.x, _bkV.y, _bkV.z, L.distance || 10); }
+  // the sun's bounce: each baked direction counts by how near the sun is to it (all gone 34 degrees away), never more than one in all
+  const sd = SHU.uSunDir.value, si = sunLight.visible && ENV.el > -1 ? sunLight.intensity : 0; let sum = 0; const w = D.suns.map(s => { const c = clamp(sd.x * s.d[0] + sd.y * s.d[1] + sd.z * s.d[2], -1, 1), a = Math.max(0, 1 - Math.acos(c) / (s.w || 0.6)); sum += a; return a; });
+  for (let i = 0; i < 3; i++) { const s = D.suns[i], v = U.uBkS.value[i], a = s ? w[i] / Math.max(1, sum) : 0; if (!a || si <= 0) { v.set(0, 0, 0); continue; } const f = si * a * s.s * ks; v.set(sunLight.color.r * f * s.t[0], sunLight.color.g * f * s.t[1], sunLight.color.b * f * s.t[2]); ns++; }
+  U.uBkOn.value.set(ns, nl > 0 && D.lamps.slice(3).some(b => b.L && b.L.intensity > 0) ? 4 : nl ? 1 : 0); U.uBkDay.value = ROOMS.on ? ROOMS.dayW : 1;   // y: 1 = lamps on, 4 = one of the last two among them
+}
+// the switch: remembered; both kinds of material are kept, so it changes at once (the second one compiles when it first shows)
+function bakeSwitch(on) { try { localStorage.setItem('places-bake', on ? 'new' : 'old'); } catch (e) { } window.__bake = on ? 1 : 0;
+  if (BAKE.live) { window.__bkOff = on ? 0 : 1; bakeUI(); return; } BAKE.want = on; if (XR.on && typeof placeSwap === 'function') placeSwap(LOC.id); else location.reload(); }
+function bakeUI() {
+  const has = typeof PLACE_EXTRAS !== 'undefined' && LOC && PLACE_EXTRAS[LOC.id] && PLACE_EXTRAS[LOC.id].bake, sh = document.getElementById('sheetTime'); let d = document.getElementById('bkChips');
+  if (!has || !sh) { if (d) { d.previousSibling.remove(); d.remove(); } return; } const on = BAKE.want && !window.__bkOff;
+  if (!d) { const h = document.createElement('h3'); h.textContent = 'Light'; d = document.createElement('div'); d.className = 'chips'; d.id = 'bkChips'; d.innerHTML = '<button data-b="1">New, baked</button><button data-b="0">As before</button>'; sh.appendChild(h); sh.appendChild(d); }
+  d.querySelectorAll('[data-b]').forEach(b => { b.classList.toggle('on', (b.dataset.b === '1') === on); b.onclick = () => bakeSwitch(b.dataset.b === '1'); });
 }

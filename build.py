@@ -10,8 +10,11 @@ DRAFTS = ['bangkok', 'portocervo', 'madrid']
 GROUP = {'paraty': 'sea', 'capri': 'sea', 'santorini': 'sea', 'portocervo': 'sea', 'lyngen': 'winter', 'country': 'winter', 'orient': 'winter',
          'paris': 'city', 'lisbon': 'city', 'exeter': 'city', 'bangkok': 'city', 'library': 'grand', 'riad': 'grand', 'eiffel': 'grand', 'venice': 'grand', 'zermatt': 'winter', 'maldives': 'sea', 'newyork': 'city', 'aurora': 'sea', 'madrid': 'city', 'trombeta': 'city', 'conservatory': 'grand'}
 PLACES = {'paraty': [19, 34, 35, 59], 'paris': [20, 32, 33], 'orient': [21, 30, 31], 'bangkok': list(range(22, 30)), 'capri': list(range(38, 44)), 'country': list(range(44, 50)) + [60], 'portocervo': list(range(50, 56)), 'lisbon': list(range(56, 59)), 'santorini': list(range(61, 66)), 'exeter': list(range(66, 71)), 'lyngen': list(range(71, 76)), 'library': list(range(76, 81)), 'riad': list(range(81, 86)), 'eiffel': [86, 87, 88, 89, 90], 'venice': [91, 92, 93, 94, 95], 'zermatt': [100, 101, 102, 103, 104], 'maldives': [105, 106, 107, 108, 109], 'newyork': [110, 111, 112, 113, 114, 115], 'aurora': [116, 117, 118, 119], 'madrid': [120, 121, 122, 123, 124, 125, 134], 'trombeta': [126, 127, 128, 129], 'conservatory': [130, 131]}
-# R9 round 5: extra bundles a place loads only on request (the baked-light maps, fetched with ?bake=1; see 18_bake.js)
-EXTRAS = {'eiffel': {'bake': [135], 'models': [136]}}
+# Extra bundles beside a place's own file: 'bake' = its baked light (tools/bake2, 18_bake.js), 'models' = replacement furniture (18_models.js).
+# Every src/<N>_<id>_bake_data.js listed in tools/bake2/numbers.json is picked up by itself.
+EXTRAS = {'eiffel': {'models': [136]}}
+for k, n in json.load(open('tools/bake2/numbers.json')).items():
+    if glob.glob(f'src/{n}_*.js'): EXTRAS.setdefault(k, {})['bake'] = [n]
 os.makedirs('dist', exist_ok=True); shutil.rmtree('dist/places', ignore_errors=True); os.makedirs('dist/places')
 for f in glob.glob('dist/thumbs*'): shutil.rmtree(f) if os.path.isdir(f) else os.remove(f)
 ui = open('src/00_ui.html', encoding='utf-8').read(); assert ui.count('/*__APP__*/') == 1
@@ -88,7 +91,7 @@ reg = ('<script>/* offline app (v58) */ if (\'serviceWorker\' in navigator && wi
        '  addEventListener(\'load\', () => navigator.serviceWorker.register(\'sw.js\').catch(() => { })); }</script>\n</body>')
 app = page.replace(CDN3, '<script src="three.min.js"></script>').replace('</head>', head).replace('</body>', reg)
 open('dist/index.html', 'w', encoding='utf-8').write(app)
-cache = ['./', 'three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', tf] + sorted(files.values())
+cache = ['./', 'three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', tf] + sorted(files.values()) + sorted(f for d in xfiles.values() for f in d.values())
 hv = hashlib.sha1()
 for f in ['index.html'] + cache[1:]: hv.update(f.encode()); hv.update(open('dist/' + f, 'rb').read())
 ver = hv.hexdigest()[:10]
