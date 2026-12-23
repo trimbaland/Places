@@ -34,7 +34,7 @@ if len(up) and not PROF.get('nosun'):
     if len(suns) > 1: g_ = max(np.arccos(np.clip(np.dot(suns[i]['d'], suns[i + 1]['d']), -1, 1)) for i in range(len(suns) - 1)); WS = float(np.clip(g_ * 1.02, .3, .95))
     else: WS = .6
 nl, ns = len(lamps), len(suns); cnt = np.array([min(24, len(l['at'])) for l in lamps] or [0], np.int32); at = F([p for l in lamps for p in l['at'][:24]] or [[0, 0, 0]]); rng = F([l['d'] for l in lamps] or [0]); rad = F([PROF.get('bulb', .07)] * max(nl, 1)); sd = F([s['d'] for s in suns] or [[0, 1, 0]])
-C.lights(nl, ptr(cnt), ptr(at), ptr(rng), ptr(rad), ns, ptr(sd), fl(PROF.get('ground', .22)), fl(1)); log('lamps', [(l['k'], len(l['at'])) for l in lamps], 'suns', [s['h'] for s in suns])
+C.clearance(fl(PROF.get('clear', .14))); C.lights(nl, ptr(cnt), ptr(at), ptr(rng), ptr(rad), ns, ptr(sd), fl(PROF.get('ground', .22)), fl(1)); log('lamps', [(l['k'], len(l['at'])) for l in lamps], 'suns', [s['h'] for s in suns])
 NC = C.cells(len(mainE), ptr(F(mainE)), fl(PROF.get('cell', .25)), fl(J['near'] + 5), 8, 32 if FAST else 72, 4); log('cache', NC, 'cells')
 def gather(P, N, ds, rays, lr, seed=1):
     n = len(P); oT = np.zeros((n, 3), np.float32); oA = np.zeros(n, np.float32); oL = np.zeros((n, max(nl, 1)), np.float32); oU = oL.copy(); oI = oL.copy(); oS = np.zeros((n, max(ns, 1), 3), np.float32); oB = np.zeros(n, np.float32); oD = np.zeros(n, np.float32)
@@ -176,10 +176,12 @@ gam, gao = PROF.get('gamma', .62), PROF.get('gammaOut', .85); Tl = np.maximum(T 
 for z in range(-1, int(Eg['rmN'])):
     m = zone == z
     if not m.any(): continue
-    chro = T[m] / Tl[m][:, None]; mc = (chro * wt[m][:, None]).sum(0) / max(wt[m].sum(), 1e-9); mc = np.where(mc > 0, mc, 1); cr = np.clip(chro / mc, .5, 2) ** PROF.get('bleed', .8)
+    chro = T[m] / Tl[m][:, None]; w3 = wt[m] * np.minimum(Tl[m], .3); mc = (chro * w3[:, None]).sum(0) / max(w3.sum(), 1e-9); mc = np.where(mc > 0, mc, 1); mc = mc / (mc @ lum)
+    # a room without daylight still has the level the place gave it: a little even light from everywhere, shaped by how enclosed each point is (and stray light through a crack stays stray)
+    kA = PROF.get('fill', .05) if z < 0 else .25 * float(np.median(Tl[m])) / max(float(np.median(A_[m])), .02); T[m] = T[m] + kA * A_[m][:, None] * mc; Tl[m] = np.maximum(T[m] @ lum, 1e-5); chro = T[m] / Tl[m][:, None]; cr = np.clip(chro / mc, .5, 2) ** PROF.get('bleed', .8)
     if z < 0:   # outside, and anywhere the place describes no room: shaped by the open sky each point sees, at the level the engine has there now, taken over a couple of metres (so no seams)
         u = (1 + aN[m][:, 1]) / 2; x = (Tl[m] / (u + .22 * (1 - u))) ** gao; a = np.clip(A_[m], .03, 1) ** gao; x = np.clip(x, .02, 1.7)
-        x *= np.exp(np.clip(local(np.log(f[m]) - np.log(x), m), np.log(.7), np.log(9))); a *= np.exp(np.clip(local(np.log(f2[m]) - np.log(a), m), np.log(.7), np.log(4))); lohi = (.05, 2.2); gl = (.9, 1.12)
+        x *= np.exp(np.clip(local(np.log(f[m]) - np.log(x), m), np.log(.7), np.log(20))); a *= np.exp(np.clip(local(np.log(f2[m]) - np.log(a), m), np.log(.7), np.log(4))); lohi = (.05, 2.2); gl = (.9, 1.12)
     else:
         w = np.maximum(aN[m] @ LB.T, 0) ** 2 + 1e-6; w /= w.sum(1, keepdims=True); W_ = w * wt[m][:, None]; tk = np.exp((W_ * np.log(Tl[m])[:, None]).sum(0) / np.maximum(W_.sum(0), 1e-9)); tk = np.where(W_.sum(0) > 1e-6, tk, np.median(Tl[m])); x = (Tl[m] / np.exp(w @ np.log(tk))) ** gam; a = (np.maximum(A_[m], .02) / wm(np.maximum(A_, .02), m)) ** PROF.get('gammaNight', 1.15); lohi = (min(.14, Eg['dl'][2] * .4), max(Eg['dl'][3], 1.25) * 1.12); gl = (.12, 1.7)
     x = np.clip(x, *lohi); g1 = np.clip(np.exp(wm(np.log(f), m) - (np.log(x) * wt[m]).sum() / max(wt[m].sum(), 1e-9)), *gl); g2 = np.clip(np.exp(wm(np.log(f2), m) - (np.log(np.maximum(a, .02)) * wt[m]).sum() / max(wt[m].sum(), 1e-9)), *gl)

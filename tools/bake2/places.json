@@ -23,6 +23,10 @@
   "coarse": "lbGloss|lbPaint"
  },
  "conservatory": {
-  "not": "lawn|lamppost"
+  "not": "lawn|lamppost",
+  "clear": 0.42
+ },
+ "trombeta": {
+  "clear": 0.42
  }
 }
