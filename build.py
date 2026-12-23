@@ -96,7 +96,7 @@ reg = ('<script>/* offline app (v58) */ if (\'serviceWorker\' in navigator && wi
        '  addEventListener(\'load\', () => navigator.serviceWorker.register(\'sw.js\').catch(() => { })); }</script>\n</body>')
 app = page.replace(CDN3, '<script src="three.min.js"></script>').replace('</head>', head).replace('</body>', reg)
 open('dist/index.html', 'w', encoding='utf-8').write(app)
-cache = ['./', 'three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', tf] + sorted(files.values()) + sorted(f for d in xfiles.values() for f in d.values())
+cache = ['./', 'three.min.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', tf] + sorted(files.values()) + sorted({f for d in xfiles.values() for f in d.values()})   # a set: a shared bundle listed twice makes cache.addAll refuse the whole list
 hv = hashlib.sha1()
 for f in ['index.html'] + cache[1:]: hv.update(f.encode()); hv.update(open('dist/' + f, 'rb').read())
 ver = hv.hexdigest()[:10]
