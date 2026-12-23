@@ -111,7 +111,7 @@ function tbMats() {
 // by position and culls them by bounds, so a room's walls no longer get shaded behind another room's (all-at-the-origin
 // merged meshes were drawn in arbitrary order: the sauna paid for the hall behind its pine). Headset budget.
 function tbFlush(name) { const ms = SB.build(scene, name), c = new THREE.Vector3();
-  for (const m of ms) { const g = m.geometry; g.computeBoundingBox(); g.boundingBox.getCenter(c); g.translate(-c.x, -c.y, -c.z); m.position.copy(c); m.updateMatrixWorld(); g.computeBoundingSphere(); g.computeBoundingBox(); } }
+  for (const m of ms) { const g = m.geometry; g.computeBoundingBox(); g.boundingBox.getCenter(c); g.translate(-c.x, -c.y, -c.z); m.position.copy(c); m.updateMatrixWorld(); g.computeBoundingSphere(); g.computeBoundingBox(); m.name += '@' + name; m.userData.bkCtr = c.clone(); } }
 function tbBox(x0, x1, y0, y1, z0, z1, mat, B) { (B || SB).add(boxG(Math.max(x1 - x0, 1e-3), Math.max(y1 - y0, 1e-3), Math.max(z1 - z0, 1e-3)), MATS[mat] || mat, mtx((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), { uvOff: [0, 0] }); }
 function tbRB(x, y, z, w, h, d, r, mat, ry, rx) { const g = roUVg(roundBoxG(w, h, d, r, 2)); SB.add(g, MATS[mat] || mat, mtx(x, y, z, rx || 0, ry || 0, 0), { uvOff: [0, 0] }); }
 function roUVg(g) { const p = g.attributes.position, n = g.attributes.normal, uv = g.attributes.uv;

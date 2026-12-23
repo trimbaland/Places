@@ -1,4 +1,5 @@
 (PROF) => {
+  scene.traverse(o => { if (o.userData.bkCtr) bakeHome(o); });
   scene.updateMatrixWorld(true); const V3 = THREE.Vector3;
   // ---- where you can be: every viewpoint and seat, plus points spread over the walkable floor near them ----
   const eyes = []; const add = p => eyes.push([p.x, p.y, p.z]);

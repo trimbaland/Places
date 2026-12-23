@@ -78,6 +78,7 @@ function bakeAttach() {
     uBkL: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector3()) }, uBkS: { value: [0, 1, 2].map(() => new THREE.Vector3()) }, uBkP: { value: [0, 1, 2, 3, 4, 5].map(() => new THREE.Vector4(0, 0, 0, 1)) } };
   BAKE.D = D; D.wait = 0; D.maps.forEach((url, i) => { if (url) U['tBk' + i].value = bakeTex(url, D); });
   let bad = 0, tri = 0;
+  const homes = []; scene.traverse(o => { if (o.userData.bkCtr) homes.push(o); }); for (const o of homes) bakeHome(o);
   for (const R of D.receivers) { const o = scene.getObjectByName(R.name), why = !o ? 'is missing' : !bakeCan(o) ? 'has another material' : bakeFits(o, R);
     if (why) { bad++; BAKE.log.push(R.name + ' ' + why); continue; }
     const codes = new Uint16Array(R.nt); { const rl = new Uint32Array(D.bin, R.codes[0], R.codes[1] * 2); let t = 0; for (let i = 0; i < rl.length; i += 2) { codes.fill(rl[i], t, t + rl[i + 1]); t += rl[i + 1]; } }
@@ -87,11 +88,14 @@ function bakeAttach() {
     for (let k = 0; k < 3; k++) if (R.v[k] >= 0) g.setAttribute('aBk' + k, new THREE.BufferAttribute(new Uint8Array(D.bin, R.v[k], n * 4), 4, true));
     const old = o.geometry; o.userData.bkGeo = old; o.geometry = g; g.computeBoundingSphere(); g.computeBoundingBox(); tri += g.index.count / 3;
     const src = o.material, m = bakeMat(src, !!R.charts[1]); o.material = m; o.userData.bkSrc = src; o.userData.bkMat = m; BAKE.meshes.push(o); }
+  for (const o of homes) { bakeHome(o, true); if (o.userData.bkGeo && o.userData.bkGeo !== o.geometry) { const c = o.userData.bkCtr; o.userData.bkGeo.translate(-c.x, -c.y, -c.z); } }
   BAKE.live = BAKE.meshes.length > 0;
   BAKE.status = (BAKE.live ? 'on: ' : 'fallback: ') + BAKE.meshes.length + ' surfaces, ' + Math.round(tri) + ' triangles' + (bad ? ', ' + bad + ' keep the engine\'s light' : '') + ' (' + D.ver + ')';
   console.info('[bake] ' + BAKE.status); if (bad) console.info('[bake] ' + BAKE.log.slice(-bad).join('; '));
   return BAKE.live;
 }
+// a batch moved to its own centre (Trombeta sorts and culls room by room) goes back to world coordinates while its light is fitted
+function bakeHome(o, back) { const c = o.userData.bkCtr; if (!c) return; const k = back ? -1 : 1, g = o.geometry; g.translate(k * c.x, k * c.y, k * c.z); if (back) o.position.copy(c); else o.position.set(0, 0, 0); o.updateMatrixWorld(true); g.computeBoundingSphere(); g.computeBoundingBox(); }
 function bakeTex(url, D) { const t = new THREE.Texture(); t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.encoding = THREE.LinearEncoding; t.format = THREE.RGBFormat; D.wait++;
   const im = new Image(); im.onload = () => { t.image = im; t.needsUpdate = true; if (renderer && renderer.initTexture) renderer.initTexture(t); D.wait--; }; im.onerror = () => BAKE.log.push('a light map did not decode'); im.src = url; return t; }
 // a material that inherits everything from the place's own (colour, maps, live changes) and adds the baked light

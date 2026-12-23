@@ -20,5 +20,8 @@
  },
  "library": {
   "coarse": "lbGloss|lbPaint"
+ },
+ "conservatory": {
+  "not": "lawn|lamppost"
  }
 }
