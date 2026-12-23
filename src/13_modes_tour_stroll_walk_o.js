@@ -429,6 +429,6 @@ function sitDown() {
   if (st.spot) goSpot(st.spot, true); else sitAt(st.pose());
   ENV.sunset = null; ENV.rate = 0; ENV.sunMode = null;
   const tp = Object.assign({ morning: LOC.morningHour || 7.5, afternoon: LOC.startHour, golden: SUNSET_H - 0.7, dusk: SUNSET_H + 0.35, night: 22.0 }, LOC.timeMap || {})[TIME_CHOICE]; if (tp !== undefined) ENV.hour = tp;
-  uiTime(); uiPanel(); toast('Take your time. Walk to stand up.');
+  uiTime(); uiPanel(); if (TIME_CHOICE === 'nye' && nyeStart({ stay: true })) return; toast('Take your time. Walk to stand up.');
 }
 

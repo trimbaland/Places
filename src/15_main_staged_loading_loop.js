@@ -14,7 +14,7 @@ function shadowFollow() {
   if (sc.right !== R) { sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 1; sc.far = 300; sc.updateProjectionMatrix(); }
   const base = orb ? ORB.target : camera.position, tx = 2 * R / sunLight.shadow.mapSize.x;
   if (orb) { camera.getWorldDirection(_fw); _fw.y = 0; if (_fw.lengthSq() < 1e-4) _fw.set(0, 0, -1); _fw.normalize(); } else _fw.set(0, 0, 0);
-  const ld = ENV.el > -2.5 ? SHU.uSunDir.value : SHU.uMoonDir.value; _sc.set(base.x + _fw.x * R * 0.45, 2, base.z + _fw.z * R * 0.45);
+  const ld = NYE.aim ? NYE.aim : ENV.el > -2.5 ? SHU.uSunDir.value : SHU.uMoonDir.value; _sc.set(base.x + _fw.x * R * 0.45, 2, base.z + _fw.z * R * 0.45);
   _sz.copy(ld).normalize(); _sx.set(0, 1, 0).cross(_sz);
   if (_sx.lengthSq() > 1e-6) { _sx.normalize(); _sy.copy(_sz).cross(_sx); const a = _sc.dot(_sx), b = _sc.dot(_sy); _sc.addScaledVector(_sx, Math.round(a / tx) * tx - a).addScaledVector(_sy, Math.round(b / tx) * tx - b); }
   sunLight.target.position.copy(_sc); sunLight.position.set(_sc.x + ld.x * 140, _sc.y + ld.y * 140, _sc.z + ld.z * 140); sunLight.target.updateMatrixWorld();
@@ -27,7 +27,7 @@ function frame(now) {
   try { step(dt); } catch (e) { if (!frame.warned) { frame.warned = true; console.warn('frame skipped:', e); } }
 }
 function step(dt) {
-  pollPad(); envUpdate(QA_STATE.freeze ? 0.016 : dt); boatsHammocks(dt); lifeUpdate(); if (LOC.update) LOC.update(dt);
+  pollPad(); envUpdate(QA_STATE.freeze ? 0.016 : dt); boatsHammocks(dt); lifeUpdate(); if (LOC.update) LOC.update(dt); nyeTick(dt);
   if (VR.active) vrUpdate(dt);
   if (XR.on) xrUpdate(dt); else modeUpdate(dt); sndUpdate(dt); shadowFollow();
   skyMesh.position.copy(camera.position);

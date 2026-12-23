@@ -101,7 +101,15 @@ function vnAfterMerge() {
   VN.mir = kitMirror(scene.getObjectByName('static:vnMirror'), [VN.R.x0 + 0.06, 2.12, 3.9], { far: 14, every: 10, res: 320 }); if (VN.mir) VN.mir.update(true);
   hitBox('Santa Maria della Salute', VNG.SAL.x, 30, VNG.SAL.z, 50, 70, 50, 'vnBells'); hitBox('The gondola', 0.6, VN.WL + 0.6, -4.1, 11, 1.5, 1.6, 'vnGondola'); if (VN.clockAt) hitBox('The clock', VN.clockAt[0], VN.clockAt[1], VN.clockAt[2], 0.25, 0.35, 0.25, 'vnClock');
   if (VN.landR) { seaReflAdd(VN.landR, VN.outG, ...['vnStuc', 'vnStone', 'vnAsh', 'vnWood', 'vnRui'].map(n => scene.getObjectByName('static:' + n)).filter(Boolean)); seaReflAll(VN.landR); }
+  vnNewYear();
   VN.ready = true; }
+// New Year's Eve (18_newyear.js): barges in the Giudecca canal, behind the Salute; the domes stand black against it, the Grand Canal takes the colours
+function vnNewYear() {
+  const y = VN.WL + 1, B = [-345, -275, -205, -135, -65, 5];
+  nyeBuild({ c: [-150, -430], ax: [1, 0], W: 185, h: [135, 330], R: 72, eye: [VN.seatB[0], 1.28, VN.seatB[1]], g: B.map(x => [x, y, -410]), txt: { o: [-143, 338, -430], r: 52, ry: 42 },
+    fans: B.map((x, i) => ({ p: [x, y, -405], a: [(i - 2.5) * 0.13, 1, 0.05], w: 0.8, R: 225 })), water: VN.WL, rf: 72, rl: 30, rk: 6, lk: 1.1, spot: 'vn-balcony', view: p => p.z < -0.5 || !!WALK.seat, crowd: [-60, 0, -95], out: (p, r) => VNS.out(p, r), vol: 1,
+    bells: t => { vnBells(t, 12, true); vnAve(t + 6); const c = VNS.c; kitBell(c, VNS.out([200, 20, -90], 90), t + 3, 220, 16, 1.9, 0.03); kitBell(c, VNS.out([-740, 40, -380], 200), t + 5, 131, 12, 2.7, 0.045); }, bells2: t => { vnAve(t); vnBells(t + 1, 8, true); },
+    horns: t => { for (const [d, f, x] of [[0, 110, -300], [2.2, 146.8, -520], [5, 98, -420], [8.5, 130.8, 120]]) nyeHorn(VNS.out([x, VN.WL + 4, -200], 120), t + d, f, 0.05); } }); }
 function vnUpdate(dt) {
   vnBoatsUpdate(dt); if (VN.landR) seaReflStep(VN.landR);
   { const cp = camera.position; if (VN.mir && cp.z > 0.1) VN.mir.update(); }

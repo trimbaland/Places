@@ -567,14 +567,15 @@ function geBands() {
 function geWaterMat() {
   GE.waterU = { uLights: { value: 0 } }; GE.goldW = GE.goldW || { value: 0 };
   const m = new THREE.MeshStandardMaterial({ color: col(0x141c1a), roughness: 0.25, metalness: 0, envMapIntensity: 0.0 }); m.name = 'geWater'; m.dithering = true; m.userData.tile = 1; m.userData.cast = false; m.extensions = { derivatives: true };
-  patchStd(m, { key: 'gewater', noWet: true, fragPars: 'uniform float uTimeX; uniform float uGoldW; uniform float uLightsW;\nfloat wN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453), b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(12.9898, 78.233))) * 43758.5453), c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(12.9898, 78.233))) * 43758.5453), d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(12.9898, 78.233))) * 43758.5453); return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }\n',
-    extraUniforms: { uTimeX: SHU.uTime, uGoldW: GE.goldW, uLightsW: GE.waterU.uLights },
-    afterEmissive: `{ vec3 P = vWPos, V = normalize(P - cameraPosition); float tw = uTimeX; vec2 q = P.xz; float dist = length(P - cameraPosition), fw = clamp(dist / 900.0, 0.0, 1.0);
+  patchStd(m, { key: 'gewater', noWet: true, fragPars: GLSL_NYE + 'uniform float uTimeX; uniform float uGoldW; uniform float uLightsW;\nfloat wN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float a = fract(sin(dot(i, vec2(12.9898, 78.233))) * 43758.5453), b = fract(sin(dot(i + vec2(1.0, 0.0), vec2(12.9898, 78.233))) * 43758.5453), c = fract(sin(dot(i + vec2(0.0, 1.0), vec2(12.9898, 78.233))) * 43758.5453), d = fract(sin(dot(i + vec2(1.0, 1.0), vec2(12.9898, 78.233))) * 43758.5453); return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }\n',
+    extraUniforms: { uTimeX: SHU.uTime, uGoldW: GE.goldW, uLightsW: GE.waterU.uLights, tNye: SHU.tNye, uNyeK: SHU.uNyeK, uNyeM: SHU.uNyeM },
+    afterEmissive: `{ float bankN = 0.0; vec3 P = vWPos, V = normalize(P - cameraPosition); float tw = uTimeX; vec2 q = P.xz; float dist = length(P - cameraPosition), fw = clamp(dist / 900.0, 0.0, 1.0);
       vec2 g = vec2(wN(q * 0.22 + vec2(tw * 0.35, tw * 0.1)) - 0.5, wN(q * 0.19 + vec2(-tw * 0.1, tw * 0.3) + 7.0) - 0.5) * 0.14 + vec2(wN(q * 0.9 + vec2(tw * 0.8, 0.0)) - 0.5, wN(q * 1.1 - vec2(0.0, tw * 0.7) + 3.0) - 0.5) * 0.07 * (1.0 - fw);
       vec3 Nw = normalize(vec3(g.x, 1.0, g.y)), Rr = reflect(V, Nw); float fr = 0.04 + 0.96 * pow(1.0 - max(dot(-V, Nw), 0.0), 5.0);
       float sunF = pow(max(dot(normalize(V.xz), normalize(uSunDir.xz + vec2(1e-4))), 0.0), 3.0); vec3 sky = mix(uHazeCol, uHazeSun, sunF) * 1.1;
       { float den = 0.1503 * Rr.x + 0.9886 * Rr.z; float tb = (-74.0 - 0.1503 * P.x - 0.9886 * (P.z + 251.05)) / min(den, -1e-4); float hb = P.y + tb * Rr.y + 43.4; float bank = step(0.0, tb) * (1.0 - smoothstep(14.0, 26.0, hb + 6.0 * wN(vec2(P.x * 0.04, 0.0))));
-        sky = mix(sky, sky * 0.12 + vec3(0.012, 0.016, 0.012), bank); }
+        sky = mix(sky, sky * 0.12 + vec3(0.012, 0.016, 0.012), bank); bankN = bank; }
+      if (uNyeK > 0.0) totalEmissiveRadiance += nyeRefl(Rr, 0.09, 1.5) * (0.12 + fr) * (1.0 - 0.8 * bankN);
       totalEmissiveRadiance += sky * fr * (0.42 + 0.25 * wN(q * 0.05 + tw * 0.02)) + uSunCol * pow(max(dot(Rr, normalize(uSunDir)), 0.0), 380.0) * 3.0 * smoothstep(-0.02, 0.05, uSunDir.y);
       // the tower's lights mirrored: where the reflected ray meets the plane through the tower (z = -612), inside its silhouette
       if (Rr.z < -0.02) { vec3 H3 = P + Rr * ((-612.0 - P.z) / Rr.z); float hy = H3.y + 36.5, twd = max(2.5, 62.0 - 0.205 * hy) * (1.0 + 0.6 * step(hy, 0.0));

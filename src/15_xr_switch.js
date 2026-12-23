@@ -12,7 +12,7 @@
 // into the new place. Outside the headset, switching still reloads the page.
 const SW = { snap: null, rnd: null, busy: false, switched: false, from: null };
 const SW_KEEP_LETS = new Set(['renderer', 'scene', 'camera', 'sunLight', 'hemi', 'skyMesh', 'skyMat', 'skyScene', 'pmrem', 'envRT', 'GL2', 'MAXANISO', 'LOC', 'LAST']);
-const SW_KEEP_CONSTS = new Set(['XR', 'SKYC', 'SKYB', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_EXTRAS', 'BAKE', 'MODELS', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC']);
+const SW_KEEP_CONSTS = new Set(['XR', 'NYK', 'SKYC', 'SKYB', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_EXTRAS', 'BAKE', 'MODELS', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC']);
 const swPlain = v => v && typeof v === 'object' && (Array.isArray(v) || v instanceof Map || v instanceof Set || Object.getPrototypeOf(v) === Object.prototype);
 function swCopy(v) {   // two levels: the object's own keys, and the contents of any plain array or object directly inside it
   if (Array.isArray(v)) return { t: 'a', ref: v, items: v.slice() };
@@ -84,6 +84,7 @@ function swFreeTargets(v, depth, seen) {   // render targets kept in the old pla
 }
 function swTeardown() {
   const S = SW.snap; if (!S) throw new Error('no engine snapshot');
+  try { nyeStop(true); } catch (e) { }
   try { if (SND.ctx) sndStopAll(); } catch (e) { }
   const keep = new Set([sunLight, sunLight.target, hemi, skyMesh, XR.rig].filter(Boolean)), gone = scene.children.filter(o => !keep.has(o));
   const keepTex = new Set(); for (const k in SHU) { const v = SHU[k].value; if (v && v.isTexture) keepTex.add(v); }
@@ -201,7 +202,9 @@ async function placeSwap(id) {
     if (MODE.cur !== 'walk' && inXR) setMode('walk');
     if (inXR) { xrBuildMarks(); XR.fovFloor = 0; XR.fov = 0.25; xrSetFov(XR.fov);
       const st = LOC.seats && LOC.seats()[0], sp = st && st.spot ? SPOTS.find(q => q.id === st.spot) : null;
-      xrGoSpot(sp || SPOTS[0]); }
+      // v95: the move is left to the next headset frame (as at the start of a session): outside a frame's own callback there may be no head pose, and
+      // the viewer then stayed at the old place's coordinates
+      const to = sp || SPOTS[0]; XR.si = Math.max(0, SPOTS.indexOf(to)); XR.cur = to; XR.pending = { x: to.p[0], z: to.p[1], yaw: yawPitchOf(poseOf(to).q)[0], spot: to }; }
     if (wasOn || (inXR && sndWanted())) { try { if (sndInit()) { SND.on = true; SND.master.gain.setTargetAtTime(sndLevel(), SND.ctx.currentTime, 0.4); } } catch (e) { console.warn('sound', e); } }
     SW.switched = true;
   } catch (e) {

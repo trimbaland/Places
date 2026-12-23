@@ -74,7 +74,7 @@ function geAfterMerge() {
   GE.dayL = new THREE.PointLight(0xf2f2f4, 0, 9, 1.4); GE.dayL.position.set(2.8, 2.3, 1.6); scene.add(GE.dayL); GE.dayB = new THREE.PointLight(0xf2f2f4, 0, 7, 1.4); GE.dayB.position.set(-2.8, 2.3, 1.4); scene.add(GE.dayB);
   GE.mir = kitMirror(scene.getObjectByName('static:geMirrorB'), [-4.75, 1.6, 6.35], { far: 12, every: 10, res: 320 }); if (GE.mir) GE.mir.update(true);
   hitBox('The Eiffel Tower', GE.TWR.x, 120, GE.TWR.z, 140, 300, 140, 'geSparkle'); hitBox('TV', -5.38, 1.78, 6.35, 0.1, 0.45, 0.75, 'geTv'); if (GE.fire) hitBox('The fire', 0.2, 0.4, 2.35, 0.4, 0.8, 1.1, 'geFire');
-  GE.flameM = scene.getObjectByName('static:geFlame'); geBoats(); GE.ready = true; }
+  GE.flameM = scene.getObjectByName('static:geFlame'); geBoats(); geNewYear(); GE.ready = true; }
 function geBoats() {
   GE.boats = []; const M = MATS; if (!M.geBoatC) return;
   const hullM = stdMat('geHull', { color: 0xeeeeea, roughness: 0.4, tile: 1, envMapIntensity: 0.1 }, { noWet: true, key: 'geo' }), topM = stdMat('geBoatTop', { color: 0x2a3438, roughness: 0.15, tile: 1, envMapIntensity: 0.2, emissive: col(0xffd8a0), emissiveIntensity: 0 }, { noWet: true, key: 'geo' }); GE.boatTop = topM;
@@ -180,6 +180,15 @@ function geUI() {
 function geSetTD(m) { GE.tdMode = m; try { localStorage.setItem('ge-td', m); } catch (e) { } geTDChips(); if (typeof xrPanelDirty === 'function') xrPanelDirty();
   toast(m === 'on' ? 'Turn-down: the lamps low, candles lit, the bed turned down' : m === 'off' ? 'The lights up for the evening' : 'Turn-down after dark'); }
 function geTDChips() { document.querySelectorAll('[data-td]').forEach(b => b.classList.toggle('on', b.dataset.td === (GE.tdMode || 'auto'))); }
+// ---------- New Year's Eve (18_newyear.js): the tower throws comets from its floors, shells go up behind it from the Champ de Mars ----------
+function geNewYear() {
+  const T = GE.TWR, y = h => T.y + h, F = (x, h, ax, ay, w, R) => ({ p: [T.x + x, y(h), T.z + 4], a: [ax, ay, 0.05], w, R });
+  nyeBuild({ c: [0, -690], ax: [1, 0], W: 265, h: [130, 385], R: 100, eye: [7.35, 1.1, -1.55], g: [-270, -180, -90, 0, 90, 180, 270].map(x => [x, y(0), -665]), txt: { o: [T.x, y(330) + 78, T.z - 20], r: 88, ry: 66 },
+    fans: [F(-150, 2, -0.35, 1, 0.9, 190), F(-34, 57, -0.95, 0.55, 0.8, 150), F(-19, 116, -0.8, 0.75, 0.8, 140), F(0, 300, 0, 1, 2.2, 120), F(19, 116, 0.8, 0.75, 0.8, 140), F(34, 57, 0.95, 0.55, 0.8, 150), F(150, 2, 0.35, 1, 0.9, 190)],
+    water: GE.WY, rf: 64, rl: 24, rk: 2.6, lk: 1, spot: 'ge-terrace', view: p => p.z < -0.3 || p.x > GE.L.x1 || !!WALK.seat && p.z < 7, crowd: [-60, -20, -300], out: (p, r) => GES.out(p, r), vol: 1,
+    start: () => { GE.sparkT = 260; }, stop: () => { GE.sparkT = Math.min(GE.sparkT, 4); },
+    bells: t => { geBell(t, 12); const c = GES.c; kitBell(c, GES.out([340, 10, -120], 90), t + 1.1, 262, 12, 2.1, 0.03); kitBell(c, GES.out([-120, 0, -420], 90), t + 6, 147, 14, 2.9, 0.035); }, bells2: t => kitBell(GES.c, GES.out([-120, 0, -420], 90), t, 147, 10, 2.9, 0.03),
+    horns: t => { for (const d of [0, 2.9, 4.4, 8.2]) geHorn(t + d); } }); }
 defineLoc({
   id: 'eiffel', name: 'La Suite Gustave Eiffel', short: 'Shangri-La Paris, a May evening, the tower across the Seine', brand: 'Shangri-La Paris', title: 'La Suite Gustave Eiffel · Shangri-La Paris',
   blurb: 'The signature suite on the sixth floor of Prince Roland Bonaparte\'s palace: ecru, gold and white, marquetry with crystal handles, a marble bathroom, and a wraparound terrace where the Eiffel Tower stands across the Seine. Watch a late-May sunset, the tower turning amber, and the sparkle on the hour.',

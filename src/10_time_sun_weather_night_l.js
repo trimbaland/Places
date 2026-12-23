@@ -177,6 +177,7 @@ function envUpdate(dt) {
   if (LOC.envPost) LOC.envPost(el, sd, dt);
   { const tv = window.__tone || 2; if (tv > 1) SHU.uGrOn.value = SHU.uGrOn.value > 0.5 ? tv : -tv; }
   if (tdn > 0) renderer.toneMappingExposure *= lerp(1, 0.86, tdn);   // after envPost, which may set the exposure itself
+  nyeLight();   // v95: the fireworks' flashes (18_newyear.js)
   updateEnvMap(false);
 }
 function lightning() { ENV.flash = 1.2; ENV.flashT = 0.12 + Math.random() * 0.1; soundThunder(1.5 + Math.random() * 5, 0.6 + Math.random() * 0.4); }

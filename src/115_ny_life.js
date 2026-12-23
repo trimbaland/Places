@@ -99,7 +99,20 @@ function nyAfterMerge() {
   for (const p of NY.lant || []) halo(p[0], p[1], p[2], 0.4, [1, 0.7, 0.4], 2);
   // the vanity's mirrors reflect a capture taken from their own face (refreshed only while you're in the bathroom)
   NY.mir = kitMirror(scene.getObjectByName('static:nyMirrorB'), [-15.9, 1.85, 4.3], { far: 12, every: 10, res: 320 }); if (NY.mir) NY.mir.update(true);
+  nyNewYear();
   NY.ready = true; }
+// New Year's Eve (18_newyear.js): shells over the rooftops behind the Empire State Building, which flashes with them; the ball comes down its pole in Times Square
+function nyNewYear() {
+  const E = nyLL(40.74844, -73.98566), rf = [[-470, -170], [-330, -130], [-90, -150], [60, -160], [200, -130], [350, -170]], EY = NY.GY + 320;
+  nyeBuild({ c: [E[0] + 70, -1240], ax: [1, 0], W: 340, h: [60, 420], R: 148, eye: [NY.seatT[0], 1.14, NY.seatT[1]], g: rf.map(([x, y]) => [x, y, -1210]), txt: { o: [E[0] + 6, 385, E[1]], r: 125, ry: 92 },
+    fans: [{ p: [rf[0][0], rf[0][1], -1200], a: [-0.3, 1, 0], w: 0.9, R: 270 }, { p: [E[0] - 26, EY - 62, E[1]], a: [-0.9, 0.6, 0], w: 0.8, R: 170 }, { p: [E[0], EY + 60, E[1]], a: [0, 1, 0], w: 2, R: 130 }, { p: [E[0] + 26, EY - 62, E[1]], a: [0.9, 0.6, 0], w: 0.8, R: 170 }, { p: [rf[3][0], rf[3][1], -1200], a: [0, 1, 0], w: 0.9, R: 270 }, { p: [rf[5][0], rf[5][1], -1200], a: [0.3, 1, 0], w: 0.9, R: 270 }],
+    lk: 0.6, ownGlow: true, spot: 'ny-terrace', view: p => p.z < -0.3 || p.x > 0.3 || !!WALK.seat && p.x > -10, crowd: [250, -60, -280], out: (p, r) => NYS.out(p, r), vol: 1, amb: [0.045, 0.04, 0.042],
+    // the ball: a glittering point that slides down for twenty seconds and lands on midnight
+    extra: Ev => { const [x, y, z] = NY.ball || [321, -162, -360]; for (let t = -20; t < 3; t += 0.45) { const p = [x, y + 23 * clamp(-t / 20, 0, 1), z]; Ev.push({ t, k: 3, o: p, g: p, R: t < 0 ? 3 : 9, A: t < 0 ? [0.8, 0.9, 1] : [1, 0.8, 0.5], B: [1, 1, 1], life: 0.75, gr: 1, tr: 0.05, rise: 0.01, w: 0, ax: [0, 1, 0], fl: t < 0 ? 0.55 : 1.1, snd: 0, ball: true }); } },
+    frame: (t, F) => { const C = NY.cityU.uSkyZ.value; C.r += F[0] * 0.03; C.g += F[1] * 0.03; C.b += F[2] * 0.03;
+      const P = [[1, 0.1, 0.08], [0.15, 0.3, 1], [1, 0.62, 0.2], [0.6, 0.2, 1], [0.1, 0.9, 0.5], [1, 0.9, 0.8]], b = t < 0 ? 5 : Math.floor(t / 0.8) % 6, k = t < 0 ? 0.5 + 0.5 * (1 - ((t + 20) % 1)) : 0.75 + 0.5 * (1 - ((t / 0.8) % 1)); NY.esbU.c1.value.setRGB(...P[b]); NY.esbU.c2.value.setRGB(...P[(b + (t > 113 ? 2 : 0)) % 6]); NY.esbU.k.value *= 1.15 * k; },
+    bells: t => { const [x, z] = nyG(150, 1255); kitBell(NYS.c, NYS.out([x, NY.GY + 80, z], 90), t, 233, 12, 2.4, 0.9); }, horns: t => { for (const d of [0, 1.7, 3.8, 7]) nyFerryHorn(t + d); for (let k = 0; k < 22; k++) nyHonk(t + Math.random() * 14); },
+    songT: 8, song: t => { const [x, z] = nyG(615, 860); nyeAuld(NYS.out([x * 0.3, -20, z * 0.3], 60), t, 0.11); } }); }
 function nyUpdate(dt) {
   if (NY.fire) NY.fire.update(dt); if (NY.bowl) NY.bowl.update(dt); nyTrafficUpdate(dt); nyBoatsUpdate(dt); nyBeaconsUpdate(); nyPlanesUpdate();
   // an ambulance or a fire engine now and then, its siren on the same path when the sound is on
