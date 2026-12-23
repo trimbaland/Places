@@ -300,7 +300,7 @@ function grIwan() {
   grLFlat(0, -I.a, I.a, d1 - 0.02, I.d1, 0.0005, 1, M.grFloor);
   // the ceiling: four painted panels in a cedar frame, a band of carved muqarnas below
   { const y = I.h, a0 = -I.a, a1 = I.a, dd0 = d1, dd1 = I.d1; grCoffers(0, a0, a1, dd0, dd1, y, 2, 2, B);
-    for (const [aa0, aa1, ddd0, ddd1, rot] of [[a0, a1, dd1 - 0.01, dd1 - 0.01, 0], [a0, a1, dd0 + 0.31, dd0 + 0.31, PI]]) { const L = aa1 - aa0, g = new THREE.PlaneGeometry(L, 0.3), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * L / 0.42); B.add(g, M.grCap, grM(0).multiply(mtx(0, y - 0.26, ddd0, 0, rot, 0))); }
+    for (const [aa0, aa1, ddd0, ddd1, rot] of [[a0, a1, dd1 - 0.01, dd1 - 0.01, PI], [a0, a1, dd0 + 0.31, dd0 + 0.31, 0]]) { const L = aa1 - aa0, g = new THREE.PlaneGeometry(L, 0.3), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * L / 0.42); B.add(g, M.grCap, grM(0).multiply(mtx(0, y - 0.26, ddd0, 0, rot, 0))); }
     for (const s of [-1, 1]) { const L = dd1 - dd0, g = new THREE.PlaneGeometry(L, 0.3), u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setX(i, u.getX(i) * L / 0.42); B.add(g, M.grCap, mtx(s * (I.a - 0.01), y - 0.26, (dd0 + dd1) / 2, 0, s > 0 ? -PI / 2 : PI / 2, 0)); } }
   // the back wall: a blind horseshoe arch outlined in zellige over the banquette, carved plaster in it
   { const P = grHorse(0, 2.9, 0.92, 30); B.add(grArchStrip(P, 0.1, 0.33, -1), M.grZB, mtx(0, 0, I.d1 - 0.006));

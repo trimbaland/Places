@@ -89,6 +89,20 @@ for ri, (r, g) in enumerate(zip(R, G)):
     for k3 in range(3): np.add.at(s, g['i'][:, k3], cen); np.add.at(w, g['i'][:, k3], 1)
     c = s / np.maximum(w, 1)[:, None] - g['p']; l = np.linalg.norm(c, axis=1, keepdims=True); g['q'] = g['p'] + c * np.minimum(.16, .035 / np.maximum(l, 1e-6)); isv = g['cid'] == 0; nr = isv & ((deye(g['p']) < J['near'] + 2.5) | np.any([np.all((g['p'] > np.array(b['a']) - .4) & (g['p'] < np.array(b['b']) + .4), 1) for b in J['rooms']] or [np.zeros(n, bool)], axis=0)); g['nr'] = nr
     k4 = np.nonzero(nr)[0]; vP.append(g['q'][k4]); vN.append(g['n'][k4]); vD.append(np.full(len(k4), r['ds'])); vR.append(np.full(len(k4), ri)); vI.append(k4)
+# more samples across the bigger vertex-lit triangles (their middle and near each corner): the corner values are then fitted to all of them, so a contact shadow
+# no wider than a finger is not stretched over the whole triangle, and one odd corner can't stain it
+XS = []; lim = PROF.get('fitEdge', .10)
+while True:
+    XS = []
+    for ri, (r, g) in enumerate(zip(R, G)):
+        I_ = g['i']; use = ((g['cid'][I_] == 0) & g['nr'][I_]).all(1); a_, b_, c_ = g['p'][I_[:, 0]], g['p'][I_[:, 1]], g['p'][I_[:, 2]]; le = np.maximum(np.maximum(np.linalg.norm(a_ - b_, axis=1), np.linalg.norm(b_ - c_, axis=1)), np.linalg.norm(c_ - a_, axis=1)); ar_ = np.linalg.norm(np.cross(b_ - a_, c_ - a_), axis=1) / 2; t_ = np.nonzero(use & (le > lim) & (ar_ > .12 * lim * lim) & (deye(g['p'][I_].mean(1)) < J['near'] + 2))[0]; XS.append((t_, ar_))
+    if sum(len(x[0]) for x in XS) * 4 <= PROF.get('fitMax', 170000): break
+    lim *= 1.2
+BA = np.array([[1 / 3, 1 / 3, 1 / 3], [.72, .14, .14], [.14, .72, .14], [.14, .14, .72]])
+for ri, ((t_, _), g, r) in enumerate(zip(XS, G, R)):
+    if not len(t_): continue
+    I_ = g['i'][t_]; vP.append(np.einsum('kj,tjx->tkx', BA, g['p'][I_]).reshape(-1, 3)); vN.append(np.nan_to_num((lambda q: q / np.maximum(np.linalg.norm(q, axis=-1, keepdims=True), 1e-6))(np.einsum('kj,tjx->tkx', BA, g['n'][I_]).reshape(-1, 3)))); vD.append(np.full(len(t_) * 4, r['ds'])); vR.append(np.full(len(t_) * 4, -ri - 2)); vI.append(np.zeros(len(t_) * 4, int))
+log('fitting', sum(len(x[0]) for x in XS), f'triangles with edges over {lim * 100:.0f} cm')
 vP, vN, vD, vR, vI = map(np.concatenate, (vP, vN, vD, vR, vI)); log(len(tP), 'texels', f'({100 * sv.mean() if len(sv) else 0:.0f} % in sight),', len(vP), 'vertices')
 RT, RV = (64, 96) if FAST else (PROF.get('rays', 256), PROF.get('vrays', 320)); go = sv > 0
 tex = [a[:] for a in gather(tP[go], tN[go], tD[go], RT, 30)]; log('texels done'); ver = gather(vP, vN, vD, RV, 40, 9); log('vertices done')
@@ -208,6 +222,15 @@ for ri, (r, g) in enumerate(zip(R, G)):
             gd = np.nonzero(good & (g['cid'] == 0))[0]
             if len(gd): from scipy.spatial import cKDTree; _, q = cKDTree(g['p'][gd]).query(g['p'][rest]); out[rest] = out[gd[q]]
             else: out[rest] = [np.sqrt(.5 / Rs)] * 3 + [0] * 6 + [np.sqrt(.5 / Rs)] + [0] * 2
+    t_, ar_ = XS[ri]
+    if nr.any() and len(t_):   # least squares: what the shader will draw between the corners against what was sampled there
+        from scipy.sparse import csr_matrix, diags; from scipy.sparse.linalg import splu
+        use = (g['cid'] == 0) & nr; I_ = g['i']; cl = np.where(use, wv, -1); y = X[base + np.nonzero(vR == -ri - 2)[0]].astype(np.float64) ** 2; yk = ok[base + np.nonzero(vR == -ri - 2)[0]].astype(float); W_ = np.repeat(ar_[t_] / 4, 4) * yk; rw = np.repeat(np.arange(len(t_) * 4), 3); cw = np.repeat(cl[I_[t_]][:, None], 4, 1).reshape(-1, 3).ravel(); A = csr_matrix((np.tile(BA, (len(t_), 1)).ravel(), (rw, cw)), (len(t_) * 4, M))
+        v0 = np.zeros((M, 12)); c0 = np.zeros(M); np.add.at(v0, wv[use], out[use].astype(np.float64) ** 2); np.add.at(c0, wv[use], 1); v0 /= np.maximum(c0, 1)[:, None]; fitted = np.zeros(len(I_), bool); fitted[t_] = True; d0 = np.zeros(M); 
+        for k3 in range(3): j_ = cl[I_[:, k3]]; q_ = j_ >= 0; np.add.at(d0, j_[q_], (ar_ * np.where(fitted, .06, 1) / 3)[q_])
+        d0 += 1e-8; K = (A.T @ diags(W_) @ A + diags(d0)).tocsc(); f_ = splu(K).solve(A.T @ (W_[:, None] * y) + d0[:, None] * v0); lo_, hi_ = v0.copy(), v0.copy(); s_ = np.nonzero(yk > 0)[0]
+        for k3 in range(3): j_ = cw.reshape(-1, 3)[s_, k3]; np.minimum.at(lo_, j_, y[s_]); np.maximum.at(hi_, j_, y[s_])
+        f_ = np.clip(f_, lo_ * .8, hi_ * 1.1); out[use] = np.sqrt(np.clip(f_, 0, 1))[wv][use]
     VX.append(out)
 # ---------- write ----------
 buf = bytearray()

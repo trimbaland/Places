@@ -1,6 +1,7 @@
 {
  "santorini": {
-  "not": "pool|water"
+  "not": "pool|water",
+  "fine": "stWash"
  },
  "maldives": {
   "not": "Pool|Mosaic|Seabed|Water",

@@ -30,10 +30,10 @@ async function bakeLoad(pid) {
 function bakeSeed(on) { if (on) { if (!BAKE.rand) BAKE.rand = Math.random; Math.random = mulberry32(987654321 + on * 7919); } else if (BAKE.rand) { Math.random = BAKE.rand; BAKE.rand = null; } }
 
 // ---------- geometry: charts and split triangles ----------
-// codes: per source triangle 0 = on its vertices, 1 or 65535 = on its vertices, split where an edge is long, any other n >= 2 = lightmap chart n - 2.
+// codes: per source triangle 0 = on its vertices, 1, 65534 or 65535 = on its vertices, split where an edge is long, any other n >= 2 = lightmap chart n - 2.
 // charts: [ox, oy, oz, ux, uy, uz, vx, vy, vz] per chart (a plane's origin and axes; u, v in metres). Returns the new geometry with
 // uv2b = metres on the chart (the packing turns them into page coordinates) or -1, and which source vertices each vertex came from.
-const BK_EDGE = 0.6173;   // code 65535: twice that (slivers, and things a few metres off)
+const BK_EDGE = 0.6173;   // code 65535: twice that (slivers, and things a few metres off); 65534: a quarter (coarse hand-plastered walls close by)
 function bakePrep(g, codes, charts) {
   const A = g.attributes, keys = Object.keys(A), nv0 = A.position.count, src = g.index ? g.index.array : null, nt = codes.length, P = A.position.array;
   const pa = [], pb = [], uv = [], idx = [], used = new Int32Array(nv0).fill(-1), cm = new Map(), em = new Map();   // pa/pb: the two source (or earlier) vertices a vertex averages
@@ -51,7 +51,7 @@ function bakePrep(g, codes, charts) {
     else if (y) { const q = mid(b, c); split(b, q, a, d + 1); split(q, c, a, d + 1); }
     else { const r = mid(c, a); split(c, r, b, d + 1); split(r, a, b, d + 1); } };
   for (let t = 0; t < nt; t++) { const s = [0, 1, 2].map(k => src ? src[t * 3 + k] : t * 3 + k), c = codes[t];
-    if (c < 2 || c === 65535) { const v = s.map(vert); if (c) { E = c === 1 ? BK_EDGE : BK_EDGE * 2; split(v[0], v[1], v[2], 0); } else idx.push(v[0], v[1], v[2]); continue; }
+    if (c < 2 || c > 65533) { const v = s.map(vert); if (c) { E = c === 1 ? BK_EDGE : c === 65534 ? BK_EDGE / 4 : BK_EDGE * 2; split(v[0], v[1], v[2], 0); } else idx.push(v[0], v[1], v[2]); continue; }
     const C = (c - 2) * 9; for (const q of s) { const k = q * 65536 + c; let n = cm.get(k); if (n === undefined) { n = pa.length; cm.set(k, n); pa.push(q); pb.push(-1);
       const x = P[q * 3] - charts[C], y = P[q * 3 + 1] - charts[C + 1], z = P[q * 3 + 2] - charts[C + 2]; uv.push(x * charts[C + 3] + y * charts[C + 4] + z * charts[C + 5], x * charts[C + 6] + y * charts[C + 7] + z * charts[C + 8]); } idx.push(n); } }
   const nv = pa.length, out = new THREE.BufferGeometry();
@@ -141,7 +141,8 @@ function bakePatch(sh, tex, gloss, soft) {
   { float covL = wnS.y < -0.2 && vWPos.y < siteS.a * 8.0 + 0.3 ? inSite * siteS.g : covK;   // the place's own warm fill under its roofs, now shaped by what reaches each point
     irradiance += uBounce * covL * (0.55 + 0.45 * max(-wnS.y, 0.0)) * 3.14159265 * min(bR / mix(1.0, uCoverAmb, covL), vec3(2.0)); }
   // the sun's bounce adds to the shaded light without running away with a room that is already bright (at most about half as much again)
-  { float b0 = (dot(irradiance, vec3(0.3333)) + dot(iblIrradiance, vec3(0.3333))) * 0.31831, s0 = dot(bS, vec3(0.3333)); bS /= 1.0 + s0 / (0.55 * b0 + 0.004); }
+  { float b0 = (dot(irradiance, vec3(0.3333)) + dot(iblIrradiance, vec3(0.3333))) * 0.31831, s0 = dot(bS, vec3(0.3333)); bS /= 1.0 + s0 / (0.55 * b0 + 0.004);
+    bS *= 1.0 - 0.7 * clamp(dot(reflectedLight.directDiffuse, vec3(0.3333)) / (dot(material.diffuseColor, vec3(0.3333)) + 0.02) * 1.1, 0.0, 1.0); }   // in the sun itself it would only burn out
   irradiance += (bL + bS) * 3.14159265;
 ` + (soft ? `  { float fz = 1.0 - clamp(dot(geometry.normal, geometry.viewDir), 0.0, 1.0); fz = 0.94 + 0.75 * fz * fz * fz; irradiance *= fz; iblIrradiance *= fz; }   // the fuzz of cloth
 ` : '') + `  if (dot(uLightOn, vec4(1.0)) > 0.0) { vec4 lp = texture2D(uLightMap, clamp(sUV, 0.0, 1.0)); vec4 pw = lp * uLightOn * inSite * (1.0 - smoothstep(0.8, 3.6, hab)); irradiance += uPoolCol * 1.1 * (pw.r * uPT0 + pw.g * uPT1 + pw.b * uPT2 + pw.a * uPT3); } }
