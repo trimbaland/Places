@@ -90,8 +90,8 @@ for ri, (r, g) in enumerate(zip(R, G)):
     c = s / np.maximum(w, 1)[:, None] - g['p']; l = np.linalg.norm(c, axis=1, keepdims=True); g['q'] = g['p'] + c * np.minimum(.16, .035 / np.maximum(l, 1e-6)); isv = g['cid'] == 0; nr = isv & ((deye(g['p']) < J['near'] + 2.5) | np.any([np.all((g['p'] > np.array(b['a']) - .4) & (g['p'] < np.array(b['b']) + .4), 1) for b in J['rooms']] or [np.zeros(n, bool)], axis=0)); g['nr'] = nr
     k4 = np.nonzero(nr)[0]; vP.append(g['q'][k4]); vN.append(g['n'][k4]); vD.append(np.full(len(k4), r['ds'])); vR.append(np.full(len(k4), ri)); vI.append(k4)
 vP, vN, vD, vR, vI = map(np.concatenate, (vP, vN, vD, vR, vI)); log(len(tP), 'texels', f'({100 * sv.mean() if len(sv) else 0:.0f} % in sight),', len(vP), 'vertices')
-RT, RV = (64, 96) if FAST else (PROF.get('rays', 512), PROF.get('vrays', 512)); go = sv > 0
-tex = [a[:] for a in gather(tP[go], tN[go], tD[go], RT, 48)]; log('texels done'); ver = gather(vP, vN, vD, RV, 48, 9); log('vertices done')
+RT, RV = (64, 96) if FAST else (PROF.get('rays', 256), PROF.get('vrays', 320)); go = sv > 0
+tex = [a[:] for a in gather(tP[go], tN[go], tD[go], RT, 30)]; log('texels done'); ver = gather(vP, vN, vD, RV, 40, 9); log('vertices done')
 # ---------- what the engine does today at these points (its site AO and cover, LOC.rooms' falloff and corner AO) ----------
 Eg = J['engine']; site = arr(Eg['site'], np.uint8).reshape(Eg['sh'], Eg['sw'], 4) / 255.
 def ff(z, s2):

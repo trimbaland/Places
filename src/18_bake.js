@@ -30,10 +30,10 @@ async function bakeLoad(pid) {
 function bakeSeed(on) { if (on) { if (!BAKE.rand) BAKE.rand = Math.random; Math.random = mulberry32(987654321 + on * 7919); } else if (BAKE.rand) { Math.random = BAKE.rand; BAKE.rand = null; } }
 
 // ---------- geometry: charts and split triangles ----------
-// codes: per source triangle 0 = on its vertices, 1 = on its vertices, split where an edge is long, n >= 2 = lightmap chart n - 2.
+// codes: per source triangle 0 = on its vertices, 1 or 65535 = on its vertices, split where an edge is long, any other n >= 2 = lightmap chart n - 2.
 // charts: [ox, oy, oz, ux, uy, uz, vx, vy, vz] per chart (a plane's origin and axes; u, v in metres). Returns the new geometry with
 // uv2b = metres on the chart (the packing turns them into page coordinates) or -1, and which source vertices each vertex came from.
-const BK_EDGE = 0.4173;
+const BK_EDGE = 0.6173;   // code 65535: twice that (slivers, and things a few metres off)
 function bakePrep(g, codes, charts) {
   const A = g.attributes, keys = Object.keys(A), nv0 = A.position.count, src = g.index ? g.index.array : null, nt = codes.length, P = A.position.array;
   const pa = [], pb = [], uv = [], idx = [], used = new Int32Array(nv0).fill(-1), cm = new Map(), em = new Map();   // pa/pb: the two source (or earlier) vertices a vertex averages
@@ -41,7 +41,7 @@ function bakePrep(g, codes, charts) {
   const pos = []; const px = n => { const a = pa[n]; if (pb[n] < 0) return [P[a * 3], P[a * 3 + 1], P[a * 3 + 2]]; return pos[n]; };
   const mid = (a, b) => { const k = a < b ? a * 4194304 + b : b * 4194304 + a; let n = em.get(k); if (n === undefined) { n = pa.length; em.set(k, n); const i = Math.min(a, b), j = Math.max(a, b), p = px(i), q = px(j); pa.push(i); pb.push(j); pos[n] = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2]; uv.push(-1, -1); } return n; };
   const len = (a, b) => { const p = px(a), q = px(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
-  const split = (a, b, c, d) => { const x = len(a, b) > BK_EDGE, y = len(b, c) > BK_EDGE, z = len(c, a) > BK_EDGE;
+  let E = BK_EDGE; const split = (a, b, c, d) => { const x = len(a, b) > E, y = len(b, c) > E, z = len(c, a) > E;
     if (d > 7 || !(x || y || z)) { idx.push(a, b, c); return; }
     if (x && y && z) { const p = mid(a, b), q = mid(b, c), r = mid(c, a); split(a, p, r, d + 1); split(p, b, q, d + 1); split(r, q, c, d + 1); split(p, q, r, d + 1); }
     else if (x && y) { const p = mid(a, b), q = mid(b, c); split(p, b, q, d + 1); split(a, p, q, d + 1); split(a, q, c, d + 1); }
@@ -51,7 +51,7 @@ function bakePrep(g, codes, charts) {
     else if (y) { const q = mid(b, c); split(b, q, a, d + 1); split(q, c, a, d + 1); }
     else { const r = mid(c, a); split(c, r, b, d + 1); split(r, a, b, d + 1); } };
   for (let t = 0; t < nt; t++) { const s = [0, 1, 2].map(k => src ? src[t * 3 + k] : t * 3 + k), c = codes[t];
-    if (c < 2) { const v = s.map(vert); if (c === 1) split(v[0], v[1], v[2], 0); else idx.push(v[0], v[1], v[2]); continue; }
+    if (c < 2 || c === 65535) { const v = s.map(vert); if (c) { E = c === 1 ? BK_EDGE : BK_EDGE * 2; split(v[0], v[1], v[2], 0); } else idx.push(v[0], v[1], v[2]); continue; }
     const C = (c - 2) * 9; for (const q of s) { const k = q * 65536 + c; let n = cm.get(k); if (n === undefined) { n = pa.length; cm.set(k, n); pa.push(q); pb.push(-1);
       const x = P[q * 3] - charts[C], y = P[q * 3 + 1] - charts[C + 1], z = P[q * 3 + 2] - charts[C + 2]; uv.push(x * charts[C + 3] + y * charts[C + 4] + z * charts[C + 5], x * charts[C + 6] + y * charts[C + 7] + z * charts[C + 8]); } idx.push(n); } }
   const nv = pa.length, out = new THREE.BufferGeometry();

@@ -1,5 +1,24 @@
 {
  "santorini": {
   "not": "pool|water"
+ },
+ "maldives": {
+  "not": "Pool|Mosaic|Seabed|Water",
+  "nosplit": "mvDeck|mvPile|mvBearer|mvThatchR",
+  "coarse": "mvPost"
+ },
+ "eiffel": {
+  "nosplit": "geHF|geHB|geZinc|geMans|geLimeF",
+  "coarse": "geSlab"
+ },
+ "paraty": {
+  "coarse": "wood"
+ },
+ "paris": {
+  "nosplit": "pignon|curb|gutter|asphalt|stone",
+  "coarse": "paint"
+ },
+ "library": {
+  "coarse": "lbGloss|lbPaint"
  }
 }

@@ -19,5 +19,5 @@ with sync_playwright() as p:
         for o in range(0, n, 24 << 20): f.write(base64.b64decode(pg.evaluate('([o, n]) => __bkDump(o, n)', [o, min(24 << 20, n - o)])))
     b.close()
 json.dump(J, open(OUT / 'scene.json', 'w'))
-R = J['receivers']; print(f"{PLACE}: {len(R)} receivers, {sum(r['nt'] for r in R)} tris, {sum(r['nv'] for r in R)} verts, {sum(r['nch'] for r in R)} charts {sum(r['charea'] for r in R):.0f} m2; context {J['ctx']['nt']} tris; {len(J['lights'])} lamps; {n/1e6:.0f} MB; {time.time()-t0:.0f} s")
+R = J['receivers']; print(f"{PLACE}: {len(R)} receivers, {sum(r['nt'] for r in R)} -> {sum(r['nq'] for r in R)} tris, {sum(r['nv'] for r in R)} verts, {sum(r['nch'] for r in R)} charts {sum(r['charea'] for r in R):.0f} m2; context {J['ctx']['nt']} tris; {len(J['lights'])} lamps; {n/1e6:.0f} MB; {time.time()-t0:.0f} s")
 if J['skipped']: print('  not baked:', ', '.join(f"{k} {v}" for k, v in sorted(J['skipped'].items(), key=lambda q: -q[1])[:14]))
