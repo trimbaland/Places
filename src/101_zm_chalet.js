@@ -22,7 +22,7 @@ function zmTexLoad() {
   const F = v => () => v, R = phRough;
   return (async () => {
     await phLoad(ZM_TEXP, {
-      zirbe: ['zmZirbeT', { k: 0.7, rough: F(0.62) }], beam: ['zmBeamT', { k: 1.5, rough: F(0.78) }], floorL: ['zmFloorT', { k: 0.9, rough: R(0.42, 0.16) }],
+      zirbe: ['zmZirbeT', { k: 0.7, rough: F(0.62) }], beam: ['zmBeamT', { k: 1.5, rough: F(0.78), draw: phFilter('saturate(0.58) brightness(1.06)') }], floorL: ['zmFloorT', { k: 0.9, rough: R(0.42, 0.16), draw: phFilter('saturate(0.72)') }],
       gneiss: ['zmGneissT', { k: 1.5, rough: F(0.82) }], loden: ['zmLodenT', { k: 0.7, rough: F(0.96) }], check: ['zmCheckT', { k: 0.45, rough: F(0.9) }],
       cable: ['zmCableT', { k: 1.4, rough: F(0.96) }], chest: ['zmChestT', { k: 0.7, rough: F(0.72), clampT: true }], logs: ['zmLogsT', { k: 1.4, rough: F(0.86) }],
       slabs: ['zmSlabsT', { k: 1.5, rough: F(0.86) }], rockS: ['zmRockT', { k: 1.0, rough: F(0.82) }], forestT: ['zmForestT', { k: 0.5, rough: F(0.92) }],
@@ -78,7 +78,7 @@ function zmMats() {
   // the room: stone-pine panelling on the walls and the ceiling boards (the ceiling a shade warmer and darker with age), hewn larch beams,
   // wide oiled larch boards on the floor, the fireplace's split gneiss
   TM('zmZirbe', 'zmZirbeT', 0.86, { envMapIntensity: 0.55, color: 0xf4f0ea }, 0xd8b080); TM('zmZirbeC', 'zmZirbeT', 0.86, { envMapIntensity: 0.45, color: 0xe8dccc }, 0xc89a68);
-  TM('zmBeam', 'zmBeamT', 1.3, { envMapIntensity: 0.45, color: 0xc8b0a0 }, 0x8a5a34); TM('zmBeamD', 'zmBeamT', 1.3, { envMapIntensity: 0.1, color: 0x8a6448 }, 0x5a3a24);
+  TM('zmBeam', 'zmBeamT', 1.3, { envMapIntensity: 0.45, color: 0xc8bcae }, 0x8a5a34); TM('zmBeamD', 'zmBeamT', 1.3, { envMapIntensity: 0.1, color: 0x8a7058 }, 0x5a3a24);
   { const m = TM('zmFloor', 'zmFloorT', 0.8, { envMapIntensity: 0.85, color: 0xe4d4c4 }, 0xb07a48); if (m && m.normalScale) m.normalScale.set(0.6, 0.6); }
   TM('zmGneiss', 'zmGneissT', 1.4, { envMapIntensity: 0.4 }, 0x7a7670); TM('zmGneissD', 'zmGneissT', 1.4, { envMapIntensity: 0.2, color: 0x6a645e }, 0x4a4642);
   // fabrics and leather

@@ -557,19 +557,24 @@ function installGrade() {
   if (!SHU.uGradeN) SHU.uGradeN = { value: 0 };
   const src = THREE.ShaderChunk.tonemapping_pars_fragment; if (src.indexOf('gradeP') >= 0) return;
   const GR = `uniform float uGradeN; uniform float uGrOn; uniform vec3 uGrLift; uniform vec3 uGrGain; uniform vec3 uGrGam; uniform float uGrSat; uniform float uGrCon;
+// softer highlights (v93): light above 0.42 rolls off before ACES, and the graded picture meets white on a shoulder instead of a hard clip, so sunlit marble, linen and snow keep their texture. Two divisions a pixel. window.__tone = 1 gives the old curve
+vec3 toneIn( vec3 c ) { float e = toneMappingExposure / 0.6; c = max( c * e, 0.0 ); vec3 d = max( c - 0.42, 0.0 ); return ( min( c, 0.42 ) + d / ( 1.0 + 0.34 * d ) ) / e; }
+vec3 toneOut( vec3 g ) { vec3 d = max( g - 0.86, 0.0 ); return min( g, 0.86 ) + d / ( 1.0 + 5.0 * d ); }
 vec3 gradeP( vec3 c ) {
   c = max( c, 0.0 );
   if ( uGrOn > 0.5 ) { vec3 g = pow( c, vec3( 0.4545 ) ); g = g * uGrGain + uGrLift * ( 1.0 - g ); g = pow( max( g, 0.0 ), uGrGam ); g = ( g - 0.42 ) * uGrCon + 0.42;
     float gl = dot( g, vec3( 0.2126, 0.7152, 0.0722 ) ); float sa = length( g - vec3( gl ) ); g = mix( vec3( gl ), g, mix( uGrSat, 1.0 + ( uGrSat - 1.0 ) * 0.4, smoothstep( 0.12, 0.4, sa ) ) );
+    if ( uGrOn > 1.5 ) g = toneOut( g );
     return clamp( pow( max( g, 0.0 ), vec3( 2.2 ) ), 0.0, 1.0 ); }
   float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
   vec3 dayM = mix( vec3( 0.95, 0.99, 1.05 ), vec3( 1.05, 1.0, 0.92 ), smoothstep( 0.05, 0.6, l ) );
   vec3 nightM = mix( vec3( 0.7, 0.86, 1.28 ), vec3( 1.16, 0.97, 0.76 ), smoothstep( 0.03, 0.32, l ) );
   c *= mix( dayM, nightM, uGradeN );
   float l2 = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); c = mix( vec3( l2 ), c, mix( 1.12, 1.2, uGradeN ) );
-  return clamp( c * 0.98 + 0.006, 0.0, 1.0 ); }
+  c = c * 0.98 + 0.006; if ( uGrOn < - 1.5 ) c = pow( toneOut( pow( max( c, 0.0 ), vec3( 0.4545 ) ) ), vec3( 2.2 ) );
+  return clamp( c, 0.0, 1.0 ); }
 `, r2 = src.replace('vec3 ACESFilmicToneMapping( vec3 color ) {', GR + 'vec3 ACESFilmicToneMapping0( vec3 color ) {');
-  if (r2 !== src) { THREE.ShaderChunk.tonemapping_pars_fragment = r2 + '\nvec3 ACESFilmicToneMapping( vec3 color ) { return gradeP( ACESFilmicToneMapping0( color ) ); }\n'; if (typeof skyMat !== 'undefined' && skyMat) skyMat.needsUpdate = true; }
+  if (r2 !== src) { THREE.ShaderChunk.tonemapping_pars_fragment = r2 + '\nvec3 ACESFilmicToneMapping( vec3 color ) { return gradeP( ACESFilmicToneMapping0( abs( uGrOn ) > 1.5 ? toneIn( color ) : color ) ); }\n'; if (typeof skyMat !== 'undefined' && skyMat) skyMat.needsUpdate = true; }
 }
 function makeMaterials() {
   installGrade();

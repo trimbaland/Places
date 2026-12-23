@@ -38,7 +38,7 @@ function grLanState(el, dt) {
 function grEnvPost(el, sd, dt) {
   physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb;
   // the sky drawn brighter than the physical sky that lights the scene: from a shaded courtyard the square of evening sky looks luminous
-  { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8, dk = sstep(-8, 2, el); SHU.uPhys.value = base * lerp(1.1, lerp(1.1, 2.3, dk), GR.inK || 0); }
+  { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8, dk = sstep(-8, 2, el); SHU.uPhys.value = base * lerp(lerp(1.1, 2.0, sstep(-3, 1, el) * (1 - sstep(4, 12, el))), lerp(1.1, 2.3, dk), GR.inK || 0); }   // v93: from the roof the low-sun sky was drawn so dark that apricot read as brown
   const T = physSunJS(s, turb), sunI = 3.0, up = sstep(-1.2, 0.6, el);
   SHU.uSunCol.value.setRGB(T[0] * sunI * up, T[1] * sunI * up, T[2] * sunI * up);
   if (el > -2.5) { const m = Math.max(T[0], T[1], T[2], 1e-4); sunLight.color.setRGB(T[0] / m, T[1] / m, T[2] / m); sunLight.intensity = 2.7 * up * Math.min(1, m * 1.15) * (1 - 0.78 * ENV.dark); }

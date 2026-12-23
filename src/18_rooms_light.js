@@ -117,6 +117,8 @@ void main(){
     acc += bmShadow(ro + rd * l) * e * smoothstep(0.2, 1.5, l); }   // the air right round the eye is left out: sitting in a beam, it would veil the whole view
   { vec3 qm = q0 + qd * (0.5 * (l0 + l1)); acc *= 0.65 + 0.7 * bmN(qm.xy * vec2(7.0, 5.0) + vec2(uTime * 0.05, -uTime * 0.03) + qm.z * 0.6); }
   float dens = acc * dl, mu = dot(rd, -uD), g = 0.25, ph = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * mu, 1.5) * 0.25 + 0.12;
+  // v93: looking towards the sun you look down the whole length of the beam, and it laid a white veil over the view it comes from (the Maldives sunset from the living room, the library's garden); beams show from the side and clear in front of the sun
+  ph *= mix(1.0, 0.16, smoothstep(0.3, 0.92, mu));
   gl_FragColor = vec4(uSunCol * dens * uK * ph, 1.0);
   #include <tonemapping_fragment>
   #include <encodings_fragment>

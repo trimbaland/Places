@@ -175,6 +175,7 @@ function envUpdate(dt) {
   SHU.uGrOn.value = 0; SHU.uArtK.value = 0; SHU.uArtLb.value = 0; SHU.uSunR.value = 0.0058; SHU.uSunGl.value = 0; SHU.uArtTi.value = 0; SHU.uArtKn.value = 0.35;
   roomsTick(el);
   if (LOC.envPost) LOC.envPost(el, sd, dt);
+  { const tv = window.__tone || 2; if (tv > 1) SHU.uGrOn.value = SHU.uGrOn.value > 0.5 ? tv : -tv; }
   if (tdn > 0) renderer.toneMappingExposure *= lerp(1, 0.86, tdn);   // after envPost, which may set the exposure itself
   updateEnvMap(false);
 }
