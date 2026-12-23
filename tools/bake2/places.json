@@ -24,7 +24,7 @@
  },
  "conservatory": {
   "not": "lawn|lamppost",
-  "clear": 0.42
+  "clear": 0.8
  },
  "trombeta": {
   "clear": 0.42

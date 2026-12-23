@@ -251,8 +251,7 @@ function nyBlossomTree(B, x, y, z, h, seed, col) { kitFlMats(); const M = MATS, 
   if (M.nyBlossomC) for (const t of tips) { const s = 0.32 + R() * 0.16; B.add(new THREE.PlaneGeometry(s, s * 0.97), M.nyBlossomC, mtx(t[0] + (R() - 0.5) * 0.1, t[1] - 0.04, t[2] + (R() - 0.5) * 0.1, (R() - 0.5) * 1.2, R() * PI, (R() - 0.5) * 1.2)); }
   colCirc(x, z, 0.6, 'planter'); aoBlob(x, z, 0.75, 0.75, 0.35); }
 // a clipped box ball: a dark core so it reads solid, then fewer leaves (the hedge and the ledge have twenty of them)
-function nyBoxBall(B, x, y, z, h, r) { const g = new THREE.IcosahedronGeometry(r * 0.86, 2); kitFlMats(); B.add(kitColG(g, mtx(x, y + r * 0.95, z), [0.05, 0.13, 0.04], [0.08, 0.18, 0.06], 0.3), MATS.kitLeafV, null);
-  kitShrub(B, x, y, z, { kind: 'box', h, r, n: 300 }); }   // v84: 300 leaves (was 620; headset budget)
+function nyBoxBall(B, x, y, z, h, r) { kitShrub(B, x, y, z, { kind: 'box', h, r, n: 260 }); }   // the leaf-textured ball does the work; the skin only breaks its edge
 function nyPot(B, x, y, z, r, h) { const M = MATS; B.add(latheG([[0, 0], [r * 0.8, 0], [r * 0.86, 0.03], [r, h * 0.92], [r * 1.04, h], [r * 0.96, h], [0, h * 0.96]], 28), M.nyBrzO, mtx(x, y, z)); B.add(cylG(r * 0.95, r * 0.95, 0.02, 24), M.nySoil, mtx(x, y + h * 0.93, z)); colCirc(x, z, r + 0.04, 'pot'); return y + h * 0.94; }
 function nyTerrace() {
   const B = SB, M = MATS, ty = NY.TY, T = NY.TER;

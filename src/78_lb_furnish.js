@@ -9,6 +9,7 @@ function lbLeg(B, x, y, z, ox, oz, h, r) { const k = h / 0.3, l = Math.hypot(ox,
 // Faces local +z; (x, y, z) is the floor under its centre. o: { uph, cushion }
 function lbBergere(B, x, y, z, ry, o) {
   const M = MATS, U = o.uph, G = M.lbGoldP, cs = Math.cos(ry), sn = Math.sin(ry), W = (lx, ly, lz) => [x + lx * cs + lz * sn, y + ly, z - lx * sn + lz * cs], P = kitP(B, x, y, z, ry);
+  if (modelPutRef('seat' + Math.round(x * 10), 'bergere', mtx(x, y, z, 0, ry - PI, 0), { geGold: G, geDamC: U, geVelM: o.cushion || U })) { aoBlob(x, z, 0.46, 0.44, 0.55, ry); colCirc(x, z, 0.42, 'chair'); return; }   // the Eiffel suite's modelled bergere (18_models.js)
   // the seat rail: serpentine at the front, straight sides and back
   B.add(lbTubeG([W(-0.33, 0.31, 0.29), W(-0.16, 0.29, 0.33), W(0, 0.285, 0.345), W(0.16, 0.29, 0.33), W(0.33, 0.31, 0.29)], 0.032, 24, 8), G, null);
   for (const s of [-1, 1]) B.add(lbTubeG([W(s * 0.33, 0.31, 0.29), W(s * 0.35, 0.31, 0), W(s * 0.31, 0.31, -0.27)], 0.028, 12, 8), G, null);

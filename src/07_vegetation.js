@@ -128,6 +128,19 @@ function flowerGeo(cf) {
   for (const s of [0, PI / 2]) { const cx = Math.cos(s) * 0.003, cy = Math.sin(s) * 0.003; pos.push(-cx, -cy, 0.005, cx, cy, 0.005, cx, cy, 0.075, -cx, -cy, 0.075); colr.push(...cf.st, ...cf.st, ...cf.tip, ...cf.tip); idx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
+// the hibiscus you sit next to: five broad overlapping petals with ruffled rims and dark throats, the long stamen column with its pollen, five red stigmas
+function hibiscusGeo(cf) { const pos = [], col = [], idx = []; let v = 0; const NU = 6, NV = 7;
+  for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + 0.1, ca = Math.cos(a), sa = Math.sin(a), b = v;
+    for (let j = 0; j <= NV; j++) { const t = j / NV, R = 0.005 + 0.07 * t, w = 0.006 + 0.046 * Math.sin(Math.min(1, t * 1.12) * PI * 0.62), z0 = 0.004 + 0.034 * Math.pow(t, 0.8) - 0.016 * t * t * t;
+      for (let i = 0; i <= NU; i++) { const u = i / NU * 2 - 1, rim = t * t, rf = 0.0045 * rim * Math.sin(u * 7 + k * 1.9) + 0.003 * rim * Math.sin(u * 13 + k * 4.1), r = R - 0.012 * rim * u * u + 0.002 * rim * Math.sin(u * 9 + k), s = u * w;
+        pos.push(ca * r - sa * s, sa * r + ca * s, z0 + rf + 0.007 * u * t + 0.006 * u * u * t); const m = clamp((t - 0.08) / 0.34, 0, 1), vein = 1 - 0.1 * Math.pow(Math.abs(Math.sin(u * 8)), 6) * (1 - t), e = 0.9 + 0.18 * t; for (let c = 0; c < 3; c++) col.push(lerp(cf.inn[c] * 0.55, cf.out[c] * e, m) * vein); v++; } }
+    for (let j = 0; j < NV; j++) for (let i = 0; i < NU; i++) { const p = b + j * (NU + 1) + i; idx.push(p, p + NU + 1, p + 1, p + 1, p + NU + 1, p + NU + 2); } }
+  const rod = (p0, p1, r0, r1, c0, c1) => { const b = v, d = [p1[0] - p0[0], p1[1] - p0[1]]; for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) { const a = i / 6 * TAU, p = j ? p1 : p0, r = j ? r1 : r0; pos.push(p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, p[2]); col.push(...(j ? c1 : c0)); v++; } for (let i = 0; i < 6; i++) { const n = (i + 1) % 6; idx.push(b + i, b + n, b + 6 + i, b + n, b + 6 + n, b + 6 + i); } };
+  const tipAt = t => [0.008 * t * t, 0.012 * t * t, 0.004 + 0.074 * t]; for (let j = 0; j < 4; j++) rod(tipAt(j / 4), tipAt((j + 1) / 4), 0.0028 - j * 0.0003, 0.0025 - j * 0.0003, cf.st, cf.tip);
+  const oct = (p, r, c) => { const b = v; for (const q of [[r, 0, 0], [-r, 0, 0], [0, r, 0], [0, -r, 0], [0, 0, r], [0, 0, -r]]) { pos.push(p[0] + q[0], p[1] + q[1], p[2] + q[2]); col.push(...c); v++; } for (const f of [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]]) idx.push(b + f[0], b + f[1], b + f[2]); };
+  for (let i = 0; i < 26; i++) { const t = 0.42 + 0.5 * i / 26, a = i * 2.39996, p = tipAt(t), r = 0.0075; oct([p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r, p[2] + 0.002], 0.0017, cf.tip); }
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU, p = tipAt(1); rod(p, [p[0] + Math.cos(a) * 0.006, p[1] + Math.sin(a) * 0.006, p[2] + 0.009], 0.0007, 0.0007, cf.out, cf.out); oct([p[0] + Math.cos(a) * 0.006, p[1] + Math.sin(a) * 0.006, p[2] + 0.01], 0.0018, cf.inn); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); return g; }
 const FLOWER_COLS = [0xd8203a, 0xf05a8a, 0xf08030, 0xf2c230, 0xe83050];
 function addHibiscus(x, z, s, y) {
   const g0 = y === undefined ? terrainH(x, z) : y; INST.hib.push([x, g0 - 0.05, z, s, rnd(TAU)]);

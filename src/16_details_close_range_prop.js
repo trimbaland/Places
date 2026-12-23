@@ -37,8 +37,8 @@ function beerBottle(x, y, z, tilt, ry) {
 function beerGlass(x, y, z) { propTumbler(x, y, z); SB.add(new THREE.CylinderGeometry(0.031, 0.03, 0.07, 16), MATS.beerLiq, mtx(x, y + 0.01 + 0.035, z)); SB.add(new THREE.CylinderGeometry(0.0315, 0.031, 0.012, 16), MATS.plainVC, mtx(x, y + 0.086, z), { color: col(0xf6efe0) }); }
 function budVase(x, y, z, fc) {
   SB.add(latheG([[0, 0], [0.03, 0], [0.032, 0.03], [0.012, 0.09], [0.014, 0.12], [0.012, 0.12], [0.01, 0.09], [0, 0.005]], 14), MATS.bottleGlass, mtx(x, y, z), { color: new THREE.Color(0.55, 0.78, 0.82) });
-  addRod(SB, MATS.plainVC, [x, y + 0.02, z], [x + 0.02, y + 0.21, z + 0.01], 0.003, 5);
-  const c1 = lin(fc), fg = flowerGeo({ out: c1, inn: c1.map(v => v * 0.45), st: lin(0xf0c040), tip: lin(0xf6d84a) }); SB.add(fg, MATS.flowers2, mtx(x + 0.02, y + 0.215, z + 0.01, -1.1, 0.4, 0, 1.2));
+  { const q = beamM(x, y + 0.02, z, x + 0.02, y + 0.21, z + 0.01), g = cylG(0.0026, 0.003, q.L, 6, true); g.rotateZ(-PI / 2); SB.add(g, MATS.plainVC, q.m || q, { color: col(0x4a7a30) }); }
+  const c1 = lin(fc), fg = hibiscusGeo({ out: c1, inn: c1.map(v => v * 0.45), st: lin(0xf0c040), tip: lin(0xf6d84a) }); SB.add(fg, MATS.flowers2, mtx(x + 0.02, y + 0.215, z + 0.01, -1.1, 0.4, 0, 1.2));
   for (const s of [-1, 1]) SB.add(ellG(0.03, 0.004, 0.015, 8, 4), MATS.plainVC, mtx(x + 0.012 + s * 0.02, y + 0.16, z, 0, s * 0.6, s * 0.4), { color: col(0x3d6e2a) });
 }
 function flipFlops(x, y, z, ry, sole, strap) {

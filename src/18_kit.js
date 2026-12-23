@@ -165,6 +165,8 @@ function kitHeadM(p, dir, s, spin) { _kv.set(dir[0], dir[1], dir[2]).normalize()
 const KIT_FCOL = { white: [[0.78, 0.8, 0.66], [0.98, 0.97, 0.92]], ivory: [[0.8, 0.74, 0.55], [0.98, 0.93, 0.82]], blush: [[0.86, 0.6, 0.58], [0.99, 0.86, 0.84]], pink: [[0.8, 0.42, 0.5], [0.97, 0.7, 0.76]],
   peach: [[0.9, 0.62, 0.42], [0.99, 0.84, 0.7]], lav: [[0.62, 0.62, 0.86], [0.86, 0.86, 0.98]], cream: [[0.86, 0.8, 0.5], [0.99, 0.96, 0.8]],
   magenta: [[0.55, 0.06, 0.32], [0.9, 0.24, 0.58]], red: [[0.55, 0.06, 0.06], [0.88, 0.16, 0.12]], orange: [[0.85, 0.42, 0.06], [0.98, 0.62, 0.16]] };
+// a ball moved by m, with an index and uvs so it merges with the petals
+function kitUnidx(g, m) { const q = g.clone().applyMatrix4(m), n = q.attributes.position.count; if (!q.index) q.setIndex([...Array(n).keys()]); if (!q.attributes.uv) q.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(n * 2), 2)); return q; }
 // petals of one bloom into L (kind: rose, peony, hyd), head frame m
 function kitBloom(L, m, kind, colr) { const C = KIT_FCOL[colr] || KIT_FCOL.white, tmp = new THREE.Matrix4(), ring = (n, th, len, r0, yb, rf, ph, wd) => {
     for (let i = 0; i < n; i++) { const f = (i + ph) / n * TAU + (Math.random() - 0.5) * 0.3, l = len * (0.9 + Math.random() * 0.2), w = (wd || 0.8) * l;
@@ -175,6 +177,8 @@ function kitBloom(L, m, kind, colr) { const C = KIT_FCOL[colr] || KIT_FCOL.white
   if (kind === 'rose') { ring(3, 0.12, 0.5, 0.02, 0.1, 0, 0, 1.0); ring(5, 0.3, 0.64, 0.06, 0.06, 0, 0.5, 1.1); ring(7, 0.55, 0.8, 0.1, 0.02, 0.06, 0.2, 1.15); ring(8, 0.85, 0.92, 0.14, -0.02, 0.2, 0.7, 1.2); ring(8, 1.15, 0.95, 0.16, -0.06, 0.35, 0.1, 1.2); }
   else if (kind === 'peony') { ring(8, 0.2, 0.5, 0.05, 0.14, 0, 0, 0.9); ring(10, 0.45, 0.62, 0.1, 0.1, 0.05, 0.3, 1.0); ring(12, 0.75, 0.78, 0.15, 0.05, 0.12, 0.6, 1.1); ring(13, 1.05, 0.92, 0.2, 0.0, 0.25, 0.1, 1.15); ring(12, 1.35, 0.95, 0.24, -0.05, 0.35, 0.4, 1.2); }
   else if (kind === 'hyd') { // a dome of four-petalled florets
+    { // the heart behind them: a shaded ball in the florets' deep colour, or you see right through the head (no Math.random here: the seeded builders keep their sequence)
+      const q = new THREE.IcosahedronGeometry(0.74, 1); q.scale(1, 0.92, 1); q.deleteAttribute('uv'); const P = q.attributes.position, a = new Float32Array(P.count * 3), g = kitUnidx(q, m); for (let i = 0; i < P.count; i++) { const t = 0.42 + 0.3 * clamp(P.getY(i) * 0.7 + 0.5, 0, 1); a[i * 3] = C[0][0] * t; a[i * 3 + 1] = C[0][1] * (t + 0.05); a[i * 3 + 2] = C[0][2] * t; } g.setAttribute('color', new THREE.Float32BufferAttribute(a, 3)); L.push(g); }
     const n = 46; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, a = Math.acos(1 - t * 1.25), az = i * 2.39996, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], fm = m.clone().multiply(kitHeadM([d[0] * 0.8, d[1] * 0.8, d[2] * 0.8], d, 0.32, az));
       for (let k = 0; k < 4; k++) { tmp.makeRotationY(k * PI / 2 + 0.4).multiply(new THREE.Matrix4().makeRotationX(1.35)).multiply(new THREE.Matrix4().makeRotationY(PI)).multiply(new THREE.Matrix4().makeScale(0.75, 0.62, 0.75)); L.push(kitColG(kitPetalG(0, 1), fm.clone().multiply(tmp), C[0], C[1], 0.12)); } } } }
 // a stem from a to b and a few leaves along it (into G)
@@ -226,6 +230,12 @@ function kitKentia(B, x, z, h) { kitFlMats(); const M = MATS, G = [];
 // (v67) potted shrubs and small trees in 3-D, for anything close enough to walk round (Ollie: no flat cards up close). kitShrub(B, x, y, z, o):
 // x, y, z = the soil's centre; o.kind 'olive' (twisted trunk, a loose crown of narrow silver leaves), 'citrus' (round glossy crown with fruit),
 // 'rosemary' (upright needled stems), 'box' (a clipped ball), 'lavender' (grey tufts with purple spikes); o.h height, o.r crown radius, o.n leaves
+// clipped box seen close: a tile of small overlapping leaves, dark in the gaps (drawn once, from its own fixed sequence)
+function kitBoxMat() { if (MATS.kitBox) return MATS.kitBox; const n = 256, [cv, g] = kitCv(n, n); let sd = 41; const rr = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  g.fillStyle = '#0c1a08'; g.fillRect(0, 0, n, n);
+  for (let i = 0; i < 1500; i++) { const t = i / 1500, x = rr() * n, y = rr() * n, a = rr() * TAU, l = 7 + rr() * 5, k = 0.45 + 0.55 * t + (rr() - 0.5) * 0.25, c = v => Math.round(clamp(v * k, 0, 255));
+    for (const ox of [-n, 0, n]) for (const oy of [-n, 0, n]) { if (x + ox < -16 || x + ox > n + 16 || y + oy < -16 || y + oy > n + 16) continue; g.save(); g.translate(x + ox, y + oy); g.rotate(a); g.fillStyle = `rgb(${c(74)},${c(112)},${c(46)})`; g.beginPath(); g.ellipse(0, 0, l, l * 0.52, 0, 0, TAU); g.fill(); g.fillStyle = `rgba(${c(120)},${c(160)},${c(84)},0.5)`; g.beginPath(); g.ellipse(0, -l * 0.16, l * 0.8, l * 0.2, 0, 0, TAU); g.fill(); g.restore(); } }
+  const t = canvasTex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return stdMat('kitBox', { color: 0xffffff, roughness: 0.7, map: t, tile: 1, envMapIntensity: 0.5 }, { noWet: true, key: 'kitbox' }); }
 function kitShrub(B, x, y, z, o) { kitFlMats(); const M = MATS, G = [], L = [], k = o.kind, h = o.h || 1, r = o.r || h * 0.4, rn = Math.random, bark = [[0.24, 0.2, 0.16], [0.36, 0.31, 0.25]];
   const rod = (a, b, rad, c) => { const q = beamM(a[0], a[1], a[2], b[0], b[1], b[2]), g = cylG(rad * 0.8, rad, q.L, 6, true); g.rotateZ(-PI / 2); G.push(kitColG(g, q.m || q, (c || bark)[0], (c || bark)[1], 0.1)); };
   const leaf = (p, d, s, w, c0, c1) => G.push(kitColG(kitLeafG(2), kitHeadM(p, d, s, rn() * TAU).multiply(new THREE.Matrix4().makeScale(w, 1, 1)), c0, c1, 0.3));
@@ -250,9 +260,15 @@ function kitShrub(B, x, y, z, o) { kitFlMats(); const M = MATS, G = [], L = [], 
       rod([x + Math.cos(a) * rr * 0.3, y, z + Math.sin(a) * rr * 0.3], q, 0.003, [[0.2, 0.3, 0.12], [0.26, 0.38, 0.16]]); G.push(kitColG(kitPetalG(0.1, 2), kitHeadM(q, [Math.cos(a) * 0.4, 1, Math.sin(a) * 0.4], 0.055, rn() * TAU).multiply(new THREE.Matrix4().makeScale(1.3, 1, 1.3)), [0.12, 0.26, 0.08], [0.24, 0.42, 0.14], 0.25)); }
     for (let i = 0; i < (o.fl || 6); i++) { const a = rn() * TAU, rr = r * 0.6 * Math.sqrt(rn()), q = [x + Math.cos(a) * rr, y + h, z + Math.sin(a) * rr]; rod([x + Math.cos(a) * rr * 0.4, y + h * 0.4, z + Math.sin(a) * rr * 0.4], q, 0.0025, [[0.2, 0.3, 0.12], [0.26, 0.38, 0.16]]);
       kitBloom(L, kitHeadM(q, [0, 1, 0], 0.085, rn() * TAU), 'hyd', o.col || 'red'); } }
-  else if (k === 'box') { const n = o.n || 1400, cy = y + r * 0.95; rod([x, y, z], [x, cy - r * 0.5, z], 0.025);
-    for (let i = 0; i < n; i++) { const a = Math.acos(1 - 2 * rn()), az = rn() * TAU, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], rr = r * (0.9 + rn() * 0.12); if (d[1] < -0.75) continue;
-      leaf([x + d[0] * rr, cy + d[1] * rr, z + d[2] * rr], [d[0] + (rn() - 0.5), d[1] + (rn() - 0.5), d[2] + (rn() - 0.5)], 0.03, 0.8, [0.08, 0.2, 0.06], [0.16, 0.32, 0.1]); } }
+  else if (k === 'box') { // clipped box: a slightly uneven ball in a leaf texture, with a skin of small leaves lying along it to break its edge
+    const n = o.n || 700, cy = y + r * 0.95, sd = x * 7.1 + z * 3.3; rod([x, y, z], [x, cy - r * 0.5, z], 0.025);
+    { let g = new THREE.IcosahedronGeometry(r * 0.95, 3); const P = g.attributes.position, N = g.attributes.normal, uv = new Float32Array(P.count * 2), lump = (a, b, c) => 1 + 0.022 * Math.sin(a * 9 + sd) * Math.sin(b * 8 + sd * 2) + 0.014 * Math.sin(c * 17 + sd * 3 + a * 6);
+      for (let i = 0; i < P.count; i += 3) { let nx = 0, ny = 0, nz = 0; for (let k3 = 0; k3 < 3; k3++) { nx += P.getX(i + k3); ny += P.getY(i + k3); nz += P.getZ(i + k3); } const ax = Math.abs(nx), ay = Math.abs(ny), az = Math.abs(nz);   // each facet looks at the texture from its own side: no pinched pole
+        for (let k3 = 0; k3 < 3; k3++) { const j = i + k3, X = P.getX(j), Y = P.getY(j), Z = P.getZ(j), u = ay >= ax && ay >= az ? [X, Z] : ax >= az ? [Z, Y] : [X, Y]; uv[j * 2] = u[0] / 0.3 + sd; uv[j * 2 + 1] = u[1] / 0.3; const q = lump(X / r, Y / r, Z / r); P.setXYZ(j, X * q, Y * q, Z * q); } }
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex([...Array(P.count).keys()]); B.add(g, kitBoxMat(), mtx(x, cy, z)); }
+    for (let i = 0; i < n; i++) { const a = Math.acos(1 - 2 * rn()), az = rn() * TAU, d = [Math.sin(a) * Math.cos(az), Math.cos(a), Math.sin(a) * Math.sin(az)], rr = r * (0.93 + rn() * 0.05); if (d[1] < -0.8) { rn(); continue; }
+      const t = rn() * TAU, e1 = [-Math.sin(az), 0, Math.cos(az)], e2 = [Math.cos(a) * Math.cos(az), -Math.sin(a), Math.cos(a) * Math.sin(az)], tg = [0, 1, 2].map(c => (e1[c] * Math.cos(t) + e2[c] * Math.sin(t)) * 0.85 + d[c] * 0.5);
+      leaf([x + d[0] * rr, cy + d[1] * rr, z + d[2] * rr], tg, 0.034, 0.95, [0.07, 0.18, 0.05], [0.17, 0.34, 0.1]); } }
   for (const g of G) B.add(g, M.kitLeafV, null); for (const g of L) B.add(g, M.kitFlowerV, null); }
 // one small open flower (a petunia, a jasmine star): np petals round matrix m's +Y, in a KIT_FCOL colour; ~20 triangles
 function kitFloret(L, m, col, np) { const C = KIT_FCOL[col] || KIT_FCOL.white, n = np || 5, tmp = new THREE.Matrix4();

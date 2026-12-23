@@ -12,18 +12,22 @@ GROUP = {'paraty': 'sea', 'capri': 'sea', 'santorini': 'sea', 'portocervo': 'sea
 PLACES = {'paraty': [19, 34, 35, 59], 'paris': [20, 32, 33], 'orient': [21, 30, 31], 'bangkok': list(range(22, 30)), 'capri': list(range(38, 44)), 'country': list(range(44, 50)) + [60], 'portocervo': list(range(50, 56)), 'lisbon': list(range(56, 59)), 'santorini': list(range(61, 66)), 'exeter': list(range(66, 71)), 'lyngen': list(range(71, 76)), 'library': list(range(76, 81)), 'riad': list(range(81, 86)), 'eiffel': [86, 87, 88, 89, 90], 'venice': [91, 92, 93, 94, 95], 'zermatt': [100, 101, 102, 103, 104], 'maldives': [105, 106, 107, 108, 109], 'newyork': [110, 111, 112, 113, 114, 115], 'aurora': [116, 117, 118, 119], 'madrid': [120, 121, 122, 123, 124, 125, 134], 'trombeta': [126, 127, 128, 129], 'conservatory': [130, 131]}
 # Extra bundles beside a place's own file: 'bake' = its baked light (tools/bake2, 18_bake.js), 'models' = replacement furniture (18_models.js).
 # Every src/<N>_<id>_bake_data.js listed in tools/bake2/numbers.json is picked up by itself.
-EXTRAS = {'eiffel': {'models': [136]}}
+# A bundle that two places list is written once (137: armchairs and a sofa for the library and Venice).
+EXTRAS = {'eiffel': {'models': [136]}, 'library': {'models': [137]}, 'venice': {'models': [137]}}
 for k, n in json.load(open('tools/bake2/numbers.json')).items():
     if glob.glob(f'src/{n}_*.js'): EXTRAS.setdefault(k, {})['bake'] = [n]
 os.makedirs('dist', exist_ok=True); shutil.rmtree('dist/places', ignore_errors=True); os.makedirs('dist/places')
 for f in glob.glob('dist/thumbs*'): shutil.rmtree(f) if os.path.isdir(f) else os.remove(f)
 ui = open('src/00_ui.html', encoding='utf-8').read(); assert ui.count('/*__APP__*/') == 1
 owner = {n: k for k, l in PLACES.items() for n in l}; eng, boot, place = [], [], {k: [] for k in PLACES}
-xowner = {n: (k, x) for k, d in EXTRAS.items() for x, l in d.items() for n in l}; extra = {}
+xowner, extra = {}, {}
+for k, d in EXTRAS.items():
+    for x, l in d.items():
+        for n in l: xowner.setdefault(n, []).append((k, x))
 # modules are NN_name.js or NNN_name.js (v71: places from 100 up, as 96-98 were the last two-digit numbers free), in number order
 for p in sorted(glob.glob('src/[0-9]*_*.js'), key=lambda p: (int(re.match(r'(\d+)_', os.path.basename(p)).group(1)), p)):
     n = int(re.match(r'(\d+)_', os.path.basename(p)).group(1)); src = open(p, encoding='utf-8').read()
-    if n in xowner: extra.setdefault(xowner[n], []).append(src); continue
+    if n in xowner: extra.setdefault(tuple(xowner[n]), []).append(src); continue
     (boot if n == 99 else place[owner[n]] if n in owner else eng).append(src)
 WINPROPS = set(json.load(open('tools/winprops.json')))
 def varify(src, where):
@@ -50,9 +54,10 @@ for k, parts in place.items():
     else: print('note: no thumbnail for', k, '(python3 tools/thumbs.py', k + ')')
     stubs.append({'id': k, 'name': val('name'), 'short': val('short'), 'brand': val('brand'), 'blurb': val('blurb'), 'spotIds': re.findall(r"'([^']+)'", sp.group(1)) if sp else [], 'stub': True, 'draft': k in DRAFTS, 'group': GROUP[k]})
 xfiles = {}
-for (k, x), parts in extra.items():
-    js = "'use strict';\n" + ''.join(varify(p, k + '-' + x)[0] for p in parts); h = hashlib.sha1(js.encode()).hexdigest()[:8]; fn = f'places/{k}-{x}.{h}.js'
-    open('dist/' + fn, 'w', encoding='utf-8').write(js); xfiles.setdefault(k, {})[x] = fn
+for own, parts in extra.items():
+    k, x = own[0] if len(own) == 1 else ('shared', own[0][1]); js = "'use strict';\n" + ''.join(varify(p, k + '-' + x)[0] for p in parts); h = hashlib.sha1(js.encode()).hexdigest()[:8]; fn = f'places/{k}-{x}.{h}.js'
+    open('dist/' + fn, 'w', encoding='utf-8').write(js)
+    for k, x in own: xfiles.setdefault(k, {})[x] = fn
 # the engine's own global bindings, so a place can be unloaded and the engine reset to how it was before any place ran
 engsrc = ''.join(eng); lets, consts, fns = [], [], []
 for _, kw, nm in top_level(engsrc):

@@ -27,7 +27,7 @@ function lbEnvPost(el, sd, dt) {
   if (M.lbFlame) M.lbFlame.emissiveIntensity = (S.string ? 1 : 0) * 4.0 * fl; if (M.lbWax) M.lbWax.emissiveIntensity = cand * 0.25;
   const LK = lbLookAt(el); U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
   U.uHazeDen.value = LK.hz * (1 + ENV.dark * 3);
-  renderer.toneMappingExposure = LK.ex * lerp(1, lerp(0.76, 0.52, sunIn), D) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1);
+  renderer.toneMappingExposure = LK.ex * lerp(1, lerp(0.5, 0.42, sunIn), D) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1);
 }
 // ---------- per frame: the globe, the breeze on the lake, its reflection, holding the evening ----------
 function lbUpdate(dt) {

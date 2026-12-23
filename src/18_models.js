@@ -9,7 +9,7 @@ const MODELS = { want: false, on: false, data: {}, put: [], clusters: [], log: [
 MODELS.want = true;   // on wherever a place has them (v90); the switch goes back
 try { MODELS.want = !(/[?&]models=0(&|#|$)/.test(location.search) || localStorage.getItem('places-models') === 'old'); } catch (e) { }
 if (typeof window !== 'undefined' && window.__models === 0) MODELS.want = false;
-function modelsData(d) { MODELS.data[d.place] = d; }
+function modelsData(d) { MODELS.data[d.place] = d; for (const p of d.places || []) MODELS.data[p] = d; }   // places: a bundle several places share
 async function modelsLoad(pid) {
   MODELS.on = false; MODELS.put = []; MODELS.clusters = [];
   if (!MODELS.want || typeof PLACE_EXTRAS === 'undefined' || !PLACE_EXTRAS[pid] || !PLACE_EXTRAS[pid].models) return;

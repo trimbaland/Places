@@ -49,7 +49,8 @@ function vnCurtains(B) { const M = MATS, dm = MATS.vnVelC;
 function vnCabLeg(B, m, x, z, y0, y1, out) { const pts = []; for (let i = 0; i <= 10; i++) { const t = i / 10; pts.push(new THREE.Vector3(x + out[0] * Math.sin(t * PI) * 0.05 * (1 - t), y1 - (y1 - y0) * t, z + out[1] * (Math.sin(t * PI * 0.8) * 0.06 - t * 0.02))); }
   B.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 10, 0.022, 6, false), m, null); B.add(new THREE.SphereGeometry(0.03, 8, 6), m, mtx(pts[10].x, y0 + 0.02, pts[10].z)); }
 // a Venetian sofa: carved gilt frame, crimson velvet, bolsters and cushions; faces local +z
-function vnSofa(B, x, z, ry, w) { const M = MATS, P = kitP(B, x, 0, z, ry), U = M.vnVel, G = M.vnGild, d = 0.9;
+function vnSofa(B, x, z, ry, w) { const M = MATS, P = kitP(B, x, 0, z, ry), U = M.vnVel, G = M.vnGild, d = 0.9, seat = () => { colRect(x - 0.22 * Math.sin(ry), z - 0.22 * Math.cos(ry), w / 2, 0.24, ry, 'sofa'); aoBlob(x, z, w / 2 + 0.1, d / 2 + 0.1, 0.55, ry); };
+  if (Math.abs(w - 2.3) < 0.01 && modelPut('salon', 'sofa_blush', mtx(x, 0, z, 0, ry - PI, 0), { velBlush: U, damaskC: M.vnDamG, geLegWood: G })) return seat();   // the Eiffel suite's modelled roll-arm sofa, in Venetian velvet
   P(vnRB(w, 0.2, d - 0.1, 0.06, 2), U, 0, 0.33, 0.02); P(vnRB(w - 0.3, 0.13, d - 0.28, 0.07, 2), U, 0, 0.48, 0.1);
   { const g = vnRB(w, 0.62, 0.18, 0.08, 2); P(g, U, 0, 0.76, -d / 2 + 0.06, -0.12); }
   for (const s of [-1, 1]) { P(vnRB(0.18, 0.34, d - 0.06, 0.07, 2), U, s * (w / 2 - 0.09), 0.56, 0.02); P(cylG(0.11, 0.11, d - 0.2, 14), U, s * (w / 2 - 0.11), 0.73, 0.04, PI / 2, 0, 0); }
@@ -59,11 +60,12 @@ function vnSofa(B, x, z, ry, w) { const M = MATS, P = kitP(B, x, 0, z, ry), U = 
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const lx = sx * (w / 2 - 0.08), lz = sz * (d / 2 - 0.08), wp = new THREE.Vector3(lx, 0, lz).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); vnCabLeg(B, G, x + wp.x, z + wp.z, 0, 0.24, [sx * 0.5, sz]); }
   // cushions: gold damask and rose velvet
   for (const [cx, c, rot] of [[-w / 2 + 0.42, M.vnDamG, 0.2], [w / 2 - 0.42, M.vnDamG, -0.2], [-w / 2 + 0.75, M.vnVelR, 0.1], [w / 2 - 0.76, M.vnVelR, -0.12]]) P(kitPillowG(0.46, 0.42, 0.14), c, cx, 0.76, -d / 2 + 0.24, -0.25, rot, 0);
-  colRect(x - 0.22 * Math.sin(ry), z - 0.22 * Math.cos(ry), w / 2, 0.24, ry, 'sofa'); aoBlob(x, z, w / 2 + 0.1, d / 2 + 0.1, 0.55, ry); }
+  seat(); }
 // a gilt-and-velvet armchair (a Venetian bergère); faces local +z
 function vnArmchair(B, x, z, ry) { const M = MATS, P = kitP(B, x, 0, z, ry), U = M.vnVel, G = M.vnGild;
+  if (modelPutRef('salon', 'bergere', mtx(x, 0, z, 0, ry - PI, 0), { geGold: G, geDamC: U, geVelM: M.vnDamG })) { colCirc(x, z, 0.38, 'chair'); aoBlob(x, z, 0.42, 0.42, 0.5, ry); return; }
   P(vnRB(0.66, 0.16, 0.6, 0.05, 2), U, 0, 0.44, 0.02); P(vnRB(0.6, 0.62, 0.12, 0.06, 2), U, 0, 0.84, -0.27, -0.14);
-  P(new THREE.TorusGeometry(0.32, 0.025, 6, 20, PI), G, 0, 1.13, -0.31, -0.14, 0, 0, 1, 0.5, 1);
+  P(new THREE.TorusGeometry(0.32, 0.025, 6, 20, PI), G, 0, 1.07, -0.305, -0.14, 0, 0, 1, 0.5, 1);
   for (const s of [-1, 1]) { P(boxF(0.06, 0.04, 0.52), G, s * 0.33, 0.66, 0.02); P(vnRB(0.08, 0.06, 0.4, 0.02, 2), U, s * 0.33, 0.69, 0.04); P(boxF(0.04, 0.24, 0.04), G, s * 0.33, 0.55, 0.25); }
   P(boxF(0.7, 0.07, 0.05), G, 0, 0.34, 0.31); for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const wp = new THREE.Vector3(sx * 0.29, 0, sz * 0.26).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry); vnCabLeg(B, G, x + wp.x, z + wp.z, 0, 0.36, [0, sz]); }
   P(kitPillowG(0.38, 0.32, 0.12), M.vnDamG, 0, 0.66, -0.13, -0.3, 0, 0);
