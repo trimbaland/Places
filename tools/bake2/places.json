@@ -40,5 +40,9 @@
   "nosplit": "kyKawara|kyBarkM|kyPebb|kyTake",
   "clear": 0.42,
   "coarse": "kyPost|kyBeam|kyBoard"
+ },
+ "farme": {
+  "not": "faSand|faGran|faFacM|faRoad|faLane|faPave|faWallC|faFrond|faTrunk|faSlab|faPole|faDark$|faNetM|faGlassD|faFlagM|faFootM|faWriteM|faUmb",
+  "clear": 0.12
  }
 }
