@@ -72,3 +72,7 @@ Models under CC0 need no credit; they are listed anyway. CC BY 4.0: https://crea
 | velvetsofa | Khronos glTF Sample Assets, GlamVelvetSofa | Eric Chadwick, © 2021 Wayfair | CC BY 4.0 |
 | camera | Khronos glTF Sample Assets, AntiqueCamera | Maximilian Kamps, UX3D | CC0 |
 | saucer | Poly Haven, tea_set_01 | Poly Haven | CC0 |
+| mossrock0, mossrock1, mossrock2 | Poly Haven, rock_moss_set_01 | Poly Haven | CC0 |
+| fernwild | Poly Haven, fern_02 | Poly Haven | CC0 |
+| bucket | Poly Haven, wooden_bucket_01 | Poly Haven | CC0 |
+| specs | Poly Haven, round_spectacles | Poly Haven | CC0 |

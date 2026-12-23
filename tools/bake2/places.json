@@ -34,5 +34,11 @@
   "nosplit": "bhRattan|bhCane|bhBark|bhIvyM|bhTerrP|bhStemL|bhRatFar|bhHedge",
   "clear": 0.3,
   "coarse": "bhCanvW|bhWing|bhTower|bhRoof"
+ },
+ "kyoto": {
+  "not": "kyDark|kyThick|kyEmb|kyTileE|kyCulm$|kyTwigM|Shade",
+  "nosplit": "kyKawara|kyBarkM|kyPebb|kyTake",
+  "clear": 0.42,
+  "coarse": "kyPost|kyBeam|kyBoard"
  }
 }
