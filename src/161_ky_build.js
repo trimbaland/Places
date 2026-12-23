@@ -153,6 +153,7 @@ function kyHouse() {
   { const w = wz(-0.03, -1), M = MATS; W(w, hw + 0.085, 7.0, 0.92, 2.75, M.kyWingW); W(w, hw + 0.085, 7.0, -0.66, 0.92, M.kyBoard); for (let x = 2.62; x < 7; x += 0.24) kyBox(x - 0.012, x + 0.012, -0.5, 0.9, -0.044, -0.03, 'kyPost'); kyBox(hw + 0.085, 7, 0.9, 0.95, -0.06, -0.02, 'kyPost'); for (const x of [3.42, 5.2, 6.95]) kyBox(x - 0.05, x + 0.05, -0.55, 2.75, -0.07, 0.02, 'kyPost');
     kyBox(-2.62, -hw - 0.08, -0.55, 2.75, -0.04, 0.02, 'kyWingW'); kyBox(-3.3, 7.25, 2.68, 3.3, -0.048, 0.05, 'kyBeam');
     kyBox(-2.7, -2.63, -0.6, 0.85, -1.29, 0.02, 'kyBoard'); kyBox(-2.7, -2.63, 0.92, 2.32, -1.29, 0.02, 'kyWingW'); kyBox(-2.71, -2.62, 0.85, 0.92, -1.29, 0.02, 'kyPost'); }   // the end wall of the veranda
+  kyFlush('kyhouse');
   // --- eaves and roof ---
   { const ze = -2.0, ye = 2.36, sl = 0.42, x0 = -3.35, x1 = 7.3, zr = 3.3, yr = ye + (zr - ze) * sl, L = Math.hypot(zr - ze, yr - ye), a = Math.atan(sl);
     for (let x = x0 + 0.12; x < x1; x += 0.3) { const zz = (ze + 0.05 + 0.6) / 2, len = 0.65 / Math.cos(a) + 0.95; kyM(boxG(0.045, 0.06, 2.1), 'kyPost', x, ye + 0.05 + (1.05 * Math.cos(a)) * sl - 0.02, ze + 0.06 + 1.0 * Math.cos(a), -a, 0, 0); }
@@ -163,7 +164,7 @@ function kyHouse() {
       const q = new THREE.CylinderGeometry(0.15, 0.15, 0.1, 10, 1, true, PI * 0.72, PI * 0.56); q.rotateX(-PI / 2); kyM(q, 'kyTileE', x + 0.135, ye + 0.292, ze + 0.045, -a, 0, 0); }
     { const yr1 = yr + 0.2; kyBox(x0 + 0.05, x1 - 0.05, yr1 - 0.12, yr1 + 0.16, zr - 0.12, zr + 0.12, 'kyTileE'); const g = cylG(0.1, 0.1, x1 - x0, 14); g.rotateZ(PI / 2); kyM(g, 'kyTileE', (x0 + x1) / 2, yr1 + 0.2, zr); for (const x of [x0, x1]) kyBox(x - 0.05, x + 0.05, yr1 - 0.2, yr1 + 0.42, zr - 0.2, zr + 0.2, 'kyTileE'); }
     kyBox(x0 - 0.02, x0 + 0.05, ye, ye + 0.02, ze, ze + 0.03, 'kyPost'); }
-  kyFlush('kyhouse');
+  kyFlush('kyroof');
   cover(-hw - 0.2, -1.95, 7.1, bz1 + 0.2, () => 2.3, 0.5); KY.steps = [[0.02, -2.5, 0.31, 0.27], [-0.07, -3.12, 0.33, 0.27], [0.06, -3.76, 0.3, 0.28], [-0.05, -4.42, 0.34, 0.27], [0.07, -5.06, 0.3, 0.27], [-0.03, -5.68, 0.32, 0.29], [0.0, -6.3, 0.33, 0.28], [-0.1, -6.92, 0.31, 0.28], [-0.14, -7.5, 0.4, 0.34]];
   KY.steps2 = [[0.62, -2.72, 0.24, 0.2], [1.18, -2.62, 0.25, 0.21], [1.76, -2.72, 0.24, 0.2], [2.34, -2.62, 0.25, 0.2], [2.92, -2.7, 0.24, 0.2], [3.42, -2.55, 0.23, 0.2]];
 }
