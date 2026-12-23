@@ -1,0 +1,132 @@
+{
+ "out": "/home/claude/places/src/196_mg_tex_data.js",
+ "var": "MG_TEXP",
+ "title": "196 PAINTER'S TERRACE, ROME PHOTO TILES (Ollie's seven images, 23 Dec 2026; run tools/tex/mg_extra.py first, then sheet.py)",
+ "sheets": [
+  {
+   "file": "/home/claude/in/margutta/margutta_images/margutta_sheet.jpg",
+   "tiles": [
+    "cotto",
+    "ochre",
+    "coppi",
+    "sampi",
+    "trav",
+    "boards",
+    "shutter",
+    "wicker",
+    "camel"
+   ],
+   "cols": [
+    [
+     0,
+     461
+    ],
+    [
+     468,
+     937
+    ],
+    [
+     946,
+     1408
+    ]
+   ],
+   "rows": [
+    [
+     0,
+     462
+    ],
+    [
+     471,
+     936
+    ],
+    [
+     944,
+     1408
+    ]
+   ],
+   "inset": 2
+  }
+ ],
+ "tiles": {
+  "cotto": {
+   "mode": "seamless",
+   "px": 115,
+   "py": 97,
+   "flat": 0.4
+  },
+  "ochre": {
+   "mode": "seamless",
+   "flat": 0.8
+  },
+  "coppi": {
+   "mode": "seamless",
+   "px": 66.5,
+   "py": 75,
+   "flat": 0.4
+  },
+  "sampi": {
+   "mode": "seamless",
+   "px": 51.4,
+   "py": 46.6,
+   "flat": 0.4
+  },
+  "trav": {
+   "mode": "seamless",
+   "flat": 0.8,
+   "size": 256
+  },
+  "boards": {
+   "mode": "seamless",
+   "crop": [
+    49,
+    0,
+    386,
+    460
+   ],
+   "wrap": "y",
+   "flat": 0.3
+  },
+  "shutter": {
+   "mode": "seamless",
+   "px": 64,
+   "flat": 0.6,
+   "size": 256
+  },
+  "wicker": {
+   "mode": "seamless",
+   "px": 120.5,
+   "flat": 0.4,
+   "size": 256
+  },
+  "camel": {
+   "mode": "seamless",
+   "flat": 0.9,
+   "size": 256
+  }
+ },
+ "extra": {
+  "marks": "/tmp/mg/c_marks.webp",
+  "city": "/tmp/mg/c_city.webp",
+  "side": "/tmp/mg/c_side.webp",
+  "paint": "/tmp/mg/c_paint.webp",
+  "winS": "/tmp/mg/c_winS.webp"
+ },
+ "copy": {
+  "pine": [
+   "src/43_cp_tex2_data.js",
+   "pine"
+  ],
+  "cypress": [
+   "src/43_cp_tex2_data.js",
+   "cypress"
+  ],
+  "oakt": [
+   "src/43_cp_tex2_data.js",
+   "oak"
+  ],
+  "embers": [
+   "src/71_ly_tex_data.js",
+   "embers"
+  ]
+ }
+}

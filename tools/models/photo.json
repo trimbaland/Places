@@ -826,7 +826,7 @@
  },
  "tiffany": {
   "src": "khr/StainedGlassLamp/StainedGlassLamp.gltf",
-  "credit": "Eric Chadwick, © 2021 Wayfair",
+  "credit": "Eric Chadwick, \u00a9 2021 Wayfair",
   "licence": "CC BY 4.0",
   "tris": [
    8000,
@@ -879,7 +879,7 @@
  },
  "silkpouf": {
   "src": "khr/SpecularSilkPouf/SpecularSilkPouf.glb",
-  "credit": "Eric Chadwick, © 2023 Wayfair",
+  "credit": "Eric Chadwick, \u00a9 2023 Wayfair",
   "licence": "CC BY 4.0",
   "tris": [
    4200,
@@ -919,7 +919,7 @@
  },
  "velvetsofa": {
   "src": "khr/GlamVelvetSofa/GlamVelvetSofa.glb",
-  "credit": "Eric Chadwick, © 2021 Wayfair",
+  "credit": "Eric Chadwick, \u00a9 2021 Wayfair",
   "licence": "CC BY 4.0",
   "tris": [
    4196,
@@ -1171,5 +1171,25 @@
   ],
   "size": 256,
   "not": "glass"
+ },
+ "daybed": {
+  "src": "ph/vintage_day_bed/vintage_day_bed.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2700,
+   1000
+  ],
+  "size": 1024
+ },
+ "workstool": {
+  "src": "ph/wooden_stool_01/wooden_stool_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2200,
+   600
+  ],
+  "size": 512
  }
 }

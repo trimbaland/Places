@@ -40,5 +40,10 @@
   "nosplit": "kyKawara|kyBarkM|kyPebb|kyTake",
   "clear": 0.42,
   "coarse": "kyPost|kyBeam|kyBoard"
+ },
+ "margutta": {
+  "not": "mgCity|mgSide|mgMark|mgFar|mgWallF|mgWin|mgCobble|mgHill|mgStoneF|mgDark|mgIronF|mgScoot|mgRoof|mgPineC|mgCypC|mgOakC|mgGlow|mgGlassT|mgPane|mgFlame|mgEmb|mgWine",
+  "nosplit": "mgWicker|mgBristle|kitLeafV|kitFlowerV",
+  "clear": 0.3
  }
 }
