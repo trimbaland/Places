@@ -21,7 +21,7 @@
     if (!tm && a.every(v => v > .97)) a = [.55, .53, .5];   // a shader paints it: a middling stone
     return { alb: a.map(v => Math.min(.86, Math.max(.02, v * (1 - .6 * (m.metalness || 0)) + .1 * (m.metalness || 0)))), pass: m.transparent ? 1 - Math.min(1, m.opacity) : (m.alphaTest > 0 || m.userData.at0) ? 1 - (tm ? tm[3] : .5) : 0 }; };
   const visible = o => { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; };
-  const SKIP = new RegExp(PROF.skip || 'sky|water|sea\\b|glass|pane|steam|smoke|halo|beam|mote|cloud|flame|ember|spark|crys|bulb|glow|glint|snowfall|rain|curtainglass', 'i'), SHADE = new RegExp(PROF.shade || 'shade|lantern|globe|wax', 'i'), VOILE = /voile|sheer|net\b|gauze/i;
+  const SKIP = new RegExp(PROF.skip || 'sky|water|sea\\b|glass|pane(?!l)|steam|smoke|halo|motes|cloud|flame|ember|spark|crys|bulb|glow|glint|snowfall|rainfall|curtainglass', 'i'), SHADE = new RegExp(PROF.shade || 'shade|lantern|globe|wax', 'i'), VOILE = /voile|sheer|net\b|gauze/i;
   // ---- context: everything solid within RC metres of a viewpoint ----
   const cp = [], ca = [], cf = []; let nct = 0; const v = [new V3(), new V3(), new V3()], im = new THREE.Matrix4(), wm = new THREE.Matrix4();
   const cx0 = Math.min(...main.map(e => e[0])) - RC, cx1 = Math.max(...main.map(e => e[0])) + RC, cy0 = Math.min(...main.map(e => e[1])) - RC, cy1 = Math.max(...main.map(e => e[1])) + RC, cz0 = Math.min(...main.map(e => e[2])) - RC, cz1 = Math.max(...main.map(e => e[2])) + RC;
