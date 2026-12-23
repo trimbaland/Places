@@ -59,14 +59,14 @@ function buildStInterior() {
   colRect(sx, szc, 0.44, (sz1 - sz0) / 2, 0, 'sofa');
   // the low timber table and the rug
   { const x = -1.12, z = 2.45; B.add(cylG(0.33, 0.33, 0.045, 32), MATS.stPine, mtx(x, 0.39, z)); for (let k = 0; k < 4; k++) { const a = k * PI / 2 + PI / 4; B.add(cylG(0.026, 0.022, 0.37, 8), MATS.stPine, mtx(x + Math.cos(a) * 0.22, 0.185, z + Math.sin(a) * 0.22)); }
-    stLathe([[0, 0], [0.04, 0], [0.09, 0.04], [0.105, 0.065], [0.1, 0.068], [0.085, 0.045], [0, 0.03]], 20, MATS.stCeram, x - 0.06, 0.413, z - 0.08, 2, 1);
+    if (!photoPut('succulent', x - 0.08, 0.413, z - 0.08, 0.4, 0.8)) stLathe([[0, 0], [0.04, 0], [0.09, 0.04], [0.105, 0.065], [0.1, 0.068], [0.085, 0.045], [0, 0.03]], 20, MATS.stCeram, x - 0.06, 0.413, z - 0.08, 2, 1);
     B.add(boxF(0.22, 0.028, 0.16), MATS.stLinenB, mtx(x + 0.12, 0.427, z + 0.13, 0, 0.3, 0)); B.add(boxF(0.2, 0.024, 0.15), MATS.stLinenK, mtx(x + 0.12, 0.453, z + 0.13, 0, 0.18, 0));
     colCirc(x, z, 0.36, 'table'); }
   B.add(planeM(1.85, 2.45), MATS.stSisal, mtx(-1.32, 0.004, 2.47, -PI / 2, 0, 0));
   // ceramics in the niches: a blue-and-white jar and a terracotta amphora on the left, a white jug and a bowl on the right, a tall amphora in the lit recess
   const jar = [[0, 0], [0.05, 0], [0.075, 0.04], [0.085, 0.1], [0.07, 0.17], [0.04, 0.2], [0.042, 0.23], [0, 0.23]], amph = [[0, 0], [0.03, 0], [0.05, 0.03], [0.095, 0.13], [0.09, 0.22], [0.05, 0.3], [0.035, 0.36], [0.045, 0.38], [0, 0.38]];
-  stLathe(jar, 20, MATS.stCeram, -2.58, 1.12, 1.85, 2, 1); stLathe(amph, 18, MATS.stPot, -2.58, 1.12, 3.05, 1, 1, 0.9);
-  stLathe([[0, 0], [0.05, 0], [0.065, 0.06], [0.05, 0.14], [0.035, 0.19], [0.045, 0.22], [0, 0.22]], 18, MATS.stPorc, 2.6, 0.98, 1.68); stLathe([[0, 0], [0.04, 0], [0.08, 0.04], [0.085, 0.055], [0, 0.03]], 18, MATS.stCeram, 2.6, 0.98, 1.88, 2, 1);
+  if (!photoPut('delft', -2.6, 1.12, 1.85, 0.4, 0.62)) stLathe(jar, 20, MATS.stCeram, -2.58, 1.12, 1.85, 2, 1); stLathe(amph, 18, MATS.stPot, -2.58, 1.12, 3.05, 1, 1, 0.9);
+  if (!photoPut('jugwhite', 2.6, 0.98, 1.66, -1.2, 0.72)) stLathe([[0, 0], [0.05, 0], [0.065, 0.06], [0.05, 0.14], [0.035, 0.19], [0.045, 0.22], [0, 0.22]], 18, MATS.stPorc, 2.6, 0.98, 1.68); stLathe([[0, 0], [0.04, 0], [0.08, 0.04], [0.085, 0.055], [0, 0.03]], 18, MATS.stCeram, 2.6, 0.98, 1.88, 2, 1);
   stLathe(amph, 18, MATS.stPot, -1.45, 0.42, 4.52, 1, 1, 1.75);
   // the cave's own light: hidden in the vault's crown, warm (the 'cave lights' group)
   PL.stCave = [0.2, 2.75, 2.5]; halo(-1.45, 0.62, 4.45, 0.4, [1, 0.7, 0.42], 0);
@@ -202,7 +202,8 @@ function buildStBreakfast() {
     { const g = new THREE.CircleGeometry(0.069, 32); g.rotateX(-PI / 2); B.add(g, MATS.stYog, mtx(x, Y + 0.055, z, 0, 1.1, 0)); }
     { const P = kitP(B, x + 0.06, Y + 0.004, z + 0.08, 0.5); P(boxF(0.006, 0.0025, 0.1), MATS.stSilver, 0, 0, 0.03); const e = new THREE.SphereGeometry(0.016, 12, 8); e.scale(0.75, 0.22, 1); P(e, MATS.stSilver, 0, 0.002, -0.032); } }
   // figs and grapes on a white plate
-  { const [x, z] = at(0.02, -0.12); stLathe([[0, 0], [0.06, 0], [0.065, 0.006], [0.1, 0.014], [0.112, 0.022], [0.108, 0.023], [0.095, 0.017], [0, 0.012]], 30, MATS.stPorc, x, Y, z);
+  if (photoPut('burlbowl', tx + 0.02, Y, tz - 0.12, 0.6, 0.78)) { photoPut('pomegranate', tx + 0.045, Y + 0.028, tz - 0.1, 0.5, 0.72); photoPut('lemon', 0, 0, 0, 0, 1, null, { m: mtx(tx - 0.03, Y + 0.055, tz - 0.115, 1.35, 0.5, 0, 0.8, 0.8, 0.8) }); photoPut('lemon', 0, 0, 0, 0, 1, null, { m: mtx(tx + 0.01, Y + 0.06, tz - 0.17, 1.4, 2.1, 0.2, 0.78, 0.78, 0.78) }); }   // real fruit in a burl bowl (it was a flat photo of a plate)
+  else { const [x, z] = at(0.02, -0.12); stLathe([[0, 0], [0.06, 0], [0.065, 0.006], [0.1, 0.014], [0.112, 0.022], [0.108, 0.023], [0.095, 0.017], [0, 0.012]], 30, MATS.stPorc, x, Y, z);
     { const g = new THREE.CircleGeometry(0.112, 36); g.rotateX(-PI / 2); B.add(g, MATS.stFigs, mtx(x, Y + 0.024, z, 0, -0.5, 0)); } }
   // a blue-and-white vase with a few sprigs of bougainvillea
   { const [x, z] = at(0.2, -0.2); stLathe([[0, 0], [0.028, 0], [0.034, 0.02], [0.042, 0.06], [0.036, 0.1], [0.02, 0.125], [0.019, 0.14], [0.024, 0.145], [0, 0.145]], 24, MATS.stCeram, x, Y, z, 2, 1);
@@ -213,7 +214,7 @@ function buildStBreakfast() {
   { const [x, z] = at(-0.27, 0.03); stLantern(x, Y, z, 0.62, 'stTable'); }
 }
 // ---------- plants: olive trees and rosemary in terracotta, the bougainvillea framing the door ----------
-function stPot(x, z, r, h, soilY) { stLathe([[0, 0], [r * 0.62, 0], [r * 0.7, h * 0.08], [r * 0.95, h * 0.62], [r, h * 0.9], [r * 1.06, h * 0.92], [r * 1.06, h], [r * 0.92, h], [r * 0.9, h * 0.93], [0, h * 0.93]], 22, MATS.stPot, x, 0, z, 1, 1);
+function stPot(x, z, r, h, soilY) { if (!photoPut('claypot', 0, 0, 0, 0, 1, null, { m: mtx(x, 0, z, 0, x * 5, 0, r * 2.12 / 0.266, h / 0.222, r * 2.12 / 0.266) })) stLathe([[0, 0], [r * 0.62, 0], [r * 0.7, h * 0.08], [r * 0.95, h * 0.62], [r, h * 0.9], [r * 1.06, h * 0.92], [r * 1.06, h], [r * 0.92, h], [r * 0.9, h * 0.93], [0, h * 0.93]], 22, MATS.stPot, x, 0, z, 1, 1);
   SB.add(new THREE.CircleGeometry(r * 0.9, 18).rotateX(-PI / 2), MATS.stSoil, mtx(x, soilY || h * 0.9, z)); colCirc(x, z, r + 0.04, 'pot'); }
 function buildStPlants() {
   const Mo = stLeafMat('stOliveL', 'stoli', 'olive', 0.5), Mr = stLeafMat('stRoseL', 'stros', 'rosemary', 0.45), Mb = stLeafMat('stBougL', 'stboug', 'boug2', 0.45), Ms = stLeafMat('stBougS', 'stbougs', 'boug', 0.45);

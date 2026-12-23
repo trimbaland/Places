@@ -1,7 +1,7 @@
 // ===================== 47 COUNTRY HOUSE: FURNITURE, THE TEA TABLE, CLOCKS, PICTURES AND CHRISTMAS =====================
 const DR_PHR = [[25, 12, 195, 170], [221, 12, 388, 170], [25, 189, 195, 387], [221, 189, 388, 387]].map(([x0, y0, x1, y1]) => [x0 / 410, 1 - y1 / 411, x1 / 410, 1 - y0 / 411]);
 const DR_LEG = KIT_LEG;
-function drChair(x, z, ry, U, wings, blanket) { const P = kitChair(SB, x, z, ry, { uph: U, wood: MATS.drMahog, cushion: MATS.drNeedle, wings }); if (blanket) drBlanket(P); }
+function drChair(x, z, ry, U, wings, blanket) { const un = photoPut('armchair', x, 0, z, ry, 1.0, wings ? { color: '#8f8c55' } : { color: '#a5463c' }) ? modelHide() : null, P = kitChair(SB, x, z, ry, { uph: U, wood: MATS.drMahog, cushion: MATS.drNeedle, wings }); if (un) un(); if (blanket && !un) drBlanket(P); }
 // the folded tartan blanket over the chair's left arm
 function drBlanket(P) {
   const path = [[0.31, 0.42], [0.305, 0.58], [0.32, 0.7], [0.36, 0.765], [0.42, 0.775], [0.475, 0.74], [0.5, 0.66], [0.505, 0.5], [0.51, 0.3], [0.515, 0.16]], L = [0];
@@ -15,6 +15,7 @@ function drBlanket(P) {
 }
 // a camel-backed sofa in gold brocade with a carved mahogany frame
 function drSofa(x, z, ry) {
+  const un = photoPut('canape', 0, 0, 0, 0, 1, { color: '#d8b36a' }, { m: mtx(x, 0, z, 0, ry, 0, 1.27, 1.2, 1.24) }) ? modelHide([MATS.drBrocade.name, MATS.drMahog.name]) : null;
   const P = drP(SB, x, 0, z, ry), U = MATS.drBrocade, M = MATS.drMahog, L = 2.0;
   for (const lx of [-0.92, 0, 0.92]) for (const lz of [0.34, -0.34]) P(latheG(DR_LEG(0.15), 10), M, lx, 0, lz);
   P(boxG(L + 0.05, 0.07, 0.05), M, 0, 0.19, 0.43);
@@ -25,13 +26,13 @@ function drSofa(x, z, ry) {
   for (const s of [-1, 1]) { P(roundBoxG(0.16, 0.3, 0.84, 0.05, 2), U, s * 0.93, 0.58, 0.01); P(cylG(0.09, 0.09, 0.86, 16), U, s * 0.95, 0.72, 0.02, PI / 2, 0, 0); P(ellG(0.092, 0.092, 0.035, 14, 8), U, s * 0.95, 0.72, 0.45); P(boxG(0.05, 0.36, 0.05), M, s * 0.96, 0.52, 0.45); }
   P(roundBoxG(0.44, 0.42, 0.14, 0.12, 3), MATS.drNeedle, -0.62, 0.77, -0.17, -0.25, 0.15, 0.08); P(roundBoxG(0.44, 0.42, 0.14, 0.12, 3), MATS.drNeedle, 0.62, 0.77, -0.17, -0.25, -0.15, -0.06);
   P(roundBoxG(0.4, 0.38, 0.13, 0.11, 3), MATS.drVelB, 0.2, 0.75, -0.2, -0.28, 0.05, 0.02);
-  aoBlob(x, z, 1.1, 0.5, 0.6, ry); colRect(x, z, L / 2 + 0.05, 0.46, ry, 'sofa');
+  aoBlob(x, z, 1.1, 0.5, 0.6, ry); colRect(x, z, L / 2 + 0.05, 0.46, ry, 'sofa'); if (un) un();
 }
-const drRoundTable = (B, x, z, R, Y) => kitRoundTable(B, x, z, R, Y, MATS.drMahog);
+const drRoundTable = (B, x, z, R, Y) => photoFor(() => photoPut('tilttop', 0, 0, 0, 0, 1, null, { m: mtx(x, 0, z, 0, 0.5, 0, R / 0.7, Y / 1.005, R / 0.7) }), () => kitRoundTable(B, x, z, R, Y, MATS.drMahog));
 const drLamp = (B, x, y, z, key, grp, sc) => kitLamp(B, x, y, z, key, grp, sc, { base: MATS.drBrass, shade: MATS.drShade, trim: MATS.drGold, bulb: MATS.drBulb });
 function drPhotoFrame(B, x, y, z, ry, w, h, k) { const P = drP(B, x, y, z, ry);
   P(boxG(w + 0.03, h + 0.03, 0.012), MATS.drSilver, 0, h / 2 + 0.015, 0, -0.18); P(planeUV(w, h, DR_PHR[k]), MATS.drPhotos, 0.0, h / 2 + 0.015 + 0.0, 0.0075, -0.18); addBox(B, MATS.drSilver, 0.01, h * 0.8, 0.01, x, y + h * 0.38, z); }
-function drBust(B, x, y, z, ry, s) { const P = drP(B, x, y, z, ry);
+function drBust(B, x, y, z, ry, s) { if (s > 1 ? photoPut('bust', x, y, z, ry, 0.86) : photoPut('horse', x, y, z, ry + 0.5, 1.25)) return; const P = drP(B, x, y, z, ry);
   P(boxG(0.12 * s, 0.1 * s, 0.12 * s), MATS.drMarble, 0, 0.05 * s, 0); P(latheG([[0, 0], [0.04, 0], [0.03, 0.03], [0, 0.04]].map(q => [q[0] * s, q[1] * s]), 12), MATS.drBronze, 0, 0.1 * s, 0);
   P(ellG(0.11 * s, 0.07 * s, 0.06 * s, 14, 8), MATS.drBronze, 0, 0.18 * s, 0); P(cylG(0.025 * s, 0.03 * s, 0.07 * s, 10), MATS.drBronze, 0, 0.26 * s, 0); P(ellG(0.045 * s, 0.06 * s, 0.05 * s, 14, 10), MATS.drBronze, 0, 0.33 * s, 0.005 * s); }
 function drFlowers(B, x, y, z, mat, s, extra) { B.add(drLathe([[0, 0], [0.05, 0], [0.06, 0.02], [0.045, 0.12], [0.05, 0.2], [0.065, 0.24], [0.06, 0.245], [0.042, 0.2], [0.04, 0.12], [0, 0.03]], 18), MATS.drCrystal, mtx(x, y, z));
@@ -55,23 +56,24 @@ function drFurniture() {
   colCirc(DR.tree[0], DR.tree[1], 0.62, 'corner');
 }
 function drTeaSet() {
-  const [tx, tz] = DR.table, Y = DR.top, S = MATS.drSilver;
+  const [tx, tz] = DR.table, Y = DR.top, S = MATS.drSilver, china = photoHas('teapot');
+  if (china) { photoPut('teapot', tx + 0.17, Y, tz - 0.13, -2.2); photoPut('sugar', tx + 0.02, Y, tz - 0.05, 0.9); photoCup(SB, tx - 0.25, Y, tz + 0.06, 2.4, MATS.drTea); photoPut('teaplate', tx - 0.13, Y, tz + 0.25, 0); DR.steamAt = [tx - 0.25, Y + 0.06, tz + 0.06]; }
   // silver tray and teapot
-  { const px = tx + 0.16, pz = tz - 0.15; SB.add(latheG([[0, 0], [0.15, 0], [0.155, 0.014], [0.146, 0.016], [0, 0.008]], 36), S, mtx(px, Y, pz, 0, 0.4, 0, 1, 1, 0.75));
+  if (!china) { const px = tx + 0.16, pz = tz - 0.15; SB.add(latheG([[0, 0], [0.15, 0], [0.155, 0.014], [0.146, 0.016], [0, 0.008]], 36), S, mtx(px, Y, pz, 0, 0.4, 0, 1, 1, 0.75));
     SB.add(latheG([[0, 0], [0.04, 0], [0.05, 0.01], [0.075, 0.05], [0.078, 0.075], [0.065, 0.11], [0.04, 0.125], [0.042, 0.13], [0, 0.13]], 24), S, mtx(px, Y + 0.014, pz));
     SB.add(latheG([[0, 0.13], [0.04, 0.13], [0.03, 0.15], [0.012, 0.155], [0.016, 0.172], [0, 0.18]], 16), S, mtx(px, Y + 0.014, pz));
     const yaw = -2.5; { const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.06, 0.05, 0), new THREE.Vector3(0.13, 0.06, 0), new THREE.Vector3(0.15, 0.13, 0)); SB.add(new THREE.TubeGeometry(c, 12, 0.011, 8, false), S, mtx(px, Y + 0.014, pz, 0, yaw, 0)); }
     { const g = new THREE.TorusGeometry(0.045, 0.008, 6, 16, PI * 1.3); g.rotateZ(PI * 0.35); g.translate(-0.07, 0.075, 0); SB.add(g, S, mtx(px, Y + 0.014, pz, 0, yaw, 0)); }
     SB.add(latheG([[0, 0], [0.028, 0], [0.032, 0.05], [0.026, 0.065], [0.03, 0.07], [0, 0.07]], 16), S, mtx(px + 0.09, Y + 0.014, pz + 0.07)); SB.add(latheG([[0, 0], [0.022, 0], [0.03, 0.04], [0.034, 0.05], [0, 0.05]], 16), S, mtx(px - 0.06, Y + 0.014, pz + 0.08)); }
   // cup and saucer, with tea in it
-  { const cx = tx - 0.25, cz = tz + 0.06; SB.add(drLathe([[0, 0], [0.03, 0], [0.032, 0.004], [0.068, 0.012], [0.072, 0.016], [0.066, 0.013], [0.03, 0.008], [0, 0.008]], 32, 4, 2), MATS.drChina, mtx(cx, Y, cz));
+  if (!china) { const cx = tx - 0.25, cz = tz + 0.06; SB.add(drLathe([[0, 0], [0.03, 0], [0.032, 0.004], [0.068, 0.012], [0.072, 0.016], [0.066, 0.013], [0.03, 0.008], [0, 0.008]], 32, 4, 2), MATS.drChina, mtx(cx, Y, cz));
     SB.add(drLathe([[0, 0.008], [0.022, 0.008], [0.024, 0.012], [0.036, 0.02], [0.046, 0.045], [0.05, 0.062], [0.047, 0.062], [0.043, 0.046], [0.033, 0.024], [0, 0.016]], 32, 3, 1), MATS.drChina, mtx(cx, Y, cz));
     for (const [r, y] of [[0.0495, 0.062], [0.071, 0.016]]) SB.add(new THREE.TorusGeometry(r, 0.0016, 4, 36), MATS.drGold, mtx(cx, Y + y, cz, PI / 2, 0, 0));
     { const g = new THREE.CircleGeometry(0.045, 24); g.rotateX(-PI / 2); SB.add(g, MATS.drTea, mtx(cx, Y + 0.053, cz)); }
     { const g = new THREE.TorusGeometry(0.016, 0.0045, 6, 12, PI * 1.4); g.rotateZ(-PI * 0.7); g.translate(0.058, 0.036, 0); SB.add(g, MATS.drChina, mtx(cx, Y, cz, 0, 2.4, 0)); }
     SB.add(cylG(0.003, 0.003, 0.11, 6), S, mtx(cx + 0.045, Y + 0.018, cz + 0.03, PI / 2 - 0.05, 0.6, 0)); DR.steamAt = [cx, Y + 0.06, cz]; }
   // shortbread on a plate
-  { const sx = tx - 0.13, sz = tz + 0.25; SB.add(drLathe([[0, 0], [0.05, 0], [0.085, 0.012], [0.09, 0.016], [0.08, 0.013], [0.05, 0.006], [0, 0.006]], 32, 4, 2), MATS.drChina, mtx(sx, Y, sz));
+  { const sx = tx - 0.13, sz = tz + 0.25; if (!china) SB.add(drLathe([[0, 0], [0.05, 0], [0.085, 0.012], [0.09, 0.016], [0.08, 0.013], [0.05, 0.006], [0, 0.006]], 32, 4, 2), MATS.drChina, mtx(sx, Y, sz));
     for (let k = 0; k < 4; k++) SB.add(new THREE.BoxGeometry(0.078, 0.016, 0.026), MATS.drShortb, mtx(sx - 0.02 + (k % 2) * 0.03, Y + 0.016 + Math.floor(k / 2) * 0.016, sz - 0.02 + k * 0.016, 0, 0.3 + k * 0.5, 0)); }
   // an open novel lying on the folded paper
   { const bx = tx + 0.12, bz = tz + 0.17, ry = 0.35; SB.add(boxG(0.3, 0.008, 0.22), MATS.drNews, mtx(bx + 0.05, Y + 0.004, bz - 0.04, 0, ry - 0.5, 0));
@@ -79,7 +81,8 @@ function drTeaSet() {
     SB.add(boxG(0.33, 0.006, 0.23), MATS.drLeather, mtx(bx, Y + 0.011, bz, 0, ry, 0));
     const g = new THREE.PlaneGeometry(0.31, 0.21, 24, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), t = Math.abs(x) / 0.155; p.setZ(i, 0.004 + 0.014 * Math.sin(PI * Math.min(1, t * 1.1)) * (1 - t * 0.35)); } g.computeVertexNormals(); g.rotateX(-PI / 2);
     SB.add(g, MATS.drBookP, mtx(bx, Y + 0.014, bz, 0, ry, 0)); for (const s of [-1, 1]) SB.add(boxG(0.14, 0.012, 0.2), MATS.drIvory, mtx(bx + s * 0.075 * Math.cos(ry), Y + 0.018, bz - s * 0.075 * Math.sin(ry), 0, ry, 0)); }
-  drLamp(SB, tx - 0.1, Y, tz - 0.27, 'drLampT', 1, 1);
+  if (photoPut('tiffany', tx - 0.12, Y, tz - 0.25, 0.4, 0.84, { grp: 1 })) { const lx = tx - 0.12, lz = tz - 0.25; PL.drLampT = [lx, Y + 0.36, lz]; halo(lx, Y + 0.4, lz, 0.42, [1, 0.72, 0.42], 1); pool(lx, lz, 1.5, 0.5, 1); hitBox('Lamp', lx, Y + 0.4, lz, 0.38, 0.4, 0.38, 'lanterns'); }
+  else drLamp(SB, tx - 0.1, Y, tz - 0.27, 'drLampT', 1, 1);
 }
 // ---------- the mantelpiece: clock, ginger jars and the portrait over it ----------
 function drMantel() {
@@ -132,10 +135,10 @@ function drDesk() {
   { const [a, b] = L(0.5, -0.22); drPhotoFrame(B, a, H, b, 0.25, 0.11, 0.14, 3); }
   aoBlob(x, z, 0.72, 0.38, 0.55); colRect(x, z, W / 2, D / 2, 0, 'desk');
   // the desk chair
-  { const cz = 2.48, Q = drP(B, x, 0, cz, 0); for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) Q(latheG(DR_LEG(0.43), 10), M, lx, 0, lz);
+  photoFor(() => photoPut('fauteuil', x, 0, 2.44, 0, 1), () => { const cz = 2.48, Q = drP(B, x, 0, cz, 0); for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) Q(latheG(DR_LEG(0.43), 10), M, lx, 0, lz);
     Q(roundBoxG(0.48, 0.07, 0.46, 0.025, 2), MATS.drBrocade, 0, 0.465, 0); Q(boxG(0.5, 0.04, 0.48), M, 0, 0.42, 0);
     for (const s of [-1, 1]) Q(boxG(0.035, 0.52, 0.035), M, s * 0.21, 0.72, 0.22, 0.08); Q(boxG(0.46, 0.06, 0.035), M, 0, 0.97, 0.24, 0.08); Q(boxG(0.14, 0.4, 0.02), Bu, 0, 0.72, 0.23, 0.08);
-    aoBlob(x, cz, 0.3, 0.3, 0.45); colCirc(x, cz, 0.3, 'deskchair'); }
+    aoBlob(x, cz, 0.3, 0.3, 0.45); colCirc(x, cz, 0.3, 'deskchair'); });
 }
 function drBookcase() {
   const B = SB, x = 2.12, z = 3.31, P = drP(B, x, 0, z, PI), M = MATS.drMahog, W = 0.96, H = 2.12, D = 0.36;

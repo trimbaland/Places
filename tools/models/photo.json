@@ -1,0 +1,978 @@
+{
+ "armchair": {
+  "src": "ph/ArmChair_01/ArmChair_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3600,
+   1200
+  ],
+  "size": 1024
+ },
+ "fauteuil": {
+  "src": "ph/GreenChair_01/GreenChair_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3000,
+   1000
+  ],
+  "size": 1024
+ },
+ "rocker": {
+  "src": "ph/Rockingchair_01/Rockingchair_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   4500,
+   1300
+  ],
+  "size": 1024
+ },
+ "lounge": {
+  "src": "ph/mid_century_lounge_chair/mid_century_lounge_chair.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   5000,
+   1500
+  ],
+  "size": 1024
+ },
+ "easychair": {
+  "src": "ph/modern_arm_chair_01/modern_arm_chair_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   5000,
+   1500
+  ],
+  "size": 1024,
+  "mats": {
+   "legs": {
+    "res": 512
+   },
+   "pillow": {
+    "res": 512
+   }
+  }
+ },
+ "canape": {
+  "src": "ph/Sofa_01/Sofa_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   4101,
+   1300
+  ],
+  "size": 1024
+ },
+ "buttonsofa": {
+  "src": "ph/sofa_02/sofa_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2728,
+   1200
+  ],
+  "size": 1024
+ },
+ "barstool": {
+  "src": "ph/bar_chair_round_01/bar_chair_round_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   4000,
+   1100
+  ],
+  "size": 1024
+ },
+ "foldchair": {
+  "src": "ph/outdoor_table_chair_set_01/outdoor_table_chair_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3000,
+   900
+  ],
+  "size": 1024,
+  "only": "chair_01"
+ },
+ "paintchair": {
+  "src": "ph/painted_wooden_chair_02/painted_wooden_chair_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1246,
+   1246
+  ],
+  "size": 1024
+ },
+ "tilttop": {
+  "src": "ph/round_wooden_table_01/round_wooden_table_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3600,
+   1100
+  ],
+  "size": 1024
+ },
+ "console": {
+  "src": "ph/ClassicConsole_01/ClassicConsole_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   5000,
+   1600
+  ],
+  "size": 1024
+ },
+ "plantstand": {
+  "src": "ph/side_table_tall_01/side_table_tall_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1300,
+   500
+  ],
+  "size": 512
+ },
+ "commode": {
+  "src": "ph/GothicCommode_01/GothicCommode_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3200,
+   1100
+  ],
+  "size": 1024
+ },
+ "marbletable": {
+  "src": "ph/coffee_table_round_01/coffee_table_round_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3000,
+   900
+  ],
+  "size": 1024
+ },
+ "carvedtable": {
+  "src": "ph/CoffeeTable_01/CoffeeTable_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   5000,
+   1500
+  ],
+  "size": 1024
+ },
+ "chand1": {
+  "src": "ph/Chandelier_01/Chandelier_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   9000,
+   2600
+  ],
+  "size": 1024,
+  "mats": {
+   "lamps": {
+    "as": "slot",
+    "name": "bulb"
+   }
+  },
+  "split": {
+   "lum": 0.55,
+   "to": "shade"
+  }
+ },
+ "chand3": {
+  "src": "ph/Chandelier_03/Chandelier_03.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   11000,
+   3000
+  ],
+  "size": 1024,
+  "mats": {
+   "glass": {
+    "as": "glass",
+    "color": "#f4e6c8",
+    "opacity": 0.5,
+    "rough": 0.05,
+    "metal": 0
+   }
+  }
+ },
+ "oillamp": {
+  "src": "ph/vintage_oil_lamp/vintage_oil_lamp.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   900
+  ],
+  "size": 512,
+  "not": "flame",
+  "mats": {
+   "glass": {
+    "as": "glass",
+    "color": "#dfe8ea",
+    "opacity": 0.18,
+    "rough": 0.05,
+    "metal": 0
+   }
+  },
+  "flames": "flame"
+ },
+ "stormlantern": {
+  "src": "ph/Lantern_01/Lantern_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   5200,
+   1400
+  ],
+  "size": 512,
+  "mats": {
+   "glass": {
+    "as": "glass",
+    "color": "#dfe8ea",
+    "opacity": 0.18,
+    "rough": 0.05,
+    "metal": 0
+   }
+  }
+ },
+ "woodlantern": {
+  "src": "ph/wooden_lantern_01/wooden_lantern_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3400,
+   1000
+  ],
+  "size": 512,
+  "mats": {
+   "glass": {
+    "as": "glass",
+    "color": "#c9b9a0",
+    "opacity": 0.16,
+    "rough": 0.05,
+    "metal": 0
+   }
+  }
+ },
+ "candelabra": {
+  "src": "ph/brass_candleholders/brass_candleholders.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   6500,
+   1600
+  ],
+  "size": 512,
+  "only": "brass_candleholder_03",
+  "not": "flame",
+  "flames": "holder_03\\|.*flame"
+ },
+ "candle3": {
+  "src": "ph/brass_candleholders/brass_candleholders.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3000,
+   900
+  ],
+  "size": 512,
+  "only": "brass_candleholder_02",
+  "not": "flame",
+  "flames": "holder_02\\|.*flame"
+ },
+ "candle1": {
+  "src": "ph/brass_candleholders/brass_candleholders.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1400,
+   500
+  ],
+  "size": 512,
+  "only": "brass_candleholder_01",
+  "not": "flame",
+  "flames": "holder_01\\|.*flame"
+ },
+ "parislamp": {
+  "src": "ph/street_lamp_01/street_lamp_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3000,
+   800
+  ],
+  "size": 512,
+  "mats": {
+   "glass": {
+    "as": "slot",
+    "name": "lampglass"
+   },
+   "bulb": {
+    "as": "slot",
+    "name": "lampbulb"
+   }
+  }
+ },
+ "diya": {
+  "src": "ph/brass_diya_lantern/brass_diya_lantern.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3400,
+   1000
+  ],
+  "size": 512,
+  "only": "^brass_diya_lantern\\|",
+  "not": "flame",
+  "mats": {
+   "glass": {
+    "as": "slot",
+    "name": "diyaglass"
+   }
+  }
+ },
+ "delft": {
+  "src": "ph/antique_ceramic_vase_01/antique_ceramic_vase_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1800,
+   600
+  ],
+  "size": 512
+ },
+ "brassvase": {
+  "src": "ph/brass_vase_01/brass_vase_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   800
+  ],
+  "size": 512
+ },
+ "ewer": {
+  "src": "ph/brass_vase_02/brass_vase_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2400,
+   800
+  ],
+  "size": 512,
+  "foot": true
+ },
+ "urn": {
+  "src": "ph/brass_vase_03/brass_vase_03.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1600,
+   600
+  ],
+  "size": 512
+ },
+ "vasewhite": {
+  "src": "ph/ceramic_vase_01/ceramic_vase_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1500,
+   500
+  ],
+  "size": 512
+ },
+ "jarwhite": {
+  "src": "ph/ceramic_vase_02/ceramic_vase_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1500,
+   500
+  ],
+  "size": 512
+ },
+ "jugwhite": {
+  "src": "ph/ceramic_vase_04/ceramic_vase_04.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1500,
+   500
+  ],
+  "size": 512,
+  "foot": true
+ },
+ "bust": {
+  "src": "ph/marble_bust_01/marble_bust_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   800
+  ],
+  "size": 512
+ },
+ "horse": {
+  "src": "ph/horse_statue_01/horse_statue_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   4000,
+   1000
+  ],
+  "size": 512
+ },
+ "oilpainting": {
+  "src": "ph/fancy_picture_frame_02/fancy_picture_frame_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   4200,
+   1000
+  ],
+  "size": 1024,
+  "mats": {
+   "canvas": {
+    "res": 512
+   },
+   "frame_02$": {
+    "res": 512
+   }
+  }
+ },
+ "landscape": {
+  "src": "ph/fancy_picture_frame_01/fancy_picture_frame_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   938,
+   938
+  ],
+  "size": 1024
+ },
+ "mirrorframe": {
+  "src": "ph/ornate_mirror_01/ornate_mirror_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   800
+  ],
+  "size": 512
+ },
+ "whale": {
+  "src": "ph/bronze_whale_statue/bronze_whale_statue.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2800,
+   900
+  ],
+  "size": 512
+ },
+ "shell": {
+  "src": "ph/lambis_shell/lambis_shell.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2200,
+   700
+  ],
+  "size": 512
+ },
+ "elephant": {
+  "src": "ph/carved_wooden_elephant/carved_wooden_elephant.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1800,
+   600
+  ],
+  "size": 512
+ },
+ "teapot": {
+  "src": "ph/tea_set_01/tea_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2200,
+   700
+  ],
+  "size": 512,
+  "only": "teapot_01",
+  "foot": true
+ },
+ "cup": {
+  "src": "ph/tea_set_01/tea_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1900,
+   600
+  ],
+  "size": 512,
+  "only": "cup_small_01|saucer_circular_01",
+  "foot": true,
+  "share": "teapot"
+ },
+ "sugar": {
+  "src": "ph/tea_set_01/tea_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2000,
+   600
+  ],
+  "size": 512,
+  "only": "sugar_cup",
+  "foot": true,
+  "share": "teapot"
+ },
+ "teaplate": {
+  "src": "ph/tea_set_01/tea_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   700,
+   300
+  ],
+  "size": 512,
+  "only": "plate_large_circular_03",
+  "share": "teapot"
+ },
+ "goblet": {
+  "src": "ph/brass_goblets/brass_goblets.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1300,
+   450
+  ],
+  "size": 512,
+  "only": "goblet_01"
+ },
+ "brasspot": {
+  "src": "ph/brass_pot_01/brass_pot_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1700,
+   600
+  ],
+  "size": 512
+ },
+ "burlbowl": {
+  "src": "ph/wooden_bowl_01/wooden_bowl_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   800
+  ],
+  "size": 512
+ },
+ "pomegranate": {
+  "src": "ph/food_pomegranate_01/food_pomegranate_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1100,
+   350
+  ],
+  "size": 512
+ },
+ "lemon": {
+  "src": "ph/lemon/lemon.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   700,
+   250
+  ],
+  "size": 512,
+  "scale": 0.95,
+  "mats": {
+   ".*": {
+    "gain": 1.9
+   }
+  }
+ },
+ "croissant": {
+  "src": "ph/croissant/croissant.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1500,
+   500
+  ],
+  "size": 512,
+  "scale": 0.8
+ },
+ "jug": {
+  "src": "ph/jug_01/jug_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1900,
+   600
+  ],
+  "size": 512,
+  "foot": true
+ },
+ "enamelpot": {
+  "src": "ph/pot_enamel_01/pot_enamel_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   800
+  ],
+  "size": 512
+ },
+ "w_bordeaux": {
+  "src": "ph/wine_bottles_01/wine_bottles_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2200,
+   700
+  ],
+  "size": 1024,
+  "only": "bordeaux",
+  "not": "wine_red|wine_clear|wine_light|01_wine",
+  "mats": {
+   "glass_": {
+    "as": "opaque",
+    "res": 64,
+    "metal": 0,
+    "rough": 0.1,
+    "flat": true,
+    "color": "#1c1408"
+   },
+   "seal_cork": {
+    "as": "cut",
+    "res": 512
+   },
+   "ftero|clearwater|intertwine|champ|label|sea|blanc|brut": {
+    "as": "cut",
+    "res": 512
+   }
+  }
+ },
+ "w_alsace": {
+  "src": "ph/wine_bottles_01/wine_bottles_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2200,
+   700
+  ],
+  "size": 1024,
+  "only": "alsace",
+  "not": "wine_red|wine_clear|wine_light|01_wine",
+  "mats": {
+   "glass_": {
+    "as": "opaque",
+    "res": 64,
+    "metal": 0,
+    "rough": 0.1,
+    "flat": true,
+    "color": "#33421a"
+   },
+   "seal_cork": {
+    "as": "cut",
+    "res": 512
+   },
+   "ftero|clearwater|intertwine|champ|label|sea|blanc|brut": {
+    "as": "cut",
+    "res": 512
+   }
+  }
+ },
+ "w_champagne": {
+  "src": "ph/wine_bottles_01/wine_bottles_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2200,
+   700
+  ],
+  "size": 1024,
+  "only": "champagne",
+  "not": "wine_red|wine_clear|wine_light|01_wine",
+  "mats": {
+   "ftero_vinea_01": {
+    "as": "cut",
+    "res": 512
+   },
+   "glass_": {
+    "as": "opaque",
+    "res": 64,
+    "metal": 0,
+    "rough": 0.1,
+    "flat": true,
+    "color": "#10200f"
+   },
+   "seal_cork": {
+    "as": "cut",
+    "res": 512
+   },
+   "ftero|clearwater|intertwine|champ|label|sea|blanc|brut": {
+    "as": "cut",
+    "res": 512
+   }
+  }
+ },
+ "chess": {
+  "src": "ph/chess_set/chess_set.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   7000,
+   3600
+  ],
+  "size": 1024,
+  "mats": {
+   "white": {
+    "res": 512
+   },
+   "black": {
+    "res": 512
+   },
+   "board": {
+    "res": 512,
+    "keep": 0.4
+   }
+  }
+ },
+ "fern": {
+  "src": "ph/potted_plant_02/potted_plant_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   5600,
+   2000
+  ],
+  "size": 1024,
+  "err": 0.2,
+  "mats": {
+   "leaves": {
+    "as": "cut",
+    "keep": 4,
+    "gain": 1.4
+   },
+   "pot$": {
+    "res": 512,
+    "keep": 0.3,
+    "gain": 1.15
+   }
+  }
+ },
+ "geranium": {
+  "src": "ph/potted_plant_01/potted_plant_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   7000,
+   2400
+  ],
+  "size": 1024,
+  "err": 0.3,
+  "mats": {
+   "leaves": {
+    "as": "cut",
+    "keep": 1,
+    "gain": 1.4
+   },
+   "pot$": {
+    "res": 512,
+    "keep": 0.35,
+    "gain": 1.15
+   }
+  }
+ },
+ "succulent": {
+  "src": "ph/potted_plant_04/potted_plant_04.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3600,
+   1200
+  ],
+  "size": 512
+ },
+ "claypot": {
+  "src": "ph/planter_pot_clay/planter_pot_clay.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1400,
+   500
+  ],
+  "size": 512
+ },
+ "tiffany": {
+  "src": "khr/StainedGlassLamp/StainedGlassLamp.gltf",
+  "credit": "Eric Chadwick, \u00a9 2021 Wayfair",
+  "licence": "CC BY 4.0",
+  "tris": [
+   8000,
+   2200
+  ],
+  "size": 1024,
+  "mats": {
+   "stainedglass": {
+    "as": "lit",
+    "res": 1024,
+    "keep": 1.6
+   },
+   "base": {
+    "res": 512,
+    "keep": 1.6
+   },
+   "hardware": {
+    "res": 256
+   },
+   "grill": {
+    "as": "cut",
+    "res": 512,
+    "keep": 3
+   },
+   "steel": {
+    "res": 128,
+    "color": "#8a6a3c",
+    "rough": 0.35
+   },
+   "amberbeads": {
+    "as": "opaque",
+    "res": 128,
+    "color": "#c98a34",
+    "rough": 0.12,
+    "metal": 0
+   },
+   "redgems": {
+    "as": "opaque",
+    "res": 128,
+    "color": "#7a0e12",
+    "rough": 0.1,
+    "metal": 0,
+    "keep": 2
+   },
+   "bulbs": {
+    "res": 128,
+    "keep": 2
+   }
+  }
+ },
+ "silkpouf": {
+  "src": "khr/SpecularSilkPouf/SpecularSilkPouf.glb",
+  "credit": "Eric Chadwick, \u00a9 2023 Wayfair",
+  "licence": "CC BY 4.0",
+  "tris": [
+   4200,
+   1100
+  ],
+  "size": 1024,
+  "mats": {
+   "shot silk": {
+    "color": "#ffffff",
+    "rough": 0.5,
+    "ao": 0.9
+   }
+  }
+ },
+ "vaseflowers": {
+  "src": "khr/GlassVaseFlowers/GlassVaseFlowers.glb",
+  "credit": "Rico Cilliers (flowers), Eric Chadwick (vase)",
+  "licence": "CC0",
+  "only": "Flowers1|GlassAlpha",
+  "tris": [
+   2800,
+   1100
+  ],
+  "size": 1024,
+  "mats": {
+   "Flowers": {
+    "as": "cut",
+    "keep": 1.3
+   },
+   "GlassAlpha": {
+    "as": "glass",
+    "color": "#e8f2f0",
+    "opacity": 0.2,
+    "rough": 0.04
+   }
+  }
+ },
+ "velvetsofa": {
+  "src": "khr/GlamVelvetSofa/GlamVelvetSofa.glb",
+  "credit": "Eric Chadwick, \u00a9 2021 Wayfair",
+  "licence": "CC BY 4.0",
+  "tris": [
+   4196,
+   1200
+  ],
+  "size": 1024,
+  "mats": {
+   "fabric": {
+    "tile": true,
+    "res": 1024,
+    "color": "#ffffff"
+   },
+   "legs": {
+    "res": 64,
+    "color": "#1c1a18",
+    "rough": 0.4
+   },
+   "feet": {
+    "res": 64,
+    "color": "#c9a05a",
+    "rough": 0.3
+   }
+  }
+ },
+ "camera": {
+  "src": "khr/AntiqueCamera/AntiqueCamera.glb",
+  "credit": "Maximilian Kamps, UX3D",
+  "licence": "CC0",
+  "tris": [
+   4600,
+   1400
+  ],
+  "scale": 0.215,
+  "size": 1024,
+  "mats": {
+   "camera": {
+    "res": 512
+   },
+   "tripod": {
+    "res": 512
+   }
+  }
+ },
+ "saucer": {
+  "src": "ph/tea_set_01/tea_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   700,
+   300
+  ],
+  "size": 512,
+  "only": "saucer_circular_03",
+  "share": "teapot"
+ }
+}

@@ -1,0 +1,136 @@
+{
+ "conservatory": [
+  "cup",
+  "saucer",
+  "teapot",
+  "sugar",
+  "teaplate",
+  "oillamp",
+  "tiffany",
+  "fern",
+  "geranium",
+  "camera",
+  "vaseflowers"
+ ],
+ "country": [
+  "armchair",
+  "canape",
+  "tilttop",
+  "teapot",
+  "sugar",
+  "cup",
+  "saucer",
+  "teaplate",
+  "tiffany",
+  "bust",
+  "horse",
+  "fauteuil"
+ ],
+ "library": [
+  "cup",
+  "saucer",
+  "teapot",
+  "fauteuil",
+  "plantstand",
+  "bust",
+  "tilttop",
+  "chess"
+ ],
+ "riad": [
+  "silkpouf",
+  "brasspot",
+  "ewer",
+  "pomegranate",
+  "goblet",
+  "brassvase"
+ ],
+ "venice": [
+  "fauteuil",
+  "candelabra",
+  "candle3",
+  "w_champagne",
+  "w_alsace",
+  "w_bordeaux",
+  "goblet",
+  "cup",
+  "saucer",
+  "teapot",
+  "teaplate",
+  "croissant"
+ ],
+ "santorini": [
+  "burlbowl",
+  "pomegranate",
+  "lemon",
+  "claypot",
+  "delft",
+  "jugwhite",
+  "succulent"
+ ],
+ "lisbon": [
+  "easychair",
+  "burlbowl",
+  "lemon",
+  "vasewhite",
+  "succulent"
+ ],
+ "lyngen": [
+  "stormlantern",
+  "rocker",
+  "burlbowl",
+  "w_bordeaux"
+ ],
+ "zermatt": [
+  "woodlantern",
+  "burlbowl",
+  "w_alsace",
+  "candle1"
+ ],
+ "maldives": [
+  "w_champagne",
+  "w_alsace",
+  "w_bordeaux",
+  "shell"
+ ],
+ "exeter": [
+  "cup",
+  "saucer"
+ ],
+ "eiffel": [
+  "w_champagne"
+ ],
+ "capri": [
+  "lemon",
+  "claypot"
+ ],
+ "paris": [
+  "cup",
+  "saucer",
+  "parislamp",
+  "croissant"
+ ],
+ "orient": [
+  "cup",
+  "saucer",
+  "teapot"
+ ],
+ "newyork": [
+  "w_bordeaux",
+  "w_alsace",
+  "w_champagne"
+ ],
+ "aurora": [
+  "w_champagne",
+  "w_bordeaux",
+  "camera"
+ ],
+ "paraty": [
+  "shell",
+  "burlbowl"
+ ],
+ "trombeta": [
+  "w_champagne",
+  "w_alsace",
+  "w_bordeaux"
+ ]
+}

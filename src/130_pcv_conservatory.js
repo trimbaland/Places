@@ -310,6 +310,10 @@ function pcvLamp(x,y,z,key){
 }
 // Small silk-shaded reading lamps: leave the view of the storm unobstructed.
 function pcvTableLamp(x,z,key){
+  // a Victorian painted-glass oil lamp (Poly Haven) in the tea nook, a stained-glass one (Wayfair) by the books
+  if(key==='pcvTea'?photoPut('oillamp',x,.79,z,.4,.74):photoPut('tiffany',x,.79,z,.3,.76,{grp:1})){const y=key==='pcvTea'?1.17:1.13;
+    if(key==='pcvTea'){const g=new THREE.SphereGeometry(.0075,10,8);g.scale(1,2.6,1);SB.add(g,PCV.m.shade,mtx(x,1.155,z));}
+    halo(x,y,z,key==='pcvTea'?.24:.3,[1,.64,.32],1);PL[key]=[x,y+(key==='pcvTea'?.02:-.02),z];hitBox('Table lamp',x,1.06,z,.34,.55,.34,'lanterns');return;}
   pcvTurn('bronze',x,.792,z,[[0,0],[.105,0],[.106,.018],[.07,.036],[.024,.05],[.021,.23],[.065,.24]],20);
   pcvTurn('shade',x,1.00,z,[[.143,0],[.136,.012],[.075,.205],[.064,.205],[.069,.19],[.128,.01]],24);
   pcvRing('bronze',x,1.004,z,.143,.006,PI/2);pcvRing('bronze',x,1.204,z,.075,.006,PI/2);
@@ -352,12 +356,14 @@ function pcvFurniture(){
  pcvSeat(-3.25,-4.15,-PI/2,1.83);pcvSeat(-4.65,-5.65,0,.84);pcvSeat(3.25,4.35,PI/2,1.46);
  // Table edges 0.35m and 0.37m ahead; tops 0.53m below eye.
  table(-4.08,-4.15,.48);table(4.04,4.35,.42);
- pcvCup(-3.80,.793,-4.02);pcvCup(-4.18,.793,-4.37);
+ if(!photoCup(SB,-3.80,.79,-4.02,2.2,PCV.m.tea))pcvCup(-3.80,.793,-4.02);if(!photoCup(SB,-4.33,.79,-4.40,.6,PCV.m.tea))pcvCup(-4.18,.793,-4.37);
+ if(!photoPut('teapot',-4.17,.79,-4.02,2.5)){
  pcvTurn('china',-4.22,.79,-4.04,[[.045,0],[.082,.03],[.11,.09],[.095,.15],[.062,.18],[.07,.19],[0,.205]],24);
  pcvRing('china',-4.22,.89,-4.16,.068,.012,0,PI/2);
  pcvRod('china',[-4.22,.86,-3.95],[-4.22,.91,-3.88],.025,10);pcvRod('china',[-4.22,.91,-3.88],[-4.22,.96,-3.84],.017,10);
  pcvTurn('blue',-4.22,.995,-4.04,[[.021,0],[.025,.014],[0,.035]],12);
  pcvRing('gilt',-4.22,.979,-4.04,.065,.004,PI/2);pcvRing('porcelainBlue',-4.22,.844,-4.04,.102,.005,PI/2);
+ }else{photoPut('sugar',-3.98,.79,-3.86,1.1);photoPut('teaplate',-3.72,.79,-4.33,0);photoPut('teaplate',-3.72,.796,-4.33,.7,.8);}
  pcvTurn('china',-4.23,.79,-4.35,[[.07,0],[.033,.025],[.025,.065],[.115,.078],[.117,.087],[0,.087]],20);
  pcvTurn('burgundy',-4.23,.877,-4.35,[[.075,0],[.075,.035],[.07,.042],[0,.045]],20);
  pcvBook(-4.06,.79,-4.39,.18,'burgundy');
@@ -366,7 +372,7 @@ function pcvFurniture(){
  pcvRod('gilt',[-3.87,.809,-4.27],[-3.79,.809,-4.25],.004,6);
  SB.add(new THREE.SphereGeometry(1,10,6),PCV.m.gilt,mtx(-3.78,.81,-4.247,0,0,0,.021,.005,.012));
  pcvBook(3.90,.79,4.43,.1);pcvBook(3.90,.844,4.43,-.12,'burgundy');
- for(const z of [4.36,4.39,4.46,4.49])pcvBox('gilt',3.788,.872,z,.005,.018,.009,0,-.12);pcvCup(3.80,.79,4.21);kitOrchid(SB,4.23,.79,4.49,1.1,.7);
+ for(const z of [4.36,4.39,4.46,4.49])pcvBox('gilt',3.788,.872,z,.005,.018,.009,0,-.12);if(!photoCup(SB,3.80,.79,4.17,-.9,PCV.m.tea))pcvCup(3.80,.79,4.21);if(!photoPut('vaseflowers',4.2,.79,4.5,.6,1.55))kitOrchid(SB,4.23,.79,4.49,1.1,.7);
  pcvTableLamp(-4.29,-3.88,'pcvTea');pcvTableLamp(4.27,4.10,'pcvRead');
  colCirc(-4.08,-4.15,.48,'tea table');colCirc(4.04,4.35,.42,'reading table');
  for(const side of [-1,1])for(const z of [-8,-1.6,1.6,8]){pcvRod('bronze',[side*5.98,2.84,z],[side*5.72,2.84,z],.025);pcvRod('bronze',[side*5.72,2.84,z],[side*5.72,2.94,z],.017);pcvLamp(side*5.72,2.55,z,null);}
@@ -470,11 +476,14 @@ function pcvPlants(){
     const col=hsl.s<.2?'white':hsl.h>.6&&hsl.h<.8?'lav':hsl.h>.85||hsl.h<.03?(hsl.l>.7?'blush':'pink'):hsl.h<.15?'cream':'blush';
     kitBouquet(SB,x,y*.9,z,{R:r*.85,h:.16,n:Math.round(9+r*14),s:.05*r/.34,th:1.35,lv:16,mix:[['hyd',col,3],['rose',col==='lav'?'white':col,1]]});
   }
+  // the plants you sit or walk beside: scanned ones (Poly Haven) in terracotta
+  const real=(id,x,z,s,old)=>{if(photoPut(id,x,0,z,x*3+z,s)){colCirc(x,z,.31*s,'planter');return;}old();};
   for(const [x,z,h,r] of [[-5.1,-7.5,2.3,.51],[5.05,-6.9,2.8,.58],[-5.04,-.7,2.6,.55],[5.03,.1,2.25,.53],[-5.1,6.5,2.75,.57],[5.04,7.1,2.50,.54]])palm(x,z,h,r);
   for(const [x,z,r,s] of [[-4.9,-2.1,.38,1],[4.9,-4.6,.46,1.16],[-4.8,2.9,.5,1.2],[4.85,2.6,.39,1.1],[-4.8,8.25,.44,1.05],[4.8,-8.4,.39,1.05]])fern(x,z,r,s);
   for(const [x,z,r,c] of [[-4.0,-7.35,.36,0x9b8cbe],[4.25,-3.3,.34,0xca879b],[-4.5,1.3,.38,0xead8c5],[4.55,-1.6,.36,0xc68da6],[-4.25,5.1,.34,0xa89cc9],[4.3,8.4,.39,0xe6d9b5]])bloom(x,z,r,c);
   // Deepen the botanical border with broad-leaved aspidistras and low flowering pots.
-  for(const [x,z,r,s] of [[-5.18,-8.95,.36,.93],[5.16,-5.62,.35,1],[5.15,-2.25,.36,1.10],[-5.19,4.25,.38,1.12],[5.18,5.85,.36,1],[-5.18,-6.50,.31,.85],[5.18,8.65,.33,.90]])broad(x,z,r,s);
+  for(const [x,z,r,s] of [[-5.18,-8.95,.36,.93],[5.16,-5.62,.35,1],[5.15,-2.25,.36,1.10],[-5.19,4.25,.38,1.12],[5.18,5.85,.36,1],[-5.18,-6.50,.31,.85],[5.18,8.65,.33,.90]])x===5.18&&z===5.85?real('fern',5.1,5.75,1.15,()=>broad(x,z,r,s)):broad(x,z,r,s);
+  photoPut('camera',-1.45,0,5.55,PI+.25,1)&&colCirc(-1.45,5.55,.3,'plate camera');
   for(const [x,z,r,c] of [[-4.65,-1.35,.28,0xc7a8ba],[4.67,1.37,.28,0xe5c8a1],[-4.63,8.85,.28,0xbf9ac0],[4.17,-8.85,.27,0xe0d3b9]])bloom(x,z,r,c);
   // Trailing vines remain above head height along the eaves.
   for(const s of [-1,1])for(let k=0;k<4;k++){
@@ -486,7 +495,7 @@ function pcvPlants(){
   kitKentia(SB,-2.35,-6.65,1.75);kitKentia(SB,2.35,-6.65,1.75);
   kitKentia(SB,-2.05,6.95,1.60);kitKentia(SB,2.05,6.95,1.60);
   // New palm/fern groups screen the two nooks but leave all five walk anchors intact.
-  for(const [x,z,r,sc] of [[-5.25,-3.15,.25,.84],[5.22,3.45,.26,.90],[-2.75,-1.95,.30,.94],[2.80,-2.75,.32,1.0],[-2.90,4.95,.29,.92],[2.95,7.85,.28,.90]])fern(x,z,r,sc);
+  for(const [x,z,r,sc] of [[-5.25,-3.15,.25,.84],[5.22,3.45,.26,.90],[-2.75,-1.95,.30,.94],[2.80,-2.75,.32,1.0],[-2.90,4.95,.29,.92],[2.95,7.85,.28,.90]])real(z>4?'geranium':'fern',x,z,z>4?.95:1.02+sc*.1,()=>fern(x,z,r,sc));
  broad(-4.10,2.0,.28,1.25);broad(4.12,-1.05,.29,1.32);
   for(const [x,z,r,c] of [[-4.85,-3.02,.24,0xe5b0a0],[4.92,3.22,.23,0xe7c7b9],[-3.60,6.55,.28,0xcfa4bf],[3.72,-6.85,.26,0xe5ccaa]])bloom(x,z,r,c);
   // Hanging baskets soften the eaves, no collision at human height.

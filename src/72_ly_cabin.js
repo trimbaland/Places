@@ -296,6 +296,7 @@ function buildLyInterior() {
   // a rag rug, a low table with candles
   { const im = PH_IMG.rug; if (im) { const t = kitImgTex(im, false); const m = new THREE.MeshStandardMaterial({ map: t, transparent: true, alphaTest: 0.3, roughness: 0.97, metalness: 0 }); m.name = 'lyRug'; m.userData.tile = 1; m.userData.cast = false; patchStd(m, { key: 'lyrug', noWet: true }); MATS.lyRug = m;
       const g = new THREE.PlaneGeometry(2.0, 2.0 * im.height / im.width); g.rotateX(-PI / 2); B.add(g, m, mtx(0.6, 0.006, 5.55, 0, PI / 2, 0)); } }
+  photoPut('burlbowl', 0.98, 0.43, 5.24, 0.6, 0.8); photoPut('w_bordeaux', 0.24, 0.43, 5.3, 0.5, 1);
   { const P = kitP(B, 0.6, 0, 5.4, 0); P(roundBoxG(1.1, 0.06, 0.6, 0.02, 2), MATS.lyPine, 0, 0.4, 0); for (const [lx, lz] of [[-0.48, -0.24], [0.48, -0.24], [-0.48, 0.24], [0.48, 0.24]]) P(boxG(0.05, 0.37, 0.05), MATS.lyPine, lx, 0.185, lz);
     for (const [lx, h] of [[-0.15, 0.14], [0.02, 0.1], [0.16, 0.18]]) { P(cylG(0.03, 0.03, h, 14), MATS.lyWax, lx, 0.43 + h / 2, 0.02); P(new THREE.SphereGeometry(0.008, 6, 5), MATS.lyFlame, lx, 0.44 + h, 0.02); halo(0.6 + lx, 0.44 + h, 5.42, 0.18, [1, 0.7, 0.35], 3); } }
   // the wood stove in the far left corner, on a slate hearth, its pipe up through the roof
@@ -312,7 +313,8 @@ function buildLyInterior() {
   { const z = 8.55; lyBoxW(B, MATS.lyDark, 2.2, 0.45, z, 2.6, 0.9, 0.6); lyBoxW(B, MATS.lyPine, 2.2, 0.92, z, 2.64, 0.04, 0.64); for (const y of [1.45, 1.85]) lyBoxW(B, MATS.lyPine, 2.2, y, 8.7, 2.0, 0.035, 0.28);
     for (let i = 0; i < 9; i++) { const sx = 1.35 + i * 0.2, sy = i % 2 ? 1.47 : 1.87, h = 0.1 + (i % 3) * 0.04; B.add(cylG(0.045, 0.045, h, 12), i % 3 ? MATS.lyEnamel : MATS.lyEnamelB, mtx(sx, sy + h / 2, 8.68)); } }
   // a sheepskin chair by the stove
-  { const P = kitChair(B, -2.6, 6.2, PI * 0.85, { uph: MATS.lyLeather, wood: MATS.lyPine, cushion: MATS.lySheep }); void P; }
+  if (photoPut('rocker', -2.6, 0, 6.2, PI * 0.85, 1.04)) { colCirc(-2.6, 6.2, 0.4, 'chair'); aoBlob(-2.6, 6.2, 0.4, 0.42, 0.45, PI * 0.85); }
+  else { const P = kitChair(B, -2.6, 6.2, PI * 0.85, { uph: MATS.lyLeather, wood: MATS.lyPine, cushion: MATS.lySheep }); void P; }
   colRect(0.6, 6.9, 1.2, 0.5, 0, 'sofa'); colRect(0.6, 5.4, 0.58, 0.32, 0, 'table'); colRect(2.2, 8.55, 1.3, 0.32, 0, 'counter');
 }
 // ---------- the bed (v67, Ollie: the cabin has no bed): a low pine bed along the right-hand wall, its foot to the glass, so you can lie and watch the sky ----------
@@ -362,7 +364,8 @@ function buildLyWoodpile() {
     aoBlob(x, z, 0.3, 0.3, 0.5); colCirc(x, z, 0.3, 'block'); }
 }
 // ---------- on the deck: a bench against the glass under a reindeer hide and the blanket, a chair with towels and a sheepskin, storm lanterns ----------
-function lyLantern(x, y, z, s, key) { const P = kitP(SB, x, y, z, 0), I = MATS.lyIron, w = 0.09 * s, h = 0.26 * s;
+function lyLantern(x, y, z, s, key) { return photoFor(() => photoPut('stormlantern', x, y, z, x * 3, s * 0.98), () => lyLanternB(x, y, z, s, key), ['lyIron', 'lyGlass', 'lyWax']); }   // a paraffin storm lantern (Poly Haven) round the old flame
+function lyLanternB(x, y, z, s, key) { const P = kitP(SB, x, y, z, 0), I = MATS.lyIron, w = 0.09 * s, h = 0.26 * s;
   P(cylG(w, w * 1.05, 0.03 * s, 16), I, 0, 0.015 * s, 0); P(cylG(w * 0.75, w * 0.75, h * 0.62, 16, true), MATS.lyGlass, 0, 0.03 * s + h * 0.31, 0);
   for (let k = 0; k < 4; k++) { const a = k / 4 * TAU + 0.4; addRod(SB, I, [x + Math.cos(a) * w * 0.85, y + 0.03 * s, z + Math.sin(a) * w * 0.85], [x + Math.cos(a) * w * 0.85, y + 0.03 * s + h * 0.64, z + Math.sin(a) * w * 0.85], 0.004 * s, 4); }
   P(latheG([[w * 0.9, 0], [w * 0.95, 0.01 * s], [w * 0.5, 0.07 * s], [0.012 * s, 0.09 * s], [0, 0.09 * s]], 16), I, 0, 0.03 * s + h * 0.64, 0); P(new THREE.TorusGeometry(0.045 * s, 0.004 * s, 4, 16, PI), I, 0, 0.03 * s + h * 0.64 + 0.1 * s, 0);

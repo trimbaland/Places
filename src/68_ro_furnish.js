@@ -82,7 +82,8 @@ function roDesk() {
   { const ty2 = ty + 0.012; roBox(0.06, 0.42, ty, ty2, 0.2, 0.64, M.roTray);
     SB.add(latheG([[0, 0], [0.082, 0], [0.088, 0.02], [0.085, 0.12], [0.07, 0.19], [0.05, 0.21], [0, 0.215]], 28), M.roKettle, mtx(0.17, ty2, 0.32)); roCyl(0.17, 0.32, ty2, ty2 + 0.012, 0.09, 0.09, M.roBlack, 28);
     roLeg(SB, M.roKettle, [0.17, ty2 + 0.06, 0.4], [0.17, ty2 + 0.2, 0.39], 0.014, 0.014, 8); roLeg(SB, M.roKettle, [0.17, ty2 + 0.2, 0.39], [0.17, ty2 + 0.2, 0.33], 0.014, 0.014, 8); roLeg(SB, M.roKettle, [0.17, ty2 + 0.15, 0.245], [0.17, ty2 + 0.2, 0.215], 0.02, 0.012, 10);
-    for (const z of [0.46, 0.57]) { roCyl(0.32, z, ty2, ty2 + 0.008, 0.07, 0.065, M.roCup, 24); SB.add(latheG([[0, 0], [0.03, 0], [0.04, 0.02], [0.044, 0.07], [0.04, 0.07], [0.036, 0.022], [0, 0.012]], 24), M.roCup, mtx(0.32, ty2 + 0.008, z)); }
+    if (photoHas('cup')) { photoCup(SB, 0.31, ty2, 0.43, 0.8); photoCup(SB, 0.31, ty2, 0.575, 1.4); }
+    else for (const z of [0.46, 0.57]) { roCyl(0.32, z, ty2, ty2 + 0.008, 0.07, 0.065, M.roCup, 24); SB.add(latheG([[0, 0], [0.03, 0], [0.04, 0.02], [0.044, 0.07], [0.04, 0.07], [0.036, 0.022], [0, 0.012]], 24), M.roCup, mtx(0.32, ty2 + 0.008, z)); }
     roCyl(0.12, 0.56, ty2, ty2 + 0.09, 0.045, 0.04, M.roPorc, 20); for (let k = 0; k < 5; k++) roBox(0.1 + (k % 3) * 0.012, 0.11 + (k % 3) * 0.012, ty2 + 0.07, ty2 + 0.13, 0.535 + k * 0.01, 0.545 + k * 0.01, k % 2 ? M.roSachet : M.roGreen); }
   // the desk chair: a navy upholstered shell on black tapered legs, pulled up to the desk. It's its own group (RO.dchair) so a photoshoot setup can move it (70)
   { const CB = new Builder(), P = kitP(CB, 0, 0, 0, 0), U = M.roBoucleN, t0 = PI - 1.25, tl = 2.5;

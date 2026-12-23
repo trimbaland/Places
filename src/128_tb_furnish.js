@@ -27,6 +27,7 @@ function tbFurnish() {
     tbBox(x0, x1, 0, 0.95, 0.02, 0.5, 'tbSteel'); tbBox(x0 - 0.02, x1 + 0.02, 0.95, 0.98, 0.0, 0.52, 'tbBrush'); tbBox(7.0, 9.4, 1.53, 1.545, 0.03, 0.26, 'tbGlass');
     const bot = [['tbBottleG', 0.3], ['tbBottleA', 0.28], ['tbBottleC', 0.32], ['tbBottleA', 0.26], ['tbBottleG', 0.34], ['tbBottleC', 0.28]];
     for (let k = 0; k < 14; k++) { const [m, h] = bot[k % 6], x = 7.15 + k * 0.165, y = k < 7 ? 0.98 : 1.545, z = 0.18 + (k % 2) * 0.05;
+      if (photoPut(['w_champagne', 'w_alsace', 'w_bordeaux'][k % 3], k < 7 ? x : x - 1.1, y, z, (k % 5) * 0.2 - 0.4, 1)) continue;
       SB.add(latheG([[0, 0], [0.036, 0], [0.038, h * 0.62], [0.016, h * 0.8], [0.013, h], [0, h]], 12), MATS[m], mtx(k < 7 ? x : x - 1.1, y, z)); }
     tbBox(x0, x1, 0, 1.04, 0.95, 1.55, 'tbRivet'); tbBox(x0 - 0.05, x1 + 0.05, 1.04, 1.1, 0.9, 1.65, 'tbOak'); tbBox(x0, x1, 1.0, 1.035, 1.55, 1.565, 'tbLedP');
     addRod(SB, MATS.tbBrush, [x0, 0.22, 1.66], [x1, 0.22, 1.66], 0.022, 10); for (const x of [x0 + 0.1, x1 - 0.1]) addRod(SB, MATS.tbBrush, [x, 0.22, 1.555], [x, 0.22, 1.66], 0.015, 6);

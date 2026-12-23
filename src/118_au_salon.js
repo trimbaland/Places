@@ -244,5 +244,7 @@ function auBar() {
   tray.box('chocolate',.035,.068,-.125,.055,.035,.055,.012,0,.3);
   tray.box('gold',.035,.076,-.125,.025,.022,.056,.007,0,.3);
   kitFlowers(SB,-2.617,1.162,7.024,1.21,'grand');
+  if(photoPut('camera',-3.05,0,-8.9,PI-.25,1))colCirc(-3.05,-8.9,.34,'camera');   // a passenger's plate camera, set up for the sunset
+  photoPut('w_champagne',1.94,1.162,7.1,.3,1);photoPut('w_bordeaux',2.07,1.162,7.13,3.0,1);
   hitBox('Bar lights',0,2.16,8.245,6.41,2.02,.54,'barlamps');
 }

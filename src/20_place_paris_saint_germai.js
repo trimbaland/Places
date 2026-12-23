@@ -342,6 +342,7 @@ function cafeTable(x, y, z, inside) {
   aoBlob(x, z, 0.32, 0.32, 0.3); if (!inside) { colCirc(x, z, 0.31, 'table'); reg('cafe-table', x, y, z, 0.31, y); }
 }
 function cupSaucer(x, y, z, full) {
+  if (photoHas('cup') && photoCup(SB, x, y, z, x * 7 + z * 3, full ? MATS.pmCoffee || stdMat('pmCoffee', { color: 0x3a2010, roughness: 0.15 }) : null, { name: '' })) return;
   SB.add(latheG([[0, 0], [0.06, 0], [0.068, 0.008], [0.064, 0.012], [0.055, 0.006], [0, 0.006]], 18), MATS.plainVC, mtx(x, y, z), { color: col(0xf8f6f0) });
   SB.add(latheG([[0, 0], [0.026, 0], [0.034, 0.03], [0.037, 0.058], [0.034, 0.058], [0.031, 0.031], [0.024, 0.006], [0, 0.006]], 18), MATS.plainVC, mtx(x, y + 0.008, z), { color: col(0xf8f6f0) });
   SB.add(new THREE.TorusGeometry(0.014, 0.004, 5, 10, PI * 1.3), MATS.plainVC, mtx(x + 0.04, y + 0.04, z, 0, 0, -PI * 0.15), { color: col(0xf8f6f0) });
@@ -386,7 +387,10 @@ function cafeTerrace() {
 }
 // ---------- street furniture ----------
 function parisLamp(x, z, grp) {
-  const y0 = parisSurf(x, z), M = MATS.iron;
+  const y0 = parisSurf(x, z), M = MATS.iron, near = Math.hypot(x, z) < 18;
+  if (photoPut('parislamp', x, y0, z, 0, 1, { slots: { lampglass: MATS.bulbStr, lampbulb: MATS.bulbStr } }, { cluster: near ? 'lamp' + Math.round(x) + '_' + Math.round(z) : 'lampsfar' })) { const hy = y0 + 3.4;
+    halo(x, hy, z, 1.5, [1, 0.7, 0.36], grp === undefined ? 0 : grp); pool(x, z, 6.2, 1.5, 0); hitBox('Street lamps', x, hy, z, 0.7, 0.9, 0.7, 'string');
+    colCirc(x, z, 0.14, 'lamp'); aoBlob(x, z, 0.22, 0.22, 0.4); reg('street-lamp', x, y0, z, 0.15, y0); PARIS.lamps.push([x, hy, z]); return; }
   SB.add(latheG([[0, 0], [0.16, 0], [0.16, 0.12], [0.12, 0.2], [0.11, 0.55], [0.075, 0.7], [0.06, 1.0], [0.05, 3.2], [0.07, 3.3], [0.04, 3.45], [0, 3.45]], 12), M, mtx(x, y0, z));
   const hy = y0 + 3.45; SB.add(latheG([[0, 0], [0.12, 0], [0.2, 0.55], [0.22, 0.58], [0, 0.58]], 6), MATS.bulbStr, mtx(x, hy, z, 0, PI / 6, 0)); SB.add(new THREE.ConeGeometry(0.27, 0.3, 6), M, mtx(x, hy + 0.73, z, 0, PI / 6, 0)); SB.add(ellG(0.04, 0.07, 0.04), M, mtx(x, hy + 0.92, z));
   halo(x, hy + 0.3, z, 1.7, [1, 0.7, 0.36], grp === undefined ? 0 : grp); pool(x, z, 6.2, 1.5, 0); hitBox('Street lamps', x, hy + 0.3, z, 0.7, 0.9, 0.7, 'string');
@@ -832,11 +836,11 @@ function musetteSchedule() {
 const DRINKS = { list: [], night: null };
 function makeDrinks() {
   if (!PARIS.drinks || DRINKS.list.length) return;
-  const porc = stdMat('porcelain', { color: 0xf6f3ec, roughness: 0.2, tile: 1 }, { noWet: true }), coffee = stdMat('coffeeM', { color: 0x8a5630, roughness: 0.1, tile: 1 }, { noWet: true }), wine = stdMat('wineM', { color: 0x420814, roughness: 0.05, transparent: true, opacity: 0.92, tile: 1, cast: false }, { noWet: true }), croM = stdMat('croissantM', { color: 0xd18a34, roughness: 0.65, tile: 1 }, { noWet: true }), oliveM = stdMat('oliveM', { color: 0x6b7a2c, roughness: 0.3, tile: 1 }, { noWet: true });
+  let croM; const porc = stdMat('porcelain', { color: 0xf6f3ec, roughness: 0.2, tile: 1 }, { noWet: true }), coffee = stdMat('coffeeM', { color: 0x8a5630, roughness: 0.1, tile: 1 }, { noWet: true }), wine = stdMat('wineM', { color: 0x420814, roughness: 0.05, transparent: true, opacity: 0.92, tile: 1, cast: false }, { noWet: true }), oliveM = stdMat('oliveM', { color: 0x6b7a2c, roughness: 0.3, tile: 1 }, { noWet: true }); croM = stdMat('croissantM', { color: 0xd18a34, roughness: 0.65, tile: 1 }, { noWet: true });
   const L = pts => new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), 22);
   const saucer = L([[0, 0], [0.06, 0], [0.068, 0.008], [0.064, 0.012], [0.055, 0.006], [0, 0.006]]), cup = L([[0, 0], [0.026, 0], [0.034, 0.03], [0.037, 0.058], [0.034, 0.058], [0.031, 0.031], [0.024, 0.006], [0, 0.006]]), handle = new THREE.TorusGeometry(0.014, 0.004, 6, 10, PI * 1.3), crema = new THREE.CircleGeometry(0.031, 20); crema.rotateX(-PI / 2);
   const glassG = L([[0, 0], [0.036, 0], [0.036, 0.003], [0.005, 0.008], [0.004, 0.1], [0.022, 0.112], [0.038, 0.14], [0.04, 0.17], [0.036, 0.205], [0.034, 0.205], [0.037, 0.17], [0.035, 0.142], [0.021, 0.116], [0, 0.113]]), wineG = L([[0, 0.114], [0.02, 0.118], [0.033, 0.14], [0.0355, 0.156], [0, 0.156]]);
-  const plate = L([[0, 0], [0.08, 0], [0.095, 0.012], [0.09, 0.014], [0.075, 0.005], [0, 0.005]]), cro = croissantGeo(); const olive = new THREE.SphereGeometry(0.011, 8, 6); olive.scale(1, 0.8, 1.25);
+  const plate = L([[0, 0], [0.08, 0], [0.095, 0.012], [0.09, 0.014], [0.075, 0.005], [0, 0.005]]), cro = photoHas('croissant') ? modelGeo('croissant', 0, 0) : croissantGeo(); if (photoHas('croissant')) croM = photoMat('croissant', PHM.data.croissant.mats[0]); const olive = new THREE.SphereGeometry(0.011, 8, 6); olive.scale(1, 0.8, 1.25);
   const steamM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: SHU.uTime, uA: { value: 0.5 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform float uT; uniform float uA; varying vec2 vUv;\n' + GLSL_STEAM + 'void main(){ gl_FragColor = vec4(vec3(0.93), steamA(vUv, uT) * uA); }' });

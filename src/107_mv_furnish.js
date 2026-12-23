@@ -64,7 +64,8 @@ function mvSofa(B) { const M = MATS, [sx, sz] = MV.sofa, P = mvP(B, sx, 0, sz, P
   mvBox(B, M.mvRattan, tx - 0.58, tx + 0.58, 0.1, 0.12, tz - 0.29, tz + 0.29); colRect(tx, tz, 0.66, 0.37); aoBlob(tx, tz, 0.75, 0.45, 0.35);
   mvBox(B, M.mvBook2, tx - 0.42, tx - 0.06, 0.38, 0.41, tz - 0.12, tz + 0.12); mvBox(B, M.mvBook2, tx - 0.4, tx - 0.08, 0.41, 0.435, tz - 0.1, tz + 0.1);
   B.add(latheG([[0, 0], [0.06, 0], [0.13, 0.04], [0.16, 0.08], [0.155, 0.085], [0, 0.02]], 20), M.mvCeram, mtx(tx + 0.3, 0.38, tz + 0.1));
-  for (let k = 0; k < 7; k++) { const a = k * 2.4, r = 0.03 + (k % 3) * 0.03; B.add(ellG(0.03, 0.018, 0.022, 8, 6), k % 2 ? M.mvShellW : M.mvShellP, mtx(tx + 0.3 + Math.cos(a) * r, 0.43, tz + 0.1 + Math.sin(a) * r, 0, a, 0.3)); }
+  photoPut('shell', 0, 0, 0, 0, 1, null, { m: mtx(tx + 0.3, 0.405, tz + 0.1, 0.1, 0.7, 0.12, 1.5, 1.5, 1.5) });
+  if (!photoHas('shell')) for (let k = 0; k < 7; k++) { const a = k * 2.4, r = 0.03 + (k % 3) * 0.03; B.add(ellG(0.03, 0.018, 0.022, 8, 6), k % 2 ? M.mvShellW : M.mvShellP, mtx(tx + 0.3 + Math.cos(a) * r, 0.43, tz + 0.1 + Math.sin(a) * r, 0, a, 0.3)); }
   mvDhoniB(B, { x: tx + 0.1, y: 0.38 + 0.032, z: tz - 0.2, ry: 0.4, s: 0.045, model: true });
   MV.fl.push(mvHurricane(B, tx + 0.48, 0.38, tz - 0.2, 0.8));
   // two rattan tub chairs at the table's ends, turned a little towards the sea
@@ -93,7 +94,8 @@ function mvDeskBar(B) { const M = MATS, x1 = 4.52, z0 = 5.9, z1 = 7.2, top = 0.7
   { const x0 = 2.6, xb = 4.1, za = 7.84, zb = 8.3, h = 0.9; mvBox(B, M.mvTeak, x0, xb, 0.06, h, za, zb); mvBox(B, M.mvTeak, x0 - 0.02, xb + 0.02, h, h + 0.04, za - 0.02, zb);
     for (let k = 0; k < 3; k++) { const a = x0 + 0.04 + k * 0.49; mvBox(B, M.mvCane, a, a + 0.45, 0.12, h - 0.06, za - 0.006, za); mvBox(B, M.mvBrass, a + 0.4, a + 0.42, 0.5, 0.58, za - 0.025, za - 0.006); }
     const t = h + 0.04, bottle = (x, z, c, hh) => { B.add(latheG([[0, 0], [0.04, 0], [0.042, hh * 0.65], [0.016, hh * 0.82], [0.014, hh], [0, hh]], 12), c, mtx(x, t, z)); };
-    bottle(x0 + 0.12, zb - 0.12, M.mvChamp, 0.3); bottle(x0 + 0.22, zb - 0.1, M.mvCrys, 0.28); bottle(x0 + 0.31, zb - 0.13, M.mvChamp, 0.26);
+    if (photoHas('w_champagne')) { photoPut('w_champagne', x0 + 0.12, t, zb - 0.14, 2.9, 1); photoPut('w_alsace', x0 + 0.23, t, zb - 0.12, 3.5, 1); photoPut('w_bordeaux', x0 + 0.33, t, zb - 0.15, 3.0, 1); }
+    else { bottle(x0 + 0.12, zb - 0.12, M.mvChamp, 0.3); bottle(x0 + 0.22, zb - 0.1, M.mvCrys, 0.28); bottle(x0 + 0.31, zb - 0.13, M.mvChamp, 0.26); }
     for (let k = 0; k < 4; k++) B.add(latheG([[0, 0], [0.03, 0], [0.032, 0.09], [0, 0.09]], 12), M.mvCrys, mtx(x0 + 0.5 + k * 0.08, t, zb - 0.14));
     B.add(latheG([[0, 0], [0.08, 0], [0.09, 0.18], [0.095, 0.2], [0, 0.2]], 18), M.mvSteel, mtx(x0 + 0.95, t, zb - 0.16)); B.add(latheG([[0, 0], [0.14, 0.01], [0.18, 0.07], [0, 0.03]], 18), M.mvTeak, mtx(x0 + 1.3, t, zb - 0.18));
     for (let k = 0; k < 4; k++) B.add(ellG(0.06, 0.045, 0.045, 10, 8), k % 2 ? M.mvFruitY : M.mvFruitO, mtx(x0 + 1.3 + Math.cos(k * 1.6) * 0.06, t + 0.07, zb - 0.18 + Math.sin(k * 1.6) * 0.06, 0, k, 0.3));
@@ -174,7 +176,7 @@ function mvDeckFurnish(B) { const M = MATS, P = MV.P;
   for (const x of MV.loungers) mvLounger(B, x, -5.25, PI, 0.75);
   mvParasol(B, MV.loungers[1] + 0.8, -4.4);
   { const x = (MV.loungers[0] + MV.loungers[1]) / 2, z = -4.55; B.add(cylG(0.2, 0.2, 0.03, 24), M.mvTeak, mtx(x, 0.43, z)); B.add(cylG(0.035, 0.05, 0.42, 10), M.mvTeak, mtx(x, 0.21, z)); B.add(cylG(0.16, 0.18, 0.02, 20), M.mvTeak, mtx(x, 0.01, z));
-    mvCoconut(B, x - 0.05, 0.445, z + 0.03); for (const s of [-1, 1]) B.add(ellG(0.027, 0.004, 0.022, 10, 6), M.mvBlack, mtx(x + 0.07 + s * 0.032, 0.452, z - 0.08, 0, 0.3, 0)); addRod(B, M.mvGold, [x + 0.04, 0.455, z - 0.09], [x + 0.1, 0.455, z - 0.07], 0.002, 4); colCirc(x, z, 0.22, 'table'); }
+    photoPut('shell', x + 0.07, 0.445, z + 0.09, 2.2, 0.8); mvCoconut(B, x - 0.05, 0.445, z + 0.03); for (const s of [-1, 1]) B.add(ellG(0.027, 0.004, 0.022, 10, 6), M.mvBlack, mtx(x + 0.07 + s * 0.032, 0.452, z - 0.08, 0, 0.3, 0)); addRod(B, M.mvGold, [x + 0.04, 0.455, z - 0.09], [x + 0.1, 0.455, z - 0.07], 0.002, 4); colCirc(x, z, 0.22, 'table'); }
   { const x = MV.loungers[0] + 0.02, z = -5.4, y = 0.405; for (const s of [-1, 1]) B.add(boxG(0.13, 0.008, 0.19), M.mvBookC, mtx(x + s * 0.06, y + 0.025, z, 0, 0.2, s * 0.42)); }
   { const x = MV.loungers[1], z = -5.7; B.add(latheG([[0, 0.0], [0.08, 0.005], [0.1, 0.06], [0.11, 0.075], [0.21, 0.08], [0.22, 0.09], [0, 0.095]], 24), M.mvStrawH, mtx(x + 0.08, 0.4, z)); }
   // the table for two at the corner of the house, both chairs turned to the sunset: a white cloth, candles in hurricanes, champagne on ice

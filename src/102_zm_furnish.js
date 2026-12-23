@@ -73,12 +73,12 @@ function zmCoffeeTable(B) {
       P(new THREE.TorusGeometry(0.025, 0.007, 6, 12, PI), M.zmCeramW, dx + 0.045, 0.072, dz, 0, 0, -PI / 2); }
     ZM.steamAt = [[x + 0.25 - 0.1 * Math.cos(0.2) + 0.02 * Math.sin(0.2), ty + 0.14, z - 0.05 + 0.02], [x + 0.25 + 0.1, ty + 0.14, z - 0.08]]; }
   // a candle lantern: iron frame, glass, a pillar candle
-  { const lx = x - 0.45, lz = z + 0.12, P = zmP(B, lx, ty, lz, 0.3); P(boxG(0.16, 0.02, 0.16), M.zmIron, 0, 0.01, 0); P(boxG(0.17, 0.02, 0.17), M.zmIron, 0, 0.27, 0); P(latheG([[0, 0], [0.06, 0], [0.02, 0.06], [0, 0.07]], 4), M.zmIron, 0, 0.28, 0, 0, PI / 4, 0);
+  photoFor(() => photoPut('woodlantern', x - 0.45, ty, z + 0.12, 0.3, 0.6), () => { const lx = x - 0.45, lz = z + 0.12, P = zmP(B, lx, ty, lz, 0.3); P(boxG(0.16, 0.02, 0.16), M.zmIron, 0, 0.01, 0); P(boxG(0.17, 0.02, 0.17), M.zmIron, 0, 0.27, 0); P(latheG([[0, 0], [0.06, 0], [0.02, 0.06], [0, 0.07]], 4), M.zmIron, 0, 0.28, 0, 0, PI / 4, 0);
     for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P(boxG(0.012, 0.26, 0.012), M.zmIron, a * 0.075, 0.14, b * 0.075); P(boxG(0.14, 0.24, 0.14), M.zmGlassC, 0, 0.14, 0); P(cylG(0.035, 0.035, 0.09, 12), M.zmWax, 0, 0.065, 0);
-    ZM.candles.push([lx, ty + 0.13, lz]); }
+    ZM.candles.push([lx, ty + 0.13, lz]); }, ['zmIron', 'zmGlassC']);
   // the welcome card propped against the lantern, a wooden bowl of mandarins and walnuts, the book
   { const g = planeUV(0.15, 0.1, [0, 0, 1, 1]); B.add(g, M.zmCardM, mtx(x - 0.3, ty + 0.05, z - 0.1, -0.35, 0.3, 0)); }
-  { const bx = x - 0.05, bz = z + 0.18; B.add(latheG([[0, 0], [0.06, 0], [0.12, 0.04], [0.14, 0.07], [0.13, 0.072], [0.1, 0.04], [0, 0.03]], 18), M.zmBeam, mtx(bx, ty, bz));
+  { const bx = x - 0.05, bz = z + 0.18; if (!photoPut('burlbowl', bx, ty, bz, 2.2, 1.02)) B.add(latheG([[0, 0], [0.06, 0], [0.12, 0.04], [0.14, 0.07], [0.13, 0.072], [0.1, 0.04], [0, 0.03]], 18), M.zmBeam, mtx(bx, ty, bz));
     for (let k = 0; k < 6; k++) { const a = k * 1.1, r = k < 5 ? 0.06 : 0; B.add(ellG(0.03, 0.026, 0.03, 10, 8), M.zmOrange, mtx(bx + Math.cos(a) * r, ty + 0.065 + (k === 5 ? 0.04 : 0), bz + Math.sin(a) * r)); }
     for (let k = 0; k < 4; k++) B.add(ellG(0.015, 0.013, 0.017, 7, 5), M.zmBeamD, mtx(bx + 0.08 + k * 0.01, ty + 0.07, bz - 0.04 + k * 0.02)); }
   { const P = zmP(B, x + 0.45, ty, z + 0.2, -0.4); P(boxG(0.2, 0.035, 0.27), M.zmBookM, 0, 0.018, 0); P(boxG(0.19, 0.03, 0.26), M.zmPaperW, 0.004, 0.018, 0); }
@@ -128,8 +128,8 @@ function zmDining(B) {
   for (const [dz, dx] of [[-0.55, 0.22], [0.6, 0.22]]) { B.add(cylG(0.13, 0.12, 0.012, 24), M.zmCeramW, mtx(x + dx, ty + 0.006, zm + dz)); const gx = x + dx + 0.16, gz = zm + dz - 0.12;
     B.add(latheG([[0, 0], [0.035, 0], [0.008, 0.01], [0.006, 0.08], [0.03, 0.1], [0.04, 0.15], [0.036, 0.2], [0.034, 0.2], [0.037, 0.15], [0.028, 0.105], [0, 0.1]], 14), M.zmGlassC, mtx(gx, ty, gz));
     B.add(latheG([[0, 0.1], [0.028, 0.105], [0.035, 0.14], [0, 0.14]], 14), M.zmWineW, mtx(gx, ty, gz)); }
-  B.add(latheG([[0, 0], [0.06, 0], [0.065, 0.1], [0.04, 0.18], [0.025, 0.24], [0.03, 0.26], [0, 0.26]], 16), M.zmGlassC, mtx(x - 0.18, ty, zm + 0.3));
-  for (const dz of [-0.25, 0.4]) { const cz = zm + dz; B.add(latheG([[0, 0], [0.05, 0], [0.04, 0.02], [0.016, 0.03], [0.02, 0.06], [0, 0.06]], 10), M.zmPewter, mtx(x - 0.1, ty, cz)); B.add(cylG(0.014, 0.015, 0.22, 10), M.zmWax, mtx(x - 0.1, ty + 0.17, cz)); ZM.candles.push([x - 0.1, ty + 0.305, cz]); }
+  if (!photoPut('w_alsace', x - 0.2, ty, zm + 0.26, 1.3, 1)) B.add(latheG([[0, 0], [0.06, 0], [0.065, 0.1], [0.04, 0.18], [0.025, 0.24], [0.03, 0.26], [0, 0.26]], 16), M.zmGlassC, mtx(x - 0.18, ty, zm + 0.3));
+  for (const dz of [-0.25, 0.4]) { const cz = zm + dz, st = photoCandles('candle1', x - 0.1, ty, cz, dz, 0.92, B, null, 1); if (st) { ZM.candles.push(st[0] || [x - 0.1, ty + 0.31, cz]); continue; } B.add(latheG([[0, 0], [0.05, 0], [0.04, 0.02], [0.016, 0.03], [0.02, 0.06], [0, 0.06]], 10), M.zmPewter, mtx(x - 0.1, ty, cz)); B.add(cylG(0.014, 0.015, 0.22, 10), M.zmWax, mtx(x - 0.1, ty + 0.17, cz)); ZM.candles.push([x - 0.1, ty + 0.305, cz]); }
   colRect(x, zm, w / 2 + 0.02, (z1 - z0) / 2 + 0.02, 0, 'dining');
 }
 // ---------- the Christmas tree: a spruce in an iron stand on a little rug, branches as layered sprays, red and gold baubles, straw stars, warm
@@ -269,9 +269,9 @@ function zmBalconyFurn(B) {
     ZM.steamB = [[tx - 0.1, yD + ty + 0.11, tz + 0.05], [tx + 0.12, yD + ty + 0.11, tz - 0.02]];
     B.add(cylG(0.09, 0.08, 0.01, 20), M.zmCeramW, mtx(tx - 0.02, yD + ty + 0.025, tz - 0.16)); for (let k = 0; k < 5; k++) B.add(zmRB(0.04, 0.008, 0.05, 0.004, 1), M.zmBread, mtx(tx - 0.02 + Math.cos(k * 1.26) * 0.04, yD + ty + 0.034 + k * 0.002, tz - 0.16 + Math.sin(k * 1.26) * 0.04, 0, k, 0)); }
   // the lantern on the deck by the right-hand post
-  { const lx = 2.2, lz = -2.15, P = zmP(B, lx, yD, lz, 0.2); P(boxG(0.22, 0.03, 0.22), M.zmIron, 0, 0.015, 0); P(boxG(0.24, 0.03, 0.24), M.zmIron, 0, 0.42, 0); P(latheG([[0, 0], [0.09, 0], [0.02, 0.08], [0, 0.09]], 4), M.zmIron, 0, 0.43, 0, 0, PI / 4, 0);
+  photoFor(() => photoPut('woodlantern', 2.2, yD, -2.15, 0.2, 1.05), () => { const lx = 2.2, lz = -2.15, P = zmP(B, lx, yD, lz, 0.2); P(boxG(0.22, 0.03, 0.22), M.zmIron, 0, 0.015, 0); P(boxG(0.24, 0.03, 0.24), M.zmIron, 0, 0.42, 0); P(latheG([[0, 0], [0.09, 0], [0.02, 0.08], [0, 0.09]], 4), M.zmIron, 0, 0.43, 0, 0, PI / 4, 0);
     for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) P(boxG(0.016, 0.4, 0.016), M.zmIron, a * 0.105, 0.22, b * 0.105); P(boxG(0.2, 0.38, 0.2), M.zmGlassC, 0, 0.22, 0); P(cylG(0.05, 0.05, 0.16, 14), M.zmWax, 0, 0.11, 0); P(new THREE.TorusGeometry(0.05, 0.008, 5, 12), M.zmIron, 0, 0.53, 0, 0, PI / 2, 0);
-    ZM.candles.push([lx, yD + 0.215, lz]); PL.zmLant = [lx, yD + 0.25, lz]; halo(lx, yD + 0.26, lz, 0.4, [1, 0.72, 0.42], 1); colCirc(lx, lz, 0.16, 'lantern'); }
+    ZM.candles.push([lx, yD + 0.215, lz]); PL.zmLant = [lx, yD + 0.25, lz]; halo(lx, yD + 0.26, lz, 0.4, [1, 0.72, 0.42], 1); colCirc(lx, lz, 0.16, 'lantern'); }, ['zmIron', 'zmGlassC']);
   // the telescope: brass tube on a wooden tripod, aimed at the summit
   { const tx = 3.55, tz = -1.75, hy = 1.12, dir = new THREE.Vector3(0.0, Math.tan(16.5 * DEG), -1).normalize(); for (let k = 0; k < 3; k++) { const a = k * TAU / 3 + 0.4; addRod(B, M.zmBeam, [tx, yD + hy, tz], [tx + Math.cos(a) * 0.38, yD, tz + Math.sin(a) * 0.38], 0.014, 6); }
     B.add(cylG(0.03, 0.03, 0.06, 10), M.zmBrass, mtx(tx, yD + hy + 0.02, tz)); const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir), m = new THREE.Matrix4().compose(new THREE.Vector3(tx, yD + hy + 0.08, tz), q, new THREE.Vector3(1, 1, 1));

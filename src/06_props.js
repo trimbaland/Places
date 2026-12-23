@@ -71,6 +71,7 @@ function propCaipirinha(x, z) {
   const nx = x + 0.0, nz = z - 0.2;
   B.add(latheG([[0, 0], [0.03, 0], [0.04, 0.03], [0.038, 0.03], [0.028, 0.004], [0, 0.004]], 20), MATS.plainVC, mtx(nx, T + 0.001, nz), { color: col(0x2f6fb3) });
   for (let i = 0; i < 26; i++) { const a = rnd(TAU), r = rnd(0, 0.026); B.add(ellG(0.0065, 0.0042, 0.0045, 6, 4), MATS.plainVC, mtx(nx + Math.cos(a) * r, T + 0.012 + rnd(0, 0.014), nz + Math.sin(a) * r, rnd(3), rnd(3), 0), { color: col(pick([0xb57a45, 0xa86c3a, 0xc08a52])) }); }
+  photoPut('shell', x + 0.2, T + 0.001, z - 0.17, 2.4, 0.95);   // a spider conch from the beach (Poly Haven)
   reg('caipirinha', gx, T + 0.001, gz, 0.045, T); reg('snack-dish', dx, T + 0.001, dz, 0.078, T);
 }
 // ---------- stools, bottles, glasses, fruit, crates, radio ----------
@@ -320,7 +321,7 @@ function buildProps() {
   for (let x = -2.35; x <= -0.65; x += 0.19) for (const zz of [2.52, 2.7]) propWineGlass(x, tieBot - 0.04, zz);
   // counter-top fruit & drinks
   const CT = F + 1.075;
-  SB.add(latheG([[0, 0], [0.1, 0], [0.15, 0.06], [0.148, 0.065], [0.095, 0.008], [0, 0.008]], 20), MATS.woodWarm, mtx(0.9, CT + 0.001, 2.62));
+  if (!photoPut('burlbowl', 0.9, CT + 0.001, 2.62, 0.4, 1)) SB.add(latheG([[0, 0], [0.1, 0], [0.15, 0.06], [0.148, 0.065], [0.095, 0.008], [0, 0.008]], 20), MATS.woodWarm, mtx(0.9, CT + 0.001, 2.62));
   for (let k = 0; k < 12; k++) { const a = rnd(TAU), r = rnd(0, 0.09); fruitLime(0.9 + Math.cos(a) * r, CT + 0.03 + (r < 0.05 ? 0.03 : 0.01), 2.62 + Math.sin(a) * r); }
   SB.add(latheG([[0, 0], [0.09, 0], [0.13, 0.055], [0.128, 0.06], [0.085, 0.008], [0, 0.008]], 20), MATS.plainVC, mtx(-0.4, CT + 0.001, 2.64), { color: col(0x2f9e98) });
   for (let k = 0; k < 7; k++) { const a = k * 0.9, r = k ? 0.06 : 0; fruitPassion(-0.4 + Math.cos(a) * r, CT + 0.04 + (k ? 0 : 0.03), 2.64 + Math.sin(a) * r); }

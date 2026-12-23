@@ -329,6 +329,8 @@ function buildCpMainSet() {
   const bx = tx + 0.2, bz = tz - 0.14; cpLatheAt([[0, 0], [0.034, 0], [0.036, 0.01], [0.036, 0.17], [0.03, 0.2], [0.014, 0.24], [0.012, 0.27], [0.014, 0.275], [0, 0.275]], 24, MATS.cpBottle, bx, H, bz, 1);
   { const g = new THREE.CylinderGeometry(0.0365, 0.0365, 0.07, 24, 1, true, -1.2, 2.4); S.add(g, MATS.cpLabel, mtx(bx, H + 0.09, bz, 0, PI * 0.15, 0)); }
   cpLatheAt([[0, 0], [0.03, 0], [0.034, 0.1], [0.0325, 0.1], [0.0285, 0.004], [0, 0.004]], 20, MATS.cpGlassW, bx - 0.09, H, bz + 0.05, 1); cpLatheAt([[0, 0.005], [0.028, 0.005], [0.031, 0.07], [0, 0.07]], 18, MATS.cpWater, bx - 0.09, H, bz + 0.05, 1);
+  // lemons from the terrace's own trees (scans, Poly Haven)
+  for (const [dx, dy, dz, a] of [[0.02, 0.031, -0.2, 0.4], [0.085, 0.031, -0.235, 2.2], [0.05, 0.031, -0.265, 1.2]]) photoPut('lemon', 0, 0, 0, 0, 1, null, { cluster: 'cptable', m: mtx(tx + dx - 0.045 * Math.sin(a), H + dy, tz + dz - 0.045 * Math.cos(a), PI / 2, 0, -a, 0.95, 0.95, 0.95) });
   // a single flower in a little ceramic vase
   const vx = tx - 0.22, vz = tz - 0.1; cpLatheAt([[0, 0], [0.025, 0], [0.032, 0.03], [0.022, 0.07], [0.012, 0.09], [0.016, 0.1], [0, 0.1]], 16, stdMat('cpVase', { color: 0x2f5f9a, roughness: 0.15, tile: 1 }, { noWet: true }), vx, H, vz, 1);
   addRod(S, stdMat('cpStem', { color: 0x3c6a28, roughness: 0.7, tile: 1 }), [vx, H + 0.09, vz], [vx + 0.01, H + 0.2, vz + 0.005], 0.0018, 4);
@@ -339,7 +341,7 @@ function buildCpMainSet() {
   { const g = roundBoxG(0.1, 0.008, 0.16, 0.003, 2); S.add(g, MATS.cpLinen, mtx(tx - 0.25, H + 0.004, tz + 0.12, 0, -0.2, 0)); const sp = new THREE.BoxGeometry(0.11, 0.003, 0.01); S.add(sp, MATS.cpSilver, mtx(tx - 0.25, H + 0.011, tz + 0.12, 0, -0.2 + PI / 2, 0)); }
 }
 // ---------- plants: lemon trees, rosemary, jasmine and bougainvillea ----------
-function cpPot(x, z, r, h) { { const g = latheG([[0, 0], [r * 0.7, 0], [r * 0.85, h * 0.5], [r, h * 0.92], [r * 1.08, h * 0.95], [r * 1.08, h], [r * 0.95, h], [0, h * 0.94]], 20), uv = g.attributes.uv, k = Math.max(1, Math.round(TAU * r / 0.42)); for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * k); SB.add(g, MATS.cpTerraPot, mtx(x, 0, z)); } { const g = new THREE.CircleGeometry(r * 0.94, 20); g.rotateX(-PI / 2); SB.add(g, MATS.cpSoil, mtx(x, h * 0.93, z)); } colRect(x, z, r, r, 0, 'pot'); }
+function cpPot(x, z, r, h) { if (!photoPut('claypot', 0, 0, 0, 0, 1, null, { m: mtx(x, 0, z, 0, x * 5, 0, r * 2.16 / 0.266, h / 0.222, r * 2.16 / 0.266) })) { const g = latheG([[0, 0], [r * 0.7, 0], [r * 0.85, h * 0.5], [r, h * 0.92], [r * 1.08, h * 0.95], [r * 1.08, h], [r * 0.95, h], [0, h * 0.94]], 20), uv = g.attributes.uv, k = Math.max(1, Math.round(TAU * r / 0.42)); for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * k); SB.add(g, MATS.cpTerraPot, mtx(x, 0, z)); } { const g = new THREE.CircleGeometry(r * 0.94, 20); g.rotateX(-PI / 2); SB.add(g, MATS.cpSoil, mtx(x, h * 0.93, z)); } colRect(x, z, r, r, 0, 'pot'); }
 function cpOrcio(x, z, k) { // a tall bellied terracotta jar with a rolled lip; returns the soil height
   const P = [[0, 0], [0.16, 0], [0.24, 0.12], [0.31, 0.32], [0.335, 0.48], [0.315, 0.62], [0.26, 0.74], [0.21, 0.8], [0.2, 0.83], [0.235, 0.85], [0.24, 0.885], [0.225, 0.9], [0.19, 0.895], [0, 0.88]].map(p => [p[0] * k, p[1] * k]);
   const g = latheG(P, 24), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 5); SB.add(g, MATS.cpTerraPot, mtx(x, 0, z));

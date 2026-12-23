@@ -213,7 +213,7 @@ function geTerrace() {
     // the champagne bucket on its stand beside the table
     { const bx = 6.22, bz = -1.42; geLeg(B, M.geSilver, [bx, ty, bz], [bx, ty + 0.62, bz], 0.012, 0.012, 6); geCyl(bx, bz, ty, ty + 0.012, 0.16, 0.16, M.geSilver, 20);
       B.add(latheG([[0, 0], [0.09, 0], [0.11, 0.02], [0.12, 0.2], [0.13, 0.22], [0.125, 0.23], [0.11, 0.22], [0.1, 0.03], [0, 0.03]], 24), M.geSilver, mtx(bx, ty + 0.62, bz));
-      B.add(latheG([[0, 0], [0.04, 0], [0.042, 0.2], [0.03, 0.26], [0.014, 0.3], [0.014, 0.34], [0, 0.34]], 14), M.geBottle, mtx(bx, ty + 0.68, bz, 0.25, 0, 0)); B.add(cylG(0.018, 0.018, 0.05, 10), M.geGold, mtx(bx, ty + 0.98, bz + 0.08, 0.25, 0, 0)); colCirc(bx, bz, 0.17, 'bucket'); } }
+      if (!photoPut('w_champagne', 0, 0, 0, 0, 1, null, { m: mtx(bx, ty + 0.67, bz - 0.02, 0.25, 0.4, 0, 1.06, 1.06, 1.06) })) B.add(latheG([[0, 0], [0.04, 0], [0.042, 0.2], [0.03, 0.26], [0.014, 0.3], [0.014, 0.34], [0, 0.34]], 14), M.geBottle, mtx(bx, ty + 0.68, bz, 0.25, 0, 0)); if (!photoHas('w_champagne')) B.add(cylG(0.018, 0.018, 0.05, 10), M.geGold, mtx(bx, ty + 0.98, bz + 0.08, 0.25, 0, 0)); colCirc(bx, bz, 0.17, 'bucket'); } }
   // the second chair beside it, turned to the table and the tower
   geIronSeat(B, GE.seatT[0], GE.seatT[1], PI, 'din'); geIronSeat(B, 6.62, -2.02, PI - 0.55, 'din');
   // the lounge set on the west run, as in the hotel's photo: an iron sofa facing the tower, an armchair, a low table with a dark stone top

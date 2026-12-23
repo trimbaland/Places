@@ -206,10 +206,11 @@ function lsKitchen() {
 function lsDining() {
   const M = MATS, T = LSW.TBL, H = LSW.H;
   lsCyl(T.x, T.y, 0, 0.72, 0.19, 0.33, M.lsCab); lsCyl(T.x, T.y, 0.72, 0.75, 0.55, 0.55, M.lsGloss, 48); lsDisc(T.x, T.y, 0.95, 0.012, M.lsJute);
-  lsCyl(T.x - 0.24, T.y + 0.27, 0.75, 0.756, 0.13, 0.13, M.lsJute); lsCyl(T.x - 0.24, T.y + 0.27, 0.756, 0.98, 0.045, 0.06, M.lsBottle);
+  lsCyl(T.x - 0.24, T.y + 0.27, 0.75, 0.756, 0.13, 0.13, M.lsJute); if (!photoPut('vasewhite', T.x - 0.24, 0.756, -(T.y + 0.27), 0.6, 0.57)) lsCyl(T.x - 0.24, T.y + 0.27, 0.756, 0.98, 0.045, 0.06, M.lsBottle);
   // (v67) ranunculus-like blooms in the bottle vase, a bowl of lemons and oranges
   if (typeof kitBouquet === 'function') kitBouquet(SB, T.x - 0.24, 0.98, -(T.y + 0.27), { R: 0.06, h: 0.09, n: 6, s: 0.03, th: 1.0, lv: 6, mix: [['rose', 'peach', 2], ['rose', 'cream', 1]] });
-  { const bx = T.x - 0.32, by = T.y - 0.18; lsCyl(bx, by, 0.75, 0.8, 0.12, 0.07, M.lsOakLight, 24); for (let k = 0; k < 6; k++) { const a = k * 1.05, r = k < 5 ? 0.06 : 0; lsBall(bx + Math.cos(a) * r, by + Math.sin(a) * r, 0.835 + (k === 5 ? 0.05 : 0), 0.038, 0.034, 0.034, k % 2 ? M.lsOrange : M.lsLemon); } }
+  if (photoPut('burlbowl', T.x - 0.32, 0.75, -(T.y - 0.18), 0.5, 0.86)) { for (let k = 0; k < 4; k++) photoPut('lemon', 0, 0, 0, 0, 1, null, { m: mtx(T.x - 0.32 + [0.045, -0.03, -0.015, 0.012][k], 0.75 + [0.06, 0.06, 0.062, 0.108][k], -(T.y - 0.18) + [0.01, 0.045, -0.045, 0.0][k], 1.4, k * 1.9, 0.2, 0.88, 0.88, 0.88) }); }
+  else { const bx = T.x - 0.32, by = T.y - 0.18; lsCyl(bx, by, 0.75, 0.8, 0.12, 0.07, M.lsOakLight, 24); for (let k = 0; k < 6; k++) { const a = k * 1.05, r = k < 5 ? 0.06 : 0; lsBall(bx + Math.cos(a) * r, by + Math.sin(a) * r, 0.835 + (k === 5 ? 0.05 : 0), 0.038, 0.034, 0.034, k % 2 ? M.lsOrange : M.lsLemon); } }
   const chair = (x, y, fx, fy) => { const P = lsG(x, y, fx, fy), O = M.lsOakLight;
     [[-0.19, 0.17], [0.19, 0.17], [-0.19, -0.17], [0.19, -0.17]].forEach(p => lsLb(P, 0.035, 0.38, 0.035, p[0], 0.19, p[1], O)); lsLb(P, 0.44, 0.04, 0.42, 0, 0.39, 0, O); lsLb(P, 0.45, 0.05, 0.43, 0, 0.435, 0.01, M.lsSeat);
     lsLb(P, 0.03, 0.03, 0.36, -0.19, 0.15, 0, O); lsLb(P, 0.03, 0.03, 0.36, 0.19, 0.15, 0, O); for (const sx of [-0.19, 0.19]) lsLb(P, 0.035, 0.45, 0.035, sx, 0.63, -0.2, O, -0.12);
@@ -248,7 +249,8 @@ function lsLiving() {
     lsBox(3.25, 3.45, 4.42, 4.56, 0.44, 0.46, M.lsBlack); lsBox(3.33, 3.37, 4.48, 4.52, 0.46, 0.52, M.lsBlack); lsBox(2.87, 3.83, 4.47, 4.52, 0.52, 1.08, M.lsTv); colRect(3.35, -4.47, 0.62, 0.22, 0, 'tv');
     // (v67) never a black box: a welcome screen, glowing faintly
     if (M.lsTvS) SB.add(new THREE.PlaneGeometry(0.92, 0.52), M.lsTvS, mtx(3.35, 0.8, -4.468)); }
-  { const P = lsG(4.35, 3.92, 0.3, -1), O = M.lsOakLight;
+  if (photoPut('easychair', 4.35, 0, -3.92, Math.atan2(0.3, 1), 0.92)) { colCirc(4.35, -3.92, 0.36, 'chair'); aoBlob(4.35, -3.92, 0.4, 0.42, 0.45); }   // an oak and leather easy chair (Poly Haven)
+  else { const P = lsG(4.35, 3.92, 0.3, -1), O = M.lsOakLight;
     for (const sx of [-0.3, 0.3]) { lsLb(P, 0.04, 0.7, 0.04, sx, 0.33, 0.12, O, 0.42); lsLb(P, 0.04, 0.7, 0.04, sx, 0.33, -0.12, O, -0.42); lsLb(P, 0.05, 0.035, 0.62, sx, 0.6, 0.02, O); }
     lsLb(P, 0.58, 0.03, 0.5, 0, 0.38, 0.05, M.lsCane, -0.08); lsLb(P, 0.58, 0.05, 0.5, 0, 0.36, 0.05, O, -0.08); lsLb(P, 0.54, 0.42, 0.03, 0, 0.66, -0.24, M.lsCane, -0.3); lsLb(P, 0.44, 0.36, 0.11, 0, 0.68, -0.18, M.lsGreen, -0.3); colCirc(4.35, -3.92, 0.42, 'armchair'); }
   { const P = lsG(6.32, 2.8, -1, 0);
@@ -260,6 +262,7 @@ function lsLiving() {
   lsBox(6.765, 6.8, 2.03, 3.57, 1.26, 1.86, M.lsOakLight); lsVP(2.07, 3.53, 6.764, 1.3, 1.82, M.lsLand, 'W', true);
   { const cx = 5.3, cy = 2.8; lsCyl(cx, cy, 0.4, 0.43, 0.4, 0.4, M.lsMarble, 48); lsCyl(cx, cy, 0.33, 0.4, 0.37, 0.37, M.lsRoundTop, 40, true); lsCyl(cx, cy, 0.06, 0.08, 0.33, 0.33, M.lsOakLight, 40); lsCyl(cx, cy, 0.06, 0.13, 0.335, 0.335, M.lsRoundTop, 40, true);
     for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.4; lsBox(cx + Math.cos(a) * 0.35 - 0.02, cx + Math.cos(a) * 0.35 + 0.02, cy + Math.sin(a) * 0.35 - 0.02, cy + Math.sin(a) * 0.35 + 0.02, 0.02, 0.4, M.lsOakLight); }
+    photoPut('succulent', cx + 0.03, 0.43, -(cy + 0.2), 0.8, 0.72);
     lsCyl(cx - 0.1, cy + 0.05, 0.43, 0.63, 0.06, 0.05, M.lsGloss); lsRod([cx - 0.1, cy + 0.05, 0.6], [cx - 0.25, cy + 0.1, 1.0], 0.004, M.lsOak); lsRod([cx - 0.1, cy + 0.05, 0.6], [cx, cy - 0.05, 1.05], 0.004, M.lsOak);
     lsBox(cx + 0.08, cx + 0.12, cy - 0.2, cy, 0.43, 0.445, M.lsBlack); lsBox(cx + 0.16, cx + 0.2, cy - 0.22, cy - 0.04, 0.43, 0.445, M.lsBlack); colCirc(cx, -cy, 0.42, 'coffee'); }
   { lsCyl(6.42, 4.36, 0, 0.025, 0.14, 0.15, M.lsBlack); lsCyl(6.42, 4.36, 0.025, 1.62, 0.016, 0.016, M.lsOakLight, 10); lsBox(6.3, 6.44, 4.34, 4.38, 1.42, 1.45, M.lsBlack); lsCyl(6.22, 4.36, 1.32, 1.56, 0.2, 0.2, M.lsShade, 36, true); colCirc(6.4, -4.36, 0.2, 'lamp');

@@ -125,13 +125,16 @@ function grIwanFurnish() {
     B.add(lbTubeLike([[px - 0.06, py + 0.17, pz], [px - 0.12, py + 0.15, pz], [px - 0.12, py + 0.07, pz], [px - 0.07, py + 0.05, pz]], 0.008, 12, 6), M.grBrassP, null);
     for (const [gx, gz] of [[0.12, tz + 0.08], [0.2, tz - 0.06], [0.04, tz + 0.18]]) { const g = latheG([[0, 0], [0.025, 0], [0.026, 0.01], [0.032, 0.1], [0.031, 0.1], [0.024, 0.01], [0, 0.008]], 16); B.add(g, M.grTeaG, mtx(gx, py, gz));
       B.add(cylG(0.027, 0.023, 0.07, 14), M.grTea, mtx(gx, py + 0.045, gz)); B.add(new THREE.PlaneGeometry(0.04, 0.05), M.grMint, mtx(gx + 0.01, py + 0.105, gz, 0.2, 0.6, 0.2)); } }
+  // a brass sugar box (a scan, Poly Haven)
+  photoPut('brasspot', 0.13, ty + 0.009, tz - 0.2, 0.4, 0.36);
   // candles in glass on the tray, and two more on the zellige plinths' ends
   GR.candles = [];
   for (const [cx, cz, hh] of [[0.24, tz + 0.2, 0.12], [-0.22, tz + 0.2, 0.09], [0.28, tz - 0.18, 0.1]]) { B.add(cylG(0.03, 0.03, hh, 12), M.grWax, mtx(cx, ty + 0.009 + hh / 2, cz)); B.add(cylG(0.045, 0.045, hh + 0.05, 14, true), M.grGlass, mtx(cx, ty + 0.009 + (hh + 0.05) / 2, cz));
     const fy = ty + 0.009 + hh + 0.018; B.add(new THREE.ConeGeometry(0.007, 0.032, 8), M.grFlame, mtx(cx, fy, cz)); halo(cx, fy + 0.005, cz, 0.2, [1, 0.7, 0.36], 1); GR.candles.push([cx, fy, cz]); }
   hitBox('Candles', 0, ty + 0.08, tz, 0.8, 0.25, 0.8, 'lanterns');
   // a tan leather pouf by the tray
-  { const x = 2.55, z = 4.5; B.add(new THREE.CircleGeometry(0.26, 32).rotateX(-PI / 2), M.grLeath, mtx(x, 0.38, z)); const g = cylG(0.27, 0.27, 0.36, 32, true); B.add(g, M.grLeath, mtx(x, 0.19, z));
+  if (photoPut('silkpouf', 0, 0, 0, 0, 1, { color: '#b3532a', rough: 0.9 }, { m: mtx(2.55, 0, 4.5, 0, 0.4, 0, 0.95, 1.9, 0.95) })) { aoBlob(2.55, 4.5, 0.32, 0.32, 0.5); colCirc(2.55, 4.5, 0.3, 'pouf'); }   // a silk pouf (Wayfair)
+  else { const x = 2.55, z = 4.5; B.add(new THREE.CircleGeometry(0.26, 32).rotateX(-PI / 2), M.grLeath, mtx(x, 0.38, z)); const g = cylG(0.27, 0.27, 0.36, 32, true); B.add(g, M.grLeath, mtx(x, 0.19, z));
     B.add(new THREE.TorusGeometry(0.265, 0.03, 8, 32), M.grLeath, mtx(x, 0.37, z, PI / 2, 0, 0)); aoBlob(x, z, 0.32, 0.32, 0.5); colCirc(x, z, 0.3, 'pouf'); }
   // two tall standing lanterns at the front corners of the banquette
   for (const s of [-1, 1]) { const x = s * 0.95, z = d1 + 0.24; grLanternBody(B, x, 0.12 + 0.23, z, 0.11, 0.46, 0); halo(x, 0.36, z, 0.55, [1, 0.66, 0.34], 1); hitBox('Lantern', x, 0.4, z, 0.4, 0.8, 0.4, 'lanterns'); }
@@ -183,11 +186,12 @@ function grSalon() {
   { const ty = 0.42; for (const s of [-1, 1]) for (const t of [-1, 1]) addBeam(B, M.grCedar, [s * 0.36, 0.0, zc + t * 0.18], [-s * 0.36, ty - 0.03, zc + t * 0.18], 0.035, 0.03);
     B.add(cylG(0.5, 0.5, 0.016, 48), M.grBrassP, mtx(0, ty, zc)); if (M.grTray) B.add(new THREE.CircleGeometry(0.49, 48).rotateX(-PI / 2), M.grTray, mtx(0, ty + 0.009, zc));
     B.add(latheG([[0, 0], [0.05, 0], [0.06, 0.01], [0.13, 0.05], [0.15, 0.08], [0.14, 0.085], [0.12, 0.055], [0, 0.04]], 24), M.grGlaze, mtx(0, ty + 0.01, zc));
-    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; B.add(new THREE.SphereGeometry(0.038, 10, 8), M.grOrangeF, mtx(Math.cos(a) * (i ? 0.07 : 0), ty + 0.09 + (i ? 0 : 0.04), zc + Math.sin(a) * (i ? 0.07 : 0))); } colCirc(0, zc, 0.55, 'table'); }
+    if (photoHas('pomegranate')) { for (let i = 0; i < 6; i++) { const a = i / 5 * TAU; photoPut('pomegranate', 0, 0, 0, 0, 1, null, { cluster: 'salon', m: mtx(i < 5 ? Math.cos(a) * 0.078 : 0, ty + (i < 5 ? 0.055 : 0.115), zc + (i < 5 ? Math.sin(a) * 0.078 : 0), Math.sin(i * 7) * 0.5, i * 1.7, Math.cos(i * 5) * 0.5, 0.74, 0.74, 0.74) }); } photoPut('ewer', 0.3, ty + 0.009, zc - 0.16, 0.8, 0.8); photoPut('goblet', -0.3, ty + 0.009, zc + 0.1, 0, 0.6); photoPut('goblet', -0.24, ty + 0.009, zc + 0.24, 1, 0.6); }
+    else for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; B.add(new THREE.SphereGeometry(0.038, 10, 8), M.grOrangeF, mtx(Math.cos(a) * (i ? 0.07 : 0), ty + 0.09 + (i ? 0 : 0.04), zc + Math.sin(a) * (i ? 0.07 : 0))); } colCirc(0, zc, 0.55, 'table'); }
   // the painting: one large original abstract canvas on the north wall, above the sofa
   { const W = 1.9, H = 1.9; grBox(-S.x + 0.01, -S.x + 0.05, 2.75 - H / 2, 2.75 + H / 2, zc - W / 2, zc + W / 2, M.grIvory); B.add(new THREE.PlaneGeometry(W, H), M.grArt, mtx(-S.x + 0.052, 2.75, zc, 0, PI / 2, 0)); }
   // mashrabiya-backed niches on the south wall: two lamps (brass lanterns on the floor) either side of the sofa? keep the wall quiet: a pair of zellige-clad niches with glazed vases
-  for (const dz of [-2.15, 2.15]) { const z = zc + dz; grBox(S.x - 0.02, S.x, 1.45, 2.45, z - 0.32, z + 0.32, M.grDark); grBox(S.x - 0.34, S.x, 1.41, 1.45, z - 0.3, z + 0.3, M.grCedar); B.add(latheG([[0, 0], [0.07, 0], [0.12, 0.08], [0.14, 0.2], [0.1, 0.32], [0.05, 0.38], [0.06, 0.42], [0, 0.42]], 22), M.grGlaze, mtx(S.x - 0.2, 1.45, z)); }
+  for (const dz of [-2.15, 2.15]) { const z = zc + dz; grBox(S.x - 0.02, S.x, 1.45, 2.45, z - 0.32, z + 0.32, M.grDark); grBox(S.x - 0.34, S.x, 1.41, 1.45, z - 0.3, z + 0.3, M.grCedar); if (!photoPut('brassvase', S.x - 0.2, 1.45, z, dz, 1.12)) B.add(latheG([[0, 0], [0.07, 0], [0.12, 0.08], [0.14, 0.2], [0.1, 0.32], [0.05, 0.38], [0.06, 0.42], [0, 0.42]], 22), M.grGlaze, mtx(S.x - 0.2, 1.45, z)); }
   // the chandelier: a brass column, two hoops of candle bulbs, tiers of crystal drops
   { const x = 0, z = zc, y0 = 3.55; B.add(cylG(0.008, 0.008, S.h - y0 - 0.9, 4), M.grBrassP, mtx(x, (S.h + y0 + 0.9) / 2, z));
     B.add(latheG([[0, 0], [0.06, 0.02], [0.08, 0.1], [0.04, 0.2], [0.05, 0.5], [0.03, 0.75], [0.05, 0.85], [0, 0.9]], 16), M.grBrassP, mtx(x, y0, z));

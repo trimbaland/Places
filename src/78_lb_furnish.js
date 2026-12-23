@@ -100,6 +100,7 @@ function lbWindowGroup() {
   lbFootstool(B, cx + ux * 0.72, 0, cz + uz * 0.72, ry, M.lbBlue);
   const tx = cx + 0.78, tz = cz - 0.12; lbGueridon(B, tx, 0, tz, 0.27, 0.66);
   const vy = lbVase(B, tx - 0.06, 0.675, tz + 0.04, 0.9); lbHyd(B, tx - 0.06, vy - 0.02, tz + 0.04, 0.34, 'blush');
+  if (photoCup(B, tx + 0.13, 0.66, tz + 0.12, 1.2, MATS.lbTea || (MATS.lbTea = stdMat('lbTea', { color: 0x7a3d14, roughness: 0.08 })))) photoPut('teapot', tx - 0.09, 0.66, tz - 0.14, -0.6, 0.92);
   lbFlatBook(tx + 0.09, 0.675, tz - 0.08, 0.5, 0.24, 0.035, 0.17, 30); lbFlatBook(tx + 0.09, 0.71, tz - 0.08, 0.62, 0.2, 0.03, 0.14, 2);
   LB.blue = { x: cx - ux * 0.06, z: cz - uz * 0.06, ux, uz };
 }
@@ -146,6 +147,13 @@ function lbStudy() {
   lbLamp(B, x - 0.52, h, z - 0.18, 'lbDesk', 1.1, 'lanterns');
   for (const [i, k] of [[0, 28], [1, 4], [2, 33]]) lbFlatBook(x + 0.25, h + i * 0.04, z - 0.1, 0.1 + i * 0.12, 0.3 - i * 0.03, 0.04, 0.22, k);
   B.add(new THREE.PlaneGeometry(0.36, 0.25), M.lbOpenBook, mtx(x + 0.05, h + 0.004, z + 0.12, -PI / 2, 0, -0.2));
+  // a carved fauteuil drawn up to it, and a pair of marble heads on mahogany stands between the windows
+  if (photoPut('fauteuil', x + 0.1, 0, z + 0.78, PI + 0.25, 1)) colCirc(x + 0.1, z + 0.78, 0.34, 'chair');
+  for (const s of [-1, 1]) if (photoPut('plantstand', s * 1.62, 0, 0.36, 0, 1.25)) { photoPut('bust', s * 1.62, 0.95, 0.36, -s * 0.35, 1); colCirc(s * 1.62, 0.36, 0.22, 'bust'); aoBlob(s * 1.62, 0.36, 0.26, 0.26, 0.4); }
+  // a game of chess laid out between two fauteuils, on the way from the daybed to the globe
+  { const cx = -3.2, cz = 6.95; if (photoPut('tilttop', 0, 0, 0, 0, 1, null, { cluster: 'chess', m: mtx(cx, 0, cz, 0, 0.4, 0, 0.58, 0.7, 0.58) })) { photoPut('chess', cx, 0.7035, cz, 0, 0.88, null, { cluster: 'chess' });
+      for (const s of [-1, 1]) { photoPut('fauteuil', cx + s * 0.03, 0, cz + s * 0.76, s > 0 ? PI + 0.12 : 0.1, 1, null, { cluster: 'chess' }); colCirc(cx, cz + s * 0.78, 0.33, 'chair'); aoBlob(cx, cz + s * 0.76, 0.34, 0.34, 0.45); }
+      colCirc(cx, cz, 0.42, 'chess table'); aoBlob(cx, cz, 0.4, 0.4, 0.4); } }
   // a gilt bracket clock (its tick is in the sound)
   { const cx = x + 0.55, cz = z + 0.12, P = kitP(B, cx, h, cz, -0.35); P(lbRB(0.2, 0.3, 0.13, 0.02), M.lbMahog, 0, 0.17, 0); P(lbRB(0.22, 0.03, 0.15, 0.01), M.lbGoldP, 0, 0.015, 0); P(new THREE.SphereGeometry(0.1, 16, 8, 0, TAU, 0, PI / 2), M.lbMahog, 0, 0.32, 0, 0, 0, 0, 1, 0.5, 0.65);
     P(new THREE.CircleGeometry(0.062, 32), M.lbPorc, 0, 0.21, 0.066); P(new THREE.TorusGeometry(0.064, 0.007, 6, 32), M.lbGoldP, 0, 0.21, 0.067); P(boxF(0.004, 0.045, 0.002), M.lbBlack, 0.01, 0.225, 0.07, 0, 0, -0.4); P(boxF(0.003, 0.035, 0.002), M.lbBlack, -0.008, 0.212, 0.07, 0, 0, 1.2);
