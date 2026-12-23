@@ -1,0 +1,248 @@
+{
+ "out": "/home/claude/places/src/166_bh_tex_data.js",
+ "var": "BH_TEXP",
+ "title": "166 BEVERLY HILLS POOL PHOTO TILES (Ollie's six images, 23 Dec 2026; run tools/tex/bh_extra.py first, then sheet.py)",
+ "sheets": [
+  {
+   "file": "/tmp/bhw/e_stripeG.png",
+   "boxes": [
+    [
+     0,
+     0,
+     432,
+     432
+    ]
+   ],
+   "tiles": [
+    "stripeG"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_stripeP.png",
+   "boxes": [
+    [
+     0,
+     0,
+     360,
+     432
+    ]
+   ],
+   "tiles": [
+    "stripeP"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_wallp.png",
+   "boxes": [
+    [
+     0,
+     0,
+     303,
+     301
+    ]
+   ],
+   "tiles": [
+    "wallp"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_canvasP.png",
+   "boxes": [
+    [
+     0,
+     0,
+     453,
+     459
+    ]
+   ],
+   "tiles": [
+    "canvasP"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_conc.png",
+   "boxes": [
+    [
+     0,
+     0,
+     459,
+     459
+    ]
+   ],
+   "tiles": [
+    "conc"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_towelF.png",
+   "boxes": [
+    [
+     0,
+     0,
+     453,
+     456
+    ]
+   ],
+   "tiles": [
+    "towelF"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_barkP.png",
+   "boxes": [
+    [
+     0,
+     0,
+     456,
+     380
+    ]
+   ],
+   "tiles": [
+    "barkP"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_ivy.png",
+   "boxes": [
+    [
+     0,
+     0,
+     454,
+     456
+    ]
+   ],
+   "tiles": [
+    "ivy"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_wing.png",
+   "boxes": [
+    [
+     0,
+     0,
+     1422,
+     649
+    ]
+   ],
+   "tiles": [
+    "wing"
+   ]
+  },
+  {
+   "file": "/tmp/bhw/e_tower.png",
+   "boxes": [
+    [
+     0,
+     0,
+     230,
+     671
+    ]
+   ],
+   "tiles": [
+    "tower"
+   ]
+  }
+ ],
+ "tiles": {
+  "stripeG": {
+   "mode": "seamless",
+   "wrap": "y",
+   "flat": 0.3
+  },
+  "stripeP": {
+   "mode": "seamless",
+   "wrap": "y",
+   "flat": 0.3
+  },
+  "wallp": {
+   "mode": "raw",
+   "w": 640,
+   "h": 634,
+   "q": 84
+  },
+  "canvasP": {
+   "mode": "seamless",
+   "flat": 0.9,
+   "size": 256
+  },
+  "conc": {
+   "mode": "seamless",
+   "flat": 0.9
+  },
+  "towelF": {
+   "mode": "seamless",
+   "flat": 0.9,
+   "size": 256
+  },
+  "barkP": {
+   "mode": "seamless",
+   "flat": 0.6
+  },
+  "ivy": {
+   "mode": "seamless",
+   "flat": 0.7
+  },
+  "wing": {
+   "mode": "raw",
+   "w": 1422,
+   "h": 649,
+   "q": 84
+  },
+  "tower": {
+   "mode": "raw",
+   "w": 230,
+   "h": 671,
+   "q": 84
+  }
+ },
+ "extra": {
+  "fan": "/tmp/bhw/c_fan.webp",
+  "date": "/tmp/bhw/c_date.webp",
+  "strel": "/tmp/bhw/c_strel.webp",
+  "leafS": "/tmp/bhw/c_leafS.webp",
+  "cypr": "/tmp/bhw/c_cypr.webp",
+  "spiral": "/tmp/bhw/c_spiral.webp",
+  "hibis": "/tmp/bhw/c_hibis.webp",
+  "crown1": "/tmp/bhw/c_crown1.webp",
+  "crown2": "/tmp/bhw/c_crown2.webp"
+ },
+ "copy": {
+  "terra": [
+   "src/81_gr_tex_data.js",
+   "terra"
+  ],
+  "roofT": [
+   "src/120_md_tex_data.js",
+   "terracottaRoof"
+  ],
+  "stucco": [
+   "src/53_pc_tex_data.js",
+   "stucco"
+  ],
+  "hedge": [
+   "src/76_lb_tex_data.js",
+   "hedge"
+  ],
+  "boug2": [
+   "src/53_pc_tex_data.js",
+   "boug2"
+  ],
+  "poolp": [
+   "src/61_st_tex_data.js",
+   "poolp"
+  ],
+  "bigTree": [
+   "src/76_lb_tex_data.js",
+   "bigTree"
+  ],
+  "sisal": [
+   "src/56_ls_tex_data.js",
+   "sisal"
+  ],
+  "bedlin": [
+   "src/105_mv_tex_data.js",
+   "bedlin"
+  ]
+ }
+}

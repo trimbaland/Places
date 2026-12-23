@@ -132,5 +132,17 @@
   "w_champagne",
   "w_alsace",
   "w_bordeaux"
+ ],
+ "beverly": [
+  "lemon",
+  "burlbowl",
+  "w_champagne",
+  "w_alsace",
+  "anth1",
+  "anth2",
+  "calathea",
+  "cushion1",
+  "cushion2",
+  "wickerbasket"
  ]
 }

@@ -826,7 +826,7 @@
  },
  "tiffany": {
   "src": "khr/StainedGlassLamp/StainedGlassLamp.gltf",
-  "credit": "Eric Chadwick, \u00a9 2021 Wayfair",
+  "credit": "Eric Chadwick, © 2021 Wayfair",
   "licence": "CC BY 4.0",
   "tris": [
    8000,
@@ -879,7 +879,7 @@
  },
  "silkpouf": {
   "src": "khr/SpecularSilkPouf/SpecularSilkPouf.glb",
-  "credit": "Eric Chadwick, \u00a9 2023 Wayfair",
+  "credit": "Eric Chadwick, © 2023 Wayfair",
   "licence": "CC BY 4.0",
   "tris": [
    4200,
@@ -919,7 +919,7 @@
  },
  "velvetsofa": {
   "src": "khr/GlamVelvetSofa/GlamVelvetSofa.glb",
-  "credit": "Eric Chadwick, \u00a9 2021 Wayfair",
+  "credit": "Eric Chadwick, © 2021 Wayfair",
   "licence": "CC BY 4.0",
   "tris": [
    4196,
@@ -974,5 +974,108 @@
   "size": 512,
   "only": "saucer_circular_03",
   "share": "teapot"
+ },
+ "anth1": {
+  "src": "ph/anthurium_botany_01/anthurium_botany_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   900
+  ],
+  "size": 512,
+  "only": "botany_01_a\\|",
+  "err": 0.3,
+  "mats": {
+   ".*": {
+    "gain": 1.25
+   }
+  }
+ },
+ "anth2": {
+  "src": "ph/anthurium_botany_01/anthurium_botany_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2000,
+   700
+  ],
+  "size": 512,
+  "only": "botany_01_c\\|",
+  "err": 0.3,
+  "share": "anth1",
+  "mats": {
+   ".*": {
+    "gain": 1.25
+   }
+  }
+ },
+ "calathea": {
+  "src": "ph/calathea_orbifolia_01/calathea_orbifolia_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2200,
+   800
+  ],
+  "size": 512,
+  "only": "orbifolia_01_a\\|",
+  "err": 0.3,
+  "mats": {
+   ".*": {
+    "gain": 1.2
+   }
+  }
+ },
+ "cushion1": {
+  "src": "ph/throw_pillows_01/throw_pillows_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1600,
+   500
+  ],
+  "size": 512,
+  "only": "pillow01",
+  "mats": {
+   ".*": {
+    "flat": true,
+    "color": "#f2ece0"
+   }
+  }
+ },
+ "cushion2": {
+  "src": "ph/throw_pillows_01/throw_pillows_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1600,
+   500
+  ],
+  "size": 512,
+  "only": "pillow02",
+  "share": "cushion1",
+  "mats": {
+   ".*": {
+    "flat": true,
+    "color": "#f2ece0"
+   }
+  }
+ },
+ "wickerbasket": {
+  "src": "ph/wicker_basket_02/wicker_basket_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   800
+  ],
+  "size": 512,
+  "only": "base",
+  "mats": {
+   ".*": {
+    "gain": 1.3
+   }
+  }
  }
 }

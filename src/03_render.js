@@ -33,7 +33,7 @@ const SHU = {
   uPoolCol: { value: new THREE.Color(1.0, 0.55, 0.24) }, uPT0: { value: new THREE.Color(1, 1, 1) }, uPT1: { value: new THREE.Color(1, 1, 1) }, uPT2: { value: new THREE.Color(1, 1, 1) }, uPT3: { value: new THREE.Color(1, 1, 1) }, uHazeCol: { value: new THREE.Color(0.5, 0.6, 0.7) }, uHazeSun: { value: new THREE.Color(0.8, 0.6, 0.4) },
   uHazeDen: { value: 0.0011 }, uHazeY0: { value: 0 }, uHazeK: { value: 0.01 }, uHazeInt: { value: 0 }, uHazeSunAmt: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uWind: { value: new THREE.Vector2(0.45, 0.89) }, uWindStr: { value: 1 },
   uPhys: { value: 0 }, tPhysSky: { value: null }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uDayF: { value: 1 }, uSetF: { value: 0 }, uNightF: { value: 0 }, uCloud: { value: 0.15 }, uCloudGlow: { value: new THREE.Vector3(0, 0, 0) }, uCloudDark: { value: 0 },
-  uMoonDir: { value: new THREE.Vector3(0, 0.5, -1).normalize() }, uCel: { value: new THREE.Matrix3() }, uStarTex: { value: null }, uStarK: { value: 1.8 }, uGalPole: { value: new THREE.Vector3(0.5, 0.25, 0.83).normalize() }, uMwK: { value: 0.35 }, uFlash: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uRain: { value: 0 }, uAmbCol: { value: new THREE.Color() }, uBounce: { value: new THREE.Color() }, uCloudSun: { value: new THREE.Color() }, uCloudStreak: { value: 0.5 }, tCloudN: { value: null }, uCirrus: { value: 1 }, uPlanet: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
+  uMoonDir: { value: new THREE.Vector3(0, 0.5, -1).normalize() }, uCel: { value: new THREE.Matrix3() }, uStarTex: { value: null }, uStarK: { value: 1.8 }, uMoonSz: { value: 1 }, uGalPole: { value: new THREE.Vector3(0.5, 0.25, 0.83).normalize() }, uMwK: { value: 0.35 }, uFlash: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uRain: { value: 0 }, uAmbCol: { value: new THREE.Color() }, uBounce: { value: new THREE.Color() }, uCloudSun: { value: new THREE.Color() }, uCloudStreak: { value: 0.5 }, tCloudN: { value: null }, uCirrus: { value: 1 }, uPlanet: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
   uGrOn: { value: 0 }, uGrLift: { value: new THREE.Vector3() }, uGrGain: { value: new THREE.Vector3(1, 1, 1) }, uGrGam: { value: new THREE.Vector3(1, 1, 1) }, uGrSat: { value: 1 }, uGrCon: { value: 1 },
   uArtK: { value: 0 }, uArtA: { value: new THREE.Color() }, uArtB: { value: new THREE.Color() }, uArtC: { value: new THREE.Color() }, uArtD: { value: new THREE.Color() }, uArtLb: { value: 0 }, uArtGc: { value: 0 }, uArtEx: { value: 1 }, uArtBw: { value: 0.09 }, uArtZr: { value: 0.55 }, uArtUp: { value: 0 }, uSunR: { value: 0.0058 }, uSunGl: { value: 0 }, uArtTi: { value: 0 }, uArtKn: { value: 0.35 },
   // rooms (18_rooms_light, v50): boxes, windows, the reference vector form factor per room, daylight and AO parameters
@@ -78,7 +78,7 @@ const GLSL_SKY = `
 #define SKY_D 1
 #endif
 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uDayF; uniform float uSetF; uniform float uNightF; uniform float uCloud; uniform vec3 uCloudGlow; uniform float uCloudDark;
-uniform vec3 uMoonDir; uniform mat3 uCel; uniform sampler2D uStarTex; uniform float uStarK; uniform float uFlash; uniform vec2 uCloudOff; uniform vec3 uCloudSun; uniform float uCloudStreak; uniform vec3 uPlanet; uniform vec3 uGalPole; uniform float uMwK;
+uniform vec3 uMoonDir; uniform mat3 uCel; uniform sampler2D uStarTex; uniform float uStarK, uMoonSz; uniform float uFlash; uniform vec2 uCloudOff; uniform vec3 uCloudSun; uniform float uCloudStreak; uniform vec3 uPlanet; uniform vec3 uGalPole; uniform float uMwK;
 uniform float uPhys; uniform sampler2D tPhysSky;
 uniform float uArtK; uniform vec3 uArtA; uniform vec3 uArtB; uniform vec3 uArtC; uniform vec3 uArtD; uniform float uArtLb; uniform float uArtGc; uniform float uArtEx; uniform float uArtBw; uniform float uArtZr; uniform float uArtUp; uniform float uSunR; uniform float uSunGl; uniform float uArtTi; uniform float uArtKn;
 // the physical sky texture is sampled with a 4-tap cubic B-spline: bilinear on a coarse sky texture showed as square
@@ -274,7 +274,7 @@ vec3 skyNight(vec3 c, vec3 v, vec3 dvx, vec3 dvy, float pfw){
     // the moon (v67): a little bigger than life, lit from the sun's real direction (so its phase follows where it stands from the sun),
     // the real maria and the bright rayed craters (Tycho, Copernicus, Kepler, Aristarchus), earthshine on the dark side of a crescent,
     // a soft edge about a pixel wide, and an aureole that grows with the phase
-    float md=dot(v,uMoonDir); float mr=0.0078;
+    float md=dot(v,uMoonDir); float mr=0.0078*uMoonSz;
     vec3 mx=normalize(cross(uMoonDir,vec3(0.0,1.0,0.0))); vec3 my=cross(mx,uMoonDir); vec3 Lm=normalize(vec3(dot(uSunDir,mx),dot(uSunDir,my),-dot(uSunDir,uMoonDir)));
     float phase=0.5+0.5*Lm.z;
     if(md>cos(mr*1.08)){ vec2 q=vec2(dot(v-uMoonDir,mx),dot(v-uMoonDir,my))/mr; float rq=length(q);

@@ -28,5 +28,11 @@
  },
  "trombeta": {
   "clear": 0.42
+ },
+ "beverly": {
+  "not": "bhGround|bhDark|bhTree|bhCrown|bhTrunkL|bhFan|bhDateC|bhStrel|bhCypr|bhSpir|bhHibC|bhBougC|bhBanana|bhLeafV|bhGlowL|bhGlowT|bhShadeL|bhStreamW|bhBasinW|bhGin|bhLogg",
+  "nosplit": "bhRattan|bhCane|bhBark|bhIvyM|bhTerrP|bhStemL|bhRatFar|bhHedge",
+  "clear": 0.3,
+  "coarse": "bhCanvW|bhWing|bhTower|bhRoof"
  }
 }
