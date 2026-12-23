@@ -33,7 +33,7 @@ function bakeSeed(on) { if (on) { if (!BAKE.rand) BAKE.rand = Math.random; Math.
 // codes: per source triangle 0 = on its vertices, 1, 65534 or 65535 = on its vertices, split where an edge is long, any other n >= 2 = lightmap chart n - 2.
 // charts: [ox, oy, oz, ux, uy, uz, vx, vy, vz] per chart (a plane's origin and axes; u, v in metres). Returns the new geometry with
 // uv2b = metres on the chart (the packing turns them into page coordinates) or -1, and which source vertices each vertex came from.
-const BK_EDGE = 0.6173;   // code 65535: twice that (slivers, and things a few metres off); 65534: a quarter (coarse hand-plastered walls close by)
+const BK_EDGE = 0.6173;   // code 65535: twice that (slivers, and things a few metres off); 65534: a third (coarse hand-plastered walls close by)
 function bakePrep(g, codes, charts) {
   const A = g.attributes, keys = Object.keys(A), nv0 = A.position.count, src = g.index ? g.index.array : null, nt = codes.length, P = A.position.array;
   const pa = [], pb = [], uv = [], idx = [], used = new Int32Array(nv0).fill(-1), cm = new Map(), em = new Map();   // pa/pb: the two source (or earlier) vertices a vertex averages
@@ -51,7 +51,7 @@ function bakePrep(g, codes, charts) {
     else if (y) { const q = mid(b, c); split(b, q, a, d + 1); split(q, c, a, d + 1); }
     else { const r = mid(c, a); split(c, r, b, d + 1); split(r, a, b, d + 1); } };
   for (let t = 0; t < nt; t++) { const s = [0, 1, 2].map(k => src ? src[t * 3 + k] : t * 3 + k), c = codes[t];
-    if (c < 2 || c > 65533) { const v = s.map(vert); if (c) { E = c === 1 ? BK_EDGE : c === 65534 ? BK_EDGE / 4 : BK_EDGE * 2; split(v[0], v[1], v[2], 0); } else idx.push(v[0], v[1], v[2]); continue; }
+    if (c < 2 || c > 65533) { const v = s.map(vert); if (c) { E = c === 1 ? BK_EDGE : c === 65534 ? BK_EDGE / 3 : BK_EDGE * 2; split(v[0], v[1], v[2], 0); } else idx.push(v[0], v[1], v[2]); continue; }
     const C = (c - 2) * 9; for (const q of s) { const k = q * 65536 + c; let n = cm.get(k); if (n === undefined) { n = pa.length; cm.set(k, n); pa.push(q); pb.push(-1);
       const x = P[q * 3] - charts[C], y = P[q * 3 + 1] - charts[C + 1], z = P[q * 3 + 2] - charts[C + 2]; uv.push(x * charts[C + 3] + y * charts[C + 4] + z * charts[C + 5], x * charts[C + 6] + y * charts[C + 7] + z * charts[C + 8]); } idx.push(n); } }
   const nv = pa.length, out = new THREE.BufferGeometry();
