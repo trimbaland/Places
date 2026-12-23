@@ -35,7 +35,7 @@ function kyEnvPost(el, sd, dt) {
   U.uHazeInt.value = 1;
   // exposure: from inside the room by day the eye opens up a little
   const cp = camera.position, inK = cp.z > -0.1 && cp.x < 2.6 ? 1 : 0, snap = kySnap(); KY.inK = snap || KY.inK === undefined ? inK : KY.inK + (inK - KY.inK) * Math.min(1, dt * 1.4);
-  renderer.toneMappingExposure = (1 + 0.35 * mist) * (el > 0 ? lerp(0.78, 0.74, sstep(0, 14, el)) : lerp(0.78, 1.5, sstep(0, -9, el))) * LK.ex * lerp(1, 1.35, KY.inK * sstep(-3, 4, el)) * lerp(1, ENV.adapt, 0.3) * (1 + 0.25 * dark) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
+  renderer.toneMappingExposure = (1 + 0.35 * mist) * (el > 0 ? lerp(0.78, 0.74, sstep(0, 14, el)) : lerp(0.78, 1.5, sstep(0, -9, el))) * LK.ex * lerp(1, 1.6, KY.inK * sstep(-3, 4, el)) * lerp(1, ENV.adapt, 0.3) * (1 + 0.25 * dark) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
   { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(150 + (h - 21) * 13, clamp(24 + (h - 21) * 7, 6, 50)); U.uMoonDir.value.copy(md); if (el < -2.5) { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.6, 0.7, 1.0); sunLight.intensity = 0.4 * night * (1 - 0.35 * dark); } }
   // lamps
   const O = kyLamps(el, dt), fl = KY.fl, fg = KY.fg, lv = { kyAndon: O.andon, kyCandle: O.candle * fl, kyGarden: O.garden * fg, kyBathL: O.garden * (0.97 + 0.03 * Math.sin(ENV.time * 1.3)), kyBed: O.bed }; for (const P of PLIGHTS) { P.L.intensity = P.mult * (lv[P.k] || 0); if (P.c0) P.L.color.copy(P.c0); }
