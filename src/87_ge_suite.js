@@ -100,7 +100,7 @@ function geMats() {
   TM('geCanvas', 'geCanvT', 0.5, { color: 0xffffff }, 0xe2d8c4);
   // glass, mirror, lamps
   S('geGlass', 0xdfe8ee, 0.03, { transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.3 });
-  S('geMirror', 0xeeeae2, 0.16, { metalness: 1.0, envMapIntensity: 1.7 }); S('geMirrorB', 0xd8dfe2, 0.04, { metalness: 1.0, envMapIntensity: 1.0 });
+  S('geMirror', 0xeeeae2, 0.16, { metalness: 1.0, envMapIntensity: 1.7 }); roomMirror(MATS.geMirror); S('geMirrorB', 0xd8dfe2, 0.04, { metalness: 1.0, envMapIntensity: 1.0 });
   S('geShade', 0xf8f0e0, 0.9, { side: THREE.DoubleSide, emissive: col(0xffc98c), emissiveIntensity: 0.05, cast: false }); S('geBulb', 0xfff4dc, 0.5, { emissive: col(0xffd6a0), emissiveIntensity: 0.2, cast: false });
   S('geFlame', 0xffd080, 0.5, { emissive: col(0xffa040), emissiveIntensity: 0, cast: false }); S('geWax', 0xf6efe2, 0.55, { emissive: col(0xffb060), emissiveIntensity: 0.1, cast: false });
   S('gePorc', 0xf8f7f4, 0.1, { envMapIntensity: 0.9 }); S('geTowel', 0xfbfaf6, 1); S('geBlack', 0x1c1b1a, 0.4); S('geTvS', 0x0a0b0d, 0.15, { envMapIntensity: 0.8 });

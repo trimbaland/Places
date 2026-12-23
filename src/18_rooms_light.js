@@ -48,7 +48,12 @@ const GLSL_ROOMS = `
 // parallax-corrected reflections: inside the room that holds the room capture, a reflected ray is traced to the room's
 // box and the capture is looked up towards that point, so the windows reflect in a glossy floor where they really are
 // (an infinitely distant cube map paints them on at infinity, which in a headset reads as a picture, not a reflection)
-function rmBoxOn(mat) { return typeof LOC !== 'undefined' && !!(LOC && LOC.rooms && LOC.sceneEnv && !mat.envMap); }
+function rmBoxOn(mat) { return typeof LOC !== 'undefined' && !!(LOC && LOC.rooms && LOC.sceneEnv && (!mat.envMap || (mat.userData && mat.userData.roomMirror))); }
+// a framed mirror for nothing (v94): the material reads the room capture itself (sharp, HDR, already kept up to date) instead of its blurred copy,
+// traced to the room's walls, so it moves with your head. Give LOC.sceneEnvRes 512 and leave the mirror's own mesh out of the capture (noEnv: it can't read what is being drawn)
+function roomMirror(mat, o) { o = o || {}; mat.userData.roomMirror = true; mat.envMap = sceneEnvCube().texture; mat.envMapIntensity = o.intensity || 0.95; mat.roughness = 0; mat.metalness = 1;
+  const obc = mat.onBeforeCompile; mat.onBeforeCompile = function (s, r) { obc.call(this, s, r); s.fragmentShader = s.fragmentShader.replace('#include <aomap_fragment>', '#include <aomap_fragment>\nreflectedLight.directSpecular = vec3(0.0);'); };   // no glint from the fill lights: they stand for daylight, there is nothing there to see
+  const pk = mat.customProgramCacheKey; mat.customProgramCacheKey = function () { return pk.call(this) + 'M'; }; return mat; }
 function rmBoxChunk() {
   return 'uniform vec3 uEnvP; uniform vec3 uEnvA; uniform vec3 uEnvB; uniform float uEnvBox;\n' +
     'vec3 rmBoxProj(vec3 r){ if (uEnvBox < 0.5 || any(lessThan(vWPos, uEnvA - 0.05)) || any(greaterThan(vWPos, uEnvB + 0.05))) return r; vec3 iv = 1.0 / (r + vec3(1e-6)); vec3 t1 = (uEnvA - vWPos) * iv, t2 = (uEnvB - vWPos) * iv, tm = max(t1, t2); float t = max(min(min(tm.x, tm.y), tm.z), 0.0); return normalize(vWPos + r * t - uEnvP); }\n' +

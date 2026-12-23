@@ -70,6 +70,7 @@ function geEnvPost(el, sd, dt) {
 // ---------- per frame: the tower's beacon and glow, the boats, the bathroom mirror, holding the night ----------
 function geAfterMerge() {
   SCENV.ok = true; SCENV.key = '';
+  scene.traverse(o => { if (o.isMesh && /geMirror$/.test(o.name)) o.userData.noEnv = true; });
   GE.dayL = new THREE.PointLight(0xf2f2f4, 0, 9, 1.4); GE.dayL.position.set(2.8, 2.3, 1.6); scene.add(GE.dayL); GE.dayB = new THREE.PointLight(0xf2f2f4, 0, 7, 1.4); GE.dayB.position.set(-2.8, 2.3, 1.4); scene.add(GE.dayB);
   GE.mir = kitMirror(scene.getObjectByName('static:geMirrorB'), [-4.75, 1.6, 6.35], { far: 12, every: 10, res: 320 }); if (GE.mir) GE.mir.update(true);
   hitBox('The Eiffel Tower', GE.TWR.x, 120, GE.TWR.z, 140, 300, 140, 'geSparkle'); hitBox('TV', -5.38, 1.78, 6.35, 0.1, 0.45, 0.75, 'geTv'); if (GE.fire) hitBox('The fire', 0.2, 0.4, 2.35, 0.4, 0.8, 1.1, 'geFire');
@@ -207,7 +208,7 @@ defineLoc({
   soundInit: (c, loop) => geSoundInit(c, loop), soundUpdate: t => geSoundUpdate(t), soundTick: t => geSoundTick(t), action: act => geAction(act),
   plights: [['geChand', 7.0, 0, 0.3, 0xffdcb4], ['geLampS', 4.0, 1, 0.24, 0xffd6ac], ['geBedL', 5.5, 3, 0.4, 0xffd6ac], ['geBathL', 3.6, 0, 0.4, 0xfff0e0], ['geTerr', 6.0, 2, 0.28, 0xffc890]],
   envPost: (el, sd, dt) => geEnvPost(el, sd, dt), qaKeys: [['living', [1.0, 6.3]], ['terrace', [7.3, -0.95]], ['bedroom', [-1.35, 3.3]], ['bath', [-4.6, 5.05]], ['lounger', [6.2, 1.55]]], qaWalk: [1.0, 6.3],
-  rainCover: () => [-5.4, 0, 5.6, 7.6, 3.0], planImage: () => gePlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: 2.8, sceneEnvZ: 2.8, shadowR: 18,
+  rainCover: () => [-5.4, 0, 5.6, 7.6, 3.0], planImage: () => gePlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvRes: 512, sceneEnvY: 1.6, sceneEnvX: 2.5, sceneEnvZ: 4.2, shadowR: 18,
   timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['sparkle', 'The sparkle'], ['night', 'Night']], get timeMap() { return { afternoon: 16.5, golden: SUNSET_H - 0.8, sunset: SUNSET_H, sparkle: 22.0, night: 23.0 }; },
   xrTimes: () => [['Afternoon', 16.5], ['Golden hour', SUNSET_H - 0.8], ['Sunset', SUNSET_H], ['Sparkle', 22.0], ['Night', 23.0]],
   get duskRange() { return [SUNSET_H - 0.4, SUNSET_H + 0.6]; }, duskLabel: 'Replay the sunset',

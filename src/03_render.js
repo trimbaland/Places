@@ -712,7 +712,9 @@ function sceneEnvHidden() { const hid = []; scene.traverse(o => { if (o !== scen
 // renderer.compile for only these objects (r128's compile visits every object in the scene, visible or not; the
 // scene's lights still come from the whole scene)
 function compileOnly(objs, cam) { scene.traverse = cb => { for (const o of objs) cb(o); }; try { renderer.compile(scene, cam); } finally { delete scene.traverse; } }
-function sceneEnvCube() { if (!SCENV.cube) { SCENV.cube = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: true }); SCENV.cam = new THREE.CubeCamera(0.1, 6000, SCENV.cube); } return SCENV.cube; }
+// LOC.sceneEnvRes (default 256): v94, a place whose framed mirrors read this capture asks for a sharper one (see roomMirror)
+function sceneEnvCube() { const res = (typeof LOC !== 'undefined' && LOC && LOC.sceneEnvRes) || 256; if (SCENV.cube && SCENV.cube.width !== res) { SCENV.cube.dispose(); SCENV.cube = null; }
+  if (!SCENV.cube) { SCENV.cube = new THREE.WebGLCubeRenderTarget(res, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, stencilBuffer: true }); SCENV.cam = new THREE.CubeCamera(0.1, 6000, SCENV.cube); } return SCENV.cube; }
 // the capture state: what the room capture hides, the sky sphere round the camera, linear output without tone mapping
 function sceneEnvBegin(J) {
   const Y = LOC.sceneEnvY || 4.5, envSky = skyScene.children[0];

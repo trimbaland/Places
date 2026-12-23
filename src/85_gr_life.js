@@ -5,9 +5,9 @@
 // No call to prayer: the brief asks for Ollie's own recording or nothing (GR.adhan is the hook if he sends one).
 const GR_LOOK = [
   { el: 30, Kn: 0.3, Ti: 0, ex: 0.95, am: 1.0, Gc: 2.5, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.05, 1.0, 0.94], lift: [0.01, 0.006, 0], gam: [1, 1, 1], sat: 1.16, con: 1.04, k: 0.5, A: '#e8e2d8', B: '#c8d8ec', C: '#9cc0ec', D: '#6a9ee0', cs: [1, 1, 1] },
-  { el: 10, Kn: 0.3, Ti: 0.05, ex: 1.0, am: 1.05, Gc: 3.5, Bw: 0.09, Zr: 0.5, Up: 0.1, gain: [1.08, 1.0, 0.88], lift: [0.014, 0.006, 0], gam: [1, 1, 1], sat: 1.2, con: 1.05, k: 0.6, A: '#f2d4b0', B: '#d4d4e2', C: '#b8c8e4', D: '#9cb4dc', cs: [1, 1, 1] },
-  { el: 3, Kn: 0.2, Ti: 0.15, ex: 1.18, am: 1.25, Gc: 5.0, Bw: 0.09, Zr: 0.55, Up: 0.45, gain: [1.08, 0.99, 0.88], lift: [0.02, 0.006, 0.012], gam: [1, 1, 1], sat: 1.22, con: 1.06, k: 0.85, A: '#f8a050', B: '#e0a8a4', C: '#f0b494', D: '#e2b8a4', cs: [1, 1, 1] },
-  { el: 0, Kn: 0.18, Ti: 0.2, ex: 1.32, am: 1.45, Gc: 7.0, Bw: 0.08, Zr: 0.6, Up: 0.7, gain: [1.06, 0.98, 0.9], lift: [0.026, 0.004, 0.03], gam: [1, 1, 1], sat: 1.2, con: 1.06, k: 0.92, A: '#f69048', B: '#cc8ca8', C: '#eca088', D: '#c8a8bc', cs: [1, 1, 1] },
+  { el: 10, Kn: 0.3, Ti: 0.05, ex: 1.0, am: 1.05, Gc: 3.5, Bw: 0.09, Zr: 0.5, Up: 0.1, gain: [1.05, 1.0, 0.94], lift: [0.014, 0.006, 0], gam: [1, 1, 1], sat: 1.08, con: 1.05, k: 0.6, A: '#f2d4b0', B: '#d4d4e2', C: '#b8c8e4', D: '#9cb4dc', cs: [1, 1, 1] },
+  { el: 3, Kn: 0.2, Ti: 0.15, ex: 1.18, am: 1.25, Gc: 5.0, Bw: 0.09, Zr: 0.55, Up: 0.45, gain: [1.04, 1.0, 0.97], lift: [0.02, 0.006, 0.012], gam: [1, 1, 1], sat: 1.04, con: 1.06, k: 0.85, A: '#f8a050', B: '#e0a8a4', C: '#f0b494', D: '#d9b3b4', cs: [1, 1, 1] },
+  { el: 0, Kn: 0.18, Ti: 0.2, ex: 1.32, am: 1.45, Gc: 7.0, Bw: 0.08, Zr: 0.6, Up: 0.7, gain: [1.04, 0.98, 0.95], lift: [0.026, 0.004, 0.03], gam: [1, 1, 1], sat: 1.08, con: 1.06, k: 0.92, A: '#f69048', B: '#cc8ca8', C: '#eca088', D: '#c8a8bc', cs: [1, 1, 1] },
   { el: -3, Kn: 0.24, Ti: 0.15, ex: 1.25, am: 1.5, Gc: 3.0, Bw: 0.06, Zr: 0.42, Up: 0.25, gain: [1.03, 0.98, 0.99], lift: [0.012, 0.006, 0.045], gam: [1, 1, 1], sat: 1.18, con: 1.05, k: 0.9, A: '#f09460', B: '#7c70b0', C: '#5c7cc4', D: '#2e5cb0', cs: [1, 1, 1] },
   { el: -7, Kn: 0.35, Ti: 0, ex: 1.1, am: 1.5, Gc: 0.6, Bw: 0.05, Zr: 0.36, Up: 0.1, gain: [1.0, 0.99, 1.0], lift: [0.006, 0.01, 0.05], gam: [1, 1, 1], sat: 1.15, con: 1.05, k: 0.9, A: '#d47a68', B: '#34569e', C: '#26529e', D: '#173f94', cs: [1, 1, 1] },
   { el: -13, Kn: 0.35, Ti: 0, ex: 1.15, am: 1.7, Gc: 0, Bw: 0.03, Zr: 0.4, Up: 0, gain: [1.0, 0.99, 1.0], lift: [0, 0.01, 0.04], gam: [1, 1, 1], sat: 1.1, con: 1.08, k: 0.85, A: '#8a5248', B: '#142a58', C: '#0e2a68', D: '#04163a', cs: [1, 1, 1] }];
@@ -35,13 +35,14 @@ function grLanState(el, dt) {
     U.uLan.value[i] = v; if (!L[i].roof) { sum += v; nC++; } }
   return nC ? sum / nC : 0; }
 // ---------- the light: sun, sky and haze from the physical atmosphere with an art grade; the lanterns, candles, chandelier and uplights after sunset ----------
+const _grGold = new THREE.Color(1.0, 0.74, 0.46);   // v94: a low sun pulled from red-orange towards gold, or the ochre walls all burn the same orange
 function grEnvPost(el, sd, dt) {
   physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb;
   // the sky drawn brighter than the physical sky that lights the scene: from a shaded courtyard the square of evening sky looks luminous
   { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8, dk = sstep(-8, 2, el); SHU.uPhys.value = base * lerp(lerp(1.1, 2.0, sstep(-3, 1, el) * (1 - sstep(4, 12, el))), lerp(1.1, 2.3, dk), GR.inK || 0); }   // v93: from the roof the low-sun sky was drawn so dark that apricot read as brown
   const T = physSunJS(s, turb), sunI = 3.0, up = sstep(-1.2, 0.6, el);
   SHU.uSunCol.value.setRGB(T[0] * sunI * up, T[1] * sunI * up, T[2] * sunI * up);
-  if (el > -2.5) { const m = Math.max(T[0], T[1], T[2], 1e-4); sunLight.color.setRGB(T[0] / m, T[1] / m, T[2] / m); sunLight.intensity = 2.7 * up * Math.min(1, m * 1.15) * (1 - 0.78 * ENV.dark); }
+  if (el > -2.5) { const m = Math.max(T[0], T[1], T[2], 1e-4); sunLight.color.setRGB(T[0] / m, T[1] / m, T[2] / m).lerp(_grGold, 0.45 * (1 - sstep(4, 14, el))); sunLight.intensity = 2.7 * up * Math.min(1, m * 1.15) * (1 - 0.78 * ENV.dark); }
   const zen = physSkyJS([0, 1, 0], s, turb), ring = [0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * TAU, e = 0.42; return physSkyJS([Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)], s, turb); });
   const avg = [0, 1, 2].map(c => (zen[c] * 2 + ring.reduce((t, r) => t + r[c], 0)) / 8), night = sstep(-4, -14, el);
   hemi.color.setRGB(avg[0] * 0.85 + 0.004 * night, avg[1] * 0.85 + 0.006 * night, avg[2] * 0.85 + 0.013 * night);

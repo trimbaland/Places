@@ -25,7 +25,7 @@ function grTexLoad() {
   return (async () => {
     await phLoad(GR_TEXP, {
       zellige: ['grZelT', { k: 0.5, rough: F(0.22) }], zband: ['grZBT', { k: 0.5, rough: F(0.25) }], gebs: ['grGebsT', { k: 2.2, rough: F(0.82) }], frieze: ['grFriezeT', { k: 2.2, rough: F(0.82) }],
-      ceil: ['grCeilT', { k: 1.4, clampT: true, rough: F(0.55) }], cedar: ['grCedarT', { k: 1.6, rough: F(0.6) }], tadel: ['grTadelT', { k: 0.25, rough: F(0.42) }], render: ['grRenderT', { k: 0.32, rough: F(0.92) }], cityR: ['grCityT', { src: 'render', k: 0.3, rough: F(0.92), draw: phFilter('saturate(0.5) brightness(1.12)') }],
+      ceil: ['grCeilT', { k: 1.4, clampT: true, rough: F(0.55) }], cedar: ['grCedarT', { k: 1.6, rough: F(0.6) }], tadel: ['grTadelT', { k: 0.25, rough: F(0.42) }], render: ['grRenderT', { k: 0.2, rough: F(0.92), draw: phFilter('saturate(0.62) brightness(1.06)') }], cityR: ['grCityT', { src: 'render', k: 0.3, rough: F(0.92), draw: phFilter('saturate(0.5) brightness(1.12)') }],
       damask: ['grDamT', { k: 0.9, rough: R(0.5, 0.2) }], silkG: ['grSilkT', { k: 1.0, rough: R(0.45, 0.25) }], voile: ['grVoileT', { k: 0.4, rough: F(0.9) }], sabra: ['grSabraT', { k: 0.8, rough: R(0.4, 0.2) }],
       leather: ['grLeathT', { k: 1.2, clampT: true, rough: R(0.5, 0.2) }], rabat: ['grRabatT', { k: 1.0, clampT: true, rough: F(0.95) }], kilim: ['grKilimT', { k: 1.0, clampT: true, rough: F(0.95) }],
       glaze: ['grGlazeT', { k: 0.4, rough: F(0.16) }], art: ['grArtT', pt], capital: ['grCapT', { k: 2.0, rough: F(0.82) }],
