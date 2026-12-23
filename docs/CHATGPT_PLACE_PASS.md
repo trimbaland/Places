@@ -1,5 +1,7 @@
 # Standing brief for ChatGPT: the models-and-light pass on a place
 
+> **Changed in v91 (Dec 2026):** the light is baked by Claude with `tools/bake2` (`docs/BAKED_LIGHT.md`); skip every baking step here and deliver models only.
+
 When Ollie says "do <place>" (Santorini, the Riad, the library…), this is the whole job. Follow it without waiting to be told each step. Read first: `AGENTS.md` (the bar, done means evidence), `docs/BAKE_AND_MODELS.md` (how the pipeline works), and the place's notes in `CLAUDE.md`.
 
 There is **one stop for Ollie** (after step 3, on the looks) and **one handover to Claude** (after step 6). Everything else is yours, on your own branch.

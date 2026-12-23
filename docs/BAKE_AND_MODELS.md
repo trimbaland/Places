@@ -1,5 +1,7 @@
 # Better models and baked light for a place: the playbook (R9, Dec 2026)
 
+> **Superseded for light (v91, Dec 2026):** baking is now `docs/BAKED_LIGHT.md` (one command, no Blender) and every live place has it. What follows still holds for making and fitting **models**.
+
 Distilled from the Eiffel suite (rounds 4-6). Read this before starting the same pass on any other place. Split of work:
 - **Claude:** engine, runtime, export, calibration, checks.
 - **ChatGPT:** Blender models and bakes.
