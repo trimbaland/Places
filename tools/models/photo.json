@@ -974,5 +974,99 @@
   "size": 512,
   "only": "saucer_circular_03",
   "share": "teapot"
+ },
+ "mossrock0": {
+  "src": "ph/rock_moss_set_01/rock_moss_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "only": "rock03",
+  "tris": [
+   1500,
+   450
+  ],
+  "size": 1024,
+  "mats": {
+   ".*": {
+    "gain": 1.25
+   }
+  }
+ },
+ "mossrock1": {
+  "src": "ph/rock_moss_set_01/rock_moss_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "only": "rock04",
+  "tris": [
+   1700,
+   500
+  ],
+  "size": 1024,
+  "share": "mossrock0",
+  "mats": {
+   ".*": {
+    "gain": 1.25
+   }
+  }
+ },
+ "mossrock2": {
+  "src": "ph/rock_moss_set_01/rock_moss_set_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "only": "rock02",
+  "tris": [
+   1700,
+   500
+  ],
+  "size": 1024,
+  "share": "mossrock0",
+  "mats": {
+   ".*": {
+    "gain": 1.25
+   }
+  }
+ },
+ "fernwild": {
+  "src": "ph/fern_02/fern_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "only": "fern_02_c",
+  "tris": [
+   2248,
+   1100
+  ],
+  "size": 512,
+  "mats": {
+   ".*": {
+    "as": "cut",
+    "keep": 3,
+    "gain": 1.15
+   }
+  }
+ },
+ "bucket": {
+  "src": "ph/wooden_bucket_01/wooden_bucket_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2400,
+   700
+  ],
+  "size": 512,
+  "mats": {
+   ".*": {
+    "gain": 1.2
+   }
+  }
+ },
+ "specs": {
+  "src": "ph/round_spectacles/round_spectacles.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   600
+  ],
+  "size": 256,
+  "not": "glass"
  }
 }

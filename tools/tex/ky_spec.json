@@ -1,0 +1,340 @@
+{
+ "out": "/home/claude/places/src/160_ky_tex_data.js",
+ "var": "KY_TEXP",
+ "title": "160 KYOTO VILLA PHOTO TILES (Ollie's seven images, 23 Dec 2026; run tools/tex/ky_extra.py first, then sheet.py)",
+ "sheets": [
+  {
+   "file": "/home/claude/kyoto_in/kyoto_sheet_inside.jpg",
+   "inset": 5,
+   "cols": [
+    [
+     0,
+     464
+    ],
+    [
+     469,
+     939
+    ],
+    [
+     944,
+     1408
+    ]
+   ],
+   "rows": [
+    [
+     0,
+     461
+    ],
+    [
+     466,
+     935
+    ],
+    [
+     939,
+     1408
+    ]
+   ],
+   "tiles": [
+    "tatami",
+    "heri",
+    "washi",
+    null,
+    null,
+    null,
+    "juraku",
+    "silkC",
+    "silkI"
+   ]
+  },
+  {
+   "file": "/home/claude/kyoto_in/kyoto_sheet_garden.jpg",
+   "inset": 6,
+   "cols": [
+    [
+     0,
+     464
+    ],
+    [
+     470,
+     937
+    ],
+    [
+     944,
+     1408
+    ]
+   ],
+   "rows": [
+    [
+     0,
+     462
+    ],
+    [
+     468,
+     936
+    ],
+    [
+     942,
+     1408
+    ]
+   ],
+   "tiles": [
+    null,
+    "pebble",
+    null,
+    "gwall",
+    "takegaki",
+    null,
+    null,
+    null,
+    "leavesG"
+   ]
+  },
+  {
+   "file": "/tmp/ky/roof_flat.png",
+   "boxes": [
+    [
+     0,
+     0,
+     384,
+     400
+    ]
+   ],
+   "tiles": [
+    "kawara"
+   ]
+  },
+  {
+   "file": "/tmp/ky/screen_flat.png",
+   "boxes": [
+    [
+     0,
+     0,
+     1612,
+     1008
+    ]
+   ],
+   "tiles": [
+    "screen"
+   ]
+  },
+  {
+   "file": "/tmp/ky/e_goldleaf.png",
+   "boxes": [
+    [
+     0,
+     0,
+     359,
+     361
+    ]
+   ],
+   "tiles": [
+    "goldleaf"
+   ]
+  },
+  {
+   "file": "/tmp/ky/e_moss.png",
+   "boxes": [
+    [
+     0,
+     0,
+     452,
+     450
+    ]
+   ],
+   "tiles": [
+    "moss"
+   ]
+  },
+  {
+   "file": "/tmp/ky/e_barkM.png",
+   "boxes": [
+    [
+     0,
+     0,
+     454,
+     330
+    ]
+   ],
+   "tiles": [
+    "barkM"
+   ]
+  },
+  {
+   "file": "/tmp/ky/e_slate.png",
+   "boxes": [
+    [
+     0,
+     0,
+     455,
+     454
+    ]
+   ],
+   "tiles": [
+    "slate"
+   ]
+  },
+  {
+   "file": "/tmp/ky/e_culm.png",
+   "boxes": [
+    [
+     0,
+     0,
+     240,
+     452
+    ]
+   ],
+   "tiles": [
+    "culm"
+   ]
+  },
+  {
+   "file": "/tmp/ky/e_hinoki.png",
+   "boxes": [
+    [
+     0,
+     0,
+     459,
+     460
+    ]
+   ],
+   "tiles": [
+    "hinoki"
+   ]
+  },
+  {
+   "file": "/tmp/ky/e_cedarV.png",
+   "boxes": [
+    [
+     0,
+     0,
+     459,
+     454
+    ]
+   ],
+   "tiles": [
+    "cedarV"
+   ]
+  }
+ ],
+ "tiles": {
+  "tatami": {
+   "mode": "seamless",
+   "px": 56.3,
+   "flat": 0.6
+  },
+  "heri": {
+   "mode": "seamless",
+   "px": 101.3,
+   "py": 57.4,
+   "flat": 0.6,
+   "size": 256
+  },
+  "washi": {
+   "mode": "seamless",
+   "flat": 0.8
+  },
+  "goldleaf": {
+   "mode": "seamless",
+   "px": 119.6,
+   "py": 120.4,
+   "flat": 0.6
+  },
+  "hinoki": {
+   "mode": "seamless",
+   "flat": 0.9
+  },
+  "cedarV": {
+   "mode": "seamless",
+   "flat": 0.8
+  },
+  "juraku": {
+   "mode": "seamless",
+   "flat": 0.8
+  },
+  "silkC": {
+   "mode": "seamless",
+   "crop": [
+    0,
+    170,
+    454,
+    459
+   ],
+   "px": 100.4,
+   "py": 62.7,
+   "flat": 0.8
+  },
+  "silkI": {
+   "mode": "seamless",
+   "flat": 0.8
+  },
+  "moss": {
+   "mode": "seamless",
+   "flat": 1.0
+  },
+  "pebble": {
+   "mode": "seamless",
+   "flat": 0.6
+  },
+  "gwall": {
+   "mode": "seamless",
+   "flat": 0.9
+  },
+  "takegaki": {
+   "mode": "seamless",
+   "flat": 0.6
+  },
+  "culm": {
+   "mode": "seamless",
+   "flat": 0.6
+  },
+  "barkM": {
+   "mode": "seamless",
+   "flat": 0.6
+  },
+  "slate": {
+   "mode": "seamless",
+   "flat": 0.9
+  },
+  "leavesG": {
+   "mode": "seamless",
+   "flat": 0.6
+  },
+  "kawara": {
+   "mode": "seamless",
+   "px": 96,
+   "py": 80,
+   "flat": 0.7
+  },
+  "screen": {
+   "mode": "raw",
+   "w": 1280,
+   "h": 800,
+   "q": 80
+  }
+ },
+ "extra": {
+  "spray": "/tmp/ky/c_spray.webp",
+  "sprayG": "/tmp/ky/c_sprayG.webp",
+  "bough": "/tmp/ky/c_bough.webp",
+  "leaf1": "/tmp/ky/c_leaf1.webp",
+  "bamboo": "/tmp/ky/c_bamboo.webp",
+  "bambooS": "/tmp/ky/c_bambooS.webp",
+  "fern": "/tmp/ky/c_fern.webp",
+  "azalea": "/tmp/ky/c_azalea.webp",
+  "nandina": "/tmp/ky/c_nandina.webp"
+ },
+ "copy": {
+  "granite": [
+   "src/71_ly_tex_data.js",
+   "granite"
+  ],
+  "embers": [
+   "src/71_ly_tex_data.js",
+   "embers"
+  ],
+  "bedlin": [
+   "src/105_mv_tex_data.js",
+   "bedlin"
+  ]
+ }
+}

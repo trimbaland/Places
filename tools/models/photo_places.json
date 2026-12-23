@@ -132,5 +132,13 @@
   "w_champagne",
   "w_alsace",
   "w_bordeaux"
+ ],
+ "kyoto": [
+  "mossrock0",
+  "mossrock1",
+  "mossrock2",
+  "fernwild",
+  "bucket",
+  "specs"
  ]
 }
