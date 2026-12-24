@@ -1296,5 +1296,20 @@
     "gain": 1.2
    }
   }
+ },
+ "binocular": {
+  "src": "ph/vintage_binocular/vintage_binocular.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3000,
+   800
+  ],
+  "size": 512,
+  "mats": {
+   ".*": {
+    "gain": 1.3
+   }
+  }
  }
 }

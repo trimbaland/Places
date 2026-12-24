@@ -1,0 +1,10 @@
+{"out": "/home/claude/places/src/176_vc_tex_data.js", "var": "VC_TEXP", "title": "176 CASUARINA PHOTO TILES (Ollie's six images, 23 Dec 2026; run tools/tex/vc_extra.py IMAGES /tmp/vc first, then sheet.py)",
+ "sheets": [
+  {"file": "/tmp/vc/wall_full.png", "boxes": [[0, 0, 2560, 848]], "tiles": ["wall"]}, {"file": "/tmp/vc/floor_full.png", "boxes": [[0, 0, 2048, 1024]], "tiles": ["floor"]},
+  {"file": "/tmp/vc/e_pave.png", "boxes": [[0, 0, 351, 351]], "tiles": ["pave"]}, {"file": "/tmp/vc/e_tri.png", "boxes": [[0, 0, 456, 457]], "tiles": ["tri"]}, {"file": "/tmp/vc/e_lat.png", "boxes": [[0, 0, 352, 512]], "tiles": ["lat"]},
+  {"file": "/tmp/vc/e_blue.png", "boxes": [[0, 0, 456, 451]], "tiles": ["blue"]}, {"file": "/tmp/vc/e_goldM.png", "boxes": [[0, 0, 456, 451]], "tiles": ["goldM"]}, {"file": "/tmp/vc/e_key.png", "boxes": [[0, 0, 456, 451]], "tiles": ["key"]},
+  {"file": "/tmp/vc/e_velB.png", "boxes": [[0, 0, 443, 448]], "tiles": ["velB"]}, {"file": "/tmp/vc/e_satin.png", "boxes": [[0, 0, 376, 448]], "tiles": ["satin"]}, {"file": "/tmp/vc/e_trunk.png", "boxes": [[0, 0, 448, 430]], "tiles": ["trunk"]}],
+ "tiles": {
+  "wall": {"mode": "raw", "q": 84}, "floor": {"mode": "raw", "q": 82}, "pave": {"mode": "raw", "w": 512, "h": 512, "q": 82}, "tri": {"mode": "raw", "w": 512, "h": 512, "q": 82}, "lat": {"mode": "raw", "q": 82}, "blue": {"mode": "raw", "w": 256, "h": 256, "q": 82}, "goldM": {"mode": "raw", "w": 256, "h": 256, "q": 82},
+  "key": {"mode": "raw", "w": 512, "h": 512, "q": 80}, "velB": {"mode": "seamless", "flat": 0.9, "size": 256}, "satin": {"mode": "raw", "w": 256, "h": 256, "q": 82}, "trunk": {"mode": "seamless", "flat": 0.8, "size": 384}},
+ "copy": {"roofT": ["src/120_md_tex_data.js", "terracottaRoof"], "stucco": ["src/53_pc_tex_data.js", "stucco"], "cmarble": ["src/76_lb_tex_data.js", "cmarble"], "gilding": ["src/76_lb_tex_data.js", "gilding"], "frond": ["src/105_mv_tex_data.js", "frond"]}}

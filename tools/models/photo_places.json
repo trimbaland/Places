@@ -173,5 +173,14 @@
   "plasticcrate",
   "shell",
   "stormlantern"
+ ],
+ "casuarina": [
+  "armchair",
+  "cup",
+  "saucer",
+  "candelabra",
+  "goblet",
+  "pomegranate",
+  "binocular"
  ]
 }

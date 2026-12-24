@@ -70,6 +70,7 @@ Models under CC0 need no credit; they are listed anyway. CC BY 4.0: https://crea
 | silkpouf | Khronos glTF Sample Assets, SpecularSilkPouf | Eric Chadwick, © 2023 Wayfair | CC BY 4.0 |
 | vaseflowers | Khronos glTF Sample Assets, GlassVaseFlowers | Rico Cilliers (flowers), Eric Chadwick (vase) | CC0 |
 | velvetsofa | Khronos glTF Sample Assets, GlamVelvetSofa | Eric Chadwick, © 2021 Wayfair | CC BY 4.0 |
+| binocular | Poly Haven, vintage_binocular | Poly Haven | CC0 |
 | camera | Khronos glTF Sample Assets, AntiqueCamera | Maximilian Kamps, UX3D | CC0 |
 | saucer | Poly Haven, tea_set_01 | Poly Haven | CC0 |
 | mossrock0, mossrock1, mossrock2 | Poly Haven, rock_moss_set_01 | Poly Haven | CC0 |

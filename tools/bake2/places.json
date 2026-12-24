@@ -49,5 +49,10 @@
  "farme": {
   "not": "faSand|faGran|faFacM|faRoad|faLane|faPave|faWallC|faFrond|faTrunk|faSlab|faPole|faDark$|faNetM|faGlassD|faFlagM|faFootM|faWriteM|faUmb",
   "clear": 0.12
+ },
+ "casuarina": {
+  "not": "vcWet|vcFlame|vcAmber|vcClear|vcLantern|vcLampW|vcRedG|vcWinM|vcIronR|vcNut|vcHedge|vcFrond|vcBasinW|vcFeather|vcStarsG|vcThrow|vcLens",
+  "nosplit": "vcRoof|vcTrunk|vcTubeW|vcTimber$|vcIronM|vcBrassM|vcGold$",
+  "coarse": "vcWarmW|vcTerra"
  }
 }
