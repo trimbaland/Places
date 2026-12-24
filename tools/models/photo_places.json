@@ -182,5 +182,12 @@
   "goblet",
   "pomegranate",
   "binocular"
+ ],
+ "crimson": [
+  "w_bordeaux",
+  "w_alsace",
+  "w_champagne",
+  "brassvase",
+  "lemon"
  ]
 }

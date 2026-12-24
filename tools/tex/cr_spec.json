@@ -1,0 +1,8 @@
+{
+ "out": "/home/claude/places/src/210_cr_tex_data.js",
+ "var": "CR_TEXP",
+ "title": "210 CRIMSON ROOM PHOTO TILES (Ollie's six images, 23 Dec 2026; run tools/tex/cr_extra.py first, then sheet.py)",
+ "sheets": [],
+ "tiles": {},
+ "extra": { "velvet": "/tmp/cr/x_velvet.webp", "carpet": "/tmp/cr/x_carpet.webp", "marble": "/tmp/cr/x_marble.webp", "amber": "/tmp/cr/x_amber.webp", "veneer": "/tmp/cr/x_veneer.webp", "veneerH": "/tmp/cr/x_veneerH.webp", "coffer": "/tmp/cr/x_coffer.webp", "mosaic": "/tmp/cr/x_mosaic.webp", "boards": "/tmp/cr/x_boards.webp", "ribs": "/tmp/cr/x_ribs.webp", "backbar": "/tmp/cr/x_backbar.webp", "pianist": "/tmp/cr/x_pianist.webp", "bassist": "/tmp/cr/x_bassist.webp", "drummer": "/tmp/cr/x_drummer.webp" }
+}

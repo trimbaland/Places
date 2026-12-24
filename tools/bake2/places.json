@@ -54,5 +54,11 @@
   "not": "vcWet|vcFlame|vcAmber|vcClear|vcLantern|vcLampW|vcRedG|vcWinM|vcIronR|vcNut|vcHedge|vcFrond|vcBasinW|vcFeather|vcStarsG|vcThrow|vcLens",
   "nosplit": "vcRoof|vcTrunk|vcTubeW|vcTimber$|vcIronM|vcBrassM|vcGold$",
   "coarse": "vcWarmW|vcTerra"
+ },
+ "crimson": {
+  "not": "crKeys|crCard|crSetL|crTicket|crLed|crGlobe|crLampIn",
+  "nosplit": "crBrass$|crSilver|crIron",
+  "clear": 0.06,
+  "skip": "sky|water|glass|halo|bulb|glow|glint|crcurtain|crplayer|crghost|crchglobes|crmirror|crbass|crtie"
  }
 }

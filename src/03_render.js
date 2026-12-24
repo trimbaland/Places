@@ -900,6 +900,7 @@ function skyBigInit() {
     const cc = new THREE.CubeCamera(0.1, 500, SKYB.rt); SKYB.cams = cc.children.slice(); SKYB.cc = cc; SKYB.scene.add(cc);
   } catch (e) { console.warn('sky cache', e); SKYB.rt = null; } }
 function skyBigStep(all) {
+  if (LOC && LOC.noSky && all !== true) return;   // a room with no windows: no sky to keep up to date
   if (!SKYB.rt) skyBigInit(); if (!SKYB.rt || window.__noSkyB) { SHU.uSkyB.value = 0; return; }
   const use = XR.on || all === 'qa';
   if (!use && all !== true) { SHU.uSkyB.value = 0; SKYB.n = 0; return; }
@@ -919,6 +920,7 @@ function skyCubeInit() {
   } catch (e) { console.warn('sky cube', e); SKYC.rt = null; } }
 // one face a frame (all six at load: skyCubeAll), so the reflection follows the sky within six frames
 function skyCubeStep(all) {
+  if (LOC && LOC.noSky && all !== true) return;
   if (!SKYC.rt) skyCubeInit(); if (!SKYC.rt || window.__noSkyC) { SHU.uSkyC.value = 0; return; }
   const prevT = renderer.getRenderTarget(), xe = renderer.xr.enabled, tm = renderer.toneMapping; renderer.xr.enabled = false; renderer.toneMapping = THREE.NoToneMapping;   // linear, as the water expects (PMREM does the same)
   // a jump in the light (a time preset, a QA render) redraws all six faces at once, except in the headset
