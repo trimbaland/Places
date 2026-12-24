@@ -76,3 +76,5 @@ Models under CC0 need no credit; they are listed anyway. CC BY 4.0: https://crea
 | fernwild | Poly Haven, fern_02 | Poly Haven | CC0 |
 | bucket | Poly Haven, wooden_bucket_01 | Poly Haven | CC0 |
 | specs | Poly Haven, round_spectacles | Poly Haven | CC0 |
+| daybed | Poly Haven, vintage_day_bed (its quilt re-covered in the model's own cloth) | Poly Haven | CC0 |
+| workstool | Poly Haven, wooden_stool_01 | Poly Haven | CC0 |
