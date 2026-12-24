@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = {
     'keystone': {'A': {'pos': [0.35, 1.45, 2.6], 'look': [-0.35, 1.75, -6], 'hour': 19.6}, 'B': {'spot': 'kg-chair', 'hour': 20.507}, 'C': {'pos': [0.9, 1.5, 0.9], 'look': [-1.5, 1.5, -4.5], 'hour': 19.6}},
     'crimson': {'A': {'seat': 'main', 'hour': 21.6}, 'B': {'spot': 'cr-stage', 'hour': 21.6}, 'C': {'pos': [2.5, 2.32, 4.83], 'look': [0.35, 2.75, -5.4], 'hour': 21.6}},
-    'trombeta': {'A': {'spot': 'tb-hall'}, 'B': {'spot': 'tb-tub'}},
+    'trombeta': {'A': {'seat': 'main', 'pre': 'TB.qaBeat=170.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}, 'B': {'spot': 'tb-hall', 'pre': 'TB.qaBeat=41.1; tbFunUpdate(0.02)'}},
     'conservatory': {'A': {'spot': 'pcv-entrance', 'rel': -60}, 'B': {'spot': 'pcv-tea', 'rel': 60}},
     'paraty': {'A': {'spot': 'veranda', 'rel': -30}, 'B': {'spot': 'beach', 'rel': -25}},
     'paris': {'A': {'spot': 'paris-terrace', 'hour': 17.6}, 'B': {'spot': 'paris-street', 'rel': 10}},
