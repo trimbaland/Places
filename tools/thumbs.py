@@ -30,6 +30,7 @@ VIEWS = {
     'beverly': {'A': {'spot': 'bh-chair', 'hour': 18.333}, 'B': {'spot': 'bh-pool', 'hour': 18.5}, 'C': {'spot': 'bh-lounger', 'hour': 18.55}},
     'kyoto': {'A': {'spot': 'ky-seat', 'hour': 17.083}, 'B': {'spot': 'ky-lantern', 'hour': 18.2}},
     'margutta': {'A': {'spot': 'mg-table', 'hour': 16.7}, 'B': {'spot': 'mg-terrace', 'hour': 17.0}, 'C': {'spot': 'mg-table', 'hour': 18.1}},
+    'farme': {'A': {'spot': 'fa-edge', 'hour': 18.42}, 'B': {'spot': 'fa-chair', 'hour': 18.45}},
     'madrid': {'A': {'spot': 'md-view', 'rel': -22}, 'B': {'spot': 'md-corner', 'rel': -18}},
 }
 PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "zermatt": "B", "beverly": "B", "margutta": "B"}'))   # which candidate each place uses (default the first)

@@ -1191,5 +1191,110 @@
    600
   ],
   "size": 512
+ },
+ "lime": {
+  "src": "ph/food_lime_01/food_lime_01.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   600,
+   200
+  ],
+  "size": 256,
+  "mats": {
+   ".*": {
+    "gain": 1.5
+   }
+  }
+ },
+ "boombox": {
+  "src": "ph/boombox/boombox.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   3200,
+   900
+  ],
+  "size": 512,
+  "mats": {
+   ".*": {
+    "gain": 1.4
+   }
+  }
+ },
+ "woodcrate": {
+  "src": "ph/wooden_crate_02/wooden_crate_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   700
+  ],
+  "size": 1024,
+  "mats": {
+   ".*": {
+    "gain": 1.35
+   }
+  }
+ },
+ "foldstool": {
+  "src": "ph/folding_wooden_stool/folding_wooden_stool.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   2600,
+   800
+  ],
+  "size": 512,
+  "mats": {
+   ".*": {
+    "gain": 1.3
+   }
+  }
+ },
+ "strawhat": {
+  "src": "ph/fishermans_hat/fishermans_hat.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1800,
+   500
+  ],
+  "size": 512,
+  "mats": {
+   ".*": {
+    "gain": 1.5
+   }
+  }
+ },
+ "beachrock": {
+  "src": "ph/rock_07/rock_07.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1500,
+   450
+  ],
+  "size": 512,
+  "mats": {
+   ".*": {
+    "gain": 1.4
+   }
+  }
+ },
+ "plasticcrate": {
+  "src": "ph/plastic_crate_02/plastic_crate_02.gltf",
+  "credit": "Poly Haven",
+  "licence": "CC0",
+  "tris": [
+   1800,
+   500
+  ],
+  "size": 512,
+  "mats": {
+   ".*": {
+    "gain": 1.2
+   }
+  }
  }
 }

@@ -45,5 +45,9 @@
   "not": "mgCity|mgSide|mgMark|mgFar|mgWallF|mgWin|mgCobble|mgHill|mgStoneF|mgDark|mgIronF|mgScoot|mgRoof|mgPineC|mgCypC|mgOakC|mgGlow|mgGlassT|mgPane|mgFlame|mgEmb|mgWine",
   "nosplit": "mgWicker|mgBristle|kitLeafV|kitFlowerV",
   "clear": 0.3
+ },
+ "farme": {
+  "not": "faSand|faGran|faFacM|faRoad|faLane|faPave|faWallC|faFrond|faTrunk|faSlab|faPole|faDark$|faNetM|faGlassD|faFlagM|faFootM|faWriteM|faUmb",
+  "clear": 0.12
  }
 }

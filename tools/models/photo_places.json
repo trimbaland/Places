@@ -162,5 +162,16 @@
   "bust",
   "oillamp",
   "specs"
+ ],
+ "farme": [
+  "lime",
+  "boombox",
+  "woodcrate",
+  "foldstool",
+  "strawhat",
+  "beachrock",
+  "plasticcrate",
+  "shell",
+  "stormlantern"
  ]
 }

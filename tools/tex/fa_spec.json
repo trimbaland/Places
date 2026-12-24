@@ -1,0 +1,219 @@
+{
+ "out": "/home/claude/places/src/186_fa_tex_data.js",
+ "var": "FA_TEXP",
+ "title": "186 FARME BEACH, IPANEMA: PHOTO TILES (Ollie's six images, 23 Dec 2026; run tools/tex/fa_extra.py first, then sheet.py)",
+ "sheets": [
+  {
+   "file": "/tmp/faw/e_sand.png",
+   "boxes": [
+    [
+     0,
+     0,
+     460,
+     460
+    ]
+   ],
+   "tiles": [
+    "sand"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_wet.png",
+   "boxes": [
+    [
+     0,
+     0,
+     460,
+     460
+    ]
+   ],
+   "tiles": [
+    "wet"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_stripe.png",
+   "boxes": [
+    [
+     0,
+     0,
+     452,
+     444
+    ]
+   ],
+   "tiles": [
+    "stripe"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_kangaA.png",
+   "boxes": [
+    [
+     0,
+     0,
+     442,
+     446
+    ]
+   ],
+   "tiles": [
+    "kangaA"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_clothB.png",
+   "boxes": [
+    [
+     0,
+     0,
+     1024,
+     668
+    ]
+   ],
+   "tiles": [
+    "kangaB"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_pave.png",
+   "boxes": [
+    [
+     0,
+     0,
+     253,
+     436
+    ]
+   ],
+   "tiles": [
+    "pave"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_gran.png",
+   "boxes": [
+    [
+     0,
+     0,
+     442,
+     444
+    ]
+   ],
+   "tiles": [
+    "gran"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_turq.png",
+   "boxes": [
+    [
+     0,
+     0,
+     450,
+     444
+    ]
+   ],
+   "tiles": [
+    "turq"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_sequin.png",
+   "boxes": [
+    [
+     0,
+     0,
+     448,
+     444
+    ]
+   ],
+   "tiles": [
+    "sequin"
+   ]
+  },
+  {
+   "file": "/tmp/faw/e_forest.png",
+   "boxes": [
+    [
+     0,
+     0,
+     175,
+     145
+    ]
+   ],
+   "tiles": [
+    "forest"
+   ]
+  }
+ ],
+ "tiles": {
+  "sand": {
+   "mode": "seamless",
+   "flat": 0.95,
+   "size": 512
+  },
+  "wet": {
+   "mode": "seamless",
+   "flat": 0.95,
+   "size": 256
+  },
+  "stripe": {
+   "mode": "raw",
+   "w": 256,
+   "h": 256
+  },
+  "kangaA": {
+   "mode": "raw",
+   "w": 384,
+   "h": 384
+  },
+  "kangaB": {
+   "mode": "raw",
+   "w": 1024,
+   "h": 668
+  },
+  "pave": {
+   "mode": "raw",
+   "w": 253,
+   "h": 436
+  },
+  "gran": {
+   "mode": "seamless",
+   "flat": 0.9,
+   "size": 384
+  },
+  "turq": {
+   "mode": "seamless",
+   "flat": 0.5,
+   "size": 512
+  },
+  "sequin": {
+   "mode": "seamless",
+   "flat": 0.6,
+   "size": 256
+  },
+  "forest": {
+   "mode": "seamless",
+   "flat": 0.9,
+   "size": 256
+  }
+ },
+ "extra": {
+  "skyline": "/tmp/faw/c_skyline.webp",
+  "skylights": "/tmp/faw/c_skylights.webp",
+  "facade": "/tmp/faw/c_facade.webp",
+  "people": "/tmp/faw/c_people.webp"
+ },
+ "copy": {
+  "frond": [
+   "src/105_mv_tex_data.js",
+   "frond"
+  ],
+  "bark": [
+   "src/166_bh_tex_data.js",
+   "barkP"
+  ],
+  "canvas": [
+   "src/166_bh_tex_data.js",
+   "canvasP"
+  ]
+ }
+}
