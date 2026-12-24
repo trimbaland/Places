@@ -7,7 +7,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = {
     'crimson': {'A': {'seat': 'main', 'hour': 21.6}, 'B': {'spot': 'cr-stage', 'hour': 21.6}, 'C': {'pos': [2.5, 2.32, 4.83], 'look': [0.35, 2.75, -5.4], 'hour': 21.6}},
-    'trombeta': {'A': {'seat': 'main', 'pre': 'TB.qaBeat=170.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}, 'B': {'spot': 'tb-hall', 'pre': 'TB.qaBeat=41.1; tbFunUpdate(0.02)'}},
+    'trombeta': {'A': {'seat': 'main', 'pre': 'TB.qaBeat=161.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}, 'B': {'spot': 'tb-hall', 'pre': 'TB.qaBeat=173.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}},
     'conservatory': {'A': {'spot': 'pcv-entrance', 'rel': -60}, 'B': {'spot': 'pcv-tea', 'rel': 60}},
     'paraty': {'A': {'spot': 'veranda', 'rel': -30}, 'B': {'spot': 'beach', 'rel': -25}},
     'paris': {'A': {'spot': 'paris-terrace', 'hour': 17.6}, 'B': {'spot': 'paris-street', 'rel': 10}},

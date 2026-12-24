@@ -161,7 +161,8 @@ function tbFunUpdate(dt) { const t = ENV.time, S = TBS; tbCull();
 function tbFunAction(act) { const T = TB.tub;
   if (act === 'tbDrop') { TB.btnT = 1; tbClunk(TB_BTN.x, 1, TB_BTN.z); if (tbDrop()) toast('You pressed it. Hold on…'); TB.bubT = 14; TB.jets = 1; return true; }
   if (/^tbDuck\d/.test(act)) { const d = TB.duck[+act[6]]; d.hop = 1; d.sp = 9 * (Math.random() < 0.5 ? -1 : 1); tbSqueak(T.x + d.x, T.wy + 0.1, T.z + d.z, act[6] === '0' ? 1.5 : act[6] === '4' ? 0.8 : 1); if (act[6] === '0') toast('The captain is not amused'); return true; }
-  if (act === 'tbMode') { if (TBS.off) { TBS.off = false; tbMode('full'); toast('Full show'); } else if (TBS.mode === 'full') { tbMode('slow'); toast('Slow and low'); } else { TBS.off = true; toast('Music off'); } if (typeof xrPanelDirty === 'function') xrPanelDirty(); return true; }
+  if (act === 'tbMode') { if (TBS.off) { TBS.off = false; tbMode('full'); toast('Full show'); } else if (TBS.mode === 'full') { tbMode('slow'); toast('Slow and low'); } else { TBS.off = true; toast('Music off'); } if (typeof xrPanelDirty === 'function') xrPanelDirty(); tbNightChips(); return true; }
+  if (act === 'tbCheers') { tbClink(11.5, 1.9, 4.88, 0.05); toast('Saúde!'); return true; }
   if (act === 'tbHorn') { tbHorn(); toast('Air horn'); return true; }
   if (act === 'tbSip') { if (TB.sip >= 3) { toast('Empty. Another is on its way'); return true; } TB.sip++; tbClink(TB_DRK.x, TB_DRK.y + 0.1, TB_DRK.z, 0.025); toast(TB_DRKN[TB.drinkN][0] + (TB.sip === 3 ? ': gone' : '')); return true; }
   if (/^tbSh\d/.test(act)) { const i = +act[4]; TB.shOn = TB.shOn || [0, 1, 0, 1]; TB.shOn[i] = TB.shOn[i] ? 0 : 1; tbClunk(7.125 + i * 1.25, 1.15, 10.3); return true; }
