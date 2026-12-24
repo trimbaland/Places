@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = {
-    'keystone': {'A': {'pos': [0.35, 1.45, 2.6], 'look': [-0.35, 1.75, -6], 'hour': 19.6}, 'B': {'spot': 'kg-chair', 'hour': 20.507}, 'C': {'pos': [0.9, 1.5, 0.9], 'look': [-1.5, 1.5, -4.5], 'hour': 19.6}},
+    'keystone': {'A': {'pos': [0.35, 1.45, 2.6], 'look': [-0.35, 1.75, -6], 'hour': 19.6}, 'B': {'spot': 'kg-chair', 'hour': 20.507}, 'C': {'pos': [0.9, 1.5, 0.9], 'look': [-1.5, 1.5, -4.5], 'hour': 19.6}, 'D': {'pos': [0.0, 1.4, 2.0], 'look': [0.0, 1.45, -4.0], 'hour': 19.6}, 'E': {'pos': [0.55, 1.42, 1.6], 'look': [-0.35, 1.42, -4.0], 'hour': 19.6}},
     'crimson': {'A': {'seat': 'main', 'hour': 21.6}, 'B': {'spot': 'cr-stage', 'hour': 21.6}, 'C': {'pos': [2.5, 2.32, 4.83], 'look': [0.35, 2.75, -5.4], 'hour': 21.6}},
     'trombeta': {'A': {'seat': 'main', 'pre': 'TB.qaBeat=170.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}, 'B': {'spot': 'tb-hall', 'pre': 'TB.qaBeat=41.1; tbFunUpdate(0.02)'}},
     'conservatory': {'A': {'spot': 'pcv-entrance', 'rel': -60}, 'B': {'spot': 'pcv-tea', 'rel': 60}},
@@ -36,7 +36,7 @@ VIEWS = {
     'madrid': {'A': {'spot': 'md-view', 'rel': -22}, 'B': {'spot': 'md-corner', 'rel': -18}},
     'casuarina': {'A': {'spot': 'vc-chair', 'hour': 18.8}, 'B': {'spot': 'vc-garden', 'hour': 18.85}, 'C': {'spot': 'vc-roof', 'hour': 18.967}},
 }
-PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "zermatt": "B", "beverly": "B", "margutta": "B", "keystone": "C"}'))   # which candidate each place uses (default the first)
+PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "zermatt": "B", "beverly": "B", "margutta": "B", "keystone": "D"}'))   # which candidate each place uses (default the first)
 if sys.argv[1] == 'save':   # python3 tools/thumbs.py save paraty:B,capri:A  -> re-save an already rendered candidate
     for it in sys.argv[2].split(','):
         pid, k = it.split(':'); Image.open(f'/tmp/thumb_{pid}_{k}.jpg').resize((480, 300), Image.LANCZOS).save(f'{ROOT}/thumbs/{pid}.webp', 'WEBP', quality=72, method=6); print('saved', pid, k)

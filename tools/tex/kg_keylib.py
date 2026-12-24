@@ -1,9 +1,11 @@
 # green-screen keying for Ollie's Keystone images: exact matte against the local green, spill taken out, colour bled past the edge
 import cv2, numpy as np
-def key(bgr, lo=0.10, hi=0.93):
+def key(bgr, lo=0.10, hi=0.93, soft=False):
     f = bgr.astype(np.float32); B, G, R = f[..., 0], f[..., 1], f[..., 2]
     k = G - np.maximum(R, B)
     sure = (k > 55) & (k > 0.42 * G)
+    if soft:   # a duller or darker green, with soft shadows on it: go by how green the picture's own border is, not by a fixed amount
+        e = np.concatenate([k[:40].ravel() / np.maximum(G[:40].ravel(), 1), k[:, :24].ravel() / np.maximum(G[:, :24].ravel(), 1), k[:, -24:].ravel() / np.maximum(G[:, -24:].ravel(), 1)]); q = float(np.median(e)); sure = (k > 0.74 * q * G) & (k > 16) & (G < 235)
     # the local green, filled in behind the figure
     s = 4; h, w = k.shape; small = cv2.resize(f, (w // s, h // s), interpolation=cv2.INTER_AREA); m = cv2.erode(cv2.resize(sure.astype(np.uint8), (w // s, h // s), interpolation=cv2.INTER_NEAREST), np.ones((3, 3), np.uint8)).astype(np.float32)
     acc = small * m[..., None]; wt = m.copy()
@@ -11,7 +13,7 @@ def key(bgr, lo=0.10, hi=0.93):
     for sig in (3, 8, 20, 50, 120):
         a = cv2.GaussianBlur(acc, (0, 0), sig); b = cv2.GaussianBlur(wt, (0, 0), sig); g = np.clip(b / 0.15, 0, 1) * (1 - have); out += a / np.maximum(b, 1e-4)[..., None] * g[..., None]; have += g
     bg = cv2.resize(out / np.maximum(have, 1e-3)[..., None], (w, h), interpolation=cv2.INTER_LINEAR)
-    kb = np.maximum(bg[..., 1] - np.maximum(bg[..., 2], bg[..., 0]), 40)
+    kb = np.maximum(bg[..., 1] - np.maximum(bg[..., 2], bg[..., 0]), 18 if soft else 40)
     a = 1 - k / kb; a = np.clip((a - lo) / (hi - lo), 0, 1)
     # un-mix the green, then hold back what is left of the spill
     raw = np.clip(1 - k / kb, 0.02, 1)[..., None]; c = np.clip((f - (1 - raw) * bg) / raw, 0, 255); c = np.where(a[..., None] > 0.02, c, f)
