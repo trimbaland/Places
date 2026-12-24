@@ -1,0 +1,93 @@
+{
+ "out": "/home/claude/places/src/250_vg_tex_data.js",
+ "var": "VG_TEXP",
+ "title": "250 VERSAILLES PHOTO TILES (Ollie's eight images, 24 Dec 2026; run tools/tex/vg_extra.py first, then sheet.py)",
+ "sheets": [
+  {
+   "file": "/home/claude/vg_in/versailles_sheet.jpg",
+   "inset": 7,
+   "cols": [
+    [
+     4,
+     466
+    ],
+    [
+     474,
+     936
+    ],
+    [
+     944,
+     1403
+    ]
+   ],
+   "rows": [
+    [
+     4,
+     463
+    ],
+    [
+     471,
+     931
+    ],
+    [
+     938,
+     1402
+    ]
+   ],
+   "tiles": [
+    "red",
+    "white",
+    "green",
+    "parquet",
+    null,
+    "damask",
+    "emboss",
+    "velvet",
+    "gravel"
+   ]
+  }
+ ],
+ "tiles": {
+  "red": {
+   "mode": "seamless"
+  },
+  "white": {
+   "mode": "seamless",
+   "flat": 0.35
+  },
+  "green": {
+   "mode": "seamless"
+  },
+  "parquet": {
+   "mode": "raw",
+   "w": 512,
+   "h": 512,
+   "q": 86
+  },
+  "damask": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "plo": 70
+  },
+  "emboss": {
+   "mode": "seamless",
+   "px": true,
+   "py": true,
+   "plo": 70
+  },
+  "velvet": {
+   "mode": "seamless",
+   "size": 256
+  },
+  "gravel": {
+   "mode": "seamless"
+  }
+ },
+ "extra": {
+  "ceiling": "/tmp/vg/x_ceiling.webp",
+  "garden": "/tmp/vg/x_garden.webp",
+  "roof": "/tmp/vg/x_roof.webp",
+  "lady": "/tmp/vg/x_lady.webp"
+ }
+}
