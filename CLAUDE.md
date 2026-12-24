@@ -140,7 +140,7 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
   - The Painter's Terrace, Rome (`margutta`, prefix `mg`): 196–201. See "Rome notes".
   - The Mosaic Pool, Miami Beach (`casuarina`, prefix `vc`): 176–182, a draft. See "Mosaic Pool notes".
   - The Crimson Room, Bangkok (`crimson`, prefix `cr`): 210–214. See "Crimson notes".
-  - Keystone Gym, Vauxhall (`keystone`, prefix `kg`): 230–237, a draft. See "Keystone notes".
+  - Keystone Gym, Vauxhall (`keystone`, prefix `kg`): 230–238, a draft. See "Keystone notes".
   - Lisbon flat (`lisbon`, prefix `ls`): 56–58: 56 texture data (`LS_TEXP`, Ollie's 3×3 sheet: pine, grey linen, zellige, charcoal tile, limestone, marble, cane, sisal, olive waffle); 57 materials, shell, windows, balcony, rooms, furniture, people; 58 street and facades, light through the day, spots, `defineLoc`.
 - **New place recipe (keep it cheap):**
   1. First reply: the texture list (sheets of nine) and nothing else. Check `LIB_TEXP` / `EX_TEXP` first, and reuse those tiles instead of asking for them again.
@@ -799,7 +799,7 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
 - check_place's "passed by name" errors are false here: `crBox`/`crM` take names on purpose.
 - Checked: test.py checks (clean), zfight, preflight (booth end caps were inside out: `crSweep` caps now orient each triangle), seatprobe (0.74, 0.75), xrsession (no mid-session compiles), swaptest (crimson, trombeta, crimson), shimmer (the ribbed walls are the main crawler: faded by `uSoft`), other places' files identical, phone portrait. Not done: a headset Performance test at the booth, sound by ear.
 
-## Keystone notes (`keystone`, prefix `kg`, modules 230-237; built 24 Dec 2026 on `lab-place-keystone`, in DRAFTS, not merged or published until Ollie says so)
+## Keystone notes (`keystone`, prefix `kg`, modules 230-238; built 24 Dec 2026 on `lab-place-keystone`, in DRAFTS, not merged or published until Ollie says so)
 - A gay bodybuilders' gym in a railway arch in Vauxhall, Friday 5 March 2027, the night before a show. From Ollie's one-line request, Claude's brief (Claude doc "Places brief: Keystone Gym, Vauxhall", XTmQUS1rG7FFA1ayosFUHF) and his Grok zip (nine stills, three 6 s clips). All the men are invented adults (29-51), always in gym kit or posing trunks, nothing explicit, no real people or brands: keep it so. Names: Kwame, Rafael, Tane, Luca, Callum, Harpreet, Karim, Diego, Joon (Karim and Joon are the couple and own the place).
 - World: floor y 0, -Z to the platform (`KG.st`, top 0.5, z -8.5), the street window at z 9.8, vault springing at 2.4 to 5.6. You sit at `KG.chair` (0, 3). No daylight, no sky (`noSky`).
 - **The men are photographs** (231, 232): each a card with a shallow relief, its own unlit shader, lit by shared uniforms `KGU` (`uAmb` lamplight, `uTop` the spotlight, `uRim` the edge light from behind, blurred by a mip bias or it looks like a sticker outline). Three men lift: 12-24 frames cut from the clips, moved smoothly between by a flow map (R, G motion, B depth); the crossfade is squeezed into the middle of each step. **If something turns fast in a clip (Kwame's dumbbells), use every source frame there**, or it ghosts. Never nearer than 3.5 m, never seen from the side: walking is kept to z > 2.1 while anyone is in (`kgGate`); cards turn towards you only after 5 degrees.
@@ -839,6 +839,13 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
   - "Your turn": the four jocks stand at the foot of the platform, two and a half metres away.
   - QA pins: `KG.qaVip`, `KG.qaVu` (seconds since the swap), `KG.qaJet`, `KG.qaBlk`, `KG.qaPh` (beat phase). `kgsnd.py vip` renders the act: the drop is about 9 dB over the session.
   - Checked: bake (91 surfaces), budget PASS in the session (worst 0.64) and with the couple in front of you (0.71), 142 calls at the door, no late compiles with everyone called, the session stepped in time.
+- **The walk, and seven more acts** (24 Dec 2026, evening; Ollie's third pack of clips; module 238; `kg_third.py` cuts them). Marcus and Finn are new and really walk over; Kwame leans in and winks, Arjun wipes down and flexes, Tane takes his vest off, Mateo and Kai do the oil, and Isaac and Rory (new) arm wrestle.
+  - **Twelve people can come over** (`KG_VIP`, order `KG_ORD`), three line-ups swap in front of the chair (gymA, gymB, gymC: `KG.subW` 0..2; Mateo leaves his bar while he is in gymC). The session is about 6 minutes (`KG_RS` 0.0027) with a train every 46-64 s.
+  - **The walk** (`kgWalkStep`): eight steps, one every two beats, read off the music's own clock (`KG.wkA`), so every heel lands with a kick and the last step is the drop. `M.hs` = where in the loop the heels land; the sheet's last frame is its first. He passes three pools of light (`kgPool`), the rest dim. When he goes, his steps pass you and stop behind the chair (`kgPass`). `uBend` lays the front foot on the floor (it is below the card's foot line); `uLean` brings Kwame's shoulders towards you.
+  - `stay: 1` (Tane): the lamps die while he holds the pose, so the vest never goes back on unless you ask him again.
+  - **A man now takes 2.5 bytes a point instead of 4**: brightness and outline in one full-size RG8 picture (`tC`), colour in a half-size one (`tK`; WebP only ever held that much). Compared side by side: identical. All the men together are 324 MB (they would be 514). `KGM.raw` feeds the photographs on the wall, then is dropped.
+  - QA: `KG.qaVu` for a walker is seconds since the swap (steps from 0.6, drop at 8.47).
+  - Checked: the whole session stepped live, budget PASS (worst 0.66, the door 142 calls), no late compiles with anyone called, swaptest there and back, taps, levels (`kgsnd.py walk,kwame,tane,gymc`). Not done: headset Performance test, the sound by ear, the walk in stereo.
 
 ## Trombeta Bath notes, v103 rework (read before the v87 notes below: this replaces their light, sound, materials and budget)
 - Ollie (24 Dec 2026): "more realistic, more intense, more fun". Modules now 126-129 plus 290 (light show, water), 291 (music, sounds), 292 (things to press). **Not seen by Ollie on the Quest yet, and nobody has listened to it.** No people, nothing explicit, and **nothing flashes faster than the beat** (124 bpm, 2 Hz): keep it so.
