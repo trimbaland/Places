@@ -820,6 +820,7 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
   - Taps: the two places in front of the chair, Mateo, Arjun (`kgHey`: a line, a restart, now and then a wolf whistle).
   - Remake them: `kg_jocks.py` (`key(soft=True)` for the duller greens; `pick` spaces the frames by how far the fastest hand travels, or arms ghost), `kg_trunks.py`, `kg_mids.py` (draws every half-way moment: look at it before packing), then `kg_pack.py`. **Mateo's trunks were gold in the clip: under a warm lamp gold reads as bare skin ten metres off**, so they are recoloured electric blue.
   - Loops drop their pixels from JS memory once uploaded (`t.onUpdate`); the men take about 210 MB of GPU memory in all. That is the first thing to cut if the headset struggles (fewer frames, or a smaller `out`).
+  - `tools/bake2/place.sh` bakes the page in `dist/`: run `bash tools/build.sh` first after moving anything, or the moved pieces quietly keep the engine's light (`BAKE.status` should say 74 surfaces, nothing left over).
   - Checked after round two: bake, budget, test.py checks, zfight (same-material or hidden faces only), every hour for late compiles (none), swaptest there and back, the whole evening stepped in time, phone taps. The front row (`spL`, `spR`, `kai`) stands where a phone held upright sees both men whole. Not done: a headset Performance test, the sound by ear, the cards in stereo.
 
 ## Trombeta Bath notes, v103 rework (read before the v87 notes below: this replaces their light, sound, materials and budget)
