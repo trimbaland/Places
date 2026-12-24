@@ -8,9 +8,9 @@ FR='/home/claude/work/jfr/'
 # d = clip, ppm = source pixels a metre, out = sheet pixels a metre
 J={'dre_t':dict(d='jock_1_dre',ppm=597,out=256,rng=(0,104),n=29,end=[0]),'jake_t':dict(d='jock_2_jake',ppm=620,out=256,rng=(0,126),n=29,end=[0]),
 'mateo_u':dict(d='jock_3_mateo',ppm=514,out=250,rng=(0,38),n=12),'arjun':dict(d='jock_4_arjun',ppm=449,out=240,pre=(34,0,11),rng=(72,115),n=9),
-'kai_b':dict(d='jock_5_kai',ppm=640,out=264,rng=(0,144),n=17,end=[132,120,0]),'pair':dict(d='jock_6_pair',ppm=474,out=250,rng=(0,140),n=15,end=[0]),
-'dre_p':dict(d='jock_7_dre',ppm=603,out=232,rng=(0,110),n=25),'jake_p':dict(d='jock_8_jake',ppm=625,out=232,rng=(0,96),n=21),
-'mateo_p':dict(d='jock_9_mateo',ppm=600,out=232,rng=(0,108),n=21),'kai_p':dict(d='jock_10_kai',ppm=637,out=232,rng=(0,112),n=18)}
+'kai_b':dict(d='jock_5_kai',ppm=640,out=264,rng=(0,144),n=17,end=[132,120,0]),'pair':dict(d='jock_6_pair',ppm=474,out=360,rng=(0,140),n=15,end=[0]),
+'dre_p':dict(d='jock_7_dre',ppm=603,out=360,rng=(0,110),n=25),'jake_p':dict(d='jock_8_jake',ppm=625,out=360,rng=(0,96),n=21),
+'mateo_p':dict(d='jock_9_mateo',ppm=600,out=360,rng=(0,108),n=21),'kai_p':dict(d='jock_10_kai',ppm=637,out=360,rng=(0,112),n=18)}
 def load(d,i): return cv2.imread(f'{FR}{d}/{i:03d}.png')
 def pick(d,a,b,n,p=1.0):   # equal steps of how far the fastest part (a hand, usually) travels, so no arm ever ghosts
     st=1 if b>=a else -1; R=list(range(a,b+st,st)); F=[cv2.resize(cv2.cvtColor(load(d,i),6),None,fx=.25,fy=.25,interpolation=3) for i in R]
