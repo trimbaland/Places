@@ -60,5 +60,11 @@
   "nosplit": "crBrass$|crSilver|crIron",
   "clear": 0.06,
   "skip": "sky|water|glass|halo|bulb|glow|glint|crcurtain|crplayer|crghost|crchglobes|crmirror|crbass|crtie"
+ },
+ "dressing": {
+  "not": "vyCue|vyGlobeM|vyCeilG|vyPaperA|vyDialM|vyFeathM|vyAmberL|vyFizz|vyMirL",
+  "nosplit": "vyBrass$|vyGoldL|vyIronC|kitLeafV|kitFlowerV|vyKnob",
+  "clear": 0.07,
+  "skip": "sky|water|glass|halo|bulb|glow|glint|vyd_|vy_|vytw"
  }
 }

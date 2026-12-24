@@ -99,8 +99,10 @@ function xuiLayout() {
   B.push({ id: 'hide', label: 'Hide', x: W - P - 130, y: 22, w: 130, h: 58, fs: 24 });
   const sus = !!(SND.on && SND.ctx && SND.ctx.state !== 'running');
   B.push({ id: 'snd', label: sus ? 'Pinch for sound' : SND.on ? 'Sound on' : 'Sound off', on: !!SND.on && !sus, x: W - P - 130 - 12 - 190, y: 22, w: 190, h: 58, fs: 24 });
-  xuiRow(B, P, 96, cw, 60, [['places', 'Places'], ['time', 'Time & weather'], ['views', 'Viewpoints'], ['book', 'Audiobook'], ['settings', 'Settings']].map(([k, l]) => ({ id: 'tab:' + k, label: l, on: XUI.tab === k, fs: 24 })), 10);
+  if (XUI.tab === 'room' && !xlHas()) XUI.tab = 'time';
+  xuiRow(B, P, 96, cw, 60, (xlHas() ? [['room', 'My room']] : []).concat([['places', 'Places'], ['time', 'Time & weather'], ['views', 'Viewpoints'], ['book', 'Audiobook'], ['settings', 'Settings']]).map(([k, l]) => ({ id: 'tab:' + k, label: l, on: XUI.tab === k, fs: xlHas() ? 21 : 24 })), 10);
   const y0 = 180;
+  if (XUI.tab === 'room') xlLayout(B, P, y0, cw);
   if (XUI.tab === 'time') {
     xuiRow(B, P + 250, y0, cw - 250, 78, [{ id: 'h:-60', label: '− 1 h' }, { id: 'h:-15', label: '− 15 min' }, { id: 'h:15', label: '+ 15 min' }, { id: 'h:60', label: '+ 1 h' }]);
     const sh = SUNSET_H, pre = LOC.xrTimes ? LOC.xrTimes() : [['Morning', LOC.morningHour || 7.5], ['Midday', 12.5], ['Afternoon', Math.min(LOC.startHour || 15.5, sh - 1.6)], ['Golden hour', sh - 0.7], ['Sunset', sh - 0.08], ['Dusk', sh + 0.4], ['Night', Math.max(22, sh + 1.6)]];
@@ -156,6 +158,7 @@ function xuiDraw() {
   xuiLabel(c, LOC.name || '', 32, 50, 32, '#f4efe4');
   XUI.clock = fmtTime(ENV.hour); xuiLabel(c, XUI.clock, W - 30 - 130 - 12 - 190 - 20, 50, 30, '#e3b26b', 'right'); XUI.sndState = (SND.on ? 1 : 0) + (SND.ctx ? SND.ctx.state : '');
   const y0 = 180;
+  if (XUI.tab === 'room') xlDraw(c, y0);
   if (XUI.tab === 'time') { xuiLabel(c, XUI.clock, 30, y0 + 39, 58, '#f4efe4'); xuiLabel(c, 'Weather', 30, y0 + 335, 24); if (XUI.optLabel) xuiLabel(c, XUI.optLabel, 30, y0 + 425, 24); }
   if (XUI.tab === 'settings') { xuiLabel(c, 'Posture', 30, y0 + 37, 24); xuiLabel(c, 'Eye height', 30, y0 + 120, 24); xuiLabel(c, (XR.hAdj >= 0 ? '+' : '') + XR.hAdj + ' cm', 30, y0 + 152, 22, 'rgba(244,239,228,0.45)'); xuiLabel(c, 'Options', 30, y0 + 229, 24); xuiLabel(c, 'Viewpoints', 30, y0 + 325, 24);
     xuiLabel(c, 'Each seat sets your eyes at its height.', 30, H - 30, 18, 'rgba(244,239,228,0.45)');
@@ -191,6 +194,7 @@ function xuiPress(b) {
   else if (k === 'pos') xrSetPosture(a);
   else if (k === 'adj') xrNudge(+a);
   else if (k === 'recentre') xrRecentre();
+  else if (k === 'rm') xlPress(a);
   else if (k === 'snd') { try { if (SND.on && SND.ctx && SND.ctx.state !== 'running') sndUnlock(); else soundToggle(); } catch (e) { } }
   else if (k === 'drafts') showDrafts(!showDrafts());
   else if (k === 'edge') { xrPicApply(xrPic() === 'sharp' ? 'smooth' : 'sharp'); }
