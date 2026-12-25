@@ -66,5 +66,11 @@
   "nosplit": "kgBrass|kgIron|kgCast|kgSteel|kgEnam|kgRed|kgWhiteP|kgPaper",
   "clear": 0.12,
   "skip": "sky|water|glass|halo|bulb|glow|glint|kgman|kgbeam|kgmotes|kgmirror|kgdrink|kgtube|kgglass|kgbag|kgpuff"
+ },
+ "dressing": {
+  "not": "vyCue|vyGlobeM|vyCeilG|vyPaperA|vyDialM|vyFeathM|vyAmberL|vyFizz|vyMirL",
+  "nosplit": "vyBrass$|vyGoldL|vyIronC|kitLeafV|kitFlowerV|vyKnob",
+  "clear": 0.07,
+  "skip": "sky|water|glass|halo|bulb|glow|glint|vyd_|vy_|vytw"
  }
 }

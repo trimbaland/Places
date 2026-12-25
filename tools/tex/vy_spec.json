@@ -1,0 +1,45 @@
+{
+ "out": "/home/claude/places/src/220_vy_tex_data.js",
+ "var": "VY_TEXP",
+ "title": "220 STAR'S DRESSING ROOM PHOTO TILES (Ollie's seven images, 24 Dec 2026; run tools/tex/vy_extra.py first, then sheet.py)",
+ "sheets": [],
+ "tiles": {},
+ "extra": {
+  "damask": "/tmp/vy/x_damask.webp",
+  "carpet": "/tmp/vy/x_carpet.webp",
+  "velvet": "/tmp/vy/x_velvet.webp",
+  "brick": "/tmp/vy/x_brick.webp",
+  "satin": "/tmp/vy/x_satin.webp",
+  "sequin": "/tmp/vy/x_sequin.webp",
+  "frost": "/tmp/vy/x_frost.webp",
+  "lacq": "/tmp/vy/x_lacq.webp",
+  "paper": "/tmp/vy/x_paper.webp",
+  "pStair": "/tmp/vy/x_pStair.webp",
+  "pShip": "/tmp/vy/x_pShip.webp",
+  "pDoor": "/tmp/vy/x_pDoor.webp",
+  "pVeil": "/tmp/vy/x_pVeil.webp",
+  "pPiano": "/tmp/vy/x_pPiano.webp",
+  "pRain": "/tmp/vy/x_pRain.webp",
+  "pMask": "/tmp/vy/x_pMask.webp",
+  "pDance": "/tmp/vy/x_pDance.webp",
+  "gloves": "/tmp/vy/x_gloves.webp",
+  "glovesH": "/tmp/vy/x_glovesH.webp",
+  "brush": "/tmp/vy/x_brush.webp",
+  "brushH": "/tmp/vy/x_brushH.webp",
+  "hmirror": "/tmp/vy/x_hmirror.webp",
+  "hmirrorH": "/tmp/vy/x_hmirrorH.webp",
+  "letters": "/tmp/vy/x_letters.webp",
+  "lettersH": "/tmp/vy/x_lettersH.webp",
+  "matches": "/tmp/vy/x_matches.webp",
+  "matchesH": "/tmp/vy/x_matchesH.webp",
+  "earring": "/tmp/vy/x_earring.webp",
+  "earringH": "/tmp/vy/x_earringH.webp",
+  "people": "/tmp/vy/x_people.webp"
+ },
+ "copy": {
+  "rug": [
+   "src/45_country_tex_data.js",
+   "rug"
+  ]
+ }
+}

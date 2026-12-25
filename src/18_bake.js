@@ -133,9 +133,11 @@ function bakePatch(sh, tex, gloss, soft) {
     if (uBkOn.y > 3.0 || uBkDay < 1.0) { vec3 d = texture2D(tBk3, q).rgb; d *= d; tL += uBkL[3] * d.r + uBkL[4] * d.g; a = mix(d.bbb * uBkR, a, uBkDay); }
     bR = mix(bR, a, w); bL = mix(bL, tL, w); bS = mix(bS, tS, w); }` : '') + `
   // the weave and the grain under lamplight: the baked light knows the surface, not its normal map, so lean it by how much more the bump faces the lamps
+#ifdef USE_NORMALMAP
   if (uBkOn.y > 0.0) { vec3 ng = inverseTransformDirection(normalize(vNormal), viewMatrix), La = vec3(0.0); ng *= dot(ng, wnS) < 0.0 ? -1.0 : 1.0;
     for (int i = 0; i < 6; i++) { vec3 d = uBkP[i].xyz - vWPos; float l = length(d) + 0.05; La += d / l * (uBkL[i].r + uBkL[i].g + uBkL[i].b) * max(1.0 - l / uBkP[i].w, 0.0); }
     float l = length(La); if (l > 1e-6) bL *= clamp(1.0 + 1.25 * dot(wnS - ng, La / l), 0.35, 1.9); }
+#endif
   float so = clamp(dot(bR, vec3(0.34)), 0.12, 1.15);
   irradiance *= bR; iblIrradiance *= bR; radiance *= mix(1.0, so, 0.75);
   { float covL = wnS.y < -0.2 && vWPos.y < siteS.a * 8.0 + 0.3 ? inSite * siteS.g : covK;   // the place's own warm fill under its roofs, now shaped by what reaches each point

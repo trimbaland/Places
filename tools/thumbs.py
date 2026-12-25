@@ -7,6 +7,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = {
     'versailles': {'A': {'spot': 'vg-length', 'hour': 19.85}, 'B': {'spot': 'vg-table', 'hour': 19.15}, 'C': {'pos': [-24, 1.7, 5.25], 'look': [30, 3.0, 5.25], 'hour': 21.3}},
+    'dressing': {'A': {'pos': [0.02, 1.22, 1.5], 'look': [0.02, 1.2, 0], 'hour': 20.6}, 'B': {'pos': [0.1, 1.3, 1.9], 'look': [0.0, 1.15, 0], 'hour': 20.6}, 'C': {'pos': [0.3, 1.45, 2.9], 'look': [-0.05, 1.1, 0], 'hour': 20.6}},
     'keystone': {'A': {'pos': [0.35, 1.45, 2.6], 'look': [-0.35, 1.75, -6], 'hour': 19.6}, 'B': {'spot': 'kg-chair', 'hour': 20.507}, 'C': {'pos': [0.9, 1.5, 0.9], 'look': [-1.5, 1.5, -4.5], 'hour': 19.6}, 'D': {'pos': [0.0, 1.4, 2.0], 'look': [0.0, 1.45, -4.0], 'hour': 19.6}, 'E': {'pos': [0.55, 1.42, 1.6], 'look': [-0.35, 1.42, -4.0], 'hour': 19.6}},
     'crimson': {'A': {'seat': 'main', 'hour': 21.6}, 'B': {'spot': 'cr-stage', 'hour': 21.6}, 'C': {'pos': [2.5, 2.32, 4.83], 'look': [0.35, 2.75, -5.4], 'hour': 21.6}},
     'trombeta': {'A': {'seat': 'main', 'pre': 'TB.qaBeat=161.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}, 'B': {'spot': 'tb-hall', 'pre': 'TB.qaBeat=173.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}},

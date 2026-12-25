@@ -59,7 +59,7 @@ function xrBuildRig() {
   // the black veil that hides each jump (and the place while it loads)
   XR.veil = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, side: THREE.BackSide, depthTest: false, depthWrite: false }));
   XR.veil.renderOrder = 1000; rig.add(XR.veil);
-  if (typeof xrUiInit === 'function') xrUiInit();
+  if (typeof xrUiInit === 'function') xrUiInit(); xlRig();
   // compile the rig's own shaders now, inside the tap, rather than on the first frames in VR (and the hand-joint balls'
   // the first time a hand shows up mid-session)
   XR.jointM = XR.jointM || new THREE.MeshBasicMaterial({ color: 0xf0e2d4, transparent: true, opacity: 0.65, toneMapped: false }); XR.jointG = XR.jointG || new THREE.SphereGeometry(1, 8, 6);
@@ -100,12 +100,12 @@ async function xrStart() {
   XR.pending = { x: sp ? sp.p[0] : camera.position.x, z: sp ? sp.p[1] : camera.position.z, yaw: sp && sp.look ? yawPitchOf(poseOf(sp).q)[0] : yaw, spot: sp };
   XR.si = Math.max(0, sp ? SPOTS.indexOf(sp) : 0);
   XR.resI = 1; XR.scale = XR_SCALE; XR.resFail = false; XR.cpuS = 0; XR.settle = { n: 0, t: 0 }; XR.fadeTo = 0; xrResArrive();
-  s.addEventListener('end', xrEnd); document.body.classList.add('xrOn');
+  xlSession(s); s.addEventListener('end', xrEnd); document.body.classList.add('xrOn');
   renderer.setAnimationLoop(xrLoop);
 }
 function xrEnd() { shadowLite(0);
   renderer.shadowMap.autoUpdate = true;
-  XR.on = false; XR.space = null; XR.session = null; XR.loading = null; XR.settle = null; XR.fadeTo = 0; XR.resI = 1; XR.scale = XR_SCALE; renderer.setAnimationLoop(null); document.body.classList.remove('xrOn'); if (XR.rig) XR.rig.visible = false;
+  xlOff(); XR.on = false; XR.space = null; XR.session = null; XR.loading = null; XR.settle = null; XR.fadeTo = 0; XR.resI = 1; XR.scale = XR_SCALE; renderer.setAnimationLoop(null); document.body.classList.remove('xrOn'); if (XR.rig) XR.rig.visible = false;
   // after a place was changed inside the headset the page's own menus still describe the old place: reload into the new one
   if (typeof SW !== 'undefined' && SW.switched) { try { history.replaceState(null, '', '#' + LOC.id); } catch (e) { } location.reload(); return; }
   const [y, p] = yawPitchOf(camera.quaternion); WALK.yaw = y; WALK.pitch = clamp(p, -1.2, 1.2); WALK.x = camera.position.x; WALK.z = camera.position.z; WALK.seat = null; WALK.path = null;
@@ -212,11 +212,11 @@ function xrOffset(hb, yb, x, z, yawW, psiNow, floorY) {
   const rx = c * hb.x + s * hb.z, rz = -s * hb.x + c * hb.z, W = { x: x - rx, y: floorY, z: z - rz };
   // world = Rψ·base + W  ⇔  the new origin sits at −R(−ψ)·W in base space, turned by −ψ
   const ci = Math.cos(-psi), si = Math.sin(-psi);
-  return { psi, pos: { x: -(ci * W.x + si * W.z), y: -W.y, z: -(-si * W.x + ci * W.z), w: 1 }, rot: { x: 0, y: Math.sin(-psi / 2), z: 0, w: Math.cos(-psi / 2) } };
+  return { psi, W, pos: { x: -(ci * W.x + si * W.z), y: -W.y, z: -(-si * W.x + ci * W.z), w: 1 }, rot: { x: 0, y: Math.sin(-psi / 2), z: 0, w: Math.cos(-psi / 2) } };
 }
 function xrPlace(x, z, yawW, pose) {
   const p = pose.transform.position, o = pose.transform.orientation, f = new THREE.Vector3(0, 0, -1).applyQuaternion(new THREE.Quaternion(o.x, o.y, o.z, o.w));
-  const r = xrOffset(p, Math.atan2(-f.x, -f.z), x, z, yawW, XR.yaw, surfaceY(x, z) + XR.lift); XR.yaw = r.psi;
+  const r = xrOffset(p, Math.atan2(-f.x, -f.z), x, z, yawW, XR.yaw, surfaceY(x, z) + XR.lift); XR.yaw = r.psi; XR.W = r.W;
   XR.space = XR.base.getOffsetReferenceSpace(new XRRigidTransform(r.pos, r.rot));
 }
 function xrSeatedNow(headY) { return XR.posture === 'sit' || (XR.posture === 'auto' && headY < 1.32); }
@@ -228,7 +228,7 @@ function xrLiftFor(x, z, spot, headY) {
 }
 function xrBasePose() { return XR.frame && XR.gv ? XR.gv.call(XR.frame, XR.base) : null; }
 function xrJumpTo(x, z, yawW, spot, pose) {
-  const p = pose || xrBasePose(); if (!p) return;
+  const p = pose || xrBasePose(); if (!p) return; xlOff();   // a locked room (14_xr_lock) lets go when you choose to be somewhere else
   XR.cur = spot || null; XR.lift = xrLiftFor(x, z, spot, p.transform.position.y); xrPlace(x, z, yawW, p); XR.fade = Math.max(XR.fade, 0.85);
   if (typeof xrUiPlace === 'function') xrUiPlace(true);
 }
@@ -237,15 +237,16 @@ function xrGoSpot(s, pose) { if (!s) return; const ps = poseOf(s), [yw] = yawPit
 // the place's seats that aren't viewpoints of their own (the corner table, a bench, the other armchair), as spot-like objects
 function xrSeatSpots() { const out = []; try { for (const st of (LOC.seats ? LOC.seats() : [])) { if (st.spot) continue; const q = st.pose(); out.push({ id: 'seat:' + st.id, name: st.label, p: q.p, y: q.y, look: q.look, walk: q.walk, seat: true }); } } catch (e) { } return out; }
 // re-measure the head and put the eyes back where this viewpoint wants them (after sitting down or standing up)
-function xrRecentre() { const p = xrBasePose(); if (!p) return; const [yaw] = yawPitchOf(camera.quaternion);
+function xrRecentre() { const p = xrBasePose(); if (!p) return; if (XL.on) { xlStart(); return; } const [yaw] = yawPitchOf(camera.quaternion);
   if (XR.cur && XR.cur.look) xrGoSpot(XR.cur, p); else xrJumpTo(XR.cur ? XR.cur.p[0] : camera.position.x, XR.cur ? XR.cur.p[1] : camera.position.z, yaw, XR.cur, p); }
-function xrNudge(cm) { XR.hAdj = clamp(XR.hAdj + cm, -30, 30); XR.lift += cm / 100; const p = xrBasePose(); if (p) xrPlace(camera.position.x, camera.position.z, undefined, p); try { localStorage.setItem('xr-hadj', String(XR.hAdj)); } catch (e) { } }
+function xrNudge(cm) { XR.hAdj = clamp(XR.hAdj + cm, -30, 30); XR.lift += cm / 100; const p = xrBasePose(); if (p && !XL.on) xrPlace(camera.position.x, camera.position.z, undefined, p); try { localStorage.setItem('xr-hadj', String(XR.hAdj)); } catch (e) { } }
 function xrSetPosture(v) { XR.posture = v; try { localStorage.setItem('xr-posture', v); } catch (e) { } xrRecentre(); }
 function xrSelect(a) {
   sndUnlock();                                    // a pinch is a user activation: wake the audio if the browser held it back
   if (XR.loading) return;
-  const t = a.tgt; if (!t) return;
+  const t = a.tgt; if (!t) { xlPinch(); return; }
   if (t.ui) { if (typeof xrUiSelect === 'function') xrUiSelect(t.ui); return; }
+  if (xlPinch()) return; if (XL.on && !t.act) return;
   if (t.spot) xrGoSpot(t.spot);
   else if (t.act) doAction(t.act);
   else if (t.ground) xrJump(t.ground.x, t.ground.z);
@@ -262,19 +263,19 @@ function xrAim(a) {
   if (ui) { a.tgt = { ui }; a.line.visible = true; a.line.scale.set(1, 1, ui.d); a.line.material.opacity = 0.75; a.dot.visible = true; a.dot.position.copy(_xo).addScaledVector(_xd, ui.d); return; }
   // a hand that is poking the panel, or held close to it, doesn't also aim at the world
   if (a.near) { a.line.visible = false; a.tgt = null; return; }
-  for (const m of XR.marks) {                                   // the viewpoint columns, judged by how close the ray passes
+  if (!XL.on) for (const m of XR.marks) {                       // the viewpoint columns, judged by how close the ray passes
     const hx = _xd.x, hz = _xd.z, hh = hx * hx + hz * hz; if (hh < 1e-4) continue;
     const t = ((m.x - _xo.x) * hx + (m.z - _xo.z) * hz) / hh; if (t < 0.4 || t > 40) continue;
     const y = _xo.y + _xd.y * t, dx = _xo.x + hx * t - m.x, dz = _xo.z + hz * t - m.z, d = Math.hypot(dx, dz);
     if (y > m.y - 0.3 && y < m.y + 2.1 && d < 0.42 + t * 0.015 && d / t < best) { best = d / t; tgt = { spot: m.spot, m }; len = t; } }
   if (!tgt) { const pk = pickRay(_xo, _xd);
     if (pk.hit) { tgt = { act: pk.hit.act }; len = 2; }
-    else if (pk.ground && pk.ground.t < 30 && navOK(pk.ground.x, pk.ground.z)) { tgt = { ground: pk.ground }; len = pk.ground.t; a.ring.visible = true; a.ring.position.set(pk.ground.x, surfaceY(pk.ground.x, pk.ground.z) + 0.03, pk.ground.z); }
+    else if (XL.on) { } else if (pk.ground && pk.ground.t < 30 && navOK(pk.ground.x, pk.ground.z)) { tgt = { ground: pk.ground }; len = pk.ground.t; a.ring.visible = true; a.ring.position.set(pk.ground.x, surfaceY(pk.ground.x, pk.ground.z) + 0.03, pk.ground.z); }
     else if (_xd.y > 0.05) tgt = { next: true }; }
   a.tgt = tgt; a.line.visible = true; a.line.scale.set(1, 1, len); a.line.material.opacity = tgt ? 0.6 : 0.22;
 }
 function xrUpdate(dt) {
-  const s = XR.session; if (!s) return;
+  const s = XR.session; if (!s) return; xlTick(dt);
   for (const src of s.inputSources) { const gp = src.gamepad; if (!gp || gp.axes.length < 4) continue; const ax = gp.axes[2], ay = gp.axes[3];
     if (src.handedness === 'left') { if (Math.abs(ax) > 0.15 || Math.abs(ay) > 0.15) xrGlide(ax, ay, dt); }
     else { if (Math.abs(ax) > 0.7 && XR.snapArmed) { xrTurn(-Math.sign(ax) * PI / 6); XR.snapArmed = false; } if (Math.abs(ax) < 0.3) XR.snapArmed = true; } }
@@ -288,14 +289,14 @@ function xrUpdate(dt) {
   // seated eye keeps out of the way) or 'aim' (only the one the ray points at); remembered as xr-marks, set on the panel's Settings tab
   const mm = xrMarkMode(), seated = !!WALK.seat;
   for (const m of XR.marks) { const dd = Math.hypot(m.x - camera.position.x, m.z - camera.position.z), near = dd < 0.7, k = m.hi ? 1 : 0, close = seated && dd < 2.2;
-    m.g.visible = !near && (mm === 'on' || k || (mm === 'faint' && !close)); m.col.visible = mm === 'on' && !close || k > 0;
+    m.g.visible = !near && !XL.on && (mm === 'on' || k || (mm === 'faint' && !close)); m.col.visible = mm === 'on' && !close || k > 0;
     m.ring.material.opacity = (mm === 'on' ? 0.55 : 0.32) + (mm === 'on' ? 0.4 : 0.6) * k; m.ring.scale.setScalar(1 + 0.25 * k); m.col.material.uniforms.uA.value = 0.4 + 0.35 * k; }
   if (XR.fadeTo) XR.fade = Math.min(1, XR.fade + dt * 4); else if (XR.settle) XR.fade = 1; else { XR.fade = Math.max(0, XR.fade - dt * (XR.fadeIn || 3.5)); if (XR.fade <= 0) XR.fadeIn = 0; }
   XR.veil.visible = XR.fade > 0.01; XR.veil.material.opacity = XR.fade; XR.veil.position.copy(camera.position);
 }
-function xrGlide(ax, ay, dt) {
+function xrGlide(ax, ay, dt) { if (XL.on) return;
   const p = xrBasePose(); if (!p) return; const [yaw] = yawPitchOf(camera.quaternion), fx = -Math.sin(yaw), fz = -Math.cos(yaw), sp = 1.5 * dt;
   const nx = camera.position.x + (fx * -ay + -fz * ax) * sp, nz = camera.position.z + (fz * -ay + fx * ax) * sp;
   if (navOK(nx, nz)) { XR.cur = null; xrPlace(nx, nz, undefined, p); }
 }
-function xrTurn(d) { const p = xrBasePose(); if (!p) return; const [yaw] = yawPitchOf(camera.quaternion); xrPlace(camera.position.x, camera.position.z, yaw + d, p); if (typeof xrUiPlace === 'function') xrUiPlace(true); }
+function xrTurn(d) { if (XL.on) return; const p = xrBasePose(); if (!p) return; const [yaw] = yawPitchOf(camera.quaternion); xrPlace(camera.position.x, camera.position.z, yaw + d, p); if (typeof xrUiPlace === 'function') xrUiPlace(true); }
