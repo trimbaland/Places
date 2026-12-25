@@ -7,6 +7,7 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = {
     'dressing': {'A': {'pos': [0.02, 1.22, 1.5], 'look': [0.02, 1.2, 0], 'hour': 20.6}, 'B': {'pos': [0.1, 1.3, 1.9], 'look': [0.0, 1.15, 0], 'hour': 20.6}, 'C': {'pos': [0.3, 1.45, 2.9], 'look': [-0.05, 1.1, 0], 'hour': 20.6}},
+    'keystone': {'A': {'pos': [0.35, 1.45, 2.6], 'look': [-0.35, 1.75, -6], 'hour': 19.6}, 'B': {'spot': 'kg-chair', 'hour': 20.507}, 'C': {'pos': [0.9, 1.5, 0.9], 'look': [-1.5, 1.5, -4.5], 'hour': 19.6}, 'D': {'pos': [0.0, 1.4, 2.0], 'look': [0.0, 1.45, -4.0], 'hour': 19.6}, 'E': {'pos': [0.55, 1.42, 1.6], 'look': [-0.35, 1.42, -4.0], 'hour': 19.6}},
     'crimson': {'A': {'seat': 'main', 'hour': 21.6}, 'B': {'spot': 'cr-stage', 'hour': 21.6}, 'C': {'pos': [2.5, 2.32, 4.83], 'look': [0.35, 2.75, -5.4], 'hour': 21.6}},
     'trombeta': {'A': {'seat': 'main', 'pre': 'TB.qaBeat=161.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}, 'B': {'spot': 'tb-hall', 'pre': 'TB.qaBeat=173.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}},
     'conservatory': {'A': {'spot': 'pcv-entrance', 'rel': -60}, 'B': {'spot': 'pcv-tea', 'rel': 60}},
@@ -33,10 +34,11 @@ VIEWS = {
     'kyoto': {'A': {'spot': 'ky-seat', 'hour': 17.083}, 'B': {'spot': 'ky-lantern', 'hour': 18.2}},
     'margutta': {'A': {'spot': 'mg-table', 'hour': 16.7}, 'B': {'spot': 'mg-terrace', 'hour': 17.0}, 'C': {'spot': 'mg-table', 'hour': 18.1}},
     'farme': {'A': {'spot': 'fa-edge', 'hour': 18.42}, 'B': {'spot': 'fa-chair', 'hour': 18.45}},
+    'prague': {'A': {'spot': 'ot-table', 'hour': 19.067}, 'B': {'spot': 'ot-square', 'hour': 16.6}, 'C': {'spot': 'ot-table', 'hour': 16.2}},
     'madrid': {'A': {'spot': 'md-view', 'rel': -22}, 'B': {'spot': 'md-corner', 'rel': -18}},
     'casuarina': {'A': {'spot': 'vc-chair', 'hour': 18.8}, 'B': {'spot': 'vc-garden', 'hour': 18.85}, 'C': {'spot': 'vc-roof', 'hour': 18.967}},
 }
-PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "zermatt": "B", "beverly": "B", "margutta": "B"}'))   # which candidate each place uses (default the first)
+PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "zermatt": "B", "beverly": "B", "margutta": "B", "keystone": "D"}'))   # which candidate each place uses (default the first)
 if sys.argv[1] == 'save':   # python3 tools/thumbs.py save paraty:B,capri:A  -> re-save an already rendered candidate
     for it in sys.argv[2].split(','):
         pid, k = it.split(':'); Image.open(f'/tmp/thumb_{pid}_{k}.jpg').resize((480, 300), Image.LANCZOS).save(f'{ROOT}/thumbs/{pid}.webp', 'WEBP', quality=72, method=6); print('saved', pid, k)
