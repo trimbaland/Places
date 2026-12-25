@@ -86,3 +86,7 @@ Models under CC0 need no credit; they are listed anyway. CC BY 4.0: https://crea
 | strawhat | Poly Haven, fishermans_hat | Poly Haven | CC0 |
 | beachrock | Poly Haven, rock_07 | Poly Haven | CC0 |
 | plasticcrate | Poly Haven, plastic_crate_02 | Poly Haven | CC0 |
+| duck | Poly Haven, rubber_duck_toy | Poly Haven | CC0 |
+| wetsign | Poly Haven, WetFloorSign_01 | Poly Haven | CC0 |
+| steelstool | Poly Haven, metal_stool_01 | Poly Haven | CC0 |
+| extinguisher | Poly Haven, korean_fire_extinguisher_01 | Poly Haven | CC0 |
