@@ -81,6 +81,8 @@ Models under CC0 need no credit; they are listed anyway. CC BY 4.0: https://crea
 | workstool | Poly Haven, wooden_stool_01 | Poly Haven | CC0 |
 | lime | Poly Haven, food_lime_01 | Poly Haven | CC0 |
 | boombox | Poly Haven, boombox | Poly Haven | CC0 |
+| bananas | Poly Haven, bananas | Poly Haven | CC0 |
+| megaphone | Poly Haven, Megaphone_01 | Poly Haven | CC0 |
 | woodcrate | Poly Haven, wooden_crate_02 | Poly Haven | CC0 |
 | foldstool | Poly Haven, folding_wooden_stool | Poly Haven | CC0 |
 | strawhat | Poly Haven, fishermans_hat | Poly Haven | CC0 |

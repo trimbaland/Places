@@ -1,0 +1,173 @@
+{
+ "out": "/home/claude/places/src/240_ot_tex_data.js",
+ "var": "OT_TEXP",
+ "title": "240 OLD TOWN SQUARE, PRAGUE PHOTO TILES (Ollie's eight images, 24 Dec 2026; run tools/tex/ot_extra.py first, then sheet.py)",
+ "sheets": [
+  {
+   "file": "/home/claude/work/pg/img/prague_assets/prague_sheet.jpg",
+   "tiles": [
+    "mosaic",
+    "trod",
+    null,
+    "stoneD",
+    "hut",
+    "redr",
+    "rtile",
+    null,
+    "copper"
+   ],
+   "cols": [
+    [
+     0,
+     463
+    ],
+    [
+     471,
+     938
+    ],
+    [
+     945,
+     1408
+    ]
+   ],
+   "rows": [
+    [
+     0,
+     461
+    ],
+    [
+     470,
+     933
+    ],
+    [
+     941,
+     1405
+    ]
+   ],
+   "inset": 3
+  },
+  {
+   "file": "/tmp/pg/x_tstone.png",
+   "tiles": [
+    "tstone"
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     794,
+     604
+    ]
+   ]
+  },
+  {
+   "file": "/tmp/pg/x_slate.png",
+   "tiles": [
+    "slate"
+   ],
+   "boxes": [
+    [
+     0,
+     0,
+     66,
+     138
+    ]
+   ]
+  }
+ ],
+ "tiles": {
+  "mosaic": {
+   "mode": "seamless",
+   "px": 157,
+   "py": 155,
+   "flat": 0.4,
+   "size": 384
+  },
+  "trod": {
+   "mode": "seamless",
+   "flat": 0.7
+  },
+  "stoneD": {
+   "mode": "seamless",
+   "flat": 0.5,
+   "size": 384
+  },
+  "hut": {
+   "mode": "seamless",
+   "py": 52.3,
+   "flat": 0.4,
+   "size": 384
+  },
+  "redr": {
+   "mode": "seamless",
+   "px": 138,
+   "flat": 0.4,
+   "size": 256
+  },
+  "rtile": {
+   "mode": "seamless",
+   "px": 116,
+   "py": 82,
+   "flat": 0.4,
+   "size": 384
+  },
+  "copper": {
+   "mode": "seamless",
+   "flat": 1.0,
+   "size": 256,
+   "crop": [
+    20,
+    230,
+    440,
+    440
+   ]
+  },
+  "tstone": {
+   "mode": "seamless",
+   "flat": 0.6
+  },
+  "slate": {
+   "mode": "seamless",
+   "flat": 0.6,
+   "size": 256
+  }
+ },
+ "extra": {
+  "fac": "/tmp/pg/c_fac.webp",
+  "facW": "/tmp/pg/c_facW.webp",
+  "ppl": "/tmp/pg/c_ppl.webp",
+  "clock": "/tmp/pg/c_clock.webp",
+  "clockD": "/tmp/pg/c_clockD.webp",
+  "moonP": "/tmp/pg/c_moonP.webp"
+ },
+ "copy": {
+  "snowF": [
+   "src/100_zm_tex_data.js",
+   "snowF"
+  ],
+  "sheep": [
+   "src/100_zm_tex_data.js",
+   "sheep"
+  ],
+  "charlog": [
+   "src/100_zm_tex_data.js",
+   "charlog"
+  ],
+  "embers": [
+   "src/100_zm_tex_data.js",
+   "embers"
+  ],
+  "sdeck": [
+   "src/100_zm_tex_data.js",
+   "sdeck"
+  ],
+  "garland": [
+   "src/100_zm_tex_data.js",
+   "garland"
+  ],
+  "timber": [
+   "src/34_paraty_tex_data.js",
+   "timber"
+  ]
+ }
+}

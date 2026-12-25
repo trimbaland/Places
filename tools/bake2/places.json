@@ -60,5 +60,11 @@
   "nosplit": "crBrass$|crSilver|crIron",
   "clear": 0.06,
   "skip": "sky|water|glass|halo|bulb|glow|glint|crcurtain|crplayer|crghost|crchglobes|crmirror|crbass|crtie"
+ },
+ "keystone": {
+  "not": "kgBoardM|kgLed|kgTube|kgLabM|kgLab2M|kgMenuM|kgTipM|kgNote|kgAmber|kgSyrup|kgFameM|kgDialM|kgGoldG|kgSilver|kgChrome|kgPendIn|kgBill|kgKeyM|kgWedM|kgRubB|kgBlack",
+  "nosplit": "kgBrass|kgIron|kgCast|kgSteel|kgEnam|kgRed|kgWhiteP|kgPaper",
+  "clear": 0.12,
+  "skip": "sky|water|glass|halo|bulb|glow|glint|kgman|kgbeam|kgmotes|kgmirror|kgdrink|kgtube|kgglass|kgbag|kgpuff"
  }
 }

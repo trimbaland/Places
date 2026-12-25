@@ -1,0 +1,14 @@
+{
+ "out": "/home/claude/places/src/230_kg_tex_data.js",
+ "var": "KG_TEXP",
+ "title": "230 KEYSTONE GYM PHOTO TILES (Ollie's sheet, 24 Dec 2026; tools/tex/kg_spec.json)",
+ "sheets": [ { "file": "/home/claude/work/keystone_src/keystone_sheet.jpg", "inset": 9, "tiles": ["brick", "blueb", "rubber", null, "steelb", null, null, "towel", "vinyl"] } ],
+ "tiles": {
+  "brick": { "mode": "seamless", "size": 512, "px": true, "py": true, "flat": 0.25, "q": 82 },
+  "blueb": { "mode": "seamless", "size": 384, "px": true, "py": true, "flat": 0.9, "q": 80 },
+  "rubber": { "mode": "seamless", "size": 512, "flat": 0.95, "q": 82 },
+  "steelb": { "mode": "seamless", "size": 256, "flat": 0.9, "q": 78 },
+  "towel": { "mode": "seamless", "size": 256, "px": true, "py": true, "flat": 0.9, "q": 78 },
+  "vinyl": { "mode": "seamless", "size": 512, "flat": 0.9, "q": 82 }
+ }
+}

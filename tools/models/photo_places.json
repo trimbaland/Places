@@ -194,5 +194,16 @@
   "w_champagne",
   "brassvase",
   "lemon"
+ ],
+ "prague": [
+  "stormlantern",
+  "woodcrate",
+  "wickerbasket"
+ ],
+ "keystone": [
+  "boombox",
+  "bananas",
+  "megaphone",
+  "burlbowl"
  ]
 }
