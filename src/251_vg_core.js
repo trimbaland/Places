@@ -50,9 +50,9 @@ vec2 vgCandles(vec3 P, vec3 N, vec3 R, float e){ if (uVf.z < 0.002) return vec2(
 vec3 vgOut(vec3 d, float b){ float y = d.y; vec3 c = mix(uVk0, uVk1, smoothstep(0.0, 0.55, y)); float m = max(dot(d, uVsD), 0.0); c += uVsG * (0.28 * pow(m, 9.0) + mix(3.2 * pow(m, 260.0), 0.5 * pow(m, 26.0), b)); return mix(uVg, c, smoothstep(-0.02 - b * 0.35, 0.02 + b * 0.35, y)); }
 // what a ray from P along R meets in the gallery: arches full of evening, the same arches again in the mirrors, marble, the vault, the floor
 vec3 vgEnv(vec3 P, vec3 R, float rg){ float tz = R.z < 0.0 ? max(P.z, 0.01) / max(-R.z, 1e-3) : max(10.5 - P.z, 0.01) / max(R.z, 1e-3), ty = R.y > 0.0 ? max(10.6 - P.y, 0.05) / max(R.y, 1e-3) : max(P.y, 0.01) / max(-R.y, 1e-3), b = clamp(rg * 1.6, 0.0, 1.0);
-  vec2 h = P.xy + R.xy * tz; float w = 0.02 + rg * min(tz, 9.0) * 0.8 + 0.8 * min(fwidth(h.x), 4.0), av = smoothstep(0.7, 2.2, w); w = min(w, 1.6); vec3 o = vgOut(vec3(R.xy, -abs(R.z)), b); vec3 wl = uVwl * (0.75 + 0.35 * smoothstep(0.6, 1.2, abs(vgBx(h.x)))); float hz = smoothstep(7.4, 6.0, h.y) * 0.5; vec3 a = mix(wl, o, mix(vgArch(h, w), hz, av));
+  vec2 h = P.xy + R.xy * tz; float w = 0.02 + rg * min(tz, 9.0) * 0.8 + 1.3 * min(fwidth(h.x), 4.0), av = smoothstep(0.6, 1.7, w); w = min(w, 1.6); vec3 o = vgOut(vec3(R.xy, -abs(R.z)), b); vec3 wl = uVwl * (0.75 + 0.35 * mix(smoothstep(0.6 - w * 0.5, 1.2 + w * 0.5, abs(vgBx(h.x))), 0.56, av)); float hz = smoothstep(7.4, 6.0, h.y) * 0.5; vec3 a = mix(wl, o, mix(vgArch(h, w), hz, av));
   if (R.z > 0.0) { vec2 h2 = P.xy + R.xy * ((21.0 - P.z) / max(R.z, 1e-3)); vec3 i = mix(uVwl * 0.7, o, mix(vgArch(h2, min(w * 1.5, 1.6)), hz, av)) * 0.66; a = mix(wl, i, mix(vgArch(h, w), hz, av)); }
-  vec3 f = R.y > 0.0 ? uVcl * (1.0 + 0.4 * sin(h.x * 2.3 + R.z * 7.0) * (1.0 - b)) : uVfl; return mix(a, f, smoothstep(-0.02 - b * 0.5, 0.02 + b * 0.5, (tz - ty) / (tz + ty))); }
+  vec3 f = R.y > 0.0 ? uVcl * (1.0 + 0.4 * sin(h.x * 2.3 + R.z * 7.0) * (1.0 - b) * (1.0 - smoothstep(0.35, 1.1, w))) : uVfl; return mix(a, f, smoothstep(-0.02 - b * 1.5, 0.02 + b * 1.5, (tz - ty) / (tz + ty))); }
 `;
 const VG_VS = `varying vec3 vP, vN, vE; varying vec2 vUv; varying float vTw;
 #ifdef VC
@@ -78,7 +78,7 @@ const VG_END = `
 #include <dithering_fragment>
 }`;
 // defines: MAP, VC (vertex colours), BUMP (normal map), METAL, FLOOR (parquet: contact shade, long reflections), SHD (takes furniture shadows), DS, WAX, SHEEN, LEAF, CEIL
-const VG_FS = `varying vec3 vP, vN, vE; varying vec2 vUv; varying float vTw; uniform vec3 uCol; uniform float uRg, uSp, uBk;
+const VG_FS = `varying vec3 vP, vN, vE; varying vec2 vUv; varying float vTw; uniform vec3 uCol; uniform float uRg, uSp, uBk, uSoft;
 #ifdef VC
 varying vec3 vC;
 #endif
@@ -103,7 +103,7 @@ void main(){ vec3 N = normalize(vN);
   a *= abs(vC);
 #endif
 #ifdef MAP
-  a *= pow(texture2D(tM, vUv).rgb, vec3(2.2));
+  a *= pow(texture2D(tM, vUv, (uSoft - 1.0) * 1.1).rgb, vec3(2.2)); // softer in the headset, where fine detail falls under a pixel
 #endif
 #ifdef BUMP
   { vec3 m = texture2D(tN, vUv).xyz * 2.0 - 1.0; float fw = max(fwidth(vUv.x), fwidth(vUv.y)); m.xy *= uBk * (1.0 - smoothstep(0.004, 0.02, fw)); vec3 d1 = dFdx(vP), d2 = dFdy(vP); vec2 u1 = dFdx(vUv), u2 = dFdy(vUv); vec3 p1 = cross(N, d1), p2 = cross(d2, N), T = p2 * u1.x + p1 * u2.x, B = p2 * u1.y + p1 * u2.y; float s = sign(dot(d1, p2)) * inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); N = normalize(T * s * m.x + B * s * m.y + N * m.z); }
