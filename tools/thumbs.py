@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VIEWS = {
+    'versailles': {'A': {'spot': 'vg-length', 'hour': 19.85}, 'B': {'spot': 'vg-table', 'hour': 19.15}, 'C': {'pos': [-24, 1.7, 5.25], 'look': [30, 3.0, 5.25], 'hour': 21.3}},
     'crimson': {'A': {'seat': 'main', 'hour': 21.6}, 'B': {'spot': 'cr-stage', 'hour': 21.6}, 'C': {'pos': [2.5, 2.32, 4.83], 'look': [0.35, 2.75, -5.4], 'hour': 21.6}},
     'trombeta': {'A': {'seat': 'main', 'pre': 'TB.qaBeat=161.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}, 'B': {'spot': 'tb-hall', 'pre': 'TB.qaBeat=173.1; for(let i=0;i<3;i++){tbFunUpdate(0.02);__qa.render(1)}'}},
     'conservatory': {'A': {'spot': 'pcv-entrance', 'rel': -60}, 'B': {'spot': 'pcv-tea', 'rel': 60}},
