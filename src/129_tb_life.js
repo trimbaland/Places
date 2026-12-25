@@ -9,7 +9,7 @@ function tbLife() {
     const o = { x: lerp(x0, x1, rr()), y: lerp(y0, y1, rr()), z: lerp(z0, z1, rr()), x0, x1, z0, z1, y0, y1, ph: rr() * 9, sz: sz * (0.7 + rr() * 0.6), op, kind }; sp.position.set(o.x, o.y, o.z); sp.scale.setScalar(o.sz); sp.renderOrder = 6; scene.add(sp); TB.puffs.push([sp, o]); } };
   add(12.3, 12.9, 7.0, 7.5, 1.2, 2.3, 3, 0.8, 0.16, 0xdfe6ee, 'steam'); add(13.4, 15.2, 1.7, 3.5, 0.62, 1.25, 5, 0.8, 0.07, 0xbfe8f8, 'tub');
   add(15.0, 16.4, 8.3, 9.9, 1.3, 2.2, 3, 1.2, 0.0, 0xf0e0d0, 'loyly'); for (const [x, z] of TB.showers) add(x - 0.3, x + 0.3, z - 0.4, z + 0.1, 1.4, 2.3, 2, 0.9, 0.12, 0xe8eef4, 'shower');
-  tbShowBuild(); tbDucks(); tbBubbles(); tbShowerWater(); tbStars(); tbFlush('tbHf'); tbFlushAll();
+  tbShowBuild(); tbDucks(); tbBubbles(); tbShowerWater(); tbStars(); tbCrowdBuild(); tbFlush('tbHf'); tbFlushAll();
   for (const k in PHM.mats) if (!PHM.mats[k].transparent) { const m = PHM.mats[k]; patchStd(m, tbPatch(true, { key: 'pm' })); tbFogOn(m); }   // the photographed models take the show's light too
   for (const n of ['tbGlow', 'tbBeams', 'tbLaser', 'tbBubbles', 'tbShowerW', 'tbStars', 'tbTubes', 'tbDucks']) { const o = scene.getObjectByName(n); if (o) o.userData.noEnv = true; }
 }
@@ -20,7 +20,7 @@ function tbUpdate(dt) { if (!TB.ready) return; const t = ENV.time, T = TB.tub;
     const op = k === 'steam' ? o.op * (0.6 + 1.4 * TB.burst) : k === 'tub' ? o.op * (0.4 + 0.6 * TB.jets) : k === 'loyly' ? 0.45 * TB.loyly : o.op;
     o.y += dt * (k === 'loyly' ? 0.25 : 0.05); if (o.y > o.y1) o.y = o.y0; sp.position.set(o.x + Math.sin(w * 1.3) * 0.25, o.y, o.z + Math.cos(w) * 0.25);
     sp.material.opacity = op * sstep(o.y0, o.y0 + 0.3, o.y) * (1 - sstep(o.y1 - 0.4, o.y1, o.y)); sp.material.rotation = w * 0.4; sp.visible = sp.material.opacity > 0.004 && (TB.warm > 0 || near(o)); }
-  tbFunUpdate(dt); }
+  tbFunUpdate(dt); tbCrowdStep(dt); }
 // ---------- light: no sun underground; the light groups are the ceiling lights (string), the lamps (lanterns) and the neon (barlamps) ----------
 function tbEnvPost(el, sd, dt) {
   const S = ENV.sw, td = ENV.tdn || 0, U = SHU, M = MATS, t = ENV.time;
@@ -77,7 +77,7 @@ function tbSoundTick(t) { const A = TB.audio; if (!A) return; tbMusicTick(t);
     A.nextRare = t + 20 + Math.random() * 40; } }
 // ---------- viewpoints and walking ----------
 function tbSpots() { return [
-  { id: 'tb-hall', name: 'The hall', cap: 'Wet floor, riveted steel, the red steps up to the jacuzzi, and the lights chasing the beat round the walls.', p: [7.9, 6.35], look: [13.4, 1.25, 2.3] },
+  { id: 'tb-hall', name: 'The hall', cap: 'Wet floor, riveted steel, the red steps up to the jacuzzi, and the lights chasing the beat round the walls.', p: [7.9, 6.35], look: [12.3, 1.25, 1.95] },
   { id: 'tb-tub', name: 'In the jacuzzi', cap: 'Up to your shoulders in warm water, with five rubber ducks, a drink on the rim and a red button you have been told not to press.', p: [15.25, 2.75], y: 1.0, look: [8, 0.93, 3.35], seat: true, walk: [12.4, 4.7] },
   { id: 'tb-decks', name: 'Behind the decks', cap: 'What the DJ sees: the beams, the mirror ball and the jacuzzi under its ring of light. Tap the decks for the air horn, the front of the booth to change the night.', p: [6.8, 4.3], look: [9.6, 0.72, 3.95] },
   { id: 'tb-bar', name: 'At the bar', cap: 'A stool at the bar, bottles dark against the light. Tap the shaker and something new turns up at the jacuzzi.', p: [8.2, 1.98], y: 1.5, look: [8.25, 1.6, 0], seat: true, walk: [8.2, 2.55] },
@@ -107,10 +107,10 @@ function tbPlan() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLA
   for (const a of TB.cab.n) { R(a, 2.5, a + 1.9, 5.3, '#5a4248'); R(a, 6.9, a + 1.9, 9.7, '#5a4248'); }
   const [cx, cz] = T(TB.tub.x, TB.tub.z); g.fillStyle = '#3ab8d8'; g.beginPath(); g.arc(cx, cz, TB.tub.ro * PLAN.ppm, 0, TAU); g.fill(); PLAN.img = cv; return cv; }
 function tbStart() { if (typeof skyMesh !== 'undefined' && skyMesh) skyMesh.visible = false; camera.far = 200; camera.updateProjectionMatrix(); setMode('walk'); const s = tbSpots()[0]; WALK.x = s.p[0]; WALK.z = s.p[1]; WALK.y = 1.6; [WALK.yaw, WALK.pitch] = yawPitchOf(poseOf(s).q); WALK.seat = null; TOUR.i = 0;
-  if (!SCENV.QA) { sitAt(tbSpots().find(p => p.id === 'tb-tub')); ENV.sunset = null; ENV.hour = 21.0; ENV.rate = 0; if (typeof uiTime === 'function') uiTime(); } }
+  if (!SCENV.QA) { sitAt(tbSpots().find(p => p.id === 'tb-tub')); ENV.sunset = null; ENV.hour = 21.0; ENV.rate = 0; if (typeof uiTime === 'function') uiTime(); tbNightUI(); } }
 defineLoc({
   id: 'trombeta', name: 'Trombeta Bath, Lisbon', short: 'A steel-and-mosaic bath house under Bairro Alto', brand: 'Trombeta Bath', title: 'Trombeta Bath · Bairro Alto, Lisbon',
-  blurb: 'Down a red steel stair off Rua do Trombeta: a jacuzzi full of light and rubber ducks, a DJ, a mirror ball and lasers in the haze, a steam room under small stars, a pine sauna, rest cabins and a little cinema. There is a red button. Do not press it.',
+  blurb: 'Down a red steel stair off Rua do Trombeta: a jacuzzi full of light and rubber ducks, a DJ, dancers, a mirror ball and lasers in the haze, a steam room under small stars, a pine sauna, rest cabins and a little cinema. There is a red button. Do not press it.',
   lat: 38.7125, lon: -9.1445, tz: 0, bearing: 0, doy: 350, startHour: 21.0, morningHour: 16.0, weather: 'clear', exposure: 1.0, starK: 0, noSky: true,
   autoAO: { str: 0.4, r: 0.2 },
   site: { x0: -5.5, z0: -0.5, x1: 24, z1: 12 }, nav: { x0: -0.5, z0: -0.5, res: 0.1, nx: 245, nz: 125, R: 0.2 }, plan: { x0: -5.5, z0: -0.8, x1: 24.2, z1: 12 },
@@ -125,7 +125,7 @@ defineLoc({
   seats: () => [{ id: 'main', label: 'The jacuzzi', spot: 'tb-tub' }, { id: 'sauna', label: 'The sauna', spot: 'tb-sauna' }, { id: 'cinema', label: 'The cinema', spot: 'tb-cinema' }],
   start: tbStart,
   walkHint: 'Drag to look and tap the floor to walk. Press the red button by the jacuzzi. Tap the ducks, your drink, the water, the decks, the showers, the sauna stove, the bowl in the steam room, the cinema screen.',
-  xrOptionsLabel: 'The night', xrOptions: () => [{ id: 'full', label: 'Full show', on: !TBS.off && TBS.mode === 'full' }, { id: 'slow', label: 'Slow and low', on: !TBS.off && TBS.mode === 'slow' }, { id: 'off', label: 'No music', on: TBS.off }], xrOption: id => { TBS.off = id === 'off'; if (id !== 'off') tbMode(id); if (typeof xrPanelDirty === 'function') xrPanelDirty(); },
+  xrOptionsLabel: 'The night', xrOptions: () => [{ id: 'full', label: 'Full show', on: !TBS.off && TBS.mode === 'full' }, { id: 'slow', label: 'Slow and low', on: !TBS.off && TBS.mode === 'slow' }, { id: 'off', label: 'No music', on: TBS.off }, { id: 'pat', label: 'Patrons', on: !!TB.patOn }], xrOption: id => { if (id === 'pat') { tbCrowdSet(!TB.patOn); return; } TBS.off = id === 'off'; if (id !== 'off') tbMode(id); tbNightChips(); if (typeof xrPanelDirty === 'function') xrPanelDirty(); },
   groupNames: { string: 'Ceiling lights', lanterns: 'Lamps', barlamps: 'Neon' }, sunsetLede: 'Late in the evening the ceiling lights go down and the neon takes over.', music: 'none', ambience: 'city', quiet: true,
   soundInit: (c, loop) => tbSound(c, loop), soundUpdate: t => tbSoundUpdate(t), soundTick: t => tbSoundTick(t), action: act => tbAction(act),
   plights: [['tbJac', 6.2, 0, 1.25, 0xc898ff], ['tbLock', 4.2, 1, 2.5, 0xffc48a], ['tbShower', 2.9, 0, 0.9, 0xe8f0ff], ['tbSauna', 3.6, 1, 1.15, 0xffe2c4], ['tbCabin', 2.6, 1, 1.7, 0xffb878], ['tbCine', 4.2, 0, 0.35, 0xffb0a0]],
