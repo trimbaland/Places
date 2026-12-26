@@ -134,6 +134,14 @@ of Grok's Madrid lines survive, mostly in the lighting/grade/sound module and te
    approximations, concept art, mock-ups) are not evidence and must never be handed over as what the place looks like.
 2. **You looked at every sheet** and wrote down, per viewpoint, what is wrong. Then fixed it and re-ran. At least two
    rounds. If something is still weak, say so by viewpoint.
+   **Ollie's standing requirement (26 Dec 2026): every visual development pass must include self-review and user-visible
+   renders from that pass.** Inspect the actual in-app screenshots of every viewpoint/time-of-day (and any defining
+   moment such as sunrise or overhead) before presenting a visual pass as complete. Provide Ollie with several
+   representative full-size renders and the full review sheets/artifact link, labelled by viewpoint/time and commit.
+   Compare against the previous pass, report what improved and what still looks wrong, and fix issues before sign-off.
+   Never substitute mock-ups, concept art, a CPU proxy, or screenshots from a previous commit for current renders.
+   If CI is still producing images or did not complete, say the pass is awaiting visual QA, link the running job, and
+   retrieve/inspect/share the actual images as soon as they exist; do not mark the visual pass done without them.
 3. **`tools/budget.py <id>` PASSES** (in the workflow summary): every viewpoint ≤ 1.0 budget, ≤ 350k triangles, ≤ 150
    draw calls, ≤ 6 point lights.
 4. **Geometry checks clean:** `tools/zfight.py <id>`, the inside-out check (`tools/preflight.py`), `tools/seatprobe.py`,
