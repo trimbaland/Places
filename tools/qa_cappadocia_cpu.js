@@ -20,7 +20,7 @@ gvValley();
 const all = scene.children.slice(), tri = o => o.geometry.index.count / 3;
 const total = all.reduce((n, o) => n + tri(o), 0);
 assert(total > 0 && total < 100000, 'valley triangle budget');
-assert(all.length <= 32, 'valley batch cap');
+assert(all.length <= 40, 'valley batch cap');
 // The distant terrain must enclose the visible basin through a full 360°.
 // Check the actual outer vertices rather than the formula that generated them.
 const rim = all.find(o => o.name === 'gvValley0:gvBasin').geometry.attributes.position;
@@ -37,7 +37,7 @@ const views = gvSpots().map(s => {
   camera.lookAt(...s.look); camera.updateMatrixWorld(true);
   f.setFromProjectionMatrix(p.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const visible = all.filter(o => f.intersectsObject(o)), n = visible.reduce((a,o) => a + tri(o), 0);
-  assert(n > 0 && n <= total && visible.length <= 32);
+  assert(n > 0 && n <= total && visible.length <= 40);
   return { spot: s.id, triangles: n, calls: visible.length, culled: total - n };
 });
 assert(views.length === 8 && views.filter(v => v.culled > 0).length === 8);
@@ -147,20 +147,8 @@ for(const [mat,p,threshold] of [['gvTeal',[4.64,.04,-4.62,5],.0044],['gvStone',[
 }
 `,gctx);
 
-// Confirm the narrowly scoped lavender correction actually separates overlapping
-// source triangles without changing their topology or moving remote foliage.
-vm.runInContext(`
-const A=new THREE.PlaneGeometry(.03,.03), B=new THREE.PlaneGeometry(.03,.03), C=new THREE.PlaneGeometry(.03,.03);
-B.translate(0,0,.0028); C.translate(0,0,1);
-const save=Array.from(B.attributes.position.array), remote=Array.from(C.attributes.position.array), indices=Array.from(B.index.array);
-assert.equal(gvLavenderDepth([A,B,C],new THREE.Vector3(0,0,0)),1);
-assert.deepEqual(Array.from(B.index.array),indices);
-assert.deepEqual(Array.from(C.attributes.position.array),remote);
-assert(B.attributes.position.array.every((v,i)=>Math.abs(v-save[i])<=.001251));
-assert(B.attributes.position.getZ(0)>.004);
-assert.equal(gvLavenderDepth([A,B,C],new THREE.Vector3(0,0,0)),0);
-console.log('PASS: lavender local depth correction, 1.25 mm cap, unchanged topology and remote pieces');
-`,gctx);
+// Actual seeded west-lavender source geometry, including the Round 4 baseline.
+require('./qa_cappadocia_lavender.js');
 
 // Shared material construction must preserve textures when present and
 // create intentionally untextured defaults with null rather than undefined.

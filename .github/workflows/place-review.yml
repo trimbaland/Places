@@ -71,3 +71,32 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'preflight-cappadocia', path: preflight/, retention-days: 30 }
+
+  # Same checkout and renderer as the new location. These are comparison
+  # evidence only: no modifications to the finished scenes or publication.
+  cappadocia-benchmarks:
+    if: github.event.inputs.place == 'cappadocia' || (github.event_name == 'push' && github.ref_name == 'lab-place-cappadocia')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          python -m pip install -q playwright==1.57.0 pillow
+          python -m playwright install --with-deps chromium --only-shell
+          bash tools/build.sh
+      - name: Render reference locations
+        env: { W: '960', H: '720' }
+        run: |
+          mkdir -p benchmark
+          python tools/rv2.py country gvbench-country- '{"fire-day":{"spot":"dr-fire","rel":-180},"chair-dusk":{"spot":"dr-chair","rel":0},"chair-night":{"spot":"dr-chair","rel":120},"window-day":{"spot":"dr-window","rel":-180}}' > benchmark/country.log
+          python tools/rv2.py riad gvbench-riad- '{"court-day":{"spot":"gr-court","rel":-180},"seat-dusk":{"spot":"gr-seat","rel":0},"roof-day":{"spot":"gr-roof","rel":-180},"roof-dusk":{"spot":"gr-roof","rel":0},"court-night":{"spot":"gr-court","rel":120}}' > benchmark/riad.log
+          mv /tmp/gvbench-*.jpg benchmark/
+          cat benchmark/*.log
+          grep -Fxq 'errors []' benchmark/country.log
+          grep -Fxq 'errors []' benchmark/riad.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'cappadocia-benchmarks', path: benchmark/, retention-days: 30 }

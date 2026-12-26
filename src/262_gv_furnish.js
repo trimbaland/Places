@@ -26,54 +26,34 @@ function gvPlant(x,y,z,r,h,kind){
   kitShrub(SB,x,y+u*.87,z,{kind,h:r*(large?5.5:2.06),r:r*(large?2.36:1.26),n:large?345:78,stems:17,fruit:8,lemon:true,col:'red'});
   if(y<.1) colCirc(x,z,r*1.08,'gv pot');
 }
-// Round 3 depth report identified an almost parallel pair in the west
-// lavender at (-3.91,.39,-.73). Inspect actual source triangles before
-// moving anything, and keep the entire source piece (and its bake indices)
-// intact. No extra geometry, RNG calls, or changes to the shared plant kit.
-function gvLavenderDepth(pieces, centre) {
-  const V=THREE.Vector3, triangles=[];
+// The Round 4 depth group is NOT two overlapping leaves. The actual
+// minimum pair is two opposite faces (triangles 3 and 8) of one tapered
+// six-sided 2 mm blossom stem. The depth scanner reproduced all 402
+// overlaps in this group (2.771 mm minimum). A translation cannot fix
+// faces on the same piece. Widen just those thin stems radially, keeping
+// their axes, faces, UVs, source indices and baked receiver order.
+function gvLavenderDepth(pieces) {
+  let fixed=0;
   for(const g of pieces){
-    const p=g.attributes.position, idx=g.index;
-    if(!idx)continue;
-    for(let i=0;i<idx.count;i+=3){
-      const v=[0,1,2].map(k=>new V().fromBufferAttribute(p,idx.getX(i+k)));
-      const c=v[0].clone().add(v[1]).add(v[2]).multiplyScalar(1/3);
-      if(c.distanceTo(centre)>.10)continue;
-      const n=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0]));
-      if(n.lengthSq()<4e-10)continue;
-      triangles.push({g,v,c,n:n.normalize()});
+    const p=g.attributes.position;
+    if(p.count!==14||!g.index||g.index.count!==36)continue;
+    const rings=[0,7].map(start=>{
+      const c=new THREE.Vector3();
+      for(let i=0;i<6;i++)c.add(new THREE.Vector3().fromBufferAttribute(p,start+i));
+      c.multiplyScalar(1/6);
+      const radii=Array.from({length:7},(_,i)=>new THREE.Vector3().fromBufferAttribute(p,start+i).distanceTo(c));
+      return {start,c,radii};
+    });
+    // Match the kit's open hexagonal frustum with 1.6/2.0 mm radii,
+    // not its wider stalks, leaf meshes, or any unrelated plant pieces.
+    if(!rings.every(({radii},i)=>radii.every(r=>Math.abs(r-(i===0?.0016:.002))<.000015)))continue;
+    for(const {start,c} of rings)for(let i=0;i<7;i++){
+      const v=new THREE.Vector3().fromBufferAttribute(p,start+i).sub(c).multiplyScalar(1.42).add(c);
+      p.setXYZ(start+i,v.x,v.y,v.z);
     }
+    p.needsUpdate=true;g.computeBoundingBox();g.computeBoundingSphere();fixed++;
   }
-  // Actual projected triangle overlap, not just overlapping bounding boxes.
-  function area(a,b){
-    const u=a.v[1].clone().sub(a.v[0]).normalize(), w=a.n.clone().cross(u);
-    const project=t=>t.v.map(v=>[v.dot(u),v.dot(w)]);
-    let p=project(b); const q=project(a);
-    const side=(x,y,z)=>(y[0]-x[0])*(z[1]-x[1])-(y[1]-x[1])*(z[0]-x[0]);
-    const sign=Math.sign(side(q[0],q[1],q[2]));
-    for(let k=0;k<3&&p.length;k++){
-      const x=q[k],y=q[(k+1)%3],out=[];
-      for(let i=0;i<p.length;i++){
-        const a=p[i],b=p[(i+1)%p.length],da=sign*side(x,y,a),db=sign*side(x,y,b);
-        if(da>=0)out.push(a);
-        if((da>=0)!==(db>=0)){const t=da/(da-db);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}
-      }p=out;
-    }
-    return Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-a[1]*b[0];},0))*.5;
-  }
-  let best=null;
-  for(let i=0;i<triangles.length;i++)for(let j=i+1;j<triangles.length;j++){
-    const a=triangles[i],b=triangles[j];
-    if(a.g===b.g||a.c.distanceTo(b.c)>.055||Math.abs(a.n.dot(b.n))<.9995)continue;
-    const d=b.v[0].clone().sub(a.v[0]).dot(a.n), sep=Math.abs(d);
-    if(sep<.0022||sep>.0032||area(a,b)<.00004)continue;
-    const score=a.c.clone().add(b.c).multiplyScalar(.5).distanceTo(centre);
-    if(!best||score<best.score)best={a,b,d,score};
-  }
-  if(!best)return 0;
-  const {a,b,d}=best, shift=a.n.clone().multiplyScalar(Math.sign(d)*.00125);
-  b.g.translate(shift.x,shift.y,shift.z);
-  return 1;
+  return fixed;
 }
 function gvBench(x,z,len,ry) {
   const B=kitP(SB,x,0,z,ry);
@@ -102,13 +82,14 @@ function gvTerrace(){
   gvPillow('Kilim',-3.88,.18,-4.68,.78,.56,.27,-PI/2,.27,0);
   gvFanus(-3.13,.046,-4.14,1.32,1,'gvTea'); gvFanus(-2.87,.046,-4.33,.75,1);
   gvFanus(.035,.005,-4.94,.95,1); gvFanus(4.09,.025,-.685,1.22,1);
-  gvPlant(-4.56,0,-.66,.35,.57,'olive'); gvPlant(-3.93,0,-.72,.19,.28,'lavender');
+  gvPlant(-4.56,0,-.66,.35,.57,'olive');
+  const westStart=SB.b.get(MATS.kitLeafV).list.length;
+  gvPlant(-3.93,0,-.72,.19,.28,'lavender');
+  GV.lavenderDepthFix=gvLavenderDepth(SB.b.get(MATS.kitLeafV).list.slice(westStart));
   gvPlant(-4.52,0,-4.81,.245,.37,'geranium'); gvPlant(1.46,0,-4.77,.27,.39,'lavender');
   gvPlant(4.58,0,-.65,.257,.41,'citrus');
   for(const x of [-3.535,-2.85,3.61])gvPlant(x,.608,.028,.141,.217,x>0?'rosemary':'geranium');
   gvPlant(-.43,0,-4.94,.147,.206,'rosemary');
-  const leaves=SB.b.get(MATS.kitLeafV);
-  if(leaves)GV.lavenderDepthFix=gvLavenderDepth(leaves.list,new THREE.Vector3(-3.91,.39,-.73));
   // A throw falls over the left end of the divan, three waves across the wool.
   const path=[[.045,-2.98],[.11,-2.86],[.374,-2.817],[.419,-2.743],[.462,-2.649],[.472,-2.545]];
   const g=new THREE.PlaneGeometry(1,1,16,path.length-1),p=g.attributes.position;

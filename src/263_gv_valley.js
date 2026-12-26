@@ -11,6 +11,9 @@ function gvValley() {
     uniform vec3 uSunDir;
     uniform float uDusk,uNight,uWarm,uMist;
     varying vec3 vColour; varying vec2 vRock;
+    #ifdef GV_MASONRY
+    varying float vWall;
+    #endif
     void main(){
       vec3 p=(modelMatrix*vec4(position,1.)).xyz, n=normal;
       float away=length(p.xz);
@@ -18,7 +21,14 @@ function gvValley() {
       float hemi=.39+.46*max(n.y,0.)+.19*max(0.,dot(n,vec3(-.84,.22,.46)));
       // Cylindrical gulleys carry sediment horizontally across the tuff. Faces
       // turned away from the rising sun are cooler than the ridge line.
+      #ifdef GV_MASONRY
+      // True metric face projection; local facade direction from its normal,
+      // not a sheared texture averaged over the whole settlement.
+      vWall=1.-abs(n.y);
+      vRock=abs(n.y)>.5?p.xz:vec2(dot(p.xz,normalize(vec2(n.z,-n.x))),p.y);
+      #else
       vRock=vec2(p.x*.101+p.z*.083,p.y*.115+p.z*.031);
+      #endif
       float rim=pow(1.-abs(dot(n,normalize(cameraPosition-p))),3.);
       vec3 fill=mix(vec3(.64,.74,.87),vec3(.39,.32,.41),uDusk);
       fill=mix(fill,vec3(.072,.099,.192),uNight);
@@ -37,13 +47,31 @@ function gvValley() {
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
     }`,fragmentShader:`varying vec3 vColour; varying vec2 vRock;
     uniform sampler2D uErosion;
+    #ifdef GV_MASONRY
+    varying float vWall;
+    #endif
     void main(){
+      #ifdef GV_MASONRY
+      vec3 grain=texture2D(uErosion,vRock*.68).rgb;
+      float textureK=clamp(dot(grain,vec3(.32,.44,.24)),0.,1.);
+      // Stagger broad local stone courses with a derivative-filtered recess:
+      // no extra map fetches or fine far-distance pattern.
+      vec2 grid=vRock/vec2(.91,.48);
+      grid.x+=.5*mod(floor(grid.y),2.);
+      vec2 d=min(fract(grid),1.-fract(grid)), aa=max(fwidth(grid),vec2(.012));
+      float joint=1.-min(smoothstep(.018-aa.x,.025+aa.x,d.x),smoothstep(.018-aa.y,.025+aa.y,d.y));
+      float mottling=(textureK-.5)*.54;
+      gl_FragColor=vec4(vColour*(.91+mottling-.17*joint*vWall*(1.-smoothstep(.08,.38,aa.y))),1.);
+      #else
       vec3 grain=texture2D(uErosion,vRock).rgb;
       float textureK=clamp(dot(grain,vec3(.32,.44,.24)),0.,1.);
       gl_FragColor=vec4(vColour*(.66+.50*textureK),1.);
+      #endif
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }`});
+  const masonry=new THREE.ShaderMaterial({name:'gvMasonry',vertexColors:true,uniforms:U,
+    defines:{GV_MASONRY:1},extensions:{derivatives:true},vertexShader:rock.vertexShader,fragmentShader:rock.fragmentShader});
   const lights=new THREE.ShaderMaterial({name:'gvVillageLights',vertexColors:true,uniforms:U,
     vertexShader:`varying vec3 vC;uniform float uDusk;uniform float uNight;
       void main(){
@@ -57,7 +85,7 @@ function gvValley() {
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }`});
-  for(const m of [rock,lights])m.userData.cast=m.userData.receive=false;
+  for(const m of [rock,masonry,lights])m.userData.cast=m.userData.receive=false;
   // Separate landscape sectors: a bedroom eye must not submit the whole town
   // behind its walls. Keep terrain in its own batch and group the discrete
   // buildings, spires and trees into eight narrow, frustum-culled sectors.
@@ -148,14 +176,18 @@ function gvValley() {
     B=sector(x,z);
     const y=ground(x,z)+h, co=Math.cos(theta),si=Math.sin(theta);
     function block(dx,dy,dz,sx,sy,sz,c,m){
-      add(boxG(sx,sy,sz),x+dx*co+dz*si,y+dy,z-dx*si+dz*co,c,theta,m);
+      add(boxG(sx,sy,sz),x+dx*co+dz*si,y+dy,z-dx*si+dz*co,c,theta,m||(near?masonry:rock));
     }
     const C=palette[Math.floor(R()*palette.length)], variant=Math.abs(Math.floor(x*19+z*13))%5;
     block(0,-h/2-1.42,0,w,h+2.84,d,C);
     block(0,.162,0,w+.36,.317,d+.36,R()<.37?0xa77b60:0xd9bf9f);
-    if(near||R()<.32)block(w*.17,1.04,-d*.143,w*.44,1.54,d*.546,0xdcb992);
+    const attic=variant===1?.71:variant===2?1.12:variant===4?.53:1,
+      aw=variant===1?.32:variant===2?.51:.44, ad=variant===4?.39:.546;
+    // Keep the old seeded building footprints and vary the small attic
+    // masses instead of giving every terrace an identical rooftop box.
+    if(near||R()<.32)block(w*.17,near?.32+.77*attic:1.04,-d*.143,w*(near?aw:.44),1.54*(near?attic:1),d*(near?ad:.546),0xdcb992);
     if(near){
-      block(w*.17,1.866,-d*.143,w*.487,.167,d*.593,0xd29f79);
+      block(w*.17,.40+1.54*attic,-d*.143,w*(aw+.047),.167,d*(ad+.047),0xd29f79);
       block(-.37*w,1.12,-.15*d,.49,1.68,.46,0xb98566);
       block(-.37*w,1.984,-.15*d,.64,.155,.61,0xf7dfaf);
       block(0,.621,d/2-.133,w,.62,.22,C);
@@ -172,6 +204,19 @@ function gvValley() {
       }
       if(variant===3) block(-.19*w,.94,.18*d,w*.34,1.22,d*.39,0xc3a58a);
       if(variant===4) block(.35*w,.61,.18*d,w*.16,.58,d*.42,0xd7b89a);
+      // A few of the terraces directly below the hotel are occupied, rather
+      // than all showing bare roofs. Open cedar shade frames on the visitor
+      // side, low benches and folded linen awnings; no new light or texture.
+      if(Math.hypot(x,z)<29 && (variant===0||variant===1)){
+        const px=-w*.22,pz=d*.20,sx=w*.32,sz=d*.29;
+        for(const a of [-1,1])for(const b of [-1,1])
+          block(px+a*sx*.5,1.25,pz+b*sz*.5,.12,1.86,.12,0x76513a,rock);
+        for(const b of [-1,1])block(px,2.18,pz+b*sz*.5,sx+.23,.16,.15,0x805a42,rock);
+        for(let l=0;l<5;l++)block(px+(l-2)*sx*.25,2.28,pz,.085,.12,sz+.24,0x805a42,rock);
+        if(variant===1)block(px+.09,2.39,pz,sx*.77,.075,sz+.21,0xc0ad8e,rock);
+        block(px,.58,pz-.26*sz,sx*.79,.42,.49,0xb38b65);
+        block(px,.83,pz-.26*sz,sx*.81,.095,.53,0xab724f,rock);
+      }
     }
     const rows=near?Math.max(1,Math.floor(h/3)):2,cols=near?Math.max(2,Math.floor(w/2.5)):3;
     for(let k=0;k<rows;k++)for(let i=0;i<cols;i++){
@@ -179,11 +224,11 @@ function gvValley() {
       const ww=.72+.105*((variant+i+2*k)%4), hh=1.16+.13*((variant+k)%3);
       const c=new THREE.Color(R(),R(),R());
       if(!near && (variant+i+k)%5===0)continue;
-      if(near&&Math.hypot(x,z)<44)block(px,py,d/2+.011,ww+.24,hh+.36,.097,0x8c6b53);
+      if(near&&Math.hypot(x,z)<44)block(px,py,d/2+.011,ww+.24,hh+.36,.097,0x8c6b53,rock);
       const a=mtx(x+px*co+(d/2+.077)*si,y+py,z-px*si+(d/2+.077)*co,0,theta);
       const opening=near&&(variant+i+k)%3===0?archWindow.clone().scale(ww,hh,1):planeM(ww,hh);
       B.add(opening,lights,a,{color:c});
-      if(near&&Math.hypot(x,z)<44){block(px,py,d/2+.095,.065,hh,.038,0x604735);block(px,py-hh*.5-.11,d/2+.124,ww+.34,.109,.211,0xe6b582);}
+      if(near&&Math.hypot(x,z)<44){block(px,py,d/2+.095,.065,hh,.038,0x604735,rock);block(px,py-hh*.5-.11,d/2+.124,ww+.34,.109,.211,0xe6b582);}
     }
   }
   for(const [x,z,w,d,h,a] of [[-4,-15.91,8.3,6.54,8.1,.16],[4.5,-17.5,7.53,7.76,7.06,-.14],

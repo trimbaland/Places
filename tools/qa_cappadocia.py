@@ -15,6 +15,7 @@ JS = r"""() => {
   check(GV.flight.length === 70, 'expected exactly 70 flights, got ' + GV.flight.length);
   check(LOC.seats().length === 4, 'four seats missing');
   check(BAKE.meshes.length === 29, 'expected 29 baked receivers: ' + BAKE.status);
+  check(GV.lavenderDepthFix === 17, 'expected exactly 17 corrected west lavender stems');
   const olives=scene.getObjectByName('gvOliveFill:kitLeafV');
   check(olives && olives.geometry.index.count/3===2160 && !olives.userData.bkSrc,
     'olive infill must remain a small separate non-baked batch');
