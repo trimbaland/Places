@@ -146,3 +146,31 @@ for(const [mat,p,threshold] of [['gvTeal',[4.64,.04,-4.62,5],.0044],['gvStone',[
   console.log('PASS: targeted '+mat+' near-depth groups; minimum separation '+Math.min(...groups.map(g=>g.sep))*1000+' mm');
 }
 `,gctx);
+
+// Confirm the narrowly scoped lavender correction actually separates overlapping
+// source triangles without changing their topology or moving remote foliage.
+vm.runInContext(`
+const A=new THREE.PlaneGeometry(.03,.03), B=new THREE.PlaneGeometry(.03,.03), C=new THREE.PlaneGeometry(.03,.03);
+B.translate(0,0,.0028); C.translate(0,0,1);
+const save=Array.from(B.attributes.position.array), remote=Array.from(C.attributes.position.array), indices=Array.from(B.index.array);
+assert.equal(gvLavenderDepth([A,B,C],new THREE.Vector3(0,0,0)),1);
+assert.deepEqual(Array.from(B.index.array),indices);
+assert.deepEqual(Array.from(C.attributes.position.array),remote);
+assert(B.attributes.position.array.every((v,i)=>Math.abs(v-save[i])<=.001251));
+assert(B.attributes.position.getZ(0)>.004);
+assert.equal(gvLavenderDepth([A,B,C],new THREE.Vector3(0,0,0)),0);
+console.log('PASS: lavender local depth correction, 1.25 mm cap, unchanged topology and remote pieces');
+`,gctx);
+
+// Shared material construction must preserve textures when present and
+// create intentionally untextured defaults with null rather than undefined.
+const render=read('src/03_render.js'), start=render.indexOf('function makeMaterials()'),
+  end=render.indexOf('\n}',start)+2;
+const mapCtx=vm.createContext({THREE,assert,console,TEX:{foliage:new THREE.Texture(),labels:new THREE.Texture()},GLSL_NOISE:'',
+  installGrade(){},texMat(){},col:hex=>new THREE.Color(hex),
+  stdMat(name,opts){if('map' in opts){assert.notEqual(opts.map,undefined,name);
+    if(name==='foliage'||name==='leafVC')assert.equal(opts.map,mapCtx.TEX.foliage);}},
+});
+// The shared material factory returns nothing and calls stdMat/texMat only.
+vm.runInContext(render.slice(start,end)+'\nmakeMaterials();',mapCtx);
+console.log('PASS: optional shared map defaults, existing foliage texture preserved');
