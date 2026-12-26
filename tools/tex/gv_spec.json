@@ -1,0 +1,77 @@
+{
+  "out": "src/260_gv_tex_data.js",
+  "var": "GV_TEXP",
+  "title": "260 GÖREME • reused project textures, tools/tex/gv_spec.json",
+  "sheets": [],
+  "tiles": {},
+  "copy": {
+    "kilim": [
+      "src/81_gr_tex_data.js",
+      "kilim"
+    ],
+    "sabra": [
+      "src/81_gr_tex_data.js",
+      "sabra"
+    ],
+    "rabat": [
+      "src/81_gr_tex_data.js",
+      "rabat"
+    ],
+    "cedar": [
+      "src/81_gr_tex_data.js",
+      "cedar"
+    ],
+    "damask": [
+      "src/81_gr_tex_data.js",
+      "damask"
+    ],
+    "silkG": [
+      "src/81_gr_tex_data.js",
+      "silkG"
+    ],
+    "tray": [
+      "src/81_gr_tex_data.js",
+      "tray"
+    ],
+    "olive": [
+      "src/81_gr_tex_data.js",
+      "olive"
+    ],
+    "tadel": [
+      "src/81_gr_tex_data.js",
+      "tadel"
+    ],
+    "zellige": [
+      "src/81_gr_tex_data.js",
+      "zellige"
+    ],
+    "limestone": [
+      "src/61_st_tex_data.js",
+      "limestone"
+    ],
+    "trav": [
+      "src/196_mg_tex_data.js",
+      "trav"
+    ],
+    "wicker": [
+      "src/196_mg_tex_data.js",
+      "wicker"
+    ],
+    "cypress": [
+      "src/196_mg_tex_data.js",
+      "cypress"
+    ],
+    "limeS": [
+      "src/60_country_tex2_data.js",
+      "limeS"
+    ],
+    "embers": [
+      "src/45_country_tex_data.js",
+      "embers"
+    ],
+    "charlog": [
+      "src/45_country_tex_data.js",
+      "charlog"
+    ]
+  }
+}

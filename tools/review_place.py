@@ -12,6 +12,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 place = sys.argv[1]; OUT = next((a for a in sys.argv[2:] if not a.startswith('--')), 'review'); os.makedirs(OUT, exist_ok=True)
 W = int(os.environ.get('W', 640)); H = int(os.environ.get('H', 480))
 TIMES = [('afternoon', {'rel': -180}), ('sunset', {'rel': 0}), ('night', {'rel': 120})]
+# Cappadocia's defining moment is sunrise, not sunset.
+if place == 'cappadocia':
+    TIMES.insert(0, ('sunrise', {'hour': 6.075}))
 JS = r"""([spot, t, weather, dir]) => {
   const s = SPOTS.find(q => q.id === spot); const v = Object.assign({}, t); if (weather) v.weather = weather;
   QUALITY.level = 'high'; applyQuality(); __qa.view(Object.assign({ spot }, v)); __qa.render(3);
@@ -46,5 +49,32 @@ with sync_playwright() as p:
 open(f'{OUT}/{place}_errors.txt', 'w').write('\n'.join(errs) or 'none')
 print('errors', errs[:6], flush=True)
 if '--no-budget' not in sys.argv:
-    r = subprocess.run([sys.executable, ROOT + '/tools/budget.py', place], capture_output=True, text=True, env=dict(os.environ, N='3'))
+    r = subprocess.run([sys.executable, ROOT + '/tools/budget.py', place], capture_output=True, text=True, env=dict(os.environ, N='3', **({'HOUR':'6.075'} if place == 'cappadocia' else {})))
     open(f'{OUT}/{place}_budget.txt', 'w').write(r.stdout + r.stderr[-2000:]); print(r.stdout)
+
+    if place == 'cappadocia':
+        # Leave conventional review behaviour untouched for every other place.
+        # The dedicated check also captures the overhead hero view.
+        results = []
+        for label, script in [
+            ('flight', ['tools/qa_cappadocia.py', OUT]),
+            ('navigation', ['test.py', 'checks']),
+            ('seats', ['tools/seatprobe.py', place]),
+            ('depth', ['tools/zfight.py', place]),
+            ('swap', ['tools/swaptest.py', place, 'santorini,cappadocia', 'gv-review-']),
+        ]:
+            q = subprocess.run([sys.executable] + script, cwd=ROOT, capture_output=True, text=True,
+                               env=dict(os.environ, PLACE=place))
+            name = f'{OUT}/{place}_{label}.txt'
+            open(name, 'w').write(q.stdout + q.stderr)
+            print(label, q.returncode, q.stdout[-2500:], q.stderr[-1000:], flush=True)
+            failed = bool(q.returncode)
+            if label == 'depth':
+                failed |= 'COPLANAR' in q.stdout or 'fights@16bit' in q.stdout
+            if label == 'swap':
+                failed |= 'all errors []' not in q.stdout or q.stdout.count('"ok": true') != 2
+            results.append((label, int(failed)))
+        # Keep artifact upload enabled even on failure; don't mistake a failed
+        # budget, shader error, or regression check for a passing review.
+        if r.returncode or 'PASS  (worst' not in r.stdout or errs or any(code for _, code in results):
+            sys.exit(1)

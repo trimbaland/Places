@@ -72,5 +72,10 @@
   "nosplit": "vyBrass$|vyGoldL|vyIronC|kitLeafV|kitFlowerV|vyKnob",
   "clear": 0.07,
   "skip": "sky|water|glass|halo|bulb|glow|glint|vyd_|vy_|vytw"
+ },
+ "cappadocia": {
+   "not": "gvGlow|gvCoals|gvGlass|gvTea$|gvValley|gvFood|gvSky",
+   "nosplit": "gvBrass|gvCopper|kitLeafV|kitFlowerV|gvCream",
+   "clear": 0.17
  }
 }
