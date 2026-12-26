@@ -88,7 +88,7 @@ defineLoc({
     ['Mixing the stone colours', 7, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); genRattan(); makeMaterials(); gvMats(); physSkyInit(); }],
     ['Carving the suite', 10, () => { gvShell(); gvSuite(); }],
     ['Setting the breakfast tray', 8, () => { gvTerrace(); gvBreakfast(); gvPool(); gvSaucers(); }],
-    ['Building the valley', 10, () => gvValley()],
+    ['Building the valley', 10, () => { gvValley(); gvOliveFill(); }],
     ['Inflating the balloons', 7, () => gvFleet()]],
   afterMerge: () => { gvDrawOrder(); GV.ready=true; SCENV.ok=true; SCENV.key=''; }, update: dt => gvUpdate(dt), envPost: (el,sd,dt) => gvLight(el,sd,dt),
   plights: [['gvTea', 3.5, 1, .95, 0xffab5b], ['gvBath', 4.1, 1, .87, 0xffad6a], ['gvCentre', 6.7, 0, 1.45, 0xffbc76], ['gvSide', 4.5, 3, .48, 0xffb36b]],
@@ -107,10 +107,10 @@ defineLoc({
 
 // Basin skylight and atmospheric extinction adapted from the Rome sky, with pink over the rock, indigo above.
 const GV_LOOK = [
-  { el: 32, Kn: 0.3, Ti: 0, ex: 0.88, am: 1.0, Gc: 2.4, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.03, 1.0, 0.96], lift: [0.006, 0.006, 0.005], gam: [1, 1, 1], sat: 1.10, con: 1.05, k: 0.45, A: '#e4e8e6', B: '#cfdbe6', C: '#a4c8ee', D: '#6098de' },
-  { el: 15, Kn: 0.3, Ti: 0.03, ex: 0.94, am: 1.05, Gc: 3.2, Bw: 0.10, Zr: 0.5, Up: 0.1, gain: [1.05, 1.0, 0.94], lift: [0.008, 0.007, 0.006], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.6, A: '#f6dcae', B: '#dcd6d2', C: '#b8cce4', D: '#6ea2dc' },
-  { el: 7, Kn: 0.32, Ti: 0.04, ex: 1.02, am: 1.15, Gc: 4.2, Bw: 0.12, Zr: 0.54, Up: 0.05, gain: [1.07, 1.0, 0.92], lift: [0.011, 0.008, 0.008], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.88, A: '#f8c482', B: '#f0cdb2', C: '#aecbec', D: '#5f9ce4' },
-  { el: 3.2, Kn: 0.33, Ti: 0.06, ex: 1.08, am: 1.3, Gc: 4.0, Bw: 0.13, Zr: 0.58, Up: 0.05, gain: [1.05, 1.0, 0.94], lift: [0.013, 0.009, 0.013], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.9, A: '#ffab62', B: '#f6ac9c', C: '#e5acbb', D: '#7390c7' },
+  { el: 32, Kn: 0.3, Ti: 0, ex: 0.88, am: 1.0, Gc: 2.4, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.03, 1.0, 0.96], lift: [0.006, 0.006, 0.005], gam: [1, 1, 1], sat: 1.05, con: 1.05, k: 0.45, A: '#e4e8e6', B: '#cfdbe6', C: '#a4c8ee', D: '#6098de' },
+  { el: 15, Kn: 0.3, Ti: 0.03, ex: 0.94, am: 1.05, Gc: 3.2, Bw: 0.10, Zr: 0.5, Up: 0.1, gain: [1.05, 1.0, 0.94], lift: [0.008, 0.007, 0.006], gam: [1, 1, 1], sat: 1.06, con: 1.05, k: 0.6, A: '#f6dcae', B: '#dcd6d2', C: '#b8cce4', D: '#6ea2dc' },
+  { el: 7, Kn: 0.32, Ti: 0.04, ex: 1.02, am: 1.15, Gc: 4.2, Bw: 0.12, Zr: 0.54, Up: 0.05, gain: [1.07, 1.0, 0.92], lift: [0.011, 0.008, 0.008], gam: [1, 1, 1], sat: 1.06, con: 1.05, k: 0.88, A: '#f8c482', B: '#f0cdb2', C: '#aecbec', D: '#5f9ce4' },
+  { el: 3.2, Kn: 0.33, Ti: 0.06, ex: 1.08, am: 1.3, Gc: 4.0, Bw: 0.13, Zr: 0.58, Up: 0.05, gain: [1.05, 1.0, 0.94], lift: [0.013, 0.009, 0.013], gam: [1, 1, 1], sat: 1.06, con: 1.05, k: 0.9, A: '#ffab62', B: '#f6ac9c', C: '#e5acbb', D: '#7390c7' },
   { el: 0, Kn: 0.38, Ti: 0.07, ex: 1.24, am: 1.5, Gc: 3.2, Bw: 0.14, Zr: 0.58, Up: 0.08, gain: [1.04, 0.99, 0.96], lift: [0.010, 0.009, 0.015], gam: [1, 1, 1], sat: 1.04, con: 1.05, k: 0.95, A: '#ffb36b', B: '#dd8b96', C: '#cf98aa', D: '#697fbd' },
   { el: -4, Kn: 0.34, Ti: 0.05, ex: 1.2, am: 1.7, Gc: 2.0, Bw: 0.09, Zr: 0.47, Up: 0.05, gain: [1.02, 0.99, 1.0], lift: [0.011, 0.010, 0.019], gam: [1, 1, 1], sat: 1.04, con: 1.05, k: 0.95, A: '#f08c50', B: '#a48c8c', C: '#7c93b2', D: '#3f6eac' },
   { el: -8, Kn: 0.32, Ti: 0.02, ex: 1.16, am: 1.8, Gc: 1.2, Bw: 0.06, Zr: 0.40, Up: 0.1, gain: [1.03, 0.98, 1.01], lift: [0.006, 0.010, 0.017], gam: [1, 1, 1], sat: 1.04, con: 1.06, k: 0.94, A: '#c87a48', B: '#46597c', C: '#2d5a8a', D: '#16467c' },
@@ -142,12 +142,12 @@ function gvLight(el, sd, dt) {
   }
   for(const p of PLIGHTS) {
     const on=p.grp===0?sw.string:p.grp===3?sw.barlamps:sw.lanterns;
-    const k=p.grp===0?.36+.64*lamps:p.grp===3?.16+.84*lamps:lamps;
+    const k=p.grp===0?.36+.64*lamps:p.grp===3?.10+.55*lamps:lamps;
     p.L.intensity=on?k*p.mult*(p.grp===1?.96+.04*Math.sin(ENV.time*7):1):0;
   }
   M.gvGlow0.emissiveIntensity=sw.string?(.26+1.9*lamps):0;
   M.gvGlow1.emissiveIntensity=sw.lanterns?lamps*1.16:0;
-  M.gvGlow3.emissiveIntensity=sw.barlamps?.09+lamps*.9:0;
+  M.gvGlow3.emissiveIntensity=sw.barlamps?.07+lamps*.65:0;
   if(GV.fold) { GV.fold.position.z=4.727-.42*td; GV.fold.scale.z=.78+.62*td; }
   if(GV.water) GV.water.material.uniforms.uLamp.value=sw.lanterns?lamps:0;
   GV.fade=sstep(7,-3.6,el);

@@ -15,6 +15,9 @@ JS = r"""() => {
   check(GV.flight.length === 70, 'expected exactly 70 flights, got ' + GV.flight.length);
   check(LOC.seats().length === 4, 'four seats missing');
   check(BAKE.meshes.length === 29, 'expected 29 baked receivers: ' + BAKE.status);
+  const olives=scene.getObjectByName('gvOliveFill:kitLeafV');
+  check(olives && olives.geometry.index.count/3===2160 && !olives.userData.bkSrc,
+    'olive infill must remain a small separate non-baked batch');
   check(LOC.duskRange[0] < LOC.startHour && LOC.startHour < LOC.duskRange[1], 'invalid sunrise range');
   const nav = __qa.checks();
   for (const [k,v] of Object.entries(nav)) check(v.length === 0, k + ': ' + v.join('; '));

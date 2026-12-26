@@ -23,10 +23,10 @@ function gvValley() {
       vec3 fill=mix(vec3(.64,.74,.87),vec3(.39,.32,.41),uDusk);
       fill=mix(fill,vec3(.072,.099,.192),uNight);
       vec3 sun=mix(vec3(1.09,1.,.88),vec3(1.05,.48,.21),uWarm);
-      vec3 c=color*(hemi*fill+sun*(l+.07*rim)*(1.-uDusk));
-      c+=color*vec3(.62,.24,.14)*uWarm*(.09+.58*rim);
+      vec3 c=color*(hemi*fill+sun*(l+.04*rim)*(1.-uDusk));
+      c+=color*vec3(.62,.24,.14)*uWarm*(.07+.35*rim);
       float sunward=clamp(dot(normalize(p.xz),normalize(uSunDir.xz)),0.,1.);
-      vec3 fog=mix(vec3(.6,.722,.88),vec3(1.06,.53,.34),uWarm*sunward);
+      vec3 fog=mix(vec3(.6,.722,.88),vec3(.94,.59,.43),uWarm*sunward);
       fog=mix(fog,vec3(.48,.314,.4),uDusk);
       fog=mix(fog,vec3(.019,.032,.069),uNight);
       float depth=1.-exp(-away*.00111*uMist);
@@ -40,7 +40,7 @@ function gvValley() {
     void main(){
       vec3 grain=texture2D(uErosion,vRock).rgb;
       float textureK=clamp(dot(grain,vec3(.32,.44,.24)),0.,1.);
-      gl_FragColor=vec4(vColour*(.53+.68*textureK),1.);
+      gl_FragColor=vec4(vColour*(.66+.50*textureK),1.);
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }`});
@@ -48,8 +48,8 @@ function gvValley() {
     vertexShader:`varying vec3 vC;uniform float uDusk;uniform float uNight;
       void main(){
         float time=smoothstep(color.x*.69,color.x*.69+.29,uDusk);
-        float b=time*(1.-uNight*color.z*.62);
-        vC=mix(vec3(.048,.033,.031)*(1.-uDusk*.94),vec3(1.,.21+.34*color.y,.064+.14*color.y)*(1.26+color.y*1.14),b);
+        float b=time*(1.-uNight*color.z*.78);
+        vC=mix(vec3(.048,.033,.031)*(1.-uDusk*.94),vec3(1.,.31+.25*color.y,.12+.12*color.y)*(.63+color.y*.78),b);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`varying vec3 vC; void main(){
@@ -73,17 +73,26 @@ function gvValley() {
   const ground=(x,z)=>{
     const d=Math.hypot(x,z);
     const gap=sstep(.43,.11,Math.abs(x/d-.135))*sstep(.22,.74,-z/d);
-    return -14.4-5.8*sstep(19,95,d)+sstep(26,230,d)*(15*Math.sin(.024*x-.007*z)+9*Math.sin(x*.049+.036*z))
+    const basin=-14.4-5.8*sstep(19,95,d)+sstep(26,230,d)*(15*Math.sin(.024*x-.007*z)+9*Math.sin(x*.049+.036*z))
       +sstep(155,480,d)*(28+13*Math.cos(x*.023+z*.029)+15*Math.sin(x*.043-z*.021))
       +sstep(440,810,d)*(31+26*Math.cos(x*.008)+17*Math.cos(z*.035-.016*x))
       +sstep(1050,1570,d)*(65+31*Math.sin(x*.006+z*.003))
       -sstep(69,240,d)*(9+.057*d)*(.38+gap*.96)
       +Math.max(0,z-8)*.48*sstep(35,12,d);
+    // The old outer ring sometimes fell below the valley floor, exposing a
+    // straight blue sky edge behind the hills. Blend into continuous distant
+    // plateaux, with broad ridges rather than undersampled high-frequency hills.
+    const a=Math.atan2(x,-z), high=88+30*Math.sin(3*a+.9)+19*Math.cos(5*a-.2)+9*Math.sin(8*a+1.4)
+      +22*Math.sin(d*.0032+2*a)*sstep(650,1200,d)+.022*Math.max(0,d-900);
+    // Leave the opening towards first light low, rather than building a wall
+    // across the sunrise. Even there the far rim stays above eye level.
+    const far=lerp(high,14+12*Math.cos(3*a)+.005*Math.max(0,d-900),sstep(.62,.10,Math.abs(a-.135)));
+    return lerp(basin,far,sstep(640,1250,d));
   };
   const n=196,K=41,g=new THREE.BufferGeometry(),verts=[],idx=[],colours=[];
   for(let j=0;j<K;j++)for(let i=0;i<n;i++){
     const d=4*Math.pow(560,j/(K-1)),a=i*TAU/n,x=Math.sin(a)*d,z=-Math.cos(a)*d;
-    const h=ground(x,z)+sstep(25,130,d)*R()*5.4;
+    const h=ground(x,z)+sstep(25,130,d)*R()*3.1*(1-.8*sstep(350,1100,d));
     verts.push(x,h,z);
     const k=R(),c=col(k<.18?0x8e8360:k<.49?0xc19478:0xc9a983);
     colours.push(c.r,c.g,c.b);
@@ -101,11 +110,16 @@ function gvValley() {
     const base=col(tint<.3?0xcd9775:tint<.54?0xf0cb98:0xdeae8a);
     for(let j=0;j<rings.length;j++){
       const [v,s]=rings[j];
+      // Each chimney has a different erosion profile: some are broad shoulders,
+      // some needle-like, and others have asymmetric capstone overhangs.
+      const shoulder=Math.sin(PI*v)*(Math.sin(seed)*.20+Math.cos(seed*2.7)*.09);
+      const waist=1+shoulder-(cap?.09:0)*Math.sin(PI*v*2);
       for(let i=0;i<count;i++){
         const a=i/count*TAU, flutes=.12*Math.sin(a*4+seed+v)+.09*Math.sin(a*7-seed)+.06*Math.sin(a*2+seed);
-        const ir=1+flutes*(1-v*.67)+(R()-.5)*.048;
-        p.push(r*(Math.sin(a)*s*ir+v*lean),h*(v+s*.057*Math.sin(a*2+seed)),r*(Math.cos(a)*ir*s*thin+.09*v));
-        const f=(.58+v*.52+flutes*1.35)*(cap&&j>=5?.59:1)*(1+R()*.17);
+        const ir=waist+flutes*(1-v*.43)+(R()-.5)*.048;
+        p.push(r*(Math.sin(a)*s*ir+v*lean+v*v*.14*Math.cos(seed)),h*(v+s*.078*Math.sin(a*2+seed)),r*(Math.cos(a)*ir*s*thin+.09*v+v*v*.16*Math.sin(seed)));
+        const sediment=.94+.065*Math.sin(v*24+seed)+.035*Math.sin(v*51+seed);
+        const f=(.66+v*.4+flutes*1.2)*sediment*(cap&&j>=5?.69:1)*(1+R()*.12);
         cs.push(base.r*f,base.g*f,base.b*f);
         if(j){const b=j*count+i,e=j*count+(i+1)%count;ix.push(b-count,e-count,b,e-count,e,b);}
       }
@@ -125,16 +139,20 @@ function gvValley() {
   }
   // Eaves, roof terraces, lit attic rooms and chimneys. Keep the foreground
   // elevations in 3-D and cut the distant blocks back to just their rooflines.
-  const palette=[0xffe1ae,0xe5bd8d,0xbb865f,0xf2cf9d,0xc3a17e,0xd39374];
+  const palette=[0xe9d2b1,0xd5b994,0xb99273,0xe8cda7,0xbfa88b,0xc49b83];
+  // Reusable low-triangle openings: real rounded heads in the foreground;
+  // distant windows stay as quads. No extra material or draw batch.
+  const archWindow=(()=>{const q=new THREE.Shape(); q.moveTo(-.5,-.5);q.lineTo(.5,-.5);
+    for(let i=0;i<=8;i++){const a=i*PI/8;q.lineTo(.5*Math.cos(a),.12+.38*Math.sin(a));}q.lineTo(-.5,-.5);return new THREE.ShapeGeometry(q);})();
   function house(x,z,w,d,h,theta,near) {
     B=sector(x,z);
     const y=ground(x,z)+h, co=Math.cos(theta),si=Math.sin(theta);
     function block(dx,dy,dz,sx,sy,sz,c,m){
       add(boxG(sx,sy,sz),x+dx*co+dz*si,y+dy,z-dx*si+dz*co,c,theta,m);
     }
-    const C=palette[Math.floor(R()*palette.length)];
+    const C=palette[Math.floor(R()*palette.length)], variant=Math.abs(Math.floor(x*19+z*13))%5;
     block(0,-h/2-1.42,0,w,h+2.84,d,C);
-    block(0,.162,0,w+.36,.317,d+.36,R()<.37?0xa64c32:0xf2ce9b);
+    block(0,.162,0,w+.36,.317,d+.36,R()<.37?0xa77b60:0xd9bf9f);
     if(near||R()<.32)block(w*.17,1.04,-d*.143,w*.44,1.54,d*.546,0xdcb992);
     if(near){
       block(w*.17,1.866,-d*.143,w*.487,.167,d*.593,0xd29f79);
@@ -143,25 +161,29 @@ function gvValley() {
       block(0,.621,d/2-.133,w,.62,.22,C);
       // Nearby roof terraces have raised coping and side parapets. Vary their
       // detail by site position rather than perturbing the seeded village.
-      const variant=Math.abs(Math.floor(x*19+z*13))%3;
       block(0,.98,d/2-.133,w+.07,.105,.28,0xf1d1ac);
-      if(variant!==0){
+      if(variant%3!==0){
         block(-w/2+.12,.63,0,.24,.63,d-.39,C);
         block(-w/2+.12,.99,0,.3,.1,d-.39,0xeccbab);
       }
-      if(variant===2){
+      if(variant%3===2){
         block(.33*w,.59,-d/2+.13,w*.29,.55,.24,C);
         block(.33*w,.92,-d/2+.13,w*.3,.1,.29,0xe4c39c);
       }
+      if(variant===3) block(-.19*w,.94,.18*d,w*.34,1.22,d*.39,0xc3a58a);
+      if(variant===4) block(.35*w,.61,.18*d,w*.16,.58,d*.42,0xd7b89a);
     }
     const rows=near?Math.max(1,Math.floor(h/3)):2,cols=near?Math.max(2,Math.floor(w/2.5)):3;
     for(let k=0;k<rows;k++)for(let i=0;i<cols;i++){
-      const px=((i+.5)/cols-.5)*w,py=-1.482-3*k;
-      if(near&&Math.hypot(x,z)<44)block(px,py,d/2+.011,1.245,1.826,.097,0x77533c);
+      const px=((i+.5)/cols-.5)*w+Math.sin(variant+i*2.3)*.10,py=-1.482-3*k+(variant===2?.22:0);
+      const ww=.72+.105*((variant+i+2*k)%4), hh=1.16+.13*((variant+k)%3);
       const c=new THREE.Color(R(),R(),R());
+      if(!near && (variant+i+k)%5===0)continue;
+      if(near&&Math.hypot(x,z)<44)block(px,py,d/2+.011,ww+.24,hh+.36,.097,0x8c6b53);
       const a=mtx(x+px*co+(d/2+.077)*si,y+py,z-px*si+(d/2+.077)*co,0,theta);
-      B.add(planeM(.926,1.424),lights,a,{color:c});
-      if(near&&Math.hypot(x,z)<44){block(px,py,d/2+.095,.074,1.53,.038,0x604735);block(px,py-.865,d/2+.124,1.375,.109,.211,0xe6b582);}
+      const opening=near&&(variant+i+k)%3===0?archWindow.clone().scale(ww,hh,1):planeM(ww,hh);
+      B.add(opening,lights,a,{color:c});
+      if(near&&Math.hypot(x,z)<44){block(px,py,d/2+.095,.065,hh,.038,0x604735);block(px,py-hh*.5-.11,d/2+.124,ww+.34,.109,.211,0xe6b582);}
     }
   }
   for(const [x,z,w,d,h,a] of [[-4,-15.91,8.3,6.54,8.1,.16],[4.5,-17.5,7.53,7.76,7.06,-.14],

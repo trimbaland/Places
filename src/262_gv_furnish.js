@@ -14,7 +14,7 @@ function gvFanus(x,y,z,s,grp,key) {
   }
   gvRing('Brass',x,y+s*.51,z,.039*s,.006*s,0,.24);
   if(key)PL[key]=[x,y+.28*s,z];
-  halo(x,y+s*.21,z,.54*s,[1,.65,.3],grp); pool(x,z,1.52*s,.58,grp===0?0:1);
+  halo(x,y+s*.21,z,.54*s,[1,.65,.3],grp); pool(x,z,1.52*s,grp===3?.24:.42,grp===0?0:1);
   hitBox('Lantern',x,y+.24*s,z,s*.3,s*.54,s*.3,grp===0?'string':grp===1?'lanterns':'barlamps');
 }
 function gvPlant(x,y,z,r,h,kind){
@@ -210,6 +210,8 @@ function gvSuite(){
       gvBall('Brass',s*1.737,dy,5.171,.029,.028,.029);
     }
     kitLamp(SB,s*1.754,.731,5.589,s<0?'gvLampL':'gvLampR',3,1.17,{base:MATS.gvBlue,shade:MATS.gvGlow3,trim:MATS.gvBrass});
+    // The kit lamp's decorative pool was overpowering the daylight bounce.
+    POOLS[POOLS.length-1].str*=.52;
     colRect(s*1.737,5.548,.39,.353,0,'bedside');
   }
   PL.gvSide=[0,1.53,5.21];
@@ -259,7 +261,8 @@ function gvPool(){
   const x=3.28,z=-3.21;
   gvBox('Teal',x,.067,z,2.878,.093,3.266);
   for(const s of [-1,1]){
-    gvBox('Teal',x+1.328*s,.278,z,.192,.511,3.199);
+    // Wall bottoms are 4 mm above the base underside (previously 2 mm).
+    gvBox('Teal',x+1.328*s,.279,z,.192,.509,3.199);
     gvBox('Stone',x+1.328*s,.556,z,.247,.067,3.28);
     gvBox('Teal',x,.276,z+s*1.507,2.479,.502,.207);
     gvBox('Stone',x,.554,z+s*1.507,2.392,.063,.261);
@@ -283,10 +286,10 @@ function gvPool(){
         vec3 N=normalize(vec3(n.x,1.,n.y)),V=normalize(cameraPosition-vWorld);
         vec3 R=reflect(-V,N);float fres=.12+.8*pow(1.-clamp(dot(N,V),0.,1.),4.);
         vec3 sky=mix(vec3(.64,.39,.29),vec3(.39,.66,.92),clamp(R.y,0.,1.))*(.056+uAmbCol);
-        float glint=pow(max(0.,dot(R,uSunDir)),186.);
+        float glint=pow(max(0.,dot(R,uSunDir)),92.);
         float l=pow(max(0.,dot(R,normalize(vec3(2.022,.84,-4.718)-vWorld))),65.);
-        vec3 c=sky*fres+glint*uSunCol*.95+uLamp*l*vec3(2.1,1.,.26);
-        c+=vec3(.009,.186,.223)*(.22+uAmbCol.g+.184*sin(26.*(uv.x+n.y))*sin(21.*(uv.y+n.x)));
+        vec3 c=sky*fres+glint*uSunCol*.68+uLamp*l*vec3(1.35,.76,.32);
+        c+=vec3(.027,.126,.153)*(.25+uAmbCol.g+.075*sin(20.*(uv.x+n.y))*sin(17.*(uv.y+n.x)));
         gl_FragColor=vec4(c,.64+.34*fres);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
@@ -303,4 +306,22 @@ function gvSaucers(){
     const dish=kitLathe([[0,0],[.094,0],[.122,.023],[.124,.033],[.114,.033],[.102,.0155],[0,.0155]],20,.78,.033);
     gvAdd(dish,'Food',x,.5925,.028,0,0,0,{color:col(0x9b4726)});
   }
+}
+
+// Add the inner silvery olive foliage as a separate, cheap 3-D batch. The
+// existing crown, trunks and baked receiver topology stay exactly as supplied.
+// Leaf locations lie inside the existing crown, so paths/colliders do not move.
+function gvOliveFill(){
+  const B=new Builder(), R=mulberry32(7713), mat=MATS.kitLeafV;
+  for(const [x,z,r,potH] of [[-4.56,-.66,.35,.57],[4.09,2.783,.304,.479]]){
+    const cr=r*2.36,y=potH*.9*.87,cy=y+r*5.5-cr*.95;
+    for(let i=0;i<135;i++){
+      const a=i*2.399963, v=(i+.5)/135, t=2*v-1, h=Math.sqrt(1-t*t), rr=cr*(.34+.42*Math.cbrt(R()));
+      const q=[x+Math.cos(a)*h*rr,cy+t*rr*.7,z+Math.sin(a)*h*rr];
+      const d=[Math.cos(a)+.35*Math.sin(i),.25+t*.75,Math.sin(a)+.34*Math.cos(i)];
+      const m=kitHeadM(q,d,.064+R()*.017,R()*TAU).multiply(new THREE.Matrix4().makeScale(.55,1,1));
+      B.add(kitColG(kitLeafG(2),m,[.23,.29,.17],[.48,.56,.40],0),mat);
+    }
+  }
+  for(const o of B.build(scene,'gvOliveFill')){o.castShadow=false;o.userData.bakeMe=false;}
 }

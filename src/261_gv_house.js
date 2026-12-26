@@ -18,7 +18,7 @@ function gvMats(){
   T('Pave','limestone',1.13,0xffe4c9); T('Ivory','tadel',2.2,0xffead5);
   T('Vault','limestone',3.31,0xffe8cb,{cast:false});
   T('Carving','cedar',.88,0xc79977); T('Wood','mahog',1.04,0xe7be96);
-  T('Cedar','wicker',.7,0xddb189); T('Teal','zellige',.72,0x68c6cd);
+  T('Cedar','wicker',.7,0xddb189); T('Teal','zellige',.57,0x8fbec0,{roughness:.65});
   T('Brass','brass',.38,0xffd294,{metalness:.58,roughness:.48,envMapIntensity:.67});
   T('Copper','brass',.67,0xffb392,{metalness:.36,roughness:.51,envMapIntensity:.71,side:THREE.DoubleSide});
   T('Tray','tray',.8,0xffe7b5,{metalness:.36,roughness:.54});
@@ -30,7 +30,7 @@ function gvMats(){
   F('Joint',0x88674b,.92); F('Iron',0x37292a,.55,{metalness:.45});
   F('Dish',0xfffae7,.23); F('Blue',0x125566,.28); F('WineGlaze',0x8d3522,.31);
   F('Pot',0xb66541,.91); F('Flour',0xf3cb8c,.92); F('Food',0xffffff,.72,{vertexColors:true});
-  F('Honey',0xd57209,.26); F('Tea',0x8b2a08,.19,{emissive:0xa93200,emissiveIntensity:.3});
+  F('Honey',0xd57209,.26); F('Tea',0x682b14,.25,{emissive:0x9a3b13,emissiveIntensity:.10});
   F('Glass',0xffe6ba,.08,{metalness:.2,transparent:true,opacity:.26,depthWrite:false,envMapIntensity:.82,cast:false});
   for(const key of ['0','1','3']) F('Glow'+key,0xffd7a1,.7,{emissive:0xffb255,cast:false});
   F('Cream',0xffeecb,.77); F('Wax',0xdcae75,.6);
@@ -104,7 +104,9 @@ function gvTrim(cx,cy,r,h,z,t,bottom,mat){
   }
   for(const s of [-1,1]){
     const x=cx+s*(r+.5*t), a=cy-bottom;
-    gvBox(mat,x,cy-a*.5,z+.057,t-.017,a-.012,.116);
+    // Extend the hidden post 2.5 mm into the plinth; its lower face was
+    // only 2.5 mm away from the adjacent stone base. Keep the top intact.
+    gvBox(mat,x,cy-a*.5-.00125,z+.057,t-.017,a-.0095,.116);
     gvBox('Stone',x,cy-.055,z+.041,t+.105,.107,.18);
     gvBox('Stone',x,bottom+.088,z+.037,t+.07,.159,.189);
   }

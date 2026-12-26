@@ -21,6 +21,16 @@ const all = scene.children.slice(), tri = o => o.geometry.index.count / 3;
 const total = all.reduce((n, o) => n + tri(o), 0);
 assert(total > 0 && total < 100000, 'valley triangle budget');
 assert(all.length <= 32, 'valley batch cap');
+// The distant terrain must enclose the visible basin through a full 360°.
+// Check the actual outer vertices rather than the formula that generated them.
+const rim = all.find(o => o.name === 'gvValley0:gvBasin').geometry.attributes.position;
+const heights = [];
+for(let i=0;i<rim.count;i++) if(Math.hypot(rim.getX(i),rim.getZ(i))>2239) heights.push(rim.getY(i));
+assert.equal(heights.length,196,'closed outer terrain ring');
+assert(Math.min(...heights)>8,'outer terrain must not fall through horizon');
+assert(heights[4]<40,'sunrise gap must remain low');
+assert(all.every(o => o.geometry.attributes.position.array.every(Number.isFinite)), 'non-finite valley geometry');
+console.log('PASS: closed 196-vertex terrain rim; lowest', Math.min(...heights).toFixed(1), 'm');
 const camera = new THREE.PerspectiveCamera(90, 1, .1, 6500), f = new THREE.Frustum(), p = new THREE.Matrix4();
 const views = gvSpots().map(s => {
   camera.position.set(s.p[0], s.y === undefined ? 1.6 : s.y, s.p[1]);
