@@ -259,12 +259,13 @@ function gvSuite(){
 }
 function gvPool(){
   const x=3.28,z=-3.21;
-  gvBox('Teal',x,.067,z,2.878,.093,3.266);
+  // Separate the base, side and end underside planes without moving
+  // the exposed top edges (all changed vertices within 2 mm).
+  gvBox('Teal',x,.066,z,2.878,.095,3.266);
   for(const s of [-1,1]){
-    // Wall bottoms are 4 mm above the base underside (previously 2 mm).
-    gvBox('Teal',x+1.328*s,.279,z,.192,.509,3.199);
+    gvBox('Teal',x+1.328*s,.278,z,.192,.511,3.199);
     gvBox('Stone',x+1.328*s,.556,z,.247,.067,3.28);
-    gvBox('Teal',x,.276,z+s*1.507,2.479,.502,.207);
+    gvBox('Teal',x,.277,z+s*1.507,2.479,.500,.207);
     gvBox('Stone',x,.554,z+s*1.507,2.392,.063,.261);
   }
   gvBox('Stone',x,.137,-1.367,1.134,.264,.436);

@@ -133,7 +133,8 @@ function gvShell(){
   for(const x of [-2.96,2.96]){
     wall.holes.push(new THREE.Path([v(x-1,.55),...gvArchTop(x,1.77,1,.92,32),v(x+1,.55)]));
     gvTrim(x,1.77,1,.92,-.095,.169,.55,'Stone');
-    gvBox('Stone',x,.535,.17,2.28,.115,.9);
+    // Shorten sill 2 mm at each end: the inner post side was only 2.5 mm away.
+    gvBox('Stone',x,.535,.17,2.276,.115,.9);
   }
   gvSlab(wall,0,.49,'Tuff'); gvTrim(0,1.99,1.16,1.04,-.123,.207,0,'Stone');
   gvTrim(0,1.99,1.16,1.04,.45,.184,0,'Stone');

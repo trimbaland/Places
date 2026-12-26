@@ -119,3 +119,30 @@ poke('pl:santorini'); assert.deepEqual(swaps,['santorini']);
 pinch('hide'); assert.equal(XUI.open,false); assert(XUI.orb.m.visible);
 console.log('PASS: controller-free panel pinch and poke, weather, seats, overhead time, two-step place switch, hide');
 `, hctx);
+
+// Targeted source-geometry regression for the pool wall and window sill
+// underside/side pairs. Use the actual house/pool builders and zfight scanner,
+// stubbing unrelated props and lights; the real browser still checks ALL faces,
+// including the split baked geometry, furniture and lavender.
+const gMats = new Proxy({}, {get(o,k){return o[k] ?? (o[k]=new THREE.MeshStandardMaterial({name:k}));}});
+const gctx=vm.createContext({THREE,MATS:gMats,scene:new THREE.Scene(),SHU:{},console,assert,window:{__ZN:1000},
+  softUp:g=>g,cover(){},colRect(){},kitSteam(){return {mat:{uniforms:{uL:{value:new THREE.Color()}}}}}});
+const scanner=read('tools/zfight.py').split("JS = r'''\n")[1].split("\n'''\n")[0];
+vm.runInContext(core+'\n'+read('src/04_build_helpers.js')+'\n'+read('src/261_gv_house.js')+'\n'+read('src/262_gv_furnish.js')+'\n'+spots+`
+const SPOTS=gvSpots();
+function poseOf(s){return {pos:new THREE.Vector3(s.p[0],s.y===undefined?1.6:s.y,s.p[1])};}
+gvFanus=()=>{}; gvRound=()=>{}; gvShell(); gvPool();
+const bottom=SB.b.get(MATS.gvTeal).list.slice(0,5).map(g=>{g.computeBoundingBox();return g.boundingBox.min.y;});
+// Base, sides and ends: preserve exposed tops but avoid near-coplanar bottoms.
+assert(Math.abs(bottom[0]-bottom[1])>=.0039);
+assert(Math.abs(bottom[1]-bottom[2])>=.0044);
+assert(Math.abs(bottom[0]-bottom[2])>=.0084);
+assert(Math.abs(bottom[1]-bottom[3])<.00001 && Math.abs(bottom[2]-bottom[4])<.00001);
+SB.build(scene,'static');
+const scan=(${scanner});
+for(const [mat,p,threshold] of [['gvTeal',[4.64,.04,-4.62,5],.0044],['gvStone',[-4.04,.59,.1,1.3],.0044]]){
+  const groups=JSON.parse(scan([.02,p])).groups.filter(g=>g.a.startsWith('static:'+mat+' [')&&g.b.startsWith('static:'+mat+' [')&&g.nrm[1]<-.9&&Math.hypot(g.at[0]-p[0],g.at[1]-p[1],g.at[2]-p[2])<.7);
+  assert(groups.length>0 && groups.every(g=>g.sep>=threshold),mat+' near-depth candidate: '+JSON.stringify(groups));
+  console.log('PASS: targeted '+mat+' near-depth groups; minimum separation '+Math.min(...groups.map(g=>g.sep))*1000+' mm');
+}
+`,gctx);
