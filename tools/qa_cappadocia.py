@@ -44,7 +44,7 @@ JS = r"""() => {
   check(GV.envelopes.every(o=>!o.visible),'night must suppress flights');
   ENV.hour=6.235; gvFly();
   check(GV.envelopes.every(o=>o.visible),'return to overhead must restore fleet');
-  return {fail, flight, navigation:nav, bake:BAKE.status};
+  return {fail, flight, navigation:nav, bake:BAKE.status, lavenderDepthFix:GV.lavenderDepthFix};
 }"""
 with sync_playwright() as p:
     browser=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
