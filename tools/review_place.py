@@ -31,7 +31,11 @@ with sync_playwright() as p:
     pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
     pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
     boot = pg.evaluate('String(window.__qaError || "ok")'); print('boot', boot, flush=True)
-    if boot != 'ok': errs.insert(0, 'BOOT FAILED: ' + boot)
+    if boot != 'ok':
+        errs.insert(0, 'BOOT FAILED: ' + boot)
+        open(f'{OUT}/{place}_errors.txt', 'w').write('\n'.join(errs))
+        b.close()
+        sys.exit(1)
     info = pg.evaluate('({ spots: SPOTS.map(s => [s.id, s.label || s.name || s.id]), weather: (LOC.weather0 || LOC.weather || "") + "" })') if boot == 'ok' else {'spots': []}
     weather = os.environ.get('WEATHER') or (info.get('weather') if info.get('weather') in ('rain', 'snow', 'partly', 'clear') else '')
     try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 18)
@@ -49,7 +53,7 @@ with sync_playwright() as p:
 open(f'{OUT}/{place}_errors.txt', 'w').write('\n'.join(errs) or 'none')
 print('errors', errs[:6], flush=True)
 if '--no-budget' not in sys.argv:
-    r = subprocess.run([sys.executable, ROOT + '/tools/budget.py', place], capture_output=True, text=True, env=dict(os.environ, N='3', **({'HOUR':'6.075'} if place == 'cappadocia' else {})))
+    r = subprocess.run([sys.executable, ROOT + '/tools/budget.py', place], capture_output=True, text=True, env=dict(os.environ, N='3', **({'HOUR':'6.075', 'REF_HOUR':'', 'ALL_SPOTS':'1'} if place == 'cappadocia' else {})))
     open(f'{OUT}/{place}_budget.txt', 'w').write(r.stdout + r.stderr[-2000:]); print(r.stdout)
 
     if place == 'cappadocia':

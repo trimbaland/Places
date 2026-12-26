@@ -72,3 +72,31 @@ unverified until the workflow finishes. Do not merge or publish to main yet.
   timers in the headset with hands only. Look up naturally; the camera should
   not move on its own. Run Settings > Performance test at breakfast, bed and
   window. Check rippling water and steam for shimmer.
+
+## Continuation pass — automated regression evidence (26 December)
+
+The scene under review is unchanged by this pass. Added a fast, reproducible
+Node regression (`node tools/qa_cappadocia_cpu.js`) using the shipped Three.js
+and actual valley, fleet and headset input code. It passed: 70 unique flight
+positions at five times, all moving, hidden in rain/snow/showers/night and
+restored at sunrise; synthetic hand-only pinch/poke, weather, breakfast/pool
+selection, overhead time, confirmation before switching to Santorini, and panel
+hide. This does not emulate real headset tracking or rendering. Shared XR
+maths (2,000 random offsets) also ran with a maximum error of 7.11e-15, and
+`tools/preflight.py --self-test` passed (diagnostic self-test only).
+
+CPU frustum estimate, valley meshes **only**: 87,958 triangles split into 31
+material/sector batches. Across the eight forward viewpoints, 1–28% of valley
+triangles are culled (18–24 submitted valley draws). The previous four
+material-wide meshes had fewer draws but no equivalent sector culling. This
+trade-off is not proven to improve Quest frame time, so no additional geometry
+or bake changes were made without browser evidence.
+
+The first review [run 51913004688](https://github.com/trimbaland/Places/actions/runs/51913004688)
+passed setup/build and was still rendering when checked. The updated review
+now measures every one of the eight target viewpoints at sunrise while keeping
+Aurora at its original 16:00 reference time; otherwise the sunrise override
+also changed the calibration scene. The updated workflow runs the fast
+regressions and schedules preflight separately. New browser results, visual
+inspection, actual performance and physical hand tracking are still outstanding.
+Do not merge until the review and preflight artifacts have been inspected.

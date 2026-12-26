@@ -7,9 +7,11 @@
 # the Quest. Also reports triangles and draw calls per eye and the point lights. A place passes when every viewpoint's
 # estimate is under 1.0 budget and inside the caps.
 # usage: python3 tools/budget.py PLACE [PLACE2 ...]
-#   env REF=aurora   N=5 frames per view   HOUR=h (default: the place's start time)
+#   env REF=aurora   N=5 frames per view   HOUR=h (default: QA hour 16:00)
 #   BREAK=1          also time each material off in turn at the worst view (what to cut first)
 #   BREAK=spot-id    the same at that view
+#   REF_HOUR=h       override reference hour (empty = reference's normal QA hour (16:00))
+#   ALL_SPOTS=1      measure every target viewpoint, not only the seats and first spot
 #   PRE='js'         run before measuring (A/B experiments)
 #   QS='&bake=1'     extra query string for the measured places (not the reference)
 import os, sys, json
@@ -17,9 +19,10 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.environ.get('REF', 'aurora'); N = int(os.environ.get('N', 5)); BRK = os.environ.get('BREAK', '')
 HOUR = os.environ.get('HOUR', ''); PRE = os.environ.get('PRE', ''); QS = os.environ.get('QS', '')   # QS='&bake=1': extra query (R9 round 5)
+REF_HOUR = os.environ.get('REF_HOUR', HOUR); ALL_SPOTS = os.environ.get('ALL_SPOTS') == '1'
 REF_X = 1.35          # Aurora's measured cost on the Quest at full resolution, in budgets
 CAP = dict(tris=350000, calls=150, lights=6)
-JS = r"""async ([N, BRK, HOUR, PRE]) => {
+JS = r"""async ([N, BRK, HOUR, PRE, ALL_SPOTS]) => {
   QUALITY.level = 'standard'; applyQuality(); window.__skyB = 1; window.__soft = 1.9; window.__lite = 1; SHU.uLite.value = 1;
   if (typeof shadowLite === 'function') shadowLite(1);
   if (PRE) { try { (0, eval)(PRE); } catch (e) { return { err: 'PRE: ' + e }; } }
@@ -31,7 +34,7 @@ JS = r"""async ([N, BRK, HOUR, PRE]) => {
   const count = () => { const I = renderer.info; I.autoReset = false; I.reset(); renderer.render(scene, camera); const r = { tris: I.render.triangles, calls: I.render.calls }; I.autoReset = true; return r; };
   const go = (s) => { const v = { spot: s.id }; if (HOUR) v.hour = +HOUR; __qa.view(v); setCam(); __qa.render(2); setCam();
     skyBigStep('qa'); renderer.shadowMap.needsUpdate = true; frame(); frame(); renderer.shadowMap.autoUpdate = false; };
-  const spots = SPOTS.filter(s => s.seat || s === SPOTS[0]);
+  const spots = SPOTS.filter(s => ALL_SPOTS || s.seat || s === SPOTS[0]);
   const out = [];
   for (const s of spots) { go(s); const ms = time(N); out.push(Object.assign({ spot: s.id, ms }, count())); renderer.shadowMap.autoUpdate = true; }
   let pl = 0; scene.traverse(o => { if (o.isPointLight || o.isSpotLight) pl++; });
@@ -53,16 +56,16 @@ JS = r"""async ([N, BRK, HOUR, PRE]) => {
   }
   return res;
 }"""
-def run(b, place, brk='', qs=''):
+def run(b, place, brk='', qs='', hour=HOUR, all_spots=ALL_SPOTS):
     pg = b.new_page(viewport={'width': 960, 'height': 960})
     pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
     pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa' + qs + '#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
-    r = pg.evaluate(JS, [N, brk, HOUR, PRE]); pg.close()
+    r = pg.evaluate(JS, [N, brk, hour, PRE, all_spots]); pg.close()
     if r.get('err'): raise SystemExit(r['err'])
     return r
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    ref = run(b, REF); rms = max(v['ms'] for v in ref['views'])
+    ref = run(b, REF, hour=REF_HOUR, all_spots=False); rms = max(v['ms'] for v in ref['views'])
     print(f'reference {REF}: {rms:.0f} ms SwiftShader = {REF_X} budgets (its heaviest view)', flush=True)
     summary = []
     for place in sys.argv[1:]:
