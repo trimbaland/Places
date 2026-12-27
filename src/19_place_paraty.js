@@ -32,7 +32,7 @@ defineLoc({
   music: 'bossa', ambience: 'beach', planImage: () => buildPlanImage(),
   qaKeys: [['sand in front of the steps', [0, -7]], ['veranda', [0, -2.2]], ['bar aisle', [3.6, 1.6]], ['behind the counter', [3.6, 4.5]], ['back steps', [3.7, 7.4]], ['village path', [pathX(25), 25]], ['courtyard', [0.5, 50]]],
   plights: [['hero', 5, 1, 1.0], ['post', 7, 1, 1.0], ['bar', 8, 3, 1.6], ['village', 10, 2, 1.4]],
-  rainCover: () => [-5.1, -4.8, 5.1, 6.8, FLOOR_Y + 4.6], murmurPos: () => [-0.5, FLOOR_Y + 1.2, -0.5],
+  rainCover: () => [-5.1, -4.8, 5.1, 6.8, FLOOR_Y + 4.6], murmurK: 2, murmurPos: () => [-0.5, FLOOR_Y + 1.2, -0.5],
   clinkSpots: () => [[-2.6, FLOOR_Y + 0.9, -2.5], [2.6, FLOOR_Y + 0.9, -2.5], [0.5, FLOOR_Y + 0.9, 2.6], [-2.5, FLOOR_Y + 0.9, -0.15]],
   recenterYaw: 0, barAlways: false, qaWalk: [0, -2]
 });

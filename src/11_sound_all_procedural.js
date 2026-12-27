@@ -25,8 +25,9 @@ function sndInit() {
   SND.cic = [];
   if (LOC.ambience === 'beach') for (const pan of [-0.7, 0.6]) { const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = 4700 + pan * 300; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 5200; bp.Q.value = 5; const am = c.createGain(); am.gain.value = 0.5; const lfo = c.createOscillator(); lfo.frequency.value = 42 + pan * 6; const lg = c.createGain(); lg.gain.value = 0.5; lfo.connect(lg); lg.connect(am.gain); const g = c.createGain(); g.gain.value = 0; const sp = c.createStereoPanner ? c.createStereoPanner() : null; o.connect(bp); bp.connect(am); am.connect(g); if (sp) { sp.pan.value = pan; g.connect(sp); sp.connect(SND.amb); } else g.connect(SND.amb); o.start(); lfo.start(); SND.cic.push(g); }
   if (LOC.soundInit) LOC.soundInit(c, loop);
-  SND.murmurBus = c.createGain(); SND.murmurBus.gain.value = 0.5; const mlp = c.createBiquadFilter(); mlp.type = 'lowpass'; mlp.frequency.value = 1700; SND.murmurBus.connect(mlp);
-  SND.murmurPan = sndPanner(...(LOC.murmurPos ? LOC.murmurPos() : [0, 1.2, 0]), 4);   // a place without murmurPos (the Lisbon flat) has no crowd: see sndUpdate mlp.connect(SND.murmurPan); SND.murmurPan.connect(SND.master);
+  SND.murmurBus = c.createGain(); SND.murmurBus.gain.value = 0; const mlp = c.createBiquadFilter(); mlp.type = 'lowpass'; mlp.frequency.value = 1700; SND.murmurBus.connect(mlp);
+  SND.murmurPan = sndPanner(...(LOC.murmurPos ? LOC.murmurPos() : [0, 1.2, 0]), 4);   // a place without murmurPos (the Lisbon flat) has no crowd: see sndUpdate
+  const mk = c.createGain(); mk.gain.value = LOC.murmurK || 1; mlp.connect(mk); mk.connect(SND.murmurPan); SND.murmurPan.connect(SND.master);   // murmurK: the crowd's own level in this place (tools/snd/murmur.py)
   const seats = [[-2.6, -1.8], [2.6, -1.8], [-1.8, -0.15], [0.4, 1.85]];
   for (let v = 0; v < 4; v++) {
     const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = v % 2 ? 190 : 120;

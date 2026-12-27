@@ -594,7 +594,7 @@ defineLoc({
   action: act => { if (act === 'menu') { oeMenuCard(); return true; } if (typeof act === 'string' && act.startsWith('curtain:')) { const c = OE.curt && OE.curt[+act.slice(8)]; if (c) c.visible = !c.visible; return true; } return false; },
   qaKeys: [['aisle centre', [0, 0.1]], ['near the end door', [8.9, 0.1]], ['far end', [-8.9, 0.1]], ['opposite window', [-7.35, 0.9]]],
   plights: [['ceil', 7, 0, 1.0], ['table', 3, 1, 0.8], ['sconce', 4, 3, 0.7]],
-  rainCover: () => [-9.6, -1.42, 9.6, 1.42, 2.8], murmurPos: () => [9.4, 1.2, 0],
+  rainCover: () => [-9.6, -1.42, 9.6, 1.42, 2.8], murmurK: 5, murmurPos: () => [9.4, 1.2, 0],
   clinkSpots: () => [[3.15, 0.8, -0.95], [-3.15, 0.8, 1.03], [5.25, 0.8, -0.95], [-1.05, 0.8, -0.95]],
   turnDown: { msg: 'Turn-down: the ceiling lamps low, the table lamps warm' },
   recenterYaw: -PI / 2, barAlways: true, lightsEl: 60, qaWalk: [0, 0.1], sceneEnv: true, sceneEnvY: 1.4, shadowR: 12

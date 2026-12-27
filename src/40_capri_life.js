@@ -164,7 +164,7 @@ defineLoc({
   walkHint: '', groupNames: { string: 'Festoon lights', lanterns: 'Table lamps', barlamps: 'Wall lanterns' },
   sunsetLede: 'Sit under the pergola and watch the light turn gold over the Faraglioni.', music: 'none', ambience: 'capri',
   soundInit: (c, loop) => cpSoundInit(c, loop), soundUpdate: t => cpSoundUpdate(t), soundTick: t => cpSoundTick(t),
-  murmurPos: () => [-9.4, 1.5, 1.6], clinkSpots: () => [[0.2, 1.0, 5.6], [-3.1, 0.8, 0.7], [3.5, 0.8, -0.35]],
+  murmurK: 3.3, murmurPos: () => [-9.4, 1.5, 1.6], clinkSpots: () => [[0.2, 1.0, 5.6], [-3.1, 0.8, 0.7], [3.5, 0.8, -0.35]],
   plights: [['cpStr1', 7, 0, 1.0, 0xffc890], ['cpStr2', 7, 0, 1.0, 0xffc890], ['cpLampL', 6, 3, 0.7], ['cpLampB', 6, 3, 0.7], ['cpCounter', 5, 3, 0.32], ['cpTable', 2.5, 1, 0.28]],
   envPost: (el, sd, dt) => cpEnvPost(el, sd, dt), qaKeys: [['terrace middle', [0.5, -1.0]], ['main table', [-0.7, -3.3]], ['lemon trees', [-5.0, 3.5]], ['counter', [0.1, 4.5]]], qaWalk: [0.5, -1.0],
   rainCover: () => [CP.perg.x0, CP.perg.z0, CP.perg.x1, CP.perg.z1, CP.perg.y], planImage: () => cpPlanImage(), recenterYaw: 0, shadowR: 11, lightsEl: 0

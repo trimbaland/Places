@@ -1097,7 +1097,7 @@ defineLoc({
   action: act => { if (act === 'menu') { showMenuCard(); return true; } if (act === 'bell') { if (SND.on) bikeBell(SND.ctx.currentTime + 0.02, ...PARIS.bike); toast(SND.on ? 'Ring ring' : 'Turn sound on to hear the bell'); return true; } return false; },
   qaKeys: [['café terrace', [-3.6, -12]], ['junction', [0, 0]], ['bookshop', [3.8, -9]], ['boulangerie', [3.8, -3]], ['curving street', [-22, pzc(-22)]], ['boulevard', [0, -29]], ['cross street', [0, 22]], ['short street', [-34.5, 10]], ['corner by the column', [-4.6, 1.4]]],
   plights: [['cafe', 9, 3, 0.95], ['lampA', 12, 0, 1.6], ['lampB', 12, 0, 1.6], ['table', 3, 1, 0.15]],
-  rainCover: () => [-5, -16, -3.9, -6.3, 2.95], murmurPos: () => [-4.6, 1.2, -11],
+  rainCover: () => [-5, -16, -3.9, -6.3, 2.95], murmurK: 2.7, murmurPos: () => [-4.6, 1.2, -11],
   clinkSpots: () => [[-4.15, 0.9, -13], [-4.15, 0.9, -7.6], [-11.1, 0.9, -3.25], [-8, 1.2, -10]],
   sunDim: t => 0.82 + 0.18 * sstep(0.35, 0.7, 0.5 + 0.35 * Math.sin(t * 0.05) + 0.15 * Math.sin(t * 0.13 + 1.7)),
   recenterYaw: -PI / 2, barAlways: true, lightsEl: 9, qaWalk: [-2.5, -12], sceneEnv: true, sceneEnvY: 4.5, shadowR: 18

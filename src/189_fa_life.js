@@ -136,7 +136,7 @@ defineLoc({
   seats: () => [{ id: 'main', label: 'The beach chair', spot: 'fa-chair' }, { id: 'edge', label: 'The water’s edge', spot: 'fa-edge' }, { id: 'stall', label: 'Dalva’s stall', spot: 'fa-stall' }, { id: 'rock', label: 'Arpoador rock', spot: 'fa-rock' }],
   start: faStart, walkHint: 'Drag to look and tap the sand to walk. Tap the folding fan, the candle, the umbrella, the radio or the bulbs.',
   groupNames: { string: 'Seafront lamps', lanterns: 'Stall bulbs', barlamps: 'Candles' }, sunsetLede: 'Sit in the rainbow chair while the sun goes into the sea, the beach applauds and the hillside lights up under a new moon.', music: 'none', ambience: 'farme', quiet: true,
-  murmurPos: () => [-4, 1.2, -24], soundInit: (c, loop) => faSound(c, loop), soundUpdate: t => faSoundUpdate(t), soundTick: t => faSoundTick(t), action: act => faAction(act),
+  murmurK: 10, murmurPos: () => [-4, 1.2, -24], soundInit: (c, loop) => faSound(c, loop), soundUpdate: t => faSoundUpdate(t), soundTick: t => faSoundTick(t), action: act => faAction(act),
   plights: [['faCandle', 2.8, 3, 0.55, 0xffb270], ['faStall', 9, 1, 0.85, 0xffb673], ['faFront', 120, 0, 0.075, 0xffc48e], ['faLan', 4.5, 3, 0.7, 0xffb068]],
   envPost: (el, sd, dt) => faEnvPost(el, sd, dt), qaKeys: [['sand', [-1.3, 7.4]], ['by the chair', [-0.75, -0.35]], ['by the stall', [11.35, 7.6]]], qaWalk: [-1.3, 7.4],
   rainCover: () => [12, 5.3, 14.9, 9, 2.4], planImage: () => faPlan(), recenterYaw: 0, barAlways: false, lightsEl: -1.5, sceneEnv: true, sceneEnvY: 1.6, sceneEnvX: 0.2, sceneEnvZ: -1.6, shadowR: 26,

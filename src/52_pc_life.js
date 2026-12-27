@@ -172,7 +172,7 @@ defineLoc({
   walkHint: '', groupNames: { string: 'Deck lights', lanterns: 'Lantern', barlamps: 'Step lights' },
   sunsetLede: 'Sit on the aft deck with a cold glass and watch the marina turn gold, then pink, then deep blue.', music: 'none', ambience: 'portocervo', quiet: true,
   soundInit: (c, loop) => pcSoundInit(c, loop), soundUpdate: t => pcSoundUpdate(t), soundTick: t => pcSoundTick(t),
-  murmurPos: () => [-24, 3, 12], clinkSpots: () => [[-24, 2, 12]],
+  murmurK: 10, murmurPos: () => [-24, 3, 12], clinkSpots: () => [[-24, 2, 12]],
   plights: [['pcCeilA', 5.5, 0, 0.45, 0xffd6a4], ['pcCeilB', 5.5, 0, 0.45, 0xffd6a4], ['pcLantern', 2.2, 1, 0.12], ['pcDock', 6, 2, 0.5, 0xffd7a0]],
   envPost: (el, sd, dt) => pcEnvPost(el, sd, dt), qaKeys: [['aft deck', [0.45, 7.75]], ['stern', [-0.6, 3.3]], ['pontoon', [4.4, 2]], ['side deck', [2.55, 11]]], qaWalk: [0.45, 7.75],
   rainCover: () => [-3, 7.25, 3, 10.2, 3.55], planImage: () => pcPlanImage(), recenterYaw: 0, shadowR: 12, lightsEl: 0
