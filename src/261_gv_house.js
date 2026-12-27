@@ -210,7 +210,8 @@ function gvDrawOrder(){
   scene.traverse(o=>{
     if(!o.isMesh||o.material.transparent)return;
     const k=o.name;
-    if(/^gvValley0/.test(k))o.renderOrder=7;   // the open ground last: ridges and houses cover much of it
+    if(/^gvVillage/.test(k))o.renderOrder=/earth|cob/.test(k)?5.5:5;
+    else if(/^gvValley0/.test(k))o.renderOrder=7;   // the open ground last: ridges and houses cover much of it
     else if(/^gvValley/.test(k))o.renderOrder=/gvBasin/.test(k)?6:5;
     else if(/^gv(Balloon|Basket|Rigging|Stays|Burner)/.test(k))o.renderOrder=4;
     else if(/^static:gv(Tuff|Stone|Pave|Vault|Ivory)/.test(k))o.renderOrder=2;

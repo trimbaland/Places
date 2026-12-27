@@ -176,3 +176,16 @@ Judged from real renders of R7 (all eight spots at sunrise, afternoon and night)
 * **Checks:** CPU regression (caps raised: valley 125k triangles, 46 batches), `qa_cappadocia.py`, zfight (no 16-bit or coplanar pairs), swaptest, check_place: all pass, no console errors.
 * **Budget:** PASS, worst 0.97 (bed), 0.49-0.87 elsewhere, 263k triangles, 87 calls. R7 measured on the same machine was 0.93 at the bed (0.79 on GitHub's), so compare like with like. The bed is the view to watch: spend nothing more there.
 * **Not done:** a headset Performance test, sound by ear. Still plain: the breakfast food up close, and the far houses.
+
+## Round 9 — the village below the terrace rebuilt (27 December 2026, Claude)
+
+Ollie, on round 8: "you need to fix the buildings below us they look awful." The old village was box houses standing apart on bare ground. It is gone; `src/266_gv_village.js` replaces it.
+
+* **Layout:** rows of joined stone houses stepping down the slope (`ROWS`, `LANES`), a winding cobbled street, tiled hips and lived-in roof terraces (vines, divans, kilims, washing, pots, chimneys), shuttered windows and studded doors from one canvas atlas (`gvvAtlas`), a mosque, and a far town that closes the gap to the cliffs. The hillside now falls away under the terrace.
+* **Light:** sky shade and lamp light are worked out once per vertex (`aO`, `aL`), so no engine lights. The village has its own 1536 shadow map (`gvVsStep`), redrawn only when the sun moves.
+* **Cost:** walls nobody can see are never built, near houses stay below the eye line, and `gvVillageCull` skips zones the parapet hides. Near things are drawn first (`gvDrawOrder`).
+* **Tiles** copied from Paris, Paraty and Capri (`gv_spec.json`): ashlar, tileR, cobbleG, rubbleG.
+* **zfight.py skips ShaderMaterials**, and the whole village is one: replace `isShaderMaterial` in a copy of the tool to check it. That found hundreds of overlapping corners (parapets, string courses, eaves), now pinwheeled. 23 specks are left, mostly same-coloured shutters.
+* **Checks:** CPU regression, `qa_cappadocia.py`, xrsession (no mid-session compiles), swaptest there and back, check_place: all pass.
+* **Budget:** PASS, worst 0.96 (bed), 0.84-0.88 door, tea, pool and window; up to 311k triangles, 96 calls, 5 point lights.
+* **Not done:** a headset Performance test at the bed, sound by ear, the breakfast food up close.

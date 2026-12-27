@@ -13,14 +13,14 @@ const ctx = vm.createContext({ THREE, scene, console, Math, assert, GV: {},
   MATS: { gvolive: new THREE.MeshLambertMaterial({ name: 'gvolive' }), gvcypress: new THREE.MeshLambertMaterial({ name: 'gvcypress' }) },
   softUp: g => g, col: hex => new THREE.Color(hex).convertSRGBToLinear() });
 const core = read('src/01_core.js').split('// ---------- location ----------')[0];
-const valley = read('src/263_gv_valley.js');
+const valley = read('src/263_gv_valley.js') + '\n' + read('src/266_gv_village.js');
 const spots = read('src/264_gv_life.js').split('function gvWalkable')[0];
 vm.runInContext(core + '\n' + read('src/04_build_helpers.js') + '\n' + valley + '\n' + spots + `
 gvValley();
 const all = scene.children.slice(), tri = o => o.geometry.index.count / 3;
 const total = all.reduce((n, o) => n + tri(o), 0);
-assert(total > 0 && total < 125000, 'valley triangle budget');
-assert(all.length <= 46, 'valley batch cap');
+assert(total > 0 && total < 230000, 'valley triangle budget');
+assert(all.length <= 70, 'valley batch cap');
 // The distant terrain must enclose the visible basin through a full 360°.
 // Check the actual outer vertices rather than the formula that generated them.
 const rim = all.find(o => o.name === 'gvValley0:gvBasin').geometry.attributes.position;
@@ -33,7 +33,7 @@ assert(all.every(o => o.geometry.attributes.position.array.every(Number.isFinite
 console.log('PASS: closed 196-vertex terrain rim; lowest', Math.min(...heights).toFixed(1), 'm');
 const design=GV.valleyDesignQA;
 assert(design.ridges>=25 && design.chimneys===6 && design.rockCaves>=4,'ridge-dominated skyline: '+JSON.stringify(design));
-assert(design.nearHouses>=15 && design.farHouses>=100 && design.openings>=100 && design.lanes===3,'layered village: '+JSON.stringify(design));
+assert(design.nearHouses>=15 && design.farHouses>=100 && design.openings>=100 && design.lanes===4,'layered village: '+JSON.stringify(design));
 const probe=design.doorProbe;
 assert(probe,'near door aperture');
 scene.updateMatrixWorld(true);
@@ -47,7 +47,7 @@ const views = gvSpots().map(s => {
   camera.lookAt(...s.look); camera.updateMatrixWorld(true);
   f.setFromProjectionMatrix(p.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const visible = all.filter(o => f.intersectsObject(o)), n = visible.reduce((a,o) => a + tri(o), 0);
-  assert(n > 0 && n <= total && visible.length <= 46);
+  assert(n > 0 && n <= total && visible.length <= 70);
   return { spot: s.id, triangles: n, calls: visible.length, culled: total - n };
 });
 assert(views.length === 8 && views.filter(v => v.culled > 0).length === 8);

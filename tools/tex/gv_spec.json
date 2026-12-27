@@ -1,7 +1,7 @@
 {
   "out": "src/260_gv_tex_data.js",
   "var": "GV_TEXP",
-  "title": "260 GÖREME • reused project textures, tools/tex/gv_spec.json",
+  "title": "260 G\u00d6REME \u2022 reused project textures, tools/tex/gv_spec.json",
   "sheets": [],
   "tiles": {},
   "copy": {
@@ -72,6 +72,22 @@
     "charlog": [
       "src/45_country_tex_data.js",
       "charlog"
+    ],
+    "ashlar": [
+      "src/32_paris_tex_data.js",
+      "lime"
+    ],
+    "tileR": [
+      "src/59_paraty_tex2_data.js",
+      "roofT"
+    ],
+    "cobbleG": [
+      "src/32_paris_tex_data.js",
+      "cobble"
+    ],
+    "rubbleG": [
+      "src/41_cp_tex_data.js",
+      "rubble"
     ]
   }
 }

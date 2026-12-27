@@ -90,7 +90,7 @@ defineLoc({
     ['Setting the breakfast tray', 8, () => { gvTerrace(); gvBreakfast(); gvPool(); gvSaucers(); }],
     ['Building the valley', 10, () => { gvValley(); gvOliveFill(); }],
     ['Inflating the balloons', 7, () => gvFleet()]],
-  afterMerge: () => { gvDrawOrder(); GV.ready=true; SCENV.ok=true; SCENV.key=''; }, update: dt => gvUpdate(dt), envPost: (el,sd,dt) => gvLight(el,sd,dt),
+  afterMerge: () => { gvVsInit(); gvDrawOrder(); GV.ready=true; SCENV.ok=true; SCENV.key=''; }, update: dt => gvUpdate(dt), envPost: (el,sd,dt) => gvLight(el,sd,dt),
   plights: [['gvTea', 3.5, 1, .95, 0xffab5b], ['gvBath', 4.1, 1, .87, 0xffad6a], ['gvCentre', 6.7, 0, 1.45, 0xffbc76], ['gvSide', 4.5, 3, .48, 0xffb36b]],
   walkHint: 'Tap the floor to walk. Sit for the sunrise or tap the lanterns and the fire.',
   groupNames: { string: 'Pendant', lanterns: 'Terrace lanterns', barlamps: 'Bedside lamps' },
@@ -162,10 +162,12 @@ function gvLight(el, sd, dt) {
     u.uMist.value=.83+ENV.dark*1.32;
   }
   if(GV.flight)gvFly();
+  if(GV.ready){gvVsStep();gvVillageCull();}
 }
 function gvUpdate(dt){
   if(!GV.ready)return;
   for(const v of GV.steam)v.update();
+  gvVillageCull();
   gvChip();
 }
 function gvAction(a) {
