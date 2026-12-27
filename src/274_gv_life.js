@@ -1,4 +1,4 @@
-// 264 • First Light. The observer never moves with the balloons.
+// 274 • First Light. The observer never moves with the balloons.
 function gvSpots() {
   return [
     { id: 'gv-door', name: 'The threshold', cap: 'Step out of the rock and onto the roof. The village is just waking up.', p: [0.18,-0.75], look: [-2.7,1.3,-17] },

@@ -1,4 +1,4 @@
-// 263 • Göreme. The nearest buildings, the eroded ridges, the opposing slopes and the
+// 273 • Göreme. The nearest buildings, the eroded ridges, the opposing slopes and the
 // mesa at the back have different parallax. No sky photograph follows the camera.
 function gvValley() {
   const R=mulberry32(35017);
@@ -314,7 +314,7 @@ function gvValley() {
     }
     return h;
   }
-  // The town itself: 266_gv_village.js.
+  // The town itself: 276_gv_village.js.
   gvVillage({ground,reliefAt,U,design,chimneys:CHIM,mosques:[[-9,-67,1],[59,-112,1.09]]});
   // The two minarets give scale to the layers of dwellings.
   for(const [x,z,k] of [[-13,-67,1],[55,-112,1.09]]){

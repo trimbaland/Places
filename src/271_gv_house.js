@@ -1,4 +1,4 @@
-// 261 • The east face of an imaginary rock hotel above Göreme.
+// 271 • The east face of an imaginary rock hotel above Göreme.
 // The terrace is ten metres wide. The suite, including both window bays, is cut out of
 // the rock on the uphill side. The arch openings go all the way through the masonry.
 const GV = { ready: false, lamps: [], steam: [], deck: 0, heat: 1, wind: 0, fade: 0, tex: {} };

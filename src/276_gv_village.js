@@ -1,4 +1,4 @@
-// 266 • The village below the terrace (R9): rows of joined stone houses stepping down the hillside, one winding stepped
+// 276 • The village below the terrace (R9): rows of joined stone houses stepping down the hillside, one winding stepped
 // street, cobbled lanes, a mosque, trees. Everything is built from quads into one mesh per material and part of the
 // view, with the sky's shade (aO) and the street lamps' light (aL) worked out per vertex at load, and one shadow map of
 // its own for the sun (gvVsStep): it redraws only when the sun has moved, so it costs the headset one texture.

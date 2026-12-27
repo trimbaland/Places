@@ -13,8 +13,8 @@ scan=scan.replace('const tris = [];','const tris = [], IDs=[];')
   .replace('n: g.n, area:', 'details:g.details,n: g.n, area:');
 const src=[core,read('src/06_props.js').match(/^function latheG.*$/m)[0],
   read('src/04_build_helpers.js'),read('src/18_soft.js'),read('src/18_kit.js'),
-  read('src/261_gv_house.js'),read('src/262_gv_furnish.js'),
-  read('src/264_gv_life.js').split('function gvWalkable')[0]].join('\n');
+  read('src/271_gv_house.js'),read('src/272_gv_furnish.js'),
+  read('src/274_gv_life.js').split('function gvWalkable')[0]].join('\n');
 const materialNames=[...new Set([...src.matchAll(/['"]([A-Z][A-Za-z0-9]+)['"]/g)].map(m=>'gv'+m[1])
   .concat([...src.matchAll(/MATS\.(\w+)/g)].map(m=>m[1]),['gvGlow0','gvGlow1','gvGlow3']))];
 function run(fix){

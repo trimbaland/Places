@@ -1,4 +1,4 @@
-// 262 • Furnishings. Measurements in metres. The tea glass and the breakfast pieces
+// 272 • Furnishings. Measurements in metres. The tea glass and the breakfast pieces
 // are turned in profile so they still hold up at a seated distance on the headset.
 function gvFanus(x,y,z,s,grp,key) {
   function turn(m,a){gvTurn(m,x,y,z,a.map(([r,h])=>[r*s,h*s]),12);}

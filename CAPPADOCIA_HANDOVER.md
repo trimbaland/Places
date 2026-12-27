@@ -179,7 +179,7 @@ Judged from real renders of R7 (all eight spots at sunrise, afternoon and night)
 
 ## Round 9 — the village below the terrace rebuilt (27 December 2026, Claude)
 
-Ollie, on round 8: "you need to fix the buildings below us they look awful." The old village was box houses standing apart on bare ground. It is gone; `src/266_gv_village.js` replaces it.
+Ollie, on round 8: "you need to fix the buildings below us they look awful." The old village was box houses standing apart on bare ground. It is gone; `src/276_gv_village.js` replaces it.
 
 * **Layout:** rows of joined stone houses stepping down the slope (`ROWS`, `LANES`), a winding cobbled street, tiled hips and lived-in roof terraces (vines, divans, kilims, washing, pots, chimneys), shuttered windows and studded doors from one canvas atlas (`gvvAtlas`), a mosque, and a far town that closes the gap to the cliffs. The hillside now falls away under the terrace.
 * **Light:** sky shade and lamp light are worked out once per vertex (`aO`, `aL`), so no engine lights. The village has its own 1536 shadow map (`gvVsStep`), redrawn only when the sun moves.

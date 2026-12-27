@@ -13,8 +13,8 @@ const ctx = vm.createContext({ THREE, scene, console, Math, assert, GV: {},
   MATS: { gvolive: new THREE.MeshLambertMaterial({ name: 'gvolive' }), gvcypress: new THREE.MeshLambertMaterial({ name: 'gvcypress' }) },
   softUp: g => g, col: hex => new THREE.Color(hex).convertSRGBToLinear() });
 const core = read('src/01_core.js').split('// ---------- location ----------')[0];
-const valley = read('src/263_gv_valley.js') + '\n' + read('src/266_gv_village.js');
-const spots = read('src/264_gv_life.js').split('function gvWalkable')[0];
+const valley = read('src/273_gv_valley.js') + '\n' + read('src/276_gv_village.js');
+const spots = read('src/274_gv_life.js').split('function gvWalkable')[0];
 vm.runInContext(core + '\n' + read('src/04_build_helpers.js') + '\n' + valley + '\n' + spots + `
 gvValley();
 const all = scene.children.slice(), tri = o => o.geometry.index.count / 3;
@@ -141,7 +141,7 @@ const scanner=read('tools/zfight.py').split("JS = r'''\n")[1].split("\n'''\n")[0
 // Load the real shared sky GLSL constants, not substitute stand-ins.
 const renderSource=read('src/03_render.js');
 const skyGLSL=renderSource.slice(renderSource.indexOf('const GLSL_NOISE ='),renderSource.indexOf('// JS replica of skyBase'));
-vm.runInContext(core+'\n'+skyGLSL+'\n'+read('src/04_build_helpers.js')+'\n'+read('src/261_gv_house.js')+'\n'+read('src/262_gv_furnish.js')+'\n'+spots+`
+vm.runInContext(core+'\n'+skyGLSL+'\n'+read('src/04_build_helpers.js')+'\n'+read('src/271_gv_house.js')+'\n'+read('src/272_gv_furnish.js')+'\n'+spots+`
 const SPOTS=gvSpots();
 function poseOf(s){return {pos:new THREE.Vector3(s.p[0],s.y===undefined?1.6:s.y,s.p[1])};}
 gvFanus=()=>{}; gvRound=()=>{}; gvShell(); gvPool();
