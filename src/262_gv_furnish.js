@@ -310,21 +310,33 @@ function gvPool(){
   colRect(x,-3.95,1.456,.914,0,'pool north'); colRect(x,-1.636,1.461,.21,0,'pool south');
   for(const s of [-1,1])colRect(x+s*1.335,z,.117,1.586,0,'pool edge');
   const g=planeM(2.48,2.831);g.rotateX(-PI/2);
-  const m=new THREE.ShaderMaterial({name:'gvWater',uniforms:Object.assign({uLamp:{value:0}},SHU),transparent:true,depthWrite:false,
+  // R6: use the engine's cached sky reflection, with metric ripples and
+  // antialiasing by pixel footprint. Keep the one existing translucent plane.
+  const m=new THREE.ShaderMaterial({name:'gvWater',uniforms:Object.assign({uLamp:{value:0}},SHU),transparent:true,depthWrite:false,extensions:{derivatives:true},
     vertexShader:'varying vec3 vWorld; void main(){vec4 p=modelMatrix*vec4(position,1.);vWorld=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
-    fragmentShader:`varying vec3 vWorld; uniform vec3 uSunDir, uSunCol, uAmbCol; uniform float uTime, uLamp;
+    fragmentShader:'varying vec3 vWorld; uniform vec3 uAmbCol; uniform float uTime, uLamp, uSoft;\n'+GLSL_NOISE+GLSL_SKY+GLSL_SKYR+`
       void main(){
         vec2 uv=vWorld.xz; float t=uTime;
-        vec2 n=vec2(sin(dot(uv,vec2(10.4,6.1))+t*.81),cos(dot(uv,vec2(-4.8,12.7))-t*.67))*.046;
-        n+=vec2(cos(dot(uv,vec2(17.2,-8.3))-t*.57),sin(dot(uv,vec2(7.7,15.2))+t*.72))*.021;
+        float footprint=length(fwidth(uv))*uSoft;
+        float mid=1.-.7*smoothstep(.035,.13,footprint);
+        float fine=1.-smoothstep(.012,.065,footprint);
+        vec2 n=vec2(sin(dot(uv,vec2(10.4,6.1))+t*.81),cos(dot(uv,vec2(-4.8,12.7))-t*.67))*.038*mid;
+        n+=vec2(cos(dot(uv,vec2(17.2,-8.3))-t*.57),sin(dot(uv,vec2(7.7,15.2))+t*.72))*.021*fine;
         vec3 N=normalize(vec3(n.x,1.,n.y)),V=normalize(cameraPosition-vWorld);
-        vec3 R=reflect(-V,N);float fres=.10+.88*pow(1.-clamp(dot(N,V),0.,1.),4.5);
-        vec3 sky=mix(vec3(.64,.39,.29),vec3(.39,.66,.92),clamp(R.y,0.,1.))*(.056+uAmbCol);
-        float glint=pow(max(0.,dot(R,uSunDir)),76.);
-        float l=pow(max(0.,dot(R,normalize(vec3(2.022,.84,-4.718)-vWorld))),65.);
-        vec3 c=sky*fres+glint*uSunCol*.68+uLamp*l*vec3(1.35,.76,.32);
-        c+=vec3(.027,.126,.153)*(.25+uAmbCol.g+.075*sin(dot(uv,vec2(16.7,8.1))+n.y*8.)*sin(dot(uv,vec2(-9.3,18.1))+n.x*8.));
-        gl_FragColor=vec4(c,.64+.34*fres);
+        vec3 R=reflect(-V,N);R.y=max(.015,abs(R.y));R=normalize(R);
+        float f=pow(1.-clamp(dot(N,V),0.,1.),5.);
+        float fres=.07+.93*f;
+        // A small bounded sky term at normal incidence lets the submerged
+        // glazed tile remain visible; at grazing angles the reflected horizon wins.
+        vec3 sky=clamp(skyR(R),vec3(0.),vec3(2.4));
+        float sg=max(0.,dot(R,uSunDir));
+        float glint=pow(sg,40.)*.24+pow(sg,112.)*.38;
+        float l=pow(max(0.,dot(R,normalize(vec3(2.022,.84,-4.718)-vWorld))),42.);
+        float daylight=clamp(uAmbCol.g,0.,1.);
+        vec3 body=vec3(.025,.142,.173)*(.28+daylight*.85);
+        body*=1.+.09*mid*sin(dot(uv,vec2(13.7,6.1))+n.y*6.);
+        vec3 c=mix(body,sky,.18+.78*fres)+glint*uSunCol+uLamp*l*vec3(.86,.43,.18);
+        gl_FragColor=vec4(c,.76+.22*fres);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }`});

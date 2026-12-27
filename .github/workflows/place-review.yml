@@ -139,3 +139,32 @@ jobs:
           retention-days: 14
           compression-level: 0
           if-no-files-found: error
+
+  # Early real-engine screenshots for visual iteration; full review still gates readiness.
+  cappadocia-hero:
+    if: github.event_name == 'push' && github.ref_name == 'lab-place-cappadocia'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          python -m pip install -q playwright==1.57.0 pillow
+          python -m playwright install --with-deps chromium --only-shell
+          bash tools/build.sh
+      - name: Render hero views
+        env: { W: '960', H: '720' }
+        run: |
+          mkdir -p hero
+          python tools/rv2.py cappadocia gvhero- '{"pool-sunrise":{"spot":"gv-pool","hour":6.075},"pool-day":{"spot":"gv-pool","rel":-180},"pool-night":{"spot":"gv-pool","rel":120},"suite-sunrise":{"spot":"gv-suite","hour":6.075},"suite-night":{"spot":"gv-suite","rel":120},"village-day":{"spot":"gv-edge","rel":-180},"breakfast-sunrise":{"spot":"gv-tea","hour":6.075}}' > hero/render.log
+          mv /tmp/gvhero-*.jpg hero/
+          git rev-parse HEAD > hero/commit.txt
+          cat hero/render.log
+          grep -Fxq 'errors []' hero/render.log
+          test "$(find hero -name '*.jpg' | wc -l)" -eq 7
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'cappadocia-hero', path: hero/, retention-days: 30 }
+

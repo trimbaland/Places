@@ -135,6 +135,9 @@ function gvLight(el, sd, dt) {
   U.uHazeCol.value.setRGB(amb[0] * 0.5, amb[1] * 0.5, amb[2] * 0.5); U.uHazeSun.value.copy(U.uHazeCol.value); U.uHazeSunAmt.value = 0; U.uHazeDen.value = 0.00001; U.uHazeInt.value = 1;
   renderer.toneMappingExposure = (el > 0 ? lerp(0.86, 0.6, sstep(0, 26, el)) : lerp(0.86, 1.3, sstep(0, -11, el))) * LK.ex * lerp(1, ENV.adapt, 0.3) * (1 + 0.2 * dark) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
   const td=ENV.tdn||0, lamps=sstep(8,-1.5,el)*(1-.54*td);
+  // Interior task lights recede as the cave catches natural daylight; preserve
+  // the existing evening and turn-down levels once the sun is well below the horizon.
+  const interior=sstep(4,-4.5,el)*(1-.54*td);
   const F=GV.fire, sw=ENV.sw, hot=.19+.81*sstep(19,1,el);
   if(F) {
     F.base=1.38*hot*(1-.47*td); F.update(dt||.016);
@@ -142,12 +145,12 @@ function gvLight(el, sd, dt) {
   }
   for(const p of PLIGHTS) {
     const on=p.grp===0?sw.string:p.grp===3?sw.barlamps:sw.lanterns;
-    const k=p.grp===0?.36+.64*lamps:p.grp===3?.10+.55*lamps:lamps;
+    const k=p.grp===0?.16+.84*interior:p.grp===3?.035+.615*interior:lamps;
     p.L.intensity=on?k*p.mult*(p.grp===1?.96+.04*Math.sin(ENV.time*7):1):0;
   }
-  M.gvGlow0.emissiveIntensity=sw.string?(.26+1.9*lamps):0;
+  M.gvGlow0.emissiveIntensity=sw.string?(.12+2.04*interior):0;
   M.gvGlow1.emissiveIntensity=sw.lanterns?lamps*1.16:0;
-  M.gvGlow3.emissiveIntensity=sw.barlamps?.07+lamps*.65:0;
+  M.gvGlow3.emissiveIntensity=sw.barlamps?.04+interior*.68:0;
   if(GV.fold) { GV.fold.position.z=4.727-.42*td; GV.fold.scale.z=.78+.62*td; }
   if(GV.water) GV.water.material.uniforms.uLamp.value=sw.lanterns?lamps:0;
   GV.fade=sstep(7,-3.6,el);

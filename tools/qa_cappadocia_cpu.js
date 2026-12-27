@@ -128,10 +128,20 @@ const gMats = new Proxy({}, {get(o,k){return o[k] ?? (o[k]=new THREE.MeshStandar
 const gctx=vm.createContext({THREE,MATS:gMats,scene:new THREE.Scene(),SHU:{},console,assert,window:{__ZN:1000},
   softUp:g=>g,cover(){},colRect(){},kitSteam(){return {mat:{uniforms:{uL:{value:new THREE.Color()}}}}}});
 const scanner=read('tools/zfight.py').split("JS = r'''\n")[1].split("\n'''\n")[0];
-vm.runInContext(core+'\n'+read('src/04_build_helpers.js')+'\n'+read('src/261_gv_house.js')+'\n'+read('src/262_gv_furnish.js')+'\n'+spots+`
+// Load the real shared sky GLSL constants, not substitute stand-ins.
+const renderSource=read('src/03_render.js');
+const skyGLSL=renderSource.slice(renderSource.indexOf('const GLSL_NOISE ='),renderSource.indexOf('// JS replica of skyBase'));
+vm.runInContext(core+'\n'+skyGLSL+'\n'+read('src/04_build_helpers.js')+'\n'+read('src/261_gv_house.js')+'\n'+read('src/262_gv_furnish.js')+'\n'+spots+`
 const SPOTS=gvSpots();
 function poseOf(s){return {pos:new THREE.Vector3(s.p[0],s.y===undefined?1.6:s.y,s.p[1])};}
 gvFanus=()=>{}; gvRound=()=>{}; gvShell(); gvPool();
+assert(GV.water.material.transparent && !GV.water.material.depthWrite);
+assert(GV.water.material.extensions.derivatives);
+assert(GV.water.material.fragmentShader.includes('vec3 skyR(vec3 R)'));
+assert(GV.water.material.fragmentShader.includes('fwidth(uv)'));
+assert.equal(GV.water.geometry.index.count,6);
+assert.equal(GV.water.position.y,.47);
+console.log('PASS: existing pool plane, shared sky reflection and derivative-filtered ripple shader');
 const bottom=SB.b.get(MATS.gvTeal).list.slice(0,5).map(g=>{g.computeBoundingBox();return g.boundingBox.min.y;});
 // Base, sides and ends: preserve exposed tops but avoid near-coplanar bottoms.
 assert(Math.abs(bottom[0]-bottom[1])>=.0039);

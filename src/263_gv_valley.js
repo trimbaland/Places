@@ -60,8 +60,11 @@ function gvValley() {
       grid.x+=.5*mod(floor(grid.y),2.);
       vec2 d=min(fract(grid),1.-fract(grid)), aa=max(fwidth(grid),vec2(.012));
       float joint=1.-min(smoothstep(.018-aa.x,.025+aa.x,d.x),smoothstep(.018-aa.y,.025+aa.y,d.y));
-      float mottling=(textureK-.5)*.54;
-      gl_FragColor=vec4(vColour*(.91+mottling-.17*joint*vWall*(1.-smoothstep(.08,.38,aa.y))),1.);
+      // The broad mineral variation remains legible from the terrace; the
+      // staggered courses disappear with distance rather than becoming stripes.
+      float mottling=(textureK-.5)*.72;
+      float relief=.23*joint*vWall*(1.-smoothstep(.08,.38,aa.y));
+      gl_FragColor=vec4(vColour*(.91+mottling-relief),1.);
       #else
       vec3 grain=texture2D(uErosion,vRock).rgb;
       float textureK=clamp(dot(grain,vec3(.32,.44,.24)),0.,1.);
@@ -180,7 +183,8 @@ function gvValley() {
     }
     const C=palette[Math.floor(R()*palette.length)], variant=Math.abs(Math.floor(x*19+z*13))%5;
     block(0,-h/2-1.42,0,w,h+2.84,d,C);
-    block(0,.162,0,w+.36,.317,d+.36,R()<.37?0xa77b60:0xd9bf9f);
+    const roofTone=R()<.37?0xa77b60:variant===2?0xb7a58d:variant===4?0xc2a180:0xd9bf9f;
+    block(0,.162,0,w+.36,.317,d+.36,roofTone);
     const attic=variant===1?.71:variant===2?1.12:variant===4?.53:1,
       aw=variant===1?.32:variant===2?.51:.44, ad=variant===4?.39:.546;
     // Keep the old seeded building footprints and vary the small attic
