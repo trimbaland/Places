@@ -1,0 +1,3 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+const src=fs.readFileSync('src/14_quest_quality.js','utf8');const c=vm.createContext({});vm.runInContext(src+'\nthis.quality=QuestSessionQuality;',c);test('classic shared policy executes',()=>{let m=new c.quality.PacingMonitor(),r;for(let i=0;i<150;i++){r=m.sample(i*1000/72,72)||r;}assert.ok(Math.abs(r.observedHz-72)<.01);assert.equal(r.lateFraction,0);});
+test('monitor excludes inactive intervals',()=>{let m=new c.quality.PacingMonitor();m.sample(0,72);m.sample(500,72,false);m.sample(1000,72);assert.equal(m.hitches,0);assert.equal(m.last,null);});

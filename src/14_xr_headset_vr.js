@@ -103,7 +103,7 @@ async function xrStart() {
   xlSession(s); s.addEventListener('end', xrEnd); document.body.classList.add('xrOn');
   renderer.setAnimationLoop(xrLoop);
 }
-function xrEnd() { shadowLite(0);
+function xrEnd() { xrQuestMonitor = null; xrQuestSession = null; xrQuestPlace = null; if (xrQuestQualityEnabled && window.__questQualityReport) window.__questQualityReport.active = false; shadowLite(0);
   renderer.shadowMap.autoUpdate = true;
   xlOff(); XR.on = false; XR.space = null; XR.session = null; XR.loading = null; XR.settle = null; XR.fadeTo = 0; XR.resI = 1; XR.scale = XR_SCALE; renderer.setAnimationLoop(null); document.body.classList.remove('xrOn'); if (XR.rig) XR.rig.visible = false;
   // after a place was changed inside the headset the page's own menus still describe the old place: reload into the new one
@@ -143,7 +143,20 @@ function xrFoveate(dt) {
 }
 // v79: the main thread's share of each frame (XR.cpu, smoothed XR.cpuS) tells a slow GPU from slow JavaScript: the
 // resolution only drops when the GPU is the limit (xrResTick), and the lab log keeps both
-function xrLoop(t, frame) { const c0 = performance.now(); try { xrLoopBody(t, frame); } finally { const c = (performance.now() - c0) / 1000; XR.cpu = c; XR.cpuS = XR.cpuS ? XR.cpuS * 0.94 + c * 0.06 : c; } }
+// Opt-in comparable diagnostic only: existing Places controls remain the sole renderer policy.
+const xrQuestQualityEnabled = new URLSearchParams(location.search).get('questquality') === '1';
+let xrQuestMonitor = null, xrQuestPlace = null, xrQuestSession = null;
+function xrQuestObserve(t) {
+  if (!xrQuestQualityEnabled || !XR.session || !LOC) return;
+  const changed = xrQuestSession !== XR.session || xrQuestPlace !== LOC.id || !xrQuestMonitor;
+  if (xrQuestSession !== XR.session || xrQuestPlace !== LOC.id || !xrQuestMonitor) {
+    xrQuestSession = XR.session; xrQuestPlace = LOC.id; xrQuestMonitor = new QuestSessionQuality.PacingMonitor();
+  }
+  const eligible = XR.session.visibilityState === 'visible' && !XR.loading && !XR.settle && !XR.pending && !XR.fade && !XC && !(window.__rdPerf && window.__rdPerf.run);
+  const report = xrQuestMonitor.sample(t, XR.session.frameRate, eligible);
+  if (changed || report || !window.__questQualityReport || window.__questQualityReport.eligible !== eligible) window.__questQualityReport = { active: true, eligible, version: QuestSessionQuality.QUALITY_VERSION, place: xrQuestPlace, policy: xrPic(), scale: XR.scale, foveation: XR.fov, timing: xrQuestMonitor.last, activeHitches: xrQuestMonitor.hitches };
+}
+function xrLoop(t, frame) { const c0 = performance.now(); try { xrLoopBody(t, frame); } finally { const c = (performance.now() - c0) / 1000; XR.cpu = c; XR.cpuS = XR.cpuS ? XR.cpuS * 0.94 + c * 0.06 : c; } if (xrQuestQualityEnabled) try { xrQuestObserve(t); } catch (e) { /* diagnostics must not interrupt rendering */ } }
 // ---------- dynamic resolution (v79) ----------
 // The headset's own resolution (scale 1) is kept whenever the frame rate allows. When frames stay slow with the lens edges
 // already at their coarsest (foveation) and the main thread is not the limit, the eyes' buffers step down; after 8 s of
