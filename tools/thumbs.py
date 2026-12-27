@@ -33,6 +33,7 @@ VIEWS = {
     'aurora': {'A': {'spot': 'au-deck', 'rel': -23}, 'B': {'spot': 'au-bar', 'rel': 24}},
     'beverly': {'A': {'spot': 'bh-chair', 'hour': 18.333}, 'B': {'spot': 'bh-pool', 'hour': 18.5}, 'C': {'spot': 'bh-lounger', 'hour': 18.55}},
     'kyoto': {'A': {'spot': 'ky-seat', 'hour': 17.083}, 'B': {'spot': 'ky-lantern', 'hour': 18.2}},
+    'tuscany': {'A': {'spot': 'tu-table', 'hour': 18.45}, 'B': {'spot': 'tu-terrace', 'hour': 18.4}},
     'margutta': {'A': {'spot': 'mg-table', 'hour': 16.7}, 'B': {'spot': 'mg-terrace', 'hour': 17.0}, 'C': {'spot': 'mg-table', 'hour': 18.1}},
     'farme': {'A': {'spot': 'fa-edge', 'hour': 18.42}, 'B': {'spot': 'fa-chair', 'hour': 18.45}},
     'prague': {'A': {'spot': 'ot-table', 'hour': 19.067}, 'B': {'spot': 'ot-square', 'hour': 16.6}, 'C': {'spot': 'ot-table', 'hour': 16.2}},

@@ -1,0 +1,55 @@
+{
+ "sheets": [],
+ "tiles": {},
+ "out": "/home/claude/places/src/260_tu_tex_data.js",
+ "var": "TU_TEXP",
+ "title": "260 TUSCAN VINEYARD VILLA PHOTO TILES (all copied from other places; run tools/tex/sheet.py with tu_spec.json)",
+ "copy": {
+  "cotto": [
+   "src/196_mg_tex_data.js",
+   "cotto"
+  ],
+  "ochre": [
+   "src/196_mg_tex_data.js",
+   "ochre"
+  ],
+  "coppi": [
+   "src/196_mg_tex_data.js",
+   "coppi"
+  ],
+  "wicker": [
+   "src/196_mg_tex_data.js",
+   "wicker"
+  ],
+  "trav": [
+   "src/196_mg_tex_data.js",
+   "trav"
+  ],
+  "lime": [
+   "src/86_ge_tex_data.js",
+   "lime"
+  ],
+  "hill": [
+   "src/43_cp_tex2_data.js",
+   "hill"
+  ],
+  "beam": [
+   "src/100_zm_tex_data.js",
+   "beam"
+  ],
+  "embers": [
+   "src/196_mg_tex_data.js",
+   "embers"
+  ],
+  "copper": [
+   "src/240_ot_tex_data.js",
+   "copper"
+  ]
+ },
+ "extra": {
+  "pine": "/tmp/tu/pine.webp",
+  "cypress": "/tmp/tu/cypress.webp",
+  "oakt": "/tmp/tu/oakt.webp",
+  "olive": "/tmp/tu/olive.webp"
+ }
+}

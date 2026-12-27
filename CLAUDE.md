@@ -141,6 +141,7 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
   - The Mosaic Pool, Miami Beach (`casuarina`, prefix `vc`): 176–182, a draft. See "Mosaic Pool notes".
   - The Crimson Room, Bangkok (`crimson`, prefix `cr`): 210–214. See "Crimson notes".
   - Versailles, 1689 (`versailles`, prefix `vg`): 250–254, a draft. See "Versailles notes".
+  - The Vineyard Villa, Tuscany (`tuscany`, prefix `tu`): 260–265, a draft. See "Tuscany notes".
   - Star's Dressing Room (`dressing`, prefix `vy`): 220–226, a draft built to fit Ollie's own office. See "Dressing room notes" and "Room lock".
   - Old Town Square, Prague (`prague`, prefix `ot`): 240–245 (245 is the bake). See "Prague notes".
   - Keystone Gym, Vauxhall (`keystone`, prefix `kg`): 230–238, a draft. See "Keystone notes".
@@ -806,6 +807,17 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
 - **Budget: PASS**, worst 0.65-0.70 (the daybed and the whole length at 21:18), the others 0.39-0.57; up to 330k triangles (**the daybed is near the 350k cap**), 131 calls, no point lights. HOUR=21.3 is the heavy hour.
 - Textures: `tools/tex/vg_extra.py IMAGES OUT`, then `sheet.py` with `vg_spec.json`, then append `VG_REL` (the lady's relief) from vg_relief.json.
 - Checked: test.py checks (three seats inside their own colliders and vg-garden "unreachable": all intended), seatprobe, xrsession (no mid-session compiles), swaptest there and back, the whole evening run in fast steps, every tap, shimmer (the floor no longer crawls; left: gilt edges and the painted ceiling), the real phone page, review sheets over several rounds. Not done: a headset Performance test at your chair, sound by ear.
+
+## Tuscany notes (`tuscany`, prefix `tu`, modules 260-265; built 27 Dec 2026, a draft on main, **not published to the live app yet**: it stays in DRAFTS until Ollie approves it)
+- The Vineyard Villa: from Ollie's "create a Tuscan villa with vineyard, complete with view of the vines and a glass of red". Built whole by Claude in one session with no sheets: every tile is copied from other places (`tools/tex/tu_extra.py`, then `sheet.py` with `tu_spec.json`), every vine leaf is drawn on canvases (`tuCanvases`). **Not seen by Ollie on the Quest yet, and nobody has listened to it.**
+- 25 September (doy 268), the evening before the harvest, near Panzano in Chianti (lat 43.545, lon 11.312, tz 2). Opens 17:45 at your table, sun on the hills about 18:55, festoon lights about 19:05, the clock stops at 20:36. A tractor drives home across the valley 17:57-18:34 (seen and heard).
+- World: terrace y 0, x +-7, z -5.2..0; -Z = bearing 258. Loggia z 0..3, kitchen z 3.4..8.6, steps z -5.2..-7.1 down to the vines at about -1.0; rows at x = 1.2 + 2.4k from z -9.5 to -128. `tuH(x, z)` is the land, `tuSurf` what you walk on (the rows are walkable to z -40).
+- Files: 260 tiles, 261 materials, the villa, the pergola, 262 the table and wine, pots, loggia, kitchen, 263 land, vines, trees, farms, the hill town, tractor and swallows, 264 light, taps, sound, spots, `defineLoc`, 265 the bake.
+- **The wine** (`tuGlassTick`, `tuWineSet`): tap the glass and it comes up to you, swirls, tips and goes back one level lower (four mouthfuls); tap the bottle to fill it. Other taps: lanterns, festoon lights, the fire.
+- **The vines**: textured hedge strips for every row (`tuRowNM` without trunks where real trunks stand, `tuRowM` beyond), sprays of leaf cards and real posts and trunks near you, shaped leaves and whole bunches only on the two rows you walk between. The ground shader works out the rows' own shadows (`rowF`), so the vines cast none in the shadow map; keep the row spacing (2.4, offset 1.2) the same in both.
+- `tuWallG` cuts wall openings: a flat head needs both top corners in the hole's path, or the opening comes out as a triangle.
+- Night: `tuDusk` is a thin additive wash, because the art sky goes black once the physical sky has no light.
+- Checked: budget.py PASS (worst 0.96; the loggia and table are near the cap, and runs vary by about 0.05), up to 341k triangles (cap 350k), test.py checks (three seats inside their own colliders, intended), zfight (only far-off faces), seatprobe, xrsession (no mid-session compiles), swaptest there and back, sipping and pouring, phone portrait, sound levels (`tools/snd/tusnd.py`: about -32 dBFS golden hour, -35 dusk, -42 by the fire). Not done: a headset Performance test at the table, the sound by ear, the raised glass seen in the Quest.
 
 ## Prague notes (`prague`, prefix `ot`, modules 240-245; v105, 25 Dec 2026, live as a hidden draft: it stays in DRAFTS until Ollie approves it)
 - Old Town Square on Christmas Eve 2026 (doy 358), the stalls shut, one table under bare lindens. Built whole by Claude from the brief (Claude Doc "Places brief: Old Town Square, Prague") and Ollie's eight images. **Not seen by Ollie on the Quest yet.**
