@@ -592,13 +592,15 @@ function makeMaterials() {
   texMat('bark', 'bark', { tile: 1 }, {});
   texMat('barkPalm', 'bark', { tile: 1 }, { wind: 'palm', key: 'bp' });
   texMat('rock', 'rock', { tile: 5 });
-  stdMat('frond', { map: TEX.frond, alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.72, tile: 1 }, { wind: 'palm', key: 'fr', trans: 0.9, a2c: true });
-  stdMat('banana', { map: TEX.banana, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.6, tile: 1 }, { wind: 'palm', key: 'ba', trans: 0.9, a2c: true });
-  stdMat('leafVC', { map: TEX.foliage, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.75, tile: 1 }, { wind: 'palm', key: 'lv', trans: 0.8, a2c: true });
-  stdMat('foliage', { map: TEX.foliage, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.78, tile: 1 }, { wind: 'inst', key: 'fo', trans: 0.8, a2c: true });
+  // Optional shared textures are generated only by places that use them.
+  // Explicit null preserves the default untextured material without a Three.js warning.
+  stdMat('frond', { map: TEX.frond || null, alphaTest: 0.42, side: THREE.DoubleSide, vertexColors: true, roughness: 0.72, tile: 1 }, { wind: 'palm', key: 'fr', trans: 0.9, a2c: true });
+  stdMat('banana', { map: TEX.banana || null, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.6, tile: 1 }, { wind: 'palm', key: 'ba', trans: 0.9, a2c: true });
+  stdMat('leafVC', { map: TEX.foliage || null, alphaTest: 0.45, side: THREE.DoubleSide, vertexColors: true, roughness: 0.75, tile: 1 }, { wind: 'palm', key: 'lv', trans: 0.8, a2c: true });
+  stdMat('foliage', { map: TEX.foliage || null, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.78, tile: 1 }, { wind: 'inst', key: 'fo', trans: 0.8, a2c: true });
   stdMat('flowers', { vertexColors: true, roughness: 0.55, side: THREE.DoubleSide, tile: 1 }, { wind: 'inst', key: 'fl', trans: 0.7 });
   stdMat('canopy', { vertexColors: true, roughness: 0.95, tile: 1, cast: false }, { key: 'ca', trans: 0.3, fragPars: GLSL_NOISE, mapFrag: 'float lfN=vn(vWPos.xz*1.6+vWPos.y*1.2)*0.55+vn(vWPos.xz*4.5-vWPos.y*3.1)*0.45; diffuseColor.rgb*=0.5+0.8*lfN;', afterNormal: '{ vec3 wq=vWPos*1.4; normal=normalize(normal+vec3(vn(wq.xz+wq.y*0.7)-0.5,vn(wq.zy*1.1+3.0)-0.5,vn(wq.xy*0.9+7.0)-0.5)*1.1); }' });
-  stdMat('frondInst', { map: TEX.frond, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, tile: 1, cast: false }, { wind: 'inst', key: 'fi', trans: 0.8, a2c: true });
+  stdMat('frondInst', { map: TEX.frond || null, alphaTest: 0.42, side: THREE.DoubleSide, roughness: 0.75, tile: 1, cast: false }, { wind: 'inst', key: 'fi', trans: 0.8, a2c: true });
   stdMat('plainVC', { vertexColors: true, roughness: 0.55, tile: 1 });
   stdMat('matteVC', { vertexColors: true, roughness: 0.9, tile: 1 });
   stdMat('metal', { color: 0x2a2724, metalness: 0.7, roughness: 0.45, tile: 1 });
@@ -607,12 +609,12 @@ function makeMaterials() {
   stdMat('bottleGlass', { vertexColors: true, transparent: true, opacity: 0.62, roughness: 0.08, metalness: 0, envMapIntensity: 1.4, tile: 1, cast: false }, { noWet: true });
   stdMat('liquid', { color: 0xdfe8a8, transparent: true, opacity: 0.55, roughness: 0.05, depthWrite: false, tile: 1, cast: false }, { noWet: true });
   stdMat('ice', { color: 0xf2fbff, transparent: true, opacity: 0.7, roughness: 0.18, depthWrite: false, tile: 1, cast: false }, { noWet: true });
-  stdMat('chalk', { map: TEX.chalk, roughness: 0.92, tile: 1 }, { noWet: true });
-  stdMat('sign', { map: TEX.sign, roughness: 0.8, tile: 1 });
+  stdMat('chalk', { map: TEX.chalk || null, roughness: 0.92, tile: 1 }, { noWet: true });
+  stdMat('sign', { map: TEX.sign || null, roughness: 0.8, tile: 1 });
   stdMat('labels', { map: TEX.labels, roughness: 0.6, tile: 1 }, { noWet: true });
-  stdMat('radioFace', { map: TEX.radio, roughness: 0.7, tile: 1 }, { noWet: true });
-  stdMat('vsigns', { map: TEX.vsigns, roughness: 0.75, tile: 1 });
-  stdMat('boats', { map: TEX.boats, roughness: 0.55, side: THREE.DoubleSide, tile: 1 });
+  stdMat('radioFace', { map: TEX.radio || null, roughness: 0.7, tile: 1 }, { noWet: true });
+  stdMat('vsigns', { map: TEX.vsigns || null, roughness: 0.75, tile: 1 });
+  stdMat('boats', { map: TEX.boats || null, roughness: 0.55, side: THREE.DoubleSide, tile: 1 });
   // emissive groups (intensity driven by env update)
   stdMat('bulbStr', { color: 0xfff1d0, emissive: col(0xffc46e), emissiveIntensity: 0, roughness: 0.3, tile: 1, cast: false }, { noWet: true });
   stdMat('flame', { color: 0xfff1d0, emissive: col(0xffa040), emissiveIntensity: 0, roughness: 0.5, tile: 1, cast: false }, { noWet: true });
@@ -624,7 +626,7 @@ function makeMaterials() {
   stdMat('flowers2', { vertexColors: true, roughness: 0.55, side: THREE.DoubleSide, tile: 1 }, { key: 'f2', trans: 0.7 });
   stdMat('flagVC', { vertexColors: true, roughness: 0.85, side: THREE.DoubleSide, tile: 1 }, { wind: 'palm', key: 'fg', trans: 0.75 });
   stdMat('beerLiq', { color: 0xd8902a, transparent: true, opacity: 0.75, roughness: 0.1, depthWrite: false, tile: 1, cast: false }, { noWet: true });
-  stdMat('net', { map: TEX.net, alphaTest: 0.22, side: THREE.DoubleSide, roughness: 0.9, tile: 1 });
+  stdMat('net', { map: TEX.net || null, alphaTest: 0.22, side: THREE.DoubleSide, roughness: 0.9, tile: 1 });
   stdMat('wire', { color: 0x1c1a18, roughness: 0.6, tile: 1, cast: false }, { wind: 'palm', key: 'wi', noWet: true });
   stdMat('bulbBar', { color: 0xfff1d0, emissive: col(0xffc070), emissiveIntensity: 0, roughness: 0.3, tile: 1, cast: false }, { noWet: true });
   stdMat('nutVC', { vertexColors: true, roughness: 0.6, tile: 1 }, { wind: 'palm', key: 'nu' });

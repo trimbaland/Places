@@ -34,6 +34,12 @@ jobs:
           echo '```' >> "$GITHUB_STEP_SUMMARY"
           python tools/check_place.py ${{ steps.id.outputs.place }} | tee -a "$GITHUB_STEP_SUMMARY" || true
           echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Cappadocia fast regression
+        if: steps.id.outputs.place == 'cappadocia'
+        run: |
+          python tools/check_place.py cappadocia
+          node tools/qa_cappadocia_cpu.js
+          node tools/xrmath.js
       - run: bash tools/build.sh
       - run: python tools/review_place.py ${{ steps.id.outputs.place }} review
         env: { WEATHER: '${{ github.event.inputs.weather }}' }
@@ -45,3 +51,120 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'review-${{ steps.id.outputs.place }}', path: review/, retention-days: 30 }
+
+  # Separate diagnostic runner: long render runs cannot hide the preflight report.
+  cappadocia-preflight:
+    if: github.event.inputs.place == 'cappadocia' || (github.event_name == 'push' && github.ref_name == 'lab-place-cappadocia')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          python -m pip install -q playwright==1.57.0 pillow numpy
+          python -m playwright install --with-deps chromium --only-shell
+      - run: bash tools/build.sh
+      - run: python tools/preflight.py --self-test
+      - run: python tools/preflight.py cappadocia --out preflight
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'preflight-cappadocia', path: preflight/, retention-days: 30 }
+
+  # Same checkout and renderer as the new location. These are comparison
+  # evidence only: no modifications to the finished scenes or publication.
+  cappadocia-benchmarks:
+    if: github.event.inputs.place == 'cappadocia' || (github.event_name == 'push' && github.ref_name == 'lab-place-cappadocia')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          python -m pip install -q playwright==1.57.0 pillow
+          python -m playwright install --with-deps chromium --only-shell
+          bash tools/build.sh
+      - name: Render reference locations
+        env: { W: '960', H: '720' }
+        run: |
+          mkdir -p benchmark
+          python tools/rv2.py country gvbench-country- '{"fire-day":{"spot":"dr-fire","rel":-180},"chair-dusk":{"spot":"dr-chair","rel":0},"chair-night":{"spot":"dr-chair","rel":120},"window-day":{"spot":"dr-window","rel":-180}}' > benchmark/country.log
+          python tools/rv2.py riad gvbench-riad- '{"court-day":{"spot":"gr-court","rel":-180},"seat-dusk":{"spot":"gr-seat","rel":0},"roof-day":{"spot":"gr-roof","rel":-180},"roof-dusk":{"spot":"gr-roof","rel":0},"court-night":{"spot":"gr-court","rel":120}}' > benchmark/riad.log
+          mv /tmp/gvbench-*.jpg benchmark/
+          cat benchmark/*.log
+          grep -Fxq 'errors []' benchmark/country.log
+          grep -Fxq 'errors []' benchmark/riad.log
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'cappadocia-benchmarks', path: benchmark/, retention-days: 30 }
+
+  # Retain an exact, tracked build-source checkpoint for the next review session.
+  # Workspaces are disposable; this is a branch-scoped recovery route, not a deployment.
+  cappadocia-source-checkpoint:
+    if: github.event_name == 'push' && github.ref_name == 'lab-place-cappadocia'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Archive tracked build sources
+        id: source-archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p checkpoint recovered
+          # Select only tracked build inputs and project guidance, never local credentials,
+          # .git, runner configuration, or generated output.
+          paths=(src tools models thumbs vendor app docs build.py AGENTS.md CLAUDE.md)
+          for optional in CAPPADOCIA_HANDOVER.md test.py; do
+            if git cat-file -e "HEAD:$optional" 2>/dev/null; then paths+=("$optional"); fi
+          done
+          git archive --format=tar.gz --output=checkpoint/places-source.tar.gz HEAD -- "${paths[@]}"
+          git rev-parse HEAD > checkpoint/commit.txt
+          (cd checkpoint && sha256sum places-source.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - name: Verify recovered build
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -xzf checkpoint/places-source.tar.gz -C recovered
+          (cd recovered && bash tools/build.sh && python3 tools/check_place.py cappadocia && node tools/qa_cappadocia_cpu.js && node tools/xrmath.js)
+      - if: always() && steps.source-archive.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cappadocia-source-checkpoint
+          path: checkpoint/
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+
+  # Early real-engine screenshots for visual iteration; full review still gates readiness.
+  cappadocia-hero:
+    if: github.event_name == 'push' && github.ref_name == 'lab-place-cappadocia'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: |
+          python -m pip install -q playwright==1.57.0 pillow
+          python -m playwright install --with-deps chromium --only-shell
+          bash tools/build.sh
+      - name: Render hero views
+        env: { W: '960', H: '720' }
+        run: |
+          mkdir -p hero
+          python tools/rv2.py cappadocia gvhero- '{"pool-sunrise":{"spot":"gv-pool","hour":6.075},"pool-day":{"spot":"gv-pool","rel":-180},"pool-night":{"spot":"gv-pool","rel":120},"suite-sunrise":{"spot":"gv-suite","hour":6.075},"suite-night":{"spot":"gv-suite","rel":120},"village-day":{"spot":"gv-edge","rel":-180},"breakfast-sunrise":{"spot":"gv-tea","hour":6.075}}' > hero/render.log
+          mv /tmp/gvhero-*.jpg hero/
+          git rev-parse HEAD > hero/commit.txt
+          cat hero/render.log
+          grep -Fxq 'errors []' hero/render.log
+          test "$(find hero -name '*.jpg' | wc -l)" -eq 7
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'cappadocia-hero', path: hero/, retention-days: 30 }
+
