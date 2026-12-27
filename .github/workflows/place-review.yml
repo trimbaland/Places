@@ -100,3 +100,42 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'cappadocia-benchmarks', path: benchmark/, retention-days: 30 }
+
+  # Retain an exact, tracked build-source checkpoint for the next review session.
+  # Workspaces are disposable; this is a branch-scoped recovery route, not a deployment.
+  cappadocia-source-checkpoint:
+    if: github.event_name == 'push' && github.ref_name == 'lab-place-cappadocia'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Archive tracked build sources
+        id: source-archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p checkpoint recovered
+          # Select only tracked build inputs and project guidance, never local credentials,
+          # .git, runner configuration, or generated output.
+          paths=(src tools models thumbs vendor app docs build.py AGENTS.md CLAUDE.md)
+          for optional in CAPPADOCIA_HANDOVER.md test.py; do
+            if git cat-file -e "HEAD:$optional" 2>/dev/null; then paths+=("$optional"); fi
+          done
+          git archive --format=tar.gz --output=checkpoint/places-source.tar.gz HEAD -- "${paths[@]}"
+          git rev-parse HEAD > checkpoint/commit.txt
+          (cd checkpoint && sha256sum places-source.tar.gz > SHA256SUMS && sha256sum -c SHA256SUMS)
+      - name: Verify recovered build
+        shell: bash
+        run: |
+          set -euo pipefail
+          tar -xzf checkpoint/places-source.tar.gz -C recovered
+          (cd recovered && bash tools/build.sh && python3 tools/check_place.py cappadocia && node tools/qa_cappadocia_cpu.js && node tools/xrmath.js)
+      - if: always() && steps.source-archive.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: cappadocia-source-checkpoint
+          path: checkpoint/
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
