@@ -123,7 +123,7 @@ function gvLight(el, sd, dt) {
   if(XR.on && ENV.sunset && ENV.sunset!==GV.lastRun){
     GV.lastRun=ENV.sunset; setWeather('clear');
   }
-  physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb, U = SHU, M = MATS, dark = ENV.dark; { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8; U.uPhys.value = base * 1.12; } U.uCloud.value = Math.max(ENV.cloud, 0.13); if (U.uCirrus) U.uCirrus.value = 1.3; if (U.uMwK) U.uMwK.value = 0.46;
+  physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb, U = SHU, M = MATS, dark = ENV.dark; { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8; U.uPhys.value = base * 1.12 * (1 + 13 * sstep(-7, -17, el)); } U.uCloud.value = Math.max(ENV.cloud, 0.13); if (U.uCirrus) U.uCirrus.value = 1.3; if (U.uMwK) U.uMwK.value = 0.46;
   const T = physSunJS(s, turb), up = sstep(-0.9, 0.9, el), sunI = 3.0 * (1 - 0.85 * dark); { const g = (T[0] + T[1] + T[2]) / 3, q = 0.5 * sstep(20, 5, el); for (let c = 0; c < 3; c++) T[c] = lerp(T[c], g * [1.6, 0.93, 0.48][c], q); } U.uSunCol.value.setRGB(T[0] * sunI * up, T[1] * sunI * up, T[2] * sunI * up);
   if (el > -2.5) { const m = Math.max(T[0], T[1], T[2], 1e-4); sunLight.color.setRGB(T[0] / m, T[1] / m, T[2] / m); sunLight.intensity = lerp(2.3, 1.75, sstep(45, 10, el)) * up * Math.min(1, m * 1.25) * (1 - 0.85 * dark); }
   const zen = physSkyJS([0, 1, 0], s, turb), ring = [0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * TAU, e = 0.42; return physSkyJS([Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)], s, turb); }), avg = [0, 1, 2].map(c => (zen[c] * 2 + ring.reduce((t, r) => t + r[c], 0)) / 8), night = sstep(-4, -14, el);
@@ -141,7 +141,7 @@ function gvLight(el, sd, dt) {
   const F=GV.fire, sw=ENV.sw, hot=.19+.81*sstep(19,1,el);
   if(F) {
     F.base=1.38*hot*(1-.47*td); F.update(dt||.016);
-    F.U.value*=hot*(1-.3*td); M.gvCoals.emissiveIntensity=hot*F.flick;
+    F.U.value*=(.62+.38*sstep(19,1,el))*(1-.3*td); M.gvCoals.emissiveIntensity=hot*F.flick;
   }
   for(const p of PLIGHTS) {
     const on=p.grp===0?sw.string:p.grp===3?sw.barlamps:sw.lanterns;
@@ -157,7 +157,7 @@ function gvLight(el, sd, dt) {
   if(GV.valleyU){
     const u=GV.valleyU;
     u.uDusk.value=GV.fade;
-    u.uNight.value=sstep(-1.3,-10,el);
+    u.uNight.value=ENV.hour>12?sstep(.5,-6.5,el):sstep(-1.3,-10,el);   // in the evening this valley lies away from the glow
     u.uWarm.value=sstep(-6,1,el)*sstep(20,3,el);
     u.uMist.value=.83+ENV.dark*1.32;
   }

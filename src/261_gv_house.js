@@ -15,6 +15,7 @@ function gvMats(){
   const T=(n,t,tile,c,extra)=>kitTM('gv'+n,'gv_'+t,Object.assign({tile,color:c,envMapIntensity:.22},extra),{key:'gvTile'},c);
   const F=(n,c,r,extra)=>stdMat('gv'+n,Object.assign({color:c,roughness:r,envMapIntensity:.29},extra),{key:'gvSolid'});
   T('Tuff','limestone',2.74,0xffe7c7); T('Stone','trav',1.64,0xffe2bf);
+  MATS.gvTuff.shadowSide=THREE.DoubleSide;   // no strip of sun under the back wall (as Lisbon, v67)
   T('Pave','limestone',1.13,0xffe4c9); T('Ivory','tadel',2.2,0xffead5);
   T('Vault','limestone',3.31,0xffe8cb,{cast:false});
   T('Carving','cedar',.88,0xc79977); T('Wood','mahog',1.04,0xe7be96);
@@ -209,7 +210,8 @@ function gvDrawOrder(){
   scene.traverse(o=>{
     if(!o.isMesh||o.material.transparent)return;
     const k=o.name;
-    if(/^gvValley/.test(k))o.renderOrder=6;
+    if(/^gvValley0/.test(k))o.renderOrder=7;   // the open ground last: ridges and houses cover much of it
+    else if(/^gvValley/.test(k))o.renderOrder=/gvBasin/.test(k)?6:5;
     else if(/^gv(Balloon|Basket|Rigging|Stays|Burner)/.test(k))o.renderOrder=4;
     else if(/^static:gv(Tuff|Stone|Pave|Vault|Ivory)/.test(k))o.renderOrder=2;
     else if(k==='static:kitLeafV'||k==='static:kitFlowerV')gvMatt(o.material);

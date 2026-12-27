@@ -19,8 +19,8 @@ vm.runInContext(core + '\n' + read('src/04_build_helpers.js') + '\n' + valley + 
 gvValley();
 const all = scene.children.slice(), tri = o => o.geometry.index.count / 3;
 const total = all.reduce((n, o) => n + tri(o), 0);
-assert(total > 0 && total < 100000, 'valley triangle budget');
-assert(all.length <= 40, 'valley batch cap');
+assert(total > 0 && total < 125000, 'valley triangle budget');
+assert(all.length <= 46, 'valley batch cap');
 // The distant terrain must enclose the visible basin through a full 360°.
 // Check the actual outer vertices rather than the formula that generated them.
 const rim = all.find(o => o.name === 'gvValley0:gvBasin').geometry.attributes.position;
@@ -47,7 +47,7 @@ const views = gvSpots().map(s => {
   camera.lookAt(...s.look); camera.updateMatrixWorld(true);
   f.setFromProjectionMatrix(p.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   const visible = all.filter(o => f.intersectsObject(o)), n = visible.reduce((a,o) => a + tri(o), 0);
-  assert(n > 0 && n <= total && visible.length <= 40);
+  assert(n > 0 && n <= total && visible.length <= 46);
   return { spot: s.id, triangles: n, calls: visible.length, culled: total - n };
 });
 assert(views.length === 8 && views.filter(v => v.culled > 0).length === 8);

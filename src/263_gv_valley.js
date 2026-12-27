@@ -6,13 +6,16 @@ function gvValley() {
   const U=Object.assign({uErosion:{value:TEX.gv_limeS.map}},SHU,GV.valleyU);
   // One diffuse pass with vertex sky fill, earth pigments, pockets of warm light
   // and aerial perspective. Interior window colours encode which lights switch first.
-  const rock=new THREE.ShaderMaterial({name:'gvBasin',vertexColors:true,uniforms:U,
+  const rock=new THREE.ShaderMaterial({name:'gvTown',vertexColors:true,uniforms:U,
     vertexShader:`
     uniform vec3 uSunDir;
     uniform float uDusk,uNight,uWarm,uMist;
     varying vec3 vColour; varying vec2 vRock;
     #ifdef GV_MASONRY
     varying float vWall;
+    #endif
+    #ifdef GV_TUFF
+    varying vec3 vP,vN; varying float vFar;
     #endif
     void main(){
       vec3 p=(modelMatrix*vec4(position,1.)).xyz, n=normal;
@@ -41,30 +44,78 @@ function gvValley() {
       fog=mix(fog,vec3(.019,.032,.069),uNight);
       float depth=1.-exp(-away*.00111*uMist);
       float lampDistance=fract(p.x*.082+p.z*.021);
-      float lamp=pow(max(0.,1.-abs(lampDistance-.5)*2.),5.)*max(0.,.92-abs(p.y+.9)*.082);
+      float lamp=pow(max(0.,1.-abs(lampDistance-.5)*2.),5.)*max(0.,.92-abs(p.y+13.5)*.095);
       c+=uNight*vec3(.247,.093,.027)*lamp;
       vColour=mix(c,fog,depth*.84);
+      #ifdef GV_TUFF
+      vP=p; vN=n; vFar=depth*.84;
+      #endif
       gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
     }`,fragmentShader:`varying vec3 vColour; varying vec2 vRock;
     uniform sampler2D uErosion;
     #ifdef GV_MASONRY
     varying float vWall;
     #endif
+    #ifdef GV_TUFF
+    // R8: layered tuff. Ash beds (cream, rose, rust) run level through every ridge, bent a little; rain
+    // streaks run down the steep faces; carved pigeon lofts and rooms open in clusters on the cliffs;
+    // spring grass lies on the level ground. Two reads of the one limestone photo.
+    varying vec3 vP,vN; varying float vFar; uniform float uDusk,uNight;
+    float gvH(vec2 q){ q=fract(q*vec2(.1031,.11369)); q+=dot(q,q.yx+33.33); return fract((q.x+q.y)*q.x*7.31); }
+    #endif
     void main(){
-      #ifdef GV_MASONRY
+      #ifdef GV_TUFF
+      const vec3 L=vec3(.32,.44,.24);
+      float up=normalize(vN).y, steep=1.-smoothstep(.62,.90,up), near=1.-vFar;
+      float grain=dot(texture2D(uErosion,vRock*.48).rgb,L), streak=dot(texture2D(uErosion,vec2(vRock.x*.55,vP.y*.03)).rgb,L);
+      vec2 m=vec2(vRock.x/.40,vP.y); float aw=max(fwidth(m.x),fwidth(m.y)), fy=fwidth(vP.y)*2.63;
+      vec3 c=vColour, k=vec3(1.);
+      // Plain arithmetic behind the tests (no fetch, no derivative), so each pixel pays only for what it is.
+      if(steep<1.){
+        k=vec3(.90+.30*(grain-.5));
+        if(up>.80&&near>.50){
+          float patchy=sin(vP.x*.093+1.7*sin(vP.z*.061))+sin(vP.z*.118-vP.x*.037)+2.2*(grain-.5);
+          k*=mix(vec3(1.),vec3(.66,.80,.47),smoothstep(.05,1.25,patchy)*smoothstep(.80,.95,up)*.85*smoothstep(.50,.86,near));
+        }
+      }
+      if(steep>0.){
+        float w=vP.y+1.7*sin(vP.x*.052+vP.z*.031)+.6*sin(vP.z*.121+vP.x*.087)+(grain-.5)*1.3;
+        float s1=sin(w*.41+.6), s2=sin(w*1.07+1.9*s1), s3=sin(w*2.63+2.1*s2), fine=1.-smoothstep(.25,1.1,fy);
+        vec3 bed=mix(vec3(1.),vec3(1.07,.83,.70),smoothstep(.05,.85,s1));
+        bed=mix(bed,vec3(1.12,1.09,1.02),(1.-smoothstep(-.95,-.35,s1))*.8);
+        bed=mix(bed,vec3(.98,.68,.51),smoothstep(.72,.96,s2)*.62);
+        bed*=(1.-fine*(.14*smoothstep(.60,.98,s3)-.07*(1.-smoothstep(-.95,-.4,s3))))*(1.+(streak-.55)*.85)*(.74+.47*grain);
+        k=mix(k,mix(vec3(dot(bed,vec3(.333)))*vec3(1.03,.98,.92),bed,.80),steep);
+      }
+      c*=mix(vec3(1.),k,near);
+      if(up<.66&&aw<.62&&vP.y>-16.5){
+        vec2 cell=vec2(2.7,2.35), id=floor(m/cell); float h=gvH(id+7.);
+        float group=smoothstep(.25,.85,sin(id.x*.55+2.*sin(id.y*.37))+.55*sin(id.x*.21-id.y*.8));
+        if(h<.62&&group>0.){
+          float h2=gvH(id.yx+19.), ww=.30+.24*h2, hh=.42+.34*h2;
+          vec2 q=(m/cell-id-.5)*cell+vec2((h2-.5)*.7,(h-.5)*.5);
+          float d=max(length(vec2(q.x,max(q.y-(hh-ww),0.)))-ww,-q.y-hh);
+          float loft=group*(1.-smoothstep(.50,.66,up))*(1.-smoothstep(.22,.62,aw))*smoothstep(-16.5,-14.,vP.y);
+          c=mix(c,c*1.17,(1.-smoothstep(.10-aw,.13+aw,d))*loft*step(.5,h2));
+          float lit=step(.72,gvH(id+41.))*uDusk*(1.-.55*uNight);
+          c=mix(c,mix(c*(.17+.20*smoothstep(-hh,hh,q.y)),vec3(1.,.52,.19)*.9,lit),(1.-smoothstep(-aw,aw,d))*loft);
+        }
+      }
+      gl_FragColor=vec4(c,1.);
+      #elif defined(GV_MASONRY)
       vec3 grain=texture2D(uErosion,vRock*.68).rgb;
       float textureK=clamp(dot(grain,vec3(.32,.44,.24)),0.,1.);
       // Stagger broad local stone courses with a derivative-filtered recess:
       // no extra map fetches or fine far-distance pattern.
-      vec2 grid=vRock/vec2(.91,.48);
+      vec2 grid=vRock/vec2(.56,.29);
       grid.x+=.5*mod(floor(grid.y),2.);
       vec2 d=min(fract(grid),1.-fract(grid)), aa=max(fwidth(grid),vec2(.012));
       float joint=1.-min(smoothstep(.018-aa.x,.025+aa.x,d.x),smoothstep(.018-aa.y,.025+aa.y,d.y));
       // The broad mineral variation remains legible from the terrace; the
       // staggered courses disappear with distance rather than becoming stripes.
       float mottling=(textureK-.5)*.72;
-      float relief=.23*joint*vWall*(1.-smoothstep(.08,.38,aa.y));
-      gl_FragColor=vec4(vColour*(.91+mottling-relief),1.);
+      float relief=.17*joint*vWall*(1.-smoothstep(.08,.38,aa.y));
+      gl_FragColor=vec4(vColour*vec3(1.09,1.03,.95)*(.95+mottling-relief),1.);
       #else
       vec3 grain=texture2D(uErosion,vRock*.48).rgb;
       float textureK=clamp(dot(grain,vec3(.32,.44,.24)),0.,1.);
@@ -75,12 +126,14 @@ function gvValley() {
     }`});
   const masonry=new THREE.ShaderMaterial({name:'gvMasonry',vertexColors:true,uniforms:U,
     defines:{GV_MASONRY:1},extensions:{derivatives:true},vertexShader:rock.vertexShader,fragmentShader:rock.fragmentShader});
+  const tuff=new THREE.ShaderMaterial({name:'gvBasin',vertexColors:true,uniforms:U,
+    defines:{GV_TUFF:1},extensions:{derivatives:true},vertexShader:rock.vertexShader,fragmentShader:rock.fragmentShader});
   const lights=new THREE.ShaderMaterial({name:'gvVillageLights',vertexColors:true,uniforms:U,
     vertexShader:`varying vec3 vC;uniform float uDusk;uniform float uNight;
       void main(){
         float time=smoothstep(color.x*.69,color.x*.69+.29,uDusk);
         float b=time*(1.-uNight*color.z*.78);
-        vC=mix(vec3(.051,.039,.037)*(1.-uDusk*.94),vec3(1.,.31+.25*color.y,.12+.12*color.y)*(.63+color.y*.78),b);
+        vC=mix(mix(vec3(.105,.098,.098),vec3(.20,.25,.31),color.y*color.y)*(1.-uDusk*.90),vec3(1.,.31+.25*color.y,.12+.12*color.y)*(.63+color.y*.78),b);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`varying vec3 vC; void main(){
@@ -88,7 +141,7 @@ function gvValley() {
       #include <tonemapping_fragment>
       #include <encodings_fragment>
     }`});
-  for(const m of [rock,masonry,lights])m.userData.cast=m.userData.receive=false;
+  for(const m of [rock,masonry,tuff,lights])m.userData.cast=m.userData.receive=false;
   // Separate landscape sectors: a bedroom eye must not submit the whole town
   // behind its walls. Keep terrain in its own batch and group the discrete
   // buildings, spires and trees into eight narrow, frustum-culled sectors.
@@ -130,7 +183,13 @@ function gvValley() {
     colours.push(c.r,c.g,c.b);
     if(j){const b=j*n+i,e=j*n+(i+1)%n; idx.push(b-n,e,b,e,b-n,e-n);}
   }
-  g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(terrainUV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.setIndex(idx);g.computeVertexNormals();add(g,0,0,0);
+  g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(terrainUV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.setIndex(idx);g.computeVertexNormals();add(g,0,0,0,undefined,0,tuff);
+  // The height of the drawn mesh itself (coarse far out), for things that must lie on it.
+  const meshY=(x,z)=>{
+    const f=clamp((K-1)*Math.log(Math.max(4.01,Math.hypot(x,z))/4)/Math.log(560),0,K-1.001),j=Math.floor(f),t=f-j;
+    const a=((Math.atan2(x,-z)/TAU+1)%1)*n,i=Math.floor(a),u=a-i,Y=(J,I)=>verts[(J*n+I%n)*3+1];
+    return lerp(lerp(Y(j,i),Y(j,i+1),u),lerp(Y(j+1,i),Y(j+1,i+1),u),t);
+  };
   // Rock is a landscape, not a scatter of lathed objects. Long, asymmetric
   // tuff escarpments have broad shoulders, gullies, undercut-looking steps and
   // a weathered foot which plunges below the basin. Build the near ridges at
@@ -141,7 +200,7 @@ function gvValley() {
   function ridge(x,z,l,w,h,angle,detail,phase){
     B=sector(x,z);
     const co=Math.cos(angle),si=Math.sin(angle),p=[],ix=[],cs=[],uv=[];
-    const nx=detail?38:22, nz=detail?25:14;
+    const nx=detail?54:22, nz=detail?34:14;
     const base=col(phase%3<1?0xd9bfa5:phase%3<2?0xc7ab92:0xdfc9ad);
     // Across the ridge: gently sloping talus, a steep eroded face, a shelf,
     // a broad rounded crest, then a different descending slope.
@@ -153,13 +212,14 @@ function gvValley() {
       const width=.85+.14*Math.sin(u*11.7+phase)+.08*Math.sin(u*21.2-phase);
       const a=clamp((v-centre)/width*.5+.5,0,1), ridge=curve(profile,a);
       // Different-length gully heads, not a regular sinusoidal mountain chain.
-      const cuts=.115*Math.pow(Math.max(0,Math.sin(u*31.7+phase+v*1.6)),4)
-        +.067*Math.pow(Math.max(0,Math.sin(u*52.1+phase*2-v*2.7)),6);
+      const cuts=.155*Math.pow(Math.max(0,Math.sin(u*31.7+phase+v*1.6)),4)
+        +.088*Math.pow(Math.max(0,Math.sin(u*52.1+phase*2-v*2.7)),6);
       const spur=.055*Math.sin(u*14.3+v*8+phase)+.028*Math.cos(u*24.4-v*14);
       const taper=sstep(0,.14,u)*sstep(1,.86,u)*sstep(1,.86,Math.abs(v));
       return Math.max(0,(ridge*(.79+.30*curve(broad,u))-(cuts-spur)*Math.sin(PI*a))*taper);
     };
     formations.push({x,z,l,w,h,co,si,shape});design.ridges++;
+    let run=0,lastB=0,lastH=0;
     for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
       const u=i/nx,v=2*j/nz-1, a=(u-.5)*l,b=v*w*.5;
       const X=x+a*co-b*si,Z=z+a*si+b*co;
@@ -167,10 +227,14 @@ function gvValley() {
       p.push(X,y,Z);
       // Metric continuous surface coordinates. A single limestone photo
       // read follows the sculpture instead of shearing across world Z/Y.
-      uv.push(a*.40+phase,b*.29+height*.31);
+      // R8: true length across the ridge (b and height used to cancel on the far slope and smear the photo).
+      if(!j){run=0;}else run+=Math.hypot(b-lastB,height-lastH);
+      lastB=b;lastH=height;uv.push(a*.40+phase,run*.40);
       const stratum=.94+.055*Math.sin(y*.67+X*.043+Z*.028)+.031*Math.sin(y*1.38+phase);
       const weather=.88+.16*r+.07*Math.sin(u*41.7+phase+v*4.2)+.04*Math.sin(v*18-u*27);
-      const k=stratum*weather;cs.push(base.r*k,base.g*k,base.b*k);
+      // Gullies and feet hold shade, crests catch light: how far this point lies below its neighbours.
+      const hollow=(shape(u-.014,v)+shape(u+.014,v)+shape(u,v-.06)+shape(u,v+.06))*.25-r;
+      const k=stratum*weather*clamp(1-hollow*9,.52,1.13);cs.push(base.r*k,base.g*k,base.b*k);
       if(i&&j){const t=i*(nz+1)+j,q=t-nz-1;ix.push(q-1,q,t-1,q,t,t-1);}
     }
     // A few hand-cut-looking rooms/pigeon lofts on the exposed cliff faces.
@@ -207,7 +271,7 @@ function gvValley() {
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
     g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
-    g.setIndex(ix);g.computeVertexNormals();add(g,0,0,0);
+    g.setIndex(ix);g.computeVertexNormals();add(g,0,0,0,undefined,0,tuff);
   }
   // Deliberately unequal ridge widths and directions, with the low eastern
   // opening and the main balloon corridor left clear. The near city sits at
@@ -231,11 +295,11 @@ function gvValley() {
   // skyline itself. The base blends into the broad surrounding talus.
   function chimney(x,z,r,h,seed){
     design.chimneys++;B=sector(x,z);const count=24,geo=new THREE.BufferGeometry(),p=[],ix=[],cs=[],uv=[];
-    const rings=[[0,1.26],[.12,.99],[.33,.68],[.53,.47],[.70,.41],[.75,.39],[.78,.53],[.83,.60],[.90,.57],[.96,.38],[.99,.17],[1,.025]];
+    const rings=[[0,1.26],[.12,.99],[.33,.68],[.53,.47],[.70,.41],[.75,.39],[.765,.60],[.80,.71],[.86,.60],[.915,.41],[.965,.21],[1,.02]];
     for(let j=0;j<rings.length;j++){
-      const [v,s]=rings[j],base=col(j>=6?0xa2856e:0xd9c3aa);
+      const [v,s]=rings[j],base=col(j>=6?0x8f7562:0xd9c3aa);
       for(let i=0;i<count;i++){
-        const a=i/count*TAU,f=1+.09*Math.sin(5*a+seed+v)+.07*Math.sin(3*a-seed);
+        const a=i/count*TAU,f=1+(j>=6?.11*Math.sin(7*a+seed*3+j)+.10*Math.sin(2*a+seed*2):0)+.09*Math.sin(5*a+seed+v)+.07*Math.sin(3*a-seed);
         const X=r*(Math.sin(a)*s*f+.19*v*Math.cos(seed)),Y=h*(v+.028*s*Math.sin(2*a+seed)),Z=r*(Math.cos(a)*s*f*.83+.17*v*Math.sin(seed));
         p.push(X,Y,Z);uv.push(a*r*.38,Y*.38);
         const k=.86+.11*Math.sin(a+seed)+.05*Math.cos(Y*.9);cs.push(base.r*k,base.g*k,base.b*k);
@@ -244,7 +308,7 @@ function gvValley() {
     }
     geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
     geo.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));geo.setIndex(ix);geo.computeVertexNormals();
-    add(geo,x,ground(x,z)-1.4,z);
+    add(geo,x,ground(x,z)-1.4,z,undefined,0,tuff);
   }
   for(const [x,z,r,h] of [[-24,-40,4.4,15],[-32,-52,4.1,13],[25,-35,4.5,15],[36,-46,3.8,12],[-54,-97,5.1,19],[58,-111,6.1,21]])
     chimney(x,z,r,h,rockR()*TAU);
@@ -252,7 +316,7 @@ function gvValley() {
   // narrow lanes, stepped roof terraces and a few taller rock-cut dwellings.
   // Reserve footprints instead of allowing random blocks to overlap.
   const palette=[0xd8c1a6,0xcbb093,0xbfa48c,0xe3cdb3,0xc4b49e,0xd3b69b];
-  const occupied=[];
+  const occupied=[],plots=[],lanePts=[];
   function reliefAt(x,z){
     let h=0;
     for(const f of formations){
@@ -284,6 +348,7 @@ function gvValley() {
     if(!canBuild(x,z,w,d,theta,forced))return;
     design[near?'nearHouses':'farHouses']++;
     B=sector(x,z);
+    plots.push({x,z,w,d,h,theta,near,floor:ground(x,z)});
     const floor=ground(x,z),y=floor+h,co=Math.cos(theta),si=Math.sin(theta);
     function block(dx,dy,dz,sx,sy,sz,c,m){
       add(boxG(sx,sy,sz),x+dx*co+dz*si,y+dy,z-dx*si+dz*co,c,theta,m||(near?masonry:rock));
@@ -328,6 +393,8 @@ function gvValley() {
         // rather than floating over the wall; only a few have a central bar.
         if(!o.door){
           add(boxG(o.w+.22,.10,.27),X+o.px*ca+.07*sa,y+o.py-o.h*.5-.064,Z-o.px*sa+.07*ca,0xd6c0a4,theta+ang,masonry);
+          if(!o.arch&&variant%2)for(const t of [-1,1])   // painted timber shutters, folded back
+            add(boxG(o.w*.46,o.h+.04,.05),X+(o.px+t*(o.w*.74))*ca+.045*sa,y+o.py,Z-(o.px+t*(o.w*.74))*sa+.045*ca,[0x4d6b70,0x6f7a58,0x7d5039,0x54707f][variant%4],theta+ang,rock);
           if(variant%3!==0)add(boxG(.065,o.h*.86,.06),X+o.px*ca-(back-.07)*sa,y+o.py-.055,Z-o.px*sa-(back-.07)*ca,0x765844,theta+ang,rock);
         }
       }
@@ -445,7 +512,7 @@ function gvValley() {
     const c=col(0xb4a38c),n=points.length;
     let length=0;
     for(let i=0;i<n;i++){
-      const [x,z]=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(n-1,i+1)];
+      lanePts.push(points[i]);const [x,z]=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(n-1,i+1)];
       const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
       if(i)length+=Math.hypot(x-points[i-1][0],z-points[i-1][1]);
       for(let j=0;j<4;j++){
@@ -462,6 +529,7 @@ function gvValley() {
   lane([[.5,-11.5],[.42,-12.8],[.66,-14.4],[.65,-16],[.73,-18],[.81,-20],[.98,-22],[1.33,-24],[1.65,-26],[1.62,-28],[1.62,-30],[1.89,-32.2],[1.57,-34.2],[.13,-36.4]],1.24);
   lane([[-.1,-22.6],[-1.9,-22.9],[-3.4,-23.2],[-5.5,-22.6],[-7.6,-21.7],[-9,-20.4]],1.32);
   lane([[1.1,-23],[2.65,-23.8],[4.4,-24.3],[6.3,-24.4],[8.2,-23.8],[10.2,-23.1],[12.1,-22.2],[14.5,-21.2]],1.35);
+  gvGrounded({plots,occupied,lanePts,add,masonry,meshY,U,reliefAt,sector,setB:b=>{B=b;}});
   // The two minarets give scale to the layers of dwellings.
   for(const [x,z,k] of [[-13,-67,1],[55,-112,1.09]]){
     B=sector(x,z);
@@ -479,6 +547,15 @@ function gvValley() {
     B=sector(x,z);
     B.add(planeUV(h*(slim?.31:1.074),h,[0,0,1,1]),MATS[slim?'gvcypress':'gvolive'],mtx(x,ground(x,z)+h*.46,z,0,-a));
   }
+  // Scrub and wild almond between the walls: the ground at the visitor's feet is not bare.
+  const scrub=[];
+  for(let i=0;i<190;i++){
+    const a=(R()-.5)*4.4,d=13.5+R()*R()*62,x=Math.sin(a)*d,z=-Math.cos(a)*d,h=1.1+R()*1.7;
+    if(reliefAt(x,z)>4||occupied.some(o=>Math.abs(o.x-x)<o.a+.5&&Math.abs(o.z-z)<o.b+.5)||lanePts.some(q=>Math.hypot(q[0]-x,q[1]-z)<1.7)||Math.abs(x)<15&&Math.abs(z+9.35)<2.6||scrub.some(q=>Math.hypot(q[0]-x,q[1]-z)<2.6))continue;   // 2.6 m apart: crossing cards on one plane flicker
+    scrub.push([x,z]);
+    B=sector(x,z);const y=Math.max(meshY(x,z),ground(x,z)+reliefAt(x,z));
+    for(const t of [0,1.45])B.add(planeUV(h*1.15,h,[0,0,1,1]),MATS.gvolive,mtx(x,y+h*.17,z,0,-a+t));
+  }
   // A path through the lanes and a line of low lamps beneath the balcony.
   B=terrain;
   add(boxG(29,.185,4.1),-.08,-14.29,-9.35,0xa49079);
@@ -489,6 +566,55 @@ function gvValley() {
   }
   for(const [i,b] of [terrain,...sectors].entries())
     for(const m of b.build(scene,'gvValley'+i))m.userData.bakeMe=false;
+}
+
+// R8: what ties the houses to the ground. Yard walls beside the near houses, a soft contact shade round every
+// house within 130 m, and the near houses' own shadows: each box is flattened along the sun onto the plane of
+// its plot in the vertex shader, so it swings with the hour and costs one draw and no shadow map.
+function gvGrounded(o){
+  const {plots,occupied,lanePts,add,masonry,meshY,U,reliefAt,sector,setB}=o;
+  const at=(q,a,b)=>[q.x+a*Math.cos(q.theta)+b*Math.sin(q.theta),q.z-a*Math.sin(q.theta)+b*Math.cos(q.theta)];
+  let yards=0;
+  for(const q of plots)if(q.near&&Math.hypot(q.x,q.z)<62){
+    for(const [sx,sz] of [[0,1],[1,0],[-1,0],[0,-1]]){
+      const deep=2.5,W=sx?q.d:q.w,off=(sx?q.w:q.d)/2+deep/2,c=at(q,sx*off,sz*off),r=Math.max(W,deep)/2;
+      if(Math.hypot(...c)<14||reliefAt(...c)>.9||Math.abs(c[0])<15&&Math.abs(c[1]+9.35)<4.4)continue;
+      if(lanePts.some(p=>Math.hypot(p[0]-c[0],p[1]-c[1])<r+1.0))continue;
+      if(occupied.some(u=>Math.hypot(u.x-q.x,u.z-q.z)>.01&&Math.abs(u.x-c[0])<u.a+r*.8&&Math.abs(u.z-c[1])<u.b+r*.8))continue;
+      setB(sector(q.x,q.z));
+      const wall=(a,b,la,lb,h)=>{const p=at(q,a,b),y=meshY(...p);add(boxG(la,h+1.4,lb),p[0],y+(h-1.4)/2,p[1],0xc9b093,q.theta,masonry);add(boxG(la+.09,.09,lb+.09),p[0],y+h+.03,p[1],0xb39a80,q.theta,masonry);};
+      const e=(sx?q.w:q.d)/2, T=.28, A=(u,v,lu,lv,h)=>sx?wall(sx*v,u,lv,lu,h):wall(u,sz*v,lu,lv,h);
+      A(-W/2+T/2,e+deep/2,T,deep,1.0);A(W/2-T/2,e+deep/2,T,deep,1.0);
+      A(-W*.29,e+deep-T/2,W*.42-T,T,.92);A(W*.34,e+deep-T/2,W*.32-T,T,.92);
+      occupied.push({x:c[0],z:c[1],a:r*.8,b:r*.8});yards++;break;
+    }
+  }
+  GV.valleyDesignQA.yards=yards;
+  const P=[],A=[],H=[],G=[],ix=[],vert=(x,y,z,a,h,g)=>{P.push(x,y,z);A.push(a);H.push(h);G.push(g[0],g[1]);return A.length-1;};
+  for(const q of plots){
+    const far=Math.hypot(q.x,q.z);if(far>130)continue;
+    const lift=.07+far*.0016,out=q.near?1.7:2.3,ring=[];
+    for(const [e,a] of [[-.12,.62],[out*.38,.24],[out,0]]){
+      const w=q.w/2+e,d=q.d/2+e,c=Math.min(e<0?0:e*.75,1.6);
+      ring.push([[-w+c,-d],[w-c,-d],[w,-d+c],[w,d-c],[w-c,d],[-w+c,d],[-w,d-c],[-w,-d+c]].map(p=>{const t=at(q,...p);return vert(t[0],meshY(...t)+lift,t[1],a,0,[0,0]);}));
+    }
+    for(let r=0;r<2;r++)for(let i=0;i<8;i++){const k=(i+1)%8,a=ring[r][i],b=ring[r][k],c=ring[r+1][k],d=ring[r+1][i];ix.push(a,b,c,a,c,d);}
+    if(!q.near)continue;
+    const g=[(meshY(q.x+2,q.z)-meshY(q.x-2,q.z))/4,(meshY(q.x,q.z+2)-meshY(q.x,q.z-2))/4];
+    const v=[];for(const h of [0,q.h+.25])for(const [a,b] of [[-1,-1],[1,-1],[1,1],[-1,1]]){const t=at(q,a*q.w/2,b*q.d/2);v.push(vert(t[0],meshY(...t)+lift+.05,t[1],.40,h,g));}
+    // roof and four walls; the faces turned from the sun fold under and are culled, so nothing is shaded twice
+    ix.push(v[4],v[6],v[5],v[4],v[7],v[6]);for(let i=0;i<4;i++){const k=(i+1)%4;ix.push(v[i],v[4+k],v[k],v[i],v[4+i],v[4+k]);}
+  }
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('aA',new THREE.Float32BufferAttribute(A,1));
+  geo.setAttribute('aH',new THREE.Float32BufferAttribute(H,1));geo.setAttribute('aG',new THREE.Float32BufferAttribute(G,2));geo.setIndex(ix);
+  const m=new THREE.ShaderMaterial({name:'gvGroundShade',uniforms:U,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,
+    vertexShader:`attribute float aA,aH; attribute vec2 aG; uniform vec3 uSunDir; uniform float uDusk; varying float vA;
+      void main(){ vec3 p=position; vec2 s=-uSunDir.xz/max(uSunDir.y,.22)*aH; p.xz+=s; p.y+=dot(aG,s);
+        float thrown=step(.39,aA)*step(aA,.41); vA=aA*mix(1.,smoothstep(.10,.34,uSunDir.y)*(1.-uDusk),thrown)*(1.-min(.6,length(p.xz)*.0035));
+        gl_Position=projectionMatrix*viewMatrix*vec4(p,1.); }`,
+    fragmentShader:'varying float vA; void main(){ gl_FragColor=vec4(.075,.052,.05,vA); }'});
+  m.userData.cast=m.userData.receive=false;
+  const mesh=new THREE.Mesh(geo,m);mesh.name='gvGroundShade';mesh.frustumCulled=false;mesh.renderOrder=1;mesh.userData.bakeMe=false;scene.add(mesh);
 }
 
 // In metres relative to the basket floor, from one metre above the burners
