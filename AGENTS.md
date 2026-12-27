@@ -209,3 +209,5 @@ of Grok's Madrid lines survive, mostly in the lighting/grade/sound module and te
 - What you want Claude to look at.
 - (Palm Court, 16 Dec) A texture's `tile` only works on geometry with metric UVs (`boxG`, `cylG`, or your own): `roundBoxG`, `PlaneGeometry` and `CircleGeometry` map 0-1 per face, so a fabric or mat shows one giant repeat. Give rounded cushions metric UVs.
 - (Palm Court) Don't build foliage from spheres or flat single-colour strips: use the kit's 3-D plants (`kitShrub`, `kitKentia`, `kitBouquet`, `kitOrchid`). Dense crowns are overdraw, so far or mid-distance ones can take a cheap Lambert material.
+
+- (Cappadocia, 27 Dec) **Terrain cannot be a scatter of the same lathed cone.** Even if actual fairy chimneys exist, the wider landscape must read as continuous, irregular eroded ridges, shelves and talus, with a minority of distinct rock pillars. A settlement needs varied connected massing, legible lanes, genuine recessed openings and elevation changes; nice masonry on repetitive boxes is not a realism pass. Compare the actual skyline and close village renders before approval.

@@ -1,4 +1,4 @@
-// 263 • Göreme. The nearest buildings, the cones, the opposing slopes and the
+// 263 • Göreme. The nearest buildings, the eroded ridges, the opposing slopes and the
 // mesa at the back have different parallax. No sky photograph follows the camera.
 function gvValley() {
   const R=mulberry32(35017);
@@ -27,7 +27,7 @@ function gvValley() {
       vWall=1.-abs(n.y);
       vRock=abs(n.y)>.5?p.xz:vec2(dot(p.xz,normalize(vec2(n.z,-n.x))),p.y);
       #else
-      vRock=vec2(p.x*.101+p.z*.083,p.y*.115+p.z*.031);
+      vRock=uv;
       #endif
       float rim=pow(1.-abs(dot(n,normalize(cameraPosition-p))),3.);
       vec3 fill=mix(vec3(.64,.74,.87),vec3(.39,.32,.41),uDusk);
@@ -66,9 +66,9 @@ function gvValley() {
       float relief=.23*joint*vWall*(1.-smoothstep(.08,.38,aa.y));
       gl_FragColor=vec4(vColour*(.91+mottling-relief),1.);
       #else
-      vec3 grain=texture2D(uErosion,vRock).rgb;
+      vec3 grain=texture2D(uErosion,vRock*.48).rgb;
       float textureK=clamp(dot(grain,vec3(.32,.44,.24)),0.,1.);
-      gl_FragColor=vec4(vColour*(.66+.50*textureK),1.);
+      gl_FragColor=vec4(vColour*(.71+.52*textureK),1.);
       #endif
       #include <tonemapping_fragment>
       #include <encodings_fragment>
@@ -80,7 +80,7 @@ function gvValley() {
       void main(){
         float time=smoothstep(color.x*.69,color.x*.69+.29,uDusk);
         float b=time*(1.-uNight*color.z*.78);
-        vC=mix(vec3(.048,.033,.031)*(1.-uDusk*.94),vec3(1.,.31+.25*color.y,.12+.12*color.y)*(.63+color.y*.78),b);
+        vC=mix(vec3(.051,.039,.037)*(1.-uDusk*.94),vec3(1.,.31+.25*color.y,.12+.12*color.y)*(.63+color.y*.78),b);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`varying vec3 vC; void main(){
@@ -120,128 +120,348 @@ function gvValley() {
     const far=lerp(high,14+12*Math.cos(3*a)+.005*Math.max(0,d-900),sstep(.62,.10,Math.abs(a-.135)));
     return lerp(basin,far,sstep(640,1250,d));
   };
-  const n=196,K=41,g=new THREE.BufferGeometry(),verts=[],idx=[],colours=[];
+  const n=196,K=41,g=new THREE.BufferGeometry(),verts=[],idx=[],colours=[],terrainUV=[];
   for(let j=0;j<K;j++)for(let i=0;i<n;i++){
     const d=4*Math.pow(560,j/(K-1)),a=i*TAU/n,x=Math.sin(a)*d,z=-Math.cos(a)*d;
-    const h=ground(x,z)+sstep(25,130,d)*R()*3.1*(1-.8*sstep(350,1100,d));
-    verts.push(x,h,z);
-    const k=R(),c=col(k<.18?0x8e8360:k<.49?0xc19478:0xc9a983);
+    const h=ground(x,z)+sstep(30,140,d)*(.42*Math.sin(x*.071+z*.035)+.36*Math.cos(z*.051-x*.038));
+    verts.push(x,h,z);terrainUV.push(x*.21,z*.21);
+    const k=.5+.24*Math.sin(x*.038+z*.016)+.14*Math.sin(z*.091-x*.052),c=col(0xc8ae90);
+    c.multiplyScalar(.83+.25*k);
     colours.push(c.r,c.g,c.b);
     if(j){const b=j*n+i,e=j*n+(i+1)%n; idx.push(b-n,e,b,e,b-n,e-n);}
   }
-  g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.setIndex(idx);g.computeVertexNormals();add(g,0,0,0);
-  // Rilled tuff chimneys. A soft skirt, waisted neck and tilted dark cap keep
-  // each silhouette different. Rings share vertices so the light wraps the flutes.
-  function spire(x,z,r,h,cap,near){
+  g.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(terrainUV,2));g.setAttribute('color',new THREE.Float32BufferAttribute(colours,3));g.setIndex(idx);g.computeVertexNormals();add(g,0,0,0);
+  // Rock is a landscape, not a scatter of lathed objects. Long, asymmetric
+  // tuff escarpments have broad shoulders, gullies, undercut-looking steps and
+  // a weathered foot which plunges below the basin. Build the near ridges at
+  // metre-scale resolution and the outer rim at lower resolution.
+  const rockR=mulberry32(71241), townR=mulberry32(35508);
+  const formations=[];
+  const design=GV.valleyDesignQA={ridges:0,chimneys:0,nearHouses:0,farHouses:0,openings:0,rockCaves:0,lanes:0,doorProbe:null};
+  function ridge(x,z,l,w,h,angle,detail,phase){
     B=sector(x,z);
-    const y=ground(x,z)-1.9, count=near?22:9, geo=new THREE.BufferGeometry(),p=[],ix=[],cs=[];
-    const seed=TAU*R(),lean=(R()-.5)*.68,tint=R(),thin=.79+R()*.31;
-    const rings=cap?[[0,1.31],[.22,.83],[.44,.54],[.62,.307],[.72,.229],[.751,.264],[.819,.255],[.877,.224],[.96,.092],[1,.001]]:
-      [[0,1.37],[.25,.81],[.53,.52],[.64,.388],[.78,.262],[.92,.141],[1,.002]];
-    const base=col(tint<.3?0xcd9775:tint<.54?0xf0cb98:0xdeae8a);
+    const co=Math.cos(angle),si=Math.sin(angle),p=[],ix=[],cs=[],uv=[];
+    const nx=detail?38:22, nz=detail?25:14;
+    const base=col(phase%3<1?0xd9bfa5:phase%3<2?0xc7ab92:0xdfc9ad);
+    // Across the ridge: gently sloping talus, a steep eroded face, a shelf,
+    // a broad rounded crest, then a different descending slope.
+    const profile=[0,.035,.09,.19,.38,.68,.85,.91,.94,.98,.91,.87,.78,.70,.52,.28,.14,.07,0];
+    const broad=[0,.13,.69,.92,.78,.97,.85,.68,.89,.76,.53,.17,0];
+    function curve(a,u){const t=clamp(u,0,1)*(a.length-1),i=Math.min(a.length-2,Math.floor(t)),f=t-i;return lerp(a[i],a[i+1],f*f*(3-2*f));}
+    const shape=(u,v)=>{
+      const centre=.13*Math.sin(u*6.9+phase)+.068*Math.sin(u*15.3+phase);
+      const width=.85+.14*Math.sin(u*11.7+phase)+.08*Math.sin(u*21.2-phase);
+      const a=clamp((v-centre)/width*.5+.5,0,1), ridge=curve(profile,a);
+      // Different-length gully heads, not a regular sinusoidal mountain chain.
+      const cuts=.115*Math.pow(Math.max(0,Math.sin(u*31.7+phase+v*1.6)),4)
+        +.067*Math.pow(Math.max(0,Math.sin(u*52.1+phase*2-v*2.7)),6);
+      const spur=.055*Math.sin(u*14.3+v*8+phase)+.028*Math.cos(u*24.4-v*14);
+      const taper=sstep(0,.14,u)*sstep(1,.86,u)*sstep(1,.86,Math.abs(v));
+      return Math.max(0,(ridge*(.79+.30*curve(broad,u))-(cuts-spur)*Math.sin(PI*a))*taper);
+    };
+    formations.push({x,z,l,w,h,co,si,shape});design.ridges++;
+    for(let i=0;i<=nx;i++)for(let j=0;j<=nz;j++){
+      const u=i/nx,v=2*j/nz-1, a=(u-.5)*l,b=v*w*.5;
+      const X=x+a*co-b*si,Z=z+a*si+b*co;
+      const r=shape(u,v),height=h*r, y=ground(X,Z)+height-1.6;
+      p.push(X,y,Z);
+      // Metric continuous surface coordinates. A single limestone photo
+      // read follows the sculpture instead of shearing across world Z/Y.
+      uv.push(a*.40+phase,b*.29+height*.31);
+      const stratum=.94+.055*Math.sin(y*.67+X*.043+Z*.028)+.031*Math.sin(y*1.38+phase);
+      const weather=.88+.16*r+.07*Math.sin(u*41.7+phase+v*4.2)+.04*Math.sin(v*18-u*27);
+      const k=stratum*weather;cs.push(base.r*k,base.g*k,base.b*k);
+      if(i&&j){const t=i*(nz+1)+j,q=t-nz-1;ix.push(q-1,q,t-1,q,t,t-1);}
+    }
+    // A few hand-cut-looking rooms/pigeon lofts on the exposed cliff faces.
+    // Replace two triangles with real inward stone returns and a dark back;
+    // a cave is cut into the same mesh, never pasted on as a black rectangle.
+    if(detail&&z<-20&&Math.hypot(x,z)<105){
+      const candidates=[],point=k=>new THREE.Vector3(p[k*3],p[k*3+1],p[k*3+2]);
+      for(let i=8;i<nx-8;i++)for(let j=3;j<nz-3;j++){
+        const t=i*(nz+1)+j,q=t-nz-1,ids=[q-1,q,t,t-1],P=ids.map(point);
+        const n=P[1].clone().sub(P[0]).cross(P[3].clone().sub(P[0])).normalize();
+        const c=P.reduce((v,p)=>v.add(p),new THREE.Vector3()).multiplyScalar(.25);
+        const dy=Math.max(...P.map(v=>v.y))-Math.min(...P.map(v=>v.y));
+        const facing=n.dot(new THREE.Vector3(-c.x,0,-c.z).normalize());
+        const raised=c.y-ground(c.x,c.z);
+        if(n.y<.68&&n.y>.06&&facing>.52&&dy>1.1&&dy<3.6&&raised>3.1&&raised<18)
+          candidates.push({i,j,ids,P,n,c,score:facing-.04*Math.abs(dy-2.1)+.09*Math.sin(i*3.3+j*5.2+phase)});
+      }
+      candidates.sort((a,b)=>b.score-a.score);const chosen=[];
+      for(const q of candidates)if(chosen.every(k=>k.c.distanceTo(q.c)>5.1)&&chosen.length<2)chosen.push(q);
+      // Process offsets descending: earlier removal cannot shift later cells.
+      for(const hole of chosen.sort((a,b)=>b.i-a.i||b.j-a.j)){
+        const {i,j,ids,P,n,c}=hole;
+        ix.splice(((i-1)*nz+j-1)*6,6);
+        const inner=P.map(v=>c.clone().lerp(v,.83).addScaledVector(n,-1.15));
+        const vertex=(v,colour,u,vv)=>{const k=p.length/3;p.push(v.x,v.y,v.z);cs.push(colour.r,colour.g,colour.b);uv.push(u,vv);return k;};
+        const wall=col(0x9a8672),dark=col(0x53463b);
+        for(let l=0;l<4;l++){
+          const m=(l+1)%4,a=vertex(P[l],wall,0,0),b=vertex(P[m],wall,1,0),e=vertex(inner[m],wall,1,1),f=vertex(inner[l],wall,0,1);
+          ix.push(a,b,e,a,e,f);
+        }
+        const k=inner.map((v,l)=>vertex(v,dark,l%2,l>1?1:0));ix.push(k[0],k[1],k[2],k[0],k[2],k[3]);
+        design.rockCaves++;
+      }
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+    g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(ix);g.computeVertexNormals();add(g,0,0,0);
+  }
+  // Deliberately unequal ridge widths and directions, with the low eastern
+  // opening and the main balloon corridor left clear. The near city sits at
+  // the foot of the shoulders, not on a grid of isolated conical mountains.
+  for(const [x,z,l,w,h,a] of [
+    [-43,-36,60,34,32,-.72],[-78,-69,76,45,38,-.34],
+    [45,-52,65,41,33,.88],[73,-99,91,53,42,-.19],
+    [-41,-116,70,42,29,.28],[-115,-153,118,62,38,-.25],
+    [111,-179,119,51,43,.93],[-48,28,73,43,38,.22],
+    [37,31,61,44,32,-.45],[-102,22,82,49,39,-.44],
+    [102,44,99,54,30,.41],[-115,109,121,63,38,.95],
+    [66,119,105,66,34,-.23]
+  ])ridge(x,z,l,w,h,a,true,rockR()*TAU);
+  for(let i=0;i<22;i++){
+    const a=TAU*(i+.22)/22+(rockR()-.5)*.24,d=190+rockR()*250;
+    if(Math.cos(a)>.72&&Math.abs(Math.sin(a)-.135)<.36)continue;
+    ridge(Math.sin(a)*d,-Math.cos(a)*d,75+rockR()*110,35+rockR()*66,22+rockR()*30,a+.8+(rockR()-.5)*.9,false,rockR()*TAU);
+  }
+  // A minority of real fairy-chimney shapes: stout pale necks and broad,
+  // rounded darker capstones. Never an uncapped point, and never the mountain
+  // skyline itself. The base blends into the broad surrounding talus.
+  function chimney(x,z,r,h,seed){
+    design.chimneys++;B=sector(x,z);const count=24,geo=new THREE.BufferGeometry(),p=[],ix=[],cs=[],uv=[];
+    const rings=[[0,1.26],[.12,.99],[.33,.68],[.53,.47],[.70,.41],[.75,.39],[.78,.53],[.83,.60],[.90,.57],[.96,.38],[.99,.17],[1,.025]];
     for(let j=0;j<rings.length;j++){
-      const [v,s]=rings[j];
-      // Each chimney has a different erosion profile: some are broad shoulders,
-      // some needle-like, and others have asymmetric capstone overhangs.
-      const shoulder=Math.sin(PI*v)*(Math.sin(seed)*.20+Math.cos(seed*2.7)*.09);
-      const waist=1+shoulder-(cap?.09:0)*Math.sin(PI*v*2);
+      const [v,s]=rings[j],base=col(j>=6?0xa2856e:0xd9c3aa);
       for(let i=0;i<count;i++){
-        const a=i/count*TAU, flutes=.12*Math.sin(a*4+seed+v)+.09*Math.sin(a*7-seed)+.06*Math.sin(a*2+seed);
-        const ir=waist+flutes*(1-v*.43)+(R()-.5)*.048;
-        p.push(r*(Math.sin(a)*s*ir+v*lean+v*v*.14*Math.cos(seed)),h*(v+s*.078*Math.sin(a*2+seed)),r*(Math.cos(a)*ir*s*thin+.09*v+v*v*.16*Math.sin(seed)));
-        const sediment=.94+.065*Math.sin(v*24+seed)+.035*Math.sin(v*51+seed);
-        const f=(.66+v*.4+flutes*1.2)*sediment*(cap&&j>=5?.69:1)*(1+R()*.12);
-        cs.push(base.r*f,base.g*f,base.b*f);
+        const a=i/count*TAU,f=1+.09*Math.sin(5*a+seed+v)+.07*Math.sin(3*a-seed);
+        const X=r*(Math.sin(a)*s*f+.19*v*Math.cos(seed)),Y=h*(v+.028*s*Math.sin(2*a+seed)),Z=r*(Math.cos(a)*s*f*.83+.17*v*Math.sin(seed));
+        p.push(X,Y,Z);uv.push(a*r*.38,Y*.38);
+        const k=.86+.11*Math.sin(a+seed)+.05*Math.cos(Y*.9);cs.push(base.r*k,base.g*k,base.b*k);
         if(j){const b=j*count+i,e=j*count+(i+1)%count;ix.push(b-count,e-count,b,e-count,e,b);}
       }
     }
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));geo.setIndex(ix);geo.computeVertexNormals();
-    add(geo,x,y,z);
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(p,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));geo.setIndex(ix);geo.computeVertexNormals();
+    add(geo,x,ground(x,z)-1.4,z);
   }
-  // The gaps between these pinnacles frame the rising sun and the low balloon.
-  for(const [x,z,r,h,cap] of [[-21,-34,8.7,23,1],[-15,-44,7,18,0],[22,-48,8.6,20,0],[31,-55,8,25,1],
-    [13,-24,5.6,15,1],[-32,-11,11,30,0],[-13,2,7,24,1],[14,6,8,26,0],[-8,16,12,32,0],[5,18,12,35,0],
-    [-67,-118,23,42,1],[-37,-124,15,28,1],[-16,-123,15,28,0],[61,-84,15,32,1]]) spire(x,z,r,h,cap,true);
-  for(let i=0;i<145;i++){
-    const a=TAU*R(),d=92+R()*359,r=(6+R()*15)*(.78+d/750);
-    const x=Math.sin(a)*d,z=-Math.cos(a)*d;
-    if(z<0&&Math.abs(x/d-.13)<.216)continue;
-    spire(x,z,r,r*(1.34+.87*R()),R()>.49,false);
+  for(const [x,z,r,h] of [[-24,-40,4.4,15],[-32,-52,4.1,13],[25,-35,4.5,15],[36,-46,3.8,12],[-54,-97,5.1,19],[58,-111,6.1,21]])
+    chimney(x,z,r,h,rockR()*TAU);
+  // Real village blocks use a hierarchy of low buildings grouped around
+  // narrow lanes, stepped roof terraces and a few taller rock-cut dwellings.
+  // Reserve footprints instead of allowing random blocks to overlap.
+  const palette=[0xd8c1a6,0xcbb093,0xbfa48c,0xe3cdb3,0xc4b49e,0xd3b69b];
+  const occupied=[];
+  function reliefAt(x,z){
+    let h=0;
+    for(const f of formations){
+      const a=(x-f.x)*f.co+(z-f.z)*f.si,b=-(x-f.x)*f.si+(z-f.z)*f.co;
+      if(Math.abs(a)<f.l*.5&&Math.abs(b)<f.w*.5)h=Math.max(h,f.h*f.shape(a/f.l+.5,b/(f.w*.5))-1.6);
+    }
+    return h;
   }
-  // Eaves, roof terraces, lit attic rooms and chimneys. Keep the foreground
-  // elevations in 3-D and cut the distant blocks back to just their rooflines.
-  const palette=[0xe9d2b1,0xd5b994,0xb99273,0xe8cda7,0xbfa88b,0xc49b83];
-  // Reusable low-triangle openings: real rounded heads in the foreground;
-  // distant windows stay as quads. No extra material or draw batch.
-  const archWindow=(()=>{const q=new THREE.Shape(); q.moveTo(-.5,-.5);q.lineTo(.5,-.5);
-    for(let i=0;i<=8;i++){const a=i*PI/8;q.lineTo(.5*Math.cos(a),.12+.38*Math.sin(a));}q.lineTo(-.5,-.5);return new THREE.ShapeGeometry(q);})();
-  function house(x,z,w,d,h,theta,near) {
+  function canBuild(x,z,w,d,theta,forced){
+    const c=Math.abs(Math.cos(theta)),s=Math.abs(Math.sin(theta)),a=w*c*.5+d*s*.5,b=d*c*.5+w*s*.5;
+    if(!forced){
+      if(Math.hypot(x,z)<13||reliefAt(x,z)>1.1)return false;
+      if(occupied.some(o=>Math.abs(o.x-x)<o.a+a+.65&&Math.abs(o.z-z)<o.b+b+.65))return false;
+      // Do not bury the visible corners in a cliff, or construct over the lane.
+      for(const X of [-a,a])for(const Z of [-b,b])if(reliefAt(x+X,z+Z)>2.6)return false;
+      if(Math.abs(x)<15&&Math.abs(z+9.35)<3.1)return false;
+    }
+    occupied.push({x,z,a,b});return true;
+  }
+  function outline(w,h,arch){
+    const b=-h/2,t=h/2,p=[[-w/2,b],[w/2,b]];
+    if(!arch)return [...p,[w/2,t],[-w/2,t]];
+    const s=Math.min(w*.5,h*.45);
+    for(let i=0;i<=8;i++){const a=i*PI/8;p.push([w*.5*Math.cos(a),t-s+s*Math.sin(a)]);}
+    return p;
+  }
+  function path2(p,shape){shape.moveTo(...p[0]);for(let i=1;i<p.length;i++)shape.lineTo(...p[i]);shape.closePath();return shape;}
+  function house(x,z,w,d,h,theta,near,forced=false) {
+    if(!canBuild(x,z,w,d,theta,forced))return;
+    design[near?'nearHouses':'farHouses']++;
     B=sector(x,z);
-    const y=ground(x,z)+h, co=Math.cos(theta),si=Math.sin(theta);
+    const floor=ground(x,z),y=floor+h,co=Math.cos(theta),si=Math.sin(theta);
     function block(dx,dy,dz,sx,sy,sz,c,m){
       add(boxG(sx,sy,sz),x+dx*co+dz*si,y+dy,z-dx*si+dz*co,c,theta,m||(near?masonry:rock));
     }
-    const C=palette[Math.floor(R()*palette.length)], variant=Math.abs(Math.floor(x*19+z*13))%5;
-    block(0,-h/2-1.42,0,w,h+2.84,d,C);
-    const roofTone=R()<.37?0xa77b60:variant===2?0xb7a58d:variant===4?0xc2a180:0xd9bf9f;
-    block(0,.162,0,w+.36,.317,d+.36,roofTone);
-    const attic=variant===1?.71:variant===2?1.12:variant===4?.53:1,
-      aw=variant===1?.32:variant===2?.51:.44, ad=variant===4?.39:.546;
-    // Keep the old seeded building footprints and vary the small attic
-    // masses instead of giving every terrace an identical rooftop box.
-    if(near||R()<.32)block(w*.17,near?.32+.77*attic:1.04,-d*.143,w*(near?aw:.44),1.54*(near?attic:1),d*(near?ad:.546),0xdcb992);
+    const C=palette[Math.floor(townR()*palette.length)], variant=Math.abs(Math.floor(x*19+z*13))%7;
+    const roofTone=[0xaa917a,0xc6b29a,0xa98670,0xb6aba0,0xd5c0a3,0xc2a78c,0xb7967c][variant];
+    // Near masonry façades are perforated, with a genuine 22–36 cm return
+    // and a dark recessed door/window inside. No black decal over a solid
+    // cuboid, or rectangular patches visible behind arched windows.
+    function facade(ang,ww,depth,main){
+      const ca=Math.cos(theta+ang),sa=Math.sin(theta+ang),X=x+depth*sa,Z=z+depth*ca;
+      const bottom=-h-2.6,shape=path2([[-ww*.5,bottom],[ww*.5,bottom],[ww*.5,0],[-ww*.5,0]],new THREE.Shape());
+      const holes=[];
+      function opening(px,py,w,h,arch,door=false){
+        const p=outline(w,h,arch).map(([a,b])=>[a+px,b+py]);
+        shape.holes.push(path2(p.slice().reverse(),new THREE.Path()));holes.push({p,px,py,w,h,arch,door});design.openings++;
+      }
+      const rows=Math.max(1,Math.round(h/2.65)),cols=Math.max(1,Math.floor(ww/(main?2.45:3.0)));
+      if(main||variant%3!==0){
+        for(let k=0;k<rows;k++)for(let i=0;i<cols;i++){
+          const px=((i+.5)/cols-.5)*ww,py=-h+(k+.5)*h/rows;
+          const door=main&&k===0&&i===Math.floor(cols/2)&&h>3.9;
+          const hh=door?2.04:1.0+.17*((variant+k)%3);
+          const openingW=.77+.13*((variant+i+k)%3)+(door?.19:0);
+          opening(px,door?-h+1.04:py,openingW,hh,door||(variant+i+2*k)%3!==1,door);
+        }
+      }
+      B.add(new THREE.ShapeGeometry(shape),masonry,mtx(X,y,Z,0,theta+ang),{color:col(C)});
+      for(const o of holes){
+        const back=.24+(variant%3)*.06,p=[],ix=[];
+        if(o.door&&!design.doorProbe)design.doorProbe={origin:[X+o.px*ca+.1*sa,y+o.py,Z-o.px*sa+.1*ca],dir:[-sa,0,-ca],depth:back+.1};
+        for(let i=0;i<o.p.length;i++){
+          const a=o.p[i],b=o.p[(i+1)%o.p.length],k=p.length/3;
+          p.push(...a,0,...b,0,...b,-back,...a,-back);ix.push(k,k+1,k+2,k,k+2,k+3);
+        }
+        const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();
+        B.add(g,masonry,mtx(X,y,Z,0,theta+ang),{color:col(0x95816d)});
+        const backing=new THREE.ShapeGeometry(path2(o.p,new THREE.Shape()));
+        B.add(backing,o.door?rock:lights,mtx(X-back*sa,y,Z-back*ca,0,theta+ang),
+          {color:o.door?col(0x624a38):new THREE.Color(townR(),townR(),townR())});
+        // Stone sill just below the aperture. Window frames sit in the reveal
+        // rather than floating over the wall; only a few have a central bar.
+        if(!o.door){
+          add(boxG(o.w+.22,.10,.27),X+o.px*ca+.07*sa,y+o.py-o.h*.5-.064,Z-o.px*sa+.07*ca,0xd6c0a4,theta+ang,masonry);
+          if(variant%3!==0)add(boxG(.065,o.h*.86,.06),X+o.px*ca-(back-.07)*sa,y+o.py-.055,Z-o.px*sa-(back-.07)*ca,0x765844,theta+ang,rock);
+        }
+      }
+    }
     if(near){
-      block(w*.17,.40+1.54*attic,-d*.143,w*(aw+.047),.167,d*(ad+.047),0xd29f79);
-      block(-.37*w,1.12,-.15*d,.49,1.68,.46,0xb98566);
-      block(-.37*w,1.984,-.15*d,.64,.155,.61,0xf7dfaf);
-      block(0,.621,d/2-.133,w,.62,.22,C);
-      // Nearby roof terraces have raised coping and side parapets. Vary their
-      // detail by site position rather than perturbing the seeded village.
-      block(0,.98,d/2-.133,w+.07,.105,.28,0xf1d1ac);
-      if(variant%3!==0){
-        block(-w/2+.12,.63,0,.24,.63,d-.39,C);
-        block(-w/2+.12,.99,0,.3,.1,d-.39,0xeccbab);
-      }
-      if(variant%3===2){
-        block(.33*w,.59,-d/2+.13,w*.29,.55,.24,C);
-        block(.33*w,.92,-d/2+.13,w*.3,.1,.29,0xe4c39c);
-      }
-      if(variant===3) block(-.19*w,.94,.18*d,w*.34,1.22,d*.39,0xc3a58a);
-      if(variant===4) block(.35*w,.61,.18*d,w*.16,.58,d*.42,0xd7b89a);
-      // A few of the terraces directly below the hotel are occupied, rather
-      // than all showing bare roofs. Open cedar shade frames on the visitor
-      // side, low benches and folded linen awnings; no new light or texture.
-      if(Math.hypot(x,z)<29 && (variant===0||variant===1)){
-        const px=-w*.22,pz=d*.20,sx=w*.32,sz=d*.29;
-        for(const a of [-1,1])for(const b of [-1,1])
-          block(px+a*sx*.5,1.25,pz+b*sz*.5,.12,1.86,.12,0x76513a,rock);
-        for(const b of [-1,1])block(px,2.18,pz+b*sz*.5,sx+.23,.16,.15,0x805a42,rock);
-        for(let l=0;l<5;l++)block(px+(l-2)*sx*.25,2.28,pz,.085,.12,sz+.24,0x805a42,rock);
-        if(variant===1)block(px+.09,2.39,pz,sx*.77,.075,sz+.21,0xc0ad8e,rock);
-        block(px,.58,pz-.26*sz,sx*.79,.42,.49,0xb38b65);
-        block(px,.83,pz-.26*sz,sx*.81,.095,.53,0xab724f,rock);
+      facade(0,w,d*.5,true);facade(PI/2,d,w*.5,false);facade(-PI/2,d,w*.5,false);
+      facade(PI,w,d*.5,false);
+    }else{
+      block(0,-h/2-1.3,0,w,h+2.6,d,C);
+      const cols=w>7?3:2,rows=h>5.6?2:1;
+      for(let k=0;k<rows;k++)for(let i=0;i<cols;i++){
+        if((variant+i+k)%5===0)continue;
+        const px=((i+.5)/cols-.5)*w,py=-1.25-2.6*k;
+        B.add(planeM(.76,1.14),lights,mtx(x+px*co+(d/2+.065)*si,y+py,z-px*si+(d/2+.065)*co,0,theta),
+          {color:new THREE.Color(townR(),townR(),townR())});
       }
     }
-    const rows=near?Math.max(1,Math.floor(h/3)):2,cols=near?Math.max(2,Math.floor(w/2.5)):3;
-    for(let k=0;k<rows;k++)for(let i=0;i<cols;i++){
-      const px=((i+.5)/cols-.5)*w+Math.sin(variant+i*2.3)*.10,py=-1.482-3*k+(variant===2?.22:0);
-      const ww=.72+.105*((variant+i+2*k)%4), hh=1.16+.13*((variant+k)%3);
-      const c=new THREE.Color(R(),R(),R());
-      if(!near && (variant+i+k)%5===0)continue;
-      if(near&&Math.hypot(x,z)<44)block(px,py,d/2+.011,ww+.24,hh+.36,.097,0x8c6b53,rock);
-      const a=mtx(x+px*co+(d/2+.077)*si,y+py,z-px*si+(d/2+.077)*co,0,theta);
-      const opening=near&&(variant+i+k)%3===0?archWindow.clone().scale(ww,hh,1):planeM(ww,hh);
-      B.add(opening,lights,a,{color:c});
-      if(near&&Math.hypot(x,z)<44){block(px,py,d/2+.095,.065,hh,.038,0x604735,rock);block(px,py-hh*.5-.11,d/2+.124,ww+.34,.109,.211,0xe6b582);}
+    // A single closed-looking pitched roof, built from four real slopes/
+    // gables, with no duplicate floor plane under the attic.
+    function pitched(ax,az,aw,ad,base,rise){
+      const a=aw*.5+.09,b=ad*.5+.09;
+      const p=[-a,0,-b, a,0,-b, a,0,b, -a,0,b,-a,rise,0,a,rise,0];
+      const ix=[0,5,1,0,4,5,3,2,5,3,5,4,0,3,4,1,5,2];
+      const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);
+      const f=g.toNonIndexed();f.computeVertexNormals();
+      B.add(f,masonry,mtx(x+ax*co+az*si,y+base,z-ax*si+az*co,0,theta),{color:col(roofTone)});
+    }
+    // A mix of parapeted flat terraces, small upper rooms, subdued shallow
+    // pitched roofs and roof courtyards, rather than a slab and box on all.
+    block(0,.105,0,w+.12,.21,d+.12,roofTone);
+    if(near||variant<3){
+      const aw=w*(variant===2?.55:variant===4?.38:.47),ad=d*(variant===1?.63:.45),ah=variant===1?2.55:1.75+variant*.08;
+      const ax=(variant%2?.19:-.19)*w,az=-d*.19;
+      if(variant!==0&&variant!==5){
+        block(ax,ah*.5+.18,az,aw,ah,ad,C);
+        if(near&&(variant===2||variant===6))pitched(ax,az,aw,ad,ah+.18,.62+variant*.045);
+        else block(ax,ah+.23,az,aw+.15,.11,ad+.15,roofTone);
+        if(near){
+          // Small terrace doors, low lintels and aged timber shade.
+          const X=ax, Z=az+ad*.5+.035, A=mtx(x+X*co+Z*si,y+1.02,z-X*si+Z*co,0,theta);
+          B.add(new THREE.ShapeGeometry(path2(outline(.86,1.66,true),new THREE.Shape())),rock,A,{color:col(0x705543)});
+          if(variant!==2&&variant!==6&&variant!==3)block(ax,ah+.50,az,aw*.53,.43,ad*.49,roofTone);
+        }
+      }
+      if(near){
+        const ph=.58+(variant%3)*.12,pz=d*.5-.10;
+        block(0,.21+ph*.5,pz,w,ph,.19,C);block(0,.23+ph,pz,w+.06,.09,.24,roofTone);
+        // Side parapets stop short of the front corner, with non-coplanar end faces.
+        for(const t of [-1,1])if((variant+t)%3!==0){
+          block(t*(w*.5-.10),.21+ph*.5,-.06,.19,ph,d-.49,C);
+          block(t*(w*.5-.10),.23+ph,-.06,.25,.09,d-.49,roofTone);
+        }
+        if(variant%3!==1){
+          const xx=w*.35,zz=-d*.24;block(xx,.82,zz,.42,1.21,.43,C);block(xx,1.49,zz,.56,.14,.56,roofTone);
+        }
+        if(Math.hypot(x,z)<47&&(variant===0||variant===3||variant===5)){
+          const px=-w*.15,pz=d*.2,sx=w*.55,sz=d*.33;
+          for(const a of [-1,1])for(const b of [-1,1])
+            block(px+a*sx*.5,1.22,pz+b*sz*.5,.12,1.97,.12,0x795b43,rock);
+          for(const b of [-1,1])block(px,2.24,pz+b*sz*.5,sx+.20,.14,.13,0x795b43,rock);
+          for(let l=0;l<6;l++)block(px+(l-2.5)*sx/5,2.34,pz,.085,.10,sz+.16,0x825c40,rock);
+          if(variant===3)block(px,2.43,pz,sx*.93,.07,sz*.82,0xb9a38a,rock);
+          block(px,.51,pz-sz*.22,sx*.72,.46,.51,0xb9a386);
+          block(px,.77,pz-sz*.22,sx*.75,.11,.54,0xa67b5e,rock);
+        }
+        if(Math.hypot(x,z)<47){
+          // Scattered terracotta pots and low stone seats; no identical attic
+          // repeated across every roof.
+          for(let j=0;j<2+(variant%2);j++){
+            const px=w*(.28-.12*j),pz=d*.33;
+            add(cylG(.16,.105,.32,9),x+px*co+pz*si,y+.39,z-px*si+pz*co,0xac7455);
+            add(cylG(.151,.151,.025,9),x+px*co+pz*si,y+.563,z-px*si+pz*co,0x554b37);
+          }
+        }
+      }
     }
   }
-  for(const [x,z,w,d,h,a] of [[-4,-15.91,8.3,6.54,8.1,.16],[4.5,-17.5,7.53,7.76,7.06,-.14],
-    [11.4,-9.6,5.96,6.8,11,-.93],[-13,-7,7,6,9,1.2],[-9,-25,7,6,9,-.167],[6,-26,8,7.36,9.3,.24]]) house(x,z,w,d,h,a,true);
-  for(let i=0;i<502;i++){
-    const a=(R()-.5)*4.84,d=29+Math.pow(R(),1.37)*285;
-    const x=d*Math.sin(a),z=-d*Math.cos(a);
-    house(x,z,5+R()*7,4.8+R()*6,5+R()*7.81,-a+R()*.76-.38,d<65);
+  // Spacious alleys at the visitor's feet. A lower, staggered arrangement
+  // keeps actual roofs and streets visible rather than a wall of apartment blocks.
+  const front=[
+    [-4.3,-16.8,6.8,5.9,5.4,.13],[4.8,-18.7,6.2,6.7,4.6,-.15],
+    [12.5,-11.3,5.5,6.1,6.3,-.89],[-13.3,-9,6.2,5.4,6.4,1.14],
+    [-12,-25.1,6.4,5.7,7.1,-.28],[7.1,-29.3,7.5,6.6,6.2,.23],
+    [-2.7,-30.7,5.7,6.2,4.2,.11],[19.1,-23.8,6.3,5.9,5.6,-.46]
+  ];
+  for(const a of front)house(...a,true,true);
+  // A second group of small homes follows the foot of the rocky slopes.
+  // Some candidates are rejected when their foundations would intersect a
+  // talus face; the resulting empty pockets make the relief legible.
+  for(const a of [[-21,-18,5.3,4.7,4.1,.51],[-22,-29,5.6,4.4,5.2,.35],
+    [15.9,-34,5.6,5.1,4.5,-.35],[-13.6,-35,5.5,4.5,5.8,.22],
+    [27.2,-19.2,5.4,5.5,4.1,-.77],[-5.7,-40.2,5.1,4.8,4.2,.17],
+    [3.4,-40.2,5.2,5.7,6.1,-.11],[20.6,-41.3,5.2,4.4,4.4,-.54],
+    [-20.4,-42.2,5.5,4.4,3.8,.58]])house(...a,true);
+  // Follow curved, broken contour lines with short clusters and uneven gaps.
+  // Reject overlaps and rock faces rather than cover the geology in cubes.
+  occupied.push({x:-9,z:-67,a:8,b:5},{x:59,z:-112,a:8,b:5});
+  for(let row=0;row<14;row++){
+    const d=38+row*18.6,n=Math.floor(2.25*d/9.3);
+    for(let j=0;j<n;j++){
+      const a=-1.43+j*2.86/(n-1)+(townR()-.5)*.07;
+      if((j+row*3)%8===0||townR()<.24)continue;
+      const r=d+5.6*Math.sin(a*3+row*.74)+(townR()-.5)*7.4;
+      const x=r*Math.sin(a),z=-r*Math.cos(a),w=4.2+townR()*4.6,depth=4.1+townR()*4.0;
+      const h=3.1+townR()*4.9+(townR()<.12?1.8:0);
+      house(x,z,w,depth,h,-a+(townR()-.5)*.52,r<67);
+    }
   }
+  // The visible alleys are actual ribbons following the basin, not uniformly
+  // coloured sand between houses. Their raised margins make the stairs/paths
+  // visible from the edge spot. No new nav surfaces: the village is scenery.
+  function lane(points,width){
+    B=terrain;design.lanes++;
+    const p=[],uv=[],ix=[],cs=[];
+    const c=col(0xb4a38c),n=points.length;
+    let length=0;
+    for(let i=0;i<n;i++){
+      const [x,z]=points[i],a=points[Math.max(0,i-1)],b=points[Math.min(n-1,i+1)];
+      const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz)||1;
+      if(i)length+=Math.hypot(x-points[i-1][0],z-points[i-1][1]);
+      for(let j=0;j<4;j++){
+        const w=[-width*.57,-width*.50,width*.50,width*.57][j],X=x-dz/l*w,Z=z+dx/l*w;
+        const Y=ground(X,Z)+(j===0||j===3?.055:.24);
+        p.push(X,Y,Z);uv.push(w*.9,length*.32);
+        const t=(j===0||j===3?.73:.96)+.045*Math.sin(i*3.1+j);cs.push(c.r*t,c.g*t,c.b*t);
+        if(i&&j){const t=i*4+j;ix.push(t-5,t-4,t,t-5,t,t-1);}
+      }
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(cs,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    g.setIndex(ix);g.computeVertexNormals();add(g,0,0,0);
+  }
+  lane([[.5,-11.5],[.42,-12.8],[.66,-14.4],[.65,-16],[.73,-18],[.81,-20],[.98,-22],[1.33,-24],[1.65,-26],[1.62,-28],[1.62,-30],[1.89,-32.2],[1.57,-34.2],[.13,-36.4]],1.24);
+  lane([[-.1,-22.6],[-1.9,-22.9],[-3.4,-23.2],[-5.5,-22.6],[-7.6,-21.7],[-9,-20.4]],1.32);
+  lane([[1.1,-23],[2.65,-23.8],[4.4,-24.3],[6.3,-24.4],[8.2,-23.8],[10.2,-23.1],[12.1,-22.2],[14.5,-21.2]],1.35);
   // The two minarets give scale to the layers of dwellings.
   for(const [x,z,k] of [[-13,-67,1],[55,-112,1.09]]){
     B=sector(x,z);
@@ -249,13 +469,14 @@ function gvValley() {
     for(const [a,b,h,dy,c] of [[1.08,1.51,13,6.45,0xdcaf82],[.64,.82,8.21,17,0xf5cda9],[1.535,.82,1,13.3,0xe4c090],[1.516,1.52,.66,14.04,0xc99965],[.07,.82,5.4,23.74,0x605660],[.119,.12,.934,26.9,0xc39653]])
       add(cylG(a*k,b*k,h*k,12),x,y+dy*k,z,c);
     const g=new THREE.SphereGeometry(3.1,14,9,0,TAU,0,PI/2);add(g,x+4,y+10.7,z,0x637576);
-    house(x+4,z,8.12,8,9.5,0,false);
+    house(x+4,z,8.12,8,9.5,0,false,true);
   }
   // Olive trees and cypresses on separate terraces. No cards in walking range.
   for(let i=0;i<115;i++){
     const a=(R()-.5)*5.35,d=17+R()*127,x=Math.sin(a)*d,z=-Math.cos(a)*d;
-    B=sector(x,z);
     const slim=R()<.5,h=(slim?10:5.7)+R()*4.72;
+    if(reliefAt(x,z)>1.5||occupied.some(o=>Math.abs(o.x-x)<o.a+1.3&&Math.abs(o.z-z)<o.b+1.3))continue;
+    B=sector(x,z);
     B.add(planeUV(h*(slim?.31:1.074),h,[0,0,1,1]),MATS[slim?'gvcypress':'gvolive'],mtx(x,ground(x,z)+h*.46,z,0,-a));
   }
   // A path through the lanes and a line of low lamps beneath the balcony.

@@ -31,6 +31,16 @@ assert(Math.min(...heights)>8,'outer terrain must not fall through horizon');
 assert(heights[4]<40,'sunrise gap must remain low');
 assert(all.every(o => o.geometry.attributes.position.array.every(Number.isFinite)), 'non-finite valley geometry');
 console.log('PASS: closed 196-vertex terrain rim; lowest', Math.min(...heights).toFixed(1), 'm');
+const design=GV.valleyDesignQA;
+assert(design.ridges>=25 && design.chimneys===6 && design.rockCaves>=4,'ridge-dominated skyline: '+JSON.stringify(design));
+assert(design.nearHouses>=15 && design.farHouses>=100 && design.openings>=100 && design.lanes===3,'layered village: '+JSON.stringify(design));
+const probe=design.doorProbe;
+assert(probe,'near door aperture');
+scene.updateMatrixWorld(true);
+const ray=new THREE.Raycaster(new THREE.Vector3(...probe.origin),new THREE.Vector3(...probe.dir),0,1.0);
+const first=ray.intersectObjects(all,false)[0];
+assert(first&&Math.abs(first.distance-probe.depth)<.015,'door ray must pass facade and reach recessed backing: '+(first&&first.distance));
+console.log('PASS: ridge hierarchy, dwelling and lane counts, actual door opening ray',JSON.stringify(design));
 const camera = new THREE.PerspectiveCamera(90, 1, .1, 6500), f = new THREE.Frustum(), p = new THREE.Matrix4();
 const views = gvSpots().map(s => {
   camera.position.set(s.p[0], s.y === undefined ? 1.6 : s.y, s.p[1]);
