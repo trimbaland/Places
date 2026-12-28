@@ -20,7 +20,7 @@ async function artLoad(pid) {
 }
 function artHas(id) { return !!(!window.__noArt && LOC && ART_USE[LOC.id] && ART_USE[LOC.id].includes(id) && ART.data[id] && ART.data[id].im); }
 function artTex(id, cut) { if (ART.tex[id]) return ART.tex[id]; const im = ART.data[id].im; let t;
-  if (cut) { t = alphaMipTex(im, 0.42); t.anisotropy = Math.min(4, MAXANISO || 1); } else { t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(4, MAXANISO || 1); t.needsUpdate = true; }
+  if (cut) { t = alphaMipTex(im, 0.42, null, id === 'alpine' ? 2048 : 1024); t.anisotropy = Math.min(4, MAXANISO || 1); } else { t = new THREE.Texture(im); t.encoding = THREE.sRGBEncoding; t.anisotropy = Math.min(4, MAXANISO || 1); t.needsUpdate = true; }
   return ART.tex[id] = t; }
 function artTile(id, k) { const n = id + '_' + k; if (ART.tex[n]) return ART.tex[n]; const t = new THREE.Texture(ART.data[id].im[k]); t.encoding = THREE.sRGBEncoding; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = Math.min(4, MAXANISO || 1); t.needsUpdate = true; return ART.tex[n] = t; }
 const ART_ALPHA = 'vec4 texelColor = mapTexelToLinear(texture2D(map, vUv)); texelColor.a = clamp((texelColor.a - 0.42) / max(fwidth(texelColor.a), 1e-4) + 0.5, 0.0, 1.0);';

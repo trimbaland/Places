@@ -453,9 +453,9 @@ float vnP(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 // and mix the colour of the empty background into the edges (pale or dark fringes, whole pale blocks far away). This
 // builds the chain on the CPU instead: colour is averaged by alpha (premultiplied) and pushed outwards into the empty
 // texels, and each level's alpha is rescaled so the share of texels above the cut-off stays what it is at full size.
-function alphaMipTex(src, thr, like) {
+function alphaMipTex(src, thr, like, cap) {
   const im = src && (src.isTexture ? src.image : src); if (!im || !im.width || !im.height) return src && src.isTexture ? src : null;
-  const P2 = n => Math.max(1, Math.min(1024, Math.pow(2, Math.round(Math.log2(n))))), W = P2(im.width), H = P2(im.height);
+  const P2 = n => Math.max(1, Math.min(cap || 1024, Math.pow(2, Math.round(Math.log2(n))))), W = P2(im.width), H = P2(im.height);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const cx = cv.getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, W, H);
   const src8 = cx.getImageData(0, 0, W, H).data, flip = !like || like.flipY !== false;
   const L = [{ w: W, h: H, p: new Float32Array(W * H * 4) }];

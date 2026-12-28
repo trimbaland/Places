@@ -18,6 +18,9 @@ S = {
  'winter':   dict(names=['manwalk', 'womanwalk', 'couple', 'manstand', 'womanstand', 'friends'], key='green', cell=(192, 320), q=84, lo=24, hi=150, flip=['manwalk', 'womanwalk']),
  'shops':    dict(names=['florist', 'bakery', 'books', 'tailor', 'deli', 'antiques'], key=None, cell=(320, 320), q=80),
  'roofs':    dict(names=['felt', 'gravel', 'tar', 'white', 'terrace', 'concrete'], key=None, cell=(256, 256), q=80),
+ 'conifers': dict(names=['spruce', 'broad', 'fir', 'larch', 'young', 'stone'], key='magenta', cell=(352, 512), q=84, lo=10, hi=110, white=1),
+ 'alpine':   dict(names=['chalet', 'church', 'halt', 'barn', 'hotel', 'castle'], key='green', cell=(512, 448), q=84, lo=24, hi=150),
+ 'platform': dict(names=['master', 'wave', 'porter', 'couple', 'man', 'skiers'], key='green', cell=(320, 512), q=86, lo=24, hi=150),
  'pictures': dict(names=['river', 'lemons', 'harbour', 'abstract', 'fig', 'sea'], key=None, cell=(512, 512), q=84),
 }
 def key(a, o):
@@ -28,6 +31,9 @@ def key(a, o):
     C = (a - (1 - A[..., None]) * bg) / np.maximum(A[..., None], 0.15); C = np.clip(C, 0, 255)
     if k == 'magenta' and o['names'][0] == 'plane': 
         leaf = m > -9; C[..., 2] = np.where(leaf, np.minimum(C[..., 2], C[..., 1] * 0.72), C[..., 2]); C[..., 0] = np.where(leaf, np.minimum(C[..., 0], C[..., 1] * 0.94), C[..., 0])     # leaf edges soaked in the pink; bark is redder than it is blue and keeps its own colour
+    if o.get('white'):      # snowy trees: no pink on the snow, no teal where the pink was taken out of thin twigs
+        R, G, B = C[..., 0], C[..., 1], C[..., 2]; C[..., 1] = np.maximum(G, np.minimum(R, B) * 0.985); C[..., 0] = np.maximum(R, np.minimum(C[..., 1], B) * 0.95); C[..., 2] = np.minimum(np.maximum(B, C[..., 1] * 0.55), np.maximum(C[..., 0], C[..., 1]) * 1.05)
+        L = C.mean(2); m = (C[..., 1] > C[..., 0] + 3) & (L > 62); q = np.clip((L - 62) / 30, 0, 1)[..., None] * 0.85; C = np.where(m[..., None], C + (L[..., None] * np.array([0.985, 1.0, 1.015]) - C) * q, C)
     if k == 'magenta' and o['names'][0] != 'plane': e = np.minimum(C[..., 0], C[..., 2]) - C[..., 1]; e = np.maximum(e - 20, 0); C[..., 0] -= e; C[..., 2] -= e
     if k == 'green': C[..., 1] = np.minimum(C[..., 1], np.maximum(C[..., 0], C[..., 2]) + 2)
     if k == 'blue' and o['names'][1] == 'drift': C[..., 2] = np.minimum(C[..., 2], C[..., 1] * 0.8)
@@ -52,10 +58,13 @@ def run(id, src):
         else:
             c, al = C[y0:y1, x0:x1], A[y0:y1, x0:x1].copy(); nl, lab, st, _ = cv2.connectedComponentsWithStats((al > 0.25).astype(np.uint8), connectivity=8)
             if id != 'clouds':
-                big = st[1:, 4].max(); keep = np.zeros(nl, bool); keep[1:] = st[1:, 4] > (6 if id in ('trees', 'climbers', 'boats') else big * 0.01); al[~keep[lab] & (al > 0.25)] = 0; al[al < 0.04] = 0
+                big = st[1:, 4].max(); keep = np.zeros(nl, bool); keep[1:] = st[1:, 4] > (6 if id in ('trees', 'climbers', 'boats', 'conifers') else big * 0.01); al[~keep[lab] & (al > 0.25)] = 0; al[al < 0.04] = 0
             ys, xs = np.nonzero(al > 0.3 if id != 'clouds' else al > 0.02); X0, X1, Y0, Y1 = max(xs.min() - 2, 0), xs.max() + 3, max(ys.min() - 2, 0), ys.max() + 1
             if id == 'boats': Y1 -= 4      # the soft shadow under the hull
             c, al = c[Y0:Y1, X0:X1], al[Y0:Y1, X0:X1]
+            if id == 'platform': al = cv2.erode(al, np.ones((3, 3), np.uint8))
+            if n == 'halt':      # the backdrop shone through its plaster: solid again, and cream like the middle panel
+                h, w = al.shape; yy, xx = np.mgrid[0:h, 0:w] / np.array([h, w])[:, None, None]; m = (xx > 0.16) & (xx < 0.84) & (yy > 0.29) & (yy < 0.97); L = c.mean(2); g = m & (c[..., 1] > c[..., 0] * 0.985); al[m] = np.where(al[m] > 0.12, 1, al[m]); c = c.copy(); c[g] = np.stack([L * 1.09, L * 1.0, L * 0.84], -1)[g]
             if id == 'fronts': al = cv2.erode(al, np.ones((3, 3), np.uint8))      # one pixel off: the pink rim
             if id != 'clouds': c = bleed(c, al)
         if n in o.get('flip', []): c, al = c[:, ::-1], al[:, ::-1]
