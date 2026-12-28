@@ -109,7 +109,7 @@ function genCpPaper() {
 // ---------- materials ----------
 function makeCpMaterials() {
   const cpEX = (CP.table[0] - 0.1).toFixed(4), cpEZ = (CP.table[1] + 0.12).toFixed(4);
-  texMat('cpTerra', 'cpTerra', { tile: CP.procTerra ? 1.0 : 0.75 }); texMat('cpPlaster', 'cpPlaster', { tile: 2.2 }); texMat('cpStone', 'cpStone', { tile: 1.35, color: 0xfff0dc }); texMat('cpCap', 'cpCap', { tile: 0.9, color: 0xeee2d2 });
+  texMat('cpTerra', 'cpTerra', { tile: CP.procTerra ? 1.0 : 0.75 }); cpPlasterMat(); texMat('cpStone', 'cpStone', { tile: 1.35, color: 0xfff0dc }); texMat('cpCap', 'cpCap', { tile: 0.9, color: 0xeee2d2 });
   texMat('cpWood', 'cpWood', { tile: 1.6 }); texMat('cpBeam', 'cpWood', { tile: 1.25, color: 0xf2e8de }); texMat('cpLime', 'cpCap', { tile: 0.85, color: 0xfff6e8 }); texMat('cpLinen', 'cpLinen', { tile: 0.11, side: THREE.DoubleSide }, { key: 'cpl', trans: 0.35 });
   stdMat('cpStripe', { map: TEX.cpStripe, roughness: 0.85, side: THREE.DoubleSide, tile: 1 }, { key: 'cpst', trans: 0.5 });
   stdMat('cpShutter', { map: TEX.cpShutter, roughness: 0.7, tile: 1 }); stdMat('cpMajolica', { map: TEX.cpMajolica, roughness: 0.18, tile: 0.8 }, { noWet: true });
@@ -182,14 +182,20 @@ function cpWindow(x, y, z, nx, nz, w, h, shut) { // frame, sill, dark glass and 
 function buildCpVilla() {
   const PL0 = MATS.cpPlaster, ST = MATS.cpCap;
   // left block (façade at x = -7.2), with a doorway into a dim room at z ~ 1.6
-  cpB(4.3, 7.6, 7.35, PL0, -9.35, 3.8, -2.725); cpB(4.3, 7.6, 7.95, PL0, -9.35, 3.8, 6.225); cpB(4.3, 5.1, 1.3, PL0, -9.35, 5.05, 1.6);
-  { const fl = planeM(4.0, 1.3); fl.rotateX(-PI / 2); SB.add(fl, MATS.cpTerra, mtx(-9.3, 0.005, 1.6)); SB.add(new THREE.PlaneGeometry(1.3, 2.5), MATS.cpInterior, mtx(-11.2, 1.25, 1.6, 0, PI / 2, 0)); }
+  // the façade is one sheet of wall with the doorway cut out of it, and the mass stands well behind. (It used to be three boxes side by side: their
+  // joints, seen edge-on, showed as two pale lines from the door up to the roof.)
+  cpB(3.6, 7.6, 16.6, PL0, -9.7, 3.8, 1.9); { const R = (w, h, m) => { const g = planeM(w, h); SB.add(g, PL0, m); };
+    R(0.7, 7.6, mtx(-7.55, 3.8, -6.4, 0, PI, 0)); R(0.7, 7.6, mtx(-7.55, 3.8, 10.2)); R(0.7, 16.6, mtx(-7.55, 7.6, 1.9, -PI / 2, 0, 0));
+    R(0.34, 2.5, mtx(-7.37, 1.25, 0.95)); R(0.34, 2.5, mtx(-7.37, 1.25, 2.25, 0, PI, 0)); R(0.34, 1.3, mtx(-7.37, 2.5, 1.6, PI / 2, 0, 0)); }
+  { const sh = new THREE.Shape(); sh.moveTo(-10.2, 0); sh.lineTo(-2.25, 0); sh.lineTo(-2.25, 2.5); sh.lineTo(-0.95, 2.5); sh.lineTo(-0.95, 0); sh.lineTo(6.4, 0); sh.lineTo(6.4, 7.6); sh.lineTo(-10.2, 7.6); sh.lineTo(-10.2, 0);
+    const g = new THREE.ShapeGeometry(sh); g.userData.metric = true; SB.add(g, PL0, mtx(-7.2, 0, 0, 0, PI / 2, 0)); }
+  { const fl = planeM(0.34, 1.3); fl.rotateX(-PI / 2); SB.add(fl, MATS.cpTerra, mtx(-7.35, 0.005, 1.6)); }
   // door surround (v60: the jambs stop under the head, and both stand on the façade instead of 2 cm into it, where they shared faces with the reveal and soffit)
   cpB(0.10, 2.5, 0.14, ST, -7.15, 1.25, 0.88); cpB(0.10, 2.5, 0.14, ST, -7.15, 1.25, 2.32); cpB(0.10, 0.2, 1.58, ST, -7.15, 2.6, 1.6);
   for (const [z, y, sh] of [[-3.8, 1.55, 'open'], [4.4, 1.55, 'open'], [-3.8, 4.9, 'open'], [1.6, 4.9, 'closed'], [4.4, 4.9, 'open']]) cpWindow(-7.2, y, z, 1, 0, 1.0, 1.45, sh);
   cpB(0.06, 0.32, 16.4, ST, -7.17, 0.16, 1.8); cpB(0.12, 0.16, 16.6, ST, -7.14, 7.55, 1.8); cpB(4.6, 0.5, 16.6, PL0, -9.35, 7.85, 1.8);
   // back block (façade at z = 6.2): café doorway, a window and the counter recess
-  cpB(15.2, 6.2, 4.3, PL0, 0.4, 3.1, 8.35); cpB(15.4, 0.4, 4.5, PL0, 0.4, 6.4, 8.35); cpB(15.3, 0.28, 0.1, ST, 0.4, 0.14, 6.17);
+  cpB(15.2, 6.2, 4.3, PL0, 0.4, 3.1, 8.35); cpB(15.4, 0.4, 4.5, PL0, 0.4, 6.4, 8.35); cpB(3.12, 0.28, 0.1, ST, -5.69, 0.14, 6.17); cpB(10.6, 0.28, 0.1, ST, 2.75, 0.14, 6.17);   // stops either side of the café door
   cpWindow(4.6, 1.6, 6.2, 0, -1, 1.0, 1.45, 'open'); cpWindow(4.6, 4.4, 6.2, 0, -1, 1.0, 1.4, 'open'); cpWindow(-4.8, 4.4, 6.2, 0, -1, 1.0, 1.4, 'closed'); cpWindow(0.0, 4.4, 6.2, 0, -1, 1.0, 1.4, 'open');
   // corner pilaster
   cpB(0.36, 7.6, 0.36, ST, -7.2, 3.8, 6.2);
@@ -248,7 +254,7 @@ function buildCpTerrace() {
 }
 // ---------- tables, chairs, tablecloths ----------
 function cpTablecloth(x, z, ry, H) { // a small cream square cloth over a round table, corners hanging and free to lift in the wind
-  const g = new THREE.PlaneGeometry(0.98, 0.98, 40, 40); g.rotateX(-PI / 2); const p = g.attributes.position, hang = new Float32Array(p.count), tu = g.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * 9, tu.getY(i) * 9);
+  const g = new THREE.PlaneGeometry(0.98, 0.98, 28, 28); g.rotateX(-PI / 2); const p = g.attributes.position, hang = new Float32Array(p.count), tu = g.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * 9, tu.getY(i) * 9);
   for (let i = 0; i < p.count; i++) { const px = p.getX(i), pz = p.getZ(i), r = Math.hypot(px, pz), over = Math.max(0, r - 0.362), k = Math.min(over / 0.36, 1);
     const fold = 0.012 * Math.sin(Math.atan2(pz, px) * 9 + r * 6); const nx = px - (px / (r + 1e-5)) * over * 0.55 * k, nz = pz - (pz / (r + 1e-5)) * over * 0.55 * k;
     p.setXYZ(i, nx, -over * 0.92 + fold * k, nz); hang[i] = k; }
@@ -277,23 +283,8 @@ function buildCpTables() {
     [3.5, -0.35, [[3.5, 0.32, 0], [2.85, -0.4, -PI / 2], [4.15, -0.35, PI / 2]]], [-3.1, 0.7, [[-3.1, 1.36, 0], [-3.1, 0.04, PI, true]]]];
   for (const [x, z, chairs] of T) { cpTable(x, z, true); for (const [cx, cz, ry, wv, nc] of chairs) cpChair(cx, cz, ry, wv, nc); }
 }
-// ---------- the counter under its awning ----------
-function buildCpCounter() {
-  const x0 = -0.2, z = 5.82; cpB(2.9, 0.92, 0.62, MATS.cpWood, x0, 0.46, z); { const g = planeUV(2.8, 0.78, [0, 0, 2.8 / 0.8, 0.78 / 0.8]); SB.add(g, MATS.cpMajolica, mtx(x0, 0.48, z - 0.315, 0, PI, 0)); }
-  cpB(3.0, 0.05, 0.7, MATS.cpMarble, x0, 0.945, z - 0.03); colRect(x0, z, 1.5, 0.36, 0, 'counter');
-  // espresso machine: polished body, three groups, warming tray of cups
-  const ex = x0 + 0.55, ey = 0.97, ez = z + 0.04; cpB(0.66, 0.42, 0.44, MATS.cpChrome, ex, ey + 0.21, ez); cpB(0.7, 0.04, 0.48, MATS.cpBrass, ex, ey + 0.44, ez); cpB(0.62, 0.05, 0.3, MATS.cpChrome, ex, ey + 0.03, ez - 0.22);
-  for (let k = -1; k <= 1; k++) { cpLatheAt([[0, 0], [0.045, 0], [0.05, 0.06], [0.03, 0.08], [0, 0.08]], 12, MATS.cpChrome, ex + k * 0.2, ey + 0.2, ez - 0.25, 1); addRod(SB, MATS.cpDark, [ex + k * 0.2, ey + 0.2, ez - 0.27], [ex + k * 0.2, ey + 0.21, ez - 0.42], 0.012, 6); }
-  addRod(SB, MATS.cpChrome, [ex + 0.36, ey + 0.32, ez - 0.2], [ex + 0.4, ey + 0.08, ez - 0.3], 0.007, 6); cpLatheAt([[0, 0], [0.045, 0], [0.045, 0.012], [0, 0.012]], 16, MATS.cpPorc, ex - 0.1, ey + 0.38, ez - 0.22, 1);
-  for (let i = 0; i < 12; i++) for (let l = 0; l < 2; l++) cpLatheAt(CP_CUP, 12, MATS.cpPorc, ex - 0.27 + (i % 6) * 0.1, ey + 0.46 + l * 0.055, ez - 0.08 + Math.floor(i / 6) * 0.13, 1);
-  // stacked saucers, glasses, sugar, and a little pastry case
-  for (let i = 0; i < 8; i++) cpLatheAt([[0, 0], [0.065, 0.004], [0.072, 0.012], [0.07, 0.014], [0, 0.008]], 16, MATS.cpPorc, x0 - 0.35, 0.97 + i * 0.012, z - 0.12, 1);
-  for (let i = 0; i < 5; i++) cpLatheAt([[0, 0], [0.032, 0], [0.036, 0.1], [0.034, 0.1], [0.03, 0.004], [0, 0.004]], 10, MATS.cpGlassW, x0 - 0.05 + (i % 3) * 0.08, 0.97, z + 0.12 - Math.floor(i / 3) * 0.08, 1);
-  { const px = x0 - 1.0, pz = z - 0.08; cpB(0.62, 0.02, 0.36, MATS.cpWood, px, 0.98, pz); SB.add(new THREE.BoxGeometry(0.6, 0.26, 0.34), MATS.cpGlassW, mtx(px, 1.12, pz));
-    for (let i = 0; i < 6; i++) { const sx = px - 0.21 + (i % 3) * 0.21, sz = pz - 0.07 + Math.floor(i / 3) * 0.14; if (i < 3) { const g = new THREE.SphereGeometry(0.05, 12, 8, 0, TAU, 0, PI / 2); SB.add(g, stdMat('cpPastry' + i, { color: [0xd8a058, 0xc88a40, 0xe2b870][i], roughness: 0.6, tile: 1 }, { noWet: true }), mtx(sx, 0.99, sz, 0, 0, 0, 1, 0.7, 1.25)); }
-      else SB.add(new THREE.CylinderGeometry(0.04, 0.045, 0.06, 12), MATS.cpCake, mtx(sx, 1.02, sz)); } }
-  // shelves of glasses and bottles on the wall behind
-  for (const y of [1.55, 1.9]) { cpB(2.2, 0.03, 0.2, MATS.cpWood, x0, y, 6.1); for (let i = 0; i < 9; i++) cpLatheAt([[0, 0], [0.028, 0], [0.032, 0.09], [0.03, 0.09], [0.026, 0.004], [0, 0.004]], 8, MATS.cpGlassW, x0 - 0.95 + i * 0.24, y + 0.015, 6.08, 1); }
+// ---------- the awning over the coffee bar (the bar itself: buildCpBar, 300) ----------
+function cpAwning(x0) {
   // striped awning with a scalloped edge, gently lifting
   { const g = new THREE.PlaneGeometry(3.4, 1.15, 24, 8), p = g.attributes.position, sw = new Float32Array(p.count), ph = new Float32Array(p.count).fill(1.3);
     for (let i = 0; i < p.count; i++) { const u = p.getX(i), v = p.getY(i) / 1.15 + 0.5; p.setXYZ(i, u, -0.0 - (1 - v) * 0.42, -(1 - v) * 1.07 + 0.02 * Math.sin(u * 3)); sw[i] = (1 - v) * (1 - v); }
@@ -302,7 +293,6 @@ function buildCpCounter() {
     m.position.set(x0, 2.7, 6.18); m.castShadow = true; m.receiveShadow = true; scene.add(m);
     const sc = new THREE.Shape(); sc.moveTo(-1.7, 0); for (let i = 0; i <= 12; i++) { const xx = -1.7 + i * 3.4 / 12; sc.absarc(xx + 3.4 / 24, 0, 3.4 / 24, PI, 0, true); } sc.lineTo(1.7, 0.12); sc.lineTo(-1.7, 0.12); const sg = new THREE.ShapeGeometry(sc, 4); const suv = sg.attributes.uv, sp = sg.attributes.position; for (let i = 0; i < suv.count; i++) suv.setXY(i, (sp.getX(i) + 1.7) / 3.4 * 7, 0.5);
     const sm = new THREE.Mesh(sg, MATS.cpAwn); sm.position.set(x0, 2.7 - 0.42 - 0.12, 6.18 - 1.07); sm.castShadow = true; scene.add(sm); CP.awnScal = sm; }
-  PL.cpCounter = [x0, 2.3, 5.4];
 }
 const CP_CUP = [[0, 0], [0.022, 0], [0.026, 0.006], [0.032, 0.045], [0.033, 0.055], [0.03, 0.055], [0.028, 0.012], [0, 0.01]];
 // ---------- the main table, set for one ----------
@@ -353,7 +343,7 @@ function buildCpPlants() {
   const treeOld = (x, z, hgt, y0, rr0) => { SB.add(cylG(0.035, 0.05, hgt * 0.55, 6), MATS.cpWood, mtx(x, y0 + hgt * 0.27, z)); const cy = y0 + hgt * 0.62, R = rr0 || 1;
     for (let i = 0; i < 150 * R; i++) { const a = rnd(TAU), b = Math.acos(rnd(-0.9, 1)), rr = rnd(0.25, 0.62) * R, px = x + Math.sin(b) * Math.cos(a) * rr, py = cy + Math.cos(b) * rr * 0.85, pz = z + Math.sin(b) * Math.sin(a) * rr; cpCard(C, px, py, pz, rnd(0.22, 0.32), rnd(0.22, 0.32), 3, rnd(-1, 1), rnd(TAU), rnd(-1, 1), false, [rnd(0.85, 1.05), rnd(0.9, 1.05), 1]); }
     for (let i = 0; i < 34 * R; i++) { const a = rnd(TAU), b = Math.acos(rnd(-0.6, 0.8)), rr = rnd(0.42, 0.64) * R; lem.push([x + Math.sin(b) * Math.cos(a) * rr, cy + Math.cos(b) * rr * 0.85 - 0.05, z + Math.sin(b) * Math.sin(a) * rr]); } };
-  for (const [x, z, hgt] of [[-6.25, 2.6, 2.3], [-6.3, 4.6, 2.0], [-4.7, 5.45, 2.15]]) { cpPot(x, z, 0.36, 0.62); tree(x, z, hgt, 0.62); }
+  for (const [x, z, hgt] of [[-6.25, 2.6, 2.3], [-6.3, 4.6, 2.0], [-4.7, 5.45, 2.15]]) cpBack(() => { cpPot(x, z, 0.36, 0.62); tree(x, z, hgt, 0.62); });
   // two lemon trees in big terracotta orci, one inside each front pier, as on the old terraces
   for (const x of [CP.colX[0] + 0.66, CP.colX[1] - 0.66]) { const z = -5.74, h = cpOrcio(x, z, 1); tree(x, z, 1.75, h - 0.06, 0.92); colCirc(x, z, 0.34, 'pot'); }
   { const g = new THREE.SphereGeometry(0.037, 12, 9); g.scale(1, 1.3, 1); for (const p of lem) SB.add(g, MATS.cpLemon, mtx(p[0], p[1], p[2], rnd(-0.4, 0.4), 0, rnd(-0.4, 0.4))); }
@@ -374,7 +364,8 @@ function buildCpPlants() {
   // climbing the front piers (the left one from its foot, the right one down one side) and over the heads of the back pair
   for (const [cx, cz, n, y0, side] of [[CP.colX[0], -5.55, 34, 0.35, 0], [CP.colX[1], -5.55, 26, 0.9, 1], [CP.colX[0], -1.75, 12, 1.9, 0], [CP.colX[1], -1.75, 12, 1.9, 0]])
     for (let i = 0; i < n; i++) { const y = rnd(y0, 2.95), a = side ? rnd(-PI * 0.8, PI * 0.1) : rnd(TAU), r = 0.205 + rnd(0, 0.06) + (y > 2.4 ? 0.08 : 0); cpCard(C, cx + Math.sin(a) * r, y, cz + Math.cos(a) * r, rnd(0.4, 0.6), rnd(0.4, 0.6), rndi(0, 1), rnd(-0.3, 0.3), a, rnd(-0.6, 0.6)); }
-  for (let i = 0; i < 70; i++) { const z = rnd(-6.0, 0.4), y = z < -1.5 ? rnd(2.0, 3.6) : rnd(2.6, 4.2); cpCard(C, -7.1 + rnd(0, 0.15), y, z, rnd(0.5, 0.8), rnd(0.5, 0.8), rndi(0, 2), rnd(-0.3, 0.3), PI / 2 + rnd(-0.4, 0.4), rnd(-0.5, 0.5), i % 4 === 0); }
+  for (let i = 0; i < 105; i++) { const z = rnd(-6.0, 0.4), y = z < -1.5 ? rnd(2.0, 3.6) : rnd(2.6, 4.2); cpCard(C, -7.1 + rnd(0, 0.15), y, z, rnd(0.5, 0.8), rnd(0.5, 0.8), rndi(0, 2), rnd(-0.3, 0.3), PI / 2 + rnd(-0.4, 0.4), rnd(-0.5, 0.5), i % 4 === 0); }
+  cpDressLeaves(C);
   CP.leafMesh = cpCardsMesh(C, CP.leafM, true);
 }
-function buildCpAll() { buildCpVilla(); buildCpTerrace(); buildCpTables(); buildCpCounter(); buildCpMainSet(); buildCpPlants(); }
+function buildCpAll() { buildCpVilla(); buildCpTerrace(); cpMoreMats2(); buildCpTables(); cpBack(() => { buildCpBar(); buildCpBench(); }); buildCpMainSet(); buildCpDress(); buildCpPlants(); cpBackFlush(); }
