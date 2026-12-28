@@ -29,7 +29,7 @@ function lbEnvPost(el, sd, dt) {
   U.uHazeDen.value = LK.hz * (1 + ENV.dark * 3);
   // v93: the eye closes down near the sunlit windows (the window chair, where you start at 16:00, was burnt out to yellow-white); by position only, never by where you look
   const nw = sunIn * (1 - sstep(1.5, 7.5, camera.position.z)), snap = typeof QA_STATE !== 'undefined' && QA_STATE.freeze; LB.nw = snap || LB.nw === undefined ? nw : LB.nw + (nw - LB.nw) * Math.min(1, dt * 1.5);
-  renderer.toneMappingExposure = LK.ex * lerp(1, lerp(0.5, 0.29, sunIn), D) * lerp(1, 0.7, LB.nw) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1);
+  renderer.toneMappingExposure = LK.ex * lerp(1, lerp(0.5, 0.29, sunIn), D) * lerp(1, 0.95, LB.nw) * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1);
   if (LB.nw > 0) { U.uGrGain.value.z = lerp(U.uGrGain.value.z, 0.97, 0.7 * LB.nw); U.uGrSat.value = lerp(U.uGrSat.value, 1.0, 0.7 * LB.nw); }
 }
 // ---------- per frame: the globe, the breeze on the lake, its reflection, holding the evening ----------

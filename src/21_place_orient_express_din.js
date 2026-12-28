@@ -1,6 +1,6 @@
 // ===================== 21 PLACE: ORIENT EXPRESS DINING CAR, WINTER 1930 =====================
 const OE_HZ0 = { mtn: 0.06, ter: 0.13, leaf: 0.16, imp: 0.16, mid: 0.18, ice: 0.35, stone: 0.2 };
-const OE_PHP = 'uniform sampler2D tCliff, tGran, tSnowP; uniform float uPh;\nvec3 phL(vec3 c) { return c * c; }\n';
+const OE_PHP = 'float vnL(vec2 p) { return uLite > 0.5 ? 0.5 : vnP(p); }\nuniform sampler2D tCliff, tGran, tSnowP; uniform float uPh;\nvec3 phL(vec3 c) { return c * c; }\n';
 const OE = { phU: { tCliff: { value: null }, tGran: { value: null }, tSnowP: { value: null }, uPh: { value: 0 } }, hz: Object.fromEntries(Object.entries(OE_HZ0).map(([k, v]) => [k, { value: v }])), stormK: 0, frost: 0, q: 1, ft: 1 / 60, scrollU: { value: 0 }, sparkU: { value: 0 }, glow: { value: 0 }, tw: { value: 0 }, V: 13, s: 0, t: 0, tiles: [], near: [], tunS: 2600, tunK: 0, dayK: 1, bear0: 200, steam: [], mtn: [], snd: null, nj: 0 };
 const BAYS = [-7.35, -5.25, -3.15, -1.05, 1.05, 3.15, 5.25, 7.35];
 function oeWalk(x, z) { if (Math.abs(x) > 9.25) return false; if (z > -0.4 && z < 0.6) return true; return x > -8.3 && x < -6.4 && z >= 0.6 && z < 1.15; }
@@ -46,24 +46,25 @@ function genOrientTex() {
 const OE_MTN = `vec3 oeFn = normalize(vON + 0.25 * (vec3(vnP(vOP.xz * 0.02) , 0.0, vnP(vOP.zx * 0.02 + 5.0)) - 0.5)); float oeSl = 1.0 - abs(oeFn.y), oeHt = vOP.y + 1.36, oeNz = vnP(vOP.xz * 0.004) * 0.6 + vnP(vOP.xz * 0.02) * 0.4;
 float oeTree = (1.0 - smoothstep(480.0 + 200.0 * oeNz, 620.0 + 200.0 * oeNz, oeHt)) * (1.0 - smoothstep(0.36, 0.5, oeSl)) * smoothstep(0.25, 0.5, vnP(vOP.xz * 0.006 + 3.0));
 float oeCl = vnP(vec2(vOP.x * 0.018 + vOP.z * 0.004, vOP.y * 0.004));
-float oeRock = smoothstep(0.34 + 0.1 * oeNz, 0.48 + 0.1 * oeNz, oeSl) * (1.0 - 0.55 * smoothstep(0.58, 0.82, oeCl)) * (1.0 - 0.4 * smoothstep(0.55, 0.9, vnP(vOP.xz * 0.03 + 7.0)));
+float oeRock = smoothstep(0.34 + 0.1 * oeNz, 0.48 + 0.1 * oeNz, oeSl) * (1.0 - 0.55 * smoothstep(0.58, 0.82, oeCl)) * (1.0 - 0.4 * smoothstep(0.55, 0.9, vnL(vOP.xz * 0.03 + 7.0)));
 float oeSnow = (1.0 - oeTree) * (1.0 - oeRock);
-{ vec3 sn = vec3(0.7, 0.74, 0.8) * (0.9 + 0.12 * vnP(vec2(vOP.x * 0.01, oeHt * 0.02))) * (1.0 - 0.18 * smoothstep(0.6, 0.85, vnP(vec2(vOP.x * 0.03, oeHt * 0.006)))), rk = mix(vec3(0.15, 0.14, 0.135), vec3(0.4, 0.37, 0.34), vnP(vec2(vOP.x * 0.012, oeHt * 0.04)) * 0.6 + vnP(vOP.xz * 0.09 + oeHt * 0.02) * 0.4) * (0.82 + 0.3 * smoothstep(0.4, 0.62, vnP(vOP.xz * 0.15))), fo = mix(vec3(0.012, 0.03, 0.018), vec3(0.6, 0.66, 0.72), 0.05 * vnP(vOP.xz * 0.05));
+{ vec3 sn = vec3(0.7, 0.74, 0.8) * (0.9 + 0.12 * vnL(vec2(vOP.x * 0.01, oeHt * 0.02))) * (1.0 - 0.18 * smoothstep(0.6, 0.85, vnL(vec2(vOP.x * 0.03, oeHt * 0.006)))), rk = mix(vec3(0.15, 0.14, 0.135), vec3(0.4, 0.37, 0.34), vnL(vec2(vOP.x * 0.012, oeHt * 0.04)) * 0.6 + vnL(vOP.xz * 0.09 + oeHt * 0.02) * 0.4) * (0.82 + 0.3 * smoothstep(0.4, 0.62, vnL(vOP.xz * 0.15))), fo = mix(vec3(0.012, 0.03, 0.018), vec3(0.6, 0.66, 0.72), 0.05 * vnL(vOP.xz * 0.05));
   if (uPh > 0.5) { vec2 mu = vec2(vOP.x * 0.8 + vOP.z * 0.6, oeHt) / 34.0; vec3 ck = phL(texture2D(tCliff, mu).rgb), gk = phL(texture2D(tGran, mu * 1.7 + 0.3).rgb); rk = mix(rk, mix(ck, gk, smoothstep(0.4, 0.7, oeNz + 0.3)) * 0.85, 0.8); sn *= mix(vec3(1.0), phL(texture2D(tSnowP, vOP.xz / 18.0).rgb) / 0.69, 0.35); }
   vec3 cc = mix(sn, fo, oeTree); cc = mix(cc, rk, oeRock); cc = mix(cc, cc * vec3(1.0, 0.8, 0.72), uGlow * oeSnow * smoothstep(200.0, 900.0, oeHt)); diffuseColor.rgb = cc; }
 `;
-const OE_TER = `float oeSpark = 0.0; { vec2 q = vec2(vWPos.x + uScroll, vWPos.z); float n1 = vnP(q * 0.35), n2 = vnP(q * 1.9), n3 = vnP(q * 0.05), rip = 0.5 + 0.5 * sin(q.x * 1.3 + q.y * 0.7 + n3 * 8.0);
+const OE_TER = `float oeSpark = 0.0; { vec2 q = vec2(vWPos.x + uScroll, vWPos.z); float n1 = vnP(q * 0.35), n2 = vnL(q * 1.9), n3 = vnP(q * 0.05), rip = 0.5 + 0.5 * sin(q.x * 1.3 + q.y * 0.7 + n3 * 8.0);
   vec3 fn = normalize(cross(dFdx(vWPos), dFdy(vWPos))); float sl = 1.0 - abs(fn.y); diffuseColor.rgb *= 0.9 + 0.07 * n1 + 0.05 * n2 + 0.025 * rip;
-  float rockT = smoothstep(0.3, 0.5, sl + 0.1 * n1), cr = vnP(q * 0.4); vec3 rk = mix(vec3(0.14, 0.13, 0.125), vec3(0.36, 0.33, 0.3), vnP(vec2(q.x * 0.2, vWPos.y * 0.6)) * 0.7 + n2 * 0.3) * (1.0 - 0.55 * (1.0 - smoothstep(0.0, 0.025, abs(cr - 0.5))));
+  float rockT = smoothstep(0.3, 0.5, sl + 0.1 * n1), cr = vnP(q * 0.4); vec3 rk = mix(vec3(0.14, 0.13, 0.125), vec3(0.36, 0.33, 0.3), vnL(vec2(q.x * 0.2, vWPos.y * 0.6)) * 0.7 + n2 * 0.3) * (1.0 - 0.55 * (1.0 - smoothstep(0.0, 0.025, abs(cr - 0.5))));
   if (uPh > 0.5) { float wx = abs(fn.x) / (abs(fn.x) + abs(fn.z) + 0.001); vec3 ck = mix(phL(texture2D(tCliff, vec2(q.x, vWPos.y) * 0.11).rgb), phL(texture2D(tCliff, vec2(vWPos.z, vWPos.y) * 0.11).rgb), wx); vec3 gk = phL(texture2D(tGran, q * 0.14).rgb); rk = mix(ck, gk, smoothstep(0.35, 0.75, vnP(q * 0.04))) * (1.0 - 0.45 * (1.0 - smoothstep(0.0, 0.025, abs(cr - 0.5)))); }
-  diffuseColor.rgb = mix(diffuseColor.rgb, rk, rockT * (1.0 - 0.6 * smoothstep(0.62, 0.75, vnP(q * 0.9))));
+  diffuseColor.rgb = mix(diffuseColor.rgb, rk, rockT * (1.0 - 0.6 * smoothstep(0.62, 0.75, vnL(q * 0.9))));
   if (uPh > 0.5) diffuseColor.rgb *= mix(vec3(1.0), phL(texture2D(tSnowP, q * 0.3).rgb) / 0.69, 0.6 * (1.0 - rockT));
-  oeSpark = step(0.992, fract(sin(dot(floor(q * 14.0), vec2(12.9898, 78.233))) * 43758.5453)) * (1.0 - rockT) * (1.0 - smoothstep(8.0, 35.0, length(vWPos - cameraPosition)));
+  oeSpark = step(0.992, fract(sin(dot(floor(q * 14.0), vec2(12.9898, 78.233))) * 43758.5453)) * (1.0 - smoothstep(0.06, 0.2, length(fract(q * 14.0) - 0.5))) * (1.0 - rockT) * (1.0 - smoothstep(8.0, 35.0, length(vWPos - cameraPosition)));
   // v67: snow at a real albedo (it clipped to blank white from inside the carriage), faintly blue, with drifted bands far off
-  diffuseColor.rgb *= mix(vec3(0.62, 0.65, 0.7), vec3(1.0), rockT) * (0.93 + 0.1 * vnP(q * 0.012 + 4.0)); }
+  diffuseColor.rgb *= mix(vec3(0.62, 0.65, 0.7), vec3(1.0), rockT) * (0.93 + 0.1 * vnL(q * 0.012 + 4.0)); }
 `;
 // v67: wind-carved relief on the snow near the track (sastrugi and ripples), faded out with distance, so the near field is never a blank plane
-const OE_TER_N = `{ vec2 q = vec2(vWPos.x + uScroll, vWPos.z); float fd = 1.0 - smoothstep(25.0, 140.0, length(vWPos - cameraPosition));
+const OE_TER_N = `if (uLite > 0.5) { vec2 q = vec2(vWPos.x + uScroll, vWPos.z) * 0.9; float fd = 1.0 - smoothstep(25.0, 140.0, length(vWPos - cameraPosition)), h0 = vnP(q), hx = vnP(q + vec2(0.09, 0.0)), hz = vnP(q + vec2(0.0, 0.09)); normal = normalize(normal + mat3(viewMatrix) * vec3(h0 - hx, 0.0, h0 - hz) * 1.6 * fd); }   // the headset: one octave
+else { vec2 q = vec2(vWPos.x + uScroll, vWPos.z); float fd = 1.0 - smoothstep(25.0, 140.0, length(vWPos - cameraPosition));
   float e = 0.08, h0 = vnP(q * 0.7) * 0.6 + vnP(q * 2.6) * 0.25 + 0.15 * sin(q.x * 1.8 + q.y * 0.9 + vnP(q * 0.1) * 6.0), hx = vnP((q + vec2(e, 0.0)) * 0.7) * 0.6 + vnP((q + vec2(e, 0.0)) * 2.6) * 0.25 + 0.15 * sin((q.x + e) * 1.8 + q.y * 0.9 + vnP(q * 0.1) * 6.0),
     hz = vnP((q + vec2(0.0, e)) * 0.7) * 0.6 + vnP((q + vec2(0.0, e)) * 2.6) * 0.25 + 0.15 * sin(q.x * 1.8 + (q.y + e) * 0.9 + vnP(q * 0.1) * 6.0);
   vec3 gw = vec3(-(hx - h0) / e, 0.0, -(hz - h0) / e) * 0.22 * fd; normal = normalize(normal + mat3(viewMatrix) * gw); }
@@ -127,7 +128,7 @@ function makeOrientMaterials() {
 }
 // ---------- the carriage ----------
 function oeBox(w, h, d, m, x, y, z, ry) { SB.add(boxF(w, h, d), m, mtx(x, y, z, 0, ry || 0, 0)); }
-function buildCarriage() {
+function buildCarriage() { OE.nT = OE.nS = OE.nC = 0; OED.hands = [];
   const M = MATS.mahog, Br = MATS.brass, WL = 0.58;
   oeBox(19.4, 0.1, 2.96, MATS.mahogDark, 0, -0.05, 0);
   { const cp = planeM(19.2, 2.8); cp.rotateX(-PI / 2); SB.add(cp, MATS.carpet, mtx(0, 0.003, 0)); for (const z of [-0.43, 0.63]) { const b = planeUV(19.2, 0.07, [0, 0, 19.2 / 2, 1]); b.rotateX(-PI / 2); SB.add(b, MATS.border, mtx(0, 0.005, z)); } }
@@ -146,30 +147,30 @@ function buildCarriage() {
       for (const dz of [0.05, 0.36]) addRod(SB, Br, [xc - 1.0, 2.04, s * (1.4 - dz)], [xc + 1.0, 2.04, s * (1.4 - dz)], 0.011, 8);
       { const n = new THREE.PlaneGeometry(2.0, 0.32); n.rotateX(-PI / 2 + s * 0.12); SB.add(n, MATS.netM, mtx(xc, 2.02, s * 1.195)); }
       for (const dx of [-1.0, 1.0]) addRod(SB, Br, [xc + dx, 2.04, s * 1.04], [xc + dx, 1.9, s * 1.4], 0.01, 6);
-      if (hashI(Math.round(xc * 10), s, 7) % 3 !== 0) { const L = 0.55 + 0.1 * (hashI(Math.round(xc * 10), s, 8) % 3), cx = xc + (hashI(Math.round(xc * 10), s, 9) % 2 ? -0.35 : 0.3); oeBox(L, 0.2, 0.34, MATS.leather, cx, 2.15, s * 1.2); for (const dd of [-L * 0.3, L * 0.3]) oeBox(0.035, 0.205, 0.345, MATS.leatherDk, cx + dd, 2.15, s * 1.2); oeBox(0.12, 0.03, 0.02, Br, cx, 2.26, s * 1.2); }
+      oeRack(xc, s);
       // curtains tied back with gold cords
       for (const sd of [-1, 1]) { const cx0 = xc + sd * (WL + 0.13), segX = 6, segY = 14, cg = new THREE.PlaneGeometry(0.34, 0.98, segX, segY), p = cg.attributes.position;
         for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.34 + 0.5, v = p.getY(i) / 0.98 + 0.5, y = 0.88 + v * 0.98, tie = Math.exp(-Math.pow((y - 1.22) / 0.18, 2)), wdt = 0.34 * (1 - 0.62 * tie) * (y < 1.22 ? 0.75 + 0.25 * (1.22 - y) / 0.34 : 1); const x = cx0 + sd * 0.02 + (u - 0.5) * wdt - sd * tie * 0.06; p.setXYZ(i, x, y, s * (1.36 - 0.025 * Math.sin(u * PI * 4) - 0.02 * (1 - tie))); }
         cg.computeVertexNormals(); SB.add(cg, MATS.curtainV, null);
-        const tx = cx0 - sd * 0.06; SB.add(new THREE.TorusGeometry(0.06, 0.008, 6, 14), MATS.goldRim, mtx(tx, 1.22, s * 1.33, PI / 2, 0, 0)); SB.add(cylG(0.012, 0.022, 0.12, 8), MATS.goldRim, mtx(tx, 1.11, s * 1.31)); SB.add(new THREE.ConeGeometry(0.025, 0.06, 8), MATS.goldRim, mtx(tx, 1.03, s * 1.31, PI, 0, 0)); }
+        oeTie(cx0 - sd * 0.045, s); }
     }
     // sconces on the piers
-    for (let k = 0; k < BAYS.length - 1; k++) { const x = (BAYS[k] + BAYS[k + 1]) / 2; if (MATS.marq) { oeMarqPanel(x, 1.58, 0.6, 0.34, s); for (const yy of [1.405, 1.755]) oeBox(0.62, 0.012, 0.006, Br, x, yy, zi - s * 0.003); for (const dx of [-0.305, 0.305]) oeBox(0.012, 0.36, 0.006, Br, x + dx, 1.58, zi - s * 0.003); } oeBox(0.08, 0.2, 0.02, Br, x, 1.66, zi - s * 0.01); addRod(SB, Br, [x, 1.66, zi - s * 0.02], [x, 1.7, zi - s * 0.13], 0.008, 6); SB.add(latheG([[0, 0], [0.03, 0], [0.065, 0.1], [0.07, 0.13], [0, 0.13]], 12), MATS.decoGlass, mtx(x, 1.7, zi - s * 0.14)); halo(x, 1.78, zi - s * 0.14, 0.42, [1, 0.72, 0.4], 3); pool(x, zi - s * 0.4, 1.1, 0.4, 3); hitBox('Wall light', x, 1.76, zi - s * 0.14, 0.2, 0.25, 0.2, 'barlamps'); }
+    for (let k = 0; k < BAYS.length - 1; k++) { const x = (BAYS[k] + BAYS[k + 1]) / 2; if (MATS.marq) { oeMarqPanel(x, 1.58, 0.6, 0.34, s); for (const yy of [1.405, 1.755]) oeBox(0.62, 0.012, 0.006, Br, x, yy, zi - s * 0.003); for (const dx of [-0.305, 0.305]) oeBox(0.012, 0.36, 0.006, Br, x + dx, 1.58, zi - s * 0.003); } oeBox(0.08, 0.2, 0.02, Br, x, 1.66, zi - s * 0.01); addRod(SB, Br, [x, 1.66, zi - s * 0.02], [x, 1.7, zi - s * 0.13], 0.008, 6); SB.add(latheG([[0, 0], [0.03, 0], [0.065, 0.1], [0.07, 0.13], [0, 0.13]], 12), MATS.decoGlass, mtx(x, 1.7, zi - s * 0.14)); halo(x, 1.78, zi - s * 0.14, 0.32, [1, 0.72, 0.4], 3); PL['oeS' + (OE.nS = (OE.nS || 0) + 1)] = [x, 1.84, zi - s * 0.2]; pool(x, zi - s * 0.4, 1.1, 0.4, 3); hitBox('Wall light', x, 1.76, zi - s * 0.14, 0.2, 0.25, 0.2, 'barlamps'); }
   }
   // barrel ceiling, ribs and Art Deco lamps
   { const R = 1.933, cy = 0.817, th = 0.81, v = new THREE.CylinderGeometry(R, R, 19.2, 28, 1, true, PI / 2 - th, th * 2); v.rotateZ(PI / 2); SB.add(v, MATS.ivory, mtx(0, cy, 0));
     for (let k = 0; k <= 15; k++) { const x = -9.0 + k * 1.2, r = new THREE.TorusGeometry(R - 0.03, 0.03, 6, 26, th * 2); r.rotateZ(PI / 2 - th); r.rotateY(PI / 2); SB.add(r, MATS.mahogDark, mtx(x, cy, 0)); }
     for (const x of [-7.2, -4.8, -2.4, 0, 2.4, 4.8, 7.2]) { SB.add(new THREE.CylinderGeometry(0.2, 0.27, 0.15, 8), MATS.decoGlass, mtx(x, 2.6, 0, 0, PI / 8, 0)); SB.add(new THREE.TorusGeometry(0.27, 0.014, 6, 8), Br, mtx(x, 2.525, 0, PI / 2, 0, PI / 8)); SB.add(cylG(0.21, 0.2, 0.05, 8), Br, mtx(x, 2.69, 0, 0, PI / 8, 0));
       for (let q = 0; q < 8; q++) { const a = q * PI / 4 + PI / 8; addRod(SB, Br, [x + Math.cos(a) * 0.2, 2.675, Math.sin(a) * 0.2], [x + Math.cos(a) * 0.27, 2.525, Math.sin(a) * 0.27], 0.006, 4); }
-      halo(x, 2.55, 0, 0.55, [1, 0.74, 0.44], 0); pool(x, 0, 1.7, 0.45, 0); hitBox('Ceiling lamp', x, 2.58, 0, 0.6, 0.3, 0.6, 'string'); }
+      halo(x, 2.55, 0, 0.45, [1, 0.74, 0.44], 0); PL['oeC' + (OE.nC = (OE.nC || 0) + 1)] = [x, 2.46, 0]; pool(x, 0, 1.7, 0.45, 0); hitBox('Ceiling lamp', x, 2.58, 0, 0.6, 0.3, 0.6, 'string'); }
     // end walls with the lunette above the door
     for (const e of [-1, 1]) { const xw = e * 9.64; oeBox(0.08, 2.15, 0.98, M, xw, 1.075, -0.91); oeBox(0.08, 2.15, 0.98, M, xw, 1.075, 0.91); oeBox(0.08, 0.15, 0.84, M, xw, 2.075, 0);
       const sh = new THREE.Shape(); sh.moveTo(-1.4, 2.14); sh.absarc(0, cy, R, PI / 2 + th, PI / 2 - th, true); sh.lineTo(-1.4, 2.14); const lg = new THREE.ShapeGeometry(sh, 16); lg.rotateY(e > 0 ? -PI / 2 : PI / 2); SB.add(lg, M, mtx(e * 9.6, 0, 0));
-      oeBox(0.05, 2.0, 0.84, M, e * 9.63, 1.0, 0); SB.add(planeUV(0.5, 0.7, OET.ok ? [0.1, 0, 0.9, 1] : [0, 0.55, 1, 1]), MATS.lalique, mtx(e * 9.6, 1.45, 0, 0, e > 0 ? -PI / 2 : PI / 2, 0)); oeBox(0.03, 0.1, 0.03, Br, e * 9.58, 1.02, 0.3); oeBox(0.012, 0.4, 0.12, Br, e * 9.595, 1.15, 0.3);
-      for (const sd of [-1, 1]) { SB.add(planeUV(0.5, 1.05, OET.ok ? [0, 0, 1, 2] : [0, 0, 1, 1]), MATS.lalique, mtx(e * 9.594, 1.42, sd * 0.86, 0, e > 0 ? -PI / 2 : PI / 2, 0)); for (const yy of [0.885, 1.955]) oeBox(0.015, 0.014, 0.54, Br, e * 9.592, yy, sd * 0.86); for (const dz of [-0.265, 0.265]) oeBox(0.015, 1.08, 0.014, Br, e * 9.592, 1.42, sd * 0.86 + dz);
+      oeBox(0.05, 2.0, 0.84, M, e * 9.63, 1.0, 0); oeEndDoor(e);
+      for (const sd of [-1, 1]) {
         // sideboards in the corners
         oeBox(1.1, 0.95, 0.48, MATS.burl || M, e * 9.0, 0.475, sd * 1.13); oeBox(1.12, 0.02, 0.5, Br, e * 9.0, 0.96, sd * 1.13);
-        for (let q = 0; q < 4; q++) SB.add(cylG(0.035, 0.035, 0.3, 10), MATS.plainVC, mtx(e * 9.0 - 0.35 + q * 0.22, 1.12, sd * 1.22), { color: col(pick([0x2a4a2a, 0x6a3a12, 0x2a2a3a])) });
+        
         colRect(e * 9.0, sd * 1.13, 0.55, 0.24, 0, 'sideboard'); }
     }
   }
@@ -177,21 +178,19 @@ function buildCarriage() {
 }
 // ---------- tables, banquettes and the dressing ----------
 function oeSetting(x, y, z, dir) { const fwd = dir; SB.add(latheG([[0, 0], [0.09, 0], [0.11, 0.012], [0.112, 0.015], [0.1, 0.008], [0, 0.006]], 22), MATS.porcelainO, mtx(x, y, z)); SB.add(new THREE.TorusGeometry(0.104, 0.0025, 4, 28), MATS.goldRim, mtx(x, y + 0.013, z, PI / 2, 0, 0));
-  SB.add(new THREE.ConeGeometry(0.055, 0.12, 4), MATS.linen, mtx(x, y + 0.07, z, 0, PI / 4, 0));
+  oeNapkin(x, y + 0.006, z, 0.5 * dir); SB.add(new THREE.TorusGeometry(0.076, 0.0012, 4, 28), MATS.velvet, mtx(x, y + 0.0035, z, PI / 2, 0, 0));
   for (const sd of [-1, 1]) { const zz = z + sd * 0.15 * fwd; oeBox(0.2, 0.004, 0.016, MATS.silver, x, y + 0.004, zz); if (sd < 0) for (let q = -1; q <= 1; q++) oeBox(0.04, 0.003, 0.003, MATS.silver, x + 0.11 * fwd, y + 0.004, zz + q * 0.006); }
   SB.add(latheG([[0, 0], [0.032, 0], [0.032, 0.004], [0.004, 0.01], [0.004, 0.09], [0.02, 0.1], [0.036, 0.13], [0.036, 0.17], [0.033, 0.17], [0.033, 0.13], [0.018, 0.103], [0, 0.1]], 16), MATS.crystal, mtx(x + 0.16 * fwd, y, z + 0.13 * fwd)); }
 function oeVase(x, y, z) { SB.add(latheG([[0, 0], [0.024, 0], [0.028, 0.04], [0.014, 0.1], [0.016, 0.11], [0.012, 0.11], [0.01, 0.1], [0, 0.005]], 12), MATS.crystal, mtx(x, y, z));
   if (typeof kitBouquet === 'function') { kitBouquet(SB, x, y + 0.11, z, { R: 0.035, h: 0.07, n: 3, s: 0.026, th: 0.7, lv: 4, mix: [['rose', x > 0 ? 'blush' : 'white', 1]] }); return; }
   for (let k = 0; k < 3; k++) { const a = k * 2.2 + x * 3, ln = 0.03 + 0.015 * k, hx = x + Math.cos(a) * ln, hz = z + Math.sin(a) * ln, hy = y + 0.2 + 0.03 * k; addRod(SB, MATS.stemG || MATS.iron, [x, y + 0.02, z], [hx, hy, hz], 0.0025, 4);
     for (let p = 0; p < 6; p++) { const pa = p * TAU / 6 + a; SB.add(ellG(0.016, 0.004, 0.009, 6, 4), MATS.petalW, mtx(hx + Math.cos(pa) * 0.012, hy, hz + Math.sin(pa) * 0.012, 0, -pa, 0.3), { color: col(0xfbf8f0) }); } SB.add(ellG(0.007, 0.006, 0.007, 6, 4), MATS.petalW, mtx(hx, hy + 0.003, hz), { color: col(0xe8c040) }); } }
-function oeLamp(x, y, z) { SB.add(latheG([[0, 0], [0.055, 0], [0.055, 0.012], [0.03, 0.025], [0.012, 0.04], [0.01, 0.24], [0.018, 0.25], [0, 0.25]], 14), MATS.brass, mtx(x, y, z)); SB.add(new THREE.CylinderGeometry(0.055, 0.1, 0.13, 14, 1, true), MATS.shadeM, mtx(x, y + 0.3, z)); SB.add(new THREE.TorusGeometry(0.1, 0.004, 4, 20), MATS.brass, mtx(x, y + 0.235, z, PI / 2, 0, 0));
-  halo(x, y + 0.29, z, 0.36, [1, 0.74, 0.45], 1); pool(x, z, 0.95, 0.6, 1); hitBox('Table lamp', x, y + 0.25, z, 0.25, 0.4, 0.25, 'lanterns'); }
+function oeLamp(x, y, z) { SB.add(latheG([[0, 0], [0.055, 0], [0.055, 0.012], [0.03, 0.025], [0.012, 0.04], [0.01, 0.24], [0.018, 0.25], [0, 0.25]], 14), MATS.brass, mtx(x, y, z)); oeShade(x, y + 0.3, z); PL['oeT' + (OE.nT = (OE.nT || 0) + 1)] = [x, y + 0.34, z];
+  halo(x, y + 0.29, z, 0.27, [1, 0.62, 0.36], 1); pool(x, z, 0.95, 0.6, 1); hitBox('Table lamp', x, y + 0.25, z, 0.25, 0.4, 0.25, 'lanterns'); }
 function oeShakers(x, y, z) { for (const d of [-0.025, 0.025]) { SB.add(cylG(0.012, 0.014, 0.06, 10), MATS.silver, mtx(x + d, y + 0.03, z)); SB.add(ellG(0.012, 0.01, 0.012, 8, 6), MATS.silver, mtx(x + d, y + 0.062, z)); } }
 function oeTableBay(xc, s, dress) {
   const left = s < 0, w = left ? 0.94 : 0.74, zc = left ? -0.91 : 1.01, tw = left ? 0.92 : 0.78, td = left ? 0.82 : 0.64, tz = left ? -0.95 : 1.03, top = 0.775, V = MATS.velvet, M = MATS.mahog;
-  oeBox(tw, 0.025, td, MATS.linen, xc, 0.7625, tz);
-  { const skirt = (len, cx, cz, ry, seed) => { const g = new THREE.PlaneGeometry(len, 0.3, Math.max(8, Math.round(len * 30)), 3), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const u = p.getX(i), t = (0.15 - p.getY(i)) / 0.3; p.setZ(i, (Math.sin(u * 30 + seed) * 0.011 + Math.sin(u * 11 + seed * 2) * 0.006) * t + 0.002); } g.computeVertexNormals(); SB.add(g, MATS.linen, mtx(cx, 0.75 - 0.15, cz, 0, ry, 0)); };
-    const az = tz + (left ? td / 2 : -td / 2); skirt(tw, xc, az, left ? 0 : PI, xc); skirt(td, xc - tw / 2, tz, -PI / 2, xc + 1); skirt(td, xc + tw / 2, tz, PI / 2, xc + 2); }
+  oeBox(tw - 0.04, 0.02, td - 0.04, MATS.mahogDark, xc, 0.76, tz); oeCloth(xc, tz, tw, td, top, xc * 3 + s);
   oeBox(0.06, 0.7, 0.06, MATS.brass, xc, 0.35, tz + (left ? 0.2 : -0.15));
   for (const sd of [-1, 1]) { const sx = xc + sd * 0.75; oeBox(0.5, 0.36, w - 0.06, M, sx, 0.18, zc); oeBox(0.5, 0.11, w - 0.06, V, sx, 0.415, zc); oeBox(0.5, 0.012, 0.012, MATS.goldRim, sx, 0.47, zc + (left ? (w - 0.06) / 2 : -(w - 0.06) / 2)); }
   colRect(xc, tz, tw / 2, td / 2, 0, 'table'); aoBlob(xc, zc, 1.0, w / 2 + 0.05, 0.35);
@@ -201,8 +200,8 @@ function oeTableBay(xc, s, dress) {
 }
 function oeBack(xb, s, faces) { const left = s < 0, w = left ? 0.94 : 0.74, zc = left ? -0.91 : 1.01, M = MATS.mahog;
   oeBox(0.1, 1.32, w, M, xb, 0.66, zc); oeBox(0.13, 0.04, w + 0.02, M, xb, 1.34, zc); oeBox(0.135, 0.012, w + 0.025, MATS.goldRim, xb, 1.315, zc);
-  for (const f of faces) { oeBox(0.05, 0.74, w - 0.1, MATS.velvet, xb + f * 0.075, 0.86, zc); for (const dz of [-(w - 0.1) / 2, (w - 0.1) / 2]) oeBox(0.054, 0.74, 0.012, MATS.goldRim, xb + f * 0.075, 0.86, zc + dz);
-    SB.add(planeUV(0.2, 0.2, [0, 0, 1, 1]), MATS.fleurM, mtx(xb + f * 0.102, 1.07, zc, 0, f > 0 ? PI / 2 : -PI / 2, 0)); } }
+  for (const f of faces) { oeBox(0.03, 0.74, w - 0.1, MATS.velvet, xb + f * 0.065, 0.86, zc); oeChannel(xb + f * 0.0805, f, 0.86, zc, 0.735, w - 0.11); oeLaceOn(xb + f * 0.0805, f, 1.236, zc); for (const dz of [-(w - 0.1) / 2, (w - 0.1) / 2]) oeBox(0.054, 0.74, 0.012, MATS.goldRim, xb + f * 0.075, 0.86, zc + dz);
+} }
 function buildTables() {
   for (const xc of BAYS) oeTableBay(xc, -1, xc === 1.05 ? 'main' : 'std');
   for (const xc of BAYS) if (xc !== -7.35) oeTableBay(xc, 1, 'std');
@@ -390,7 +389,7 @@ function oeWorld() {
   OE.rock = [1, 2, 3].map(s => { const g = lumpy(ellG(1.6, 1.0, 1.3, 10, 7), 0.35, 0.8, s); vcolor(g, (px, py) => py > 0.35 ? lin(0xf0f4f8) : oeMixS(0x4a4642, 0x6a645c, 0.5 + 0.5 * Math.sin(px * 6))); return g; });
   { const P = []; const pc = new THREE.CylinderGeometry(0.1, 0.13, 7.6, 6); pc.translate(0, 3.8, 0); vcolor(pc, () => lin(0x3e3024)); P.push(pc); const arm = new THREE.BoxGeometry(0.1, 0.1, 1.4); arm.translate(0, 7.1, 0); vcolor(arm, () => lin(0x3e3024)); P.push(arm); for (const z of [-0.6, -0.2, 0.2, 0.6]) { const ins = new THREE.CylinderGeometry(0.04, 0.05, 0.14, 6); ins.translate(0, 7.24, z); vcolor(ins, () => lin(0x9ab0b8)); P.push(ins); } OE.pole = mergeGeos(P); }
   { const P = []; for (const z of [-0.6, -0.2, 0.2, 0.6]) for (const x0 of [-25, 25]) { const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x0, 5.95, 4.9 + z), new THREE.Vector3(x0 + 25, 5.1, 4.9 + z), new THREE.Vector3(x0 + 50, 5.95, 4.9 + z)); const tg = new THREE.TubeGeometry(c, 10, 0.012, 3, false); vcolor(tg, () => lin(0x1a1a1a)); P.push(tg); } OE.wires = mergeGeos(P); }
-  { const g = lumpy(ellG(52, 0.7, 1.6, 20, 6), 0.3, 0.6, 5); vcolor(g, () => lin(0xf0f4f8)); OE.bank = g; }
+  { const g = lumpy(ellG(52, 0.7, 1.6, 20, 6), 0.3, 0.6, 5); vcolor(g, () => lin(0xb4bfce)); OE.bank = g; }
   { const P = []; for (let x = -50; x <= 50; x += 2.5) { const p = new THREE.BoxGeometry(0.1, 1.6, 0.1); p.translate(x, 0.8, 0); vcolor(p, () => lin(0x3a2a1e)); P.push(p); } for (const y of [0.5, 0.95, 1.4]) { const r = new THREE.BoxGeometry(100, 0.14, 0.04); r.translate(0, y, 0.06); vcolor(r, (px, py) => py > 1.45 ? lin(0xf2f5f9) : lin(0x4a3424)); P.push(r); } OE.fence = mergeGeos(P); }
   { const p = new THREE.BoxGeometry(0.14, 1.1, 0.14); p.translate(0, 0.55, 0); vcolor(p, (px, py) => py > 0.95 ? lin(0x1a1a1a) : lin(0xf0f0ec)); OE.hmPost = p; }
   { const P = []; const m = new THREE.CylinderGeometry(0.09, 0.12, 8, 6); m.translate(0, 4, 0); vcolor(m, () => lin(0x2a2a2c)); P.push(m); const a = new THREE.BoxGeometry(0.08, 0.32, 1.7); a.rotateX(-0.6); a.translate(0, 7.2, 0.7); vcolor(a, (px, py, pz) => Math.floor(pz * 2.5) % 2 ? lin(0xb02018) : lin(0xf0eee8)); P.push(a); const l = new THREE.BoxGeometry(0.3, 0.4, 0.2); l.translate(0, 6.6, 0); vcolor(l, () => lin(0x1a1a1a)); P.push(l); OE.signal = mergeGeos(P); }
@@ -507,7 +506,7 @@ function oeUpdate(dt) {
     if (o.on && !o.fixed) { o.g.position.x -= (OE.V + 17) * dt; if (!o.horned && o.g.position.x < 420) { o.horned = true; if (SND.ctx) oeHorn(SND.ctx.currentTime + 0.05, o.g.position.x, 3, -4.3, 0.55, 2600); } if (o.g.position.x + o.L < -350) { o.on = false; o.g.visible = false; OE.otherT = OE.t + rnd(150, 270); } } }
   if (OE.tun) { const X = OE.tunS - s; if (!OE.tunHorn && X < 170 && X > 20 && OE.V > 0) { OE.tunHorn = true; if (SND.ctx) oeHorn(SND.ctx.currentTime + 0.05, 150, 3, 0, 0.4, 1500); } if (X > 400) OE.tunHorn = false; }
   if (OE.sets) { const hr = ENV.hour - SUNSET_H, want = hr < -1.0 ? 0 : hr < 0.15 ? 1 : 2; if (want !== OE.setState) { const tv = new THREE.Vector3(0.95, 0.85, -0.9).sub(camera.position).normalize(), fw = camera.getWorldDirection(new THREE.Vector3()); if (SCENV.QA || tv.dot(fw) < 0.55 || (OE.setWait && OE.t - OE.setWait > 90)) oeSetTable(want); else if (!OE.setWait) OE.setWait = OE.t; }
-    const fk = 0.85 + 0.1 * Math.sin(OE.t * 13.1) + 0.06 * Math.sin(OE.t * 23.7 + 1.1); OE.candleL.intensity = OE.setState === 2 ? 0.75 * fk : 0; if (OE.flame) OE.flame.scale.y = 0.9 + 0.2 * fk; }
+    const fk = 0.85 + 0.1 * Math.sin(OE.t * 13.1) + 0.06 * Math.sin(OE.t * 23.7 + 1.1); OE.candleL.intensity = OE.setState === 2 ? 0.36 * fk : 0; if (OE.flame) OE.flame.scale.y = 0.9 + 0.2 * fk; }
   if (OE.villM) { const dk = 1 - OE.dayK; OE.villM.forEach((m, i) => { const th = 0.12 + i * 0.13; m.emissiveIntensity = 1.6 * sstep(th, th + 0.06, dk); }); }
   if (OE.gal) { let kg = null; for (let k = Math.floor((s - 600) / OE_SEG); k <= Math.floor((s + 1200) / OE_SEG); k++) if (oeSeg(k) === 'shelf') { kg = k; break; } OE.gal.visible = kg !== null; if (kg !== null) OE.gal.position.x = kg * OE_SEG + 115 - s; }
   { let vk = 0; if (OE.via && OE.via.g.visible && OE.via.k !== null) { const a = OE.via.k * OE_SEG + 0.12 * OE_SEG - s, b = OE.via.k * OE_SEG + 0.88 * OE_SEG - s, cx = camera.position.x; vk = cx > a && cx < b ? 1 : 0; } OE.viaK = (OE.viaK || 0) + (vk - (OE.viaK || 0)) * Math.min(1, dt * 2); }
@@ -555,6 +554,7 @@ function oeMenuCard() {
 function oePlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm];
   g.fillStyle = '#e8e2d4'; g.fillRect(0, 0, W, H); { const [a, b] = T(-9.6, -1.4); g.fillStyle = '#5e1420'; g.fillRect(a, b, 19.2 * PLAN.ppm, 2.8 * PLAN.ppm); }
   g.fillStyle = '#f4f0e6'; for (const xc of BAYS) { let [a, b] = T(xc - 0.46, -1.36); g.fillRect(a, b, 0.92 * PLAN.ppm, 0.82 * PLAN.ppm); if (xc !== -7.35) { [a, b] = T(xc - 0.39, 0.71); g.fillRect(a, b, 0.78 * PLAN.ppm, 0.64 * PLAN.ppm); } } PLAN.img = cv; return cv; }
+function oeKeys(p, n) { const a = []; for (let i = 1; i <= n; i++) a.push(p + i); return a; }
 function oeSpots() { return [
   { id: 'oe-table', name: 'The window table', cap: 'Coffee, a silver pot and a French menu, with the Alps sliding past the glass.', p: [0.27, -0.95], y: 1.25, look: [2.4, 1.08, -2.25], walk: [0.27, -0.15], seat: true, sunset: true },
   { id: 'oe-view', name: 'At the table', cap: 'Porcelain with gold rims, crystal, and a menu dated the 18th of January 1930. Tap the menu to read it.', p: [0.55, -0.25], y: 1.5, look: [0.95, 0.8, -1.0] },
@@ -571,18 +571,19 @@ defineLoc({
   rooms: { boxes: [{ a: [-9.6, 0, -1.4], b: [9.6, 2.7, 1.4], walls: 'xXyzZ', ref: [0, 1.1, 0] }],
     windows: [-1, 1].flatMap(s => [0, 2, 4, 6].map(i => ({ room: 0, o: [BAYS[i] - 0.58, 0.9, s * 1.4], u: [BAYS[i + 1] - BAYS[i] + 1.16, 0, 0], v: [0, 0.96, 0], k: 0.71 }))),
     beams: [-1, 1].map(s => ({ room: 0, o: [BAYS[0] - 0.58, 0.9, s * 1.4], u: [BAYS[7] - BAYS[0] + 1.16, 0, 0], v: [0, 0.96, 0] })),
-    gamma: 0.7, lo: 0.4, hi: 1.6, ao: 0.36, aoR: 0.3, aoMin: 0.5, beamK: 0.6, moteLen: 3 }, autoAO: { str: 0.34, r: 0.2 },
+    gamma: 0.7, lo: 0.4, hi: 1.6, ao: 0.36, aoR: 0.3, aoMin: 0.5, beamK: 0.05, moteLen: 3 }, autoAO: { str: 0.34, r: 0.2 },
   site: { x0: -12, z0: -3.2, x1: 12, z1: 3.2 }, nav: { x0: -10, z0: -1.6, nx: 80, nz: 13 }, plan: { x0: -10.5, z0: -2.2, x1: 10.5, z1: 2.2 },
   spotIds: ['oe-table', 'oe-view', 'oe-aisle', 'oe-window', 'oe-end'],
   surfaceY: () => 0, walkable: (x, z) => oeWalk(x, z),
   stages: [
     ['Unpacking the photo textures', 5, () => oeTexLoad()],
     ['Polishing the mahogany', 8, () => genOrientTex()],
-    ['Pressing the linen', 4, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); makeOrientMaterials(); oePhotoMats(); }],
+    ['Pressing the linen', 4, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); makeOrientMaterials(); oePhotoMats(); oeDeepMats(); }],
     ['Building the carriage', 10, () => buildCarriage()],
     ['Setting the tables', 8, () => buildTables()]],
-  afterMerge: () => { SCENV.ok = true; SCENV.key = ''; OE.tunFix = /tunnel/.test(location.hash); OE.forceXing = /xing/.test(location.hash); const jm = location.hash.match(/-g(\d+)/); if (jm) { OE.s = +jm[1]; OE.V = 0; } oeWorld(); },
-  update: dt => oeUpdate(dt),
+  afterMerge: () => { SCENV.ok = true; SCENV.key = ''; OE.tunFix = /tunnel/.test(location.hash); OE.forceXing = /xing/.test(location.hash); const jm = location.hash.match(/-g(\d+)/); if (jm) { OE.s = +jm[1]; OE.V = 0; } oeWorld(); oeDeepWorld(); oeCullWorld(); },
+  envPost: () => oeEnvPost(),
+  update: dt => { oeUpdate(dt); oeDeepUpdate(dt); },
   spots: () => oeSpots(),
   seats: () => [{ id: 'main', label: 'The window table', spot: 'oe-table' }, { id: 'opposite', label: 'A table for two across the aisle', pose: () => ({ p: [2.4, 1.0], y: 1.25, look: [9, 1.0, 0.7], walk: [2.4, 0.25] }) }],
   start: () => { setMode('walk'); WALK.x = 0.27; WALK.z = -0.15; WALK.y = 1.6; WALK.yaw = -PI / 2; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0;
@@ -593,7 +594,7 @@ defineLoc({
   soundInit: (c, loop) => trainSoundInit(c, loop), soundUpdate: t => trainSoundUpdate(t), soundTick: t => trainSoundTick(t),
   action: act => { if (act === 'menu') { oeMenuCard(); return true; } if (typeof act === 'string' && act.startsWith('curtain:')) { const c = OE.curt && OE.curt[+act.slice(8)]; if (c) c.visible = !c.visible; return true; } return false; },
   qaKeys: [['aisle centre', [0, 0.1]], ['near the end door', [8.9, 0.1]], ['far end', [-8.9, 0.1]], ['opposite window', [-7.35, 0.9]]],
-  plights: [['ceil', 7, 0, 1.0], ['table', 3, 1, 0.8], ['sconce', 4, 3, 0.7]],
+  plights: [['ceil', 6, 0, 0.8, 0xffcf98, oeKeys('oeC', 7)], ['table', 2.6, 1, 0.7, 0xffb878, oeKeys('oeT', 15)], ['sconce', 3.4, 3, 0.5, 0xffc488, oeKeys('oeS', 18)]],   // v112: every lamp in the car lights its own patch (the bake adds them up)
   rainCover: () => [-9.6, -1.42, 9.6, 1.42, 2.8], murmurK: 5, murmurPos: () => [9.4, 1.2, 0],
   clinkSpots: () => [[3.15, 0.8, -0.95], [-3.15, 0.8, 1.03], [5.25, 0.8, -0.95], [-1.05, 0.8, -0.95]],
   turnDown: { msg: 'Turn-down: the ceiling lamps low, the table lamps warm' },

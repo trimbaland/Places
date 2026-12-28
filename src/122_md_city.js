@@ -164,7 +164,7 @@ function mdTree(B, x, z, s, seed, cyp, y) {
     B.add(mdBlob(1.0 * s, seed, 3.4), MATS.mdLeaf3, mtx(x, y + 0.7 * s + 3.0 * s, z));
     return;
   }
-  if (artHas('trees')) { (MD.artT = MD.artT || []).push({ n: ['plane', 'linden', 'plane', 'chestnut'][Math.floor(R() * 4)], x, y: y - 0.05, z, h: (8.4 + 1.6 * R()) * s, flip: R() < 0.5, c: 0.86 }); colCirc(x, z, 0.3 * s, 'tree'); return; }   // Ollie's trees (18_shared_art.js)
+  if (artHas('trees')) { (MD.artT = MD.artT || []).push({ n: ['plane', 'linden', 'plane', 'chestnut'][Math.floor(R() * 4)], x, y: y - 0.05, z, h: (8.4 + 1.6 * R()) * s, flip: R() < 0.5, c: 1.12 }); colCirc(x, z, 0.3 * s, 'tree'); return; }   // Ollie's trees (18_shared_art.js)
   const th = (3.2 + R()) * s;
   B.add(latheG([[0, 0], [0.26 * s, 0], [0.2 * s, 0.6 * s], [0.14 * s, th], [0, th]], 8), MATS.mdBark, mtx(x, y, z));         // trunk, from the ground
   for (let i = 0; i < 5; i++) {

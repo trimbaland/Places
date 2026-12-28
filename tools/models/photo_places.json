@@ -112,7 +112,10 @@
  "orient": [
   "cup",
   "saucer",
-  "teapot"
+  "teapot",
+  "w_champagne",
+  "w_bordeaux",
+  "w_alsace"
  ],
  "newyork": [
   "w_bordeaux",

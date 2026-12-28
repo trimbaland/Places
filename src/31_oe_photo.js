@@ -3,7 +3,7 @@ const OET = { ok: false, n: 0 };
 function oeTexLoad() {
   if (typeof OE_TEXP === 'undefined') return null; const R = phRough;
   const p = phLoad(OE_TEXP, {
-    mahog: ['mahogT', { k: 0.6, fine: 2, rough: (i, L, h) => clamp(0.34 - h * 0.08, 0.24, 0.5) }],
+    mahog: ['mahogT', { k: 0.12, fine: 2, draw: phFilter('hue-rotate(12deg) saturate(0.78) brightness(1.18)'), rough: (i, L, h) => clamp(0.47 - h * 0.05, 0.4, 0.56) }],
     marq: ['phMarq', { k: 0.8, fine: 2, rough: () => 0.3 }],
     velvet: ['velvetT', { k: 0.9, fine: 2, gain: 1.12, con: 0.45, rough: () => 0.9 }],
     carpet: ['phCarpet', { k: 1.8, aspect: 1.124, rough: () => 0.95 }],
