@@ -9,9 +9,9 @@ const ZM_LOOK = [
   { el: 10, Kn: 0.3, Ti: 0.04, ex: 0.96, am: 1.05, Gc: 3.4, Bw: 0.09, Zr: 0.52, Up: 0.12, gain: [1.05, 1.0, 0.95], lift: [0.008, 0.006, 0.008], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.55, A: '#f6dcbc', B: '#c4d2ea', C: '#9ab8e2', D: '#5a88d4' },
   { el: 3, Kn: 0.2, Ti: 0.12, ex: 1.08, am: 1.2, Gc: 5.0, Bw: 0.09, Zr: 0.55, Up: 0.4, gain: [1.08, 0.99, 0.9], lift: [0.014, 0.008, 0.014], gam: [1, 1, 1], sat: 1.18, con: 1.06, k: 0.82, A: '#f8ac68', B: '#d6bcca', C: '#bcc0dc', D: '#6a8ad0' },
   { el: 0, Kn: 0.18, Ti: 0.2, ex: 1.2, am: 1.38, Gc: 6.0, Bw: 0.08, Zr: 0.6, Up: 0.65, gain: [1.06, 0.98, 0.92], lift: [0.022, 0.008, 0.026], gam: [1, 1, 1], sat: 1.2, con: 1.06, k: 0.92, A: '#f28a48', B: '#d49ab4', C: '#c8acc4', D: '#7a8ccc' },
-  { el: -3, Kn: 0.24, Ti: 0.14, ex: 1.18, am: 1.5, Gc: 3.0, Bw: 0.06, Zr: 0.42, Up: 0.22, gain: [1.02, 0.99, 1.0], lift: [0.012, 0.01, 0.044], gam: [1, 1, 1], sat: 1.16, con: 1.05, k: 0.9, A: '#e47e54', B: '#7a7ab8', C: '#6a82c6', D: '#3a5cb2' },
-  { el: -7, Kn: 0.35, Ti: 0, ex: 1.12, am: 1.55, Gc: 0.6, Bw: 0.05, Zr: 0.36, Up: 0.1, gain: [1.0, 0.99, 1.01], lift: [0.008, 0.012, 0.05], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.9, A: '#9a6272', B: '#2c4a90', C: '#24488c', D: '#163a86' },
-  { el: -13, Kn: 0.35, Ti: 0, ex: 1.16, am: 1.7, Gc: 0, Bw: 0.03, Zr: 0.4, Up: 0, gain: [1.0, 1.0, 1.02], lift: [0.01, 0.012, 0.034], gam: [1, 1, 1], sat: 1.08, con: 1.08, k: 0.85, A: '#3c3644', B: '#141e3a', C: '#101e42', D: '#081028' }];
+  { el: -3, Kn: 0.24, Ti: 0.14, ex: 1.18, am: 1.5, Gc: 3.0, Bw: 0.06, Zr: 0.42, Up: 0.22, gain: [1.02, 0.99, 1.0], lift: [0.010, 0.01, 0.034], gam: [1, 1, 1], sat: 1.02, con: 1.05, k: 0.9, A: '#d08466', B: '#7a7ab8', C: '#6a82c6', D: '#3a5cb2' },
+  { el: -7, Kn: 0.35, Ti: 0, ex: 1.12, am: 1.55, Gc: 0.6, Bw: 0.05, Zr: 0.36, Up: 0.1, gain: [1.02, 0.99, 0.98], lift: [0.008, 0.011, 0.03], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.9, A: '#9a6272', B: '#2c4a90', C: '#24488c', D: '#163a86' },
+  { el: -13, Kn: 0.35, Ti: 0, ex: 1.16, am: 1.7, Gc: 0, Bw: 0.03, Zr: 0.4, Up: 0, gain: [1.03, 1.0, 0.95], lift: [0.007, 0.009, 0.019], gam: [1, 1, 1], sat: 1.06, con: 1.08, k: 0.85, A: '#3c3644', B: '#141e3a', C: '#101e42', D: '#081028' }];
 const zmLin = h => { const c = new THREE.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; };
 for (const L of ZM_LOOK) for (const k of ['A', 'B', 'C', 'D']) if (typeof L[k] === 'string') L[k] = zmLin(L[k]);
 function zmLookAt(el) { const K = ZM_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t);
@@ -33,7 +33,7 @@ function zmEnvPost(el, sd, dt) {
   SHU.uSunCol.value.setRGB(T[0] * sunI * up, T[1] * sunI * up, T[2] * sunI * up);
   const zen = physSkyJS([0, 1, 0], s, turb), ring = [0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * TAU, e = 0.42; return physSkyJS([Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)], s, turb); });
   const avg = [0, 1, 2].map(c => (zen[c] * 2 + ring.reduce((t, r) => t + r[c], 0)) / 8), night = sstep(-4, -14, el);
-  hemi.color.setRGB(avg[0] * 0.85 + 0.008 * night, avg[1] * 0.85 + 0.01 * night, avg[2] * 0.85 + 0.018 * night);
+  hemi.color.setRGB(avg[0] * 0.85 + 0.008 * night, avg[1] * 0.85 + 0.01 * night, avg[2] * 0.85 + 0.0155 * night);
   // the ground light: snow everywhere throws a lot of light back up
   hemi.groundColor.setRGB(avg[0] * 0.8 + T[0] * 0.14 * up + 0.01 * night, avg[1] * 0.8 + T[1] * 0.12 * up + 0.012 * night, avg[2] * 0.82 + T[2] * 0.1 * up + 0.016 * night);
   const LK = ZM.look = zmLookAt(el), U = SHU; { const tw = sstep(-1.5, -6, el) * (1 - 0.35 * sstep(-9, -15, el)), hl = (hemi.color.r + hemi.color.g + hemi.color.b) / 3; hemi.color.lerp(new THREE.Color(hl, hl, hl), 0.25 * tw); hemi.intensity = LK.am * (1 + 2.6 * tw) * (1 + 0.4 * snow); }
@@ -43,7 +43,8 @@ function zmEnvPost(el, sd, dt) {
   const hs = Math.hypot(sd.x, sd.z) || 1, hx = sd.x / hs, hz = sd.z / hs, ce = Math.cos(1.5 * DEG), se = Math.sin(1.5 * DEG);
   const hA = zmArtSkyJS([-hx * ce, se, -hz * ce], physSkyJS([-hx * ce, se, -hz * ce], s, turb), LK, sd), hT = zmArtSkyJS([hx * ce, se, hz * ce], physSkyJS([hx * ce, se, hz * ce], s, turb), LK, sd);
   // mountain air is clear: very little haze, more when it snows
-  U.uHazeCol.value.setRGB(hA[0] + 0.006 * night, hA[1] + 0.006 * night, hA[2] + 0.008 * night); U.uHazeSun.value.setRGB(hT[0], hT[1], hT[2]); U.uHazeSunAmt.value = 1; U.uHazeDen.value = 0.000045 * (1 + snow * 30); U.uHazeY0.value = -200; U.uHazeK.value = 1 / 2400; U.uHazeInt.value = 1;
+  U.uHazeCol.value.setRGB(hA[0] + 0.006 * night, hA[1] + 0.006 * night, hA[2] + 0.008 * night); { const q = 0.5 * sstep(5, 0, el), mA = Math.max(...hA) * 1.35, mT = Math.max(...hT); if (mT > mA) for (let i = 0; i < 3; i++) hT[i] *= mA / mT;   // the mountains towards the sun never glow brighter than the sky behind them
+    U.uHazeSun.value.setRGB(lerp(hT[0], hA[0], q), lerp(hT[1], hA[1], q), lerp(hT[2], hA[2], q)); } U.uHazeSunAmt.value = 1; U.uHazeDen.value = 0.000045 * (1 + snow * 30); U.uHazeY0.value = -200; U.uHazeK.value = 1 / 2400; U.uHazeInt.value = 1;
   // the direct light: the sun by day, the moon by night; the chalet gets it only when no ridge is in the way (zmLightVis), the land and the
   // village through the baked shadows (zmSunSwap reads ZM.visU.uZmSun)
   const [maz, mel] = zmMoonAzEl(ENV.hour), md = dirAzEl(maz, mel); U.uMoonDir.value.copy(md);
@@ -54,36 +55,36 @@ function zmEnvPost(el, sd, dt) {
   ZM.visT = (ZM.visT || 0) - dt; if (ZM.visT <= 0 || ZM.visNeed) { ZM.vc = zmLightVis(dir); ZM.visT = 0.4; ZM.visNeed = false; }
   const vc = ZM.vc === undefined ? 1 : ZM.vc; sunLight.position.copy(dir).multiplyScalar(80); sunLight.color.setRGB(...colr); sunLight.intensity = inten * vc;
   if (ZM.visU) ZM.visU.uZmSun.value.setRGB(colr[0] * inten, colr[1] * inten, colr[2] * inten);
-  ZM.sunK = vc * up;
+  ZM.sunK = vc * up; zmAlpsLight(dir);
   // inside the chalet the eye opens up by day
   const cp = camera.position, inK = cp.z > 0.12 && Math.abs(cp.x) < 4.6 && cp.z < 9 ? 1 : 0, snap = (typeof QA_STATE !== 'undefined' && QA_STATE.freeze) || !!SCENV.QA; ZM.inK = snap || ZM.inK === undefined ? inK : ZM.inK + (inK - ZM.inK) * Math.min(1, dt * 1.5);
   const td = ENV.tdn || 0;
-  renderer.toneMappingExposure = (el > 0 ? lerp(0.58, 0.44, sstep(0, 14, el)) : lerp(0.58, 2.0, sstep(0, -10, el))) * LK.ex * lerp(1, 1.45, ZM.inK * sstep(-6, 2, el)) * lerp(1, ENV.adapt, 0.3) * (1 - 0.1 * td * ZM.inK) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
+  renderer.toneMappingExposure = (el > 0 ? lerp(0.58, 0.44, sstep(0, 14, el)) : lerp(0.58, lerp(1.55, 1.95, ZM.inK), sstep(0, -10, el))) * LK.ex * lerp(1, 1.45, ZM.inK * sstep(-6, 2, el)) * lerp(1, ENV.adapt, 0.3) * (1 - 0.1 * td * ZM.inK) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
   // the chalet's lamps follow the engine's light groups (uLightOn: x chandelier, y lamps and candles, w the Christmas tree)
   const L = U.uLightOn.value, M = MATS, fl = 0.85 + 0.15 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0), dark = sstep(2, -4, el);
   if (M.zmBulb) M.zmBulb.emissiveIntensity = 0.12 + 2.2 * L.x + 0.6 * L.y; if (M.zmShade) M.zmShade.emissiveIntensity = 0.04 + 0.9 * L.y;
   if (M.zmTreeBulb) M.zmTreeBulb.emissiveIntensity = 0.3 + 3.0 * L.w * (0.9 + 0.1 * Math.sin(ENV.time * 1.7));
   const cand = Math.max(dark, td, sstep(0.05, 0.3, L.y)); if (M.zmFlame) M.zmFlame.emissiveIntensity = 3.0 * fl * cand; if (M.zmWax) M.zmWax.emissiveIntensity = 0.05 + 0.3 * cand; if (ZM.flameG) ZM.flameG.visible = cand > 0.02;
   if (M.zmFondueF) M.zmFondueF.emissiveIntensity = 1.4 * (0.8 + 0.2 * fl);
-  if (ZM.dayL) { const d = sstep(-6, 6, el); ZM.dayL.intensity = 0.7 * d; ZM.dayB.intensity = 0.5 * d; }
+  if (ZM.dayL) { const d = sstep(-6, 6, el); ZM.dayL.intensity = 0.85 * d; }
   if (ZM.tdG) ZM.tdG.visible = td > 0.5;
   // the valley: lit windows from the blue hour, street lamps, the train's windows, the floodlit church
-  const vl = sstep(1, -6, el); if (ZM.visU) { ZM.visU.uVLit.value = vl; ZM.visU.uFlood.value = 0.32 * sstep(-1.5, -6, el); }
+  const vl = sstep(1, -6, el); if (ZM.visU) { ZM.visU.uVLit.value = vl; if (ZM.dome) ZM.dome.material.uniforms.uK.value = sstep(-6, -13, el) * (1 - 0.6 * (ENV.dark || 0)); ZM.visU.uFlood.value = 0.32 * sstep(-1.5, -6, el); }
   for (const n of ['zmVWinL', 'zmWinL']) if (M[n]) M[n].emissiveIntensity = 1.5 * vl; if (M.zmVLamp) M.zmVLamp.emissiveIntensity = 0.3 + 2.5 * vl; if (M.zmVTrainW) M.zmVTrainW.emissiveIntensity = 0.1 + 1.2 * vl; if (M.zmVDial) M.zmVDial.emissiveIntensity = 0.4 * vl;
   LOC.sunDim = () => ZM.sunK || 0;
 }
 // ---------- after the merge: the fire's light, daylight fills, steam and smoke, the snow, the first shadow bake, taps ----------
 function zmAfterMerge() {
   SCENV.ok = true; SCENV.key = '';
-  ZM.dayL = new THREE.PointLight(0xf2f2f6, 0, 10, 1.4); ZM.dayL.position.set(0, 2.4, 1.6); scene.add(ZM.dayL); ZM.dayB = new THREE.PointLight(0xf2f2f6, 0, 9, 1.4); ZM.dayB.position.set(0.5, 2.6, 6.2); scene.add(ZM.dayB);
+  ZM.dayL = new THREE.PointLight(0xf2f2f6, 0, 12, 1.2); ZM.dayL.position.set(0, 2.5, 3.2); scene.add(ZM.dayL);
   ZM.steam = []; for (const p of (ZM.steamAt || []).concat(ZM.steamB || [])) ZM.steam.push(kitSteam(p, { w: 0.08, h: 0.22 }));
-  ZM.smoke = []; for (const c of [ZM.flue].concat((ZM.chimneys || []).slice(0, 5))) { if (!c) continue; const S = kitSteam(c, { w: 1.2, h: 5.0 }); S.mat.uniforms.uL.value.setRGB(0.62, 0.64, 0.68); ZM.smoke.push(S); }
+  zmSmoke([ZM.flue].concat((ZM.chimneys || []).slice(0, 14)).filter(Boolean));
   ZM.snow = kitSnow({ x0: -18, x1: 18, z0: -34, z1: -3.05, h: 22, G: ZM.GY - 2, n: 2600 });
   zmBakeVis(ZM.lightDir || new THREE.Vector3(0.3, 0.3, -0.9), true);
   if (ZM.church) hitBox('The church of St Mauritius', ZM.church.x, ZM.church.y + 25, ZM.church.z, 30, 60, 40, 'zmBells');
   ZM.ready = true; }
 function zmUpdate(dt) {
-  if (ZM.fire) ZM.fire.update(dt); for (const S of ZM.steam || []) S.update(); for (const S of ZM.smoke || []) S.update();
+  if (ZM.fire) ZM.fire.update(dt); for (const S of ZM.steam || []) S.update(); if (ZM.puffs) { const el = ENV.el || 0, d = lerp(0.32, 0.5, sstep(-9, 8, el)); ZM.puffs.setRGB(d * 0.98, d, d * 1.05); }
   if (ZM.snow) ZM.snow.update(dt, 0.3 + 0.2 * Math.sin(ENV.time * 0.2), ENV.snow || 0);
   zmTrainUpdate(dt); zmTorchUpdate(dt);
   // the mountains' shadows follow the light (every other second at most in the headset)
@@ -204,10 +205,10 @@ defineLoc({
   site: { x0: -6, z0: -4, x1: 6, z1: 11 }, nav: { x0: -4.8, z0: -2.6, res: 0.1, nx: 96, nz: 120, R: 0.24 }, plan: { x0: -5.5, z0: -3.2, x1: 5.5, z1: 9.6 },
   spotIds: ['zm-room', 'zm-balcony', 'zm-rail', 'zm-sofa', 'zm-fire', 'zm-table', 'zm-bed'], surfaceY: () => 0, walkable: (x, z) => zmWalk(x, z),
   turnDown: { el0: -4, el1: -7, msg: 'Turn-down: the chandelier low, candles lit, the bed turned down' },
-  stages: [['Unpacking the stone pine and the loden', 8, () => zmTexLoad()],
+  stages: [['Unpacking the stone pine and the loden', 8, async () => { await zmTexLoad(); await zmDemLoad(); }],
     ['Waxing the larch', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); zmCanvasTex(); zmMats(); physSkyInit(); }],
     ['Raising the chalet', 10, () => { zmShell(); zmFurnish(); ZM.fire = kitFire(ZM.fireAt, { light: { intensity: 1.5, range: 7.5, pos: [ZM.FIRE.x0 - 0.6, 0.85, (ZM.FIRE.z0 + ZM.FIRE.z1) / 2] }, sparkTop: 1.2 }); }],
-    ['Measuring the Matterhorn', 12, () => { zmLandInit(); zmHeights(); }],
+    ['Measuring the Matterhorn', 12, () => { zmLandInit(); }],
     ['The valley, the village and the forest', 18, () => { zmOutside(); }]],
   afterMerge: () => zmAfterMerge(), update: dt => zmUpdate(dt), spots: () => zmSpots(), tourDwell: 16,
   seats: () => [{ id: 'main', label: 'The balcony', spot: 'zm-balcony' }, { id: 'sofa', label: 'The sofa', spot: 'zm-sofa' }, { id: 'chair', label: 'The wing chair', spot: 'zm-fire' }, { id: 'table', label: 'The fondue', spot: 'zm-table' }, { id: 'bed', label: 'In bed', spot: 'zm-bed' }],
@@ -225,6 +226,7 @@ defineLoc({
   timeMap: { dawn: 8.75, morning: 10.5, afternoon: 14.0, last: 15.8, sunset: 16.55, blue: 17.1, night: 20.5 },
   xrTimes: () => [['Morning glow', 8.75], ['Afternoon sun', 14.0], ['Last light', 15.8], ['Sunset', 16.55], ['Blue hour', 17.1], ['Night', 20.5]],
   duskRange: [15.3, 17.2], duskLabel: 'Watch the light go (10 min)',
+  credit: 'Terrain: produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.',
   xrOptionsLabel: 'Evening', xrOptions: () => [{ id: 'torch', label: 'Torchlight descent', on: !!(ZM.torch && ZM.torch.t >= 0) }, { id: 'bells', label: 'Ring the bells', on: false }],
   xrOption: id => { if (id === 'torch') zmTorchStart(); else if (id === 'bells') zmAction('zmBells'); if (typeof xrPanelDirty === 'function') xrPanelDirty(); }
 });

@@ -80,7 +80,7 @@ function modelsUI() {
   const sh = typeof document !== 'undefined' && document.getElementById('sheetTime');
   if (sh) { let d = document.getElementById('mdlChips'); if (!d) { const h = document.createElement('h3'); h.textContent = 'Furniture'; h.id = 'mdlHead'; d = document.createElement('div'); d.className = 'chips'; d.id = 'mdlChips';
       d.innerHTML = '<button data-m="1">New models</button><button data-m="0">As before</button>'; sh.appendChild(h); sh.appendChild(d); }
-    { let c = document.getElementById('mdlCred'); if (!c) { c = document.createElement('p'); c.id = 'mdlCred'; c.style.cssText = 'font-size:11px;opacity:.6;margin:6px 2px 0'; sh.appendChild(c); } const t = photoCredits(); c.textContent = t ? 'Models: ' + t : ''; }
+    { let c = document.getElementById('mdlCred'); if (!c) { c = document.createElement('p'); c.id = 'mdlCred'; c.style.cssText = 'font-size:11px;opacity:.6;margin:6px 2px 0'; sh.appendChild(c); } const t = photoCredits(); c.textContent = (t ? 'Models: ' + t : '') + (LOC && LOC.credit ? (t ? ' · ' : '') + LOC.credit : ''); }
     d.querySelectorAll('[data-m]').forEach(b => { b.classList.toggle('on', (b.dataset.m === '1') === MODELS.on); b.onclick = () => { if ((b.dataset.m === '1') !== MODELS.on) modelsSwitch(b.dataset.m === '1'); }; }); }
   const xo = LOC.xrOptions, xa = LOC.xrOption;
   LOC.xrOptions = () => (xo ? xo() : []).concat([{ id: 'mdl', label: 'New furniture', on: MODELS.on }]);

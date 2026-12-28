@@ -22,7 +22,7 @@ function zmTexLoad() {
   const F = v => () => v, R = phRough;
   return (async () => {
     await phLoad(ZM_TEXP, {
-      zirbe: ['zmZirbeT', { k: 0.7, rough: F(0.62) }], beam: ['zmBeamT', { k: 1.5, rough: F(0.78), draw: phFilter('saturate(0.58) brightness(1.06)') }], floorL: ['zmFloorT', { k: 0.9, rough: R(0.42, 0.16), draw: phFilter('saturate(0.72)') }],
+      zirbe: ['zmZirbeT', { k: 0.7, rough: F(0.62) }], beam: ['zmBeamT', { k: 1.5, rough: F(0.78), draw: phFilter('saturate(0.3) brightness(1.22) contrast(0.8)') }], floorL: ['zmFloorT', { k: 0.9, rough: R(0.42, 0.16), draw: phFilter('saturate(0.46) brightness(1.06) contrast(0.88)') }],
       gneiss: ['zmGneissT', { k: 1.5, rough: F(0.82) }], loden: ['zmLodenT', { k: 0.7, rough: F(0.96) }], check: ['zmCheckT', { k: 0.45, rough: F(0.9) }],
       cable: ['zmCableT', { k: 1.4, rough: F(0.96) }], chest: ['zmChestT', { k: 0.7, rough: F(0.72), clampT: true }], logs: ['zmLogsT', { k: 1.4, rough: F(0.86) }],
       slabs: ['zmSlabsT', { k: 1.5, rough: F(0.86) }], rockS: ['zmRockT', { k: 1.0, rough: F(0.82) }], forestT: ['zmForestT', { k: 0.5, rough: F(0.92) }],
@@ -78,8 +78,8 @@ function zmMats() {
   // the room: stone-pine panelling on the walls and the ceiling boards (the ceiling a shade warmer and darker with age), hewn larch beams,
   // wide oiled larch boards on the floor, the fireplace's split gneiss
   TM('zmZirbe', 'zmZirbeT', 0.86, { envMapIntensity: 0.55, color: 0xf4f0ea }, 0xd8b080); TM('zmZirbeC', 'zmZirbeT', 0.86, { envMapIntensity: 0.45, color: 0xe8dccc }, 0xc89a68);
-  TM('zmBeam', 'zmBeamT', 1.3, { envMapIntensity: 0.45, color: 0xc8bcae }, 0x8a5a34); TM('zmBeamD', 'zmBeamT', 1.3, { envMapIntensity: 0.1, color: 0x8a7058 }, 0x5a3a24);
-  { const m = TM('zmFloor', 'zmFloorT', 0.8, { envMapIntensity: 0.85, color: 0xe4d4c4 }, 0xb07a48); if (m && m.normalScale) m.normalScale.set(0.6, 0.6); }
+  TM('zmBeam', 'zmBeamT', 1.3, { envMapIntensity: 0.45, color: 0xc6b8a6 }, 0x8a5a34); TM('zmBeamD', 'zmBeamT', 1.3, { envMapIntensity: 0.1, color: 0x7c6a58 }, 0x5a3a24);
+  { const m = TM('zmFloor', 'zmFloorT', 0.8, { envMapIntensity: 0.85, color: 0xdccdb8 }, 0xb07a48); if (m && m.normalScale) m.normalScale.set(0.6, 0.6); }
   TM('zmGneiss', 'zmGneissT', 1.4, { envMapIntensity: 0.4 }, 0x7a7670); TM('zmGneissD', 'zmGneissT', 1.4, { envMapIntensity: 0.2, color: 0x6a645e }, 0x4a4642);
   // fabrics and leather
   TM('zmLoden', 'zmLodenT', 0.4, { envMapIntensity: 0.4, color: 0xd8e8c0 }, 0x3e4a22); TM('zmCheck', 'zmCheckT', 0.36, { envMapIntensity: 0.4 }, 0xa02424); TM('zmCable', 'zmCableT', 0.3, { envMapIntensity: 0.4 }, 0xe8dcc4);
@@ -116,9 +116,20 @@ function zmMats() {
   TM('zmSnow', 'zmSnowT', 1.6, { envMapIntensity: 0.12, color: 0xf8faff }, 0xf2f4f8); TM('zmSnowD', 'zmSnowT', 1.2, { envMapIntensity: 0.12, color: 0xf4f6fa }, 0xeef0f4);
   S('zmShutR', 0x8a2a22, 0.75, { envMapIntensity: 0.05 }); S('zmShutW', 0xe8e0d0, 0.75, { envMapIntensity: 0.05 }); S('zmWinD', 0x101418, 0.12, { envMapIntensity: 0.3, metalness: 0.3 });
   S('zmWinL', 0x2a2014, 0.3, { emissive: col(0xffb866), emissiveIntensity: 0, envMapIntensity: 0.1 }); S('zmSlate', 0x3c3e44, 0.6, { envMapIntensity: 0.08 });
+  zmLite();
 }
+// headset budget: one roughness number a material, no fine bumps on boards and cloth, and no site map indoors (the baked light knows the contact shade)
+function zmLite() {
+  const stub = 'vec2 sUV=vec2(0.0); float inSite=0.0; vec4 siteS=vec4(1.0,0.0,0.0,1.0); float hab=9.0; float aoK=0.0; float covK=0.0;', out = /^zm(Snow|SnowD|Deck|Logs|Slabs|Render|Shut|Win|Slate|Icicle|V)/;
+  for (const n in MATS) { const m = MATS[n]; if (!/^zm/.test(n) || !m || !m.isMeshStandardMaterial) continue;
+    if (m.roughnessMap) { const v = m.roughnessMap.userData && m.roughnessMap.userData.mean; m.roughness = Math.min(1, m.roughness * (v === undefined ? 0.8 : v)); m.roughnessMap = null; }
+    if (/^zm(Zirbe|ZirbeC|BeamD|Linen|Loden|Check|Tartan|Wrap.|Books|Vel|Logs|LogsB|Slabs|Char|Leather)$/.test(n)) m.normalMap = null;
+    if (out.test(n)) continue; const o = m.onBeforeCompile, ck = m.customProgramCacheKey.bind(m); m.onBeforeCompile = sh => { o(sh); sh.fragmentShader = sh.fragmentShader.replace(PATCH_SITE, () => stub); }; m.customProgramCacheKey = () => ck() + 'ns'; } }
 // ---------- helpers (world coordinates) ----------
-function zmBox(x0, x1, y0, y1, z0, z1, mat, B, o) { (B || SB).add(boxF(Math.max(x1 - x0, 1e-3), Math.max(y1 - y0, 1e-3), Math.max(z1 - z0, 1e-3)), mat, mtx((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), o); }
+function zmBox(x0, x1, y0, y1, z0, z1, mat, B, o) { const g = boxF(Math.max(x1 - x0, 1e-3), Math.max(y1 - y0, 1e-3), Math.max(z1 - z0, 1e-3)), h = y1 - y0;
+  // a post: the grain runs up it, not across
+  if (/^zmBeam/.test(mat.name || '') || mat === MATS.zmBeam || mat === MATS.zmBeamD) if (h > 0.6 && h > 3 * Math.max(x1 - x0, z1 - z0)) { const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getY(i), u.getX(i)); }
+  (B || SB).add(g, mat, mtx((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), o); }
 // a floor quad with metric UVs; rot: boards along z instead of x
 function zmFloor(x0, x1, z0, z1, mat, y, B, rot) { const w = x1 - x0, d = z1 - z0, g = new THREE.PlaneGeometry(w, d); g.rotateX(-PI / 2); const uv = g.attributes.uv, p = g.attributes.position;
   for (let i = 0; i < uv.count; i++) { const X = (x0 + x1) / 2 + p.getX(i), Z = (z0 + z1) / 2 + p.getZ(i); if (rot) uv.setXY(i, -Z, X); else uv.setXY(i, X, -Z); }
