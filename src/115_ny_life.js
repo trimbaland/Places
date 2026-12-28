@@ -4,20 +4,22 @@
 // 23 April (doy 113), lat 40.759, lon -73.981, tz -4: the sun sets about 19:45 over New Jersey, ten degrees left of straight out from the west terrace.
 // A six-day moon hangs in the south-west after dark. New York's sky never gets truly dark: few stars, a warm glow along the horizon.
 const NY_LOOK = [
-  { el: 30, Kn: 0.3, Ti: 0, ex: 0.95, am: 1.0, Gc: 2.5, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.03, 1.0, 0.97], lift: [0.006, 0.006, 0.006], gam: [1, 1, 1], sat: 1.08, con: 1.04, k: 0.45, A: '#e8e4da', B: '#c0d4ea', C: '#98bce6', D: '#6898dc' },
-  { el: 10, Kn: 0.3, Ti: 0.03, ex: 1.0, am: 1.05, Gc: 3.5, Bw: 0.09, Zr: 0.5, Up: 0.1, gain: [1.05, 1.0, 0.94], lift: [0.008, 0.006, 0.006], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.6, A: '#f2d6b0', B: '#c8d6e8', C: '#aac4e4', D: '#86acdc' },
-  { el: 3, Kn: 0.2, Ti: 0.12, ex: 1.12, am: 1.2, Gc: 5.0, Bw: 0.09, Zr: 0.55, Up: 0.4, gain: [1.08, 0.99, 0.9], lift: [0.014, 0.008, 0.014], gam: [1, 1, 1], sat: 1.16, con: 1.06, k: 0.82, A: '#f6a060', B: '#c0b0c8', C: '#b8bcd8', D: '#86a2d4' },
-  { el: 0, Kn: 0.18, Ti: 0.2, ex: 1.24, am: 1.4, Gc: 6.5, Bw: 0.08, Zr: 0.6, Up: 0.65, gain: [1.06, 0.98, 0.9], lift: [0.022, 0.008, 0.028], gam: [1, 1, 1], sat: 1.16, con: 1.06, k: 0.9, A: '#f08850', B: '#b890b8', C: '#d8a0a8', D: '#9aa0cc' },
-  { el: -3, Kn: 0.24, Ti: 0.15, ex: 1.2, am: 1.5, Gc: 3.0, Bw: 0.06, Zr: 0.42, Up: 0.25, gain: [1.02, 0.98, 1.0], lift: [0.012, 0.01, 0.044], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.9, A: '#e0908a', B: '#6068b0', C: '#5070c0', D: '#2a50b0' },
-  { el: -7, Kn: 0.35, Ti: 0, ex: 1.1, am: 1.5, Gc: 0.6, Bw: 0.05, Zr: 0.36, Up: 0.1, gain: [1.0, 0.99, 1.0], lift: [0.01, 0.012, 0.046], gam: [1, 1, 1], sat: 1.1, con: 1.06, k: 0.9, A: '#8a5a78', B: '#28408a', C: '#223e88', D: '#12307e' },
-  { el: -13, Kn: 0.35, Ti: 0, ex: 1.12, am: 1.6, Gc: 0, Bw: 0.075, Zr: 0.4, Up: 0, gain: [1.0, 0.99, 1.0], lift: [0.012, 0.011, 0.022], gam: [1, 1, 1], sat: 1.02, con: 1.1, k: 0.93, A: '#483f40', B: '#3c3a40', C: '#171b2b', D: '#080d1c' }];   // a city's night: the glow of its lights low all round, a dark navy overhead
+  { el: 30, Kn: 0.3, Ti: 0, ex: 1.0, am: 1.0, Gc: 2.5, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.03, 1.0, 0.97], lift: [0.006, 0.006, 0.006], gam: [1, 1, 1], sat: 1.1, con: 1.05, k: 0.45, A: '#e8e4da', B: '#c0d4ea', C: '#98bce6', D: '#6898dc' },
+  { el: 10, Kn: 0.3, Ti: 0.03, ex: 1.08, am: 1.05, Gc: 3.5, Bw: 0.09, Zr: 0.5, Up: 0.1, gain: [1.05, 1.0, 0.94], lift: [0.007, 0.006, 0.006], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.65, A: '#f6d2a0', B: '#d8d6d8', C: '#aac4e4', D: '#7ea8dc' },
+  { el: 3, Kn: 0.22, Ti: 0.12, ex: 1.3, am: 1.25, Gc: 4.5, Bw: 0.1, Zr: 0.5, Up: 0.35, gain: [1.07, 1.0, 0.93], lift: [0.008, 0.007, 0.008], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.86, A: '#ffa95c', B: '#eabfa6', C: '#c2c4d6', D: '#789fd8' },
+  { el: 0, Kn: 0.22, Ti: 0.18, ex: 1.75, am: 1.4, Gc: 5.0, Bw: 0.13, Zr: 0.55, Up: 0.5, gain: [1.05, 0.99, 0.95], lift: [0.009, 0.007, 0.012], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.92, A: '#ff8f48', B: '#f0b49c', C: '#c8a8c0', D: '#6a8ccc' },
+  { el: -3, Kn: 0.26, Ti: 0.12, ex: 1.5, am: 1.5, Gc: 3.0, Bw: 0.11, Zr: 0.45, Up: 0.2, gain: [1.02, 0.99, 0.99], lift: [0.008, 0.008, 0.02], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.92, A: '#f29060', B: '#b08aa4', C: '#6c80bc', D: '#2a50a8' },
+  { el: -7, Kn: 0.35, Ti: 0, ex: 1.12, am: 1.5, Gc: 0.6, Bw: 0.08, Zr: 0.38, Up: 0.1, gain: [1.0, 0.99, 1.0], lift: [0.008, 0.009, 0.022], gam: [1, 1, 1], sat: 1.1, con: 1.06, k: 0.92, A: '#a06a68', B: '#3c4c88', C: '#24408a', D: '#122f78' },
+  { el: -13, Kn: 0.35, Ti: 0, ex: 1.1, am: 1.6, Gc: 0, Bw: 0.075, Zr: 0.4, Up: 0, gain: [1.0, 0.99, 1.0], lift: [0.008, 0.008, 0.014], gam: [1, 1, 1], sat: 1.06, con: 1.08, k: 0.93, A: '#40343a', B: '#262c3e', C: '#141c30', D: '#070c1c' }];   // a city's night: a faint glow of its lights low all round, a dark navy overhead
 const nyLin = h => { const c = new THREE.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; };
 for (const L of NY_LOOK) for (const k of ['A', 'B', 'C', 'D']) if (typeof L[k] === 'string') L[k] = nyLin(L[k]);
 function nyLookAt(el) { const K = NY_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t);
   const mix = (x, y) => Array.isArray(x) ? x.map((v, j) => v + (y[j] - v) * f) : x + (y - x) * f, o = {}; for (const k in a) o[k] = mix(a[k], b[k]); return o; }
-function nyArtSkyJS(v, pc, L, sd) { if (L.k < 0.001) return pc; const vy = Math.max(v[1], 0), hl = Math.hypot(v[0], v[2]) || 1, sl = Math.hypot(sd.x, sd.z) || 1, tw = clamp(((v[0] * sd.x + v[2] * sd.z) / (hl * sl)) * 0.5 + 0.5, 0, 1);
-  const hz = [0, 1, 2].map(c => L.B[c] + (L.A[c] - L.B[c]) * Math.pow(tw, 1.5)), w = clamp(vy / Math.max(L.Bw * 4, 0.05), 0, 1), out = [0, 1, 2].map(c => hz[c] + (L.C[c] - hz[c]) * w);
-  return [0, 1, 2].map(c => pc[c] + (out[c] - pc[c]) * L.k); }
+// the engine's artSky (03), step for step: v116, so the far city and the rivers fade into exactly the colour the sky has at the horizon
+function nyArtSkyJS(v, pc0, L, sd, ex0) { const pc = pc0.map(c => c * 1.15), vy = Math.max(v[1], 0), hl = Math.hypot(v[0], v[2]) || 1, sl = Math.hypot(sd.x, sd.z) || 1, tw = clamp(((v[0] * sd.x + v[2] * sd.z) / (hl * sl)) * 0.5 + 0.5, 0, 1), lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+  const h4 = Math.pow(tw, 4), m6 = Math.pow(tw, 6) * 0.3, s1 = sstep(0, L.Bw, vy), s2 = sstep(0.06, L.Zr, vy), tg = [0, 1, 2].map(c => { const hz = L.B[c] + (L.A[c] - L.B[c]) * h4, md = L.C[c] + (L.A[c] - L.C[c]) * m6, t = hz + (md - hz) * s1; return t + (L.D[c] - t) * s2; });
+  let k = lum(pc) / Math.max(lum(tg), 1e-4) * (1 + 0.1 * Math.exp(-vy * 9) * tw * tw * tw) * (1 - L.Up * sstep(0.03, 0.3, vy) * tw * tw); const ang = Math.acos(clamp(v[0] * sd.x + v[1] * sd.y + v[2] * sd.z, -1, 1)); k *= 1 - L.Ti * (1 - Math.exp(-ang * ang / 0.022)) * Math.exp(-vy * 3) * tw * tw;
+  const o = [0, 1, 2].map(c => pc[c] + (tg[c] * k - pc[c]) * L.k), le = lum(o) * ex0, ex = Math.max(le - L.Kn, 0); return o.map(c => c * (L.Kn + ex / (1 + ex * L.Gc)) / Math.max(le, L.Kn)); }
 // the Empire State Building's lights: [lower setbacks, upper setbacks, mast] for each scheme (tap the building, or the panel's Evening row)
 const NY_ESB = [['Classic white', [1.0, 0.96, 0.88], [1.0, 0.96, 0.88], [1.0, 0.98, 0.94]], ['Gold', [1.0, 0.74, 0.32], [1.0, 0.8, 0.4], [1.0, 0.86, 0.55]],
   ['Red, white and blue', [0.18, 0.3, 1.0], [1.0, 1.0, 1.0], [1.0, 0.12, 0.1]], ['Spring pink', [1.0, 0.42, 0.68], [1.0, 0.62, 0.8], [1.0, 0.86, 0.92]], ['Blue and white', [0.2, 0.42, 1.0], [0.85, 0.9, 1.0], [0.3, 0.55, 1.0]], ['Emerald', [0.1, 0.9, 0.4], [0.55, 1.0, 0.6], [0.8, 1.0, 0.85]]];
@@ -42,14 +44,15 @@ function nyEnvPost(el, sd, dt) {
   // the haze takes the sky's own colour just above the horizon (so the far city dissolves into the sky with no line); after dark it thickens and
   // settles lower, the city's lit air: the towers near you stay crisp, the middle distance softens, the far skyline melts into the glow
   const he = night > 0.5 ? 0.5 * DEG : 1.5 * DEG, ch = Math.cos(he), sh = Math.sin(he), wnH = sstep(-2, -10, el);
-  const hA = nyArtSkyJS([-hx * ch, sh, -hz * ch], physSkyJS([-hx * ch, sh, -hz * ch], s, turb), LK, sd), hT = nyArtSkyJS([hx * ch, sh, hz * ch], physSkyJS([hx * ch, sh, hz * ch], s, turb), LK, sd);
+  const hA = nyArtSkyJS([-hx * ch, sh, -hz * ch], physSkyJS([-hx * ch, sh, -hz * ch], s, turb), LK, sd, U.uArtEx.value), hT = nyArtSkyJS([hx * ch, sh, hz * ch], physSkyJS([hx * ch, sh, hz * ch], s, turb), LK, sd, U.uArtEx.value);
+  for (let c = 0; c < 3; c++) { hA[c] += [0.021, 0.021, 0.031][c] * night; hT[c] += [0.034, 0.026, 0.029][c] * night; }   // the glow of its own lights
   U.uHazeCol.value.setRGB(hA[0], hA[1], hA[2]); U.uHazeSun.value.setRGB(hT[0], hT[1], hT[2]); U.uHazeSunAmt.value = 1;
-  U.uHazeDen.value = lerp(0.00022, 0.0004, wnH) * (1 + ENV.dark * 1.5); U.uHazeY0.value = NY.GY; U.uHazeK.value = 1 / lerp(700, 420, wnH); U.uHazeInt.value = 1;
+  U.uHazeDen.value = lerp(0.00017, 0.00024, wnH) * (1 + ENV.dark * 1.5); U.uHazeY0.value = NY.GY; U.uHazeK.value = 1 / lerp(700, 420, wnH); U.uHazeInt.value = 1;
   // few stars over a city, no Milky Way; the cloud's bases lit by the streets
   U.uMwK.value = 0; U.uCloudGlow.value.set(0.034, 0.026, 0.02).multiplyScalar(night);
   if (NY.dome) { const D = NY.dome.material.uniforms; D.uK.value = night; D.uMid.value.setRGB(...LK.C); D.uZen.value.setRGB(...LK.D); }
   // the sky the glass towers and the rivers reflect (mid-sky, in the same units as the haze)
-  { const v = [-hx * 0.6, 0.8, -hz * 0.6], z = nyArtSkyJS(v, physSkyJS(v, s, turb), LK, sd); NY.cityU.uSkyZ.value.setRGB(z[0] + 0.004 * night, z[1] + 0.004 * night, z[2] + 0.008 * night); }
+  { const v = [-hx * 0.6, 0.8, -hz * 0.6], z = nyArtSkyJS(v, physSkyJS(v, s, turb), LK, sd, U.uArtEx.value); NY.cityU.uSkyZ.value.setRGB(z[0] + 0.004 * night, z[1] + 0.004 * night, z[2] + 0.008 * night); }
   // inside, the eye opens up by day, less so when the low sun pours straight in through the west glass
   NY.lowSun = sstep(16, 5, el) * sstep(-1, 2, el);
   const cp = camera.position, inK = cp.x < 0 && cp.z > 0 && cp.y < 3.4 && !(cp.x > -NY.RC && cp.z < NY.RC && Math.hypot(cp.x + NY.RC, cp.z - NY.RC) > NY.RC) ? 1 : 0, snap = (typeof QA_STATE !== 'undefined' && QA_STATE.freeze) || !!SCENV.QA;
@@ -67,14 +70,13 @@ function nyEnvPost(el, sd, dt) {
   if (NY.dayL) { const k = sstep(-5, 8, el) * (1 - 0.45 * NY.lowSun); NY.dayL.intensity = 0.85 * k; }
   if (NY.tdG) NY.tdG.visible = td > 0.5;
   // the city: windows from dusk, the street lights, the Empire State Building's crown, the Chrysler's arches, Times Square, headlights, beacons
-  const C = NY.cityU, wn = sstep(2, -6, el); C.uNight.value = wn; C.uLitK.value = lerp(0.16, 0.33, sstep(-2, -9, el)); C.uStreetK.value = sstep(0, -6, el); C.uTrafK.value = sstep(1, -5, el); C.uClk.value = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour;
-  const ek = sstep(-0.5, -5, el) * (NY.esbOff ? 0 : 1), sc = NY_ESB[NY.esbI || 0]; NY.esbU.k.value = ek * 0.36; NY.esbU.c1.value.setRGB(...sc[1]); NY.esbU.c2.value.setRGB(...sc[2]);
-  if (M.nyMast) { M.nyMast.emissive.setRGB(...sc[3]); M.nyMast.emissiveIntensity = ek * 0.15; } if (M.nyMastW) M.nyMastW.emissiveIntensity = sstep(-1, -6, el) * 1.4;
-  // unlit metal and stone outside go dark at night (the sky light that's left would show them pale grey)
-  for (const k of ['nyMast', 'nyMastW', 'nySteel', 'nyGranite', 'nyCopper', 'nyLibertyG', 'nyWT', 'nyCar', 'nyBulk', 'nyCliff', 'nyTreeP']) { const mt = M[k]; if (!mt || !mt.color) continue; if (!mt.userData.c0) mt.userData.c0 = mt.color.clone(); mt.color.copy(mt.userData.c0).multiplyScalar(1 - 0.72 * wn); }
+  const C = NY.cityU, wn = sstep(2, -6, el); C.uNight.value = wn; C.uLitK.value = lerp(0.5, 0.62, sstep(-2, -9, el)); C.uStreetK.value = sstep(0, -6, el); C.uTrafK.value = sstep(1, -5, el); C.uClk.value = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour;
+  const ek = sstep(-0.5, -5, el) * (NY.esbOff ? 0 : 1), sc = NY_ESB[NY.esbI || 0]; NY.esbU.k.value = ek * 0.17; NY.esbU.c1.value.setRGB(...sc[1]); NY.esbU.c2.value.setRGB(...sc[2]);
+  M.nyMast.uniforms.uEm.value.setRGB(...sc[3]).multiplyScalar(ek * 0.3); M.nyMastW.uniforms.uEm.value.setRGB(0.94, 0.96, 1).multiplyScalar(sstep(-1, -6, el) * 1.1);
   if (M.nyChrys) M.nyChrys.emissiveIntensity = 1.3 * sstep(-0.5, -5, el); if (M.nyTorch) M.nyTorch.emissiveIntensity = 0.4 + 2.2 * sstep(0, -5, el); if (M.nySteps) M.nySteps.emissiveIntensity = 0.2 + 1.2 * dark;
   if (M.nyAds) M.nyAds.emissiveIntensity = 0.75 + 1.1 * dark; if (NY.tsqGlow) NY.tsqGlow.opacity = 0.35 * dark;
   if (NY.traffic) NY.traffic.pm.uniforms.uK.value = sstep(1.5, -4, el); if (NY.planes) NY.planes.m.uniforms.uK.value = sstep(0, -6, el); if (NY.bcn) NY.bcn.m.uniforms.uK.value = 0.45 + 0.75 * dark;
+  nycTick(el, sd, dt, snap);
 }
 // ---------- after loading: the day fills, the fires, the hit boxes ----------
 function nyGasFlames(list, light) { const F = { ms: [], U: { value: 1 } };

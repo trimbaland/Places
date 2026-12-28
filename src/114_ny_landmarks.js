@@ -15,15 +15,15 @@ const NY_LM = [   // [lat, lon, footprint w (along the streets), d, height, kind
   [40.71630, -74.03767, 45, 35, 270, 'box:fLime'], [40.71445, -74.03234, 50, 40, 238, 'box:fGlassB'], [40.69062, -73.98361, 44, 44, 325, 'hex'], [40.68925, -74.04450, 20, 20, 93, 'liberty']];
 // ---------- the landmark materials (merged, not instanced) and helpers ----------
 function nyLMats() { const U = NY.cityU; NY.esbU = { c1: { value: new THREE.Color(1, 1, 1) }, c2: { value: new THREE.Color(1, 1, 1) }, k: { value: 0 } };
-  const L = {}; for (const k in NY_FAC) L[k] = nyFacMat('nyL_' + k, k, { lit: NY_FAC[k].lit * 0.72 });
-  L.esbT = nyFacMat('nyEsbT', 'fEsb', { lit: 0.25, flood: NY.esbU.c1, floodK: NY.esbU.k }); L.esbT2 = nyFacMat('nyEsbT2', 'fEsb', { lit: 0.15, flood: NY.esbU.c2, floodK: NY.esbU.k });
-  L.lime432 = nyFacMat('nyL_432', 'fGrid', { ts: 1.8, lit: 0.4 }); L.terra = nyFacMat('nyL_terra', 'fDeco', { color: 0xe8c8a8 });
-  stdMat('nyMast', { color: 0xc8c8c4, roughness: 0.35, metalness: 0.6, tile: 1, envMapIntensity: 0, cast: false, receive: false, emissive: col(0xffffff), emissiveIntensity: 0 }, { noWet: true, key: 'nyplainL' });
-  stdMat('nyMastW', { color: 0xd8dade, roughness: 0.3, metalness: 0.5, tile: 1, envMapIntensity: 0, cast: false, receive: false, emissive: col(0xf0f4ff), emissiveIntensity: 0 }, { noWet: true, key: 'nyplainL' });
-  stdMat('nySteel', { color: 0xb8bcc0, roughness: 0.3, metalness: 0.7, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainL' });
-  kitTM('nyCopper', 'nyCopT', { tile: 6, envMapIntensity: 0, cast: false, receive: false, roughness: 0.7 }, { noWet: true, key: 'nyplainL' }, 0x5a9a84);
-  stdMat('nyGranite', { color: 0x8a847a, roughness: 0.85, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainL' });
-  stdMat('nyLibertyG', { color: 0x6aa898, roughness: 0.7, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainL' });
+  const L = {}; for (const k in NY_FAC) L[k] = nyFacMat('nyL_' + k, k, { lit: 0.85 });
+  L.esbT = nyFacMat('nyEsbT', 'fEsb', { lit: 0.5, flood: NY.esbU.c1, floodK: NY.esbU.k }); L.esbT2 = nyFacMat('nyEsbT2', 'fEsb', { lit: 0.35, flood: NY.esbU.c2, floodK: NY.esbU.k });
+  L.lime432 = nyFacMat('nyL_432', 'fGrid', { ts: 1.8, lit: 0.6 }); L.terra = nyFacMat('nyL_terra', 'fDeco', { color: 0xe8c8a8 });
+  nycPlain('nyMast', 0xc8c8c4, { metal: 0.5 });
+  nycPlain('nyMastW', 0xd8dade, { metal: 0.5 });
+  nycPlain('nySteel', 0xb8bcc0, { metal: 0.7 });
+  nycPlain('nyCopper', 0x5a9a84);
+  nycPlain('nyGranite', 0x8a847a);
+  nycPlain('nyLibertyG', 0x6aa898);
   stdMat('nyTorch', { color: 0xffd890, roughness: 0.5, tile: 1, emissive: col(0xffc060), emissiveIntensity: 0.4, cast: false, receive: false }, { noWet: true, key: 'nyplainL' });
   // the Chrysler's crown: stainless steel sunbursts with triangular windows (lit white at night)
   { const [c, g] = kitCv(512, 512); g.fillStyle = '#9a9c9e'; g.fillRect(0, 0, 512, 512); const [e, ge] = kitCv(512, 512); ge.fillStyle = '#000'; ge.fillRect(0, 0, 512, 512);
@@ -32,11 +32,11 @@ function nyLMats() { const U = NY.cityU; NY.esbU = { c1: { value: new THREE.Colo
     const t = canvasTex(c), te = canvasTex(e); stdMat('nyChrys', { map: t, emissiveMap: te, emissive: col(0xfff4e0), emissiveIntensity: 0, roughness: 0.25, metalness: 0.75, tile: 1, envMapIntensity: 0, side: THREE.DoubleSide, cast: false, receive: false }, { noWet: true, key: 'nychrys' }); }
   return L; }
 // a box (w along x, d along z) from y0 to y1 above the street, centred at (x, z), turned by ry
-function nyLBox(B, m, x, z, w, d, y0, y1, ry) { const g = boxG(w, y1 - y0, d); if (ry) g.rotateY(ry); g.translate(x, NY.GY + (y0 + y1) / 2, z); B.add(g, m, null); }
+function nyLBox(B, m, x, z, w, d, y0, y1, ry) { NY.hb.push([x, z, w, d, y1]); const g = boxG(w, y1 - y0, d); if (ry) g.rotateY(ry); g.translate(x, NY.GY + (y0 + y1) / 2, z); B.add(g, m, null); }
 // a square frustum (tapering tier) from w0 x d0 to w1 x d1
-function nyLFrust(B, m, x, z, w0, d0, w1, d1, y0, y1, ry) { let g = new THREE.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4, 1); g.rotateY(PI / 4); g = g.toNonIndexed(); const p = g.attributes.position;
+function nyLFrust(B, m, x, z, w0, d0, w1, d1, y0, y1, ry) { for (let k = 0; k < 3; k++) NY.hb.push([x, z, lerp(w0, w1, k / 3), lerp(d0, d1, k / 3), lerp(y0, y1, (k + 1) / 3)]); let g = new THREE.CylinderGeometry(Math.SQRT1_2, Math.SQRT1_2, 1, 4, 1); g.rotateY(PI / 4); g = g.toNonIndexed(); const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) { const top = p.getY(i) > 0, sx = top ? w1 : w0, sz = top ? d1 : d0; p.setXYZ(i, p.getX(i) * sx, p.getY(i) * (y1 - y0), p.getZ(i) * sz); } g.computeVertexNormals(); if (ry) g.rotateY(ry); g.translate(x, NY.GY + (y0 + y1) / 2, z); B.add(g, m, null); }
-function nyLCyl(B, m, x, z, r0, r1, y0, y1, seg, ry, sx, sz) { let g = new THREE.CylinderGeometry(r1, r0, y1 - y0, seg || 12, 1); if ((seg || 12) <= 8) { g = g.toNonIndexed(); g.computeVertexNormals(); } if (ry) g.rotateY(ry); if (sx || sz) g.scale(sx || 1, 1, sz || 1); g.translate(x, NY.GY + (y0 + y1) / 2, z); B.add(g, m, null); }
+function nyLCyl(B, m, x, z, r0, r1, y0, y1, seg, ry, sx, sz) { { const r = (r0 + r1) * 0.86; if (r > 5) NY.hb.push([x, z, r * (sx || 1), r * (sz || 1), y1]); } let g = new THREE.CylinderGeometry(r1, r0, y1 - y0, seg || 12, 1); if ((seg || 12) <= 8) { g = g.toNonIndexed(); g.computeVertexNormals(); } if (ry) g.rotateY(ry); if (sx || sz) g.scale(sx || 1, 1, sz || 1); g.translate(x, NY.GY + (y0 + y1) / 2, z); B.add(g, m, null); }
 // ---------- the landmarks ----------
 function nyLandmarks() {
   const L = nyLMats(), M = MATS, B = new Builder(), Y = NY.GY, beac = NY.beacons;
@@ -102,7 +102,7 @@ function nyTimesSq() {
     P.forEach(([bg, fg, t], i) => { const x0 = (i % 8) * 128, y0 = Math.floor(i / 8) * 256, gr = g.createLinearGradient(x0, y0, x0 + 128, y0 + 256); gr.addColorStop(0, bg); gr.addColorStop(1, fg); g.fillStyle = gr; g.fillRect(x0, y0, 128, 256);
       g.fillStyle = fg; for (let k = 0; k < 4; k++) { g.globalAlpha = 0.35; g.beginPath(); g.arc(x0 + R() * 128, y0 + R() * 256, 20 + R() * 50, 0, TAU); g.fill(); } g.globalAlpha = 1; g.fillStyle = bg === '#ffffff' ? '#111' : '#fff'; g.font = 'bold 22px Arial, sans-serif'; g.textAlign = 'center'; g.save(); g.translate(x0 + 64, y0 + 128); g.rotate(-PI / 2); g.fillText(t, 0, 8); g.restore(); });
     const t = canvasTex(c); t.repeat.set(1, 0.5); NY.adTex = t; stdMat('nyAds', { color: 0x111111, map: t, emissiveMap: t, emissive: col(0xffffff), emissiveIntensity: 1.0, roughness: 0.4, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyads' }); }
-  const mB = nyFacMat('nyTsqF', 'fGrid', { lit: 0.6 });
+  const mB = nyFacMat('nyTsqF', 'fGrid', { lit: 1.2 });
   // the towers framing the square (grid gx along the streets, gy up the avenues): east side, west side, One Times Square at the south end
   const sq = [[545, 590, 735, 1010, 48, 1], [655, 705, 760, 1030, 44, -1], [590, 640, 1010, 1060, 30, 0]];
   for (const [gx0, gx1, gy0, gy1, h, face] of sq) { NY_LANDMARK_LOTS.push([gx0 - 4, gy0 - 4, gx1 + 4, gy1 + 4]); const [x0, z0] = nyG(gx0, gy0), [x1, z1] = nyG(gx1, gy1);
@@ -148,8 +148,7 @@ function nyTraffic() {
     const skip = N === 41 ? u => u > 0 && u < 311 : null;
     for (let ln = 0; ln < n; ln++) { const off = (ln - (n - 1) / 2) * 3.2, dir = w ? (off > 0 ? 1 : -1) : (N % 2 ? 1 : -1); lane('s', gy, off, dir, T.gx0, T.gx1, 7.5, m, skip, 30, 70); } }
   const N = all.length; all.forEach((k, i) => k.i = i);
-  const body = new THREE.BoxGeometry(1.9, 1.15, 4.6); body.translate(0, 0.75, 0); const cabin = new THREE.BoxGeometry(1.7, 0.55, 2.4); cabin.translate(0, 1.55, -0.2); const geo = mergeGeos([body, cabin]);
-  const mt = stdMat('nyCar', { color: 0xffffff, roughness: 0.35, metalness: 0.4, tile: 1, envMapIntensity: 0, cast: false, receive: false }, { noWet: true, key: 'nyplainO' }), im = new THREE.InstancedMesh(geo, mt, N + 1), cl = new THREE.Color();
+  const geo = nycCarG(), mt = nycPlain('nyCar', 0xffffff, { inst: true, vc: true, flip: true, metal: 0.25 }), im = new THREE.InstancedMesh(geo, mt, N + 1), cl = new THREE.Color();
   all.forEach(k => im.setColorAt(k.i, cl.setHex(k.c))); im.setColorAt(N, cl.setHex(0xe8e8e8)); im.instanceColor.needsUpdate = true; im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; scene.add(im);
   // lamps: two per car, three for the emergency vehicle, two per crossing (the avenue's and the street's signal heads)
   const sig = []; for (const [c] of NY_AV) for (let N2 = T.n0; N2 <= T.n1; N2++) { const m = N2 - 34, gy = m * 80.4, hA = NY_AVW[c] || 15.2, hS = nyWide(N2) ? 15.25 : 9.15, d = nyAveDir(c);
@@ -277,7 +276,7 @@ function nyNightDome() { const U = { uK: { value: 0 }, uHz: SHU.uHazeCol, uHzS: 
   const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform float uK; uniform vec3 uHz; uniform vec3 uHzS; uniform vec3 uSunDir; uniform vec3 uMid; uniform vec3 uZen; varying vec3 vD;
-      void main(){ vec3 d = normalize(vD); float vy = d.y, up = smoothstep(-0.06, -0.03, vy), sa = pow(max(dot(normalize(d.xz + vec2(1e-5)), normalize(uSunDir.xz + vec2(1e-5))), 0.0), 5.0);
+      void main(){ vec3 d = normalize(vD); float vy = d.y, up = smoothstep(-0.06, -0.03, vy), sa = pow(dot(normalize(d.xz + vec2(1e-5)), normalize(uSunDir.xz + vec2(1e-5))) * 0.5 + 0.5, 5.0);
         vec3 c = mix(mix(uHz, uHzS, sa), uMid, smoothstep(0.0, 0.16, vy)); c = mix(c, uZen, smoothstep(0.1, 0.75, vy));
         #ifdef TONE_MAPPING
         c = toneMapping(c);
