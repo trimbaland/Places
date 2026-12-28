@@ -30,14 +30,14 @@ function geTexLoad() {
       carpet: ['geCarpT', { k: 1.4, rough: F(0.97), draw: phFilter('saturate(0.6) brightness(1.05)') }], velvetC: ['geVelT', { k: 0.5, gain: 1.05, rough: F(0.75) }], damaskG: ['geDamT', { k: 0.9, rough: R(0.5, 0.25) }], stripeG: ['geStrT', { k: 0.6, rough: R(0.45, 0.2) }],
       calac: ['geCalT', { k: 0.25, rough: F(0.1) }], canvas: ['geCanvT', { k: 1.0, rough: F(0.95) }], mosaic: ['geMosT', { k: 0.6, rough: F(0.2) }],
       haussF: ['geHFT', { k: 0.8, rough: F(0.85) }], haussB: ['geHBT', { k: 0.8, rough: F(0.85) }], deco: ['geDecoT', { k: 0.7, rough: F(0.85) }], ground: ['geGrT', { k: 0.6, clampT: true, rough: F(0.85) }],
-      quai: ['geQuaiT', { k: 1.2, rough: F(0.9) }], lime: ['geLimeT', { k: 0.8, rough: F(0.85) }], zinc: ['geZincT', { k: 0.6, rough: F(0.45) }], cobble: ['geCobT', { k: 1.0, rough: F(0.85) }], asphalt: ['geAsphT', { k: 0.6, rough: F(0.9) }],
-      voile: ['geVoileT', { k: 0.4, rough: F(0.9) }], pleat: ['gePleatT', { k: 1.0, rough: F(0.85) }], throw: ['geThrowT', { k: 0.8, rough: F(0.7) }], gilding: ['geGildT', { k: 1.6, rough: F(0.42) }],
-      cornice: ['geCornT', { k: 1.6, rough: F(0.85), draw: phFilter('saturate(0.5) brightness(1.22)') }], oak: ['geOakT', { k: 0.5, rough: R(0.42, 0.1) }], bedlin: ['geBedT', { k: 0.5, rough: F(0.95) }], litWin: ['geLitT', { k: 0.2, clampT: true, rough: F(0.5) }],
+      quai: ['geQuaiT', { k: 1.2, rough: F(0.9) }], lime: ['geLimeT', { k: 0.6, rough: F(0.85), draw: phFilter('contrast(0.5) saturate(0.45) brightness(1.42)') }], zinc: ['geZincT', { k: 0.6, rough: F(0.45) }], cobble: ['geCobT', { k: 1.0, rough: F(0.85) }], asphalt: ['geAsphT', { k: 0.6, rough: F(0.9) }],
+      voile: ['geVoileT', { k: 0.4, rough: F(0.9) }], pleat: ['gePleatT', { k: 1.0, rough: F(0.85) }], throw: ['geThrowT', { k: 0.8, rough: F(0.7) }], gilding: ['geGildT', { k: 1.6, rough: F(0.42), draw: phFilter('hue-rotate(10deg) saturate(0.5) brightness(1.5)') }],
+      cornice: ['geCornT', { k: 1.6, rough: F(0.85), draw: phFilter('saturate(0.5) brightness(1.22)') }], oak: ['geOakT', { k: 0.5, rough: R(0.42, 0.1) }], bedlin: ['geBedT', { k: 0.12, rough: F(0.95), draw: phFilter('contrast(0.6) brightness(1.15)') }], litWin: ['geLitT', { k: 0.2, clampT: true, rough: F(0.5) }],
       rug: ['geRugT', { k: 0.9, clampT: true, rough: F(0.97) }], chinois: ['geChinT', { k: 0.3, clampT: true, rough: F(0.5) }], ink: ['geInkT', { k: 0.2, clampT: true, rough: F(0.7) }],
-      carpetG: ['geCarpGT', { k: 1.1, rough: F(0.97), draw: phFilter('saturate(0.72) brightness(1.06)') }], aubusson: ['geAubT', { k: 0.8, clampT: true, rough: F(0.97) }], velBlush: ['geVelBT', { k: 0.5, rough: F(0.72) }], velMust: ['geVelMT', { k: 0.6, rough: F(0.78), draw: phFilter('hue-rotate(7deg) saturate(0.88) brightness(1.06)') }],
-      damaskC: ['geDamCT', { k: 0.5, rough: F(0.85) }], silkO: ['geSilkOT', { k: 0.4, rough: R(0.5, 0.2) }], leatherI: ['geLeathT', { k: 0.35, rough: F(0.45) }], porc: ['gePorcT', { k: 0.15, rough: F(0.15) }],
-      emper: ['geEmperT', { k: 0.25, rough: F(0.12) }], dmskP: ['geDmskPT', { k: 0.3, rough: F(0.8) }], stoneT: ['geStoneT', { k: 0.8, rough: F(0.8) }], checkM: ['geCheckT', { k: 0.6, rough: F(0.9) }],
-      pebbles: ['gePebT', { k: 1.4, rough: F(0.7) }], cmarble: ['geCmarT', { k: 0.25, rough: F(0.2) }]
+      carpetG: ['geCarpGT', { k: 1.1, rough: F(0.97), draw: phFilter('saturate(0.72) brightness(1.06)') }], aubusson: ['geAubT', { k: 0.8, clampT: true, rough: F(0.97) }], velBlush: ['geVelBT', { k: 0.5, rough: F(0.72) }], velMust: ['geVelMT', { k: 0.6, rough: F(0.78), draw: phFilter('hue-rotate(7deg) saturate(0.8) brightness(1.4)') }],
+      damaskC: ['geDamCT', { k: 0.5, rough: F(0.85), draw: phFilter('contrast(0.62) saturate(0.7) brightness(1.5)') }], silkO: ['geSilkOT', { k: 0.15, rough: F(0.5), draw: phFilter('contrast(0.45) saturate(0.95) brightness(1.3)') }], leatherI: ['geLeathT', { k: 0.35, rough: F(0.45) }], porc: ['gePorcT', { k: 0.15, rough: F(0.15) }],
+      emper: ['geEmperT', { k: 0.25, rough: F(0.12) }], dmskP: ['geDmskPT', { k: 0.3, rough: F(0.8), draw: phFilter('saturate(0.4) brightness(1.14)') }], stoneT: ['geStoneT', { k: 0.8, rough: F(0.8) }], checkM: ['geCheckT', { k: 0.6, rough: F(0.9) }],
+      pebbles: ['gePebT', { k: 1.4, rough: F(0.7) }], cmarble: ['geCmarT', { k: 0.25, rough: F(0.2), draw: phFilter('saturate(0.55) brightness(1.14)') }]
     }, GET);
     await phLoad(LIB_TEXP, { marble: ['geMarbT', { k: 0.3, rough: F(0.12) }], brass: ['geBrassT', { k: 0.6, fine: 2, rough: (i, L) => clamp(0.3 + (0.48 - L) * 0.6, 0.18, 0.5) }], linen: ['geLinenT', { k: 0.4, rough: F(0.95) }],
       bark: ['geBarkT', { k: 1.4, rough: F(0.9) }], meadow: ['geLawnT', { k: 0.8, rough: F(0.95) }], mahogany: ['geMahogT', { k: 0.5, rough: R(0.35, 0.1) }] }, GET2);
@@ -100,7 +100,7 @@ function geMats() {
   TM('geCanvas', 'geCanvT', 0.5, { color: 0xffffff }, 0xe2d8c4);
   // glass, mirror, lamps
   S('geGlass', 0xdfe8ee, 0.03, { transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.3 });
-  S('geMirror', 0xeeeae2, 0.16, { metalness: 1.0, envMapIntensity: 1.7 }); roomMirror(MATS.geMirror); S('geMirrorB', 0xd8dfe2, 0.04, { metalness: 1.0, envMapIntensity: 1.0 });
+  S('geMirror', 0xeeeae2, 0.16, { metalness: 1.0, envMapIntensity: 1.7 }); roomMirror(MATS.geMirror); S('geMirrorB', 0xe8ecec, 0.04, { metalness: 1.0, envMapIntensity: 1.0 }); geBathMirror();
   S('geShade', 0xf8f0e0, 0.9, { side: THREE.DoubleSide, emissive: col(0xffc98c), emissiveIntensity: 0.05, cast: false }); S('geBulb', 0xfff4dc, 0.5, { emissive: col(0xffd6a0), emissiveIntensity: 0.2, cast: false });
   S('geFlame', 0xffd080, 0.5, { emissive: col(0xffa040), emissiveIntensity: 0, cast: false }); S('geWax', 0xf6efe2, 0.55, { emissive: col(0xffb060), emissiveIntensity: 0.1, cast: false });
   S('gePorc', 0xf8f7f4, 0.1, { envMapIntensity: 0.9 }); S('geTowel', 0xfbfaf6, 1); S('geBlack', 0x1c1b1a, 0.4); S('geTvS', 0x0a0b0d, 0.15, { envMapIntensity: 0.8 });
