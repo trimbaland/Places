@@ -254,7 +254,7 @@ function buildCpTerrace() {
 }
 // ---------- tables, chairs, tablecloths ----------
 function cpTablecloth(x, z, ry, H) { // a small cream square cloth over a round table, corners hanging and free to lift in the wind
-  const g = new THREE.PlaneGeometry(0.98, 0.98, 28, 28); g.rotateX(-PI / 2); const p = g.attributes.position, hang = new Float32Array(p.count), tu = g.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * 9, tu.getY(i) * 9);
+  const g = new THREE.PlaneGeometry(0.98, 0.98, 24, 24); g.rotateX(-PI / 2); const p = g.attributes.position, hang = new Float32Array(p.count), tu = g.attributes.uv; for (let i = 0; i < tu.count; i++) tu.setXY(i, tu.getX(i) * 9, tu.getY(i) * 9);
   for (let i = 0; i < p.count; i++) { const px = p.getX(i), pz = p.getZ(i), r = Math.hypot(px, pz), over = Math.max(0, r - 0.362), k = Math.min(over / 0.36, 1);
     const fold = 0.012 * Math.sin(Math.atan2(pz, px) * 9 + r * 6); const nx = px - (px / (r + 1e-5)) * over * 0.55 * k, nz = pz - (pz / (r + 1e-5)) * over * 0.55 * k;
     p.setXYZ(i, nx, -over * 0.92 + fold * k, nz); hang[i] = k; }
@@ -339,7 +339,7 @@ function cpOrcio(x, z, k) { // a tall bellied terracotta jar with a rolled lip; 
 function buildCpPlants() {
   const C = cpCards(), lem = [];
   // v67: the lemon trees in 3-D (they were clusters of leaf cards)
-  const tree = (x, z, hgt, y0, rr0) => { kitShrub(SB, x, y0, z, { kind: 'citrus', h: hgt, r: 0.62 * (rr0 || 1), n: 650, lemon: true, fruit: 22 }); };   // v84: 650 leaves (was 1100; headset budget)
+  const tree = (x, z, hgt, y0, rr0) => { kitShrub(SB, x, y0, z, { kind: 'citrus', h: hgt, r: 0.62 * (rr0 || 1), n: 520, lemon: true, fruit: 22 }); };   // 520 leaves (1100 before v84; headset budget)
   const treeOld = (x, z, hgt, y0, rr0) => { SB.add(cylG(0.035, 0.05, hgt * 0.55, 6), MATS.cpWood, mtx(x, y0 + hgt * 0.27, z)); const cy = y0 + hgt * 0.62, R = rr0 || 1;
     for (let i = 0; i < 150 * R; i++) { const a = rnd(TAU), b = Math.acos(rnd(-0.9, 1)), rr = rnd(0.25, 0.62) * R, px = x + Math.sin(b) * Math.cos(a) * rr, py = cy + Math.cos(b) * rr * 0.85, pz = z + Math.sin(b) * Math.sin(a) * rr; cpCard(C, px, py, pz, rnd(0.22, 0.32), rnd(0.22, 0.32), 3, rnd(-1, 1), rnd(TAU), rnd(-1, 1), false, [rnd(0.85, 1.05), rnd(0.9, 1.05), 1]); }
     for (let i = 0; i < 34 * R; i++) { const a = rnd(TAU), b = Math.acos(rnd(-0.6, 0.8)), rr = rnd(0.42, 0.64) * R; lem.push([x + Math.sin(b) * Math.cos(a) * rr, cy + Math.cos(b) * rr * 0.85 - 0.05, z + Math.sin(b) * Math.sin(a) * rr]); } };

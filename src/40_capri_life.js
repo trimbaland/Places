@@ -88,7 +88,7 @@ function cpEnvPost(el, sd, dt) {
   SHU.uHazeCol.value.setRGB(hA[0], hA[1], hA[2]); SHU.uHazeSun.value.setRGB(hT[0], hT[1], hT[2]); SHU.uHazeSunAmt.value = 1; SHU.uHazeDen.value = 0.00018 * (1 + ENV.dark * 3); SHU.uHazeY0.value = CP.SEA; SHU.uHazeK.value = 1 / 1400; SHU.uHazeInt.value = 1; cpCloudsEnv(el);
   SHU.uCloud.value = Math.max(SHU.uCloud.value, 0.3); SHU.uCloudSun.value.setRGB(SHU.uCloudSun.value.r * LK.cs[0], SHU.uCloudSun.value.g * LK.cs[1], SHU.uCloudSun.value.b * LK.cs[2]);
   renderer.toneMappingExposure = (el > 0 ? lerp(0.6, 0.47, sstep(0, 14, el)) : lerp(0.6, 2.2, sstep(0, -10, el))) * LK.ex * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1); SHU.uArtEx.value = renderer.toneMappingExposure;
-  { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(SEA_BEARING - 108 + (h - 21.5) * 6, clamp(30 - (h - 21.5) * 5, 8, 40)); SHU.uMoonDir.value.copy(md); if (el < -2.5) sunLight.position.copy(md).multiplyScalar(80); }
+  { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(SEA_BEARING - 82 + (h - 21.5) * 6, clamp(30 - (h - 21.5) * 5, 8, 40)); SHU.uMoonDir.value.copy(md); if (el < -2.5) sunLight.position.copy(md).multiplyScalar(80); }
   if (CP.winU) { const hl = (hemi.color.r * 0.3 + hemi.color.g * 0.59 + hemi.color.b * 0.11) * 0.7; CP.winU.uWinL.value.set(hl, hl * 0.95, hl * 0.86); CP.winU.uWinN.value = ENV.villageF * 0.75; } if (CP.farLights) CP.farLights.material.opacity = ENV.villageF * 0.9;
   if (CP.steamMat) CP.steamMat.uniforms.uL.value.setRGB(clamp(avg[0] * 3 + T[0] * up * 0.9, 0.08, 1.2), clamp(avg[1] * 3 + T[1] * up * 0.9, 0.08, 1.2), clamp(avg[2] * 3 + T[2] * up * 0.9, 0.1, 1.2));
 }
