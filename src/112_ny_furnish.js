@@ -50,7 +50,7 @@ function nyRing(B, x, y, z, R, Y, key) { const M = MATS; B.add(new THREE.TorusGe
 // glasses and bottles
 function nyCoupe(B, x, y, z, full) { const M = MATS; B.add(latheG([[0, 0], [0.035, 0], [0.036, 0.004], [0.004, 0.01], [0.004, 0.1], [0.045, 0.115], [0.055, 0.135], [0.0, 0.118]], 16), M.nyGlassC, mtx(x, y, z)); if (full) B.add(cylG(0.046, 0.03, 0.012, 16), M.nyCham, mtx(x, y + 0.124, z)); }
 function nyTumbler(B, x, y, z, full) { const M = MATS; B.add(cylG(0.038, 0.034, 0.09, 16, true), M.nyGlassC, mtx(x, y + 0.045, z)); B.add(cylG(0.034, 0.034, 0.01, 16), M.nyGlassC, mtx(x, y + 0.005, z)); if (full) { B.add(cylG(0.034, 0.032, 0.035, 16), M.nyWhisky, mtx(x, y + 0.03, z)); B.add(boxG(0.03, 0.03, 0.03), M.nyIce, mtx(x, y + 0.05, z, 0.3, 0.4, 0)); } }
-function nyBottle(B, x, y, z, kind, s) { if (kind === 'wine' && photoPut(['w_bordeaux', 'w_alsace', 'w_champagne'][Math.floor(Math.abs(z) * 97) % 3], x, y, z, PI / 2 + Math.sin(z * 9) * 0.3, s || 1)) return; const M = MATS; s = s || 1; const prof = kind === 'wine' ? [[0, 0], [0.037, 0], [0.037, 0.2], [0.03, 0.24], [0.013, 0.27], [0.013, 0.31], [0, 0.31]] : kind === 'gin' ? [[0, 0], [0.042, 0], [0.042, 0.17], [0.03, 0.2], [0.016, 0.22], [0.016, 0.25], [0, 0.25]] : [[0, 0], [0.045, 0], [0.045, 0.13], [0.035, 0.16], [0.012, 0.19], [0.012, 0.23], [0, 0.23]];
+function nyBottle(B, x, y, z, kind, s) { if (kind === 'wine' && photoPut(x < -9 ? 'w_bordeaux' : 'w_champagne', x, y, z, PI / 2 + Math.sin(z * 9) * 0.3, s || 1, null, { cluster: x < -9 ? 'nybar' : 'nybowl' })) return; const M = MATS; s = s || 1; const prof = kind === 'wine' ? [[0, 0], [0.037, 0], [0.037, 0.2], [0.03, 0.24], [0.013, 0.27], [0.013, 0.31], [0, 0.31]] : kind === 'gin' ? [[0, 0], [0.042, 0], [0.042, 0.17], [0.03, 0.2], [0.016, 0.22], [0.016, 0.25], [0, 0.25]] : [[0, 0], [0.045, 0], [0.045, 0.13], [0.035, 0.16], [0.012, 0.19], [0.012, 0.23], [0, 0.23]];
   B.add(latheG(prof.map(p => [p[0] * s, p[1] * s]), 14), kind === 'wine' ? M.nyBottleG : kind === 'gin' ? M.nyBottleC : M.nyBottleA, mtx(x, y, z)); }
 function nyDecanter(B, x, y, z) { const M = MATS; B.add(boxG(0.1, 0.18, 0.1), M.nyBottleC, mtx(x, y + 0.09, z)); B.add(boxG(0.09, 0.12, 0.09), M.nyWhisky, mtx(x, y + 0.065, z)); B.add(latheG([[0, 0], [0.02, 0], [0.02, 0.03], [0.035, 0.05], [0, 0.07]], 10), M.nyBottleC, mtx(x, y + 0.18, z)); }
 function nyCandle(B, x, y, z, h, r) { const M = MATS; h = h || 0.12; r = r || 0.03; B.add(cylG(r, r, h, 14), M.nyWax, mtx(x, y + h / 2, z)); B.add(latheG([[0, 0], [0.006, 0.006], [0.007, 0.016], [0.003, 0.03], [0, 0.038]], 8), M.nyFlame, mtx(x, y + h + 0.004, z)); (NY.fl = NY.fl || []).push([x, y + h + 0.02, z]); }
@@ -100,7 +100,7 @@ function nyLiving() {
     for (let z = z0 + 0.75; z < z1 - 0.1; z += 0.75) nyBox(x1 - 0.022, x1 - 0.012, 0.12, h - 0.06, z - 0.005, z + 0.005, M.nyBrzA); nyBoxM(x0, x1, h - 0.04, h, z0 - 0.02, z1 + 0.02, M.nyPortS);
     for (let z = z0 + 0.375; z < z1; z += 0.75) nyBox(x1 - 0.02, x1 - 0.005, 0.68, 0.7, z - 0.12, z + 0.12, M.nyBrassP);
     // the lit shelving: a bronze frame, glass shelves, a glowing back
-    const sx0 = -10.0, sx1 = -9.7, sz0 = 0.9, sz1 = 3.5; nyBox(sx0, sx0 + 0.01, 1.25, 2.75, sz0, sz1, M.nyBarGlow); for (const z of [sz0, sz1]) nyBox(sx0, sx1, 1.22, 2.78, z - 0.015, z + 0.015, M.nyBrzA);
+    const sx0 = -10.0, sx1 = -9.7, sz0 = 0.9, sz1 = 3.5; nyBox(sx0 + 0.03, sx0 + 0.075, 1.25, 2.75, sz0, sz1, M.nyBarGlow); for (const z of [sz0, sz1]) nyBox(sx0, sx1, 1.22, 2.78, z - 0.015, z + 0.015, M.nyBrzA);
     for (const y of [1.22, 1.72, 2.22, 2.75]) nyBox(sx0, sx1, y - 0.012, y + 0.012, sz0, sz1, y === 1.22 || y === 2.75 ? M.nyBrzA : M.nyGlassF);
     const R = nyRng(17); for (const y of [1.234, 1.734, 2.234]) for (let z = sz0 + 0.12; z < sz1 - 0.1; z += 0.11 + R() * 0.08) { const r = R(); if (r < 0.45) nyBottle(B, -9.85, y, z, ['wine', 'gin', 'whisky'][Math.floor(R() * 3)], 0.95 + R() * 0.2); else if (r < 0.8) nyTumbler(B, -9.85, y, z, false); else nyCoupe(B, -9.85, y, z, false); }
     nyBox(-9.85, -9.55, h, h + 0.012, 1.8, 2.3, M.nyBrassP); nyDecanter(B, -9.72, h + 0.012, 1.95); for (const z of [2.12, 2.22]) nyTumbler(B, -9.66, h + 0.012, z, true);
@@ -186,6 +186,8 @@ function nyBath() {
   { const L = 1.8, W = 0.86, H = 0.6, sh = new THREE.Shape(); sh.absellipse(0, 0, L / 2, W / 2, 0, TAU, false, 0); const hole = new THREE.Path(); hole.absellipse(0, 0, L / 2 - 0.07, W / 2 - 0.07, 0, TAU, true, 0); sh.holes.push(hole);
     const g = new THREE.ExtrudeGeometry(sh, { depth: H, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 40 }); g.rotateX(-PI / 2); B.add(g, M.nyPorc, mtx(tx, 0, tz));
     const inner = new THREE.Shape(); inner.absellipse(0, 0, L / 2 - 0.07, W / 2 - 0.07, 0, TAU, false, 0); const gi = new THREE.ShapeGeometry(inner, 40); gi.rotateX(-PI / 2); B.add(gi, M.nyPorc, mtx(tx, 0.12, tz));
+    { const wg = new THREE.Shape(); wg.absellipse(0, 0, L / 2 - 0.072, W / 2 - 0.072, 0, TAU, false, 0); const g2 = new THREE.ShapeGeometry(wg, 40); g2.rotateX(-PI / 2); B.add(g2, M.nyBathW, mtx(tx, 0.46, tz));   // v116: the bath is drawn, with rose petals on it
+      const Rp = nyRng(52); for (let k = 0; k < 26; k++) { const a = Rp() * TAU, r = Math.sqrt(Rp()) * 0.92, px = tx + Math.cos(a) * r * (L / 2 - 0.12), pz = tz + Math.sin(a) * r * (W / 2 - 0.12), pg = new THREE.SphereGeometry(0.026 + Rp() * 0.012, 7, 3, 0, TAU, 0, 1.1); pg.scale(1, 0.35, 0.72); kitFlMats(); B.add(kitColG(pg, mtx(px, 0.457, pz, (Rp() - 0.5) * 0.3, Rp() * TAU, 0), [0.42, 0.05, 0.11], [0.72, 0.2, 0.28], 0.15), M.kitFlowerV, null); } }
     NY.tubWater = [tx, 0.46, tz, L / 2 - 0.08, W / 2 - 0.08]; { const a0 = tx - L / 2 - 0.05, a1 = tx + 0.1, b0 = tx + 0.62, b1 = tx + L / 2 + 0.05; colRect((a0 + a1) / 2, tz, (a1 - a0) / 2, W / 2 + 0.05); colRect((b0 + b1) / 2, tz, (b1 - b0) / 2, W / 2 + 0.05); }
     const fx = tx - L / 2 - 0.22; B.add(cylG(0.02, 0.02, 1.0, 12), M.nyBrassP, mtx(fx, 0.5, tz)); B.add(nyTubeG([[fx, 0.98, tz], [fx + 0.05, 1.08, tz], [fx + 0.2, 1.06, tz], [fx + 0.26, 0.95, tz]], 0.016, 16, 8), M.nyBrassP, mtx(0, 0, 0));
     B.add(cylG(0.06, 0.07, 0.02, 20), M.nyBrassP, mtx(fx, 0.01, tz)); for (const s of [-1, 1]) B.add(cylG(0.018, 0.018, 0.05, 10), M.nyBrassP, mtx(fx, 0.75, tz + s * 0.04, PI / 2, 0, 0));
@@ -232,8 +234,9 @@ function nyBath() {
 // ---------- the terrace ----------
 // a cherry tree in 3-D: a trunk and branches as tubes, clusters of white blossom (five-petalled florets) at the twigs' ends, a few fresh leaves,
 // and sprays of the blossom cut-out deep in the crown for density; in a hammered bronze planter
-function nyBlossomTree(B, x, y, z, h, seed, col) { kitFlMats(); const M = MATS, R = nyRng(seed), L = [], G = [], bark = [[0.1, 0.08, 0.075], [0.2, 0.16, 0.15]];
-  const rod = (a, b, r0, r1) => { const q = beamM(a[0], a[1], a[2], b[0], b[1], b[2]), g = cylG(r1, r0, q.L, 6, true); g.rotateZ(-PI / 2); G.push(kitColG(g, q.m || q, bark[0], bark[1], 0.06)); };
+function nyBlossomTree(B, x, y, z, h, seed, col, lite) {   // lite: the two along the west run, fewer modelled florets among the photographed sprays
+  kitFlMats(); const M = MATS, R = nyRng(seed), L = [], G = [], bark = [[0.1, 0.08, 0.075], [0.2, 0.16, 0.15]];
+  const rod = (a, b, r0, r1) => { const q = beamM(a[0], a[1], a[2], b[0], b[1], b[2]), g = cylG(r1, r0, q.L, r0 < 0.012 ? 3 : 5, true); g.rotateZ(-PI / 2); G.push(kitColG(g, q.m || q, bark[0], bark[1], 0.06)); };
   // the planter
   B.add(latheG([[0, 0], [0.42, 0], [0.46, 0.04], [0.55, 0.72], [0.58, 0.76], [0.56, 0.78], [0.5, 0.74], [0, 0.74]], 32), M.nyBrzO, mtx(x, y, z)); B.add(cylG(0.5, 0.5, 0.02, 28), M.nySoil, mtx(x, y + 0.7, z));
   const y0 = y + 0.71, trunkTop = [x + (R() - 0.5) * 0.1, y0 + h * 0.34, z + (R() - 0.5) * 0.1]; rod([x, y0, z], trunkTop, 0.07, 0.05);
@@ -243,15 +246,15 @@ function nyBlossomTree(B, x, y, z, h, seed, col) { kitFlMats(); const M = MATS, 
   for (let k = 0; k < 4; k++) { const az = k / 4 * TAU + R() * 0.8, d = [Math.cos(az) * 0.6, 0.8, Math.sin(az) * 0.6]; grow(trunkTop, d, h * 0.24, 0.04, 0); }
   // blossom: clusters of five-petalled florets along the last twigs and at their tips, a few fresh leaves among them
   const fl = (p, s) => { const dir = [p[0] - x + (R() - 0.5) * 0.6, 0.7 + R(), p[2] - z + (R() - 0.5) * 0.6]; kitFloret(L, kitHeadM(p, dir, s, R() * TAU), R() < 0.3 ? (col || 'blush') : 'white', 5); };
-  for (const t of tips) { for (let i = 0; i < 5; i++) fl([t[0] + (R() - 0.5) * 0.22, t[1] + (R() - 0.35) * 0.16, t[2] + (R() - 0.5) * 0.22], 0.03 + R() * 0.012);
+  for (const t of tips) { for (let i = 0; i < (lite ? 1 : 2); i++) fl([t[0] + (R() - 0.5) * 0.22, t[1] + (R() - 0.35) * 0.16, t[2] + (R() - 0.5) * 0.22], 0.03 + R() * 0.012);
     for (let i = 0; i < 1; i++) G.push(kitColG(kitLeafG(3), kitHeadM([t[0] + (R() - 0.5) * 0.16, t[1] - 0.03, t[2] + (R() - 0.5) * 0.16], [R() - 0.5, 0.6, R() - 0.5], 0.055, R() * TAU).multiply(new THREE.Matrix4().makeScale(1.4, 1, 1)), [0.3, 0.5, 0.12], [0.5, 0.72, 0.24], 0.2)); }
-  for (const [a, b] of twigs) for (let i = 0; i < 3; i++) { const f = 0.35 + R() * 0.6; fl([lerp(a[0], b[0], f) + (R() - 0.5) * 0.06, lerp(a[1], b[1], f) + 0.02, lerp(a[2], b[2], f) + (R() - 0.5) * 0.06], 0.028 + R() * 0.01); }
+  for (const [a, b] of twigs) for (let i = 0; i < (lite ? 0 : 1); i++) { const f = 0.35 + R() * 0.6; fl([lerp(a[0], b[0], f) + (R() - 0.5) * 0.06, lerp(a[1], b[1], f) + 0.02, lerp(a[2], b[2], f) + (R() - 0.5) * 0.06], 0.028 + R() * 0.01); }
   for (const g of L) B.add(g, M.kitFlowerV, null); for (const g of G) B.add(g, M.kitLeafV, null);
   // sprays of the blossom photo among them, for density, each at its own angle
-  if (M.nyBlossomC) for (const t of tips) { const s = 0.32 + R() * 0.16; B.add(new THREE.PlaneGeometry(s, s * 0.97), M.nyBlossomC, mtx(t[0] + (R() - 0.5) * 0.1, t[1] - 0.04, t[2] + (R() - 0.5) * 0.1, (R() - 0.5) * 1.2, R() * PI, (R() - 0.5) * 1.2)); }
+  if (M.nyBlossomC) for (const t of tips) for (let q = 0; q < 2; q++) { const s = 0.32 + R() * 0.16; B.add(new THREE.PlaneGeometry(s, s * 0.97), M.nyBlossomC, mtx(t[0] + (R() - 0.5) * 0.1, t[1] - 0.04, t[2] + (R() - 0.5) * 0.1, (R() - 0.5) * 1.2, R() * PI, (R() - 0.5) * 1.2)); }
   colCirc(x, z, 0.6, 'planter'); aoBlob(x, z, 0.75, 0.75, 0.35); }
 // a clipped box ball: a dark core so it reads solid, then fewer leaves (the hedge and the ledge have twenty of them)
-function nyBoxBall(B, x, y, z, h, r) { kitShrub(B, x, y, z, { kind: 'box', h, r, n: 260 }); }   // the leaf-textured ball does the work; the skin only breaks its edge
+function nyBoxBall(B, x, y, z, h, r) { kitShrub(B, x, y, z, { kind: 'box', h, r, n: 34 }); }   // the leaf-textured ball does the work; the skin only breaks its edge
 function nyPot(B, x, y, z, r, h) { const M = MATS; B.add(latheG([[0, 0], [r * 0.8, 0], [r * 0.86, 0.03], [r, h * 0.92], [r * 1.04, h], [r * 0.96, h], [0, h * 0.96]], 28), M.nyBrzO, mtx(x, y, z)); B.add(cylG(r * 0.95, r * 0.95, 0.02, 24), M.nySoil, mtx(x, y + h * 0.93, z)); colCirc(x, z, r + 0.04, 'pot'); return y + h * 0.94; }
 function nyTerrace() {
   const B = SB, M = MATS, ty = NY.TY, T = NY.TER;
@@ -267,7 +270,10 @@ function nyTerrace() {
     NY.lant = [nyLantern(B, cx - 2.15, ty, cz + 1.0, 1.1), nyLantern(B, cx + 2.2, ty, cz + 0.6, 0.9)]; }
   // the fire bowl: hammered bronze on a stone plinth, flames over glass beads; two low taupe chairs facing it, the view beyond
   { const [fx, fz] = NY.fireB; B.add(latheG([[0, 0], [0.46, 0], [0.46, 0.32], [0.5, 0.34], [0, 0.34]], 40), M.nyStone, mtx(fx, ty, fz));
-    B.add(latheG([[0, 0.34], [0.3, 0.34], [0.52, 0.42], [0.58, 0.5], [0.6, 0.52], [0.56, 0.52], [0.5, 0.46], [0, 0.44]], 40), M.nyBrzO, mtx(fx, ty, fz)); B.add(cylG(0.46, 0.46, 0.02, 32), M.nyEmber, mtx(fx, ty + 0.45, fz));
+    B.add(latheG([[0, 0.34], [0.3, 0.34], [0.52, 0.42], [0.58, 0.5], [0.6, 0.52], [0.56, 0.52], [0.5, 0.46], [0, 0.44]], 40), M.nyBrzO, mtx(fx, ty, fz)); B.add(cylG(0.46, 0.46, 0.02, 32), M.nyEmber, mtx(fx, ty + 0.44, fz));
+    { const Rb = nyRng(71), bead = (x, y, z, r) => B.add(new THREE.OctahedronGeometry(r * 1.1, 0), M.nyBead, mtx(x, y, z, Rb() * 3, Rb() * 3, 0));   // fire glass: a bed of dark beads with the glow between them
+      for (let k = 0; k < 210; k++) { const a = k * 2.39996, r = 0.455 * Math.sqrt((k + 0.5) / 210); bead(fx + Math.cos(a) * r + (Rb() - 0.5) * 0.012, ty + 0.462 + Rb() * 0.016 + 0.02 * (1 - r / 0.46), fz + Math.sin(a) * r + (Rb() - 0.5) * 0.012, 0.017 + Rb() * 0.009); }
+      const [fa, , ] = [NY.fireAt]; if (fa) for (let k = 0; k < 230; k++) bead(fa[0] + (Rb() - 0.5) * 0.2, fa[1] - 0.002 + Rb() * 0.012, lerp(NY.fireZ[0] + 0.03, NY.fireZ[1] - 0.03, Rb()), 0.014 + Rb() * 0.009); }
     NY.bowlAt = [fx, ty + 0.46, fz]; colCirc(fx, fz, 0.62, 'fire'); aoBlob(fx, fz, 0.7, 0.7, 0.3);
     for (const s of [-1, 1]) nyTubChair(B, fx + s * 0.95, fz + 1.15, PI + s * 0.62, { uph: M.nyTaupeO, y: ty, back: 0.7 }); }
   // the dining table under the canopy by the fireplace wall: travertine-topped on bronze, six chairs in chenille, hurricanes
@@ -284,9 +290,9 @@ function nyTerrace() {
     NY.lant.push(nyLantern(B, x1 + 0.15, ty, z0 - 0.35, 1.0)); }
   // cherry trees in hammered bronze planters at the corners and along the west rail; box balls flanking the doors; white hydrangeas by the seats
   const trees = [[-8.85, -4.8, 2.6, 3], [4.75, -4.75, 2.8, 7], [4.75, 4.9, 2.7, 13], [4.75, 11.55, 2.6, 19]];
-  for (const [x, z, h, s] of trees) nyBlossomTree(B, x, ty, z, h, s);
-  for (const [x, z] of [[NY.doorS[0] - 0.45, -0.55], [NY.doorS[1] + 0.45, -0.55], [0.55, NY.doorW[0] - 0.45], [0.55, NY.doorW[1] + 0.45], [0.55, NY.doorB[0] - 0.45], [0.55, NY.doorB[1] + 0.45]]) { const top = nyPot(B, x, ty, z, 0.24, 0.5); kitShrub(B, x, top, z, { kind: 'box', h: 0.5, r: 0.26 }); }
-  for (const [x, z] of [[-0.85, -5.0], [-3.9, -5.0], [4.9, -2.4], [4.9, 9.2]]) { const top = nyPot(B, x, ty, z, 0.3, 0.55); kitBouquet(B, x, top - 0.12, z, { R: 0.32, h: 0.08, n: 12, mix: [['hyd', 'white', 3], ['hyd', 'ivory', 1]], s: 0.075, lv: 16, th: 1.5 }); }
+  for (const [x, z, h, s] of trees) nyBlossomTree(B, x, ty, z, h, s, null, z > 0);
+  for (const [x, z] of [[NY.doorS[0] - 0.45, -0.55], [NY.doorS[1] + 0.45, -0.55], [0.55, NY.doorW[0] - 0.45], [0.55, NY.doorW[1] + 0.45], [0.55, NY.doorB[0] - 0.45], [0.55, NY.doorB[1] + 0.45]]) { const top = nyPot(B, x, ty, z, 0.24, 0.5); kitShrub(B, x, top, z, { kind: 'box', h: 0.5, r: 0.26, n: 84 }); }
+  for (const [x, z] of [[-0.85, -5.0], [-3.9, -5.0], [4.9, -2.4], [4.9, 9.2]]) { const top = nyPot(B, x, ty, z, 0.3, 0.55); kitBouquet(B, x, top - 0.12, z, { R: 0.32, h: 0.08, n: 8, mix: [['hyd', 'white', 3], ['hyd', 'ivory', 1]], s: 0.085, lv: 14, th: 1.5 }); }
   // the planter wall at the west run's end: box hedging
   for (let x = 0.45; x < T.x1 - 0.3; x += 0.55) nyBoxBall(B, x, ty + 0.58, T.z1 - 0.32, 0.42, 0.25);
   // the ledge outside the bathroom: clipped box and feathery grasses
@@ -308,6 +314,8 @@ function nyBathNiche() { const M = MATS, B = SB, x = NY.BA.x1, z0 = 3.45, z1 = 5
   kitOrchid(B, x - 0.1, y0, (z0 + z1) / 2, 0.6, -PI / 2);
   B.add(latheG([[0, 0], [0.05, 0], [0.11, 0.04], [0.14, 0.09], [0.135, 0.095], [0.1, 0.05], [0, 0.03]], 24), M.nyBrassP, mtx(x - 0.1, 1.18, z0 + 0.45));
   nyCandle(B, x - 0.1, 1.78, z1 - 0.4, 0.1, 0.035); kitVase(B, x - 0.1, 1.78, z0 + 0.5, 0.9, 'silver');
+  PL.nyBarL = [-9.45, 1.95, 2.2]; PL.nyPicL = [-6.25, 2.62, 6.5]; PL.nyFoyL = [-8.75, 2.45, 10.4]; PL.nyPianoL = [NY.piano[0] + 0.1, 2.3, NY.piano[1] - 0.3];   // v116: the corners that went black after dark have a lamp in the baked light
   PL.nyNicheL = [x - 0.6, 1.6, (z0 + z1) / 2]; }
 function nyFurnish() { NY.fl = []; nyLiving(); nyBedroom(); nyFoyer(); nyBath(); nyBathNiche(); nyTerrace(); nyTurnDown();
+  { const [bx, by, bz] = NY.bowlAt || [0, 0, 0], ty = NY.TY; PL.nyTerL = [bx, by + 0.45, bz]; PL.nyTerF = [NY.fireAt[0] + 0.55, NY.fireAt[1] + 0.35, NY.fireAt[2]]; NY.lant.forEach((p, i) => { PL['nyTerN' + i] = [p[0], p[1] + 0.3, p[2]]; }); }
   for (const f of NY.fl) halo(f[0], f[1], f[2], 0.14, [1, 0.72, 0.4], 1); }

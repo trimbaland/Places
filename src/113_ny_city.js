@@ -158,7 +158,7 @@ function nyCity() {
       list[k].push([cx, NY.GY, cz, w, h1, d, t]); if (h > 170 && R() < 0.7) { const h2 = h * (0.72 + R() * 0.1), f2 = f * (0.72 + R() * 0.12); list[k].push([cx + ox, NY.GY + h1, cz + oz, w * f, h2 - h1, d * f, t]); list[k].push([cx + ox, NY.GY + h2, cz + oz, w * f2, h - h2, d * f2, t]); }
       else list[k].push([cx + ox, NY.GY + h1, cz + oz, w * f, h - h1, d * f, t]); if (h > 150) beacons.push([cx + ox, NY.GY + h + 1.5, cz + oz]);
       list[k].push([cx + ox, NY.GY + h, cz + oz, w * f * 0.4, 4 + R() * 5, d * f * 0.45, t.map(v => v * 0.85)]); }
-    else { list[k].push([cx, NY.GY, cz, w, h, d, t]); if (h > 30 && R() < 0.45) list[k].push([cx + (R() - 0.5) * w * 0.3, NY.GY + h, cz + (R() - 0.5) * d * 0.3, w * 0.35, 3 + R() * 3, d * 0.35, t.map(v => v * 0.88)]);
+    else { list[k].push([cx, NY.GY, cz, w, h, d, t]); if (h > 30 && R() < 0.45) { const bh = [cx + (R() - 0.5) * w * 0.3, NY.GY + h, cz + (R() - 0.5) * d * 0.3, w * 0.35, 3 + R() * 3, d * 0.35, t.map(v => v * 0.88)]; if (!far) list[k].push(bh); }
       // steam vents on some older roofs between about 220 m and 1.5 km (chosen by a hash of the lot, so the city's own random numbers don't change)
       { const hh = ((Math.sin(cx * 12.9898 + cz * 78.233) * 43758.5453) % 1 + 1) % 1, dd = Math.hypot(cx, cz); if (!far && hh < 0.02 && dd > 220 && dd < 1500 && h > 22 && h < 160) NY.steamAt.push([cx, NY.GY + h, cz, w, d]); }
       if (!far && h < 110 && (k === 'fBrick' || k === 'fLime' || k === 'fDeco') && R() < 0.3 && Math.hypot(cx, cz) < 2200) wt.push([cx + (R() - 0.5) * w * 0.4, NY.GY + h, cz + (R() - 0.5) * d * 0.4, 0.8 + R() * 0.5, R() * TAU]); } };
@@ -178,7 +178,7 @@ function nyCity() {
   // New Jersey's and Queens's and Brooklyn's waterfronts within about 2 km of the water: low blocks, and the towers of Jersey City, Hoboken, Long Island City, Williamsburg and downtown Brooklyn
   const shoreBand = (P, gx0, gx1, gy0, gy1, step, hmed) => { for (let gy = gy0; gy < gy1; gy += step) for (let gx = gx0; gx < gx1; gx += step) { const x = gx + (R() - 0.5) * step * 0.3, y = gy + (R() - 0.5) * step * 0.3;
       if (!nyInPoly(P, x, y)) continue; const w = step * (0.55 + R() * 0.3), d = step * (0.5 + R() * 0.3), h = clamp(hmed * Math.exp((R() + R() - 1) * 0.6), 7, 60); add(x - w / 2, x + w / 2, y - d / 2, y + d / 2, h, h < 30 ? (R() < 0.6 ? 'fBrick' : 'fLime') : (R() < 0.5 ? 'fGrid' : 'fLime'), false, true); } };
-  shoreBand(NY_NJ, 1800, 6200, -8000, 9000, 85, 16); shoreBand(NY_LI, -5600, -1700, -9000, 6000, 85, 14);
+  shoreBand(NY_NJ, 1800, 6200, -8000, 9000, 125, 17); shoreBand(NY_LI, -5600, -1700, -9000, 6000, 125, 15);
   const cluster = (cgx, cgy, rx, ry, n, hmin, hmax) => { for (let k = 0; k < n; k++) { const gx = cgx + (R() - 0.5) * 2 * rx, gy = cgy + (R() - 0.5) * 2 * ry, w = 28 + R() * 22, d = 26 + R() * 20, h = hmin + Math.pow(R(), 1.5) * (hmax - hmin); add(gx - w / 2, gx + w / 2, gy - d / 2, gy + d / 2, h, R() < 0.55 ? 'fGlassB' : R() < 0.7 ? 'fGlassD' : 'fGrid', true, true); } };
   cluster(2000, -4950, 200, 450, 34, 70, 240); cluster(2750, -1900, 180, 300, 12, 40, 120); cluster(-2250, 800, 220, 500, 30, 80, 230); cluster(-3150, -2350, 130, 240, 10, 60, 150); cluster(-3150, -5550, 300, 300, 26, 70, 300);
   cluster(-1550, 1900, 60, 900, 8, 30, 80);   // Roosevelt Island
@@ -190,7 +190,7 @@ function nyCity() {
   nycCity(list);
   // water towers: a cedar tank with a conical roof on a steel stand (one merged geometry, coloured by vertex)
   // v84: none past 3 km (a few pixels at most) and no floor or round legs: about 40 % fewer triangles (headset budget)
-  { const W2 = wt.filter(w => Math.hypot(w[0], w[2]) < 1700); wt.length = 0; wt.push(...W2); }
+  { const W2 = wt.filter(w => Math.hypot(w[0], w[2]) < 800); wt.length = 0; wt.push(...W2); }
   if (wt.length) { const parts = [], col = (g, c3) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c3, i * 3); g.setAttribute('color', new THREE.Float32BufferAttribute(a, 3)); return g; };
     // kept light (about 60 triangles): there are a couple of thousand, and from 280 m up each is a few pixels
     { const g = new THREE.CylinderGeometry(2.1, 2.2, 4.4, 7, 1, true); g.translate(0, 4.6 + 2.2, 0); parts.push(col(g, [0.34, 0.25, 0.18])); }
@@ -198,7 +198,7 @@ function nyCity() {
     for (const [lx, lz] of [[-1.5, -1.5], [1.5, -1.5], [1.5, 1.5], [-1.5, 1.5]]) { const g = new THREE.CylinderGeometry(0.14, 0.14, 4.6, 3, 1, true); g.translate(lx, 2.3, lz); parts.push(col(g, [0.22, 0.14, 0.1])); }
     const g = mergeGeos(parts), m = nycPlain('nyWT', 0xffffff, { inst: true, vc: true });
     for (const C of nyCells(wt, w => [w[0], w[2]])) { const ic = new THREE.InstancedMesh(g, m, C.length), d = new THREE.Object3D(), bb = new THREE.Box3(); C.forEach((w, i) => { d.position.set(w[0], w[1], w[2]); d.rotation.set(0, w[4], 0); d.scale.setScalar(w[3]); d.updateMatrix(); ic.setMatrixAt(i, d.matrix); bb.expandByPoint(d.position); });
-      bb.expandByScalar(14); ic.geometry = g.clone(); ic.geometry.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); ic.frustumCulled = true; ic.castShadow = false; ic.receiveShadow = false; ic.userData.noEnv = true; ic.name = 'nyWT'; scene.add(ic); STATS.draws++; } }
+      bb.expandByScalar(14); ic.geometry = g.clone(); ic.geometry.boundingSphere = bb.getBoundingSphere(new THREE.Sphere()); ic.frustumCulled = true; ic.castShadow = false; ic.receiveShadow = false; ic.userData.noEnv = true; ic.name = 'nyWT'; (NY.wtM = NY.wtM || []).push(ic); scene.add(ic); STATS.draws++; } }
   NY.beacons.push(...beacons);
 }
 // v79 city cells: [inner radius m, sectors] round the tower, so each eye skips the part of the city outside its view. A cell is
@@ -233,7 +233,7 @@ function nyBryant() {
   const R = nyRng(41), pts = []; for (let gx = 128; gx <= 290; gx += 9) for (const gy of [500, 512, 615, 627]) pts.push([gx + (R() - 0.5) * 2, gy + (R() - 0.5) * 2]); for (let gy = 520; gy <= 605; gy += 9) for (const gx of [132, 284]) pts.push([gx, gy]);
   const g = new THREE.IcosahedronGeometry(1, 1), m = nycPlain('nyTreeP', 0x6f8a3e, { inst: true }), im = new THREE.InstancedMesh(g, m, pts.length), d = new THREE.Object3D(), c = new THREE.Color();
   pts.forEach(([gx, gy], i) => { const [x, z] = nyG(gx, gy), s = 4 + R() * 1.6; d.position.set(x, NY.GY + 6 + s * 0.6, z); d.scale.set(s, s * 0.85, s); d.rotation.set(R(), R(), R()); d.updateMatrix(); im.setMatrixAt(i, d.matrix); im.setColorAt(i, c.setRGB(0.75 + R() * 0.4, 0.85 + R() * 0.3, 0.7 + R() * 0.3)); });
-  im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; scene.add(im); STATS.draws++;
+  im.frustumCulled = false; im.castShadow = false; im.receiveShadow = false; im.userData.noEnv = true; (NY.wtM = NY.wtM || []).push(im); scene.add(im); STATS.draws++;
   const B = new Builder(), mL = nyFacMat('nyLibF', 'fLime', { lit: 0.12, ts: 0.8 }); { const [x0, z0] = nyG(18, 495), [x1, z1] = nyG(120, 630), gb = boxG(x1 - x0, 28, z1 - z0); gb.translate((x0 + x1) / 2, NY.GY + 14, (z0 + z1) / 2); B.add(gb, mL, null); }
   B.build(scene, 'nyLib').forEach(o => { o.userData.noEnv = true; });
 }

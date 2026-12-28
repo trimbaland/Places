@@ -1,4 +1,7 @@
 {
+ "newyork": {
+  "not": "nyBead|nyBathW|nyEmber"
+ },
  "santorini": {
   "not": "pool|water",
   "fine": "stWash"

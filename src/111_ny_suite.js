@@ -33,15 +33,15 @@ function nyTexLoad() {
   const F = v => () => v, R = phRough;
   return (async () => {
     await phLoad(NY_TEXP, {
-      herr: ['nyHerrT', { k: 0.55, rough: R(0.36, 0.12) }], silkG: ['nySilkT', { k: 0.5, rough: F(0.85), draw: phFilter('saturate(0.85) brightness(1.08)') }], walnut: ['nyWalT', { k: 0.25, rough: R(0.34, 0.1) }],
-      rugS: ['nyRugT', { k: 0.9, rough: F(0.95), draw: phFilter('brightness(1.06)') }], plum: ['nyPlumT', { k: 0.5, gain: 1.08, rough: F(0.72), draw: phFilter('brightness(1.45) saturate(1.15)') }], taupe: ['nyTaupeT', { k: 0.5, rough: F(0.74) }],
+      herr: ['nyHerrT', { k: 0.22, rough: R(0.36, 0.12) }], silkG: ['nySilkT', { k: 0.22, rough: F(0.85), draw: phFilter('saturate(0.85) brightness(1.08)') }], walnut: ['nyWalT', { k: 0.25, rough: R(0.34, 0.1), draw: phFilter('brightness(1.7) saturate(0.95)') }],
+      rugS: ['nyRugT', { k: 0.9, rough: F(0.95), draw: phFilter('brightness(1.06)') }], plum: ['nyPlumT', { k: 0.5, gain: 1.08, rough: F(0.72), draw: phFilter('brightness(1.9) saturate(1.15)') }], taupe: ['nyTaupeT', { k: 0.5, rough: F(0.74) }],
       portoro: ['nyPortT', { k: 0.2, rough: F(0.08) }], fur: ['nyFurT', { k: 1.2, rough: F(0.95) }], drape: ['nyDrapeT', { k: 0.3, rough: F(0.6), draw: phFilter('contrast(0.8) brightness(1.08)') }],
-      mosaicB: ['nyMosT', { k: 0.7, rough: F(0.5) }], shag: ['nyShagT', { k: 1.4, rough: F(0.97) }], limeH: ['nyLimeT', { k: 0.5, rough: F(0.8), draw: phFilter('brightness(1.04)') }],
+      mosaicB: ['nyMosT', { k: 0.7, rough: F(0.5) }], shag: ['nyShagT', { k: 1.4, rough: F(0.97) }], limeH: ['nyLimeT', { k: 0.25, rough: F(0.8), draw: phFilter('brightness(1.04)') }],
       rugO: ['nyRugOT', { k: 1.0, rough: F(0.95) }], bronzeH: ['nyBrzHT', { k: 1.1, fine: 2, rough: F(0.38) }], chenille: ['nyChenT', { k: 0.7, rough: F(0.92), draw: phFilter('saturate(0.7) brightness(1.06)') }],
       channel: ['nyChanT', { k: 0.9, rough: F(0.85) }], bronzeA: ['nyBrzAT', { k: 0.25, rough: F(0.34) }],
       fBrick: ['nyFBrickT', { k: 0.5, rough: F(0.9) }], fLime: ['nyFLimeT', { k: 0.5, rough: F(0.88) }], fGlassB: ['nyFGlassBT', { k: 0.2, rough: F(0.2) }], fGlassD: ['nyFGlassDT', { k: 0.2, rough: F(0.25) }],
       fDeco: ['nyFDecoT', { k: 0.5, rough: F(0.85) }], fEsb: ['nyFEsbT', { k: 0.4, rough: F(0.75) }], fGrid: ['nyFGridT', { k: 0.5, rough: F(0.8) }], copper: ['nyCopT', { k: 0.6, rough: F(0.7) }], roofT: ['nyRoofT', { k: 0.6, rough: F(0.9) }],
-      emper: ['nyEmpT', { k: 0.3, rough: F(0.2) }], leatherI: ['nyLeathT', { k: 0.35, rough: F(0.45) }],
+      emper: ['nyEmpT', { k: 0.08, rough: F(0.2) }], leatherI: ['nyLeathT', { k: 0.35, rough: F(0.45) }],
       bedlin: ['nyBedT', { k: 0.5, rough: F(0.95) }], voile: ['nyVoileT', { k: 0.4, rough: F(0.9) }]
     }, NYT);
     await phLoad(LIB_TEXP, { brass: ['nyBrassT', { k: 0.5, fine: 2, rough: (i, L) => clamp(0.24 + (0.48 - L) * 0.5, 0.14, 0.42) }], linen: ['nyLinenT', { k: 0.4, rough: F(0.95) }], velvet: ['nyVelT', { k: 0.5, rough: F(0.75) }] }, NYT2);
@@ -110,7 +110,7 @@ function nyMats() {
   S('nyChoc', 0x3a2214, 0.5); S('nyGoldF', 0xd8b26a, 0.3, { metalness: 0.8 }); S('nyIce', 0xe8f4f8, 0.1, { transparent: true, opacity: 0.6, depthWrite: false }); S('nyFruit', 0xd8a030, 0.5); S('nyGrape', 0x3a1830, 0.3);
   S('nyKey', 0xf4f0e6, 0.3); S('nyKeyB', 0x0c0c0c, 0.3); S('nyStrings', 0xc8a870, 0.3, { metalness: 0.8 }); S('nyFelt', 0x6a1a1a, 0.9);
   // the bar's back-lit shelves: warm light glowing through frosted glass
-  S('nyBarGlow', 0xfff0d8, 0.4, { emissive: col(0xffd8a8), emissiveIntensity: 0.6, cast: false });
+  S('nyBarGlow', 0x4a3a28, 0.6, { emissive: col(0xffd8a8), emissiveIntensity: 0.6, cast: false });
   // the terrace: honed limestone in 1.2 x 0.6 m slabs (joints and a slab-to-slab tone drawn in), the outdoor rug, outdoor cushions
   kitTM('nyLimeF', 'nyLimeT', { tile: 1.2, envMapIntensity: 0.15, roughness: 0.75 }, { noWet: true, key: 'nylimef', fragPars: 'float nySh(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }\n',
     afterMap: '{ vec2 q = vWPos.xz / vec2(1.2, 0.6); q.x += floor(q.y) * 0.5; vec2 f = abs(fract(q) - 0.5); vec2 w = fwidth(q) * 0.9 + 0.002; float jn = max(smoothstep(0.495 - w.x, 0.495, f.x), smoothstep(0.49 - w.y, 0.49, f.y)); diffuseColor.rgb *= (0.94 + 0.1 * nySh(floor(q))) * (1.0 - 0.32 * jn); }' }, 0xbcb8b2);
@@ -120,7 +120,7 @@ function nyMats() {
   S('nySoil', 0x2e241c, 0.95); S('nyStone', 0x8c8680, 0.8, { envMapIntensity: 0.1 }); S('nyRail', 0xdfe8ea, 0.02, { transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.0 });
   S('nySoffit', 0xe6e2dc, 0.85, { envMapIntensity: 0.1 }); S('nyDownL', 0xfff6e4, 0.5, { emissive: col(0xffd8a0), emissiveIntensity: 0, cast: false }); S('nyLantG', 0xfff0d8, 0.1, { transparent: true, opacity: 0.4, depthWrite: false, cast: false, emissive: col(0xffb060), emissiveIntensity: 0 });
   S('nyFireGlass', 0xffffff, 0.04, { transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, cast: false, envMapIntensity: 1.2 }); S('nyEmber', 0x2a1206, 0.9, { emissive: col(0xff6a1a), emissiveIntensity: 0.9 });
-  S('nyBark', 0x3a2e28, 0.9); S('nyTwig', 0x4a3a30, 0.85);
+  S('nyBathW', 0x8fb0ac, 0.05, { cast: false, envMapIntensity: 1.3 }); S('nyBead', 0x4a5058, 0.12, { cast: false, envMapIntensity: 0.8, emissive: col(0xff6a1a), emissiveIntensity: 0.05 }); S('nyBark', 0x3a2e28, 0.9); S('nyTwig', 0x4a3a30, 0.85);
   // the blossom's cut-out, for the sprays among the 3-D flowers (alpha-to-coverage)
   if (NYI.blossom) { const t = kitImgTex(NYI.blossom, false), m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.7, metalness: 0, envMapIntensity: 0.1, side: THREE.DoubleSide });
     m.name = 'nyBlossomC'; m.dithering = true; m.userData.tile = 1; m.userData.cast = true; patchStd(m, { noWet: true, key: 'nyblos', a2c: true }); MATS.nyBlossomC = m; }
@@ -172,6 +172,7 @@ function nyShell() {
   // the outer walls (tower core to the north and east), partitions
   nyWallRun('z', 12.6, 12.6 + T, -10, 0.0, [{ a: NY.entry[0], b: NY.entry[1], y0: 0, y1: 2.6 }], H, M.nyPaint);
   nyWallRun('x', Ba.x0 - T, Ba.x0, 0, 12.8, [], H); nyWallRun('z', 12.6, 12.8, Ba.x0, -10, [], H);
+  nyBox(-10.1, -7.3, -0.05, H + 0.1, 12.83, 12.86, M.nySlab);   // the hotel's corridor behind the foyer: no city light through the door's joints
   // bathroom | living room (with the bar on the living side) and bathroom | foyer (the bathroom's door)
   nyWallRun('x', -10.2, -10.0, 0, 12.6, [{ a: NY.bathDoor[0], b: NY.bathDoor[1], y0: 0, y1: 2.6 }], H);
   // living room | bedroom, with the wide opening; foyer | bedroom
@@ -186,7 +187,7 @@ function nyShell() {
     for (const [a, b, c, d2] of [[x0 + w, x1 - w, z0 + w + 0.01, z0 + w + 0.03], [x0 + w, x1 - w, z1 - w - 0.03, z1 - w - 0.01], [x0 + w + 0.01, x0 + w + 0.03, z0 + w, z1 - w], [x1 - w - 0.03, x1 - w - 0.01, z0 + w, z1 - w]]) nyBox(a, b, y + 0.02, y + 0.05, c, d2, M.nyLED); };
   cove(L.x0, L.x1, L.z0, L.z1, 0.7); cove(Bd.x0, Bd.x1, Bd.z0, Bd.z1, 0.6);
   // recessed downlights in the soffits (bronze rims) and over the terrace's canopy
-  const dl = (x, y, z, r) => { SB.add(new THREE.CircleGeometry(r || 0.045, 16).rotateX(PI / 2), M.nyDownL, mtx(x, y - 0.004, z)); SB.add(new THREE.TorusGeometry((r || 0.045) + 0.01, 0.006, 4, 20).rotateX(PI / 2), M.nyBrzA, mtx(x, y - 0.006, z)); };
+  const dl = (x, y, z, r) => { SB.add(new THREE.CircleGeometry(r || 0.045, 16).rotateX(PI / 2), M.nyDownL, mtx(x, y - 0.004, z)); SB.add(new THREE.TorusGeometry((r || 0.045) + 0.01, 0.006, 3, 14).rotateX(PI / 2), M.nyBrzA, mtx(x, y - 0.006, z)); };
   for (let x = -9.3; x < -0.5; x += 1.45) { dl(x, H - 0.22, 0.35); dl(x, H - 0.22, 6.65); } for (let z = 1.2; z < 6.6; z += 1.4) { dl(-9.65, H - 0.22, z); }
   for (let x = -9.0; x < 1.4; x += 1.6) dl(x, H, -0.75, 0.05); for (let z = 0.8; z < 12.4; z += 1.6) dl(0.75, H, z, 0.05);
   const reveal0 = W => { const a0 = NY.entry[0], a1 = NY.entry[1]; for (const a of [a0 - 0.03, a1 + 0.03]) SB.add(boxG(0.03, 2.66, 0.05), M.nyBrzA, kitWM(W, a, 1.33, 0.025)); SB.add(boxG(a1 - a0 + 0.09, 0.03, 0.05), M.nyBrzA, kitWM(W, (a0 + a1) / 2, 2.645, 0.025)); };

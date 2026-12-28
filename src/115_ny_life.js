@@ -33,7 +33,7 @@ function nyEnvPost(el, sd, dt) {
   const zen = physSkyJS([0, 1, 0], s, turb), ring = [0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * TAU, e = 0.42; return physSkyJS([Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)], s, turb); });
   const avg = [0, 1, 2].map(c => (zen[c] * 2 + ring.reduce((t, r) => t + r[c], 0)) / 8), night = sstep(-4, -14, el);
   // Manhattan never goes dark: the city's glow lifts the night's ambient, warm from below
-  hemi.color.setRGB(avg[0] * 0.85 + 0.014 * night, avg[1] * 0.85 + 0.012 * night, avg[2] * 0.85 + 0.018 * night);
+  hemi.color.setRGB(avg[0] * 0.85 + 0.0145 * night, avg[1] * 0.85 + 0.0132 * night, avg[2] * 0.85 + 0.016 * night);
   hemi.groundColor.setRGB(avg[0] * 0.6 + T[0] * 0.22 * up + 0.03 * night, avg[1] * 0.5 + T[1] * 0.16 * up + 0.022 * night, avg[2] * 0.42 + T[2] * 0.12 * up + 0.016 * night);
   const LK = NY.look = nyLookAt(el), U = SHU; { const tw = sstep(-1.5, -6, el) * (1 - 0.35 * sstep(-9, -15, el)), hl = (hemi.color.r + hemi.color.g + hemi.color.b) / 3; hemi.color.lerp(new THREE.Color(hl, hl, hl), 0.3 * tw); hemi.intensity = LK.am * (1 + 2.4 * tw); }
   U.uAmbCol.value.setRGB(hemi.color.r * 0.9 * hemi.intensity, hemi.color.g * 0.9 * hemi.intensity, hemi.color.b * 0.9 * hemi.intensity);
@@ -62,9 +62,9 @@ function nyEnvPost(el, sd, dt) {
   { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(212 + (h - 21) * 11, clamp(34 - (h - 21) * 8, 3, 40)); U.uMoonDir.value.copy(md); if (el < -2.5) { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.62, 0.7, 1.0); sunLight.intensity = 0.1 * night; } }
   // the suite's lights follow the engine's groups (x ceiling rings and coves, y lamps and candles, z the terrace (dusk), w bedside)
   const L = U.uLightOn.value, M = MATS, fl = 0.85 + 0.15 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0), td = ENV.tdn || 0, dark = clamp(1 - sstep(-3, 7, el), 0, 1);
-  if (M.nyLED) M.nyLED.emissiveIntensity = 0.06 + 0.55 * L.x; if (M.nyLEDb) M.nyLEDb.emissiveIntensity = 0.25 + 0.75 * L.y; if (M.nyBulb) M.nyBulb.emissiveIntensity = 0.15 + 2.2 * Math.max(L.x, L.y * 0.8, L.w * 0.8); if (M.nyShade) M.nyShade.emissiveIntensity = 0.04 + 0.9 * Math.max(L.y, L.w);
+  if (M.nyLED) M.nyLED.emissiveIntensity = 0.06 + 0.55 * L.x; if (M.nyLEDb) M.nyLEDb.emissiveIntensity = 0.1 + 0.22 * L.y; if (M.nyBulb) M.nyBulb.emissiveIntensity = 0.15 + 2.2 * Math.max(L.x, L.y * 0.8, L.w * 0.8); if (M.nyShade) M.nyShade.emissiveIntensity = 0.04 + 0.24 * Math.max(L.y, L.w);
   const cand = Math.max(sstep(0.05, 0.3, L.y), td, dark * 0.6); if (M.nyFlame) M.nyFlame.emissiveIntensity = 3.0 * fl * cand; if (M.nyWax) M.nyWax.emissiveIntensity = 0.06 + 0.3 * cand; if (M.nyLantG) M.nyLantG.emissiveIntensity = 0.4 * Math.max(cand, L.z) * fl;
-  if (M.nyGlassF) M.nyGlassF.emissiveIntensity = 0.05 + 0.8 * L.x; if (M.nyBarGlow) M.nyBarGlow.emissiveIntensity = 0.25 + 0.9 * Math.max(L.x, L.y); if (M.nyDownL) M.nyDownL.emissiveIntensity = 2.2 * L.z;
+  if (M.nyGlassF) M.nyGlassF.emissiveIntensity = 0.05 + 0.8 * L.x; if (M.nyBarGlow) M.nyBarGlow.emissiveIntensity = 0.05 + 0.26 * Math.max(L.x, L.y); if (M.nyEmber) M.nyEmber.emissiveIntensity = lerp(0.9, 0.5, dark) * fl; if (M.nyBead) M.nyBead.emissiveIntensity = 0.03 + 0.05 * fl; if (M.nyDownL) M.nyDownL.emissiveIntensity = 2.2 * L.z;
   if (M.nyTv) M.nyTv.emissiveIntensity = NY.tvOn ? 0.9 : 0.16;   // never a black box: the welcome screen glows faintly on standby
   if (M.nyVoile) M.nyVoile.emissiveIntensity = 0.16 * sstep(-4, 6, el);
   if (NY.dayL) { const k = sstep(-5, 8, el) * (1 - 0.45 * NY.lowSun); NY.dayL.intensity = 0.85 * k; }
@@ -79,12 +79,16 @@ function nyEnvPost(el, sd, dt) {
   nycTick(el, sd, dt, snap);
 }
 // ---------- after loading: the day fills, the fires, the hit boxes ----------
-function nyGasFlames(list, light) { const F = { ms: [], U: { value: 1 } };
-  for (const [x, y, z, w, h, sd] of list) { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); const m = new THREE.ShaderMaterial({ uniforms: { uT: SHU.uTime, uSeed: { value: sd }, uI: F.U }, vertexShader: KIT_VS, fragmentShader: KIT_FLAME_FS, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
-    const ms = new THREE.Mesh(g, m); ms.position.set(x, y, z); ms.renderOrder = 6; scene.add(ms); F.ms.push(ms); }
+// v116: one mesh for a whole fire (27 flames were 27 draw calls); each flame turns to the eye about its own foot, in the vertex shader
+function nyGasFlames(list, light) { const F = { U: { value: 1 } }, P = [], A = [], Q = [], I = [], bb = new THREE.Box3();
+  list.forEach(([x, y, z, w, h, sd], i) => { for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { P.push((u - 0.5) * w, v * h, 0); A.push(x, y, z, sd); Q.push(u, v); } I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); bb.expandByPoint(new THREE.Vector3(x, y, z)); });
+  { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(A, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Q, 2)); g.setIndex(I); g.boundingSphere = bb.expandByScalar(0.6).getBoundingSphere(new THREE.Sphere());
+    const m = new THREE.ShaderMaterial({ uniforms: { uT: SHU.uTime, uI: F.U }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fragmentShader: KIT_FLAME_FS.replace('uniform float uSeed;', 'varying float uSeed;'),
+      vertexShader: 'attribute vec4 aF; varying vec2 vUv; varying float uSeed; void main(){ vUv = uv; uSeed = aF.w; vec2 d = normalize(cameraPosition.xz - aF.xz + vec2(1e-4)); vec3 p = aF.xyz + vec3(d.y, 0.0, -d.x) * position.x + vec3(0.0, position.y, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }' });
+    const ms = new THREE.Mesh(g, m); ms.name = 'nyFlames'; ms.renderOrder = 6; scene.add(ms); }
   F.L = light ? new THREE.PointLight(0xff9a50, 0, light.range, 2) : { intensity: 0, position: new THREE.Vector3() }; if (light) { F.L.position.set(...light.pos); scene.add(F.L); } F.base = light ? light.intensity : 0; F.flare = 0;
   F.update = dt => { const t = ENV.time; F.flare = Math.max(0, F.flare - dt * 0.8); const fk = 0.88 + 0.06 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1) + 0.05 * Math.sin(t * 17 + Math.sin(t * 5.3)) + 0.2 * F.flare;
-    F.U.value = 0.8 + 0.2 * fk + 0.3 * F.flare; F.L.intensity = F.base * fk * (0.35 + 0.65 * clamp(1 - sstep(-3, 8, ENV.el), 0, 1)); const cp = camera.position; for (const ms of F.ms) ms.rotation.y = Math.atan2(cp.x - ms.position.x, cp.z - ms.position.z); };
+    F.U.value = 0.8 + 0.2 * fk + 0.3 * F.flare; F.L.intensity = F.base * fk * (0.35 + 0.65 * clamp(1 - sstep(-3, 8, ENV.el), 0, 1)); };
   return F; }
 function nyAfterMerge() {
   SCENV.ok = true; SCENV.key = '';
@@ -92,7 +96,7 @@ function nyAfterMerge() {
   NY.dayL = new THREE.PointLight(0xf2f2f4, 0, 12, 1.4); NY.dayL.position.set(-3.2, 2.4, 4.6); scene.add(NY.dayL);
   // the long gas fire in the wall, behind its glass; the fire bowl's flames over its beads
   { const [x, y, z] = NY.fireAt, [z0, z1] = NY.fireZ, L = []; for (let zz = z0 + 0.12; zz < z1 - 0.08; zz += 0.17) L.push([x, y, zz + (Math.random() - 0.5) * 0.04, 0.2, 0.22 + Math.random() * 0.14, Math.random()]);
-    NY.fire = nyGasFlames(L, { pos: [x + 0.6, y + 0.4, (z0 + z1) / 2], range: 6, intensity: 0.9 }); }
+    NY.fire = nyGasFlames(L, null); }
   { const [x, y, z] = NY.bowlAt, L = []; for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, r = 0.08 + (k % 3) * 0.1; L.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r, 0.22, 0.3 + Math.random() * 0.2, Math.random()]); }
     NY.bowl = nyGasFlames(L, null); }   // v84: the bowl's glow comes from its flames, not a light of its own
   hitBox('The fireplace', NY.fireAt[0] + 0.1, NY.fireAt[1] + 0.2, (NY.fireZ[0] + NY.fireZ[1]) / 2, 0.4, 0.6, NY.fireZ[1] - NY.fireZ[0], 'nyFire'); hitBox('The fire bowl', NY.bowlAt[0], NY.bowlAt[1], NY.bowlAt[2], 1.2, 0.6, 1.2, 'nyFire');
@@ -115,7 +119,27 @@ function nyNewYear() {
       const P = [[1, 0.1, 0.08], [0.15, 0.3, 1], [1, 0.62, 0.2], [0.6, 0.2, 1], [0.1, 0.9, 0.5], [1, 0.9, 0.8]], b = t < 0 ? 5 : Math.floor(t / 0.8) % 6, k = t < 0 ? 0.5 + 0.5 * (1 - ((t + 20) % 1)) : 0.75 + 0.5 * (1 - ((t / 0.8) % 1)); NY.esbU.c1.value.setRGB(...P[b]); NY.esbU.c2.value.setRGB(...P[(b + (t > 113 ? 2 : 0)) % 6]); NY.esbU.k.value *= 1.15 * k; },
     bells: t => { const [x, z] = nyG(150, 1255); kitBell(NYS.c, NYS.out([x, NY.GY + 80, z], 90), t, 233, 12, 2.4, 0.9); }, horns: t => { for (const d of [0, 1.7, 3.8, 7]) nyFerryHorn(t + d); for (let k = 0; k < 22; k++) nyHonk(t + Math.random() * 14); },
     songT: 8, song: t => { const [x, z] = nyG(615, 860); nyeAuld(NYS.out([x * 0.3, -20, z * 0.3], 60), t, 0.11); } }); }
+// v116: the suite is merged one mesh per material, so each mesh's triangles are put in order of room (foyer, living, bedroom, west and south
+// terrace, bathroom, and the foyer once more after it) and only the stretch that can be seen from where you are is drawn. Same calls, no pops:
+// the tests are the real sightlines through the doors. If something is missing from a new viewpoint, look here first.
+const NY_ZN = 7;
+function nyZoneOf(x, z) { return x < -10.12 && z > 0 ? 5 : z < 0.02 || x > 9 ? 4 : x > 0.02 ? 3 : z < 7.1 ? 1 : x < -7.4 ? 0 : 2; }
+function nyZoneSort(o) { const g = o.geometry, P = g.attributes.position, src = g.index ? g.index.array : null, nt = Math.floor((src ? src.length : P.count) / 3), B = [[], [], [], [], [], []], V = new THREE.Vector3(); o.updateMatrixWorld(true);
+  const id = k => src ? src[k] : k; for (let t = 0; t < nt; t++) { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, y = 0; for (let c = 0; c < 3; c++) { V.fromBufferAttribute(P, id(t * 3 + c)).applyMatrix4(o.matrixWorld); x0 = Math.min(x0, V.x); x1 = Math.max(x1, V.x); z0 = Math.min(z0, V.z); z1 = Math.max(z1, V.z); }
+    const q = nyZoneOf((x0 + x1) / 2, (z0 + z1) / 2); B[[[x0, z0], [x1, z0], [x0, z1], [x1, z1]].every(p => nyZoneOf(p[0], p[1]) === q) ? q : 4].push(t); }   // a wall or a floor that runs through several rooms goes with the south terrace, which every view includes
+  const all = B.concat([B[0]]), S = [0], big = new Uint32Array(all.reduce((s, L) => s + L.length, 0) * 3); let n = 0; for (const L of all) { for (const t of L) { big[n++] = id(t * 3); big[n++] = id(t * 3 + 1); big[n++] = id(t * 3 + 2); } S.push(n); }
+  g.setIndex(new THREE.BufferAttribute(P.count < 65536 ? new Uint16Array(big) : big, 1)); g.userData.nyZ = S; }
+function nyZones(force) { const c = camera.position, x = c.x, z = c.z; let a = 0, b = 6, far = true;   // zones a..b-1
+  if (x < -10.1 && z > 0) { if (z < 7.55) { a = 4; b = 7; } }                                      // the bathroom: itself, the terrace, the foyer through its door
+  else if (z > 0 && x < 0 && z < 7.1) { const t = 0.6 / (7.7 - z); if (-10.1 + (x + 10.1) * t > -7.35) b = 5; far = z < 1.2 || x > -1.2; }   // the living room: the bathroom only where its door can be seen
+  else if (z >= 7.1 && x > -7.4 && x < 0) { a = 1; b = 5; far = x > -1.2; }                        // the bedroom
+  else if (x > 0 && z > 0) b = 5;
+  const key = a * 10 + b; NY.znT = (NY.znT || 0) + 1; if (NY.traffic) NY.traffic.im.visible = far; if (NY.wtM) for (const o of NY.wtM) o.visible = far; for (const o of NY.city) o.geometry.instanceCount = o.geometry.userData.nIn[far ? 1 : 0];   // indoors the terrace hides the streets and the low roofs
+  if (!force && key === NY.znK && NY.znT % 90) return; NY.znK = key;
+  if (!NY.znM || NY.znT % 900 === 1) { NY.znM = []; for (const C of MODELS.clusters || []) if (C.name === 'nybar') C.ctr.set(0, -1e4, 0);   /* the bar's bottles: the lighter model is plenty behind a counter */ scene.traverse(o => { if (o.isMesh && /^static:/.test(o.name) && !Array.isArray(o.material)) NY.znM.push(o); }); }
+  for (const o of NY.znM) { const g = o.geometry; if (!g.userData.nyZ) nyZoneSort(o); const S = g.userData.nyZ; g.setDrawRange(S[a], S[b] - S[a]); } }
 function nyUpdate(dt) {
+  if (NY.landed && !/[?&]bake=0/.test(location.search)) nyZones();   // the bake's exporter needs the meshes as they were built
   if (NY.fire) NY.fire.update(dt); if (NY.bowl) NY.bowl.update(dt); nyTrafficUpdate(dt); nyBoatsUpdate(dt); nyBeaconsUpdate(); nyPlanesUpdate();
   // an ambulance or a fire engine now and then, its siren on the same path when the sound is on
   { const tt = SHU.uTime.value; if (NY.nextE === undefined) NY.nextE = tt + 25 + Math.random() * 40; if (tt > NY.nextE) { NY.emerg = nyEmergency(tt); NY.nextE = tt + 90 + Math.random() * 170; if (NYS.c) nySiren(NYS.c.currentTime + 0.05, NY.emerg); } }
@@ -236,12 +260,12 @@ defineLoc({
     ['Manhattan, 72 floors down', 18, () => { nyOutside(); }]],
   afterMerge: () => nyAfterMerge(), update: dt => nyUpdate(dt), spots: () => nySpots(), tourDwell: 16,
   seats: () => [{ id: 'main', label: 'The terrace sofa', spot: 'ny-terrace' }, { id: 'fire', label: 'The fire bowl', spot: 'ny-fire' }, { id: 'sunset', label: 'The sunset daybed', spot: 'ny-sunset' }, { id: 'sofa', label: 'The sofa', spot: 'ny-sofa' }, { id: 'piano', label: 'The piano', spot: 'ny-piano' }, { id: 'bed', label: 'In bed', spot: 'ny-bed' }, { id: 'bath', label: 'The bath', spot: 'ny-bath' }],
-  start: () => { camera.far = 40000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -4.6; WALK.z = 6.1; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 1; NY.auto = true;
+  start: () => { NY.landed = true; camera.far = 40000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -4.6; WALK.z = 6.1; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 1; NY.auto = true;
     if (!SCENV.QA) { sitAt(nySpots()[1]); ENV.sunset = null; ENV.hour = SUNSET_H - 1.0; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look and tap the floor to walk. Tap the rings, a lamp or the bedside lamps; the fire; the piano to play it; the TV; or the Empire State Building to change its colours.',
   groupNames: { string: 'Ceiling rings', lanterns: 'Lamps and candles', barlamps: 'Bedside lamps' }, sunsetLede: 'Sit on the terrace sofa with champagne as the sun goes down over New Jersey, the Empire State Building turns gold, then lights up, and Manhattan comes on below.', music: 'none', ambience: 'city', quiet: true,
   soundInit: (c, loop) => nySoundInit(c, loop), soundUpdate: t => nySoundUpdate(t), soundTick: t => nySoundTick(t), action: act => nyAction(act),
-  plights: [['nyRingL', 7.6, 0, 0.42, 0xffdcb4, ['nyRingL', 'nyDine']], ['nyBathL', 5.6, 1, 0.8, 0xffe4c8, ['nyBathL', 'nyVanL', 'nyNicheL']], ['nyLampL', 5.0, 1, 0.38, 0xffd6ac, ['nyLampL', 'nyLampF']], ['nyBedL', 5.0, 3, 0.42, 0xffd6ac, ['nyBedL', 'nyBedF']]],   // v84: 4 lights for 9 lamps (headset budget: 6 in all)
+  plights: [['nyRingL', 7.6, 0, 0.42, 0xffdcb4, ['nyRingL', 'nyDine']], ['nyBathL', 5.6, 1, 1.35, 0xffe4c8, ['nyBathL', 'nyVanL', 'nyNicheL']], ['nyLampL', 5.0, 1, 0.8, 0xffd6ac, ['nyLampL', 'nyLampF', 'nyBarL', 'nyPicL', 'nyFoyL', 'nyPianoL']], ['nyBedL', 5.0, 3, 0.65, 0xffd6ac, ['nyBedL', 'nyBedF']], ['nyTerL', 5.5, 2, 1.9, 0xff9a52, ['nyTerL', 'nyTerF', 'nyTerN0', 'nyTerN1', 'nyTerN2']]],   // v84: 4 lights for 9 lamps (headset budget: 6 in all)
   envPost: (el, sd, dt) => nyEnvPost(el, sd, dt), qaKeys: [['living', [-4.6, 6.1]], ['terrace', [2.5, -0.9]], ['bedroom', [-2.0, 9.0]], ['bath', [-12.5, 3.5]], ['west', [2.0, 6.0]]], qaWalk: [-4.6, 6.1],
   rainCover: () => [-16, 0, 0, 12.6, 3.4], planImage: () => nyPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.5, sceneEnvX: -4.2, sceneEnvZ: 3.2, shadowR: 20,
   timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['blue', 'Blue hour'], ['night', 'Night']],
