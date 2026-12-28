@@ -20,10 +20,11 @@ function roCanvasO() {
       g.fillStyle = fc; g.fillRect(x0, 54, w, 72); g.fillStyle = 'rgba(255,255,255,0.08)'; g.fillRect(x0, 54, w, 6); g.fillStyle = '#d9b46a'; g.font = 'bold 44px Georgia, serif'; g.textAlign = 'center'; g.fillText(nm, x0 + w / 2, 106);
       g.fillStyle = '#20211f'; g.fillRect(x0, 140, w, 300); const gr = g.createLinearGradient(0, 150, 0, 430); gr.addColorStop(0, '#4b4d4c'); gr.addColorStop(1, '#232422'); g.fillStyle = gr; g.fillRect(x0 + 10, 150, w - 20, 280);
       g.fillStyle = 'rgba(210,190,150,0.22)'; for (let i = 0; i < 5; i++) g.fillRect(x0 + 30 + r() * (w - 100), 260 + r() * 120, 30 + r() * 60, 10 + r() * 40);
+      if (artHas('shops')) artPane(g, 'shops', ['florist', 'books', 'bakery', 'antiques'][k], x0 + 10, 150, w - 20, 280, 0.6);
       g.fillStyle = '#1a1b1a'; for (let m = 1; m < 4; m++) g.fillRect(x0 + 10 + m * (w - 20) / 4 - 4, 150, 8, 280); g.fillRect(x0 + 10, 210, w - 20, 7);
       const dx = x0 + w - 130; g.fillStyle = fc; g.fillRect(dx, 160, 100, 290); g.fillStyle = 'rgba(30,30,30,0.8)'; g.fillRect(dx + 14, 176, 72, 150); g.fillStyle = '#c8a860'; g.fillRect(dx + 80, 330, 6, 26);
       g.fillStyle = '#8c8578'; g.fillRect(x0, 440, w, 72);
-      const lg = g2.createLinearGradient(0, 150, 0, 430); lg.addColorStop(0, '#ffd59a'); lg.addColorStop(1, '#e8a556'); g2.fillStyle = lg; g2.globalAlpha = 0.65 + r() * 0.35; g2.fillRect(x0 + 10, 150, w - 130, 280); g2.fillRect(dx + 14, 176, 72, 150); g2.globalAlpha = 1;
+      const lg = g2.createLinearGradient(0, 150, 0, 430); lg.addColorStop(0, '#ffd59a'); lg.addColorStop(1, '#e8a556'); g2.fillStyle = lg; g2.globalAlpha = 0.65 + r() * 0.35; g2.fillRect(x0 + 10, 150, w - 130, 280); g2.fillRect(dx + 14, 176, 72, 150); g2.globalAlpha = 1; if (artHas('shops')) { artPane(g2, 'shops', ['florist', 'books', 'bakery', 'antiques'][k], x0 + 10, 150, w - 20, 280, 1.5); g2.fillStyle = '#000'; g2.fillRect(dx, 160, 14, 270); g2.fillRect(dx + 86, 160, 14, 270); g2.fillRect(dx, 326, 100, 110); }
       g2.fillStyle = '#000'; for (let m = 1; m < 4; m++) g2.fillRect(x0 + 10 + m * (w - 20) / 4 - 4, 150, 8, 280); g2.fillRect(x0 + 10, 210, w - 20, 7); g2.fillStyle = 'rgba(255,214,150,0.35)'; g2.fillRect(x0, 54, w, 72);
       g.fillStyle = '#cfc7b6'; g.fillRect(k * uw, 0, 30, Hh); g.fillRect((k + 1) * uw - 30, 0, 30, Hh); }
     TEX.roShop = rep(canvasTex(c)); TEX.roShopG = rep(canvasTex(c2)); }

@@ -37,6 +37,7 @@ function lsShopTex(seed) {
     g.fillStyle = '#2a2724'; g.fillRect(x0 - 8, 50, w + 16, 330);
     const gr = g.createLinearGradient(0, 120, 0, 380); gr.addColorStop(0, '#6b6a62'); gr.addColorStop(1, '#25231f'); g.fillStyle = gr; g.fillRect(x0, 130, w, 250);
     g.fillStyle = 'rgba(240,215,160,0.28)'; g.fillRect(x0 + 10, 190, w - 20, 120);
+    if (artHas('shops')) artPane(g, 'shops', (seed % 2 ? ['deli', 'tailor'] : ['bakery', 'antiques'])[b], x0, 130, w, 250, 1.0);
     g.fillStyle = ac; g.fillRect(x0 - 8, 60, w + 16, 72); g.fillStyle = 'rgba(0,0,0,0.25)'; for (let k = 0; k < w + 16; k += 16) g.fillRect(x0 - 8 + k, 60, 8, 72);
     g.fillStyle = '#e8e2d4'; g.fillRect(x0 + 80, 150, 110, 18); }
   const t = canvasTex(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
@@ -45,7 +46,7 @@ function lsLitTex() {
   const big = kitCv(1024, 1024), G = big[1], r = lsRng(31); G.fillStyle = '#000'; G.fillRect(0, 0, 1024, 1024);
   for (let s = 0; s < 4; s++) for (let b = 0; b < 4; b++) { if (r() > 0.42) continue; const x0 = b * 256 + 76, top = s * 256 + 68, warm = r() < 0.8, bot = s * 256 + 248;
     const gr = G.createLinearGradient(x0, top, x0, bot); gr.addColorStop(0, warm ? '#ffd79a' : '#cfe0ff'); gr.addColorStop(1, warm ? '#e39a4e' : '#8fa6d6');
-    G.globalAlpha = 0.5 + r() * 0.5; G.fillStyle = gr; G.fillRect(x0, top, 104, bot - top); G.globalAlpha = 1; G.fillStyle = '#000'; G.fillRect(x0 + 49, top, 6, bot - top); G.fillRect(x0, top + 50, 104, 5); G.fillRect(x0 - 16, bot - 70, 136, 3); for (let q = 0; q <= 13; q++) G.fillRect(x0 - 16 + q * 136 / 13, bot - 70, 2, 70); }
+    G.globalAlpha = 0.5 + r() * 0.5; G.fillStyle = gr; G.fillRect(x0, top, 104, bot - top); if (warm && artHas('rooms')) { G.globalAlpha = 0.86; artPane(G, 'rooms', Object.keys(ART.data.rooms.r)[(s * 4 + b * 7) % 6], x0, top, 104, bot - top, 1.8); } G.globalAlpha = 1; G.fillStyle = '#000'; G.fillRect(x0 + 49, top, 6, bot - top); G.fillRect(x0, top + 50, 104, 5); G.fillRect(x0 - 16, bot - 70, 136, 3); for (let q = 0; q <= 13; q++) G.fillRect(x0 - 16 + q * 136 / 13, bot - 70, 2, 70); }
   const t = canvasTex(big[0]); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
 }
 // a plane facing +z (towards the flat) or -z, textured by world metres so storeys line up across blocks

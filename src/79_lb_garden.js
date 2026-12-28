@@ -160,7 +160,8 @@ function lbTrees() {
     if (!far) { x = s * rnd(19, 110); z = rnd(-2, -110); } else { x = s * rnd(90, 760); const zn = lbShoreN(x); z = zn + rnd(6, 120); }
     if (z < lbShoreN(x) + 5 || z > 8) continue; if (Math.abs(x) < 18 && z > -60) continue; if (!free(x, z, far ? 9 : 3.2)) continue;
     big.push([x, lbH(x, z) - 0.3, z, far ? rnd(14, 24) : rnd(11, 20), rnd(0.85, 1.2), rnd(0.66, 0.8)]); }
-  LBG.big = lbCardMesh(big, PH_IMG.lb_bigTree, 'big', 0.4);
+  if (artHas('trees')) { const K = ['oak', 'linden', 'chestnut', 'plane', 'oak', 'birch'], T = [[1.02, 0.95, 0.66], [1.16, 0.92, 0.5], [0.95, 1, 0.8], [1.24, 0.82, 0.42]]; LBG.big = artCards('trees', big.map((q, i) => { const r = mulberry32(i * 17 + 3), n = K[Math.floor(r() * 6)]; return { n: i < 6 ? ['oak', 'chestnut', 'linden', 'oak', 'plane', 'linden'][i] : n, x: q[0], y: q[1], z: q[2], h: q[3], w: q[4], flip: r() < 0.5, c: q[5] * 0.92, t: T[Math.floor(r() * 4)] }; }), { eye: [0, -10] }); }   // Ollie's trees, turning in October
+  else LBG.big = lbCardMesh(big, PH_IMG.lb_bigTree, 'big', 0.4);
   const wil = [[-27, lbH(-27, lbShoreN(-27) + 3) - 0.2, lbShoreN(-27) + 3, 13], [33, lbH(33, lbShoreN(33) + 4) - 0.2, lbShoreN(33) + 4, 12], [-61, lbH(-61, lbShoreN(-61) + 4), lbShoreN(-61) + 4, 14]];
   LBG.wil = lbCardMesh(wil, PH_IMG.lb_willow, 'wil', 0.4);
   // reeds along the near shore (fixed cards facing the house), boughs of the near trees hanging into the top of the windows

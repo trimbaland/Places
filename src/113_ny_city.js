@@ -50,6 +50,9 @@ vec3 nySkyR(vec3 R) { float e = clamp(R.y, -0.3, 1.0), s = pow(max(dot(normalize
   return mix(hz, uSkyZ, smoothstep(0.0, 0.55, e)) * mix(1.0, 0.45, step(e, 0.0)); }
 `;
 const NY_FAC_AM = `{ vec3 rc = pow(texture2D(tRoof, vWPos.xz / 24.0 + vSeed).rgb, vec3(2.2)); diffuseColor.rgb = mix(diffuseColor.rgb, rc * (0.8 + 0.35 * vSeed), vTop); }`;
+// Ollie's roofs sheet (3 x 2): each building takes one of the six by its seed; the gradients are the unwrapped ones, so the tile's edges don't sparkle
+const NY_FAC_AM2 = `{ vec2 q = vWPos.xz / 17.0 + vSeed * 7.0, f = fract(q); float ci = floor(fract(vSeed * 13.7) * 5.999); vec2 cz = vec2(1.0 / 3.0, 0.5), o = vec2(mod(ci, 3.0), floor(ci / 3.0));
+  vec3 rc = textureGrad(tRoof, (o + 0.02 + f * 0.96) * cz, dFdx(q) * cz, dFdy(q) * cz).rgb; rc = pow(rc, vec3(2.2)); diffuseColor.rgb = mix(diffuseColor.rgb, rc * (0.55 + 0.3 * vSeed), vTop); }`;
 const NY_FAC_AE = `{ vec2 cell = vUv * uBays, ci = floor(cell), f = fract(cell), w = fwidth(cell) * uSoft;
   float h = nyH1(ci * vec2(1.0, 1.31) + vSeed * 91.7), h2 = nyH1(ci * vec2(1.73, 0.61) + vSeed * 37.3), roof = 1.0 - vTop;
   float mx = nyPulse(f.x, uWinR.x, uWinR.y, w.x), my = nyPulse(f.y, uWinR.z, uWinR.w, w.y), m = mx * my * roof, ax = uWinR.y - uWinR.x, ay = uWinR.w - uWinR.z;
@@ -94,8 +97,8 @@ const NY_FAC_AE = `{ vec2 cell = vUv * uBays, ci = floor(cell), f = fract(cell),
 // one façade material (inst: for an InstancedMesh; flood: a floodlit crown, its colour in uFlood)
 function nyFacMat(name, k, o) { o = o || {}; const F = NY_FAC[k], T = TEX[F.t], U = NY.cityU;
   const p = { tile: 1, roughness: F.g > 0.5 ? 0.22 : 0.86, metalness: 0, envMapIntensity: 0, cast: false, receive: !!o.receive }; if (T) p.map = T.map; else p.color = F.fb; if (o.color !== undefined) p.color = o.color;
-  const m = stdMat(name, p, { noWet: true, key: 'nyfac' + name, vertPars: NY_FAC_VP, vertMain: NY_FAC_VM, fragPars: NY_FAC_FP, afterMap: NY_FAC_AM, afterEmissive: NY_FAC_AE, noSpecAA: true,
-    extraUniforms: { tRoof: { value: TEX.nyRoofT ? TEX.nyRoofT.map : null }, uTile: { value: new THREE.Vector2(F.tw * (o.ts || 1), F.th * (o.ts || 1)) }, uBays: { value: new THREE.Vector2(F.b[0], F.b[1]) }, uWinR: { value: new THREE.Vector4(...F.w) },
+  const m = stdMat(name, p, { noWet: true, key: 'nyfac' + name, vertPars: NY_FAC_VP, vertMain: NY_FAC_VM, fragPars: NY_FAC_FP, afterMap: artHas('roofs') ? NY_FAC_AM2 : NY_FAC_AM, afterEmissive: NY_FAC_AE, noSpecAA: true,
+    extraUniforms: { tRoof: { value: artHas('roofs') ? artTex('roofs') : TEX.nyRoofT ? TEX.nyRoofT.map : null }, uTile: { value: new THREE.Vector2(F.tw * (o.ts || 1), F.th * (o.ts || 1)) }, uBays: { value: new THREE.Vector2(F.b[0], F.b[1]) }, uWinR: { value: new THREE.Vector4(...F.w) },
       uGlass: { value: o.glass === undefined ? F.g : o.glass }, uLitF: { value: o.lit === undefined ? F.lit : o.lit }, uCoolF: { value: F.cool }, uNight: U.uNight, uLitK: U.uLitK, uSkyZ: U.uSkyZ, uSoft: SHU.uSoft, uGY: { value: NY.GY },
       uFlood: o.flood || U.uNoFlood, uFloodK: o.floodK || U.uNoFloodK, uClk: U.uClk, uOffice: { value: o.office === undefined ? F.o : o.office } } });
   m.extensions = { derivatives: true }; return m; }

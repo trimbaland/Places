@@ -532,7 +532,8 @@ function geTrees() {
   for (const [x, z] of [[-41.5, -8], [-41.5, -17], [33, -10], [33, -24]]) { const [u, s] = geUS(x, z); tree(u, s, 17, 0); }
   for (let u = GE_ST.U0 + 5; u < GE_ST.U1; u += 12.5) { if (Math.abs(u - 18) < 5) continue; tree(u, 200.8, 12.5, 0.6); }
   for (let k = 0; k < 40; k++) { const u = -260 + R() * 220, s = 100 + R() * 70; if (u > -80 && u < 140) continue; tree(u, s, 12 + R() * 5, 0); }
-  GE.trees = geCardMesh(L, GEI.plane, 'plane', 0.42);
+  if (artHas('trees')) { const K = ['plane', 'linden', 'plane', 'chestnut', 'hornbeam', 'plane']; GE.trees = artCards('trees', L.map((q, i) => { const n = K[Math.floor(mulberry32(i * 13 + 5)() * 6)]; return { n, x: q[0], y: q[1], z: q[2], h: q[3], flip: i % 2 === 1, c: 0.82 }; }), { color: 0xd2d6be, eye: [7, -1], jit: 0.2 }); }   // Ollie's six trees (18_shared_art.js); it was one plane tree
+  else GE.trees = geCardMesh(L, GEI.plane, 'plane', 0.42);
 }
 // ---------- the bands: Ollie's rooftop panoramas on the horizon (copied from the riad's grBand) ----------
 const GE_BAND_FS = `uniform sampler2D tMap; uniform float uSoft; uniform float uFeather; uniform vec3 uK; uniform vec3 uHazeCol, uHazeSun, uSunDir; uniform float uHz; uniform float uLights; uniform float uFlip; varying vec2 vUv; varying vec3 vW;

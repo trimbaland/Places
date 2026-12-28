@@ -134,7 +134,7 @@ function vnPalazzo(B, P) {
       else { const hp = vnHead(o.u, o.hw, o.ys, o.head, o.hh, nH), out = hp.concat([[r, Math.max(fy1, top + 0.02)], [l, Math.max(fy1, top + 0.02)]]), g = vnExtr(out, [], D, 0); g.translate(0, 0, -D); add(g, wallM); }
       // the glass (or the dark of the water gate) set back in the opening
       { const pts = [[l, o.y0]].concat(o.head === 'flat' ? [[l, o.ys], [r, o.ys]] : vnHead(o.u, o.hw, o.ys, o.head, o.hh, nH), [[r, o.y0]]), g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(V2)), 2);
-        const lit = o.kind !== 'gate' && R() < (P.lit === undefined ? 0.32 : P.lit); g.translate(0, 0, o.kind === 'gate' ? -D + 0.02 : -D + 0.06); B.add(g, o.kind === 'gate' ? Ms.vnDark : lit ? Ms.vnWinL : Ms.vnWinD, M); }
+        const lit = o.kind !== 'gate' && R() < (P.lit === undefined ? 0.32 : P.lit); g.translate(0, 0, o.kind === 'gate' ? -D + 0.02 : -D + 0.06); if (lit && lod < 2) (VN.artW = VN.artW || []).push([M, o.u, o.y0, o.ys, o.hw, -D + 0.09]); B.add(g, o.kind === 'gate' ? Ms.vnDark : lit ? Ms.vnWinL : Ms.vnWinD, M); }
       // trims
       if (o.kind === 'win' && lod < 2 && !o.bal && !o.smallBal) bx(l - 0.13, r + 0.13, o.y0 - 0.1, o.y0, 0, 0.12, stone);
       if (lod < 2 && o.kind !== 'gate') { const t = o.kind === 'light' ? 0.05 : 0.1;

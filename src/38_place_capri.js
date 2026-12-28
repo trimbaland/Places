@@ -360,7 +360,7 @@ function buildCpPlants() {
   // rosemary in a long planter along the villa wall, jasmine on a trellis by the doorway
   cpB(0.45, 0.42, 1.8, MATS.cpTerraPot, -6.85, 0.21, -0.6); colRect(-6.85, -0.6, 0.25, 0.9, 0, 'pot');
   for (const dz of [-0.55, 0, 0.55]) kitShrub(SB, -6.85, 0.42, -0.6 + dz, { kind: 'rosemary', h: 0.5, r: 0.24 });   // v67: 3-D (were cards)
-  for (let i = 0; i < 70; i++) { const zz = rnd(2.65, 3.6), yy = rnd(0.3, 2.9); cpCard(C, -7.12 + rnd(0, 0.12), yy, zz, rnd(0.3, 0.45), rnd(0.3, 0.45), 5, rnd(-0.4, 0.4), PI / 2 + rnd(-0.5, 0.5), rnd(-0.6, 0.6)); }
+  for (let i = 0; i < 70; i++) { const zz = rnd(2.65, 3.6), yy = rnd(0.3, 2.9); cpCard(artHas('climbers') ? cpCards() : C, -7.12 + rnd(0, 0.12), yy, zz, rnd(0.3, 0.45), rnd(0.3, 0.45), 5, rnd(-0.4, 0.4), PI / 2 + rnd(-0.5, 0.5), rnd(-0.6, 0.6)); }
   cpPot(-6.9, 3.15, 0.2, 0.32);
   // geraniums by the parapet corner
   for (const [x, z] of [[7.22, -6.0], [7.25, -3.3], [7.22, -2.75]]) { cpPot(x, z, 0.2, 0.3); kitShrub(SB, x, 0.28, z, { kind: 'geranium', h: 0.22, r: 0.2, fl: 6 }); }   // v67: 3-D geraniums (were cards)

@@ -111,7 +111,7 @@ function mdLampPost(B, x, z, h, y) {   // cast iron, standing on a stone plinth 
   halo(x, ty + 0.3, z, 0.9, [1, 0.8, 0.45], 2);
   colCirc(x, z, 0.22, 'lamp');
 }
-function mdPerson(B, x, z, h, y, c) {   // a figure standing on y: trousers, coat, head
+function mdPerson(B, x, z, h, y, c) { if (artHas('people')) return;   // a figure standing on y: trousers, coat, head
   const m = c || MATS.mdPerson;
   B.add(latheG([[0, 0], [0.09, 0], [0.1, 0.8 * h], [0.17, 0.82 * h], [0.17, 1.4 * h], [0.08, 1.5 * h], [0.05, 1.56 * h], [0, 1.56 * h]], 10), m, mtx(x, y, z));
   B.add(new THREE.SphereGeometry(0.11 * h, 10, 8), MATS.mdCream, mtx(x, y + 1.66 * h, z));
@@ -164,6 +164,7 @@ function mdTree(B, x, z, s, seed, cyp, y) {
     B.add(mdBlob(1.0 * s, seed, 3.4), MATS.mdLeaf3, mtx(x, y + 0.7 * s + 3.0 * s, z));
     return;
   }
+  if (artHas('trees')) { (MD.artT = MD.artT || []).push({ n: ['plane', 'linden', 'plane', 'chestnut'][Math.floor(R() * 4)], x, y: y - 0.05, z, h: (8.4 + 1.6 * R()) * s, flip: R() < 0.5, c: 0.86 }); colCirc(x, z, 0.3 * s, 'tree'); return; }   // Ollie's trees (18_shared_art.js)
   const th = (3.2 + R()) * s;
   B.add(latheG([[0, 0], [0.26 * s, 0], [0.2 * s, 0.6 * s], [0.14 * s, th], [0, th]], 8), MATS.mdBark, mtx(x, y, z));         // trunk, from the ground
   for (let i = 0; i < 5; i++) {
@@ -227,7 +228,8 @@ function mdBench(B, x, z, ry, y) {
 }
 function mdPlaza(B) {
   const y = MD.ST, { X0, X1, Z0, Z1, cx, fz } = MDP;
-  const gm = stdMat('mdPlazaG', { map: mdPlazaTex(), color: 0xffffff, roughness: 0.97, metalness: 0, envMapIntensity: 0 }, { noWet: true, key: 'mdplain' });
+  const gm = stdMat('mdPlazaG', { map: mdPlazaTex(), color: 0xffffff, roughness: 0.97, metalness: 0, envMapIntensity: 0 }, artHas('ground') ? { noWet: true, key: 'mdplaza', afterEmissive: 'totalEmissiveRadiance += diffuseColor.rgb * vec3(0.16, 0.10, 0.05) * uArtN;', extraUniforms: { uArtN: ART.u.uArtN, tGl: { value: artTile('ground', 'lawn') }, tGg: { value: artTile('ground', 'gravel') } }, fragPars: 'uniform float uArtN; uniform sampler2D tGl, tGg;\n',
+    mapFrag: '#include <map_fragment>\n{ float gr = smoothstep(-0.01, 0.03, diffuseColor.g - diffuseColor.r); vec3 l = pow(texture2D(tGl, vWPos.xz / 3.1).rgb, vec3(2.2)) * pow(texture2D(tGl, vWPos.zx / 11.7 + 0.3).rgb, vec3(2.2)) * vec3(55.0, 26.0, 240.0), g = pow(texture2D(tGg, vWPos.xz / 2.3).rgb, vec3(2.2)) * vec3(1.9, 2.1, 2.7); diffuseColor.rgb *= mix(g, clamp(l * 1.25, 0.4, 2.6), gr); }' } : { noWet: true, key: 'mdplain' });
   const g = new THREE.PlaneGeometry(X1 - X0, Z1 - Z0); g.rotateX(-Math.PI / 2);
   B.add(g, gm, mtx((X0 + X1) / 2, y + 0.03, (Z0 + Z1) / 2));
   mdFountain(B, cx, fz, y + 0.03);
@@ -283,7 +285,7 @@ function mdRows(B) {
   // the plaza's two near sides, kept low so the palace shows over them
   row(-34, -128, -114, 12, 31, 7, 9); row(-34, 108, 160, 12, 32, 7, 9);
   row(-30, 162, 190, 12, 33, 8, 14); row(-30, -156, -128, 12, 34, 8, 14);
-  for (const sx of [-1, 1]) for (let z = -170; z < -40; z += 24) { const Q = mdRand(60 + z + sx * 7); mdBlock(B, sx < 0 ? -150 : 162, z + Q() * 4, 18, 20, MD.ST + 12 + Q() * 8, faces[Math.floor(Q() * faces.length)], 60 + z + sx, true); }   // the plaza's flanks (the ground showed bare)
+  if (!artHas('fronts')) for (const sx of [-1, 1]) for (let z = -170; z < -40; z += 24) { const Q = mdRand(60 + z + sx * 7); mdBlock(B, sx < 0 ? -150 : 162, z + Q() * 4, 18, 20, MD.ST + 12 + Q() * 8, faces[Math.floor(Q() * faces.length)], 60 + z + sx, true); }   // the plaza's flanks (the ground showed bare)
   // the avenue's far side, behind the pavement: low and long, with the plaza's trees in front
   // behind us (+z): a deep roofscape, all solid blocks to the street
   for (let gz = 20; gz < 240; gz += 22) for (let gx = -200; gx < 200; gx += 24) {

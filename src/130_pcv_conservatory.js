@@ -529,10 +529,11 @@ function pcvOutside(){
    const edge=orig[i+3]<245||[-4,4,-w*4,w*4].some(d=>orig[i+d+3]<155);if(edge){p[i+3]=Math.min(p[i+3],100);p[i]=Math.min(p[i],85);p[i+1]=Math.min(p[i+1],100);p[i+2]=Math.min(p[i+2],62);}}
   g.putImageData(data,0,0);return cv;}
  const treeMaps={};
+ const artT=artHas('trees')?(PCV.artT=[]):null,artK={plane:['linden','plane','chestnut'],bigTree:['oak','chestnut','plane','linden','birch']};
  for(const [k,n,rad] of [['plane',12,18],['bigTree',18,34],['willow',8,25],['cypress',18,50],['bigTree',34,78],['plane',30,60],['willow',24,32],['plane',30,45],['willow',20,13]]){
   const {im}=PCV.photo[k],g=new THREE.PlaneGeometry(1,1);g.translate(0,.5,0);
   const m=new THREE.MeshStandardMaterial({map:treeMaps[k]||(treeMaps[k]=alphaMipTex(cleanTree(im),.38)),alphaTest:.44,side:THREE.DoubleSide,roughness:1,envMapIntensity:0,color:0x829477});m.name='pcvGarden'+k;m.alphaToCoverage=true;const obj=new THREE.InstancedMesh(g,m,n);obj.frustumCulled=false;
-  for(let i=0;i<n;i++){const a=i*TAU/n+pcvRange(.07,.22),d=rad===13?pcvRange(13,16):rad+pcvRange(-2,4);let x=Math.cos(a)*d,z=Math.sin(a)*d;if(rad===13&&Math.abs(x)<3)x=(x<0?-1:1)*3.3;const h=rad===13?pcvRange(1.3,2.2):(k==='willow'&&rad===32||k==='plane'&&rad===45)?pcvRange(3.2,5.5):rad>55?pcvRange(8,15):pcvRange(7,12);obj.setMatrixAt(i,mtx(x,-.29,z,0,Math.atan2(-x,-z),0,h*im.width/im.height*((rad===32||rad===45||rad===13)?1.9:1),h,1));}obj.instanceMatrix.needsUpdate=true;scene.add(obj);PCV.cards.push(m);
+  for(let i=0;i<n;i++){const a=i*TAU/n+pcvRange(.07,.22),d=rad===13?pcvRange(13,16):rad+pcvRange(-2,4);let x=Math.cos(a)*d,z=Math.sin(a)*d;if(rad===13&&Math.abs(x)<3)x=(x<0?-1:1)*3.3;const h=rad===13?pcvRange(1.3,2.2):(k==='willow'&&rad===32||k==='plane'&&rad===45)?pcvRange(3.2,5.5):rad>55?pcvRange(8,15):pcvRange(7,12);if(artT&&artK[k]){const q=artK[k];artT.push({n:rad===45?'hornbeam':q[(i*7+rad)%q.length],x,y:-.32,z,h:h*(rad===45?1.15:1),flip:i%2===1,c:.92});}obj.setMatrixAt(i,mtx(x,-.29,z,0,Math.atan2(-x,-z),0,h*im.width/im.height*((rad===32||rad===45||rad===13)?1.9:1),h,1));}obj.instanceMatrix.needsUpdate=true;if(!(artT&&artK[k]))scene.add(obj);PCV.cards.push(m);
  }
  for(const side of [-1,1]){const z=side*28;pcvBox('house',0,2.35,z,12,5.2,5);pcvBox('stone',0,4.92,z,12.24,.24,5.18);
   for(const r of [-1,1])pcvBox('roof',0,5.49,z+r*1.40,12.55,.18,3.1,r*.32);
