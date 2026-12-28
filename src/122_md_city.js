@@ -1,10 +1,10 @@
 // ===================== 122 MADRID: the city in the frame (rebuilt from scratch, v90) =====================
-// Terrace y = 0, -Z looks WSW. Street level is MD.ST (-11). Rules: every building is ONE solid box from the street to its cornice (nothing is
+// Terrace y = 0, -Z looks WSW. Street level is MD.ST (-15). Rules: every building is ONE solid box from the street to its cornice (nothing is
 // a slab on top of nothing), roofs are closed solids that start exactly where the walls end, the ground paths are painted into one canvas
 // (no stacked boxes), and everything on the ground stands on it.
-const MP = { x0: -78, x1: 50, zf: -112, zb: -134, H: 30 };   // the palace
-const MC = { x: 88, z: -112 };                                 // the cathedral
-const MDP = { X0: -130, X1: 160, Z0: -172, Z1: -18, cx: -14, fz: -62 };   // the plaza's painted ground, its axis and its fountain
+const MP = { x0: -88, x1: 40, zf: -112, zb: -134, H: 30 };   // the palace
+const MC = { x: -138, z: -92, ry: 0.68 };                                 // the cathedral
+const MDP = { X0: -130, X1: 160, Z0: -172, Z1: -18, cx: -24, fz: -62 };   // the plaza's painted ground, its axis and its fountain
 
 function mdRand(seed) {
   let a = seed % 2147483646; if (a < 1) a += 2147483646;
@@ -63,7 +63,7 @@ function mdBlock(B, x, z, w, d, top, mat, seed, far) {
     const bt = top - s * Math.floor((top - (MD.ST + 3.5)) / s);                                                  // base height: the first storey line above 3.5 m
     mdBox(x - 0.06, x + w + 0.06, y0, bt - 0.1, z - 0.06, z + d + 0.06, MATS.mdStone, B);                       // stone base, ending under a storey line
     mdBox(x - 0.12, x + w + 0.12, bt - 0.1, bt + 0.1, z - 0.12, z + d + 0.12, MATS.mdCream, B);                  // stringcourse centred on the line
-    const mans = R() < 0.18;
+    const mans = R() < 0.18 && Math.hypot(x + w / 2, z + d / 2) > 75;   // the roofs you look down on are tile
     if (mans) {
       mdFrustum(B, x + 0.3, x + w - 0.3, z + 0.3, z + d - 0.3, top + 0.5, top + 0.5 + Math.min(3.4, Math.min(w, d) * 0.22), Math.min(w, d) / 2 - 1.6, MATS.mdZinc);          // slate mansard, exactly on the cornice
       for (let i = 0; i < 2; i++) {
@@ -84,19 +84,19 @@ function mdBlock(B, x, z, w, d, top, mat, seed, far) {
 // ---------------------------------------------------------------- our own building and its neighbours (the street frontage)
 function mdOurBuilding(B) {
   const T = MD.TER, y0 = MD.ST - 0.3, fz = T.z0 - 0.65;
-  mdFacade(B, T.x0, T.x1, y0, -0.4, fz, T.z1, MATS.mdClose);                                                   // our façade, ground to the terrace's edge
-  mdBox(T.x0 - 0.12, T.x1 + 0.12, -0.4, 0.0, fz - 0.15, T.z1 + 0.12, MATS.mdStone, B);                           // the cornice under the parapet
-  mdBox(T.x0 - 0.05, T.x1 + 0.05, y0, MD.ST + 3.8, fz - 0.05, T.z1 + 0.05, MATS.mdStone, B);                    // stone base
-  mdBox(T.x0 - 0.1, T.x1 + 0.1, MD.ST + 3.8, MD.ST + 4.0, fz - 0.1, T.z1 + 0.1, MATS.mdCream, B);
+  mdFacade(B, T.x0, T.x1, y0, -0.42, fz, MD.BZ, MATS.mdClose);                                                   // our façade, ground to the terrace's edge
+  mdBox(T.x0 - 0.12, T.x1 + 0.12, -0.42, -0.012, fz - 0.15, MD.BZ + 0.12, MATS.mdStone, B);                           // the cornice under the parapet
+  mdBox(T.x0 - 0.05, T.x1 + 0.05, y0, MD.ST + 3.8, fz - 0.05, MD.BZ + 0.05, MATS.mdStone, B);                    // stone base
+  mdBox(T.x0 - 0.1, T.x1 + 0.1, MD.ST + 3.8, MD.ST + 4.0, fz - 0.1, MD.BZ + 0.1, MATS.mdCream, B);
   // the entrance: a dark door in a stone surround on the base
   mdBox(-1.2, 1.2, MD.ST, MD.ST + 3.0, fz - 0.14, fz - 0.05, MATS.mdStone, B);
   mdBox(-0.95, 0.95, MD.ST, MD.ST + 2.7, fz - 0.17, fz - 0.14, MATS.mdDoor, B);
   mdBox(-1.4, 1.4, MD.ST, MD.ST + 0.2, fz - 0.6, fz - 0.05, MATS.mdStone, B);                                    // the step on the pavement
   // neighbours, flush with our front, their roofs below the terrace
-  mdBlock(B, T.x0 - 15, fz, 15, 14, -1.6, MATS.mdOchre, 3, false);
-  mdBlock(B, T.x1, fz, 13, 14, -2.4, MATS.mdStucco, 4, false);
-  mdBlock(B, T.x0 - 31, fz, 16, 14, 1.4, MATS.mdLime, 5, false);
-  mdBlock(B, T.x1 + 13, fz, 17, 14, 3.2, MATS.mdBrick, 6, false);
+  mdBlock(B, T.x0 - 15.3, fz + 1.5, 15, 14, -3.4, MATS.mdOchre, 3, false);
+  mdBlock(B, T.x1 + 0.3, fz + 1.5, 13, 14, -3.2, MATS.mdStucco, 4, false);
+  mdBlock(B, T.x0 - 31, fz, 16, 14, -1.0, MATS.mdLime, 5, false);
+  mdBlock(B, T.x1 + 13, fz, 17, 14, -0.6, MATS.mdBrick, 6, false);
 }
 
 // ---------------------------------------------------------------- the avenue
@@ -234,9 +234,9 @@ function mdPlaza(B) {
   B.add(g, gm, mtx((X0 + X1) / 2, y + 0.03, (Z0 + Z1) / 2));
   mdFountain(B, cx, fz, y + 0.03);
   // plane trees in files along the walks, cypresses at the corners
-  for (const gx of [-110, -96, 86, 114]) for (let gz = -30; gz > -96; gz -= 13) mdTree(B, gx, gz, 1.0 + 0.1 * Math.sin(gx + gz), Math.abs(Math.round(gx * 3 + gz)) + 1, false, y + 0.03);
+  for (const gx of [-74, 62, 86, 114]) for (let gz = -30; gz > -96; gz -= 13) mdTree(B, gx, gz, 1.0 + 0.1 * Math.sin(gx + gz), Math.abs(Math.round(gx * 3 + gz)) + 1, false, y + 0.03);
   for (let i = 0; i < 10; i++) { const zz = -28 - i * 7.5; mdTree(B, cx - 7.5, zz, 1.0, 200 + i, false, y + 0.03); mdTree(B, cx + 7.5, zz, 1.0, 230 + i, false, y + 0.03); }
-  for (const [tx, tz] of [[-90, -104], [-60, -104], [30, -104], [60, -104], [-46, -22], [20, -22], [-80, -22], [64, -22]]) mdTree(B, tx, tz, 1.1, Math.round(tx + tz * 3) & 255, true, y + 0.03);
+  for (const [tx, tz] of [[-70, -104], [22, -104], [52, -104], [66, -104], [-46, -22], [20, -22], [-80, -22], [64, -22]]) mdTree(B, tx, tz, 1.1, Math.round(tx + tz * 3) & 255, true, y + 0.03);
   for (let i = 0; i < 6; i++) { mdLampPost(B, cx - 5.5, -26 - i * 8, 4.5, y + 0.03); mdLampPost(B, cx + 5.5, -26 - i * 8, 4.5, y + 0.03); }
   for (const s of [-1, 1]) for (let i = 0; i < 3; i++) mdBench(B, cx + s * 6.4, -34 - i * 14, s > 0 ? Math.PI / 2 : -Math.PI / 2, y + 0.03);
 }
@@ -255,7 +255,7 @@ function mdCathedral(B) {
   // The photo elevation stays as the face, but the Almudena is now a real building behind it (v90b): the wings, the nave block, two square
   // towers with stepped spires and a round drum and dome, all sized from the photo's own silhouette (read off its alpha), and all starting just
   // BEHIND the card so nothing pokes through it. Seen from the terrace (the oblique left) their sides and the dome's flank show: it has depth.
-  const M = MATS.mdCathP; if (!M) return;
+  const M = MATS.mdCathP; if (!M) return; { const B0 = B, R0 = mtx(MC.x, 0, MC.z, 0, MC.ry, 0).multiply(mtx(-104, 0, 100)); B = { add: (g, m, q, o) => B0.add(g, m, q ? R0.clone().multiply(q) : R0.clone(), o) }; }   // everything below is laid out square, centred on (104, -100), then carried here
   const W = 96, Hc = W * 864 / 1536, x0 = 56, z = -100, ST = MD.ST, yb = ST - 0.033 * Hc;
   mdSheet(B, x0, x0 + W, yb, yb + Hc, z, M);
   const S = mdSideMat(), U = u => x0 + W * u, Yr = r => yb + Hc * (1 - r / 864), zf = z - 0.25;
@@ -283,15 +283,15 @@ function mdRows(B) {
   const R = mdRand(21), faces = [MATS.mdOchre, MATS.mdLime, MATS.mdStucco, MATS.mdBrick, MATS.mdBrick, MATS.mdOchre, MATS.mdClose, MATS.mdDark];
   const row = (z, x0, x1, depth, seed, lo, hi) => { const Q = mdRand(seed); let x = x0; while (x < x1 - 7) { const w = Math.min(9 + Q() * 8, x1 - x); mdBlock(B, x, z, w, depth, MD.ST + lo + Q() * (hi - lo), faces[Math.floor(Q() * faces.length)], seed + Math.floor(x), false); x += w + 0.1; } };
   // the plaza's two near sides, kept low so the palace shows over them
-  row(-34, -128, -114, 12, 31, 7, 9); row(-34, 108, 160, 12, 32, 7, 9);
-  row(-30, 162, 190, 12, 33, 8, 14); row(-30, -156, -128, 12, 34, 8, 14);
+  row(-34, 108, 160, 12, 32, 7, 9);
+  row(-30, 162, 190, 12, 33, 8, 14); row(-30, -156, -112, 12, 34, 8, 13);
   if (!artHas('fronts')) for (const sx of [-1, 1]) for (let z = -170; z < -40; z += 24) { const Q = mdRand(60 + z + sx * 7); mdBlock(B, sx < 0 ? -150 : 162, z + Q() * 4, 18, 20, MD.ST + 12 + Q() * 8, faces[Math.floor(Q() * faces.length)], 60 + z + sx, true); }   // the plaza's flanks (the ground showed bare)
   // the avenue's far side, behind the pavement: low and long, with the plaza's trees in front
   // behind us (+z): a deep roofscape, all solid blocks to the street
   for (let gz = 20; gz < 240; gz += 22) for (let gx = -200; gx < 200; gx += 24) {
     const w = 14 + R() * 6, d = 12 + R() * 5, x = gx + R() * (22 - w), z = gz + R() * (20 - d), r = Math.hypot(x + w / 2, z + d / 2);   // each block stays inside its own cell: neighbours never overlap (a roof used to slice through the next block's windows)
-    if (x + w > -14 && x < 14 && z < 28) continue;       // our own building
-    const top = r < 70 ? MD.ST + 8.2 + R() * 1.6 : r < 130 ? MD.ST + 11 + R() * 3 : MD.ST + 12 + R() * 14;   // near ones stay under the terrace: a roof filling the view hid the street
+    if (x + w > -16 && x < 16 && z < 28) continue;       // our own building
+    const top = r < 70 ? MD.ST + 10.5 + R() * 2.4 : r < 130 ? MD.ST + 13 + R() * 4 : MD.ST + 12 + R() * 14;   // near ones stay under the terrace: a roof filling the view hid the street
     mdBlock(B, x, z, w, d, top, faces[Math.floor(R() * faces.length)], 500 + gz * 3 + gx, r > 70);
   }
   // either side of us and out along the avenue
@@ -299,6 +299,8 @@ function mdRows(B) {
     const x = s * gx - (s < 0 ? 18 : 0), top = MD.ST + 10 + R() * 5 + (gx > 120 ? 6 : 0);
     mdBlock(B, x, -7.8, 18, 14, top, faces[Math.floor(R() * faces.length)], 700 + gx + s * 50, gx > 90);
   }
+  // to the left of the cathedral and to the right of the gardens: the city goes on, so no bare ground shows under the horizon
+  { const Q = mdRand(77); for (const s of [-1, 1]) for (let z = -200; z < 20; z += 27) for (let k = 0; k < 11; k++) { const x = s * (208 + k * 31) + (Q() - 0.5) * 8; mdBlock(B, x - 11, z + Q() * 5, 18 + Q() * 8, 16 + Q() * 6, MD.ST + 8 + Q() * 9 + k * 0.8, faces[Math.floor(Q() * faces.length)], 1500 + z + k * 7 + s, true); } }
   // beyond the palace and the cathedral: a far city of plain boxes
   for (let z = -200; z > -560; z -= 26) for (let x = -440; x < 440; x += 30) {
     const xx = x + (R() - 0.5) * 8, zz = z - R() * 6, w = 18 + R() * 8, d = 16 + R() * 6;
@@ -333,6 +335,7 @@ function mdBands() {
     mat.name = 'mdRoofline'; patchStd(mat, { noWet: true, key: 'mdband' });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2600, 122), mat);
     mesh.position.set(-250, MD.ST + 61, -900); mesh.frustumCulled = false; mesh.renderOrder = -1; scene.add(mesh);
+    for (const s of [-1, 1]) { const q = new THREE.Mesh(new THREE.PlaneGeometry(2600, 122), mat); q.rotation.y = -s * PI / 2; q.position.set(s * 900 + (s < 0 ? -40 : 0), MD.ST + 61, 300); q.frustumCulled = false; q.renderOrder = -1; scene.add(q); }
     MD.bandCity = mat;
   }
   // the Sierra de Guadarrama (v90b): three ranges of ridged noise, lit from the sunset side, snow on the crests in December, hazed towards the horizon.
@@ -347,7 +350,7 @@ function mdBands() {
     const ridged = (x, seed, o) => { let a = 0.55, t = 0, f = 1; for (let k = 0; k < o; k++) { const n = 1 - Math.abs(2 * vnoise(x * f + seed, seed * 0.7) - 1); t += a * n * n; a *= 0.5; f *= 2.1; } return t; };
     // ranges: [foot row, crest amplitude px, scale, seed, haze 0..1]  (far ones first; the nearest is darkest)
     const ranges = [[226, 80, 0.0009, 3.1, 0.55], [226, 98, 0.0013, 9.7, 0.38], [227, 56, 0.0022, 17.3, 0.2]];
-    const sky = [228, 150, 160];                       // the horizon's hue at sunset: what the haze fades into
+    const sky = [206, 186, 172];                       // the horizon's hue at sunset: what the haze fades into
     for (let ri = 0; ri < ranges.length; ri++) {
       const [foot, amp, sc, sd, haze] = ranges[ri];
       const crest = new Float32Array(W);
@@ -364,7 +367,7 @@ function mdBands() {
           let sh = 0.5 + 0.38 * lit + (gul - 0.5) * 0.7 * Math.min(1, depth / 12);
           let r = 70 + sh * 70, gg = 84 + sh * 62, b = 106 + sh * 56;   // blue-grey rock under the snow                                           // violet-blue rock, warm where lit
           r += (strat - 0.5) * 14; gg += (strat - 0.5) * 10;
-          const snowLine = amp * 0.62 - ri * 3, snow = (snowLine - depth) / 9 + (gul - 0.5) * 2.6 + (fbm(px * 0.05, depth * 0.05, 3) - 0.5) * 1.2;
+          const snowLine = amp * 0.10 - ri * 3, snow = (snowLine - depth) / 9 + (gul - 0.5) * 2.6 + (fbm(px * 0.05, depth * 0.05, 3) - 0.5) * 1.2;
           if (snow > 0 && depth < snowLine + 6) { const k = Math.min(1, snow) * 0.95; const sr = 238 + lit * 14, sg = 228 + lit * 10, sb = 226 + lit * 4; r += (sr * (0.8 + sh * 0.3) - r) * k; gg += (sg * (0.8 + sh * 0.3) - gg) * k; b += (sb * (0.82 + sh * 0.25) - b) * k; }
           const hz = haze * 0.6 + Math.max(0, (y - 215)) / 40 * 0.6;                  // thicker haze near the foot
           const hk = Math.min(0.92, hz);
@@ -381,11 +384,24 @@ function mdBands() {
     mat.name = 'mdRidge'; patchStd(mat, { noWet: true, key: 'mdband' });
     tex.repeat.set(1, 160 / 256); tex.offset.set(0, 0);   // only the bottom 160 rows hold mountain: a smaller plane means fewer lit pixels drawn over the sky
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(4800, 375), mat);
-    mesh.position.set(-300, 106.5, -1600); mesh.frustumCulled = false; mesh.renderOrder = -2; scene.add(mesh);
+    mesh.position.set(-300, 102.5, -1600); mesh.frustumCulled = false; mesh.renderOrder = -2; scene.add(mesh);
     MD.bandMat = mat;
   }
 }
 
+// the verbena of San Isidro, set up under the trees across the avenue: striped stalls, a barrel organ, tables, strings of bulbs
+function mdVerbena(B) {
+  const y = MD.ST + 0.05, V = MATS.mdBrick2, C = [[0.55, 0.05, 0.04], [0.62, 0.36, 0.05], [0.05, 0.13, 0.36], [0.55, 0.05, 0.04], [0.07, 0.25, 0.14]], W = [0.72, 0.66, 0.56], bx = (x0, x1, y0, y1, z0, z1, c) => B.add(boxG(x1 - x0, y1 - y0, z1 - z0), V, mtx((x0 + x1) / 2, y + (y0 + y1) / 2, (z0 + z1) / 2), mdC(...c)), glow = MATS.mdBulb;
+  [[-7, -28.5], [0, -30.5], [7.2, -31.5], [14.4, -30.5], [21.4, -28.5]].forEach(([x, z], i) => { const c = C[i], w = 1.7, d = 1.15; for (const a of [-1, 1]) for (const b of [-1, 1]) bx(x + a * w - 0.04, x + a * w + 0.04, 0, 2.3, z + b * d - 0.04, z + b * d + 0.04, [0.3, 0.2, 0.12]); bx(x - w, x + w, 0, 1.0, z + d - 0.4, z + d, W); for (let k = 0; k < 6; k++) bx(x - w + k * w / 3, x - w + (k + 0.5) * w / 3, 0.02, 0.94, z + d, z + d + 0.015, c); bx(x - w - 0.08, x + w + 0.08, 1.0, 1.05, z + d - 0.5, z + d + 0.08, [0.3, 0.19, 0.1]); bx(x - w, x + w, 0, 2.2, z - d, z - d + 0.05, [0.4, 0.33, 0.25]);
+    const n = 12, P = [], K = [], q = (a, b, e, f, k) => { P.push(...a, ...b, ...e, ...a, ...e, ...f); for (let j = 0; j < 6; j++) K.push(...k); }; for (let k = 0; k < n; k++) { const u0 = -w - 0.3 + k * (2 * w + 0.6) / n, u1 = u0 + (2 * w + 0.6) / n, k3 = k % 2 ? W : c; for (const s of [-1, 1]) { const E = z + s * (d + 0.35), a = [x + u0, y + 2.25, E], b = [x + u1, y + 2.25, E], e = [x + u1, y + 3.0, z], f = [x + u0, y + 3.0, z]; if (s > 0) q(a, b, e, f, k3); else q(b, a, f, e, k3); const a2 = [a[0], y + 1.98, E], b2 = [b[0], y + 1.98, E]; if (s > 0) q(a2, b2, b, a, k3); else q(b2, a2, a, b, k3); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(K, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.computeVertexNormals(); B.add(g, V, null); for (let k = 0; k < 7; k++) B.add(ellG(0.07, 0.09, 0.07, 5, 3), glow, mtx(x - w + k * w / 3, y + 1.95, z + d + 0.38)); mdPoolQ(B, x, z + 2.0, 3.6); });
+  // the organ on its cart, and a dozen folding tables
+  { const x = -14.5, z = -29.5; bx(x - 0.7, x + 0.7, 0.75, 1.75, z - 0.35, z + 0.35, [0.30, 0.06, 0.05]); bx(x - 0.6, x + 0.6, 0.85, 1.65, z + 0.35, z + 0.37, [0.60, 0.42, 0.12]); bx(x - 0.78, x + 0.78, 1.75, 1.82, z - 0.42, z + 0.42, [0.5, 0.36, 0.12]); for (const s of [-1, 1]) { const t = new THREE.TorusGeometry(0.42, 0.045, 6, 18); B.add(t, V, mtx(x, y + 0.42, z + s * 0.45), mdC(0.45, 0.30, 0.10)); for (let k = 0; k < 4; k++) B.add(boxG(0.8, 0.04, 0.03), V, mtx(x, y + 0.42, z + s * 0.45, 0, 0, k * PI / 4), mdC(0.45, 0.30, 0.10)); } mdPoolQ(B, x, z + 1.2, 3.2); }
+  for (let i = 0; i < 10; i++) { const x = -5 + (i % 5) * 6.6 + (i > 4 ? 2.4 : 0), z = -24.6 - (i > 4 ? 1.5 : 0); B.add(cylG(0.42, 0.42, 0.04, 12), V, mtx(x, y + 0.75, z), mdC(0.62, 0.58, 0.5)); bx(x - 0.03, x + 0.03, 0, 0.74, z - 0.03, z + 0.03, [0.12, 0.1, 0.09]); for (const s of [-1, 1]) { bx(x + s * 0.75 - 0.2, x + s * 0.75 + 0.2, 0.42, 0.46, z - 0.2, z + 0.2, C[i % 5]); bx(x + s * 0.94 - 0.02, x + s * 0.94 + 0.02, 0, 0.9, z - 0.2, z + 0.2, C[i % 5]); } }
+  // bulbs strung from the trees
+  for (const [a, b] of [[[-17, 5.2, -24.5], [2, 5.4, -27]], [[2, 5.4, -27], [24, 5.2, -24.5]], [[-9, 5.6, -33], [24, 5.6, -33]]]) { let q = null; for (let k = 0; k <= 16; k++) { const t = k / 16, p = [lerp(a[0], b[0], t), y + lerp(a[1], b[1], t) - 1.1 * 4 * t * (1 - t) * 0.8, lerp(a[2], b[2], t)]; if (q) addRod(B, MATS.mdIron, q, p, 0.012, 3); q = p; if (k % 16) B.add(ellG(0.075, 0.1, 0.075, 5, 3), glow, mtx(p[0], p[1] - 0.1, p[2])); } }
+}
+function mdPoolQ(B, x, z, r) { if (!MATS.mdPool) return; const g = new THREE.PlaneGeometry(r * 2, r * 2); g.rotateX(-PI / 2); B.add(g, MATS.mdPool, mtx(x, MD.ST + 0.09, z)); }
 function mdCityBuild() {
   const B = SB, y = MD.ST;
   mdBox(-2600, 2600, y - 3, y - 0.2, -2600, 1800, MATS.mdGround, B);                          // the ground under everything
@@ -395,6 +411,7 @@ function mdCityBuild() {
   mdPalace(B);
   mdCathedral(B);
   mdRows(B);
+  mdVerbena(B);
   mdBands();
 }
 function mdCityLife() {
@@ -402,9 +419,9 @@ function mdCityLife() {
   MD.cars = [];
   const cols = [0x1e1c1a, 0x8e3030, 0xd8d4cc, 0x243044, 0x3a332c, 0x14283c, 0x4a4038];
   for (let i = 0; i < 6; i++) {
-    const g = new THREE.Group(), Bm = { add: (geo, mat, m) => { const me = new THREE.Mesh(geo, mat); me.applyMatrix4(m); g.add(me); } };
+    const g = new THREE.Group(), Bm = new Builder();
     const m = stdMat('mdCarM' + i, { color: cols[i % cols.length], roughness: 0.45, metalness: 0.3, envMapIntensity: 0.2 }, { noWet: true, key: 'mdcar' });
-    mdCarBits(kitP(Bm, 0, 0, 0, 0), m, MATS.mdDark);
+    mdCarBits(kitP(Bm, 0, 0, 0, 0), m, MATS.mdMetal); Bm.build(g, 'mdcar');
     const lane = i % 2;
     g.position.set(-60 + i * 20, y, lane ? -15.2 : -12.0);
     g.rotation.y = lane ? Math.PI : 0;
@@ -414,8 +431,8 @@ function mdCityLife() {
   MD.birds = [];
   for (let i = 0; i < 5; i++) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 4), MATS.mdBird); body.scale.set(2.1, 0.35, 0.7); g.add(body);
-    const wing = new THREE.Mesh(boxG(0.55, 0.02, 0.12), MATS.mdBird); wing.position.y = 0.02; g.add(wing);
+    { const f = new THREE.Shape(); f.moveTo(0.16, 0); f.quadraticCurveTo(0.12, 0.05, 0.05, 0.06); f.quadraticCurveTo(-0.02, 0.24, -0.16, 0.36); f.quadraticCurveTo(-0.08, 0.16, -0.07, 0.03); f.lineTo(-0.22, 0.05); f.lineTo(-0.16, 0); f.lineTo(-0.22, -0.05); f.lineTo(-0.07, -0.03); f.quadraticCurveTo(-0.08, -0.16, -0.16, -0.36); f.quadraticCurveTo(-0.02, -0.24, 0.05, -0.06); f.quadraticCurveTo(0.12, -0.05, 0.16, 0);   // a swift: a sickle and a forked tail
+      const q = new THREE.ShapeGeometry(f, 6); q.rotateX(-PI / 2); const m = new THREE.Mesh(q, MATS.mdBird); m.material.side = THREE.DoubleSide; g.add(m); }
     scene.add(g);
     MD.birds.push({ g: g, a: i * 1.2, r: 8 + (i % 4) * 3.5, y: 9 + (i % 5) * 1.5, s: 0.22 + (i % 3) * 0.05, cx: (i % 2 ? 6 : -4) });
   }
