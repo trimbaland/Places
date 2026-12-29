@@ -38,7 +38,7 @@ function drBust(B, x, y, z, ry, s) { if (s > 1 ? photoPut('bust', x, y, z, ry, 0
 function drFlowers(B, x, y, z, mat, s, extra) { B.add(drLathe([[0, 0], [0.05, 0], [0.06, 0.02], [0.045, 0.12], [0.05, 0.2], [0.065, 0.24], [0.06, 0.245], [0.042, 0.2], [0.04, 0.12], [0, 0.03]], 18), MATS.drCrystal, mtx(x, y, z));
   // v67: a real bouquet (Ollie: flowers in vases in 3-D; they were three crossed photo cards): white roses, peonies and hydrangea, or at Christmas
   // red roses with white hydrangea
-  kitBouquet(B, x, y + 0.245, z, { R: 0.3 * s, h: 0.03 * s, n: 15, s: 0.085 * s, th: 1.35, lv: 14, mix: extra ? [['rose', 'red', 5], ['hyd', 'white', 1]] : [['rose', 'white', 4], ['peony', 'ivory', 2], ['hyd', 'white', 1]] }); void mat; }
+  kitBouquet(B, x, y + 0.245, z, { R: 0.3 * s, h: 0.03 * s, n: 15, s: 0.085 * s, th: 1.35, lv: 14, mix: extra ? [['rose', 'red', 4], ['peony', 'ivory', 2]] : [['rose', 'white', 4], ['peony', 'ivory', 2], ['hyd', 'white', 1]] }); void mat; }
 // ---------- the fireside group ----------
 function drFurniture() {
   const B = SB, fx = DR.fx;
@@ -49,7 +49,7 @@ function drFurniture() {
   drRoundTable(B, DR.table[0], DR.table[1], 0.41, 0.632); drTeaSet();
   // the little table at the end of the sofa
   drRoundTable(B, 3.42, 0.32, 0.25, 0.6); drLamp(B, 3.48, 0.6, 0.38, 'drLampS', 1, 0.95); drPhotoFrame(B, 3.3, 0.6, 0.2, -2.2, 0.1, 0.13, 2);
-  drMantel(); drLongcase(); drDesk(); drBookcase(); drCommode(); drGramophone(); drConsole(); drMirror(); drPictures();
+  drMantel(); drLongcase(); drDesk(); drBookcase(); drCommode(); drGramophone(); drConsole(); drMirror(); drPictures(); drMorePictures(); drPiano(); drDog();
   // the corner pedestal (put away at Christmas, when the tree stands there)
   { const [tx, tz] = DR.tree; CB.add(latheG([[0, 0], [0.2, 0], [0.2, 0.06], [0.15, 0.1], [0.11, 0.14], [0.1, 0.9], [0.13, 0.94], [0.17, 0.98], [0.17, 1.03], [0, 1.03]], 20), MATS.drMarble, mtx(tx, 0, tz));
     CB.add(drLathe([[0, 0], [0.07, 0], [0.1, 0.04], [0.15, 0.16], [0.16, 0.26], [0.11, 0.38], [0.07, 0.42], [0.075, 0.45], [0, 0.45]], 22, 2, 1), MATS.drBlueW, mtx(tx, 1.03, tz)); CB.add(drLathe([[0, 0.45], [0.085, 0.45], [0.07, 0.5], [0.02, 0.52], [0.03, 0.55], [0, 0.56]], 18, 2, 1), MATS.drBlueW, mtx(tx, 1.03, tz)); }
@@ -121,7 +121,7 @@ function drLongcase() {
 // ---------- the writing desk, its chair and lamp ----------
 function drDesk() {
   const B = SB, x = -2.2, z = 3.16, P = drP(B, x, 0, z, PI), M = MATS.drMahog, Bu = MATS.drBurl, W = 1.36, D = 0.68, H = 0.76;
-  P(boxG(W, 0.035, D), M, 0, H - 0.0175, 0); P(planeUV(W - 0.16, D - 0.16, [0, 0, 2.4, 1.2]), MATS.drLeatherG, 0, H + 0.0012, 0, -PI / 2);
+  P(boxG(W, 0.035, D), M, 0, H - 0.0175, 0); P(planeUV(W - 0.16, D - 0.16, [0, 0, 2.4, 1.2]), MATS.drBaize, 0, H + 0.0012, 0, -PI / 2);
   for (const s of [-1, 1]) P(drStripG(W - 0.14, 0.012, 0.03), MATS.drGilt, 0, H + 0.0016, s * (D / 2 - 0.08), -PI / 2); for (const s of [-1, 1]) P(drStripG(D - 0.16, 0.012, 0.03), MATS.drGilt, s * (W / 2 - 0.07), H + 0.0016, 0, -PI / 2, 0, PI / 2);
   for (const s of [-1, 1]) { const lx = s * (W / 2 - 0.22); P(boxG(0.42, H - 0.09, D - 0.04), M, lx, (H - 0.09) / 2 + 0.05, 0); P(boxG(0.45, 0.05, D - 0.01), M, lx, 0.025, 0);
     for (let k = 0; k < 3; k++) { const yy = 0.16 + k * 0.19; P(boxG(0.37, 0.16, 0.012), Bu, lx, yy, D / 2 - 0.015); P(new THREE.SphereGeometry(0.012, 8, 6), MATS.drBrass, lx, yy, D / 2 - 0.004); } }
@@ -132,7 +132,7 @@ function drDesk() {
   { const [a, b] = L(0.04, -0.2); B.add(boxG(0.28, 0.014, 0.15), MATS.drSilver, mtx(a, H + 0.007, b)); for (const t of [-1, 1]) { B.add(boxG(0.05, 0.05, 0.05), MATS.drCrystal, mtx(a + t * 0.07, H + 0.039, b)); B.add(cylG(0.018, 0.02, 0.016, 12), MATS.drSilver, mtx(a + t * 0.07, H + 0.072, b)); }
     addRod(B, MATS.drBlack, [a - 0.1, H + 0.018, b + 0.04], [a + 0.06, H + 0.018, b + 0.05], 0.0055, 8); addRod(B, MATS.drGold, [a + 0.04, H + 0.023, b + 0.05], [a + 0.065, H + 0.023, b + 0.05], 0.0016, 4); }
   { const [a, b] = L(0.24, 0.06); for (let k = 0; k < 3; k++) { const g = planeUV(0.2, 0.2, [k === 2 ? 0 : k * 0.5, k === 2 ? 0 : 0.34, k === 2 ? 1 : k * 0.5 + 0.48, k === 2 ? 0.28 : 1]); g.rotateX(-PI / 2); B.add(g, MATS.drLetters, mtx(a + k * 0.03, H + 0.002 + k * 0.0012, b + k * 0.02, 0, 0.25 - k * 0.3, 0, 1, 1, k === 2 ? 0.45 : 1)); } }
-  { const [a, b] = L(0.5, -0.22); drPhotoFrame(B, a, H, b, 0.25, 0.11, 0.14, 3); }
+  { const [a, b] = L(0.5, -0.22); drPhotoFrame(B, a, H, b, PI + 0.25, 0.11, 0.14, 3); }
   aoBlob(x, z, 0.72, 0.38, 0.55); colRect(x, z, W / 2, D / 2, 0, 'desk');
   // the desk chair
   photoFor(() => photoPut('fauteuil', x, 0, 2.44, 0, 1), () => { const cz = 2.48, Q = drP(B, x, 0, cz, 0); for (const [lx, lz] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) Q(latheG(DR_LEG(0.43), 10), M, lx, 0, lz);
@@ -141,15 +141,16 @@ function drDesk() {
     aoBlob(x, cz, 0.3, 0.3, 0.45); colCirc(x, cz, 0.3, 'deskchair'); });
 }
 function drBookcase() {
-  const B = SB, x = 2.12, z = 3.31, P = drP(B, x, 0, z, PI), M = MATS.drMahog, W = 0.96, H = 2.12, D = 0.36;
-  for (const s of [-1, 1]) P(boxG(0.03, H, D), M, s * (W / 2 - 0.015), H / 2, 0); P(boxG(W, H - 0.1, 0.015), MATS.drMahogD, 0, H / 2, -D / 2 + 0.008);
-  P(boxG(W + 0.06, 0.08, D + 0.04), M, 0, H - 0.04, 0.01); P(boxG(W + 0.04, 0.03, D + 0.06), M, 0, H + 0.01, 0.015); P(boxG(W + 0.04, 0.1, D + 0.03), M, 0, 0.05, 0.01);
+  const B = SB, x = 2.36, z = 3.31, P = drP(B, x, 0, z, PI), M = MATS.drMahog, W = 1.5, H = 2.12, D = 0.36;
+  for (const s of [-1, 1]) P(boxG(0.03, H, D), M, s * (W / 2 - 0.015), H / 2, 0); P(boxG(0.024, H - 0.14, D - 0.03), M, 0, H / 2, -0.005); P(boxG(W, H - 0.1, 0.015), MATS.drMahogD, 0, H / 2, -D / 2 + 0.008);
+  P(boxG(W + 0.06, 0.08, D + 0.04), M, 0, H - 0.04, 0.01); P(boxG(W + 0.1, 0.03, D + 0.08), M, 0, H + 0.01, 0.015); P(boxG(W + 0.04, 0.1, D + 0.03), M, 0, 0.05, 0.01);
+  for (const s of [-1, 0, 1]) P(boxG(0.034, H - 0.2, 0.012), MATS.drBurl, s * (W / 2 - 0.017), H / 2 + 0.01, D / 2 + 0.004);
   const shelves = [0.1, 0.5, 0.88, 1.24, 1.6, 1.96];
   for (let k = 0; k < shelves.length; k++) { P(boxG(W - 0.06, 0.022, D - 0.02), M, 0, shelves[k] + 0.011, 0); if (k === shelves.length - 1) break;
-    const hB = Math.min(0.3, shelves[k + 1] - shelves[k] - 0.05); P(boxG(W - 0.08, hB, 0.22), MATS.drBooks, 0, shelves[k] + 0.022 + hB / 2, 0.02, 0, 0, 0, 1, 1, 1, { uvOff: [rnd(0, 4), hB / 2] }); }
-  drBust(B, x + 0.22, H + 0.025, z - 0.02, PI, 0.9);
-  B.add(drLathe([[0, 0], [0.05, 0], [0.07, 0.04], [0.085, 0.12], [0.06, 0.2], [0.04, 0.22], [0.045, 0.24], [0, 0.24]], 20, 2, 1), MATS.drBlueW, mtx(x - 0.2, H + 0.025, z - 0.02));
-  aoBlob(x, z, 0.52, 0.22, 0.6); colRect(x, z, W / 2, D / 2, 0, 'books');
+    const hB = shelves[k + 1] - shelves[k] - 0.045; for (const [a, b] of [[-W / 2 + 0.034, -0.014], [0.014, W / 2 - 0.034]]) drBookRow(P, a, b, shelves[k] + 0.0225, hB, D / 2 - 0.05); }
+  drBust(B, x + 0.36, H + 0.025, z - 0.02, PI, 0.9);
+  B.add(drLathe([[0, 0], [0.05, 0], [0.07, 0.04], [0.085, 0.12], [0.06, 0.2], [0.04, 0.22], [0.045, 0.24], [0, 0.24]], 20, 2, 1), MATS.drBlueW, mtx(x - 0.38, H + 0.025, z - 0.02));
+  aoBlob(x, z, 0.78, 0.22, 0.6); colRect(x, z, W / 2, D / 2, 0, 'books');
 }
 function drCommode() {
   const B = SB, x = 0, z = 3.26, P = drP(B, x, 0, z, PI), M = MATS.drMahog, Bu = MATS.drBurl;
@@ -166,7 +167,7 @@ function drGramophone() {
   P(cylG(0.16, 0.16, 0.02, 32), MATS.drFelt, 0, 0.82, 0.03);
   P(cylG(0.018, 0.022, 0.06, 10), MATS.drBrass, 0.16, 0.84, -0.14);
   { const c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0.16, 0.87, -0.14), new THREE.Vector3(0.12, 0.88, 0.0), new THREE.Vector3(0.04, 0.86, 0.06)); P(new THREE.TubeGeometry(c, 10, 0.008, 6, false), MATS.drBrass, 0, 0, 0); P(boxG(0.03, 0.025, 0.04), MATS.drBrass, 0.04, 0.855, 0.065); }
-  { const g = latheG([[0.02, 0], [0.024, 0.08], [0.035, 0.2], [0.06, 0.32], [0.11, 0.42], [0.18, 0.48], [0.25, 0.51]], 28); P(g, MATS.drBrass, 0.1, 0.9, -0.18, -1.05, 0, 0.12); }
+  drHorn(P);
   { const g = new THREE.CylinderGeometry(0.15, 0.15, 0.004, 40); const rec = new THREE.Mesh(g, MATS.drBlack); const lab = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.0045, 24), MATS.drWrapR); rec.add(lab);
     const w = new THREE.Vector3(0, 0.832, 0.03).applyMatrix4(mtx(x, 0, z, 0, ry, 0)); rec.position.copy(w); DR.record = rec; }
   DR.gramoAt = [x, 1.0, z]; hitBox('Gramophone', x, 0.9, z, 0.6, 0.6, 0.6, 'gramo');
@@ -218,7 +219,7 @@ function drXmas() {
   B.add(latheG([[0, 0], [0.22, 0], [0.27, 0.3], [0.295, 0.33], [0.29, 0.345], [0.26, 0.33], [0, 0.33]], 24), MATS.drBrass, mtx(tx, 0, tz));
   for (let k = 0; k < 3; k++) B.add(new THREE.TorusGeometry(0.235 + k * 0.022, 0.006, 5, 32), MATS.drBrass, mtx(tx, 0.06 + k * 0.1, tz, PI / 2, 0, 0));
   B.add(cylG(0.045, 0.065, y1 - 0.3, 8), MATS.drBark, mtx(tx, (y1 + 0.3) / 2, tz));
-  { const g = new THREE.ConeGeometry(R0 * 0.8, y1 - y0, 16, 1, true); B.add(g, MATS.drTreeCore, mtx(tx, (y0 + y1) / 2 - 0.02, tz)); }
+  { const g = new THREE.ConeGeometry(R0 * 0.62, y1 - y0, 16, 1, true); B.add(g, MATS.drTreeCore, mtx(tx, (y0 + y1) / 2 - 0.02, tz)); }
   if (DR.img.spruce) { let tier = 0; for (let y = y0; y < y1 - 0.04; y += 0.095, tier++) { const R = coneR(y), n = Math.max(4, Math.round(5 + R * 14));
       for (let i = 0; i < n; i++) { const a = (i + (tier % 2) * 0.5) / n * TAU + rnd(-0.18, 0.18), L = R * rnd(1.15, 1.35) + 0.06, s = L / Math.SQRT2, dr = 0.28 + rnd(0, 0.18);
         const g = new THREE.PlaneGeometry(s, s); g.rotateZ(-PI / 4); g.translate(L / 2 - 0.02, 0, 0);
@@ -228,8 +229,8 @@ function drXmas() {
   // baubles, lights, a bead garland, bows and the star
   for (let i = 0; i < 70; i++) { const y = rnd(y0 + 0.1, y1 - 0.22), a = rnd(TAU), r = coneR(y) * rnd(0.85, 0.98), s = rnd(0.028, 0.045) * (1.15 - (y - y0) / 3), m = i % 5 === 0 ? MATS.drOrnS : i % 3 === 0 ? MATS.drOrnG : MATS.drOrnR, x = tx + Math.cos(a) * r, z = tz + Math.sin(a) * r;
     B.add(new THREE.SphereGeometry(s, 14, 10), m, mtx(x, y - s, z)); B.add(cylG(0.006, 0.006, 0.01, 6), MATS.drOrnG, mtx(x, y + 0.004, z)); }
-  for (let i = 0; i < 140; i++) { const t = i / 140, y = y0 + 0.06 + t * (y1 - y0 - 0.14), a = t * TAU * 10.5 + rnd(-0.15, 0.15), r = coneR(y) * 0.98, x = tx + Math.cos(a) * r, z = tz + Math.sin(a) * r;
-    B.add(new THREE.SphereGeometry(0.008, 6, 4), MATS.drTreeBulb, mtx(x, y, z)); halo(x, y, z, 0.08, [1, 0.8, 0.52], 2); }
+  for (let i = 0; i < 140; i++) { const t = i / 140, y = y0 + 0.06 + t * (y1 - y0 - 0.14), a = t * TAU * 10.5 + 0 * rnd(-0.15, 0.15), r = coneR(y) * 0.98, x = tx + Math.cos(a) * r, z = tz + Math.sin(a) * r;
+    B.add(new THREE.SphereGeometry(0.008, 6, 4), MATS.drTreeBulb, mtx(x, y, z)); halo(x, y, z, 0.055, [1, 0.66, 0.32], 2); }
   for (let i = 0; i < 260; i++) { const t = i / 260, turn = t * 6, y = y0 + 0.15 + t * (y1 - y0 - 0.3) - 0.05 * Math.sin(fract(turn) * PI), a = turn * TAU + 1.0, r = coneR(y) * 0.99;
     B.add(new THREE.SphereGeometry(0.0065, 5, 4), MATS.drOrnG, mtx(tx + Math.cos(a) * r, y, tz + Math.sin(a) * r)); }
   for (let i = 0; i < 10; i++) { const y = y0 + 0.2 + i * 0.13, a = i * 2.4 + 0.5, r = coneR(y) * 0.96, x = tx + Math.cos(a) * r, z = tz + Math.sin(a) * r, Q = drP(B, x, y, z, a + PI / 2);
@@ -254,7 +255,7 @@ function drXmas() {
     { const L = xb - xa - 0.1, pts = []; for (let i = 0; i <= 24; i++) pts.push([fx - L / 2 + L * i / 24, Y - 0.005, 0]); B.add(drGarRun(pts, 0.16, -3.28, [true, true], 0.16 * 2.18, true), MATS.drGarlandT, null); } }
   const holly = (x, y, z, s, ry, rx) => { if (!MATS.drHolly.map) return; const g = new THREE.PlaneGeometry(s, s); B.add(g, MATS.drHolly, mtx(x, y, z, rx || 0, ry || 0, 0)); };
   for (const x of [xa + 0.04, fx - 0.2, fx + 0.2, xb - 0.04]) holly(x, Y - 0.04, zf + 0.04, 0.2, 0, -0.2);
-  for (const [x, y, z, ry] of DR.frameTops) { holly(x - 0.1, y + 0.06, z + (ry ? -0.06 : 0.06), 0.24, ry + 0.4, 0); holly(x + 0.1, y + 0.06, z + (ry ? -0.06 : 0.06), 0.24, ry - 0.4, 0); }
+  for (const [x, y, z, ry] of DR.frameTops) { holly(x - 0.09, y - 0.03, z + (ry ? -0.075 : 0.075), 0.24, ry + 0.3, 0); holly(x + 0.09, y - 0.035, z + (ry ? -0.08 : 0.08), 0.24, ry - 0.3, 0); }
   if (DR.mirrorTop) { const [x, y, z] = DR.mirrorTop; holly(x, y, z - 0.12, 0.26, -PI / 2 + 0.4); holly(x, y, z + 0.12, 0.26, -PI / 2 - 0.4); }
   // a silver bowl of oranges, cloves and cinnamon on the sofa table
   { const bx = 3.36, bz = 0.22, Y2 = 0.6; B.add(latheG([[0, 0], [0.04, 0], [0.045, 0.02], [0.06, 0.025], [0.11, 0.06], [0.125, 0.085], [0.118, 0.087], [0.1, 0.065], [0, 0.04]], 24), MATS.drSilver, mtx(bx, Y2, bz));

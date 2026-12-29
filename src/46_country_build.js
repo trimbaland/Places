@@ -25,7 +25,7 @@ function drRoom() {
     a = -3.5; for (const zc of DR.wins) { const z0 = zc - W.w / 2; drSkirt(B, DR_WW, a, z0 - 0.02); a = zc + W.w / 2 + 0.02; } drSkirt(B, DR_WW, a, 3.5);
     for (const zc of DR.wins) { const m = zc; drWallBox(B, DR_WW, m, 0.11, W.w, 0.22, 0.026, MATS.drCream); drWallBox(B, DR_WW, m, 0.225, W.w, 0.025, 0.034, MATS.drCreamD); } }
   // gilt panel mouldings on the silk
-  const gp = [[DR_WN, -4.3, -1.0, 1.18, 3.24], [DR_WN, 2.0, 4.3, 1.18, 3.24], [DR_WN, fx - 0.95, fx + 0.95, 1.98, 3.3], [DR_WS, -4.3, -3.15, 1.18, 3.24], [DR_WS, -3.05, -1.35, 1.18, 3.24], [DR_WS, -1.0, 1.0, 1.18, 3.24], [DR_WS, 2.95, 4.3, 1.18, 3.24], [DR_WE, -3.3, 0.38, 1.18, 3.24], [DR_WE, 2.62, 3.3, 1.18, 3.24]];
+  const gp = [[DR_WN, -4.3, -1.0, 1.18, 3.24], [DR_WN, 2.0, 4.3, 1.18, 3.24], [DR_WN, fx - 0.95, fx + 0.95, 1.98, 3.3], [DR_WS, -4.3, -3.15, 1.18, 3.24], [DR_WS, -3.05, -1.35, 1.18, 3.24], [DR_WS, -1.0, 1.0, 1.18, 3.24], [DR_WS, 3.3, 4.3, 1.18, 3.24], [DR_WE, -3.3, 0.38, 1.18, 3.24], [DR_WE, 2.62, 3.3, 1.18, 3.24]];
   for (const [Wl, a0, a1, y0, y1] of gp) drGiltRect(B, Wl, a0, a1, y0, y1, 0.04);
   // cornice: a cove of carved plaster along the top of every wall, with a gilt line under it
   for (const [Wl, a0, a1] of [[DR_WN, -4.5, 4.5], [DR_WS, -4.5, 4.5], [DR_WW, -3.5, 3.5], [DR_WE, -3.5, 3.5]]) { const am = (a0 + a1) / 2, L = a1 - a0, hh = Math.hypot(0.38, 0.26), ang = Math.atan2(0.26, 0.38);
@@ -62,18 +62,7 @@ function drWindows() {
     // the outside sill in weathered limestone, with a soft ridge of snow on it
     addBox(B, MATS.drLimeS || MATS.drStone, 0.2, 0.06, W.w + 0.1, xr - 0.08, W.s0 - 0.08, zc);
     if (MATS.drSnowG) B.add(drLumpBox(0.18, 0.035, W.w, { r: 0.015, lump: 0.008, cush: 0.03, step: 0.04, seed: zc * 9 }), MATS.drSnowG, mtx(xr - 0.08, W.s0 - 0.052, zc)); else addBox(B, MATS.drPlainSnow, 0.17, 0.035, W.w, xr - 0.08, W.s0 - 0.035, zc);
-    // curtains, tied back with gold cords
-    for (const sd of [-1, 1]) { const cz0 = zc + sd * (W.w / 2 + 0.1), sx = 9, sy = 26, g = new THREE.PlaneGeometry(1, 1, sx, sy), p = g.attributes.position, uv = g.attributes.uv, Y1 = 3.34, tieY = 1.05;
-      for (let i = 0; i < p.count; i++) { const u = p.getX(i) + 0.5, v = p.getY(i) + 0.5, y = v * Y1, tie = Math.exp(-Math.pow((y - tieY) / 0.2, 2));
-        const wd = y > tieY ? lerp(0.24, 0.66, Math.pow(sstep(tieY, Y1, y), 0.6)) : lerp(0.24, 0.6, sstep(tieY, 0.05, y)), shift = sd * (y > tieY ? 0.1 * (1 - sstep(tieY, Y1, y)) : 0.1 * sstep(0, tieY, y) + 0.04);
-        const zz = cz0 + (u - 0.5) * wd + shift, xx = xw + 0.075 + 0.032 * Math.sin(u * PI * 7 + sd) * (0.55 + 0.45 * (1 - tie)) + (y < 0.06 ? (0.06 - y) * 1.5 : 0);
-        p.setXYZ(i, xx, Math.max(y - 0.0, 0.004), zz); uv.setXY(i, u * 1.1, y / 0.6); }
-      g.computeVertexNormals(); B.add(g, MATS.drCurtain, null);
-      const tz = cz0 + sd * 0.16; B.add(new THREE.TorusGeometry(0.07, 0.01, 6, 16), MATS.drGold, mtx(xw + 0.1, tieY, tz, 0, PI / 2, 0, 1, 0.6, 1)); B.add(cylG(0.014, 0.03, 0.15, 10), MATS.drGold, mtx(xw + 0.12, tieY - 0.12, tz)); B.add(new THREE.ConeGeometry(0.032, 0.09, 10), MATS.drGold, mtx(xw + 0.12, tieY - 0.23, tz, PI, 0, 0));
-      B.add(latheG([[0, 0], [0.02, 0], [0.025, 0.012], [0, 0.03]], 10), MATS.drBrass, mtx(xw + 0.01, tieY, tz + sd * 0.05, 0, 0, -PI / 2)); }
-    // pelmet with a gilt edge and a bullion fringe
-    addBox(B, MATS.drVelB, 0.16, 0.3, W.w + 0.95, xw + 0.09, 3.48, zc); addBox(B, MATS.drGilt, 0.012, 0.035, W.w + 0.97, xw + 0.174, 3.35, zc);
-    { const g = new THREE.PlaneGeometry(W.w + 0.95, 0.1), u2 = g.attributes.uv; for (let i = 0; i < u2.count; i++) u2.setX(i, u2.getX(i) * (W.w + 0.95) / 0.04); B.add(g, MATS.drFringeG, mtx(xw + 0.172, 3.28, zc, 0, PI / 2, 0)); }
+    drCurtains(zc);
     pool(xw + 1.2, zc, 1.5, 0.75, 2); hitBox('Window', xw - 0.25, 1.9, zc, 0.4, 2.6, W.w, 'window');
   }
 }
@@ -146,9 +135,7 @@ function drFireplace() {
   log(fx, gy0 + 0.1, gz - 0.07, 0.085, 0.64, 0.04, 0.02, 1); log(fx + 0.03, gy0 + 0.085, gz + 0.08, 0.075, 0.6, -0.1, -0.02, 2);
   log(fx - 0.05, gy0 + 0.21, gz, 0.064, 0.56, 0.35, 0.16, 3); log(fx + 0.17, gy0 + 0.19, gz - 0.03, 0.05, 0.42, -0.9, -0.22, 4);
   DR.fireAt = [fx, gy0 + 0.12, gz];
-  // a low pierced brass fender along the hearth
-  { const zf = Z + 0.32 + 0.6, L = FW + 0.22; B.add(drStripG(L, 0.13, 0.52), MATS.drFender, mtx(fx, 0.05 + 0.065, zf)); addRod(B, MATS.drBrass, [fx - L / 2, 0.185, zf], [fx + L / 2, 0.185, zf], 0.013, 8); addRod(B, MATS.drBrass, [fx - L / 2, 0.055, zf], [fx + L / 2, 0.055, zf], 0.01, 6);
-    for (const s of [-1, 1]) { const xs = fx + s * L / 2; B.add(drStripG(0.5, 0.13, 0.52), MATS.drFender, mtx(xs, 0.115, zf - 0.25, 0, PI / 2, 0)); addRod(B, MATS.drBrass, [xs, 0.185, zf], [xs, 0.185, zf - 0.5], 0.013, 8); B.add(new THREE.SphereGeometry(0.024, 10, 8), MATS.drBrass, mtx(xs, 0.2, zf)); } }
+  drClubFender();
   // fire irons on their stand at the right of the hearth
   { const tx = fx + 1.0, tz = -2.95, Br = MATS.drBrass; B.add(latheG([[0, 0], [0.11, 0], [0.11, 0.015], [0.07, 0.03], [0.02, 0.045], [0, 0.05]], 18), Br, mtx(tx, 0.05, tz)); addRod(B, Br, [tx, 0.09, tz], [tx, 0.74, tz], 0.012, 8);
     B.add(new THREE.TorusGeometry(0.05, 0.007, 6, 18), Br, mtx(tx, 0.69, tz, PI / 2, 0, 0)); B.add(new THREE.SphereGeometry(0.022, 10, 8), Br, mtx(tx, 0.77, tz));
@@ -156,12 +143,12 @@ function drFireplace() {
       if (k === 'shovel') addBox(B, Br, 0.09, 0.11, 0.008, x, 0.12, z, a); else if (k === 'brush') B.add(cylG(0.026, 0.02, 0.1, 10), MATS.drSoot, mtx(x, 0.13, z)); else if (k === 'tongs') { addRod(B, Br, [x - 0.012, 0.6, z], [x - 0.02, 0.1, z], 0.005, 5); } else addRod(B, MATS.drIron, [x, 0.16, z], [x + 0.02, 0.08, z], 0.006, 5); });
     aoBlob(tx, tz, 0.15, 0.15, 0.4); }
   // a wicker basket of logs on the left, and a neat stack on the hearth
-  { const bx = fx - 1.62, bz = -2.98; B.add(drLathe([[0, 0.01], [0.16, 0.01], [0.2, 0.03], [0.24, 0.31], [0.25, 0.33], [0.235, 0.335], [0.225, 0.31], [0.19, 0.04], [0.0, 0.04]], 24, 3, 1), MATS.drRattan, mtx(bx, 0, bz));
+  { const bx = fx - 1.7, bz = -2.98; B.add(drLathe([[0, 0.01], [0.16, 0.01], [0.2, 0.03], [0.24, 0.31], [0.25, 0.33], [0.235, 0.335], [0.225, 0.31], [0.19, 0.04], [0.0, 0.04]], 24, 3, 1), MATS.drRattan, mtx(bx, 0, bz));
     B.add(new THREE.TorusGeometry(0.13, 0.014, 6, 16, PI), MATS.drRattan, mtx(bx, 0.33, bz, 0, PI / 2, 0));
     for (let k = 0; k < 7; k++) { const a = k * 2.3, r = k < 5 ? 0.11 : 0.04, g = lumpy(cylG(0.045, 0.042, 0.5, 9), 0.06, 7, k + 10); B.add(g, MATS.drBark, mtx(bx + Math.cos(a) * r, 0.3 + (k % 2) * 0.04, bz + Math.sin(a) * r, 0.25 * Math.cos(a), 0, 0.25 * Math.sin(a))); }
     aoBlob(bx, bz, 0.3, 0.3, 0.55); colCirc(bx, bz, 0.28, 'basket');
     const sx = fx - 0.92, sz = -2.9; for (let row = 0; row < 3; row++) for (let k = 0; k < 3 - row; k++) { const g = lumpy(cylG(0.048, 0.044, 0.44, 9), 0.06, 7, row * 5 + k); g.rotateX(PI / 2); B.add(g, MATS.drBark, mtx(sx - 0.1 + k * 0.1 + row * 0.05, 0.05 + 0.048 + row * 0.085, sz)); } }
-  pool(fx, -2.25, 1.4, 0.6, 3); colRect(fx, -3.0, FW / 2 + 0.2, 0.42, 0, 'hearth');
+  pool(fx, -2.25, 1.4, 0.6, 3);
   hitBox('Fire', fx, 0.6, -3.4, 1.2, 1.0, 0.4, 'fire');
 }
 // ---------- the chandelier and the wall lights ----------
@@ -185,7 +172,7 @@ function drChandelier() {
 }
 function drSconces() {
   const B = SB, fx = DR.fx;
-  for (const s of [-1, 1]) { const x = fx + s * 1.12;
+  for (const s of [-1, 1]) { const x = fx + s * 1.12; PL[s < 0 ? 'drSconA' : 'drSconB'] = [x, 2.56, -3.2];
     B.add(latheG([[0, 0.14], [0.05, 0.12], [0.04, 0.07], [0.06, 0.03], [0.05, 0], [0, 0]].reverse(), 12), MATS.drBrass, mtx(x, 2.4, -3.5, PI / 2, 0, 0));
     for (const t of [-1, 1]) { const ax = x + t * 0.15, c = new THREE.QuadraticBezierCurve3(new THREE.Vector3(x, 2.42, -3.42), new THREE.Vector3(ax, 2.3, -3.3), new THREE.Vector3(ax, 2.46, -3.3)); B.add(new THREE.TubeGeometry(c, 10, 0.008, 6, false), MATS.drBrass, null);
       B.add(latheG([[0, 0], [0.026, 0], [0.032, 0.02], [0, 0.02]], 10), MATS.drBrass, mtx(ax, 2.46, -3.3)); B.add(cylG(0.011, 0.011, 0.07, 8), MATS.drWax, mtx(ax, 2.515, -3.3));
