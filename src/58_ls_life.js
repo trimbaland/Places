@@ -72,7 +72,7 @@ function lsOutside() {
   const shopM = mk('lsShop', { map: lsShopTex(5), color: 0xa0a0a0 });
   LS.litMat = new THREE.MeshBasicMaterial({ map: lsLitTex(), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0 });
   const slabs = [], rails = [], cache = {}, faceMat = (kind, seed) => { const k = kind + seed; if (!cache[k]) cache[k] = mk('lsF' + k, { map: lsFacadeTex(kind, seed), color: 0xa6a6a6 }); return cache[k]; };
-  const block = (xa, xb, n, kind, seed, lit) => {
+  const block = (xa, xb, n, kind, seed, lit) => { const c0 = scene.children.length;
     const hh = GF + n * LS_ST, depth = 14, fm = faceMat(kind, seed);
     const body = new THREE.Mesh(new THREE.BoxGeometry(xb - xa, hh + 0.4, depth), [side, side, roofM, side, side, side]); body.position.set((xa + xb) / 2, (hh + 0.4) / 2 - FE, zF - depth / 2 - 0.02); body.castShadow = true; body.receiveShadow = true; scene.add(body);
     lsFacePlane(xa, xb, -FE + GF, -FE + hh, zF + 0.03, fm.map, 12.8, 6.8, 1, fm, scene, xa, yo);
@@ -80,6 +80,7 @@ function lsOutside() {
     if (lit) { const g = new THREE.PlaneGeometry(xb - xa, n * LS_ST), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (xb - xa) / 12.8, uv.getY(i) * n * LS_ST / 13.6); const m = new THREE.Mesh(g, LS.litMat); m.position.set((xa + xb) / 2, -FE + GF + n * LS_ST / 2, zF + 0.05); scene.add(m); LS.lits.push(m); }
     const cor = new THREE.Mesh(new THREE.BoxGeometry(xb - xa + 0.5, 0.55, 0.9), stone); cor.position.set((xa + xb) / 2, -FE + hh + 0.1, zF + 0.4); cor.castShadow = true; scene.add(cor);
     const att = new THREE.Mesh(new THREE.BoxGeometry(xb - xa - 0.6, 2.2, depth - 4), roofM); att.position.set((xa + xb) / 2, -FE + hh + 0.4 + 1.1, zF - depth / 2 - 0.5); scene.add(att);
+    (LS.artB = LS.artB || []).push([xa, xb, hh, zF, scene.children.slice(c0)]);
     const nb = Math.round((xb - xa) / LS_BAY);
     for (let s = 1; s < n; s++) for (let b = 0; b < nb; b++) { const cx = xa + b * LS_BAY + LS_BAY / 2, y = -FE + GF + s * LS_ST; slabs.push([cx, y - 0.06, zF + 0.4]); rails.push([cx, y + 0.5, zF + 0.75]); }
   };

@@ -191,6 +191,7 @@ function vnRow(B, pts, side, seed, o) { o = o || {}; const R = vnRng(seed), out 
       const mat = R() < 0.12 ? 'stone' : R() < 0.18 ? 'peel' : R() < 0.05 ? 'brick' : 'stuc', H = VN.WL + (o.hMin || 14.2) + R() * (o.hVar || 4.5);
       const M = vnFrame([org[0] + nx * jog, org[1] + nz * jog], [nx, nz]);
       vnPalazzo(B, { M, w, H, style: sty, tint, mat, lod, seed: Math.floor(R() * 1e9), depth: 12 + R() * 10, lit: o.lit });
+      if (side > 0) (VN.artRow = VN.artRow || []).push([M, w, H, dist]);
       out.push({ p0, p1, n: [nx, nz], H }); t += w; } }
   return out; }
 // ---------- Santa Maria della Salute (Longhena, 1631-87): the octagon on its podium, the triumphal-arch front, sixteen great volutes round the drum,
