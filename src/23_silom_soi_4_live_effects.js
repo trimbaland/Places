@@ -25,7 +25,7 @@ function bkWorld() {
       fragmentShader: 'varying vec3 vD; void main(){ float h = clamp(vD.y, 0.0, 1.0); vec3 c = mix(vec3(0.36, 0.2, 0.24), vec3(0.03, 0.025, 0.05), smoothstep(0.0, 0.55, h)); gl_FragColor = vec4(c, 0.88); }' });
     const d = new THREE.Mesh(new THREE.SphereGeometry(380, 24, 12), dm); d.renderOrder = -5; d.position.set(10, 0, 0); scene.add(d); }
   BK.neonM.forEach((m, i) => { m.userData.base = m.emissiveIntensity; });
-  bkCrowdBuild(); bkMenBuild();
+  bkGlowFlush(); bkCrowdBuild(); bkMenBuild();
 }
 function bkEnergy() { const h = ENV.hour; return h < 18 ? 0.25 : clamp(0.3 + (h - 21.5) * 1.2, 0.3, 1); }
 function bkUpdate(dt) {

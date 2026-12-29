@@ -4,5 +4,13 @@
   "dante": {"h": 1.88, "clips": {"idle": "J057F.mp4", "idle2": "XGUjM.mp4", "notice": "rMdKs.mp4", "leave": "P4lqR.mp4", "come": "WWibt.mp4"}, "away": [42, 92]},
   "win": {"h": 1.81, "clips": {"idle": "VTpJM.mp4", "notice": "Dvyiq.mp4", "leave": "lIdqD.mp4", "come": "yoAhk.mp4"}},
   "luca": {"h": 1.83, "clips": {"idle": "XGOUc.mp4", "idle2": "UpTX1.mp4", "notice": "yxaDX.mp4", "leave": "NPGKm.mp4", "come": "yZIfG.mp4"}},
-  "rory": {"h": 1.86, "clips": {"idle": "RCRMd.mp4", "idle2": "vgWfp.mp4", "notice": "oWfJh.mp4", "leave": "55rN7.mp4", "come": "BO5Bw.mp4"}}
+  "rory": {"h": 1.86, "clips": {"idle": "RCRMd.mp4", "idle2": "vgWfp.mp4", "notice": "oWfJh.mp4", "leave": "55rN7.mp4", "come": "BO5Bw.mp4"}},
+  "tiger": {"h": 1.84, "clips": {"idle": "lPnn7.mp4", "leave": "Ysh4X.mp4"}},
+  "rafa": {"h": 1.85, "clips": {"notice": "fKDoo.mp4", "come": "s4Qtx.mp4"}},
+  "dex": {"h": 1.92, "clips": {"idle": "izpnW.mp4", "notice": "htS4d.mp4", "leave": "m3YNN.mp4"}},
+  "viktor": {"h": 1.9, "clips": {"idle": "ffWCc.mp4"}},
+  "ryu": {"h": 1.84, "clips": {"leave": "a3AXm.mp4", "come": "eHn13.mp4"}},
+  "bruno": {"h": 1.83, "home": 0.1, "clips": {"idle": "iBerD.mp4", "notice": "aVIbu.mp4", "leave": "jrN5P.mp4"}},
+  "kai": {"h": 1.93, "clips": {"idle": "r3PuI.mp4", "come": "auImd.mp4"}},
+  "jett": {"h": 1.8, "clips": {"leave": "YjPXK.mp4"}}
 }

@@ -85,7 +85,12 @@ function makeBkMaterials() {
   bkPhotoMats();
 }
 function bkNeonMat(name, tex, I, boxy) { const m = stdMat(name, boxy ? { color: 0x000000, emissive: col(0xffffff), emissiveMap: tex, emissiveIntensity: I || 1.8, roughness: 0.5, tile: 1, cast: false } : { color: 0x000000, map: tex, emissive: col(0xffffff), emissiveMap: tex, emissiveIntensity: I || 2.0, transparent: true, depthWrite: false, tile: 1, cast: false }, { noWet: true }); BK.neonM.push(m); return m; }
-function bkGlowMesh(x, y, z, ry, w, h, color, a) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: BK.glowTex, color, transparent: true, opacity: a, blending: THREE.AdditiveBlending, depthWrite: false })); m.position.set(x, y, z); m.rotation.y = ry; m.renderOrder = 2; scene.add(m); return m; }
+// every sign's halo goes into one mesh (they only add light, so their order doesn't matter): one draw call instead of thirty-four
+function bkGlowMesh(x, y, z, ry, w, h, color, a) { (BK.glows = BK.glows || []).push([x, y, z, ry, w, h, color, a]); }
+function bkGlowFlush() { const L = BK.glows || [], P = [], T = [], C = [], I = [], c = new THREE.Color(); BK.glows = []; if (!L.length) return;
+  L.forEach(([x, y, z, ry, w, h, col, a], k) => { c.set(col); for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { const d = (u - 0.5) * w; P.push(x + d * Math.cos(ry), y + (v - 0.5) * h, z - d * Math.sin(ry)); T.push(u, v); C.push(c.r, c.g, c.b, a); } I.push(4 * k, 4 * k + 1, 4 * k + 2, 4 * k, 4 * k + 2, 4 * k + 3); });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4)); g.setIndex(I);
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: BK.glowTex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); m.name = 'bkGlows'; m.renderOrder = 2; scene.add(m); }
 // ---------- the lane and its shophouses ----------
 function bkUnit(side, x0, x1, o) { (BK.units = BK.units || []).push([side, x0, x1, o]); const zf = side * 3.4, w = x1 - x0, xc = (x0 + x1) / 2, nf = o.floors || 3, H0 = 3.8, FH = 3.1, M = MATS['bkWall' + ((o.tint || 0) % (BK.wallN || 5))], d = 0.3, zw = zf + side * d / 2, ry = side < 0 ? 0 : PI, fz = zf - side * 0.02, h0 = Math.round(x0 * 7 + side * 13);
   const PM = MATS.bkTiles && o.ground !== 'open' && hashI(h0, 3, 51) < 0.5 ? MATS.bkTiles : M;

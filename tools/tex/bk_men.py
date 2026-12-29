@@ -1,10 +1,11 @@
-# Bangkok's men: Ollie's Grok clips (one man on flat green) -> one small VP9 film per man, written to src/361_bk_men_data.js.
+# Bangkok's men: Ollie's Grok clips (one man on flat green) -> one small VP9 film per man, written to films/bk-<name>.js.
 # python3 tools/tex/bk_men.py CAST.json [name ...]     (needs ffmpeg, numpy, opencv). Without names: the whole cast. Work files in /tmp/bkm.
 # CAST: {"nat": {"h": 1.83, "clips": {"idle": "a.mp4", "notice": "b.mp4", "leave": "c.mp4", "come": "d.mp4"}}}
 #   idle    stands there; loops for ever               notice  starts from the same picture, sees you, smiles, comes back to it
 #   leave   turns round and strolls off on the spot    come    strolls towards you on the spot
 #   idle2 (optional) takes turns with idle. calm (just breathing) is made from the first moments of notice, stop (coming to a halt) from the start of come, backwards.
-#   "away": [from, to] limits where leave's walking stride is looked for (Dante turns back at the end of his). CLIPS=folder says where the videos are.
+#   "home": 0.1 = play a wait or a notice backwards to get home if its end is further than this from its start (Bruno's lifted vest). A man may lack clips: see BK_CAST.
+#   "away": [from, to] limits where leave's walking stride is looked for (Dante turns back at the end of his). CLIPS=folder[:folder] says where the videos are.
 #   Every clip of a man is made from ONE still, so frame 0 is the same everywhere: that is the join. "stride" (m a cycle, 1.35) sets a walker's speed.
 # Stand-ins from clips already in the app: "film:barman" (Trombeta's 294) and "sheet:w_finn" (Keystone's 231).
 # A film's picture: colour on the left, its cut-out at half size on the right. seg = frame ranges, a keyframe at each start; ex = idle frames close enough to frame 0 to leave from.
@@ -13,7 +14,7 @@ from concurrent.futures import ThreadPoolExecutor
 import cv2, numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); sys.path.insert(0, os.path.join(ROOT, 'tools', 'tex'))
 import tb_patrons as TP
-OUT = os.environ.get('BK_OUT') or os.path.join(ROOT, 'src', '361_bk_men_data.js'); TMP = '/tmp/bkm'; FPS = 24; CH = 896; os.makedirs(TMP, exist_ok=True)
+OUT = os.environ.get('BK_OUT') or os.path.join(ROOT, 'films'); TMP = '/tmp/bkm'; FPS = 24; CH = 896; os.makedirs(TMP, exist_ok=True)
 dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
 def webp(s): return cv2.imdecode(np.frombuffer(base64.b64decode(s), np.uint8), cv2.IMREAD_COLOR)
 def from_mp4(p):
@@ -58,9 +59,9 @@ def between(a, b, t):   # moved along the flow, not dissolved; where the two dir
     return un((P * (1 - t) + Q * t) * (1 - k) + (P if t < .5 else Q) * k)
 def small(F): return np.stack([cv2.resize(pre(f), (72, 144), interpolation=cv2.INTER_AREA) for f in F])
 def dist(a, b): return float(np.abs(a - b).sum() / max(a[..., 3].sum(), 1))
-def back(F, S, lo=.7):   # cut where he is nearest to where he began, and glide the last third of a second home
+def back(F, S, lo=.7, lim=.3):   # cut where he is nearest to where he began, and glide the last third of a second home
     n = len(F); d = [dist(S[i], S[0]) for i in range(n)]; e = min(range(int(n * lo), n), key=lambda i: d[i] - .0004 * i)
-    if d[e] > .3: G = F + [F[-1]] * 12 + F[-2:0:-1]; return G, [dist(S[min(i, n - 1)] if i < n + 12 else S[max(2 * n + 10 - i, 0)], S[0]) for i in range(len(G))], d[e]     # he never comes back: hold the last picture, then play it home again
+    if d[e] > lim: G = F + [F[-1]] * 12 + F[-2:0:-1]; return G, [dist(S[min(i, n - 1)] if i < n + 12 else S[max(2 * n + 10 - i, 0)], S[0]) for i in range(len(G))], d[e]     # he never comes back: hold the last picture, then play it home again
     k = min(8, e // 2); G = F[:e + 1]
     for j in range(k): t = (j + 1) / (k + 1); t = t * t * (3 - 2 * t); G[e - k + 1 + j] = between(F[e - k + 1 + j], F[0], t)
     return G, d[:e + 1], d[e]
@@ -87,12 +88,13 @@ def loop(G, s, p, k=6):     # one stride, its last quarter second glided onto th
     L = G[s:s + p]
     for j in range(k): t = (j + 1) / (k + 1); L[p - k + j] = between(L[p - k + j], G[s - k + j], t * t * (3 - 2 * t))
     return L
+def find(p, dirs): return next((q for q in [p] + [os.path.join(d, p) for d in dirs.split(':')] if os.path.isfile(q)), p)
 def make(n, c):
     segs, F, info = {}, [], []
     def add(k, G): segs[k] = [len(F), len(F) + len(G)]; F.extend(G)
     ex = None; per = {}; src = {}
     for k, p in c['clips'].items():
-        w = k in ('come', 'leave'); src[k] = from_film(p[5:]) if p.startswith('film:') else from_sheet(p[6:], w) if p.startswith('sheet:') else from_mp4(p if os.path.isabs(p) else os.path.join(c['_dir'], p))
+        w = k in ('come', 'leave'); src[k] = from_film(p[5:]) if p.startswith('film:') else from_sheet(p[6:], w) if p.startswith('sheet:') else from_mp4(find(p, c['_dir']))
     h0, w0 = next(iter(src.values()))[0].shape[:2]
     for k, G in src.items():
         if G[0].shape[:2] != (h0, w0): G = [cv2.resize(f, (w0, h0), interpolation=cv2.INTER_AREA) for f in G]
@@ -106,13 +108,15 @@ def make(n, c):
         elif k == 'come': q, s, p = stride(S, 24); add('come', loop(G, s, p)); add('stop', G[s:0:-1][::2 if s > 40 else 1]); per['come'] = p; info.append(f'come from {s}, stride {p} f, join {q:.3f}')
         elif k == 'leave': q, s, p = stride(S, *(c.get('away') or [int(len(S) * .3)])); add('leave', G[:s]); add('away', loop(G, s, p)); per['away'] = p; info.append(f'leave: turns for {s} f, stride {p} f, join {q:.3f}')
         else:
-            G, d, e = back(G, S); info.append(f'{k} {len(G)} f, join {e:.3f}')
+            G, d, e = back(G, S, lim=c.get('home', .3)); info.append(f'{k} {len(G)} f, join {e:.3f}')
             if k == 'idle': ex = [i for i, v in enumerate(d) if i % 4 == 0 and v < max(.07, d[-1] * 1.3)]
             add(k, G)
+    if 'calm' not in segs and not any(p.startswith(('film:', 'sheet:')) for p in c['clips'].values()):      # no notice clip: breathe on the stillest start he has
+        C, n0, k = max(((*calm(G, small(G[:40])), k) for k, G in src.items()), key=lambda t: t[1]); add('calm', C); info.append(f'calm from {k}, {n0} f')
     if 'idle' not in segs and 'calm' not in segs and 'notice' in segs: add('idle', [F[segs['notice'][0]]] * 2)     # nothing but the notice: he waits on its first picture
     A = np.max([f[..., 3] for f in F[::3]], 0) > 90; ys, xs = np.where(A); x0, x1, y0, y1 = max(xs.min() - 6, 0), min(xs.max() + 7, w0), max(ys.min() - 6, 0), min(ys.max() + 6, h0)
     f0 = F[0][..., 3] > 128; r = np.where(f0.sum(1) > 3)[0]; cx = np.where(f0.any(0))[0]; cx = (cx.min() + cx.max()) / 2; ppm = (r[-1] - r[0]) / c['h']; sc = min(1, CH / (y1 - y0)); W = int(np.ceil((x1 - x0) * sc / 16) * 16); H = int(np.ceil((y1 - y0) * sc / 16) * 16); TW = W + W // 2 + 16
-    TW += TW % 16; enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{TW}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', str(c.get('crf', 34)), '-cpu-used', '3', '-row-mt', '1', '-threads', '2', '-g', '9999', '-force_key_frames', '+'.join(f'eq(n,{a})' for a, _ in segs.values()).join(('expr:', '')),
+    TW += TW % 16; enc = subprocess.Popen(['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{TW}x{H}', '-r', str(FPS), '-i', '-', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', str(c.get('crf', 38)), '-cpu-used', '3', '-row-mt', '1', '-threads', '2', '-g', '9999', '-force_key_frames', '+'.join(f'eq(n,{a})' for a, _ in segs.values()).join(('expr:', '')),
         '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-f', 'ivf', f'{TMP}/{n}.ivf'], stdin=subprocess.PIPE)
     still = None
     for f in F:
@@ -129,12 +133,10 @@ def make(n, c):
     cv2.imwrite(f'{TMP}/{n}_check.jpg', np.hstack([cv2.resize(pre(F[i])[..., :3] * 255 + (1 - pre(F[i])[..., 3:]) * np.array([60, 20, 45]), None, fx=420 / h0, fy=420 / h0) for i in np.linspace(0, len(F) - 1, 10).astype(int)]))
     print(f'{n}: {len(F)} frames {TW}x{H}, {len(D) // 1024} KB;', '; '.join(info), flush=True); return R
 if __name__ == '__main__':
-    J = json.load(open(sys.argv[1])); names = sys.argv[2:] or list(J); old = {}
-    if os.path.exists(OUT):
-        for m in re.finditer(r'^  "?(\w+)"?: (\{.*\}),?$', open(OUT).read(), re.M): old[m[1]] = m[2]
+    J = json.load(open(sys.argv[1])); names = sys.argv[2:] or list(J)
     from concurrent.futures import ProcessPoolExecutor
     cv2.setNumThreads(1)
     for n in names: J[n]['_dir'] = os.environ.get('CLIPS') or os.path.dirname(os.path.abspath(sys.argv[1]))
     with ProcessPoolExecutor(3) as ex:
-        for n, R in zip(names, ex.map(make, names, [J[n] for n in names])): old[n] = json.dumps(R, separators=(',', ':'))
-    old = {k: old[k] for k in J if k in old}; open(OUT, 'w').write("// Bangkok's men, one VP9 film each: made by tools/tex/bk_men.py; megabytes of base64, do not read\nconst BK_MEN = {\n" + ',\n'.join(f'  "{k}": {v}' for k, v in old.items()) + '\n};\n'); print('wrote', OUT, os.path.getsize(OUT) // 1024, 'KB')
+        for n, R in zip(names, ex.map(make, names, [J[n] for n in names])):
+            p = f'{OUT}/bk-{n}.js'; open(p, 'w').write(f"// made by tools/tex/bk_men.py; base64, do not read\nfilmIn('bk-{n}', {json.dumps(R, separators=(',', ':'))});\n"); print('wrote', p, os.path.getsize(p) // 1024, 'KB')

@@ -32,7 +32,7 @@ function bkPhotoCrowd() { const F = BK_PHOTO.figs, byId = Object.fromEntries(F.m
   const warm = [1.08, 0.94, 0.86], pink = [1.08, 0.82, 1.04], red = [1.1, 0.72, 0.72], blue = [0.9, 0.92, 1.1], lane = [1.0, 0.92, 1.04];
   // your bar: seated drinkers at the left-hand tables, a toast and a sip on the terrace, regulars leaning on the counter, the bartender
   add('q02', -5.03, -2.2, { yaw: PI / 2, tint: warm, flip: true }); add('q06', -6.63, -2.35, { yaw: PI / 2, tint: warm, flip: true });
-  add('q30', -4.2, -1.62, { tint: warm }); if (typeof BK_MEN === 'undefined') add('q34', 0.55, -2.65, { tint: warm, rain: 1 }); add(next(), -6.3, -1.85, { tint: warm });
+  add('q30', -4.2, -1.62, { tint: warm }); if (typeof BK_CAST === 'undefined') add('q34', 0.55, -2.65, { tint: warm, rain: 1 }); add(next(), -6.3, -1.85, { tint: warm });
   for (const [x, z] of [[-1.55, -3.7], [-2.35, -3.95]]) add(next(), x, z, { tint: blue });
   add('q10', -5.22, -4.6, { yaw: 0, tint: blue }); add('q14', -2.92, -4.6, { yaw: 0, tint: blue });
   add('p05', -3.2, -5.85, { yaw: 0, tint: [1.1, 0.96, 0.88] });
@@ -44,7 +44,7 @@ function bkPhotoCrowd() { const F = BK_PHOTO.figs, byId = Object.fromEntries(F.m
   add('p17', 0.6, 6.05, { yaw: PI, tint: pink });
   // Red Room: the doorman, a man leaning on the wall shelf, the queue
   add('p14', 6.0, 2.95, { yaw: PI * 1.1, tint: red }); add('q12', 3.75, 3.02, { yaw: PI, tint: red, flip: true });
-  for (const [x, z] of [[4.75, 2.3], [5.35, 2.15], [6.75, 2.3]]) add(next(), x, z, { tint: red, rain: 1, yaw: face(x, z, 5.0, 4.0) });
+  for (const [x, z] of [[7.6, 2.4]]) add(next(), x, z, { tint: red, rain: 1, yaw: face(x, z, 5.0, 4.0) });
   // inside every glowing bar front: patrons in from the street, someone behind the counter, lit by the room's own colour
   const inPool = pool.concat(['q30', 'q34', 'q36', 'q32', 'q44']); let ii = 0; const inNext = () => inPool[(ii++ * 7 + 3) % inPool.length];
   for (const [xc, zb, w, sd, g] of BK.imps) { const c = new THREE.Color(g), tn = [0.42 + 0.5 * c.r, 0.42 + 0.5 * c.g, 0.42 + 0.5 * c.b].map(v => v * 0.78), zf = sd * 3.4, half = Math.max(0.3, (w - 0.6) / 2), n = w > 4 ? 3 + Math.floor(R() * 2) : 2;
@@ -56,8 +56,8 @@ function bkPhotoCrowd() { const F = BK_PHOTO.figs, byId = Object.fromEntries(F.m
   const balc = [[-6.55, 4.03, -1, 'q42', 0], [-0.95, 4.03, -1, 'q44', 0], [-1.4, 7.13, 1, 'q40', 0], [1.9, 7.13, 1, 'q46', 0], [sB[0] + 1.2, 7.13, 1, 'q44', 1], [sB[1] - 1.3, 7.13, 1, 'q42', 1], [nB[0] + 1.3, 7.13, -1, 'q40', 1], [nB[1] - 1.2, 7.13, -1, 'q46', 1]];
   balc.forEach(([x, y, sd, id, fl], k) => { const s = 0.97 + R() * 0.06; add(id, x, sd * 2.6, { y: y + (1.78 - byId[id].h) * s, s, yaw: sd < 0 ? 0 : PI, tint: k < 2 ? warm : [0.95, 0.85, 1.0], rain: 1, noShadow: true, flip: !!fl }); });
   // the lane: a few groups, then clusters all the way down the soi, kept clear of the walkers' path
-  for (const [x, z] of [[4.9, 1.75], [5.5, 1.62], [6.6, -2.05], [7.3, -1.75]]) add(next(), x, z, { tint: lane, rain: 1 });
-  for (let q = 0; q < 26; q++) { const cx = 9 + q * 2 + R() * 1.6, sd = R() < 0.5 ? -1 : 1, edge = R() < 0.7, cz = edge ? sd * (2.0 + R() * 0.8) : sd * (1.4 + R() * 0.4), n = 1 + Math.floor(R() * 3.6), far = clamp((cx - 9) / 50, 0, 1), sh = 0.98 - 0.3 * far;
+  // (nobody painted nearer than 10 m: that is where the men on film stand)
+  for (let q = 0; q < 26; q++) { const cx = 11 + q * 2 + R() * 1.6, sd = R() < 0.5 ? -1 : 1, edge = R() < 0.7, cz = edge ? sd * (2.0 + R() * 0.8) : sd * (1.4 + R() * 0.4), n = 1 + Math.floor(R() * 3.6), far = clamp((cx - 9) / 50, 0, 1), sh = 0.98 - 0.3 * far;
     for (let k = 0; k < n; k++) { const a = R() * TAU, r = n > 1 ? 0.38 + R() * 0.32 : 0, x = cx + Math.cos(a) * r, z = clamp(cz + Math.sin(a) * r * 0.8, -2.9, 2.9); add(next(), x, z, { tint: [sh * (1 + 0.08 * sd), sh * 0.9, sh * (1.04 - 0.08 * sd)], rain: 1, yaw: n > 1 ? face(x, z, cx, cz) + (R() - 0.5) * 0.6 : face(x, z, -2.6, 0), bob: R() < 0.2 ? 0.015 : 0 }); } }
   // eight men strolling the lane, always seen facing the way they walk
   BKC.pw = []; for (let i = 0; i < 8; i++) { const dir = i % 2 ? -1 : 1; BKC.pw.push({ i: items.length, x: 17 + R() * 43, z: (R() - 0.5) * 1.5, v: dir * (1.1 + R() * 0.3), zo: 0 }); add('q2' + i, 0, 0, { tint: lane, rain: 1, yaw: dir > 0 ? 0 : PI, bob: 0.022, two: true, flip: false }); }
