@@ -333,7 +333,7 @@ function initUI() {
   document.querySelectorAll('[data-duck]').forEach(b => b.onclick = () => { sndDuck(b.dataset.duck); if (!SND.on) toast('Sound is off: turn it on to hear the place'); }); uiDuck();
   document.querySelectorAll('[data-book]').forEach(a => { a.href = BOOK_URL; });
   $('tSlider').oninput = e => { ENV.hour = +e.target.value; ENV.rate = 0; ENV.sunset = null; ENV.sunMode = null; uiTime(); };
-  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => setWeather(b.dataset.w));
+  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { UNF.wxOff = true; setWeather(b.dataset.w); });
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { QUALITY.level = b.dataset.q; RES.scale = 1; applyQuality(); document.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === QUALITY.level)); });
   document.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === QUALITY.level));
   { const rc = document.getElementById('reflChk'); if (rc) { rc.checked = seaReflOn(); rc.onchange = () => seaReflOn(rc.checked); } }
@@ -427,7 +427,7 @@ let TIME_CHOICE = 'now';
 function sitDown() {
   const st = LOC.seats().find(q => q.id === SEAT_CHOICE) || LOC.seats()[0]; closeSheets();
   if (st.spot) goSpot(st.spot, true); else sitAt(st.pose());
-  ENV.sunset = null; ENV.rate = 0; ENV.sunMode = null;
+  ENV.sunset = null; ENV.rate = UNF.C ? UNF.C.rate : 0; ENV.sunMode = null;   // a place that unfolds goes on from there (18_unfold.js)
   const tp = Object.assign({ morning: LOC.morningHour || 7.5, afternoon: LOC.startHour, golden: SUNSET_H - 0.7, dusk: SUNSET_H + 0.35, night: 22.0 }, LOC.timeMap || {})[TIME_CHOICE]; if (tp !== undefined) ENV.hour = tp;
   uiTime(); uiPanel(); if (TIME_CHOICE === 'nye' && nyeStart({ stay: true })) return; toast('Take your time. Walk to stand up.');
 }
