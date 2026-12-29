@@ -153,7 +153,8 @@ function xuiLayout() {
     xuiRow(B, P, y0 + 44, cw, 116, DUCK_LV.map(([k, l, f]) => ({ id: 'duck:' + k, label: l, sub: Math.round(f * 100) + '%', on: dk === k })));
     say('Listening to an audiobook', P + 4, y0 + 218, 34, { name: 1, col: XC_PAPER });
     say('Your book plays in ElevenReader, in another tab of the browser, and carries on while you are in here. To pause or skip, open the Quest’s own menu and use its media controls.', P + 4, y0 + 268, 27, { wrap: cw - 8, lh: 38 });
-    say('Not playing yet? Leave VR, start your book, then come back in.', P + 4, y0 + 410, 27, { wrap: cw - 360, lh: 38 });
+    say('Not playing yet? Leave VR, start your book, then come back in.', P + 4, y0 + 410, 27, { wrap: cw - 8, lh: 38 });
+    B.push({ id: 'surr', label: 'Surround sound', sub: srMode() === 'off' ? 'off' : 'on, all round you', on: srMode() !== 'off', x: P, y: XY1 - 100, w: 400, h: 100 });
     B.push({ id: 'exit', label: 'Leave VR', x: W - P - 300, y: XY1 - 100, w: 300, h: 100 });
   } else if (tab === 'settings') xuiSettingsLayout(B, say, P, cw);
 }
@@ -248,7 +249,7 @@ function xuiPress(b) {
   else if (k === 'pom') pomOn(!pomOn());
   else if (k === 'bake') bakeSwitch(!!window.__bkOff);
   else if (k === 'marks') xrMarkMode(a);
-  else if (k === 'duck') sndDuck(a);
+  else if (k === 'duck') sndDuck(a); else if (k === 'surr') srSet(srMode() === 'off' ? 'auto' : 'off');
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }
 // ---------- input: rays (pinch) and fingertips (poke) ----------

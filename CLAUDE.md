@@ -55,6 +55,7 @@ This file holds only what every job needs. Everything else is in `docs/notes/`, 
 - `prague.md`: Prague notes
 - `crimson.md`: Crimson notes
 - `room-lock.md`: Room lock
+- `sound.md`: Surround sound and each room's echo (v124); where sounds come from
 - `dressing-room.md`: Dressing room notes
 - `keystone.md`: Keystone notes
 - `trombeta.md`: Trombeta Bath notes, v103 rework; Trombeta Bath patrons; Trombeta Bath notes
@@ -127,6 +128,7 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
     - `patchStd`, `stdMat` and `texMat`;
     - `installGrade` (the grade, inside ACES tone mapping).
   - 04 build helpers: `SB` (static batcher), `mtx`, `cylG`, `colRect` colliders. `mergeGeos` keeps position, normal, uv, color, aWind/aPhase and the names in `MERGE_ATTRS` (v59: `aTip`); any other attribute is dropped when a mesh is batched.
+  - 18 echo (`18_echo.js`, v124): surround sound and each space's echo; a new place needs a line in `ECHO`; see `sound.md`.
   - 18 finish (`18_finish.js`, v120): `FINISH`, one line of light and colour per place, applied after `LOC.envPost`; see `finish-and-draw-order.md`.
   - 18 sea reflections (`18_sea_refl.js`, v59): see "Sea reflections and specular AA".
   - 18 baked light (`18_bake.js`), 18 models (`18_models.js`), 18 soft (`18_soft.js`): v91, see "Baked light, new models and soft furnishings".

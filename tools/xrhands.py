@@ -15,7 +15,7 @@ window.btn = id => { xuiLayout(); const b = XUI.btns.find(q => q.id === id); if 
 // a finger that goes 3 cm through the glass, lingers, and comes out again
 window.PRESSES = 0; { const f = xuiPress; window.xuiPress = xuiPress = b => { if (b && !b.dim) window.PRESSES++; return f(b); }; }
 window.touchIt = id => { XUI.t += 0.5; const b = btn(id); for (const z of [0.06, 0.045, 0.03, 0.015, 0.003, -0.01, -0.02, -0.012, 0.004, 0.018, 0.03, 0.06]) { if (!XUI.open || XUI.far) break; tip(on3(b, z)); run(1); } tip(null); run(4); };
-window.pinch = (o, d, drift) => { const a = R(), c = a.ctrl; let vis = true; Object.defineProperty(c, 'visible', { get: () => vis, set() { }, configurable: true }); c.matrixAutoUpdate = false; const aim = d2 => { c.matrix.lookAt(o, o.clone().add(d2), new THREE.Vector3(0, 1, 0)); c.matrix.setPosition(o); c.updateMatrixWorld(true); }; aim(d); run(2); c.dispatchEvent({ type: 'selectstart' }); if (drift) { aim(d.clone().add(new THREE.Vector3(0, drift, 0)).normalize()); run(1); } c.dispatchEvent({ type: 'select' }); vis = false; run(4); };
+window.pinch = (o, d, drift) => { XUI.t += 0.5; const a = R(), c = a.ctrl; let vis = true; Object.defineProperty(c, 'visible', { get: () => vis, set() { }, configurable: true }); c.matrixAutoUpdate = false; const aim = d2 => { c.matrix.lookAt(o, o.clone().add(d2), new THREE.Vector3(0, 1, 0)); c.matrix.setPosition(o); c.updateMatrixWorld(true); }; aim(d); run(2); c.dispatchEvent({ type: 'selectstart' }); if (drift) { aim(d.clone().add(new THREE.Vector3(0, drift, 0)).normalize()); run(1); } c.dispatchEvent({ type: 'select' }); vis = false; run(4); };
 window.inFront = () => +(xuiOff(XUI.g.position) * 180 / PI).toFixed(1);
 void 0;
 """
