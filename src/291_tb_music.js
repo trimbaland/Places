@@ -19,7 +19,7 @@ function tbMusicInit(A) { const c = A.c, M = A.M = { K: tbKit(c), sp: 60 / TB_BP
   M.f = c.createBiquadFilter(); M.f.type = 'lowpass'; M.f.frequency.value = 9000; M.f.Q.value = 0.4; M.low = c.createBiquadFilter(); M.low.type = 'lowshelf'; M.low.frequency.value = 110; M.low.gain.value = 0; M.g = G(0); M.lim = c.createDynamicsCompressor(); M.lim.threshold.value = -14; M.lim.ratio.value = 5; M.lim.attack.value = 0.004; M.lim.release.value = 0.16;
   M.drum = G(1); M.pump = G(1); M.sweep = c.createBiquadFilter(); M.sweep.type = 'highpass'; M.sweep.frequency.value = 20; M.drum.connect(M.sweep); M.pump.connect(M.sweep); M.sweep.connect(M.lim); M.lim.connect(M.low); M.low.connect(M.f); M.f.connect(M.g);
   // two speaker stacks either side of the DJ
-  for (const z of [3.2, 5.4]) { const p = sndPanner(6.8, 2.5, z, 6.5); M.g.connect(p); p.connect(SND.amb); }
+  for (const z of [3.2, 5.4]) { const p = sndPanner(6.8, 2.5, z, 6.5); p.channelCount = 2; M.g.connect(p); p.connect(SND.amb); }
   M.rv = c.createConvolver(); M.rv.buffer = M.K.ir; const rg = G(0.55); M.rv.connect(rg); rg.connect(M.pump); M.send = G(1); M.send.connect(M.rv);
   M.dl = c.createDelay(1); M.dl.delayTime.value = M.sp * 0.75; const fb = G(0.36), df = c.createBiquadFilter(); df.type = 'bandpass'; df.frequency.value = 1500; df.Q.value = 0.5; M.dl.connect(df); df.connect(fb); fb.connect(M.dl); df.connect(M.pump);
   M.t0 = c.currentTime + 0.5 - Math.ceil(TBS.b) * M.sp; M.beat = Math.ceil(TBS.b); M.run = true; }
