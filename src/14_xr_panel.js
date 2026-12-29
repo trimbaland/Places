@@ -147,7 +147,7 @@ function xuiLayout() {
     xuiRow(B, P + 220, y0 + 192, cw - 220, 74, [{ id: 'drafts', label: showDrafts() ? 'Draft places shown' : 'Draft places hidden', on: showDrafts() },
       { id: 'edge', label: xrPic() === 'sharp' ? 'Picture: Sharp' : 'Picture: Smooth', sub: xrPic() === 'sharp' ? 'full resolution always' : 'blurs to keep frame rate', on: xrPic() === 'sharp', fs: 22 },
       { id: 'refl', label: seaReflOn() ? 'Sea reflections: on' : 'Sea reflections: off', sub: 'Santorini, Capri', on: seaReflOn(), fs: 22 }].concat(typeof BAKE !== 'undefined' && BAKE.live ? [{ id: 'bake', label: window.__bkOff ? 'Light: as before' : 'Light: new', sub: 'baked light', on: !window.__bkOff, fs: 22 }] : []));
-    const mk = xrMarkMode(); xuiRow(B, P + 220, y0 + 288, cw - 220, 74, [['on', 'Markers: all'], ['faint', 'Markers: faint'], ['aim', 'Markers: aimed']].map(([k, l]) => ({ id: 'marks:' + k, label: l, on: mk === k, fs: 20 })).concat([{ id: 'pom', label: pomOn() ? 'Surface depth: on' : 'Surface depth: off', sub: 'stone relief (Santorini)', on: pomOn(), fs: 20 }]));
+    const mk = xrMarkMode(); xuiRow(B, P + 220, y0 + 288, cw - 220, 74, [['on', 'Markers: all'], ['faint', 'Markers: faint'], ['aim', 'Markers: aimed']].map(([k, l]) => ({ id: 'marks:' + k, label: l, on: mk === k, fs: 20 })).concat([{ id: 'pom', label: pomOn() ? 'Surface depth: on' : 'Surface depth: off', sub: 'stone relief (Santorini)', on: pomOn(), fs: 20 }, { id: 'skin', label: xhStyle() === 'hand' ? 'Hands: skin' : 'Hands: dots', on: xhStyle() === 'hand', fs: 20 }]));
     B.push({ id: 'exit', label: 'Exit VR', x: W - P - 260, y: XUI.H - 92, w: 260, h: 64 });
   }
   XUI.btns = B;
@@ -202,6 +202,7 @@ function xuiPress(b) {
   else if (k === 'pom') pomOn(!pomOn());
   else if (k === 'bake') bakeSwitch(!!window.__bkOff);
   else if (k === 'marks') xrMarkMode(a);
+  else if (k === 'skin') xhStyle(xhStyle() === 'hand' ? 'dots' : 'hand');
   else if (k === 'duck') sndDuck(a);
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }

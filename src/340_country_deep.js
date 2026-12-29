@@ -1,6 +1,6 @@
 // ===================== 340 COUNTRY HOUSE, THE DEEP PASS: MATERIALS, THE FIRE, CLUB FENDER, DOG, GRAND PIANO, BOOKS, CURTAINS, CAROL SINGERS =====================
 // Called from 44 (drDeepMats), 46 (drClubFender, drCurtains), 47 (drBookRow, drPiano, drDog, drMorePictures) and 49 (life, light, sound).
-const DX = { tree: { value: 0 }, breath: { value: 0 }, thump: { value: 0 }, keys: { value: [] }, keyT: [], piano: [0.38, 1.75], dog: [-0.42, -2.12], carol: null, plays: 0, sing: 0 };
+const DX = { tree: { value: 0 }, breath: { value: 0 }, deep: { value: 1 }, lift: { value: 0 }, thump: { value: 0 }, keys: { value: [] }, keyT: [], piano: [0.38, 1.75], dog: [-0.42, -2.12], carol: null, plays: 0, sing: 0 };
 for (let i = 0; i < 8; i++) DX.keys.value.push(new THREE.Vector2(-9, 0));
 // ---------- materials ----------
 // the tree's own glow: on the needles round each bulb (the bulbs climb a helix, so the nearest one is worked out here), and softly on the corner's walls
@@ -27,8 +27,8 @@ function drDeepMats() {
   // the keys: uv.x carries the key's number, and the last eight notes played press theirs down
   stdMat('drKeys', { vertexColors: true, roughness: 0.22, tile: 1, cast: false }, { noWet: true, key: 'drky', vertPars: 'uniform vec2 uKey[8];\n', extraUniforms: { uKey: DX.keys },
     vertMain: 'for (int i = 0; i < 8; i++) { if (abs(uv.x - uKey[i].x) < 0.3) transformed.y -= 0.009 * uKey[i].y; }\n' });
-  stdMat('drDog', { vertexColors: true, roughness: 0.82, envMapIntensity: 0.4, tile: 1 }, { noWet: true, key: 'drdg', vertPars: 'uniform float uBr, uTh; varying vec3 vDg;\n', extraUniforms: { uBr: DX.breath, uTh: DX.thump },
-    vertMain: `vDg = position - vec3(${DX.dog[0].toFixed(3)}, 0.0, ${DX.dog[1].toFixed(3)}); { vec3 d = vDg - vec3(-0.06, 0.15, 0.0); transformed += normal * uBr * 0.013 * exp(-dot(d * vec3(4.6, 3.0, 3.0), d * vec3(4.6, 3.0, 3.0))); float tl = smoothstep(-0.41, -0.60, vDg.x); transformed.y += tl * uTh * 0.09; }\n`,
+  stdMat('drDog', { vertexColors: true, roughness: 0.82, envMapIntensity: 0.4, tile: 1 }, { noWet: true, key: 'drdg', vertPars: 'uniform float uBr, uTh, uDp, uLf; varying vec3 vDg;\n', extraUniforms: { uBr: DX.breath, uTh: DX.thump, uDp: DX.deep, uLf: DX.lift },
+    vertMain: `vDg = position - vec3(${DX.dog[0].toFixed(3)}, 0.0, ${DX.dog[1].toFixed(3)}); { vec3 d = vDg - vec3(-0.06, 0.15, 0.0); transformed += normal * uBr * uDp * 0.013 * exp(-dot(d * vec3(4.6, 3.0, 3.0), d * vec3(4.6, 3.0, 3.0))); float tl = smoothstep(-0.41, -0.60, vDg.x); transformed.y += tl * uTh * 0.09; float hl = smoothstep(0.17, 0.42, vDg.x) * smoothstep(0.055, 0.10, vDg.y); transformed.y += hl * uLf * 0.038; transformed.z += hl * uLf * 0.012; }\n`,
     fragPars: GLSL_NOISE + '\nvarying vec3 vDg;\n', mapFrag: `#include <map_fragment>
     { vec3 q = vDg; float fw = length(fwidth(q)); float s = vn(vec2(q.x * 60.0 + q.y * 24.0, q.z * 210.0 + q.y * 170.0)), s2 = vn(vec2(q.x * 17.0, q.z * 40.0 + q.y * 30.0)); diffuseColor.rgb *= mix(1.0, 0.70 + 0.6 * s, 1.0 - smoothstep(0.002, 0.008, fw)) * (0.86 + 0.28 * s2); }`,
     afterEmissive: 'totalEmissiveRadiance += diffuseColor.rgb * pow(1.0 - abs(dot(normalize(vViewPosition), normal)), 2.0) * 0.22;' });
@@ -225,7 +225,7 @@ function drDeepLight(el, D) { DX.tree.value = DR.xmas ? lerp(0.95, 0.62, D) : 0;
 function drDeepUpdate(dt) { const t = ENV.time; { const b = (t * 0.21) % 1; DX.breath.value = b < 0.4 ? sstep(0, 0.4, b) : 1 - sstep(0.4, 0.92, b); DX.bph = b; }
   if (DX.thT > 0) { DX.thT -= dt; DX.thump.value = Math.abs(Math.sin((2.4 - DX.thT) * 9)) * Math.min(1, DX.thT * 2); } else DX.thump.value = 0;
   if (DX.keyT.length || DX.kOn) { const c = SND.ctx ? SND.ctx.currentTime : 0, A = DX.keyT.filter(k => k[1] + k[2] > c); DX.keyT = A; const L = A.filter(k => k[1] <= c).slice(-8), V = DX.keys.value; for (let i = 0; i < 8; i++) if (L[i]) V[i].set(L[i][0], Math.min(1, (c - L[i][1]) * 30) * Math.min(1, Math.max(0, (L[i][1] + L[i][2] - c) * 14))); else V[i].set(-9, 0); DX.kOn = L.length > 0; }
-  drCarolUpdate(dt); }
+  drDogPet(dt); drCarolUpdate(dt); }
 function drDeepAction(act) {
   if (act === 'dog') { DX.thT = 2.4; if (SND.on && DRS.dogP) drDogSound(SND.ctx.currentTime + 0.05); toast('Biscuit thumps his tail and goes back to sleep'); return true; }
   if (act === 'piano') { if (DX.play) { drPianoStop(); toast('The piano stops'); } else { DR.music = false; drMusicStop(); drPianoStart(); toast(SND.on ? 'The piano plays by itself: a paper roll, the latest thing' : 'The piano is playing. Turn sound on to hear it.'); } return true; }
