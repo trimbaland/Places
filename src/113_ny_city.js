@@ -33,6 +33,9 @@ const NY_FAC = {
   fDeco: { t: 'nyFDecoT', tw: 12.0, th: 7.6, b: [4, 2], w: [0.3, 0.7, 0.1, 0.75], g: 0.08, lit: 0.36, cool: 0.4, o: 0.5, fb: 0xc8a878 },
   fEsb: { t: 'nyFEsbT', tw: 10.0, th: 7.8, b: [4, 2], w: [0.25, 0.75, 0.2, 0.8], g: 0.16, lit: 0.4, cool: 0.55, o: 0.95, fb: 0xc0b8a8 },
   fGrid: { t: 'nyFGridT', tw: 12.0, th: 8.0, b: [4, 2], w: [0.15, 0.85, 0.12, 0.82], g: 0.18, lit: 0.44, cool: 0.8, o: 0.85, fb: 0xd0ccc4 } };
+// Ollie's second sheet (29 Dec 2026): five fronts seen square on, eight bays by six to eight storeys, so a tower repeats a quarter as often. pic: the picture's name, top: how much of its top is cut so whole storeys tile
+function nyFacPics() { if (!artHas('nyfronts')) return; const P = (k, o) => Object.assign(NY_FAC[k], o); P('fBrick', { pic: 'brick', tw: 25.6, th: 24.5, b: [8, 7], w: [0.38, 0.83, 0.26, 0.83] }); P('fLime', { pic: 'lime', tw: 26.4, th: 22.2, b: [8, 6], w: [0.37, 0.86, 0.24, 0.83] });
+  P('fGlassB', { pic: 'glass', tw: 15.2, th: 32, b: [10, 8], w: [0.06, 0.94, 0.08, 0.84] }); P('fGlassD', { pic: 'bronze', top: 0.04, tw: 13.6, th: 24, b: [8, 6], w: [0.08, 0.9, 0.42, 0.99] }); P('fGrid', { pic: 'white', top: 0.045, tw: 22, th: 22.8, b: [4, 6], w: [0.2, 0.86, 0.36, 0.99] }); }
 // (the façades' shader is nycFacMat in 330)
 const nyFacMat = (name, k, o) => nycFacMat(name, k, o);
 // ---------- the ground: Manhattan's streets drawn in the land's top in grid coordinates (asphalt, lane dashes, crosswalks, kerbs and pavements,

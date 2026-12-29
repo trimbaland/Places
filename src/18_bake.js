@@ -65,7 +65,7 @@ function bakePrep(g, codes, charts) {
 // can this mesh take baked light? (one of the engine's own materials, opaque or cut-out, not moving in the wind)
 function bakeCan(o) { const m = o.material; return !!(o.isMesh && !o.isInstancedMesh && o.geometry && o.geometry.attributes.position && o.geometry.attributes.normal && m && !Array.isArray(m) && m.isMeshStandardMaterial && !m.transparent && m.customProgramCacheKey && /^bp/.test(String(m.customProgramCacheKey())) && !o.geometry.attributes.aWind && (/^static:/.test(o.name) || /^model:/.test(o.name) || o.userData.bakeMe)); }
 // the check: counts, then up to 48 vertices to 3 mm
-function bakeFits(o, R) { const g = o.geometry, p = g.attributes.position; if (p.count !== R.vc || (g.index ? g.index.count : 0) !== R.ic) return 'has ' + p.count + ' vertices, baked with ' + R.vc;
+function bakeFits(o, R) { const g = o.geometry, p = g.attributes.position; if (p.count !== R.vc || (g.userData.ic0 || (g.index ? g.index.count : 0)) !== R.ic) return 'has ' + p.count + ' vertices, baked with ' + R.vc;
   for (let i = 0; i < R.at.length; i++) for (let c = 0; c < 3; c++) if (Math.abs(p.array[R.at[i] * 3 + c] * 1000 - R.p[i * 3 + c]) > 3) return 'moved'; return ''; }
 
 // ---------- attaching ----------
