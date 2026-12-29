@@ -4,10 +4,12 @@
 // WebCodecs, no <video>: nothing drifts and nothing takes the sound from an audiobook. A browser without it shows the first pictures, standing still.
 // They are flat and shot from the front: a walker comes nearly straight at you, and is gone before you could see him side-on (vOff).
 const BK_CAST = [
-  { n: 'kwame', at: [2.1, -0.55] },
-  { n: 'barman', at: [0.5, -2.72] },
-  { n: 'finn', from: 27, z: -1.25, first: 1.5, rest: [14, 30] },
-  { n: 'marcus', from: 30, z: 0.75, first: 15, rest: [20, 42] }];
+  { n: 'krit', at: [0.5, -2.7], now: 1, z: -0.9 },                       // the barman, on your left
+  { n: 'nat', at: [2.1, -1.4], now: 1, z: 0.1 },
+  { n: 'dante', at: [4.4, -2.05], first: 1, from: 13, z: -0.5, rest: [14, 30] },
+  { n: 'win', at: [5.6, 0.45], now: 1, z: 0.5 },
+  { n: 'luca', at: [2.3, 0.75], first: 9, from: 24, z: 0.2, rest: [16, 34] },
+  { n: 'rory', at: [3.7, 1.15], first: 40, from: 27, z: 0.8, rest: [20, 40] }];
 const BKM = { men: [], gaze: null, gazeT: 0, tick: 0, sh: null, next: 18 };
 function bkMenBuild() { if (typeof BK_MEN === 'undefined') return; const cast = BK_CAST.filter(c => BK_MEN[c.n]);
   const sh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: bkShadowTex(), transparent: true, depthWrite: false }), cast.length); sh.frustumCulled = false; sh.renderOrder = 1; scene.add(sh); BKM.sh = sh;
@@ -16,7 +18,7 @@ function bkMenBuild() { if (typeof BK_MEN === 'undefined') return; const cast = 
     const tex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat); tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = Math.min(4, MAXANISO); tex.needsUpdate = true;
     const U = { tMan: { value: tex }, uK: { value: 0 }, uL: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector3()) }, uPx: { value: new THREE.Vector2(14 / D.w, 14 / D.h) }, uSw: { value: i * 1.7 }, uT: SHU.uTime };
     const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, side: THREE.DoubleSide, vertexShader: BKM_VS, fragmentShader: BKM_FS, extensions: { derivatives: true } }), o = new THREE.Mesh(g, mat); o.name = 'bkman:' + c.n; scene.add(o);
-    const M = { c, D, o, U, i, x: c.at ? c.at[0] : c.from, z: c.at ? c.at[1] : c.z, st: c.at && !D.seg.come ? 'here' : 'off', t: c.first || 0, k: 0, cool: 4 + i * 3, dir: 0, film: bkFilm(D, tex) };
+    const M = { c, D, o, U, i, x: c.at ? c.at[0] : c.from, z: c.at ? c.at[1] : c.z,  st: c.at && (c.now || !D.seg.come) ? 'here' : 'off', t: c.now ? 30 + i * 22 : c.first || 0, k: 0, cool: 4 + i * 3, dir: 0, film: bkFilm(D, tex) };
     M.hit = hitBox('Say hello', M.x, 1.0, M.z, 0.7, 1.9, 0.5, 'bkman:' + c.n); mat.addEventListener('dispose', () => M.film.close()); BKM.men.push(M); if (M.st === 'here') { M.k = 1; bkManLight(M); } }); }
 const BKM_VS = `attribute vec2 aUv; uniform float uSw; uniform float uT; varying vec2 vUv; varying vec2 vA; varying float vH; varying vec3 vF; varying vec3 vRt; varying float vDist;
 void main(){ vec3 c = modelMatrix[3].xyz; vec2 d = cameraPosition.xz - c.xz; float l = max(length(d), 1e-3); vF = vec3(d.x / l, 0.0, d.y / l); vRt = vec3(vF.z, 0.0, -vF.x); vUv = uv; vA = aUv; vH = position.y; vDist = l;
@@ -42,7 +44,9 @@ function bkFilm(D, tex) { const F = { ok: false, dead: false, seg: null, want: n
   const reset = () => { drop(); if (dec.state !== 'closed') { dec.reset(); dec.configure(cfg); } F.clk = F.fed; F.out = F.fed - 1; F.plan.length = 0; F.late = 0; };
   const start = () => { dec = new VideoDecoder({ output: f => { if (F.dead) return f.close(); F.q.push(f); }, error: e => { F.why = String(e); F.ok = false; drop(); F.err = (F.err || 0) + 1; if (F.err < 4 && !F.dead) setTimeout(() => { try { start(); F.fed0 = true; F.play(F.seg && D.seg[F.seg] ? F.seg : Object.keys(D.seg)[0]); F.ok = true; } catch (x) { } }, 500); } }); dec.configure(cfg); };
   if (typeof VideoDecoder === 'undefined') F.why = 'no WebCodecs'; else VideoDecoder.isConfigSupported(cfg).then(r => { if (F.dead) return; if (!r.supported) { F.why = 'VP9 not supported'; return; } const s = atob(D.data); bytes = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i); D.data0 = 1; off = [0]; for (const l of D.len) off.push(off[off.length - 1] + l); start(); F.ok = true; }).catch(e => { F.why = String(e); });
-  const S = D.seg, after = s => s === 'come' ? (F.stop && S.idle ? 'idle' : 'come') : s === 'leave' || s === 'away' ? 'away' : 'idle';
+  const S = D.seg, rest = S.calm ? 'calm' : 'idle'; let still = 1;       // between sips he just stands for a few breaths
+  const after = s => s === 'come' ? (F.stop ? (S.stop ? 'stop' : S[rest] ? rest : 'come') : 'come') : s === 'leave' || s === 'away' ? 'away' : s === 'calm' && S.idle && --still <= 0 ? (S.idle2 && Math.random() < 0.5 ? 'idle2' : 'idle') : (s !== 'calm' && (still = 2 + Math.floor(Math.random() * 3)), rest);
+  F.waits = () => F.seg === 'idle' || F.seg === 'idle2' || F.seg === 'calm'; F.rest = rest;
   let fs = null, fi = 0;                               // the part and frame being fed
   F.step = dt => { if (!F.ok || F.dead || !dec || dec.state !== 'configured') return;
     if (F.next) { reset(); fs = F.next; fi = S[fs][0]; F.next = null; F.seg = fs; } if (!fs) return;
@@ -50,20 +54,20 @@ function bkFilm(D, tex) { const F = { ok: false, dead: false, seg: null, want: n
     let last = null; while (F.q.length && Math.round(F.q[0].timestamp / 1e4) <= F.clk) { if (last) last.close(); last = F.q.shift(); }
     if (last) { const a = Math.round(last.timestamp / 1e4); F.out = a; up(last); last.close(); while (F.plan.length && F.plan[0][0] < a) F.plan.shift(); if (F.plan.length) { F.seg = F.plan[0][1]; F.i = F.plan[0][2]; } }
     let c = 0; while (F.fed <= F.clk + 5 && dec.decodeQueueSize < 8 && c++ < 6) {
-      if (fi >= S[fs][1]) { const w = F.want && S[F.want] && fs !== 'come' ? F.want : after(fs); if (w === F.want) F.want = null; fs = S[w] ? w : fs; fi = S[fs][0]; }
-      else if (F.want && S[F.want] && fs === 'idle' && D.ex.includes(fi - S.idle[0])) { fs = F.want; F.want = null; fi = S[fs][0]; }
+      if (fi >= S[fs][1]) { const w = F.want && S[F.want] && fs !== 'come' && fs !== 'stop' ? F.want : after(fs); if (w === F.want) F.want = null; fs = S[w] ? w : fs; fi = S[fs][0]; }
+      else if (F.want && S[F.want] && ((fs === 'idle' && D.ex.includes(fi - S.idle[0])) || (fs === 'calm' && D.exc.includes(fi - S.calm[0])))) { fs = F.want; F.want = null; fi = S[fs][0]; }
       F.plan.push([F.fed, fs, fi - S[fs][0]]); dec.decode(new EncodedVideoChunk({ type: fi === S[fs][0] ? 'key' : 'delta', timestamp: F.fed * 1e4, data: bytes.subarray(off[fi], off[fi + 1]) })); F.fed++; fi++; } };
   return F; }
-function bkNotice(M) { if (M.cool > 0 || M.going || !M.D.seg.notice || M.film.seg !== 'idle') return false; M.film.want = 'notice'; M.cool = 13; return true; }
+function bkNotice(M) { if (M.cool > 0 || M.going || !M.D.seg.notice || !M.film.waits()) return false; M.film.want = 'notice'; M.cool = 13; return true; }
 function bkMenUpdate(dt) { if (!BKM.men.length) return; const e = camera.matrixWorld.elements, cx = e[12], cy = e[13], cz = e[14], fx = -e[8], fy = -e[9], fz = -e[10], o = new THREE.Object3D(); BKM.tick++; let best = null, bA = 0.985;
   for (const M of BKM.men) { const S = M.D.seg, v = M.D.v, f = M.film; let kT = 1; M.cool -= dt;
     let dx = M.x - cx, dz = M.z - cz, l = Math.max(Math.hypot(dx, dz), 0.01), dy = 1.35 - cy, dot = (dx * fx + dy * fy + dz * fz) / Math.hypot(l, dy); const seen = dot > 0.35 || l < 1;
     if (M.st === 'off') { kT = 0; M.k = 0; M.t -= dt; if (M.t < 0 && f.ok) { M.st = 'come'; M.x = M.c.from || 27; M.z = M.c.z !== undefined ? M.c.z : 0.2; f.stop = false; f.play('come'); } }
-    else if (M.st === 'come') { const goal = M.c.at || [-14, M.c.z], gx = goal[0] - M.x, gz = goal[1] - M.z, gl = Math.hypot(gx, gz), hx = gx / (gl || 1), hz = gz / (gl || 1), st = Math.min(gl, v.come * dt); M.x += hx * st; M.z += hz * st; bkStepAside(M, cx, cz, dt);
+    else if (M.st === 'come') { const goal = M.c.at ? [M.c.at[0], M.x > M.c.at[0] + 4 ? M.c.z : M.c.at[1]] : [-14, M.c.z], gx = goal[0] - M.x, gz = goal[1] - M.z, gl = Math.hypot(gx, gz), hx = gx / (gl || 1), hz = gz / (gl || 1), st = Math.min(gl, (f.seg === 'stop' ? Math.min(v.come, gl * 2.2) : v.come) * dt); M.x += hx * st; M.z += hz * st; bkStepAside(M, cx, cz, dt);
       // off = how far round to his side you would be. He is a picture taken from the front, so he goes before that shows, at once if you aren't looking
       const off = -(hx * dx + hz * dz) / l; if (!M.c.at) { if (off < 0.72 && !(dot > 0.35)) M.gone = true; if (off < 0.45) M.gone = true; if (M.gone) kT = 0; if ((M.gone && M.k < 0.02) || gl < 0.1) { M.gone = false; M.st = 'off'; M.t = rnd(...M.c.rest); } }
-      else { if (gl < v.come * 0.9) f.stop = true; if (f.seg === 'idle' || gl < 0.02) { M.st = 'here'; M.t = rnd(45, 95); } } }
-    else if (M.st === 'here') { if (!f.seg && f.ok) f.play('idle'); if (S.leave && f.ok) { M.t -= dt; if (M.t < 0) { if (!M.going) { f.want = 'leave'; M.going = true; } if (f.seg === 'leave' || f.seg === 'away') { M.st = 'leave'; M.going = false; } } } }
+      else { if (gl < v.come * 1.1) f.stop = true; if (f.waits()) { M.st = 'here'; M.t = rnd(45, 95); } } }
+    else if (M.st === 'here') { if (!f.seg && f.ok) f.play(f.rest); if (S.leave && f.ok) { M.t -= dt; if (M.t < 0) { if (!M.going) { f.want = 'leave'; M.going = true; } if (f.seg === 'leave' || f.seg === 'away') { M.st = 'leave'; M.going = false; } } } }
     else if (M.st === 'leave') { const n = S.leave[1] - S.leave[0], u = f.seg === 'away' ? 1 : clamp((f.i / n - 0.4) / 0.25, 0, 1), a = Math.min(1, dt * 0.6); M.x += v.away * u * dt; M.z += ((M.c.z || 0.2) - M.z) * a * u; bkStepAside(M, cx, cz, dt); if (M.x > 34) kT = 0; if (M.x > 36) { M.st = 'off'; M.t = rnd(...(M.c.rest || [20, 45])); } }
     M.k += clamp(kT - M.k, -dt * 2.5, dt * 1.2); const near = M.st === 'here' ? sstep(0.9, 1.4, l) : sstep(0.6, 1.1, l); M.U.uK.value = f.pic ? M.k * near : 0; M.o.visible = M.U.uK.value > 0.01; M.o.position.set(M.x, 0, M.z);
     if (f.next || (M.st !== 'off' && (seen || M.st !== 'here'))) f.step(dt);

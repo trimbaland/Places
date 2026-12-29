@@ -1,6 +1,8 @@
 {
-  "finn": {"h": 1.86, "clips": {"come": "sheet:w_finn"}},
-  "marcus": {"h": 1.90, "clips": {"come": "sheet:w_marcus"}},
-  "kwame": {"h": 1.93, "clips": {"notice": "sheet:kwame_v"}},
-  "barman": {"h": 1.83, "clips": {"idle": "film:barman"}}
+  "nat": {"h": 1.8, "clips": {"notice": "6easM.mp4", "leave": "3aThM.mp4", "come": "qD8j8.mp4"}, "away": [60, 100]},
+  "krit": {"h": 1.82, "clips": {"idle": "OLctO.mp4", "notice": "f3kyd.mp4", "leave": "ESc6z.mp4", "come": "gmCgT.mp4"}},
+  "dante": {"h": 1.88, "clips": {"idle": "J057F.mp4", "idle2": "XGUjM.mp4", "notice": "rMdKs.mp4", "leave": "P4lqR.mp4", "come": "WWibt.mp4"}, "away": [42, 92]},
+  "win": {"h": 1.81, "clips": {"idle": "VTpJM.mp4", "notice": "Dvyiq.mp4", "leave": "lIdqD.mp4", "come": "yoAhk.mp4"}},
+  "luca": {"h": 1.83, "clips": {"idle": "XGOUc.mp4", "idle2": "UpTX1.mp4", "notice": "yxaDX.mp4", "leave": "NPGKm.mp4", "come": "yZIfG.mp4"}},
+  "rory": {"h": 1.86, "clips": {"idle": "RCRMd.mp4", "idle2": "vgWfp.mp4", "notice": "oWfJh.mp4", "leave": "55rN7.mp4", "come": "BO5Bw.mp4"}}
 }
