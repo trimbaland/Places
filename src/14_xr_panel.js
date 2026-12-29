@@ -139,7 +139,7 @@ function xuiLayout() {
     if (pages > 1) { B.push({ id: 'pg:-1', label: '‹', x: P, y: XUI.H - 74, w: 90, h: 54, dim: XUI.page === 0 }); B.push({ id: 'pg:1', label: '›', x: W - P - 90, y: XUI.H - 74, w: 90, h: 54, dim: XUI.page >= pages - 1 }); }
   } else if (XUI.tab === 'book') {
     // the book itself plays in ElevenReader in another browser tab (a page can't draw another site in VR); this sets how loud the place is under it
-    const dk = sndDuck(); xuiRow(B, P + 220, y0, cw - 220, 84, DUCK_LV.map(([k, l, f]) => ({ id: 'duck:' + k, label: l, sub: Math.round(f * 100) + '%', on: dk === k, fs: 24 })));
+    const dk = sndDuck(); xuiRow(B, P + 220, y0, cw - 220, 84, DUCK_LV.map(([k, l, f]) => ({ id: 'duck:' + k, label: l, sub: Math.round(f * 100) + '%', on: dk === k, fs: 24 })).concat([{ id: 'surr', label: srMode() === 'off' ? 'Surround: off' : 'Surround: on', sub: 'all round you', on: srMode() !== 'off', fs: 20 }]));
     B.push({ id: 'exit', label: 'Exit VR to start a book', x: W - P - 330, y: XUI.H - 92, w: 330, h: 64, fs: 22 });
   } else if (XUI.tab === 'settings') {
     xuiRow(B, P + 220, y0, cw - 220, 74, [['auto', 'Automatic'], ['sit', 'Sitting'], ['stand', 'Standing']].map(([k, l]) => ({ id: 'pos:' + k, label: l, on: XR.posture === k })));
@@ -202,7 +202,7 @@ function xuiPress(b) {
   else if (k === 'pom') pomOn(!pomOn());
   else if (k === 'bake') bakeSwitch(!!window.__bkOff);
   else if (k === 'marks') xrMarkMode(a);
-  else if (k === 'duck') sndDuck(a);
+  else if (k === 'duck') sndDuck(a); else if (k === 'surr') srSet(srMode() === 'off' ? 'auto' : 'off');
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }
 // ---------- input: rays (pinch) and fingertips (poke) ----------
