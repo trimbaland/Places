@@ -2,15 +2,15 @@
 
 For ChatGPT, Grok or any other agent building a place for Ollie's Places app. `AGENTS.md` is the rulebook (the bar, what
 "done" means, the mistakes). **This file is the manual**: how a place is put together, the engine calls you will use, and the
-order of work. `CLAUDE.md` is the long reference (224 KB); you should not read all of it. Use `grep -n '^## ' CLAUDE.md`
-and read the sections named below.
+order of work. `CLAUDE.md` holds the rules every job needs, and `docs/notes/` has one file per place or system.
+Read the sections and files named below.
 
 Ollie: Android phone (portrait) and a Quest 3S with hand tracking only (no controllers). He is candid, wants short updates,
 and wants things checked in renders before you say they are done.
 
 ## 0. The order of work (about a day of agent time; renders are the slow part)
 1. Read `AGENTS.md` ("Start here" and "Done means"), then this file, then `CLAUDE.md`: "What Ollie wants in every place",
-   "Headset budget rules", "Gotchas that cost time before", and the notes of the place you copy (section 9).
+   "Headset budget rules", "Gotchas that cost time before", and the notes of the place you copy (section 9) in `docs/notes/`.
 2. **Ask Ollie for texture sheets** in the exact format in `AGENTS.md` (one code block). Reuse tiles first (`LIB_TEXP`,
    `EX_TEXP` and any place's tiles via a spec's `copy`).
 3. Write your **budget plan** in your handover file before modelling (hero views, what gets the best materials, the one
