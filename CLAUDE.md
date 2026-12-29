@@ -33,6 +33,7 @@ This file holds only what every job needs. Everything else is in `docs/notes/`, 
 - `beverly.md`: Beverly notes
 - `new-year-s-eve.md`: New Year's Eve
 - `light-and-colour.md`: Light and colour
+- `finish-and-draw-order.md`: the finish table (each place's last touch on light and colour) and near-first drawing, v120
 - `baked-light.md`: Baked light, new models and soft furnishings
 - `place-picker.md`: Place picker
 - `sky.md`: Sky
@@ -126,6 +127,7 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
     - `patchStd`, `stdMat` and `texMat`;
     - `installGrade` (the grade, inside ACES tone mapping).
   - 04 build helpers: `SB` (static batcher), `mtx`, `cylG`, `colRect` colliders. `mergeGeos` keeps position, normal, uv, color, aWind/aPhase and the names in `MERGE_ATTRS` (v59: `aTip`); any other attribute is dropped when a mesh is batched.
+  - 18 finish (`18_finish.js`, v120): `FINISH`, one line of light and colour per place, applied after `LOC.envPost`; see `finish-and-draw-order.md`.
   - 18 sea reflections (`18_sea_refl.js`, v59): see "Sea reflections and specular AA".
   - 18 baked light (`18_bake.js`), 18 models (`18_models.js`), 18 soft (`18_soft.js`): v91, see "Baked light, new models and soft furnishings".
   - 18 New Year (`18_newyear.js`, v95): fireworks, see "New Year's Eve (v95)".

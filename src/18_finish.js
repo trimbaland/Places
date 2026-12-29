@@ -9,7 +9,7 @@
 // window.__noFinish = 1 turns it off for before-and-after renders
 const FINISH = {
   orient: { order: 1, tame: 0.5, keys: [{ el: 0 }, { el: -10, dusk: 0.8 }] },
-  library: { order: 1, tame: 0.9, soft: 0.8, keys: [{ el: 30, gain: [0.99, 1.0, 1.06] }, { el: 0, gain: [0.98, 1, 1.05] }, { el: -8, gain: [1, 1, 1.03], dusk: 1 }] },
+  library: { order: 1, tame: 0.5, soft: 0.5, keys: [{ el: 0, gain: [1, 1, 1.02] }, { el: -8, dusk: 1, gain: [0.98, 1, 1.02] }] },
   aurora: { tame: 0.6, soft: 0.7, keys: [{ el: 14 }, { el: 3, soft: 0.36, tame: 0.35, ex: 1.05 }, { el: -3, soft: 0.4, tame: 0.4 }, { el: -9, dusk: 1, ex: 1.12 }] },
   riad: { order: 1, tame: 0.55, soft: 1, keys: [{ el: 12, gain: [1.02, 1.01, 0.95], ex: 1.05 }, { el: 1 }, { el: -8, dusk: 1.2, ex: 1.15, hemi: 1.3, gain: [1, 1.04, 0.95] }] },
   santorini: { order: 1, tame: 0.5, soft: 1.1, keys: [{ el: 1 }, { el: -8, dusk: 1.3, ex: 1.25, hemi: 1.3 }] },
@@ -38,7 +38,7 @@ const FINISH = {
   cappadocia: { tame: 0.25, soft: 0.5, keys: [{ el: 5 }, { el: -8, ex: 1.06 }] },
   keystone: { tame: 0.2, keys: [{ el: 0, ex: 1.08 }] },
   bangkok: { tame: 0.3, soft: 0.8, keys: [{ el: 0, ex: 1.1 }] },
-  portocervo: { tame: 0.8, soft: 1.1, keys: [{ el: 3, sat: 0.78, con: 0.95, gain: [1.03, 1, 0.98] }, { el: -8, dusk: 0.8, ex: 1.15, hemi: 1.3, sat: 0.9 }] },
+  portocervo: { tame: 0.45, soft: 0.55, keys: [{ el: 35, soft: 0.9, sat: 0.82, ex: 0.96 }, { el: 18, sat: 0.86, ex: 1.03, gain: [1.04, 1, 0.94] }, { el: 1 }, { el: -8, dusk: 1.2, ex: 1.15, hemi: 1.3 }] },
   crimson: { tame: 0.4, soft: 0.6 }
 };
 function finishLook(el) {
