@@ -185,7 +185,7 @@ for z in range(-1, int(Eg['rmN'])):
     else:
         w = np.maximum(aN[m] @ LB.T, 0) ** 2 + 1e-6; w /= w.sum(1, keepdims=True); W_ = w * wt[m][:, None]; tk = np.exp((W_ * np.log(Tl[m])[:, None]).sum(0) / np.maximum(W_.sum(0), 1e-9)); tk = np.where(W_.sum(0) > 1e-6, tk, np.median(Tl[m])); x = (Tl[m] / np.exp(w @ np.log(tk))) ** gam; a = (np.maximum(A_[m], .02) / wm(np.maximum(A_, .02), m)) ** PROF.get('gammaNight', 1.15); lohi = (min(.14, Eg['dl'][2] * .4), max(Eg['dl'][3], 1.25) * 1.12); gl = (.12, 1.7)
     x = np.clip(x, *lohi); g1 = np.clip(np.exp(wm(np.log(f), m) - (np.log(x) * wt[m]).sum() / max(wt[m].sum(), 1e-9)), *gl); g2 = np.clip(np.exp(wm(np.log(f2), m) - (np.log(np.maximum(a, .02)) * wt[m]).sum() / max(wt[m].sum(), 1e-9)), *gl)
-    Rd[m] = (x * g1)[:, None] * cr; Rn[m] = np.clip(a, .06, 1.8) * g2; info[z] = (round(float(g1), 2), round(float(g2), 2), int(m.sum())); pc = np.percentile(x * g1, [5, 50, 95]); log(f'zone {z}: engine {np.exp(wm(np.log(f), m)):.2f}, sky share {np.exp(wm(np.log(Tl), m)):.3f}, gain {g1:.2f}/{g2:.2f}, R {pc.round(2)}')
+    Rd[m] = (x * g1)[:, None] * cr * (np.array(PROF.get('inDay', [1, 1, 1])) if z >= 0 else 1); Rn[m] = np.clip(a, .06, 1.8) * g2 * (PROF.get('inNight', 1) if z >= 0 else 1); info[z] = (round(float(g1), 2), round(float(g2), 2), int(m.sum())); pc = np.percentile(x * g1, [5, 50, 95]); log(f'zone {z}: engine {np.exp(wm(np.log(f), m)):.2f}, sky share {np.exp(wm(np.log(Tl), m)):.3f}, gain {g1:.2f}/{g2:.2f}, R {pc.round(2)}')
 Rs = float(np.clip(np.percentile(Rd[ok], 99.9), 1, 2.6)) if ok.any() else 1.
 # ---------- lamps: level kept (what a lamp lights in plain sight averages as before), shadows and bounces added ----------
 LS = []

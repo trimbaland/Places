@@ -1,4 +1,7 @@
 {
+ "newyork": {
+  "not": "nyBead|nyBathW|nyEmber"
+ },
  "santorini": {
   "not": "pool|water",
   "fine": "stWash"
@@ -10,7 +13,9 @@
  },
  "eiffel": {
   "nosplit": "geHF|geHB|geZinc|geMans|geLimeF",
-  "coarse": "geSlab"
+  "coarse": "geSlab",
+  "inDay": [2.3, 2.1, 1.75],
+  "inNight": 0.45
  },
  "paraty": {
   "coarse": "wood"
@@ -41,6 +46,7 @@
   "clear": 0.42,
   "coarse": "kyPost|kyBeam|kyBoard"
  },
+ "madrid": {"not": "static:|mdRoofM|mdIron|mdBul|mdLan|mdPend|mdPaper|mdClusM|mdBackbar|mdGloss|mdFlame|mdWine|mdVerm|mdHamS|mdGlass|mdBlack|mdmoon|mddusk|mdcar", "nosplit": "mdWick|kitLeafV|kitFlowerV", "clear": 0.3},
  "tuscany": {"not": "tuland|tuGround|tuRoof|tuWallF|tuWinF|tuGlowF|tuBark|tuPost|tuDarkL|tuPineC|tuCypC|tuOakC|tuOliC|tuClusM|tuRow|tuTuft|tuLeafM|tuTrac|tuGrape|tuGlass|tuPane|tuFlame|tuEmb|tuWine|tuBulb|tuLan|tuPend|tuswallow|tudusk", "nosplit": "tuWicker|kitLeafV|kitFlowerV", "clear": 0.3},
  "margutta": {
   "not": "mgCity|mgSide|mgMark|mgFar|mgWallF|mgWin|mgCobble|mgHill|mgStoneF|mgDark|mgIronF|mgScoot|mgRoof|mgPineC|mgCypC|mgOakC|mgGlow|mgGlassT|mgPane|mgFlame|mgEmb|mgWine",

@@ -80,10 +80,10 @@ function geBouquet(B, x, y, z, o) { geFlMats(); const L = [], G = [], R = o.R, n
   for (const g of L) B.add(g, MATS.geFlowerV, null); for (const g of G) B.add(g, MATS.geLeafV, null); }
 // vases (the mouth's height is returned): crystal, silver or blanc-de-chine porcelain
 function geVase(B, x, y, z, s, kind) { const M = MATS, pr = kind === 'urn' ? [[0, 0], [0.07, 0], [0.075, 0.02], [0.04, 0.05], [0.05, 0.09], [0.11, 0.17], [0.12, 0.24], [0.09, 0.3], [0.07, 0.33], [0.1, 0.36], [0, 0.36]] : kind === 'bud' ? [[0, 0], [0.035, 0], [0.04, 0.02], [0.03, 0.12], [0.012, 0.2], [0.016, 0.22], [0, 0.22]] : [[0, 0], [0.05, 0], [0.06, 0.02], [0.045, 0.06], [0.07, 0.16], [0.075, 0.2], [0, 0.2]];
-  B.add(latheG(kitCurve(pr, 4).map(p => [p[0] * s, p[1] * s]), 32), kind === 'urn' ? M.gePorc : kind === 'silver' ? M.geSilver : M.geCrysH, mtx(x, y, z)); return y + pr[pr.length - 1][1] * s; }
+  B.add(latheG(kitCurve(pr, 4).map(p => [p[0] * s, p[1] * s]), 32), kind === 'urn' ? M.gePorcJ : kind === 'silver' ? M.geSilver : M.geCrysH, mtx(x, y, z)); return y + pr[pr.length - 1][1] * s; }
 // the old signature, now in 3-D: s = 1 is a table bouquet about 0.35 m across
 function geFlowers(B, x, y, z, s, kind) { const top = geVase(B, x, y, z, s, kind === 'urn' ? 'urn' : 'crystal');
-  geBouquet(B, x, top, z, { R: 0.12 * s, h: 0.015 * s, n: Math.round(12 * Math.min(1.6, s)), s: 0.036 * s, th: 1.35, lv: 12, mix: kind === 'grand' ? [['peony', 'blush', 3], ['rose', 'ivory', 4], ['hyd', 'white', 2], ['rose', 'peach', 2]] : kind === 'blush' ? [['rose', 'blush', 3], ['peony', 'blush', 1], ['rose', 'ivory', 2]] : [['rose', 'white', 5], ['rose', 'ivory', 2]] }); }
+  geSmallPetals(() => geBouquet(B, x, top, z, { R: 0.12 * s, h: 0.015 * s, n: Math.round(12 * Math.min(1.6, s)), s: 0.036 * s, th: 1.35, lv: 12, mix: kind === 'grand' ? [['peony', 'blush', 3], ['rose', 'ivory', 4], ['hyd', 'white', 2], ['rose', 'peach', 2]] : kind === 'blush' ? [['rose', 'blush', 3], ['peony', 'blush', 1], ['rose', 'ivory', 2]] : [['rose', 'white', 5], ['rose', 'ivory', 2]] })); }
 // a white Phalaenopsis in a porcelain cachepot: broad leaves, two arching spikes of flowers
 function geOrchid(B, x, y, z, s, ry) { geFlMats(); const M = MATS, L = [], G = [], tmp = new THREE.Matrix4();
   B.add(latheG([[0, 0], [0.06, 0], [0.07, 0.01], [0.075, 0.11], [0.08, 0.12], [0.0, 0.12]].map(p => [p[0] * s, p[1] * s]), 20), M.gePorc, mtx(x, y, z)); const top = y + 0.12 * s;
@@ -119,8 +119,8 @@ function geVeniceFrame(W, a, y, w, h, bw, off) { const M = MATS; if (!M.geVenice
 // a back-to-wall WC (lid down, the flush plate on the wall) or a bidet with its deck mixer; against a wall at (x, z), facing ry
 function geWC(B, x, z, ry, bidet) { const M = MATS, P = kitP(B, x, 0, z, ry), zz = 0.34;
   const prof = [[0, 0], [0.13, 0], [0.125, 0.03], [0.105, 0.12], [0.11, 0.22], [0.16, 0.3], [0.185, 0.36], [0.19, 0.39]];
-  P(latheG(bidet ? prof.concat([[0.172, 0.4], [0.15, 0.33], [0.08, 0.25], [0, 0.24]]) : prof.concat([[0.17, 0.395], [0, 0.39]]), 28), M.gePorc, 0, 0, zz, 0, 0, 0, 1, 1, 1.42);
-  P(boxG(0.34, 0.39, 0.2), M.gePorc, 0, 0.195, 0.1);
+  P(latheG(kitCurve(bidet ? prof.concat([[0.172, 0.4], [0.15, 0.33], [0.08, 0.25], [0, 0.24]]) : prof.concat([[0.17, 0.395], [0, 0.39]]), 3), 32), M.gePorc, 0, 0, zz, 0, 0, 0, 1, 1, 1.42);
+  P(geRB(0.34, 0.39, 0.22, 0.05, 4), M.gePorc, 0, 0.195, 0.11);
   if (!bidet) { P(cylG(0.19, 0.19, 0.022, 32), M.gePorc, 0, 0.401, zz, 0, 0, 0, 1, 1, 1.4); P(cylG(0.18, 0.186, 0.028, 32), M.gePorc, 0, 0.425, zz + 0.01, 0, 0, 0, 1, 1, 1.38); P(boxG(0.24, 0.03, 0.08), M.gePorc, 0, 0.415, 0.06);
     P(boxG(0.24, 0.16, 0.012), M.geChrome, 0, 1.0, 0.006); for (const lx of [-0.05, 0.05]) P(boxG(0.08, 0.1, 0.008), M.geChrome, lx, 1.0, 0.014); }
   else { P(cylG(0.016, 0.02, 0.1, 12), M.geChrome, 0, 0.44, 0.1); P(geTubeG([[0, 0.49, 0.1], [0, 0.51, 0.14], [0, 0.48, 0.18]], 0.008, 8, 6), M.geChrome, 0, 0, 0); P(boxG(0.012, 0.012, 0.06), M.geChrome, 0, 0.5, 0.08); }
@@ -190,7 +190,7 @@ function geLiving() {
     geLeg(B, M.geIronB, [x - w / 2 + 0.03, 0.12, z - d / 2 + 0.03], [x + w / 2 - 0.03, 0.12, z + d / 2 - 0.03], 0.008, 0.008, 6); geLeg(B, M.geIronB, [x + w / 2 - 0.03, 0.12, z - d / 2 + 0.03], [x - w / 2 + 0.03, 0.12, z + d / 2 - 0.03], 0.008, 0.008, 6);
     geFlowers(B, x - 0.4, h, z + 0.08, 0.85); geCyl(x + 0.26, z + 0.02, h, h + 0.012, 0.17, 0.17, M.geSilver, 32);
     for (let k = 0; k < 9; k++) { const a = k / 9 * TAU, r = k === 8 ? 0 : 0.095; geMacaron(B, x + 0.26 + Math.cos(a) * r, h + 0.018, z + 0.02 + Math.sin(a) * r, [M.geMacP, M.geMacG, M.geMacY][k % 3]); }
-    geBox(x - 0.13, x + 0.17, h, h + 0.035, z - 0.28, z - 0.06, M.geLinenW); geBox(x - 0.12, x + 0.16, h + 0.035, h + 0.065, z - 0.27, z - 0.07, M.geBlack); geBox(x - 0.1, x + 0.14, h + 0.065, h + 0.08, z - 0.25, z - 0.09, M.geLacqG);
+    geBook(B, x + 0.02, h, z - 0.17, 0.33, 0.25, 0.034, 0.04, M.geCream); geBook(B, x + 0.015, h + 0.034, z - 0.17, 0.3, 0.225, 0.03, -0.05, M.geBookR); geBook(B, x + 0.02, h + 0.064, z - 0.165, 0.24, 0.17, 0.024, 0.16, M.geLacqG);
     aoBlob(x, z, 0.68, 0.42, 0.35); colRect(x, z, w / 2 + 0.02, d / 2 + 0.02, 0, 'table'); }
   // two mustard velvet armchairs at the table's front corners, turned in to the sofa
   geClubChair(B, sx - 1.25, sz - 2.05, 0.83); geClubChair(B, sx + 1.25, sz - 2.05, -0.83);
@@ -198,7 +198,7 @@ function geLiving() {
   { const x = GE.ctr[0], z = GE.ctr[1], h = 0.76, r = 0.55; geCyl(x, z, h - 0.04, h, r, r, M.geMarble, 40); geCyl(x, z, h - 0.07, h - 0.04, r - 0.02, r - 0.02, M.geGold, 40); B.add(new THREE.TorusGeometry(r - 0.025, 0.012, 6, 48), M.geGold, mtx(x, h - 0.06, z, PI / 2, 0, 0));
     B.add(latheG([[0, 0], [0.2, 0], [0.21, 0.03], [0.13, 0.08], [0.06, 0.14], [0.045, 0.3], [0.07, 0.36], [0.04, 0.42], [0.04, 0.6], [0.08, 0.64], [0.12, 0.69], [0, 0.69]], 20), M.geGold, mtx(x, 0, z));
     for (let k = 0; k < 3; k++) { const a = k / 3 * TAU + 0.5; geCabLeg(B, x + Math.cos(a) * 0.12, 0.2, z + Math.sin(a) * 0.12, Math.cos(a), Math.sin(a), 0.2, 0.02); }
-    const top = geVase(B, x, h, z, 1.6, 'urn'); geBouquet(B, x, top, z, { R: 0.32, h: 0.05, n: 40, s: 0.052, th: 1.55, sy: 0.92, lv: 26, mix: [['peony', 'blush', 4], ['rose', 'ivory', 5], ['hyd', 'white', 3], ['rose', 'peach', 2], ['peony', 'cream', 1]] });
+    const top = geVase(B, x, h, z, 1.6, 'urn'); geBouquet(B, x, top, z, { R: 0.32, h: 0.05, n: 21, s: 0.052, th: 1.55, sy: 0.92, lv: 26, mix: [['peony', 'blush', 4], ['rose', 'ivory', 5], ['hyd', 'white', 3], ['rose', 'peach', 2], ['peony', 'cream', 1]] });
     for (const [a, rr] of [[0.6, 0.38], [2.5, 0.4], [4.4, 0.37]]) { const cx = x + Math.cos(a) * rr, cz = z + Math.sin(a) * rr; B.add(latheG([[0, 0], [0.04, 0], [0.035, 0.012], [0.012, 0.03], [0.01, 0.1], [0.024, 0.11], [0, 0.11]], 12), M.geGold, mtx(cx, h, cz)); geCyl(cx, cz, h + 0.11, h + 0.27, 0.011, 0.011, M.geWax, 8); geCyl(cx, cz, h + 0.27, h + 0.29, 0.004, 0.007, M.geFlame, 6); }
     aoBlob(x, z, r + 0.05, r + 0.05, 0.5); colCirc(x, z, r, 'table'); }
   // by the fire: a bergère in damask turned to the hearth, a little marble table, a footstool
@@ -267,6 +267,7 @@ function geSconce(W, a, y) { const M = MATS, p = kitOnWall(W, a, y, 0.0), cs = M
 // a chandelier: a gilt baluster stem, eight curving arms with candle bulbs, strings of crystal drops, a crystal bowl below
 function geChandelier(B, x, z, H, key, big) { const M = MATS, yc = H - (big ? 0.84 : 0.95);
   B.add(cylG(0.2, 0.22, 0.03, 32), M.geCeil, mtx(x, H - 0.015, z)); B.add(new THREE.TorusGeometry(0.19, 0.012, 6, 32), M.geCeil, mtx(x, H - 0.03, z, PI / 2, 0, 0));
+  if (big) for (const [n, r, l, w, ph] of [[16, 0.36, 0.14, 0.055, 0], [16, 0.32, 0.1, 0.04, 0.5]]) for (let k = 0; k < n; k++) { const a = (k + ph) / n * TAU; B.add(new THREE.SphereGeometry(1, 8, 5, 0, TAU, PI / 2, PI / 2), M.geCeil, mtx(x + Math.cos(a) * r, H - 0.001, z + Math.sin(a) * r, 0, -a, 0, l, 0.03, w)); }   // an acanthus rose
   B.add(cylG(0.006, 0.006, 0.42, 6), M.geGold, mtx(x, H - 0.24, z));
   B.add(latheG([[0, 0], [0.05, 0], [0.09, 0.05], [0.06, 0.12], [0.035, 0.18], [0.05, 0.26], [0.03, 0.34], [0.045, 0.42], [0.02, 0.5], [0, 0.52]], 16), M.geGold, mtx(x, yc - 0.12, z));
   B.add(new THREE.SphereGeometry(0.16, 20, 12, 0, TAU, PI / 2, PI / 2), M.geCrysH, mtx(x, yc - 0.1, z));
@@ -367,7 +368,7 @@ function geBath() {
       P(latheG([[0, 0], [0.03, 0], [0.004, 0.006], [0.003, 0.08], [0.045, 0.1], [0.05, 0.13], [0, 0.125]], 14), M.geGlass, 0, 0.022, 0.18); }
     colRect(x, z, 0.9, 0.38, 0, 'tub'); colCirc(x, fz, 0.1, 'tap');
     // the bath mat
-    geBox(x - 0.42, x + 0.42, 0.006, 0.016, z - 0.95, z - 0.55, M.geTowel); }
+    SB.add(geRB(0.9, 0.022, 0.5, 0.01, 3), M.geTowel, mtx(x - 0.62, 0.017, z - 0.84)); SB.add(geRB(0.8, 0.006, 0.4, 0.003, 2), M.geLinenW, mtx(x - 0.62, 0.028, z - 0.84)); }
   // a little marble table by the tub: candles, a bud vase of roses, a rolled towel
   { const x = -2.66, z = Ba.z1 - 0.32; geCyl(x, z, 0.58, 0.61, 0.2, 0.2, M.geCmar || M.geMarble, 28); geLeg(B, M.geGold, [x, 0, z], [x, 0.58, z], 0.02, 0.015, 10); geCyl(x, z, 0, 0.02, 0.13, 0.13, M.geGold, 20);
     for (const [dx, dz, hh] of [[-0.08, -0.06, 0.14], [0.02, -0.1, 0.1], [-0.02, 0.0, 0.18]]) { geCyl(x + dx, z + dz, 0.61, 0.61 + hh, 0.025, 0.025, M.geWax, 12); geCyl(x + dx, z + dz, 0.61 + hh, 0.63 + hh, 0.005, 0.008, M.geFlame, 6); }
@@ -435,4 +436,4 @@ function geFoyer() {
   { const W = kitWall('x', GE.hall.x0, 1), p = kitOnWall(W, 5.3, 0, 0); B.add(new THREE.CylinderGeometry(0.32, 0.32, 0.03, 24, 1, false, 0, PI), M.geMarble, mtx(p.x, 0.86, p.z, 0, 0, 0, 0.7, 1, 1)); geLeg(B, M.geGold, [p.x + 0.12, 0, 5.1], [p.x + 0.12, 0.85, 5.1], 0.016, 0.014, 8); geLeg(B, M.geGold, [p.x + 0.12, 0, 5.5], [p.x + 0.12, 0.85, 5.5], 0.016, 0.014, 8);
     const top = geVase(B, p.x + 0.1, 0.875, 5.3, 1.1, 'bud'); geBouquet(B, p.x + 0.1, top, 5.3, { R: 0.05, h: 0.05, n: 3, s: 0.032, th: 0.8, lv: 3, mix: [['rose', 'ivory', 1]] }); gePicture(W, 5.3, 1.6, 0.45, 0.55, M.geInk, 0.05); colRect(p.x + 0.11, 5.3, 0.13, 0.3, 0, 'console'); }
 }
-function geFurnish() { geLiving(); geBedroom(); geBath(); geFoyer(); }
+function geFurnish() { geDoorFuse(); geZone('geShl'); geLiving(); geZone('geLiv'); geBedroom(); geZone('geBed'); geBath(); geZone('geBat'); geFoyer(); geZone('geFoy'); }

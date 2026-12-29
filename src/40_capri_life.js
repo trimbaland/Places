@@ -88,7 +88,7 @@ function cpEnvPost(el, sd, dt) {
   SHU.uHazeCol.value.setRGB(hA[0], hA[1], hA[2]); SHU.uHazeSun.value.setRGB(hT[0], hT[1], hT[2]); SHU.uHazeSunAmt.value = 1; SHU.uHazeDen.value = 0.00018 * (1 + ENV.dark * 3); SHU.uHazeY0.value = CP.SEA; SHU.uHazeK.value = 1 / 1400; SHU.uHazeInt.value = 1; cpCloudsEnv(el);
   SHU.uCloud.value = Math.max(SHU.uCloud.value, 0.3); SHU.uCloudSun.value.setRGB(SHU.uCloudSun.value.r * LK.cs[0], SHU.uCloudSun.value.g * LK.cs[1], SHU.uCloudSun.value.b * LK.cs[2]);
   renderer.toneMappingExposure = (el > 0 ? lerp(0.6, 0.47, sstep(0, 14, el)) : lerp(0.6, 2.2, sstep(0, -10, el))) * LK.ex * lerp(1, ENV.adapt, 0.3) * (LOC.exposure || 1); SHU.uArtEx.value = renderer.toneMappingExposure;
-  { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(SEA_BEARING + 9 + (h - 21.5) * 6, clamp(13 + (h - 21.5) * 5, 6, 40)); SHU.uMoonDir.value.copy(md); if (el < -2.5) sunLight.position.copy(md).multiplyScalar(80); }
+  { const h = ENV.hour < 12 ? ENV.hour + 24 : ENV.hour, md = dirAzEl(SEA_BEARING - 82 + (h - 21.5) * 6, clamp(30 - (h - 21.5) * 5, 8, 40)); SHU.uMoonDir.value.copy(md); if (el < -2.5) sunLight.position.copy(md).multiplyScalar(80); }
   if (CP.winU) { const hl = (hemi.color.r * 0.3 + hemi.color.g * 0.59 + hemi.color.b * 0.11) * 0.7; CP.winU.uWinL.value.set(hl, hl * 0.95, hl * 0.86); CP.winU.uWinN.value = ENV.villageF * 0.75; } if (CP.farLights) CP.farLights.material.opacity = ENV.villageF * 0.9;
   if (CP.steamMat) CP.steamMat.uniforms.uL.value.setRGB(clamp(avg[0] * 3 + T[0] * up * 0.9, 0.08, 1.2), clamp(avg[1] * 3 + T[1] * up * 0.9, 0.08, 1.2), clamp(avg[2] * 3 + T[2] * up * 0.9, 0.1, 1.2));
 }
@@ -129,7 +129,8 @@ function cpSpots() { return [
   { id: 'cp-table', name: 'Your table', cap: 'Under the bougainvillea with an espresso and a lemon granita, facing the Faraglioni.', p: [CP.table[0], CP.table[1] + 0.62], y: 1.28, look: [-8, -62, -480], walk: [CP.table[0], CP.table[1] + 1.15], seat: true },
   { id: 'cp-parapet', name: 'The stone balustrade', cap: 'The cliffs dropping to clear turquoise water, and the boats far below.', p: [6.55, -5.75], y: 1.62, look: [-40, -75, -260] },
   { id: 'cp-lemons', name: 'The lemon trees', cap: 'Ripe lemons, glossy leaves, rosemary and jasmine against the old villa wall.', p: [-5.0, 3.5], y: 1.62, look: [-6.3, 1.45, 3.6] },
-  { id: 'cp-counter', name: 'The café counter', cap: 'The espresso machine, cups warming on top and a little case of pastries.', p: [0.1, 4.55], y: 1.62, look: [0.35, 1.15, 6.0] }]; }
+  { id: 'cp-counter', name: 'The café counter', cap: 'The espresso machine, cups warming on top and a little case of pastries.', p: [0.1, 4.55], y: 1.62, look: [0.05, 1.2, 6.0] },
+  { id: 'cp-bench', name: 'The tiled bench', cap: 'Striped cushions under the parasol, with the whole terrace and the sea in front of you.', p: [4.12, 5.8], y: 1.27, look: [0.5, 1.0, -6.4], walk: [4.12, 5.1], seat: true }]; }
 function cpPlanImage() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), T = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm];
   g.fillStyle = '#2a6a9a'; g.fillRect(0, 0, W, H); { const [a, b] = T(-7.2, -6.4); g.fillStyle = '#c8784c'; g.fillRect(a, b, 14.8 * PLAN.ppm, 12.6 * PLAN.ppm); } { const [a, b] = T(-8, -7); g.fillStyle = '#efe6d4'; g.fillRect(a, b, 0.8 * PLAN.ppm, 14 * PLAN.ppm); }
   { const [a, b] = T(-7.0, -6.1); g.fillStyle = 'rgba(200,40,140,0.45)'; g.fillRect(a, b, 12.9 * PLAN.ppm, 4.9 * PLAN.ppm); } PLAN.img = cv; return cv; }
@@ -149,7 +150,7 @@ defineLoc({
   blurb: 'An espresso under the bougainvillea, boats passing the Faraglioni and a sunset over the Mediterranean.',
   lat: 40.548, lon: 14.243, tz: 2, bearing: 222, doy: 178, startHour: 16.75, weather: 'clear', exposure: 1.0, morningHour: 9.5,
   site: { x0: -14, z0: -8, x1: 9, z1: 13 }, nav: { x0: -7.2, z0: -6.4, nx: 60, nz: 52 }, plan: { x0: -8, z0: -7, x1: 9, z1: 7 },
-  spotIds: ['cp-table', 'cp-parapet', 'cp-lemons', 'cp-counter'], surfaceY: () => 0, walkable: (x, z) => cpWalk(x, z),
+  spotIds: ['cp-table', 'cp-parapet', 'cp-lemons', 'cp-counter', 'cp-bench'], surfaceY: () => 0, walkable: (x, z) => cpWalk(x, z),
   stages: [['Unpacking the photo textures', 4, () => cpTexLoad()],
     ['Mixing the plaster', 8, () => { genCpTex(); genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); genRattan(); makeMaterials(); makeCpMaterials(); makeCpMaterials2(); cpPhotoMats(); physSkyInit(); }],
     ['Raising the Faraglioni', 12, () => { buildCpStacks(); buildCpCoastTex(); buildCpTerrain(); buildCpWest(); }],

@@ -102,7 +102,7 @@ function buildCpTerrain() {
   const m = new THREE.Mesh(g, makeCpRockMat('cpLand', true)); m.receiveShadow = true; m.castShadow = false; scene.add(m); CP.land = m; CP.landXs = xs; CP.landZs = zs; }
 // ---------- the Faraglioni ----------
 function cpStackGeo(S, cx, cz, rx, rz, y0, y1, seed, prof, o) { // a sea stack: jointed limestone with flat faces, stepped ledges and a scrubby crown
-  o = o || {}; const NA = 120, NH = 84, pos = [], idx = [], H = y1 - y0, c0 = Math.cos(S.rot), s0 = Math.sin(S.rot);
+  o = o || {}; const NA = 96, NH = 60, pos = [], idx = [], H = y1 - y0, c0 = Math.cos(S.rot), s0 = Math.sin(S.rot);
   let rs = Math.floor(seed * 9973 + 17); const R = () => (rs = (rs * 16807) % 2147483647) / 2147483647; for (let k = 0; k < 4; k++) R();
   const K = o.k || 8 + Math.floor(R() * 4), ang = [], base = []; for (let k = 0; k < K; k++) { ang.push((k + 0.5 + (R() - 0.5) * 0.62) / K * TAU); base.push(0.86 + R() * 0.3); }
   const NT = o.tiers || 5, tY = [0], tW = [0], tR = []; for (let t = 1; t < NT; t++) { tY.push(t / NT + (R() - 0.5) * 0.55 / NT); tW.push(0.012 + R() * 0.05); } tY.push(2);
@@ -193,13 +193,13 @@ function buildCpWest() {
   for (let j = 0; j < NZ - 1; j++) for (let i = 0; i < NX - 1; i++) { const a = j * NX + i; if (Math.max(hh[a], hh[a + 1], hh[a + NX], hh[a + NX + 1]) < -15) continue; idx.push(a, a + NX, a + 1, a + 1, a + NX, a + NX + 1); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(NX * NZ * 2), 2));
   { const cl = new Float32Array(NX * NZ * 3); for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const k = j * NX + i, H = q => hh[Math.min(NZ - 1, Math.max(0, q[1])) * NX + Math.min(NX - 1, Math.max(0, q[0]))], lap = (H([i - 2, j]) + H([i + 2, j]) + H([i, j - 2]) + H([i, j + 2])) / 4 - hh[k], ao = clamp(1 - lap / 22, 0.55, 1.15); cl[k * 3] = ao; cl[k * 3 + 1] = ao; cl[k * 3 + 2] = ao * 0.98; } g.setAttribute('color', new THREE.BufferAttribute(cl, 3)); }
-  const m = new THREE.Mesh(g, makeCpRockMat('cpWest', 1.9, true)); m.frustumCulled = false; scene.add(m); CP.west = m; buildCpVillage();
+  const m = new THREE.Mesh(g, makeCpRockMat('cpWest', 1.9, true)); scene.add(m); CP.west = m; buildCpVillage();
   // the angle of the skyline in every direction, so the sunlight can go when the sun drops behind the land
   const T = new Float32Array(360), ey = 1.2; for (let a = 0; a < 360; a++) { const dx = Math.sin(a * DEG), dz = -Math.cos(a * DEG); let best = -2; for (let d = 30; d < 9000; d *= 1.035) { const x = dx * d, z = dz * d, h = Math.max(cpH(x, z), CP.SEA + cpWestH(x, z)) - d * d / 12.72e6; best = Math.max(best, Math.atan2(h - ey, d) / DEG); } T[a] = best; } CP.hz = T; }
 function cpSkyline(sd) { if (!CP.hz) return -1; let a = Math.atan2(sd.x, -sd.z) / DEG; a = (a + 360) % 360; const i = Math.floor(a), f = a - i; return CP.hz[i % 360] * (1 - f) + CP.hz[(i + 1) % 360] * f; }
 // ---------- the sea ----------
 function buildCpSea() {
-  const NA = 220, rs = [0]; let r = 12, s = 2.0; while (r < 46000) { rs.push(r); s *= 1.045; r += s; } rs.push(46000);
+  const NA = 144, rs = [0]; let r = 12, s = 2.0; while (r < 46000) { rs.push(r); s *= 1.045; r += s; } rs.push(46000);
   const pos = [], idx = []; for (let j = 0; j < rs.length; j++) for (let i = 0; i <= NA; i++) { const a = i / NA * TAU; pos.push(Math.sin(a) * rs[j], 0, -Math.cos(a) * rs[j]); }
   for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
@@ -210,7 +210,8 @@ function buildCpSea() {
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = vec3(wp.x, uSeaY, wp.z); vW.y = wp.y; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10]; uniform float uLite;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_SEAREFL + CP_SEA_FRAG,
     depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
-  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); CP.sea = m; }
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 3; scene.add(m); CP.sea = m;   // after everything solid (it was drawn first, then covered by the terrace and the cliffs)
+  for (const f of [CP.land, CP.west, CP.stacks, CP.far]) if (f) f.renderOrder = 2; }
 const CP_SEA_FRAG = `
 // travelling swell: deep-water waves move at c = sqrt(g L / 2 pi), so a 40 m swell rolls in at ~8 m/s and 7 m chop at ~3 m/s.
 // Each one fades out once it is smaller than a few pixels (fw = metres per pixel), so the sea moves without crawling.

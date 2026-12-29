@@ -1,176 +1,121 @@
-// ===================== 123 MADRID: light, sound, spots, defineLoc =====================
-// 16 December, a rooftop just east of the Royal Palace. The view looks WSW; the sun sets into that view.
+// ===================== 123 MADRID: light, moon, sound, taps, viewpoints, defineLoc (v114 rebuild) =====================
+// 15 May 2027, San Isidro. The sun goes behind the trees just right of the palace at 21:20; the moon stands high on your left; the city's feast plays below.
 const MD_LOOK = [
-  { el: 12, Kn: 0.25, Ti: 0.04, ex: 0.8, am: 1.0, Gc: 3.2, Bw: 0.08, Zr: 0.48, Up: 0.15, gain: [1.06, 1.0, 0.92], lift: [0.01, 0.006, 0.008], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.55, A: '#f4d0a0', B: '#c8d0e0', C: '#a8c0e0', D: '#78a0d4' },
-  { el: 4, Kn: 0.2, Ti: 0.1, ex: 0.98, am: 1.1, Gc: 4.5, Bw: 0.07, Zr: 0.52, Up: 0.35, gain: [1.08, 0.99, 0.9], lift: [0.016, 0.008, 0.012], gam: [1, 1, 1], sat: 1.16, con: 1.06, k: 0.75, A: '#f0a060', B: '#b8a8c0', C: '#b0b8d0', D: '#80a0cc' },
-  { el: 0, Kn: 0.18, Ti: 0.18, ex: 1.2, am: 1.3, Gc: 5.5, Bw: 0.06, Zr: 0.55, Up: 0.55, gain: [1.05, 0.98, 0.9], lift: [0.02, 0.008, 0.022], gam: [1, 1, 1], sat: 1.15, con: 1.05, k: 0.85, A: '#e88850', B: '#a890b0', C: '#c8a0a8', D: '#90a0c8' },
-  { el: -4, Kn: 0.28, Ti: 0.08, ex: 1.15, am: 1.4, Gc: 2.5, Bw: 0.05, Zr: 0.4, Up: 0.2, gain: [1.02, 0.98, 1.0], lift: [0.012, 0.01, 0.036], gam: [1, 1, 1], sat: 1.12, con: 1.04, k: 0.88, A: '#c08070', B: '#5860a8', C: '#5070b8', D: '#2848a0' },
-  { el: -10, Kn: 0.35, Ti: 0, ex: 1.08, am: 1.5, Gc: 0.4, Bw: 0.04, Zr: 0.35, Up: 0.05, gain: [1.0, 0.99, 1.0], lift: [0.01, 0.012, 0.03], gam: [1, 1, 1], sat: 1.05, con: 1.06, k: 0.9, A: '#5a4a50', B: '#2c3a70', C: '#1c3060', D: '#0c1828' }
-];
-function mdLin(h) { const c = new THREE.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; }
-for (const L of MD_LOOK) for (const k of ['A', 'B', 'C', 'D']) if (typeof L[k] === 'string') L[k] = mdLin(L[k]);
-function mdLookAt(el) {
-  const K = MD_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++;
-  const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t);
-  const mix = (x, y) => Array.isArray(x) ? x.map((v, j) => v + (y[j] - v) * f) : x + (y - x) * f, o = {};
-  for (const k in a) o[k] = mix(a[k], b[k]); return o;
-}
-
+  { el: 38, Kn: 0.3, Ti: 0, ex: 0.84, am: 1.0, Gc: 2.4, Bw: 0.09, Zr: 0.5, Up: 0, gain: [1.03, 1.0, 0.96], lift: [0.006, 0.006, 0.005], gam: [1, 1, 1], sat: 1.10, con: 1.05, k: 0.45, A: '#e4e8e6', B: '#cfdbe6', C: '#a4c8ee', D: '#6098de' },
+  { el: 15, Kn: 0.3, Ti: 0.03, ex: 0.92, am: 1.1, Gc: 3.2, Bw: 0.10, Zr: 0.5, Up: 0.1, gain: [1.05, 1.0, 0.94], lift: [0.008, 0.007, 0.006], gam: [1, 1, 1], sat: 1.12, con: 1.05, k: 0.95, A: '#ffcf80', B: '#ecd8b8', C: '#98c2f0', D: '#4a8cde' },
+  { el: 7, Kn: 0.32, Ti: 0.04, ex: 1.0, am: 1.3, Gc: 4.2, Bw: 0.12, Zr: 0.54, Up: 0.05, gain: [1.06, 1.0, 0.93], lift: [0.011, 0.008, 0.008], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.97, A: '#ffb050', B: '#f6c894', C: '#a0c2ee', D: '#4a8ae0' },
+  { el: 3.2, Kn: 0.33, Ti: 0.06, ex: 1.10, am: 1.7, Gc: 4.0, Bw: 0.13, Zr: 0.58, Up: 0.05, gain: [1.05, 1.0, 0.94], lift: [0.012, 0.009, 0.012], gam: [1, 1, 1], sat: 1.14, con: 1.05, k: 0.97, A: '#ff9e48', B: '#f6b888', C: '#d2c2d0', D: '#6096dc' },
+  { el: 0, Kn: 0.38, Ti: 0.07, ex: 1.26, am: 1.9, Gc: 3.2, Bw: 0.14, Zr: 0.58, Up: 0.08, gain: [1.04, 0.99, 0.96], lift: [0.010, 0.009, 0.015], gam: [1, 1, 1], sat: 1.06, con: 1.05, k: 0.95, A: '#fc9a4c', B: '#f0b08e', C: '#d8bab6', D: '#6698d4' },
+  { el: -4, Kn: 0.34, Ti: 0.05, ex: 1.22, am: 1.5, Gc: 2.0, Bw: 0.09, Zr: 0.47, Up: 0.05, gain: [1.02, 0.99, 1.0], lift: [0.011, 0.010, 0.019], gam: [1, 1, 1], sat: 1.06, con: 1.05, k: 0.95, A: '#f08a4c', B: '#a08a90', C: '#7690b8', D: '#3a6cb0' },
+  { el: -8, Kn: 0.32, Ti: 0.02, ex: 1.22, am: 1.25, Gc: 1.2, Bw: 0.06, Zr: 0.40, Up: 0.1, gain: [1.03, 0.98, 1.01], lift: [0.007, 0.010, 0.017], gam: [1, 1, 1], sat: 1.05, con: 1.06, k: 0.94, A: '#c87a48', B: '#46597c', C: '#2d5a8a', D: '#16467c' },
+  { el: -14, Kn: 0.35, Ti: 0, ex: 1.18, am: 1.1, Gc: 0.3, Bw: 0.045, Zr: 0.36, Up: 0, gain: [1.02, 0.98, 1.0], lift: [0.006, 0.009, 0.015], gam: [1, 1, 1], sat: 1.06, con: 1.05, k: 0.92, A: '#8a5c38', B: '#22335a', C: '#153a64', D: '#0a284c' },
+  { el: -26, Kn: 0.35, Ti: 0, ex: 1.18, am: 1.1, Gc: 0, Bw: 0.03, Zr: 0.4, Up: 0, gain: [1.02, 0.98, 1.0], lift: [0.007, 0.008, 0.015], gam: [1, 1, 1], sat: 1.04, con: 1.05, k: 0.86, A: '#3a2c2c', B: '#1a2140', C: '#122048', D: '#08162f' }];
+const mdLin3 = h => { const c = new THREE.Color(h); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; };
+for (const L of MD_LOOK) for (const k of ['A', 'B', 'C', 'D']) if (typeof L[k] === 'string') L[k] = mdLin3(L[k]);
+function mdLookAt(el) { const K = MD_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t), mix = (x, y) => Array.isArray(x) ? x.map((v, j) => v + (y[j] - v) * f) : x + (y - x) * f, o = {}; for (const k in a) o[k] = mix(a[k], b[k]); return o; }
+const mdSnap = () => (typeof QA_STATE !== 'undefined' && QA_STATE.freeze) || !!SCENV.QA;
+const MD_MOON = [[17, 98, 6], [18, 107, 16], [20, 132, 35], [21, 149, 42], [21.35, 156, 43.7], [22, 169, 45.8], [23, 190, 45.6], [24, 209.5, 41.6], [25.5, 233, 30]];   // that evening's moon: hour, azimuth, altitude (78 % lit)
+function mdMoonAt(h) { const M = MD_MOON; if (h < 12) h += 24; h = clamp(h, 17, 25.5); let i = 0; while (i < M.length - 2 && h > M[i + 1][0]) i++; const a = M[i], b = M[i + 1], t = (h - a[0]) / (b[0] - a[0]); return [lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
 function mdEnvPost(el, sd, dt) {
-  const LK = mdLookAt(el), U = SHU, night = sstep(-2, -10, el);
-  U.uArtK.value = LK.k; U.uArtA.value.setRGB(...LK.A); U.uArtB.value.setRGB(...LK.B);
-  U.uArtC.value.setRGB(...LK.C); U.uArtD.value.setRGB(...LK.D); U.uArtGc.value = LK.Gc;
-  U.uArtBw.value = LK.Bw; U.uArtZr.value = LK.Zr; U.uArtUp.value = LK.Up; U.uArtTi.value = LK.Ti; U.uArtKn.value = LK.Kn;
-  U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam);
-  U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con;
-  hemi.color.r += 0.02 * night; hemi.color.g += 0.012 * night; hemi.groundColor.r += 0.03 * night;
-  renderer.toneMappingExposure *= LK.ex;
-  if (night > 0) { sunLight.intensity *= 1 - 0.6 * night; hemi.intensity *= 1 + 0.6 * night; }
-  U.uHazeDen.value = 0.00004 * (1 + night * 1.4);
-  const M = MATS, td = ENV.tdn || 0;
-  const lamps = sstep(3.5, -3, el) * (1 - 0.35 * td);
-  const glow = sstep(-0.4, -8, el) * (1 - 0.22 * td);
-  if (MD.uNight) MD.uNight.value = glow;
-  if (MATS.mdPool) MATS.mdPool.opacity = glow * 0.8;
-  const flood = sstep(5, -3, el) * (1 - 0.1 * td);
-  if (MD.uFlood) MD.uFlood.value = flood;
-  if (MD.uGold) MD.uGold.value = sstep(14, 4, el) * (1 - sstep(-1, -5, el)) * (1 - 0.3 * (ENV.cloud || 0));
-  for (const k of ['mdPlaneA', 'mdPlaneB', 'mdCypressC', 'mdOliveC']) if (M[k]) M[k].emissiveIntensity = 0.32 * (1 - glow);
-  if (M.mdWinL) M.mdWinL.emissiveIntensity = 0.04 + 1.5 * glow * (1 - 0.3 * td);
-  if (M.mdLit) M.mdLit.emissiveIntensity = 0.0 + 0.13 * flood;
-  if (M.mdDome) M.mdDome.emissiveIntensity = 0.0 + 0.45 * flood;
-  if (M.mdHeat) M.mdHeat.emissiveIntensity = 0.05 + 1.6 * Math.max(sstep(5, -2, el), glow) * (1 - 0.5 * td);
-  if (M.mdGlow) M.mdGlow.emissiveIntensity = 0.02 + 1.6 * glow;
-  if (M.mdBulb) M.mdBulb.emissiveIntensity = 0.12 + 3.6 * lamps * (1 - 0.3 * td);
-  if (M.mdHead) M.mdHead.emissiveIntensity = 0.04 + 2.4 * lamps;
-  if (M.mdFlame) M.mdFlame.emissiveIntensity = (0.7 + 0.4 * Math.sin(ENV.time * 9.0)) * (0.35 + 0.85 * Math.max(glow, lamps * 0.5));
-  if (M.mdCandle) M.mdCandle.emissiveIntensity = 0.06 + 0.7 * Math.max(glow, lamps * 0.4);
-  if (MD.bandMat) {
-    const k = 1 - 0.8 * glow;
-    MD.bandMat.color.setRGB(k, k * 0.97, k * 0.92);
-  }
-  if (MD.bandCity) {
-    const k = 1 - 0.7 * glow;
-    MD.bandCity.color.setRGB(k, k * 0.97, k * 0.92);
-    MD.bandCity.emissiveIntensity = 1.5 * glow;
-  }
+  physSkyUpdate(); const s = [sd.x, sd.y, sd.z], turb = PSKY.turb, U = SHU, M = MATS, dark = ENV.dark, h = ENV.hour, td = ENV.tdn || 0, S = ENV.sw; { const base = PSKY.u && PSKY.u.uScale.value === 1 ? 1 : 8; U.uPhys.value = base * 1.22; } U.uCloud.value = Math.max(ENV.cloud, 0.12); if (U.uCirrus) U.uCirrus.value = 1.2; if (U.uMwK) U.uMwK.value = 0.1;
+  const T = physSunJS(s, turb), up = sstep(-0.4, 1.8, el), sunI = 3.0 * (1 - 0.85 * dark); { const g = (T[0] + T[1] + T[2]) / 3, q = 0.5 * sstep(20, 5, el); for (let c = 0; c < 3; c++) T[c] = lerp(T[c], g * [1.6, 0.93, 0.48][c], q); } U.uSunCol.value.setRGB(T[0] * sunI * up, T[1] * sunI * up, T[2] * sunI * up);
+  if (el > -2.5) { const m = Math.max(T[0], T[1], T[2], 1e-4); sunLight.color.setRGB(T[0] / m, T[1] / m, T[2] / m); sunLight.intensity = lerp(2.2, 1.9, sstep(45, 10, el)) * up * Math.min(1, m * 1.35) * (1 - 0.85 * dark); }
+  const zen = physSkyJS([0, 1, 0], s, turb), ring = [0, 1, 2, 3, 4, 5].map(k => { const a = k / 6 * TAU, e = 0.42; return physSkyJS([Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e)], s, turb); }), avg = [0, 1, 2].map(c => (zen[c] * 2 + ring.reduce((t, r) => t + r[c], 0)) / 8), night = sstep(-4, -14, el);
+  hemi.color.setRGB(avg[0] * 1.6 + 0.030 * night, avg[1] * 1.6 + 0.032 * night, avg[2] * 1.5 + 0.046 * night); hemi.groundColor.setRGB(avg[0] * 0.95 + T[0] * 0.18 * up + 0.024 * night, avg[1] * 0.90 + T[1] * 0.13 * up + 0.018 * night, avg[2] * 0.78 + T[2] * 0.08 * up + 0.014 * night);
+  const LK = MD.look = mdLookAt(el), tw = sstep(1, -4, el) * (1 - 0.3 * sstep(-8, -14, el)); { const hl = (hemi.color.r + hemi.color.g + hemi.color.b) / 3; hemi.color.lerp(new THREE.Color(hl * 1.12, hl * 0.97, hl * 0.95), 0.62 * tw + 0.38 * (1 - night) * (1 - tw)); hemi.intensity = LK.am * (1 + 1.9 * tw); }
+  const amb = [hemi.color.r * hemi.intensity, hemi.color.g * hemi.intensity, hemi.color.b * hemi.intensity]; U.uAmbCol.value.setRGB(amb[0] * 0.9, amb[1] * 0.9, amb[2] * 0.9);
+  U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
+  U.uArtK.value = LK.k * (1 - 0.6 * dark); U.uArtA.value.setRGB(...LK.A); U.uArtB.value.setRGB(...LK.B); U.uArtC.value.setRGB(...LK.C); U.uArtD.value.setRGB(...LK.D); U.uArtLb.value = 0.1; U.uArtGc.value = LK.Gc; U.uArtBw.value = LK.Bw; U.uArtZr.value = LK.Zr; U.uArtUp.value = LK.Up; U.uArtTi.value = LK.Ti; U.uArtKn.value = LK.Kn; U.uSunR.value = 0.0085; U.uSunGl.value = 0.30 * sstep(16, 2, el);
+  U.uHazeCol.value.setRGB(amb[0] * 0.5, amb[1] * 0.5, amb[2] * 0.5); U.uHazeSun.value.copy(U.uHazeCol.value); U.uHazeSunAmt.value = 0; U.uHazeDen.value = 0.00001; U.uHazeInt.value = 1;
+  renderer.toneMappingExposure = (el > 0 ? lerp(0.86, 0.6, sstep(0, 26, el)) : lerp(0.86, 1.3, sstep(0, -11, el))) * LK.ex * lerp(1, ENV.adapt, 0.3) * (1 + 0.2 * dark) * (LOC.exposure || 1); U.uArtEx.value = renderer.toneMappingExposure;
+  // the moon: ours, so that its dark side never prints on the dusk
+  const [ma, me] = mdMoonAt(h), md = dirAzEl(ma, me), mk = sstep(6, -3, el) * (1 - 0.8 * (ENV.cloud || 0)); if (el < -2.5) { sunLight.position.copy(md).multiplyScalar(80); sunLight.color.setRGB(0.76, 0.83, 1.0); sunLight.intensity = 0.16 * night * (1 - 0.6 * dark); }
+  U.uMoonDir.value.set(0, -1, 0.001); if (MD.moon) { const u = MD.moon.material.uniforms, e = camera.position; MD.moon.position.set(e.x + md.x * 700, e.y + md.y * 700, e.z + md.z * 700); u.uI.value = 0.22 + 1.15 * mk; u.uE.value = mk; const R = new THREE.Vector3(-md.z, 0, md.x).normalize(), Up = new THREE.Vector3().crossVectors(R, md), sv = new THREE.Vector3(...s); u.uL.value.set(sv.dot(R), sv.dot(Up), -sv.dot(md)); }
+  // lamps: the candle, the verbena's lanterns, the iron lanterns and the taberna
+  const snap = mdSnap(), rn = dark, n = Math.max(sstep(3.0, -0.5, el), rn * 0.7), W = { mdCandle: S.barlamps ? sstep(4, 1, el) : 0, mdFest: S.string ? n * (1 - 0.72 * td) : 0, mdPerg: S.lanterns ? sstep(3, -2, el) * (1 - 0.45 * td) : 0, mdBar: S.lanterns ? Math.max(0.42, sstep(6, -1, el)) * (1 - 0.5 * td) : 0 }, O = MD.on = MD.on || {}; for (const k in W) O[k] = snap || O[k] === undefined ? W[k] : lerp(O[k], W[k], Math.min(1, (dt || 0.016) * 1.8));
+  const fl = 0.92 + 0.08 * Math.sin(ENV.time * 7.3) * Math.sin(ENV.time * 3.1); for (const P of PLIGHTS) P.L.intensity = P.mult * (O[P.k] || 0) * (P.k === 'mdCandle' ? fl : 1) * (P.k === 'mdBar' ? 1 : lerp(1, 0.85, night));
+  const glow = sstep(-0.4, -8, el), late = h < 12 ? 0.35 : 1 - 0.45 * sstep(22.5, 24, h), flood = sstep(2, -5, el) * (0.5 + 0.5 * glow) * (h < 12 && h > 1 ? 0.3 : 1); U.uLightOn.value.set(O.mdFest * 0.4, O.mdPerg * 0.4, 0, 0); HALO_GRP.value.set(O.mdFest * 0.5, O.mdPerg * 0.42, glow, O.mdCandle * fl * 0.42);
+  MD.uNight.value = glow * late; MD.uFlood.value = flood * 0.62; MD.uGold.value = sstep(16, 5, el) * (1 - sstep(1.5, -3, el)) * (1 - 0.5 * (ENV.cloud || 0));
+  const e = (k, v) => { if (M[k]) M[k].emissiveIntensity = v; }; for (const k of ['mdPlaneA', 'mdPlaneB', 'mdCypressC', 'mdOliveC']) e(k, 0.3 * (1 - glow)); e('mdGlow', 0.02 + 1.6 * glow); e('mdBulb', 0.12 + 3.2 * sstep(2, -3, el)); e('mdHead', 0.04 + 2.4 * sstep(2, -3, el)); e('mdFlame', 4.5 * O.mdCandle * fl); e('mdBul', 0.1 + 3.0 * O.mdFest); e('mdLan', 0.05 + 2.2 * O.mdPerg); e('mdPend', 0.05 + 1.6 * O.mdBar); e('mdPaperR', 0.9 * O.mdFest); e('mdPaperY', 0.9 * O.mdFest); e('mdPaperW', 0.75 * O.mdFest); e('mdBackbar', 0.04 + 0.26 * O.mdBar); if (M.mdPool) M.mdPool.opacity = glow * 0.8; if (M.mdClusM) M.mdClusM.emissiveIntensity = 0.05 + 0.13 * sstep(-3, 8, el) + 0.05 * O.mdPerg;
+  for (const f of MD.flame) { const k = O.mdCandle > 0.02 ? 1 : 0.001; f.scale.set(k, k * (0.92 + 0.14 * fl), k); f.rotation.z = 0.05 * Math.sin(ENV.time * 2.3); }
+  if (MD.bandMat) { const k = 1 - 0.85 * glow; MD.bandMat.color.setRGB(k, k, k); } if (MD.bandCity) { const k = 1 - 0.75 * glow; MD.bandCity.color.setRGB(k, k * 0.97, k * 0.92); MD.bandCity.emissiveIntensity = 1.3 * glow; }
+  // the pool: what lights its floor, and what stands in its mirror
+  if (MD.wu) { const u = MD.wu, L = sunLight, sv = el > -2.5 ? L.intensity * Math.max(0, sd.y) : 0, g = MD.uGold.value, F = MD.uFlood.value, dn = 1 - 0.5 * MD.uNight.value; u.uPA.value.set(amb[0] * 0.75, amb[1] * 0.80, amb[2] * 0.85); u.uPS.value.set(L.color.r * sv * 0.32, L.color.g * sv * 0.32, L.color.b * sv * 0.32); const gk = O.mdPerg * 1.0; u.uPG.value.set(0.34 * gk, 0.62 * gk, 0.66 * gk); u.uPal.value.set((amb[0] * 1.2 + 1.15 * g) * dn + 1.5 * F, (amb[1] * 1.12 + 0.72 * g) * dn + 0.98 * F, (amb[2] * 1.02 + 0.36 * g) * dn + 0.5 * F); u.uTre.value.set(amb[0] * 0.13 + 0.05 * F, amb[1] * 0.13 + 0.03 * F, amb[2] * 0.12 + 0.015 * F);
+    const so = sv * 0.0; u.uWal.value.set(amb[0] * 0.42 + 0.20 * O.mdFest + so, amb[1] * 0.33 + 0.11 * O.mdFest, amb[2] * 0.23 + 0.05 * O.mdFest); u.uArc.value.set(0.06 + 0.55 * O.mdBar, 0.04 + 0.30 * O.mdBar, 0.025 + 0.12 * O.mdBar); u.uMd.value.copy(md); u.uPm.value.set(0.05 * mk, 0.05 * mk, 0.045 * mk); }
+  if (MD.dusk) MD.dusk.material.uniforms.uK.value = sstep(-5.5, -12, el);
 }
-
-function mdAfterMerge() { SCENV.ok = true; mdCityLife(); MD.ready = true; }
-function mdUpdate(dt) { mdCityUpdate(dt); }
-
-function mdSpots() {
-  const palace = [-14, 9, -112], dome = [88, 36, -108];
-  const [sx, sz] = MD.sofa, [tx, tz] = MD.table, [cx, cz] = MD.corner, [dx, dz] = MD.daybed;
-  return [
-    { id: 'md-arrive', name: 'On the terrace', cap: 'A rooftop above Madrid at the end of the day, the palace and the Almudena ahead.', p: [0.35, 1.7], look: palace },
-    { id: 'md-view', name: 'The view sofa', cap: 'Low on the cream sofa, a book and glasses within reach, the palace straight ahead.', p: [sx, sz + 0.05], y: 1.22, look: palace, walk: [sx, sz + 1.15], seat: true },
-    { id: 'md-table', name: 'The dining table', cap: 'A chair at the table at the stone table, the city beyond the glasses.', p: [tx, tz + 1.05], y: 1.25, look: [-24, 9, -112], walk: [tx, tz + 1.85], seat: true },
-    { id: 'md-corner', name: 'The corner', cap: 'An armchair in the corner, the dome of the Almudena to the right of the palace.', p: [cx, cz], y: 1.32, look: dome, walk: [cx + 0.2, cz + 1.15], seat: true },
-    { id: 'md-lounge', name: 'The daybed', cap: 'On the daybed along the side parapet as the light goes.', p: [dx, dz], y: 1.14, look: palace, walk: [dx - 1.3, dz], seat: true },
-    { id: 'md-rail', name: 'At the rail', cap: 'Over the glass: the street, the roofs, the lamps and the cars.', p: [0.4, -6.55], look: [1.2, -4, -22] },
-    { id: 'md-back', name: 'By the stairs', cap: 'Looking back at the stair housing, the festoon lights and the seating.', p: [-3.6, 2.35], look: [0.2, 1.4, 4.5] }
-  ];
-}
-
-function mdWalk(x, z) {
-  const T = MD.TER, H = MD.housing;
-  if (x < T.x0 + 0.25 || x > T.x1 - 0.25 || z < T.z0 + 0.35 || z > T.z1 - 0.25) return false;
-  if (x > H.x0 + 0.05 && x < H.x1 - 0.05 && z > H.z0 + 0.15 && z < H.z1) return false;
-  return true;
-}
-
-function mdPlan() {
-  const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
-  const Tm = (x, z) => [(x - PLAN.x0) * PLAN.ppm, (z - PLAN.z0) * PLAN.ppm];
-  g.fillStyle = '#d8d0c4'; g.fillRect(0, 0, W, H);
-  const [a, b] = Tm(MD.TER.x0, MD.TER.z0);
-  g.fillStyle = '#c4b49a'; g.fillRect(a, b, (MD.TER.x1 - MD.TER.x0) * PLAN.ppm, (MD.TER.z1 - MD.TER.z0) * PLAN.ppm);
-  const [hx, hz] = Tm(MD.housing.x0, MD.housing.z0);
-  g.fillStyle = '#8a8074'; g.fillRect(hx, hz, (MD.housing.x1 - MD.housing.x0) * PLAN.ppm, (MD.housing.z1 - MD.housing.z0) * PLAN.ppm);
-  PLAN.img = cv; return cv;
-}
-
-const MDS = {};
-function mdSoundInit(c, loop) {
-  MDS.c = c;
-  const out = (pos, ref) => { const p = sndPanner(pos[0], pos[1], pos[2], ref); p.connect(SND.amb); return p; };
-  MDS.out = out;
-  { const s = loop(SND.pink), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 280; const g = c.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out([0, -18, -20], 40)); MDS.hum = g; }
-  { const s = loop(SND.noise), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.6; const g = c.createGain(); g.gain.value = 0; s.connect(f); f.connect(g); g.connect(out([2, 1.4, -4], 6)); MDS.wind = g; }
-  MDS.next = { bell: c.currentTime + 8, moped: c.currentTime + 12, siren: c.currentTime + 40, coo: c.currentTime + 6, guitar: c.currentTime + 20 };
-  MDS.lastHr = -1;
-}
-function mdSoundUpdate(t) {
-  if (!MDS.hum) return;
-  const el = ENV.el, day = sstep(-6, 8, el), near = camera.position.z > 3 ? 0.45 : 1;
-  MDS.hum.gain.setTargetAtTime(0.05 * (0.65 + 0.35 * day) * near, t, 1);
-  MDS.wind.gain.setTargetAtTime(0.018 * near, t, 0.8);
-}
-function mdSoundTick(t) {
-  const N = MDS.next; if (!N || !MDS.c) return;
-  const el = ENV.el;
-  if (t > N.coo) { if (el > -4) kitCoo(MDS.c, MDS.out([6, 6, -12], 8), t + 0.05, 0.55); N.coo = t + rnd(18, 50); }
-  if (t > N.moped) { kitMoped(MDS.c, MDS.out([0, -8, -14], 24), t + 0.05, [[-18, -13], [18, -13]], 7, 0.4); N.moped = t + rnd(16, 40); }
-  if (t > N.siren) { kitSiren(MDS.c, MDS.out([12, -10, -30], 60), t + 0.1, 0.22); N.siren = t + rnd(80, 180); }
-  if (t > N.guitar && el < -1) { kitPluck(MDS.c, MDS.out([-8, 1.2, -6], 8), t + 0.05, 0.35); N.guitar = t + rnd(22, 48); }
-  const hr = Math.floor(ENV.hour);
-  if (hr !== MDS.lastHr) {
-    if (ENV.rate > 0 && MDS.lastHr >= 0) kitBell(MDS.c, MDS.out([27, 18, -26], 50), t + 0.2, 196, ((hr + 11) % 12) + 1, 2.4, 0.75);
-    MDS.lastHr = hr;
-  }
-}
-
-function mdStart() {
-  camera.far = 8000; camera.updateProjectionMatrix();
-  setMode('walk');
-  const s = mdSpots()[0];
-  WALK.x = s.p[0]; WALK.z = s.p[1]; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0;
-  ENV.sunset = null; ENV.hour = SUNSET_H - 0.55; ENV.rate = 0.004;
-  if (typeof uiTime === 'function') uiTime();
-}
-
+function mdSkyThings() {
+  { const m = new THREE.ShaderMaterial({ uniforms: { uI: { value: 0 }, uE: { value: 1 }, uL: { value: new THREE.Vector3(1, 0, 0) } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, extensions: { derivatives: true }, vertexShader: 'varying vec2 vU; void main(){ vU = (uv * 2.0 - 1.0) * 4.0; vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); c.xy += (uv * 2.0 - 1.0) * 30.0; gl_Position = projectionMatrix * c; }', fragmentShader: GLSL_NOISE + 'uniform float uI, uE; uniform vec3 uL; varying vec2 vU; void main(){ float r = length(vU), w = fwidth(r) + 0.02, d = 1.0 - smoothstep(1.0 - w, 1.0, r); vec3 n = vec3(vU, sqrt(max(0.0, 1.0 - r * r))); float l = smoothstep(-0.03, 0.10, dot(n, normalize(uL))), mr = 0.78 + 0.3 * vn(vU * 2.1 + 3.0) - 0.12 * vn(vU * 5.0); vec3 c = vec3(1.0, 0.94, 0.82) * l * mr * d + vec3(0.30, 0.32, 0.36) * 0.14 * uE * exp(-r * r * 0.55) * (1.0 - smoothstep(2.4, 4.0, r)); gl_FragColor = vec4(c * uI, 1.0); }' }), q = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m); q.name = 'mdmoon'; q.frustumCulled = false; q.renderOrder = -5; q.raycast = () => { }; q.userData.noEnv = true; q.userData.bakeMe = false; scene.add(q); MD.moon = q; }
+  // the glow of a big city under the night sky: warm along the roofs, blue above
+  { const m = new THREE.ShaderMaterial({ uniforms: { uK: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide, toneMapped: false, vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: GLSL_DITHER + 'uniform float uK; varying vec3 vD; void main(){ vec3 d = normalize(vD); float y = max(d.y, 0.0); vec3 c = mix(vec3(0.080, 0.105, 0.180), vec3(0.010, 0.030, 0.090), pow(y, 0.45)); c += vec3(0.20, 0.115, 0.065) * exp(-y * 7.0); gl_FragColor = vec4(ditherOut(c * uK), 1.0); }' }), d = new THREE.Mesh(new THREE.SphereGeometry(7000, 24, 12, 0, TAU, 0, PI * 0.53), m); d.frustumCulled = false; d.renderOrder = -10; d.name = 'mddusk'; d.raycast = () => { }; d.userData.noEnv = true; d.userData.bakeMe = false; scene.add(d); MD.dusk = d; } }
+function mdAfterMerge() { SCENV.ok = true; SCENV.key = ''; mdCityLife(); MD.ready = true; MD.sip = 3; }
+function mdUpdate(dt) { if (!MD.ready) return; mdCityUpdate(dt); SHU.uWindStr.value = 0.45; const h = ENV.hour; if (MD.auto && ENV.rate > 0 && h >= 22.75 && h < 23.2) { ENV.hour = 22.75; ENV.rate = 0; if (typeof uiTime === 'function') uiTime(); }
+  if (MD.verm) { const k = [0.02, 0.42, 0.72, 1][MD.sip === undefined ? 3 : MD.sip]; MD.vk = MD.vk === undefined || mdSnap() ? k : lerp(MD.vk, k, Math.min(1, dt * 2.5)); MD.verm.scale.set(0.95 + 0.05 * MD.vk, MD.vk, 0.95 + 0.05 * MD.vk); if (MD.sip === 0 && (MD.fill = (MD.fill || 0) + dt) > 14) { MD.sip = 3; MD.fill = 0; } } }
+function mdAction(a) {
+  if (a === 'mdSip') { const c = camera.position, g = MD.sipAt; if (Math.hypot(c.x - g[0], c.z - g[2]) > 2.4) { toast('Sit down on the sofa first'); return true; } if (MD.sip > 0) { MD.sip--; mdClink(g); toast(['The last of it. Another is on its way.', 'Bitter orange, clove, a little sun', 'Cold and red, from the tap in the bar'][MD.sip]); } return true; }
+  if (a === 'mdRing') { const f = new THREE.Vector3(), P = MDL.pool, c = camera.position; camera.getWorldDirection(f); let x = 1.5, z = -4.6; if (f.y < -0.05) { const t = (c.y - P.wy) / -f.y; x = c.x + f.x * t; z = c.z + f.z * t; } x = clamp(x, P.x0 + 0.7, P.x1 - 0.7); z = clamp(z, P.z0 + 0.5, P.z1 - 0.7); if (MD.wu) MD.wu.uRing.value.set(x, z, SHU.uTime.value); const A = MDS.c; if (A) for (let k = 0; k < 5; k++) mdDrop(A.currentTime + 0.02 + k * 0.07 * (1 + Math.random()), [x, 0.5, z], 0.10 - 0.015 * k); return true; }
+  if (a === 'mdGuit') { const c = MDS.c; if (c) { const p = sndPanner(-5.1, 1.7, 6.7, 1.6); p.connect(SND.amb); [0, 5, 10, 15, 19, 24].forEach((n, i) => mdPluck(c, p, c.currentTime + 0.03 + i * 0.085, 82.41 * Math.pow(2, n / 12), 0.16)); } return true; } return false; }
+// ---------- sound ----------
+const MDS = { c: null };
+const mdIn = () => sstep(3.0, 4.4, camera.position.z);
+function mdOutAt(pos, ref) { const p = sndPanner(pos[0], pos[1], pos[2], ref); p.connect(MDS.out); return p; }
+function mdClink(g) { const c = MDS.c; if (!c) return; const t = c.currentTime + 0.01, p = sndPanner(g[0], g[1], g[2], 0.8); p.connect(SND.amb); for (const [f, a, d] of [[2310, 0.05, 0.28], [3870, 0.03, 0.2], [5640, 0.015, 0.12]]) for (const u of [0, 0.09]) { const o = c.createOscillator(), q = c.createGain(); o.frequency.value = f * (u ? 1.07 : 1); kitEnv(q, t + u, 0.002, a, d); o.connect(q); q.connect(p); o.start(t + u); o.stop(t + u + d + 0.1); } }
+function mdDrop(t, pos, v) { const c = MDS.c, p = sndPanner(pos[0], pos[1], pos[2], 1.6), o = c.createOscillator(), g = c.createGain(), f = 480 + Math.random() * 500; p.connect(SND.amb); o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.7, t + 0.07); kitEnv(g, t, 0.004, v, 0.08); o.connect(g); g.connect(p); o.start(t); o.stop(t + 0.2); }
+function mdPluck(c, dst, t, f, v) { for (const [k, a, d] of [[1, 1, 1.7], [2, 0.5, 1.1], [3, 0.28, 0.7], [4, 0.12, 0.45]]) { const o = c.createOscillator(), g = c.createGain(); o.type = k === 1 ? 'triangle' : 'sine'; o.frequency.value = f * k * (1 + 0.0006 * k); kitEnv(g, t, 0.003, v * a, d); o.connect(g); g.connect(dst); o.start(t); o.stop(t + d + 0.1); } }
+// swifts: a party of three or four screaming past overhead
+function mdSwift(t) { const c = MDS.c, a = Math.random() * TAU, n = 3 + Math.floor(Math.random() * 3); for (let k = 0; k < n; k++) { const p = mdOutAt([Math.cos(a + k * 0.2) * 14, 9 + k, -8 + Math.sin(a + k * 0.2) * 12], 9), o = c.createOscillator(), g = c.createGain(), w = c.createOscillator(), wg = c.createGain(), am = c.createGain(), s = t + k * 0.13 + Math.random() * 0.1, d = 0.5 + Math.random() * 0.5, f = 5200 + Math.random() * 900; o.type = 'sawtooth'; o.frequency.setValueAtTime(f, s); o.frequency.linearRampToValueAtTime(f * 0.86, s + d); w.frequency.value = 62 + Math.random() * 20; wg.gain.value = 0.5; am.gain.value = 0.5; w.connect(wg); wg.connect(am.gain); kitEnv(g, s, 0.12, 0.030, d); o.connect(am); am.connect(g); g.connect(p); for (const x of [o, w]) { x.start(s); x.stop(s + d + 0.25); } p.positionX && p.positionX.linearRampToValueAtTime(-Math.cos(a) * 24, s + d + 0.3); } }
+// the barrel organ down in the square: an old-style chotis of our own in F, sixteen bars, a pause, and round again. [beats, midi]
+const MD_TUNE = [[1, 72], [0.5, 77], [0.5, 76], [1, 77], [1, 81], [1, 79], [0.5, 77], [0.5, 76], [2, 74], [1, 70], [0.5, 74], [0.5, 77], [1, 82], [1, 81], [1, 79], [0.5, 76], [0.5, 74], [2, 72], [1, 72], [0.5, 77], [0.5, 76], [1, 77], [1, 84], [1, 82], [0.5, 81], [0.5, 79], [2, 77], [0.5, 74], [0.5, 77], [0.5, 82], [0.5, 81], [1, 79], [1, 76], [1, 77], [1, 72], [1, 77], [1, -1],
+  [0.5, 81], [0.5, 81], [1, 84], [0.5, 82], [0.5, 81], [1, 79], [1, 77], [1, 81], [2, 74], [0.5, 79], [0.5, 79], [1, 82], [0.5, 81], [0.5, 79], [1, 77], [1, 76], [1, 79], [2, 72], [0.5, 81], [0.5, 81], [1, 86], [0.5, 84], [0.5, 82], [1, 81], [1, 82], [0.5, 81], [0.5, 79], [2, 77], [0.5, 74], [0.5, 77], [0.5, 76], [0.5, 74], [1, 72], [1, 76], [1, 77], [1, 81], [1, 77], [1, -1]];
+const MD_BASS = [41, 48, 46, 41, 46, 41, 48, 41, 41, 48, 41, 46, 46, 41, 48, 41, 41, 46, 48, 48, 41, 41, 43, 48, 46, 41, 48, 41, 41, 48, 41, 41];
+function mdOrganBuf(c) {   // rendered once into a buffer: bright little hammers on steel, with the pins' unevenness
+  const bpm = 104, bt = 60 / bpm, L = Math.ceil((64 * bt + 2.5) * 22050), b = c.createBuffer(1, L, 22050), D = b.getChannelData(0), R = mulberry32(15), hit = (t, m, v, d) => { const f = 440 * Math.pow(2, (m - 69) / 12) * (1 + (R() - 0.5) * 0.004), i0 = Math.floor((t + R() * 0.012) * 22050), n = Math.min(L - i0, Math.floor(d * 3.2 * 22050)); for (let i = 0; i < n; i++) { const s = i / 22050, e = Math.exp(-s / d) * Math.min(1, s * 900); D[i0 + i] += v * e * (Math.sin(TAU * f * s) + 0.55 * Math.sin(TAU * f * 2.003 * s) * Math.exp(-s * 3) + 0.32 * Math.sin(TAU * f * 3.01 * s) * Math.exp(-s * 6) + 0.2 * Math.sin(TAU * f * 5.4 * s) * Math.exp(-s * 22)); } };
+  let t = 0; for (const [d, m] of MD_TUNE) { if (m > 0) { hit(t * bt, m, 0.10, 0.30); hit(t * bt + 0.004, m + 12, 0.035, 0.2); if (d >= 2) for (let k = 1; k < 6; k++) hit((t + k * d / 6) * bt, m, 0.055, 0.2); } t += d; } for (let k = 0; k < 32; k++) { const r = MD_BASS[k], q = k * 2 * bt; hit(q, r, 0.13, 0.35); const ch = r % 12 === 5 ? [57, 60, 65] : r % 12 === 0 ? [58, 60, 64] : r % 12 === 7 ? [58, 62, 67] : [58, 62, 65]; for (const m of ch) hit(q + bt, m, 0.04, 0.16); } let pk = 0; for (let i = 0; i < L; i++) pk = Math.max(pk, Math.abs(D[i])); for (let i = 0; i < L; i++) D[i] *= 0.7 / pk; return b; }
+function mdSound(c, loop) { const out = c.createBiquadFilter(), og = c.createGain(); out.type = 'lowpass'; out.frequency.value = 16000; og.gain.value = 1; out.connect(og); og.connect(SND.amb);
+  const src = (buf, type, hz, q, pos, ref, dry) => { const f = c.createBiquadFilter(), g = c.createGain(); f.type = type; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0; loop(buf).connect(f); f.connect(g); let p = null; if (pos) { p = sndPanner(pos[0], pos[1], pos[2], ref || 2); g.connect(p); p.connect(dry ? SND.amb : out); } else g.connect(dry ? SND.amb : out); return { g: g.gain, f: f.frequency, p }; };
+  Object.assign(MDS, { c, out, oF: out.frequency, oG: og.gain, hum: src(SND.pink, 'lowpass', 240, 0.4), weir: src(SND.noise, 'bandpass', 1900, 0.5, [1.5, -0.4, -7.3], 2.2), weir2: src(SND.pink, 'bandpass', 520, 0.6, [1.5, -0.4, -7.3], 2.4), vine: src(SND.noise, 'bandpass', 3300, 0.5, [-6.5, 2.7, -1.1], 2.2), trees: src(SND.noise, 'bandpass', 900, 0.4, [-4, -8, -26], 16), fount: src(SND.noise, 'bandpass', 1300, 0.4, [MDP.cx, -13, MDP.fz], 14), bar: src(SND.pink, 'lowpass', 130, 1.5, [2.2, 0.6, 7.2], 1.0, true), nSw: c.currentTime + 4, nRare: c.currentTime + 26, nDrop: c.currentTime + 2, rare: 0, nOrg: c.currentTime + 9, org: null });
+  { const f = c.createBiquadFilter(), h = c.createBiquadFilter(), g = c.createGain(); f.type = 'lowpass'; f.frequency.value = 3400; h.type = 'highpass'; h.frequency.value = 220; g.gain.value = 0; f.connect(h); h.connect(g); g.connect(mdOutAt([-14.5, -13.6, -29.5], 20)); MDS.orgIn = f; MDS.orgG = g.gain; } }
+function mdSoundUpdate(t) { const S = MDS; if (!S.c) return; const set = (p, v, k) => p.setTargetAtTime(v, t, k || 0.5), T = ENV.time, inn = mdIn(), h = ENV.hour, br = 0.5 + 0.5 * Math.sin(T * 0.13) * Math.sin(T * 0.051 + 1), eve = h > 12 ? sstep(18.5, 20.5, h) * (1 - sstep(24, 24.5, h)) : 0; SND.cic.forEach(g => g.gain.setTargetAtTime(0, t, 0.1)); if (SND.wind) SND.wind.g.gain.setTargetAtTime(0.003, t, 0.5);
+  set(S.oF, lerp(16000, 2600, inn), 0.25); set(S.oG, lerp(1, 0.5, inn), 0.25); set(S.hum.g, 0.040); set(S.weir.g, 0.075 + 0.012 * br); set(S.weir2.g, 0.10); set(S.vine.g, 0.006 + 0.024 * br); set(S.trees.g, 0.05 + 0.07 * br); set(S.fount.g, 0.16); set(S.bar.g, 0.05); set(S.orgG, MD.music === false ? 0 : 0.55 * eve * (1 - 0.6 * (ENV.tdn || 0)), 0.8); }
+function mdSoundTick(t) { const S = MDS; if (!S.c) return; const h = ENV.hour, el = ENV.el;
+  if (t > S.nDrop) { S.nDrop = t + 0.5 + Math.random() * 1.6; mdDrop(t + 0.05, [-2 + Math.random() * 7, 0.2, -7.1], 0.012 + 0.02 * Math.random()); } if (t > S.nSw) { S.nSw = t + 7 + Math.random() * 15; if (el > -5 && h > 7) mdSwift(t + 0.1); }
+  if (t > S.nOrg && h > 18.5) { if (!S.buf) S.buf = mdOrganBuf(S.c); const b = S.c.createBufferSource(); b.buffer = S.buf; b.connect(S.orgIn); b.start(t + 0.1); S.nOrg = t + S.buf.duration + 16 + Math.random() * 20; }
+  if (t > S.nRare) { S.nRare = t + 34 + Math.random() * 50; const q = S.rare++ % 6; if (q === 0) kitMoped(S.c, mdOutAt([0, -14, -14], 22), t + 0.1, [[-40, -13], [40, -13]], 8, 0.3); else if (q === 1) kitCoo(S.c, mdOutAt([5, 3.6, 3.2], 3), t + 0.2, 0.08); else if (q === 2) kitDog(S.c, mdOutAt([-30, -14, -48], 26), t + 0.2, 0.14); else if (q === 3) kitSiren(S.c, mdOutAt([90, -10, 60], 60), t + 0.1, 0.14); else if (q === 4 && el < 4) { const p = mdOutAt([-12, -6, 14], 8); [0, 1, 0, 3, 1, 0, -2, 0].forEach((n, i) => mdPluck(S.c, p, t + 0.2 + i * 0.27, 164.8 * Math.pow(2, n / 12), 0.10)); } else kitGull && kitCoo(S.c, mdOutAt([-9, 3, 2], 3), t + 0.2, 0.06); }
+  const hr = Math.floor(h * 2); if (S.lastQ === undefined) S.lastQ = hr; else if (hr !== S.lastQ) { if (hr === S.lastQ + 1 && ENV.rate > 0) kitBell(S.c, mdOutAt([-90, 24, -66], 60), t + 0.3, 174, hr % 2 ? 1 : (Math.floor(h) % 12) || 12, 2.5, 0.3); S.lastQ = hr; } }
+// ---------- viewpoints and walking ----------
+function mdSpots() { const [sx, sz] = MDL.sofa, [cx, cz] = MDL.chair, [lx, lz] = MDL.lounger[0], yw = MD.lgYaw || PI - 0.4, back = -0.42; return [
+  { id: 'md-arrive', name: 'Coming out', cap: 'Through the middle arch of the little bar: lanterns overhead, a table laid under the vine, and the Royal Palace floating on the pool.', p: [0.0, 3.0], look: [-3.0, 0.75, -14] },
+  { id: 'md-view', name: 'The sofa by the pool', cap: 'Red vermouth, olives, and the palace upside down in the water. Tap the glass to drink, the pool to touch it.', p: [sx, sz], y: 1.15, look: [-6.5, -0.35, -24], seat: true, walk: [sx - 1.5, sz - 0.1] },
+  { id: 'md-table', name: 'The long table', cap: 'Tortilla, ham cut thin as paper and Rioja under the vine, on the feast of San Isidro.', p: [cx, cz], y: 1.22, look: [-7.9, 0.45, -8], seat: true, walk: [-4.9, 0.55] },
+  { id: 'md-corner', name: 'The lounger', cap: 'Feet up, facing where the sun goes down beside the palace.', p: [lx + Math.sin(yw) * back, lz + Math.cos(yw) * back], y: 0.98, look: [11, -0.4, -9.2], seat: true, walk: [5.75, 0.2] },
+  { id: 'md-lounge', name: 'A stool at the bar', cap: 'With your back to the zinc, looking out through the arches.', p: [MDL.stool[0], MDL.stool[1]], y: 1.50, look: [-1.2, 0.95, -6], seat: true, walk: [0.5, 4.6] },
+  { id: 'md-back', name: 'La Pradera', cap: 'The bar itself: vermouth from the tap, hams on their hooks, a wall of bottles. The guitar still has its strings.', p: [0.15, 4.15], look: [-0.15, 1.25, 7.4] },
+  { id: 'md-rail', name: 'At the railing', cap: 'Over the edge: the avenue, the plane trees of the Plaza de Oriente and the people going down to the feast.', p: [7.75, -6.4], look: [1, -9, -30] }]; }
+function mdWalk(x, z) { const R = (a, b, c, d) => x > a && x < b && z > c && z < d; return R(-8.75, 8.75, -6.6, 3.2) || MDL.arch.some(a => R(a - 0.95, a + 0.95, 3.0, 4.0)) || R(-4.95, 4.95, 3.85, 5.95); }
+function mdPlan() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLAN.z0) * PLAN.ppm, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const g = cv.getContext('2d'), R = (x0, z0, x1, z1, c) => { g.fillStyle = c; g.fillRect((x0 - PLAN.x0) * PLAN.ppm, (z0 - PLAN.z0) * PLAN.ppm, (x1 - x0) * PLAN.ppm, (z1 - z0) * PLAN.ppm); }, P = MDL.pool;
+  R(PLAN.x0, PLAN.z0, PLAN.x1, PLAN.z1, '#6d8a56'); R(-9.35, -7.15, 9.3, 3.4, '#b8694a'); R(-9.35, 3.4, 9.3, 8.2, '#a4563a'); R(-5.2, 3.7, 5.2, 7.5, '#d9c08c'); R(P.x0, P.z0, P.x1, P.z1, '#d8cbb0'); R(P.x0 + 0.3, P.z0, P.x1 - 0.3, P.z1 - 0.3, '#2f6f9c'); R(-8.75, -3.55, -4.35, 1.35, 'rgba(76,97,48,0.6)'); R(-7.7, -1.6, -5.4, -0.7, '#6a4a30'); R(0.3, 0.57, 2.4, 1.47, '#e6dcc6'); R(0.75, -0.62, 1.95, 0.06, '#6a4a30'); R(-2.6, 6, 2.6, 6.6, '#8b8d8d'); for (const [x, z] of MDL.lounger) R(x - 0.32, z - 0.9, x + 0.32, z + 0.9, '#e6dcc6'); PLAN.img = cv; return cv; }
+function mdStart() { camera.far = 9000; camera.updateProjectionMatrix(); setMode('walk'); const s = mdSpots()[0]; WALK.x = s.p[0]; WALK.z = s.p[1]; WALK.y = 1.6; [WALK.yaw, WALK.pitch] = yawPitchOf(poseOf(s).q); WALK.seat = null; TOUR.i = 0; if (!SCENV.QA) { sitAt(mdSpots()[1]); ENV.sunset = null; ENV.hour = 20.35; MD.auto = true; ENV.rate = 0.0034; if (typeof uiTime === 'function') uiTime(); } }
 defineLoc({
-  id: 'madrid', name: 'Madrid Rooftop', short: 'A terrace over the palace at golden hour', brand: 'Madrid', title: 'Madrid Rooftop',
-  blurb: 'A terrace above central Madrid at the end of the day, looking toward the Royal Palace and the Almudena.',
-  lat: 40.417, lon: -3.708, tz: 1, bearing: MD.BEAR, doy: 350, startHour: 17.4, weather: 'clear', exposure: 1.0, morningHour: 8.2,
-  autoAO: { str: 0.28, r: 0.22 }, starK: 0.35,
-  rooms: { boxes: [{ a: [-1.55, 0, 3.6], b: [1.75, 2.6, 5.35], walls: 'xXyYz', ref: [0.1, 1.2, 4.5] }],
-    windows: [{ room: 0, o: [-0.5, 0.05, 3.6], u: [1.0, 0, 0], v: [0, 2.05, 0], k: 1 }],
-    gamma: 0.5, lo: 0.5, hi: 1.15, ao: 0.28, aoR: 0.25, aoMin: 0.62 },
-  site: { x0: -10, z0: -8, x1: 10, z1: 6 }, nav: { x0: -9.4, z0: -7.3, res: 0.12, nx: 158, nz: 112, R: 0.28 },
-  plan: { x0: -10, z0: -8, x1: 10, z1: 6 },
-  spotIds: ['md-arrive', 'md-view', 'md-table', 'md-corner', 'md-lounge', 'md-rail', 'md-back'],
-  surfaceY: () => 0, walkable: (x, z) => mdWalk(x, z),
-  turnDown: { el0: -3, el1: -7, msg: 'Turn-down: the lamps low, the candles left burning' },
-  stages: [
-    ['Laying the limestone', 8, () => mdTexLoad()],
-    ['Warming the leather', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); mdMats(); }],
-    ['Setting the terrace', 14, () => { mdBuild(); }],
-    ['The city below', 12, () => { mdCityBuild(); }]
-  ],
-  afterMerge: () => mdAfterMerge(), update: dt => mdUpdate(dt), spots: () => mdSpots(), tourDwell: 14,
-  seats: () => [
-    { id: 'main', label: 'The view sofa', spot: 'md-view' },
-    { id: 'table', label: 'The dining table', spot: 'md-table' },
-    { id: 'corner', label: 'The corner', spot: 'md-corner' },
-    { id: 'lounge', label: 'The daybed', spot: 'md-lounge' }
-  ],
-  start: mdStart,
-  walkHint: 'Drag to look and tap the floor to walk. The palace is ahead, the street is under the rail.',
-  groupNames: { string: 'String lights', lanterns: 'Lamps', barlamps: 'Candles' },
-  sunsetLede: 'Sit on the view sofa as the palace goes gold, then the street lamps and the dome come on.',
-  music: 'none', ambience: 'city', quiet: true,
-  soundInit: (c, loop) => mdSoundInit(c, loop), soundUpdate: t => mdSoundUpdate(t), soundTick: t => mdSoundTick(t),
-  plights: [['mdLampV', 5.2, 2, 0.42, 0xffc080], ['mdLampC', 4.6, 2, 0.36, 0xffc890]],
-  envPost: (el, sd, dt) => mdEnvPost(el, sd, dt),
-  qaKeys: [['arrive', [0.35, 1.7]], ['view', [3.15, -2.0]], ['table', [-3.35, 0.7]], ['rail', [1.1, -6.35]], ['back', [-3.6, 2.35]]],
-  qaWalk: [0.35, 1.7],
-  rainCover: () => [-4.8, -2.5, -1.8, 0.4, 2.5],
-  planImage: () => mdPlan(), recenterYaw: 0, barAlways: false, lightsEl: 4, sceneEnv: true, sceneEnvY: 1.4, sceneEnvX: 0.4, sceneEnvZ: 0.2, shadowR: 18,
-  timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['blue', 'Blue hour'], ['night', 'Night']],
-  get timeMap() { return { afternoon: 15.5, golden: SUNSET_H - 0.7, sunset: SUNSET_H, blue: SUNSET_H + 0.4, night: 21.5 }; },
-  xrTimes: () => [['Afternoon', 15.5], ['Golden hour', SUNSET_H - 0.7], ['Sunset', SUNSET_H], ['Blue hour', SUNSET_H + 0.4], ['Night', 21.5]],
-  get duskRange() { return [SUNSET_H - 0.45, SUNSET_H + 0.55]; }, duskLabel: 'Replay the sunset'
+  id: 'madrid', name: 'Madrid Rooftop', short: 'The Royal Palace upside down in a rooftop pool, vermouth in hand', brand: 'Madrid Rooftop', title: 'Madrid Rooftop · Plaza de Oriente',
+  blurb: 'A private terrace over the Plaza de Oriente on the evening of San Isidro. The Royal Palace and the sunset lie in a tiled pool at your feet, supper is laid under a vine, paper lanterns swing overhead, and behind you a little tiled bar pours vermouth from the tap.',
+  lat: 40.4179, lon: -3.7114, tz: 2, bearing: MD.BEAR, doy: 135, startHour: 20.35, morningHour: 10, weather: 'clear', exposure: 1.0, starK: 0.45,
+  site: { x0: -10, z0: -8, x1: 10, z1: 8 }, nav: { x0: -9.3, z0: -7.2, res: 0.12, nx: 155, nz: 124, R: 0.22 }, plan: { x0: -10, z0: -8, x1: 10, z1: 8.4 },
+  spotIds: ['md-arrive', 'md-view', 'md-table', 'md-corner', 'md-lounge', 'md-back', 'md-rail'], surfaceY: () => 0, walkable: (x, z) => mdWalk(x, z),
+  turnDown: { el0: -17, el1: -21, msg: 'Turn-down: the feast is over, the lanterns low, one candle left on the table' },
+  rooms: { boxes: [{ a: [-5.2, 0, 3.75], b: [5.2, 2.98, 7.5], walls: 'xXyYZ', ref: [0.1, 1.1, 5.2] }], windows: [-3, 0, 3].map(x => ({ room: 0, o: [x - 1.1, 0, 3.75], u: [2.2, 0, 0], v: [0, 2.45, 0], k: 1 })), gamma: 0.5, lo: 0.42, hi: 1.2, ao: 0.4, aoR: 0.35, aoMin: 0.6 },
+  stages: [['Cutting the tiles', 8, () => mdTexLoad()],
+    ['Painting the azulejos', 8, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); mdMats(); mdLiteFacades(); mdCanvases(); mdMats2(); physSkyInit(); }],
+    ['Filling the pool', 9, () => { mdBuild(); }], ['Laying the table', 10, () => { mdBuild2(); }], ['Opening the city', 12, () => { mdCityBuild(); mdSkyThings(); }]],
+  afterMerge: () => mdAfterMerge(), update: dt => mdUpdate(dt), spots: () => mdSpots(), tourDwell: 16,
+  seats: () => [{ id: 'main', label: 'The sofa by the pool', spot: 'md-view' }, { id: 'table', label: 'The long table', spot: 'md-table' }, { id: 'corner', label: 'The lounger', spot: 'md-corner' }, { id: 'lounge', label: 'A stool at the bar', spot: 'md-lounge' }],
+  start: mdStart, walkHint: 'Drag to look and tap the floor to walk, into the bar too. Tap the glass, the pool, the lanterns, the candle or the guitar.',
+  groupNames: { string: 'Verbena lanterns', lanterns: 'Pergola and bar', barlamps: 'Candle' }, sunsetLede: 'Sit by the pool while the sun goes down beside the palace.', music: 'none', ambience: 'city', quiet: true,
+  soundInit: (c, loop) => mdSound(c, loop), soundUpdate: t => mdSoundUpdate(t), soundTick: t => mdSoundTick(t), action: a => mdAction(a),
+  xrOptionsLabel: 'Music', xrOptions: () => [{ id: 'on', label: 'Barrel organ', on: MD.music !== false }, { id: 'off', label: 'No music', on: MD.music === false }], xrOption: id => { MD.music = id !== 'off'; },
+  plights: [['mdPerg', 5.4, 1, 0.75, 0xffb878], ['mdCandle', 2.8, 3, 0.5, 0xffb270], ['mdFest', 8.0, 0, 0.85, 0xffa860], ['mdBar', 6.8, 1, 1.15, 0xffc080]],
+  envPost: (el, sd, dt) => mdEnvPost(el, sd, dt), qaKeys: [['arrive', [0, 3.0]], ['bar', [0.15, 4.15]], ['rail', [7.75, -6.4]]], qaWalk: [0, 3.0],
+  rainCover: () => [-5.2, 2.8, 5.2, 7.5, 3], planImage: () => mdPlan(), recenterYaw: 0, barAlways: false, lightsEl: 2, sceneEnv: true, sceneEnvY: 1.7, sceneEnvX: 0.2, sceneEnvZ: -1.0, shadowR: 15,
+  xrWeather: [['clear', 'Clear'], ['partly', 'Some cloud']],
+  timeChips: [['now', 'As it is'], ['afternoon', 'Afternoon'], ['golden', 'Golden hour'], ['sunset', 'Sunset'], ['blue', 'Blue hour'], ['night', 'The feast'], ['late', 'Turn-down']], timeMap: { afternoon: 18, golden: 20.5, sunset: 21.2, blue: 21.85, night: 22.6, late: 23.9 },
+  xrTimes: () => [['Afternoon', 18], ['Golden hour', 20.5], ['Sunset', 21.2], ['Blue hour', 21.85], ['The feast', 22.6], ['Turn-down', 23.9]], duskRange: [20.35, 22.1], duskLabel: 'Watch the sun go down beside the palace'
 });

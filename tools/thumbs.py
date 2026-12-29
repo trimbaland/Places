@@ -38,10 +38,10 @@ VIEWS = {
     'margutta': {'A': {'spot': 'mg-table', 'hour': 16.7}, 'B': {'spot': 'mg-terrace', 'hour': 17.0}, 'C': {'spot': 'mg-table', 'hour': 18.1}},
     'farme': {'A': {'spot': 'fa-edge', 'hour': 18.42}, 'B': {'spot': 'fa-chair', 'hour': 18.45}},
     'prague': {'A': {'spot': 'ot-table', 'hour': 19.067}, 'B': {'spot': 'ot-square', 'hour': 16.6}, 'C': {'spot': 'ot-table', 'hour': 16.2}},
-    'madrid': {'A': {'spot': 'md-view', 'rel': -22}, 'B': {'spot': 'md-corner', 'rel': -18}},
+    'madrid': {'A': {'spot': 'md-view', 'rel': -22}, 'B': {'spot': 'md-arrive', 'rel': -18}},
     'casuarina': {'A': {'spot': 'vc-chair', 'hour': 18.8}, 'B': {'spot': 'vc-garden', 'hour': 18.85}, 'C': {'spot': 'vc-roof', 'hour': 18.967}},
 }
-PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "zermatt": "B", "beverly": "B", "margutta": "B", "keystone": "D"}'))   # which candidate each place uses (default the first)
+PICK = json.loads(os.environ.get('PICK', '{"paris": "B", "santorini": "B", "beverly": "B", "margutta": "B", "keystone": "D"}'))   # which candidate each place uses (default the first)
 if sys.argv[1] == 'save':   # python3 tools/thumbs.py save paraty:B,capri:A  -> re-save an already rendered candidate
     for it in sys.argv[2].split(','):
         pid, k = it.split(':'); Image.open(f'/tmp/thumb_{pid}_{k}.jpg').resize((480, 300), Image.LANCZOS).save(f'{ROOT}/thumbs/{pid}.webp', 'WEBP', quality=72, method=6); print('saved', pid, k)

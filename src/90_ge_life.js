@@ -48,16 +48,15 @@ function geEnvPost(el, sd, dt) {
   const S = ENV.sw, dark = clamp(1 - sstep(-3, 7, el), 0, 1), fl = 0.9 + 0.1 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0);
   if (GE.tdG) GE.tdG.visible = td > 0.5; if (GE.flameM) GE.flameM.visible = td > 0.05 || dark > 0.55;
   const fl2 = 0.82 + 0.18 * Math.sin(ENV.time * 7.7) * Math.sin(ENV.time * 13.1 + 2.0) * Math.sin(ENV.time * 3.3);
-  const chand = (S.string ? 1 : 0) * dark * (1 - 0.78 * td) * lerp(1, fl2, td), lamps = (S.lanterns !== false ? 1 : 0) * (0.35 + 0.65 * dark) * (1 - 0.38 * td), bed = (S.barlamps !== false ? 1 : 0) * (0.35 + 0.65 * dark) * (1 - 0.3 * td), terr = sstep(3, -2, el);
+  const chand = (S.string ? 1 : 0) * dark * (1 - 0.6 * td) * lerp(1, fl2, td), lamps = (S.lanterns !== false ? 1 : 0) * (0.35 + 0.65 * dark) * (1 + 0.35 * td), bed = (S.barlamps !== false ? 1 : 0) * (0.35 + 0.65 * dark) * (1 + 0.35 * td), terr = sstep(3, -2, el);
   U.uLightOn.value.set(chand * 0.7, lamps * 0.55, terr * 0.8, bed * 0.55); U.uPT0.value.setRGB(1.0, 0.88 - 0.14 * td, 0.72 - 0.26 * td); U.uPT1.value.setRGB(1.0, 0.84 - 0.08 * td, 0.66 - 0.14 * td); U.uPT2.value.setRGB(1.0, 0.76, 0.5); U.uPT3.value.setRGB(1.0, 0.84 - 0.08 * td, 0.66 - 0.14 * td);
   HALO_GRP.value.set(chand * 0.45, lamps * 0.8 * (0.8 + 0.2 * fl), terr * 0.9, bed * 0.85);
-  for (const P of PLIGHTS) { const on = P.k === 'geBathL' ? ((S.string ? 1 : 0) * 0.8 + 0.2) * (1 - 0.7 * td) * lerp(1, fl2, td) : P.k === 'geChand' ? chand : P.k === 'geTerr' ? terr * fl : P.grp === 1 ? lamps : bed; P.L.intensity = on * P.mult;
+  for (const P of PLIGHTS) { const on = P.k === 'geBathL' ? ((S.string ? 1 : 0) * 0.8 + 0.2) * (1 - 0.3 * td) * lerp(1, fl2, td) : P.k === 'geChand' ? chand : P.k === 'geTerr' ? terr * fl * 1.7 : P.grp === 1 ? lamps : bed; P.L.intensity = on * P.mult;
     if (P.k === 'geChand' || P.k === 'geBathL') P.L.color.setRGB(1.0, lerp(P.k === 'geChand' ? 0.86 : 0.94, 0.66, td), lerp(P.k === 'geChand' ? 0.7 : 0.88, 0.36, td)); else P.L.color.setRGB(1.0, lerp(0.84, 0.74, td), lerp(0.67, 0.5, td)); }
   const M = MATS; if (M.geShade) M.geShade.emissiveIntensity = 0.04 + Math.max(lamps, bed) * 0.75; if (M.geBulb) M.geBulb.emissiveIntensity = 0.2 + 2.0 * Math.max(chand, lamps * 0.6);
   if (M.geCrysH) M.geCrysH.emissiveIntensity = 0.04 + 0.5 * chand; if (M.geFlame) M.geFlame.emissiveIntensity = 3.0 * fl2; if (M.geWax) M.geWax.emissiveIntensity = 0.1 + 0.2 * dark + 0.35 * td;
   if (M.geTerrL) M.geTerrL.emissiveIntensity = 0.1 + 2.0 * terr * fl; if (M.geLampG) M.geLampG.emissiveIntensity = 2.2 * terr; if (M.geVoile) M.geVoile.emissiveIntensity = 0.18 * sstep(-4, 6, el);
   if (M.geTv) M.geTv.emissiveIntensity = GE.tvOn ? 0.9 : 0.16;   // never a black box: the welcome screen glows faintly through the mirror on standby
-  if (GE.dayL) GE.dayL.intensity = 0.8 * sstep(-5, 8, el); if (GE.dayB) GE.dayB.intensity = 0.62 * sstep(-5, 8, el);
   // the city: lit windows from dusk, the bands darkening to blue then night with their own scatter of windows, the Invalides' dome floodlit
   const day = sstep(-1, 6, el), blue = sstep(1, -4, el) * (1 - sstep(-6, -12, el)), nk = sstep(-6, -13, el);
   GE.winU.value = sstep(-1, -7, el); if (GE.poolM) GE.poolM.opacity = 0.5 * sstep(-0.5, -5, el); if (GE.cars) GE.cars.lm.color.setScalar(lerp(0.42, 1.8, sstep(1, -4, el))); if (GE.domeM) GE.domeM.emissiveIntensity = 0.45 * sstep(-1, -5, el); if (M.geBoatC) M.geBoatC.emissiveIntensity = 0.9 * sstep(0, -4, el);
@@ -71,10 +70,9 @@ function geEnvPost(el, sd, dt) {
 function geAfterMerge() {
   SCENV.ok = true; SCENV.key = '';
   scene.traverse(o => { if (o.isMesh && /geMirror$/.test(o.name)) o.userData.noEnv = true; });
-  GE.dayL = new THREE.PointLight(0xf2f2f4, 0, 9, 1.4); GE.dayL.position.set(2.8, 2.3, 1.6); scene.add(GE.dayL); GE.dayB = new THREE.PointLight(0xf2f2f4, 0, 7, 1.4); GE.dayB.position.set(-2.8, 2.3, 1.4); scene.add(GE.dayB);
-  GE.mir = kitMirror(scene.getObjectByName('static:geMirrorB'), [-4.75, 1.6, 6.35], { far: 12, every: 10, res: 320 }); if (GE.mir) GE.mir.update(true);
+  GE.mir = kitMirror(scene.getObjectByName('geBat:geMirrorB'), GEZ.mc, { far: 12, every: 12, res: 512, intensity: 1.0 }); if (GE.mir) GE.mir.update(true);
   hitBox('The Eiffel Tower', GE.TWR.x, 120, GE.TWR.z, 140, 300, 140, 'geSparkle'); hitBox('TV', -5.38, 1.78, 6.35, 0.1, 0.45, 0.75, 'geTv'); if (GE.fire) hitBox('The fire', 0.2, 0.4, 2.35, 0.4, 0.8, 1.1, 'geFire');
-  GE.flameM = scene.getObjectByName('static:geFlame'); geBoats(); geNewYear(); GE.ready = true; }
+  { const F = []; scene.traverse(o => { if (o.isMesh && /:geFlame$/.test(o.name)) F.push(o); }); GE.flameM = { set visible(v) { for (const f of F) f.visible = v; } }; } geBoats(); geNewYear(); geCull(); geOrder(); GE.ready = true; }
 function geBoats() {
   GE.boats = []; const M = MATS; if (!M.geBoatC) return;
   const hullM = stdMat('geHull', { color: 0xeeeeea, roughness: 0.4, tile: 1, envMapIntensity: 0.1 }, { noWet: true, key: 'geo' }), topM = stdMat('geBoatTop', { color: 0x2a3438, roughness: 0.15, tile: 1, envMapIntensity: 0.2, emissive: col(0xffd8a0), emissiveIntensity: 0 }, { noWet: true, key: 'geo' }); GE.boatTop = topM;
@@ -88,7 +86,7 @@ function geUpdate(dt) {
   for (const b of GE.boats || []) { b.u += b.dir * b.v * dt; if (b.u > 1600) b.u = -1600; if (b.u < -1600) b.u = 1600; const [x, z] = geP(b.u, b.s); b.g.position.set(x, GE.WY + 0.05, z); b.g.rotation.y = Math.atan2(GER.tz, GER.tx) * -1 + (b.dir > 0 ? 0 : PI); }
   if (GE.boatTop) GE.boatTop.emissiveIntensity = 0.9 * sstep(1, -4, ENV.el);
   { const cp = camera.position; if (GE.mir && cp.x < GE.bath.x1 && cp.x > -5.5 && cp.z > 4.55 && cp.z < GE.bath.z1) GE.mir.update(); }
-  geCarsUpdate(dt);
+  geCarsUpdate(dt); geBetterUpdate();
   if (GE.auto && !ENV.sunset && ENV.hour > 23.25) ENV.rate = 0;
 }
 // ---------- sound: Paris on a May evening from the sixth floor; swifts, the river, the bell of Saint-Pierre-de-Chaillot, the crowd at the sparkle ----------
@@ -201,11 +199,11 @@ defineLoc({
   site: { x0: -6, z0: -4, x1: 9.5, z1: 8 }, nav: { x0: -5.6, z0: -3.2, res: 0.1, nx: 146, nz: 112, R: 0.24 }, plan: { x0: -6.2, z0: -4.0, x1: 9.6, z1: 8.2 },
   // the bake profile (tools/bake/round6_export.py; docs/BAKE_AND_MODELS.md): only read by the offline exporter
   bake: { rooms: () => Object.fromEntries([['salon', GE.L], ['bedroom', GE.B], ['hall', GE.hall], ['foyer', GE.foy], ['bathroom', GE.bath]].map(([k, r]) => [k, { min: [r.x0, 0, r.z0], max: [r.x1, k === 'hall' ? 2.75 : r.H || GE.H, r.z1] }])),
-    door: /^ge(Leaf[SBW][01]|BedDoor|BathDoor|Enf[AB]):/, outside: /^geCity:/, shell: /^ge(Ceil|Plaster|Paint|Silk|Carp[LBHG]|Slab|LimeO|Emper|DmskP|Calac|Cmar)$/, trim: /^ge(Ivory|Corn|GoldM|Gild|Panel|Bead)$/, ceil: 'geCeil',
+    door: /^ge(Door|Leaf[SBW][01]|BedDoor|BathDoor|Enf[AB]):/, outside: /^geCity/, shell: /^ge(Ceil|Plaster|Paint|Silk|Carp[LBHG]|Slab|LimeO|Emper|DmskP|Calac|Cmar)$/, trim: /^ge(Ivory|Corn|GoldM|Gild|Panel|Bead)$/, ceil: 'geCeil',
     members: { geLampS: ['geLampA', 'geLampB'], geBedL: ['geBedL0', 'geBedR'] }, group: (k, g) => k === 'geBathL' ? 'bath' : ({ 0: 'chandelier', 1: 'lamps', 2: 'terrace', 3: 'bed' })[g] },
   spotIds: ['ge-living', 'ge-terrace', 'ge-corner', 'ge-lounger', 'ge-sofa', 'ge-bed', 'ge-bath'], surfaceY: (x, z) => (z < -0.05 || x > GE.L.x1 + 0.05) ? GE.TY : 0, walkable: (x, z) => geWalk(x, z),
   stages: [['Unpacking the silk and the marquetry', 8, () => geTexLoad()],
-    ['Laying the gold leaf', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); geCanvasTex(); geMats(); geMatsO(); physSkyInit(); }],
+    ['Laying the gold leaf', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); geCanvasTex(); geMats(); geMatsO(); geLite(); physSkyInit(); }],
     ['Dressing the suite', 12, () => { geShell(); geWindows(); geFurnish(); }],
     ['The terrace, the Seine and the tower', 14, () => { geOutside(); }]],
   afterMerge: () => geAfterMerge(), update: dt => geUpdate(dt), spots: () => geSpots(), tourDwell: 16,
