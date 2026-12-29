@@ -11,7 +11,7 @@ const FINISH = {
   orient: { order: 1, tame: 0.5, keys: [{ el: 0 }, { el: -10, dusk: 0.8 }] },
   library: { order: 1, tame: 0.5, soft: 0.5, keys: [{ el: 0, gain: [1, 1, 1.02] }, { el: -8, dusk: 1, gain: [0.98, 1, 1.02] }] },
   aurora: { tame: 0.6, soft: 0.7, keys: [{ el: 14 }, { el: 3, soft: 0.36, tame: 0.35, ex: 1.05 }, { el: -3, soft: 0.4, tame: 0.4 }, { el: -9, dusk: 1, ex: 1.12 }] },
-  riad: { order: 1, tame: 0.55, soft: 1, keys: [{ el: 12, gain: [1.02, 1.01, 0.95], ex: 1.05 }, { el: 1 }, { el: -8, dusk: 1.2, ex: 1.15, hemi: 1.3, gain: [1, 1.04, 0.95] }] },
+  riad: { order: 1, tame: 0.55, soft: 1, keys: [{ el: 12, gain: [1.02, 1, 0.99], ex: 1.05 }, { el: 1 }, { el: -8, dusk: 1.2, ex: 1.15, hemi: 1.3, gain: [1, 1.04, 0.95] }] },
   santorini: { order: 1, tame: 0.5, soft: 1.1, keys: [{ el: 1 }, { el: -8, dusk: 1.3, ex: 1.25, hemi: 1.3 }] },
   paris: { order: 1, tame: 0.5, keys: [{ el: 30, ex: 1.12, hemi: 1.15 }, { el: 1, hemi: 1.1 }, { el: -8, dusk: 1, ex: 1.05 }] },
   lisbon: { order: 1, tame: 0.35, soft: 0.7, keys: [{ el: 20, gain: [1.035, 1.0, 0.955], ex: 1.06 }, { el: 0, gain: [1.02, 1, 0.98] }, { el: -8, dusk: 1 }] },
