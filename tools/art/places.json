@@ -19,6 +19,7 @@
  "lyngen": ["boats"],
  "newyork": ["clouds", "roofs"],
  "zermatt": ["clouds", "conifers", "alpine"],
+ "country": ["pictures", "platform"],
  "prague": ["clouds"],
  "versailles": ["clouds"],
  "orient": ["clouds", "conifers", "alpine", "platform"]

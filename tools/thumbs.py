@@ -18,7 +18,7 @@ VIEWS = {
     'orient': {'A': {'spot': 'oe-table', 'hour': 14}, 'B': {'spot': 'oe-view', 'hour': 14.5}},
     'bangkok': {'A': {'spot': 'bk-lane', 'hour': 22}},
     'capri': {'A': {'spot': 'cp-table', 'rel': -25}, 'B': {'spot': 'cp-parapet', 'rel': -20}},
-    'country': {'A': {'spot': 'dr-chair', 'hour': 16.4}, 'B': {'spot': 'dr-fire', 'hour': 16.8}},
+    'country': {'A': {'pos': [3.4, 1.65, 2.9], 'look': [-3.4, 1.15, -1.9], 'hour': 16.4}, 'B': {'spot': 'dr-fire', 'hour': 16.8}},
     'portocervo': {'A': {'spot': 'pc-seat', 'rel': -20}},
     'lisbon': {'A': {'spot': 'ls-sofa', 'hour': 15.5}, 'B': {'spot': 'ls-kitchen', 'hour': 11}, 'C': {'spot': 'ls-work', 'hour': 10}},
     'santorini': {'A': {'spot': 'st-table', 'rel': -15}, 'B': {'spot': 'st-pool', 'rel': -10}},
