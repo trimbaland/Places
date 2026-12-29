@@ -90,6 +90,12 @@ function nyGasFlames(list, light) { const F = { U: { value: 1 } }, P = [], A = [
   F.update = dt => { const t = ENV.time; F.flare = Math.max(0, F.flare - dt * 0.8); const fk = 0.88 + 0.06 * Math.sin(t * 7.3) * Math.sin(t * 3.1 + 1) + 0.05 * Math.sin(t * 17 + Math.sin(t * 5.3)) + 0.2 * F.flare;
     F.U.value = 0.8 + 0.2 * fk + 0.3 * F.flare; F.L.intensity = F.base * fk * (0.35 + 0.65 * clamp(1 - sstep(-3, 8, ENV.el), 0, 1)); };
   return F; }
+// v118: what stands nearest is drawn first (furniture, then floors, walls and ceilings, then the city), so nothing pays for pixels the room then covers.
+// Same picture; about 15 % off every indoor view (the meshes are merged per material, so three can't sort them by distance itself)
+function nyOrder() { const S = new THREE.Sphere(), big = /^ny(Herr|Silk|Ceil|Paint|Rug|RugO|Shag|Fur|Emp|Port|PortS|Mos|Lime|LimeF|Soffit|Slab|Wal)$/;
+  scene.traverse(o => { if (!o.isMesh || !o.material || Array.isArray(o.material) || o.material.transparent || o.material.depthWrite === false || o.renderOrder || o === skyMesh) return;
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); S.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+    o.renderOrder = !o.material.isMeshStandardMaterial || S.radius > 60 || S.center.length() > 60 ? 3 : big.test(o.material.name) ? 2 : 1; }); }
 function nyAfterMerge() {
   SCENV.ok = true; SCENV.key = '';
   // v84: one daylight fill for the living room and bedroom (was three, with the bathroom's): the headset budget allows 6 lights
@@ -260,7 +266,7 @@ defineLoc({
     ['Manhattan, 72 floors down', 18, () => { nyOutside(); }]],
   afterMerge: () => nyAfterMerge(), update: dt => nyUpdate(dt), spots: () => nySpots(), tourDwell: 16,
   seats: () => [{ id: 'main', label: 'The terrace sofa', spot: 'ny-terrace' }, { id: 'fire', label: 'The fire bowl', spot: 'ny-fire' }, { id: 'sunset', label: 'The sunset daybed', spot: 'ny-sunset' }, { id: 'sofa', label: 'The sofa', spot: 'ny-sofa' }, { id: 'piano', label: 'The piano', spot: 'ny-piano' }, { id: 'bed', label: 'In bed', spot: 'ny-bed' }, { id: 'bath', label: 'The bath', spot: 'ny-bath' }],
-  start: () => { NY.landed = true; camera.far = 40000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -4.6; WALK.z = 6.1; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 1; NY.auto = true;
+  start: () => { NY.landed = true; nyOrder(); camera.far = 40000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = -4.6; WALK.z = 6.1; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 1; NY.auto = true;
     if (!SCENV.QA) { sitAt(nySpots()[1]); ENV.sunset = null; ENV.hour = SUNSET_H - 1.0; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look and tap the floor to walk. Tap the rings, a lamp or the bedside lamps; the fire; the piano to play it; the TV; or the Empire State Building to change its colours.',
   groupNames: { string: 'Ceiling rings', lanterns: 'Lamps and candles', barlamps: 'Bedside lamps' }, sunsetLede: 'Sit on the terrace sofa with champagne as the sun goes down over New Jersey, the Empire State Building turns gold, then lights up, and Manhattan comes on below.', music: 'none', ambience: 'city', quiet: true,
