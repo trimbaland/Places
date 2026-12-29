@@ -144,7 +144,7 @@ function buildPcTerrain() {
 }
 // ---------- trees and bougainvillea: photo cut-outs on crossed cards ----------
 function buildPcTrees() {
-  const AT = { pine: 'umbrella', oak: 'holm', lentisk: 'macchia' }, mk = (k, name) => { const t = AT[k] && artHas('medtrees') ? kitImgTex(artCrop('medtrees', AT[k])) : pcImgTex(k); if (!t) return null; return stdMat(name, { map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true, tile: 1 }, { key: name, noWet: true, trans: 0.5 }); };
+  const AT = { pine: 'umbrella', oak: 'holm', lentisk: 'macchia' }, mk = (k, name) => { const t = AT[k] && artHas('medtrees') ? kitImgTex(artCrop('medtrees', AT[k])) : pcImgTex(k); if (!t) return null; const m = stdMat(name, { map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.85, vertexColors: true, tile: 1 }, { key: name, noWet: true, trans: 0.5 }); if (AT[k] && artHas('medtrees')) m.color.setRGB(1.55, 1.6, 1.35); return m; };
   const pine = mk('pine', 'pcPine'), oak = mk('oak', 'pcOakT'), len = mk('lentisk', 'pcLen'), cyp = mk('cypress', 'pcCyp'), bou = mk('boug2', 'pcBoug2');
   const card = (M, x, y, z, w, h, n, tint) => { if (!M) return; for (let i = 0; i < n; i++) { const g = new THREE.PlaneGeometry(w, h); g.translate(0, h / 2, 0); SB.add(g, M, mtx(x, y, z, 0, i * PI / n + rnd(-0.2, 0.2), 0), { color: new THREE.Color(...tint) }); } };
   // umbrella pines along the promenade and up the slopes; holm oak and lentisk scrub on the hills; a few cypresses
