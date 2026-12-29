@@ -3,7 +3,8 @@
 # CAST: {"nat": {"h": 1.83, "clips": {"idle": "a.mp4", "notice": "b.mp4", "leave": "c.mp4", "come": "d.mp4"}}}
 #   idle    stands there; loops for ever               notice  starts from the same picture, sees you, smiles, comes back to it
 #   leave   turns round and strolls off on the spot    come    strolls towards you on the spot
-#   idle2 (optional) takes turns with idle. calm (just breathing) is made from the first moments of notice, stop (coming to a halt) from the start of come, backwards.
+#   idle2 (optional) takes turns with idle. calm (just breathing) is made from the first moments of notice, stop (coming to a halt) from his first steps in come, backwards; the film's "exit" is the moment of the stride it follows.
+#   "clip.mp4#0-46" = only these frames, played there and back. "go": the frame of leave where his feet start walking (until then he turns or poses on the spot).
 #   "home": 0.1 = play a wait or a notice backwards to get home if its end is further than this from its start (Bruno's lifted vest). A man may lack clips: see BK_CAST.
 #   "away": [from, to] limits where leave's walking stride is looked for (Dante turns back at the end of his). CLIPS=folder[:folder] says where the videos are.
 #   Every clip of a man is made from ONE still, so frame 0 is the same everywhere: that is the join. "stride" (m a cycle, 1.35) sets a walker's speed.
@@ -88,27 +89,46 @@ def loop(G, s, p, k=6):     # one stride, its last quarter second glided onto th
     L = G[s:s + p]
     for j in range(k): t = (j + 1) / (k + 1); L[p - k + j] = between(L[p - k + j], G[s - k + j], t * t * (3 - 2 * t))
     return L
+def depop(F, tag):      # Grok sometimes freezes for a few frames and then jumps: spread the jump over six frames. A real cut can't be mended: use '#from-to' to stay on one side of it
+    d = np.array([0] + [float(np.abs(cv2.resize(pre(F[i]), (90, 160)) - cv2.resize(pre(F[i - 1]), (90, 160))).mean()) for i in range(1, len(F))]) * 1000
+    for i in range(6, len(F) - 6):
+        m = np.median(np.r_[d[i - 6:i], d[i + 1:i + 7]])
+        if d[i] > 4 and d[i] > 2.6 * m and d[i] == d[i - 5:i + 6].max():
+            print(f'  {tag}: a jump at {i} ({d[i]:.1f} against {m:.1f})', flush=True); A, B = F[i - 4], F[i + 3]
+            for j in range(1, 7): F[i - 4 + j] = between(A, B, j / 7)
+    return F
+def settle(G, S, s, p, k=7):    # coming to a halt: from the moment of the stride that looks most like one of his first steps, glide onto that step and play it back to standing
+    b = min(((dist(S[s + j], S[i]) + .002 * i, j, i) for j in range(p) for i in range(12, min(s, 46))), key=lambda t: t[0]); _, j, i = b; T = []
+    for a in range(k): t = (a + 1) / (k + 1); T.append(between(G[s + (j + a) % p], G[max(i - a, 0)], t * t * (3 - 2 * t)))
+    return T + G[max(i - k, 0)::-1], j, dist(S[s + j], S[i])
+def unhurry(G, S):      # a turn so quick it looks like a glitch gets twice the frames
+    out, idx = [], []
+    for i in range(len(G)):
+        idx.append(len(out)); out.append(G[i])
+        if i + 1 < len(G) and dist(S[i], S[i + 1]) > .16: out.append(between(G[i], G[i + 1], .5))
+    return out, lambda f: idx[min(f, len(idx) - 1)]
 def find(p, dirs): return next((q for q in [p] + [os.path.join(d, p) for d in dirs.split(':')] if os.path.isfile(q)), p)
 def make(n, c):
     segs, F, info = {}, [], []
     def add(k, G): segs[k] = [len(F), len(F) + len(G)]; F.extend(G)
-    ex = None; per = {}; src = {}
+    ex = None; per = {}; src = {}; ext = {}
     for k, p in c['clips'].items():
-        w = k in ('come', 'leave'); src[k] = from_film(p[5:]) if p.startswith('film:') else from_sheet(p[6:], w) if p.startswith('sheet:') else from_mp4(find(p, c['_dir']))
+        w = k in ('come', 'leave'); p, _, cut = p.partition('#'); src[k] = from_film(p[5:]) if p.startswith('film:') else from_sheet(p[6:], w) if p.startswith('sheet:') else depop(from_mp4(find(p, c['_dir'])), f'{n} {k}')
+        if cut: a, b = map(int, cut.split('-')); src[k] = src[k][a:b]
     h0, w0 = next(iter(src.values()))[0].shape[:2]
     for k, G in src.items():
         if G[0].shape[:2] != (h0, w0): G = [cv2.resize(f, (w0, h0), interpolation=cv2.INTER_AREA) for f in G]
-        isheet = c['clips'][k].startswith(('film:', 'sheet:'))
+        part = '#' in c['clips'][k]; isheet = c['clips'][k].startswith(('film:', 'sheet:'))
         if not isheet:
             a = G[0][..., 3] > 128; r0 = np.where(a.sum(1) > 3)[0]; m = a[:int(r0[0] + (r0[-1] - r0[0]) * .55)]
             if k in ('come', 'leave'): G = steady(G, (r0[-1], r0[-1] - r0[0], float((m.sum(0) * np.arange(a.shape[1])).sum() / m.sum())))
         S = small(G)
         if k == 'notice' and not isheet: C, n0 = calm(G, S); add('calm', C); info.append(f'calm from {n0} f')
         if k == 'come' and isheet: add('come', G); per['come'] = len(G)
-        elif k == 'come': q, s, p = stride(S, 24); add('come', loop(G, s, p)); add('stop', G[s:0:-1][::2 if s > 40 else 1]); per['come'] = p; info.append(f'come from {s}, stride {p} f, join {q:.3f}')
-        elif k == 'leave': q, s, p = stride(S, *(c.get('away') or [int(len(S) * .3)])); add('leave', G[:s]); add('away', loop(G, s, p)); per['away'] = p; info.append(f'leave: turns for {s} f, stride {p} f, join {q:.3f}')
+        elif k == 'come': q, s, p = stride(S, 24); add('come', loop(G, s, p)); T, j, e = settle(G, S, s, p); add('stop', T); per['come'] = p; info.append(f'come from {s}, stride {p} f, join {q:.3f}; halts from {j} in {len(T)} f, join {e:.3f}'); ext['exit'] = j
+        elif k == 'leave': q, s, p = stride(S, *(c.get('away') or [int(len(S) * .3)])); T, at = unhurry(G[:s], S); add('leave', T); add('away', loop(G, s, p)); per['away'] = p; ext['go'] = at(c.get('go', 40)); info.append(f'leave: turns for {s} f, stride {p} f, join {q:.3f}')
         else:
-            G, d, e = back(G, S, lim=c.get('home', .3)); info.append(f'{k} {len(G)} f, join {e:.3f}')
+            G, d, e = back(G, S, lim=-1 if part else c.get('home', .3)); info.append(f'{k} {len(G)} f, join {e:.3f}')
             if k == 'idle': ex = [i for i, v in enumerate(d) if i % 4 == 0 and v < max(.07, d[-1] * 1.3)]
             add(k, G)
     if 'calm' not in segs and not any(p.startswith(('film:', 'sheet:')) for p in c['clips'].values()):      # no notice clip: breathe on the stillest start he has
@@ -128,7 +148,7 @@ def make(n, c):
     while p < len(b): l = struct.unpack('<I', b[p:p + 4])[0]; D += b[p + 12:p + 12 + l]; L.append(l); p += 12 + l
     assert len(L) == len(F), (len(L), len(F)); st = cv2.imencode('.webp', still, [cv2.IMWRITE_WEBP_QUALITY, 72])[1].tobytes()
     exc = [i for i in list(range(0, 12, 3)) + list(range(60, 72, 3))]
-    R = dict(w=TW, h=H, fps=FPS, seg=segs, ex=ex or [0], exc=exc, v={k: round(c.get('stride', 1.35) * FPS / p, 3) for k, p in per.items()}, uv=[0, 0, round(W / TW, 5), 1], a=[round((W + 8) / TW, 5), 0, round((W + 8 + W // 2) / TW, 5), .5],
+    R = dict(w=TW, h=H, fps=FPS, seg=segs, ex=ex or [0], exc=exc, **ext, v={k: round(c.get('stride', 1.35) * FPS / p, 3) for k, p in per.items()}, uv=[0, 0, round(W / TW, 5), 1], a=[round((W + 8) / TW, 5), 0, round((W + 8 + W // 2) / TW, 5), .5],
         m=[round((x0 - cx) / ppm, 4), round((r[-1] - y1) / ppm, 4), round((x1 - cx) / ppm, 4), round((r[-1] - y0) / ppm, 4)], len=L, still=base64.b64encode(st).decode(), data=base64.b64encode(D).decode())
     cv2.imwrite(f'{TMP}/{n}_check.jpg', np.hstack([cv2.resize(pre(F[i])[..., :3] * 255 + (1 - pre(F[i])[..., 3:]) * np.array([60, 20, 45]), None, fx=420 / h0, fy=420 / h0) for i in np.linspace(0, len(F) - 1, 10).astype(int)]))
     print(f'{n}: {len(F)} frames {TW}x{H}, {len(D) // 1024} KB;', '; '.join(info), flush=True); return R
