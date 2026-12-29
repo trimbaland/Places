@@ -217,5 +217,17 @@
   "burlbowl"
  ],
  "dressing": ["fauteuil", "vasewhite"],
- "tuscany": ["w_bordeaux", "burlbowl", "stormlantern", "foldchair", "strawhat", "wickerbasket", "woodcrate", "rocker", "cushion1", "easychair", "workstool", "claypot", "brasspot", "jugwhite", "candle1", "lemon"]
+ "tuscany": ["w_bordeaux", "burlbowl", "stormlantern", "foldchair", "strawhat", "wickerbasket", "woodcrate", "rocker", "cushion1", "easychair", "workstool", "claypot", "brasspot", "jugwhite", "candle1", "lemon"],
+ "madrid": [
+  "easychair",
+  "foldchair",
+  "strawhat",
+  "stormlantern",
+  "burlbowl",
+  "jugwhite",
+  "delft",
+  "lemon",
+  "w_bordeaux",
+  "brassvase"
+ ]
 }

@@ -1,0 +1,19 @@
+{
+ "sheets": [],
+ "tiles": {},
+ "out": "/home/user/places/src/320_md_tex4_data.js",
+ "var": "MD_TEXP4",
+ "title": "320 MADRID ROOFTOP PHOTO TILES, FOURTH ROUND (all copied from other places; run tools/tex/sheet.py with md_spec4.json)",
+ "copy": {
+  "cotto": ["src/196_mg_tex_data.js", "cotto"],
+  "ochre": ["src/196_mg_tex_data.js", "ochre"],
+  "coppi": ["src/196_mg_tex_data.js", "coppi"],
+  "wicker": ["src/196_mg_tex_data.js", "wicker"],
+  "kilim": ["src/81_gr_tex_data.js", "kilim"],
+  "sabra": ["src/81_gr_tex_data.js", "sabra"],
+  "lat": ["src/176_vc_tex_data.js", "lat"],
+  "blue": ["src/176_vc_tex_data.js", "blue"],
+  "backbar": ["src/210_cr_tex_data.js", "backbar"],
+  "beam": ["src/100_zm_tex_data.js", "beam"]
+ }
+}

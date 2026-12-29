@@ -1,23 +1,6 @@
-// ===================== 121 MADRID ROOFTOP: terrace, furniture, plants =====================
-// Budget: hero is the view sofa and the palace on the horizon. One see-through (the glass rail).
-// Two point lights, both declared in plights and created by the engine from kitLamp.
-// Builders take material OBJECTS (MATS.*). A string crashes the boot.
-// Terrace y = 0. -Z looks WSW toward the palace. The city (122) rises above the parapet.
-const MD = {
-  BEAR: 248,
-  TER: { x0: -9.2, x1: 9.2, z0: -7.15, z1: 5.35 },
-  sofa: [3.15, -3.05],
-  table: [-3.35, -1.05],
-  corner: [-6.15, -4.35],
-  daybed: [6.15, 0.85],
-  housing: { x0: -1.55, x1: 1.75, z0: 3.45, z1: 5.35 },
-  ST: -11,
-  uNight: { value: 0 },
-  uFlood: { value: 0 },
-  uGold: { value: 0 },
-  bandMat: null,
-  ready: false
-};
+// ===================== 121 MADRID: the constants, the tiles and the city's materials (the terrace itself is in 321 and 322) =====================
+// Terrace y = 0, -Z looks at bearing 267 (west), straight at the Royal Palace across the Plaza de Oriente.
+const MD = { BEAR: 267, TER: { x0: -9.2, x1: 9.2, z0: -7.15, z1: 3.4 }, BZ: 9.9, ST: -15, uNight: { value: 0 }, uFlood: { value: 0 }, uGold: { value: 0 }, bandMat: null, ready: false, flame: [] };
 
 function mdTexLoad() {
   const F = v => () => v;
@@ -71,6 +54,8 @@ function mdTexLoad() {
       for (const k of ['box', 'lav', 'gera', 'rosem', 'olive2', 'cath']) { const im = await kitImg(MD_TEXP3[k]); if (im) MD.img[k] = kitImgTex(im, false); await yieldFrame(); }
       for (const k of ['cathN', 'cathW']) { const im = await kitImg(MD_TEXP3[k]); if (im) { const t = new THREE.Texture(im); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.generateMipmaps = k === 'cathN'; t.minFilter = k === 'cathN' ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true; MD.img[k] = t; } }
     }
+    // fourth round (v114): the terrace's own tiles, copied from other places by tools/tex/md_spec4.json
+    MD.tex4 = { ok: false, n: 0 }; if (typeof MD_TEXP4 !== 'undefined') await phLoad(MD_TEXP4, { cotto: ['mdCotT', { k: 0.55, rough: F(0.76) }], ochre: ['mdOchrT', { k: 0.6, rough: F(0.93) }], coppi: ['mdTejaT', { k: 1.4, rough: F(0.85) }], wicker: ['mdWickT', { k: 1.3, rough: F(0.7) }], beam: ['mdBeamT', { k: 0.45, rough: F(0.72) }], kilim: ['mdKilT', { k: 0.4, rough: F(0.96) }], sabra: ['mdSabT', { k: 0.4, rough: F(0.9) }], blue: ['mdBluT', { k: 0.2, rough: F(0.25) }], backbar: ['mdBackT', { k: 0.1, rough: F(0.6) }] }, MD.tex4);
   })();
 }
 
@@ -116,7 +101,7 @@ function mdMats() {
     patchStd(m, { noWet: true, key: key, a2c: true,
       fragPars: 'uniform float uMdNight; uniform float uMdFlood; uniform float uMdGold; uniform sampler2D uMdWin;\n',
       extraUniforms: { uMdNight: MD.uNight, uMdFlood: MD.uFlood, uMdGold: MD.uGold, uMdWin: { value: win } },
-      afterEmissive: '{ float wid = texture2D(uMdWin, vUv).r; float hm = max(0.0, vUv.y - ' + o.foot + ') * ' + o.h + '; diffuseColor.rgb *= mix(1.0, 0.5, uMdNight); float on = step(0.02, wid) * step(fract(wid * 13.7), 0.4); vec3 wt = mix(vec3(1.0, 0.45, 0.14), vec3(1.0, 0.68, 0.36), fract(wid * 31.3)); totalEmissiveRadiance += wt * on * uMdNight * (0.9 + 0.8 * fract(wid * 7.9)) * (0.8 - 0.4 * dot(diffuseColor.rgb, vec3(0.333))); float up = 0.1 + 0.9 * exp(-hm / 8.0); up *= ' + o.pulse + '; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.8, 0.55) * up * uMdFlood * 1.0; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.72, 0.42) * uMdGold * (0.3 + 0.7 * smoothstep(0.12, 0.7, vUv.y)) * 0.55; }' });
+      afterEmissive: '{ float wid = texture2D(uMdWin, vUv).r; float hm = max(0.0, vUv.y - ' + o.foot + ') * ' + o.h + '; diffuseColor.rgb *= mix(1.0, 0.5, uMdNight); diffuseColor.rgb *= mix(vec3(1.0), vec3(1.15, 0.97, 0.72), uMdGold); float on = step(0.02, wid) * step(fract(wid * 13.7), 0.28); vec3 wt = mix(vec3(1.0, 0.45, 0.14), vec3(1.0, 0.68, 0.36), fract(wid * 31.3)); totalEmissiveRadiance += wt * on * uMdNight * (0.35 + 0.5 * fract(wid * 7.9)) * (0.8 - 0.4 * dot(diffuseColor.rgb, vec3(0.333))); float up = 0.42 + 0.75 * exp(-hm / 11.0); up *= ' + o.pulse + '; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.66, 0.33) * up * uMdFlood * 3.0; totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.62, 0.30) * uMdGold * (0.3 + 0.7 * smoothstep(0.12, 0.7, vUv.y)) * 0.8; }' });
     return m;
   };
   if (MD.img && MD.img.palace) MATS.mdPalaceP = elev('mdPalaceP', 'mdpal', MD.img.palace, MD.img.palaceN, MD.img.palaceW, { w: 128, foot: '0.024', h: '42.7', pulse: '(0.78 + 0.22 * cos(vUv.x * 128.0 * 6.2832 / 4.6))' });
