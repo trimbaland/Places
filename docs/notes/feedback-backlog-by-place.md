@@ -1,0 +1,3 @@
+## Feedback backlog by place (Ollie, 6 Dec 2026): all done in v66 (Paris suite) and v67 (the rest)
+- Lisbon flat: the line of light along the walls (a shadow-map leak at the wall feet, plus bright lines in the doorways), the kitchen's detail, chamfered furniture edges. Orient Express: snowy mountains and terrain relief in the passing views, the markers setting. Grand Riad: cushions rest on the seats. Lyngen: soft steam, a bed. Santorini: the neighbours' pools. Lake Library: the cosy night, Sound of Music touches. Paraty: breaking surf. All places: rare sound events, turn-down where there are interiors, the night sky, 3-D plants close up. Details in "General feedback pass (v67)" and each place's notes.
+
