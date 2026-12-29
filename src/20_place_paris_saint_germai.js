@@ -146,7 +146,8 @@ function facade(a, b, o) {
     const wh = wi.y1 - wi.y0, cy = (wi.y0 + wi.y1) / 2, lit = !o.rear && rnd() < (o.litP || 0.6);
     const closed = !lit && (o.shutters || o.rear) && !o.simple && rnd() < (o.closed === undefined ? 0.12 : o.closed);
     if (closed) B.add(panelBoxG(ww, wh, 0.04, 0.5, 1.0), MATS[o.shut || 'pshutGrey'], M(wi.u, cy, -0.16));
-    else { B.add(new THREE.PlaneGeometry(ww, wh), lit ? MATS.window : MATS.winDark, M(wi.u, cy, -0.268));
+    else { const gp = new THREE.PlaneGeometry(ww, wh); if (artHas('panes')) { const h = Math.sin(wi.u * 12.9898 + cy * 78.233 + a[0] * 3.7 + a[1] * 5.1) * 43758.5453, k = [0, 0, 1, 1, 2, 3, 5, 3][Math.floor((h - Math.floor(h)) * 8)], q = gp.attributes.uv; for (let i = 0; i < 4; i++) q.setX(i, k + 0.002 + 0.996 * q.getX(i)); }      // which of his windows: curtains, blinds, a room
+      B.add(gp, lit ? MATS.window : MATS.winDark, M(wi.u, cy, -0.268));
       if (!lit && !o.simple && rnd() < (o.curtains === undefined ? 0.4 : o.curtains)) { const cw = ww * rnd(0.28, 0.5), sd = rnd() < 0.5 ? -1 : 1; B.add(new THREE.PlaneGeometry(cw, wh * 0.92), MATS.plainVC, M(wi.u + sd * (ww / 2 - cw / 2), cy, -0.252), { color: col(pick([0xf0e8d8, 0xe8dcc4, 0x9a3a32, 0x7a8a6a, 0xd8c8a8, 0x4a5a7a])) }); }
       B.add(new THREE.PlaneGeometry(ww, wh), MATS[o.fwin || 'fwin'], M(wi.u, cy, -0.21)); if (!o.simple) B.add(new THREE.PlaneGeometry(ww, wh), MATS.winAO, M(wi.u, cy, -0.236)); }
     if (lit) { const [lx, lz] = P(wi.u, 1.4); }
@@ -711,8 +712,10 @@ function makeParisMaterials2() {
   stdMat('awnStripe', { map: TEX.awnStripe, roughness: 0.85, side: THREE.DoubleSide, tile: 1 }, { key: 'aw', trans: 0.4 });
   for (const n of ['stone', 'stoneHoney', 'stoneGrey', 'rust', 'rustHoney', 'pignon', 'stucco']) if (MATS[n]) patchStd(MATS[n], { key: 'wx', fragPars: NOISE_P, afterMap: WEATHER_GLSL });
   for (const n of ['pave', 'asphalt']) if (MATS[n]) patchStd(MATS[n], { key: 'gr', fragPars: NOISE_P + 'uniform float uTimeX; uniform float uRainX;\n', extraUniforms: { uTimeX: SHU.uTime, uRainX: PARIS.rainK }, afterMap: GROUND_GLSL, afterRough: PUDDLE_GLSL, afterNormal: RIPPLE_GLSL });
-  patchStd(MATS.window, { noWet: true, key: 'winP', fragPars: 'uniform float uTimeX;\n', extraUniforms: { uTimeX: SHU.uTime }, afterEmissive: WINLIFE_GLSL });
-  patchStd(MATS.winDark, { noWet: true, key: 'wglass', afterNormal: GLASS_GLSL });
+  const PANE = artHas('panes') ? 'vec2 pc = vec2(floor(vUv.x * 0.9999), 0.0); vec2 pq = vec2(fract(vUv.x * 0.9999), vUv.y) * vec2(0.86, 0.84) + vec2(0.07, 0.08); vec2 po = vec2(mod(pc.x, 3.0), 1.0 - floor(pc.x / 3.0)); vec4 texelColor = mapTexelToLinear(textureGrad(map, (pq + po) / vec2(3.0, 2.0), dFdx(vUv) * vec2(0.2867, 0.42), dFdy(vUv) * vec2(0.2867, 0.42))); diffuseColor.rgb *= texelColor.rgb;' : undefined;
+  if (PANE) for (const m of [MATS.window, MATS.winDark]) { m.map = artTex('panes'); m.color = col(0xc4c8c8); m.extensions = { derivatives: true }; }
+  patchStd(MATS.window, { mapFrag: PANE, noWet: true, key: PANE ? 'winPa' : 'winP', fragPars: 'uniform float uTimeX;\n', extraUniforms: { uTimeX: SHU.uTime }, afterEmissive: WINLIFE_GLSL });
+  patchStd(MATS.winDark, { mapFrag: PANE, noWet: true, key: PANE ? 'wglassa' : 'wglass', afterNormal: GLASS_GLSL });
   PARIS.fogK = { value: 0.4 }; patchStd(MATS.shopGlass, { noWet: true, key: 'sglass', fragPars: NOISE_P + 'uniform float uFogK;\n', extraUniforms: { uFogK: PARIS.fogK }, afterMap: SGLASS_GLSL, afterNormal: FRESNEL_A_GLSL });
   MATS.shopGlass.opacity = 0.15; MATS.shopGlass.envMapIntensity = 1.1; MATS.shopGlass.color = col(0xe2ebe7); MATS.winDark.metalness = 0.05; MATS.winDark.roughness = 0.03; MATS.winDark.envMapIntensity = 1.6;
   for (const n of ['pave', 'asphalt', 'stone', 'stoneHoney', 'stoneGrey', 'rust', 'rustHoney', 'curb', 'gutter', 'pignon']) { const m = MATS[n]; if (m) for (const k of ['map', 'normalMap', 'roughnessMap']) if (m[k]) { m[k].anisotropy = Math.min(8, MAXANISO || 1); m[k].needsUpdate = true; } }

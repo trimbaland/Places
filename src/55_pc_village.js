@@ -60,7 +60,7 @@ function pcHipRoof(B, M, w, d, y, o, pitch, tint) {
   for (let k = 0; k < 4; k++) { const top = alongX ? (k === 0 || k === 3 ? Ar : Br) : (k < 2 ? Ar : Br); cap([R[k][0], y + 0.04, R[k][1]], [top[0], y + rh + 0.04, top[1]]); }
   return rh; }
 // one house: h = { x, z, ry, w, d, gy, floors, arches, loggia, tint, roof ('hip' | 'terr'), quoin, chim, step, boug, lit, shc, simple, side }
-function pcHouse(B, h) {
+function pcHouse(B, h) { if (h.d < 15 && h.gy > 1 && Math.hypot(h.x, h.z) > 45) (PC.artB = PC.artB || []).push(h);
   const M = mtx(h.x, h.gy, h.z, 0, h.ry, 0), A = (g, m, L, c) => B.add(g, m, L ? M.clone().multiply(L) : M, c ? { color: c } : undefined), tint = new THREE.Color(...h.tint);
   const t = h.simple ? 0.3 : 0.42, w = h.w, d = h.d, ga = h.arches ? 4.5 : 0, fh = 3.15, nF = h.floors, base = h.base === undefined ? -3.5 : h.base, Hw = ga + nF * fh + 0.35, o = { lit: h.lit || 0.55, shc: h.shc };
   const floorsY = Array.from({ length: nF }, (_, f) => ga + f * fh);

@@ -200,8 +200,9 @@ function buildForest() {
   for (let z = 50; z < 700; z += 13) for (let x = -900; x < 900; x += 13) { const d = Math.hypot(x, z); if (d > 950) continue; if (d < 260) add(x, z, 13, near); else if ((Math.round(x / 13) + Math.round(z / 13)) % 3 === 0) add(x, z, 30, far); }
   for (let z = -360; z < 50; z += 13) for (const sg of [-1, 1]) for (let x = 70; x < 650; x += 13) { const xx = sg * x, d = Math.hypot(xx, z); if (d < 260) add(xx, z, 13, near); else if (((x / 13) | 0) % 3 === 0) add(xx, z, 30, far); }
   for (const I of ISLANDS) for (let k = 0; k < 70; k++) { const a = rnd(TAU), r = Math.sqrt(rnd()) * I.r * 0.85, x = I.x + Math.cos(a) * r, z = I.z + Math.sin(a) * r, h = rawTerrain(x, z); if (h > 2) far.push([x, h + 3, z, rnd(7, 12)]); }
+  const PY_ART = artHas('tropic'); if (PY_ART) PALMS.artT = trunks;   // Ollie's trees stand there instead (18_shared_art_places)
   const dummy = new THREE.Object3D();
-  const mk = (geo, list) => { const im = new THREE.InstancedMesh(geo, MATS.canopy, list.length); list.forEach((c, i) => { dummy.position.set(c[0], c[1], c[2]); dummy.rotation.set(rnd(-0.2, 0.2), rnd(TAU), rnd(-0.2, 0.2)); dummy.scale.set(c[3] * rnd(0.9, 1.2), c[3] * rnd(0.6, 0.85), c[3] * rnd(0.9, 1.2)); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, col(pick([0xffffff, 0xd8e0c0, 0xc0d0a0, 0xf0e0a8, 0xb8c8b0, 0xe0f0c8]))); }); im.receiveShadow = true; scene.add(im); STATS.draws++; STATS.tris += list.length * geo.index.count / 3; };
+  const mk = (geo, list) => { const im = new THREE.InstancedMesh(geo, MATS.canopy, list.length); if (list[0] === near[0] || list[0] === near[1] || list[0] === near[2]) im.visible = !PY_ART; list.forEach((c, i) => { dummy.position.set(c[0], c[1], c[2]); dummy.rotation.set(rnd(-0.2, 0.2), rnd(TAU), rnd(-0.2, 0.2)); dummy.scale.set(c[3] * rnd(0.9, 1.2), c[3] * rnd(0.6, 0.85), c[3] * rnd(0.9, 1.2)); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); im.setColorAt(i, col(pick([0xffffff, 0xd8e0c0, 0xc0d0a0, 0xf0e0a8, 0xb8c8b0, 0xe0f0c8]))); }); im.receiveShadow = true; scene.add(im); STATS.draws++; STATS.tris += list.length * geo.index.count / 3; };
   const split = (l, k) => [0, 1, 2].map(q => l.filter((_, i) => i % k === q));
   const nG = [canopyGeo(7, 5, 1, 2), canopyGeo(7, 5, 5, 2), canopyGeo(6, 5, 9, 3)], fG = [canopyGeo(6, 4, 2, 1), canopyGeo(6, 4, 3, 1), canopyGeo(5, 4, 4, 2)];
   // v31: with Ollie's photos, the hills get photo tree cards (the forest-wall cut-out) over the canopy texture on the
@@ -223,7 +224,7 @@ function buildForest() {
   scene.add(cm); scene.add(tm2); STATS.draws += 2; STATS.tris += hp.length * (cg.index.count / 3 + 12); FOREST.hillPalms = hp.length; }
   const tg = cylG(0.18, 0.3, 1, 7); const tm = new THREE.InstancedMesh(tg, MATS.bark, trunks.length);
   trunks.forEach((t, i) => { dummy.position.set(t[0], t[1] + t[3] / 2 - 0.3, t[2]); dummy.rotation.set(0, rnd(TAU), 0); dummy.scale.set(t[4] * 0.25, t[3] + 0.6, t[4] * 0.25); dummy.updateMatrix(); tm.setMatrixAt(i, dummy.matrix); colCirc(t[0], t[2], 0.35, 'tree'); });
-  tm.castShadow = true; tm.receiveShadow = true; scene.add(tm); STATS.draws++;
+  tm.castShadow = true; tm.receiveShadow = true; tm.visible = !PY_ART; scene.add(tm); STATS.draws++;
   FOREST.near = near.length; FOREST.far = far.length;
 }
 const FOREST = {};
