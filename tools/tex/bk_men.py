@@ -8,6 +8,7 @@
 #   "home": 0.1 = play a wait or a notice backwards to get home if its end is further than this from its start (Bruno's lifted vest). A man may lack clips: see BK_CAST.
 #   "away": [from, to] limits where leave's walking stride is looked for (Dante turns back at the end of his). CLIPS=folder[:folder] says where the videos are.
 #   Every clip of a man is made from ONE still, so frame 0 is the same everywhere: that is the join. "stride" (m a cycle, 1.35) sets a walker's speed.
+#   "walk": [from, to] does the same for come (the first steps are often a shuffle). "mirror": 1 walks off on one good step (looked for in away) and its mirror image. "skip": {"leave": [a, b]} leaves out a stretch of a clip.
 # Stand-ins from clips already in the app: "film:barman" (Trombeta's 294) and "sheet:w_finn" (Keystone's 231).
 # A film's picture: colour on the left, its cut-out at half size on the right. seg = frame ranges, a keyframe at each start; ex = idle frames close enough to frame 0 to leave from.
 import base64, io, json, os, re, struct, subprocess, sys
@@ -85,6 +86,26 @@ def stride(S, a, b1=None, lo=20, hi=44):   # the pair of moments, one full strid
             q = sum(dist(S[s + j], S[s + j + p]) for j in (0, 1, 2)) / 3
             if b is None or q + .0008 * s < b[3]: b = (q, s, p, q + .0008 * s)     # an early one: until then he walks on the spot
     return b[:3]
+def mirrored(G, a, b, k=5):     # too few steps in the clip for a whole stride: the best single step, then the same step with the legs in a mirror and everything above mid-thigh swinging back (so a bottle or a wristband stays in its own hand)
+    h, w = G[0].shape[:2]; al = np.max([f[..., 3] for f in G[a:b]], 0); ys = np.where(al.max(1) > 128)[0]; y0, y1 = ys[0], ys[-1]; hip = int(y0 + .46 * (y1 - y0)), int(y0 + .56 * (y1 - y0))
+    cx = float(np.median([(lambda m: (m.sum(0) * np.arange(w)).sum() / max(m.sum(), 1))(f[hip[0]:hip[1], :, 3] / 255.) for f in G[a:b]]))
+    a = max(a, k); R = G[a - k:b]; X = [un(cv2.warpAffine(pre(f), np.float32([[-1, 0, 2 * cx], [0, 1, 0]]), (w, h)).clip(0, 1)) for f in R]; lg = int(144 * hip[1] / h); S, T = small(R)[:, lg:], small(X)[:, lg:]
+    e, s, p = min((sum(dist(S[i + p + j], T[i + j]) for j in (0, 1, 2)) / 3, i, p) for p in range(13, 23) for i in range(k, len(R) - p - 2)); L = []
+    m = np.clip((np.arange(h) - (y0 + .57 * (y1 - y0))) / (.05 * (y1 - y0)), 0, 1)[:, None, None]; m = m * m * (3 - 2 * m)
+    def ease(A, B):
+        H = A[s:s + p]
+        for j in range(k): t = (j + 1) / (k + 1); H[p - k + j] = between(H[p - k + j], B[s - k + j], t * t * (3 - 2 * t))
+        return H
+    one, two = ease(R, X), ease(X, R); up = R[s:s + p + 1]
+    ys = np.arange(h); f = lambda t: int(y0 + t * (y1 - y0)); xx, yy = np.meshgrid(np.arange(w, dtype=np.float32), ys.astype(np.float32)); fall = np.clip((f(.8) - ys) / (f(.8) - f(.62)), 0, 1); fall = (fall * fall * (3 - 2 * fall))[:, None]
+    def span(q):      # the thighs' outer edges at the seam, hands left out
+        g = q[f(.585):f(.605), :, 3].mean(0) > .5; i = int(cx); L = [j for j in range(w) if g[j] and abs(j - cx) < .13 * (y1 - y0)]; return (L[0], L[-1]) if L else (cx - 1, cx + 1)
+    E = []
+    for u, l in zip(up[:p] + up[:0:-1], one + two): E.append((*span(pre(u)), *span(pre(l))))
+    E = np.array(E, np.float32); E = np.stack([cv2.GaussianBlur(np.tile(E[:, i], 3).reshape(1, -1), (0, 0), 1)[0][len(E):2 * len(E)] for i in range(4)], 1); O = []
+    for (a0, a1, b0, b1), u, l in zip(E, up[:p] + up[:0:-1], one + two):     # the legs' tops stretched onto the hips they hang from
+        t = (xx - a0) / max(a1 - a0, 1); l = cv2.remap(pre(l), (xx + fall * (b0 + t * (b1 - b0) - xx)).astype(np.float32), yy, cv2.INTER_LINEAR); O.append(un(pre(u) * (1 - m) + l * m))
+    return O, a - k + s, 2 * p, e
 def loop(G, s, p, k=6):     # one stride, its last quarter second glided onto the frames that led up to its first
     L = G[s:s + p]
     for j in range(k): t = (j + 1) / (k + 1); L[p - k + j] = between(L[p - k + j], G[s - k + j], t * t * (3 - 2 * t))
@@ -98,9 +119,12 @@ def depop(F, tag):      # Grok sometimes freezes for a few frames and then jumps
             for j in range(1, 7): F[i - 4 + j] = between(A, B, j / 7)
     return F
 def settle(G, S, s, p, k=7):    # coming to a halt: from the moment of the stride that looks most like one of his first steps, glide onto that step and play it back to standing
-    b = min(((dist(S[s + j], S[i]) + .002 * i, j, i) for j in range(p) for i in range(12, min(s, 46))), key=lambda t: t[0]); _, j, i = b; T = []
+    b = min(((dist(S[s + j], S[i]) + .002 * i, j, i) for j in range(p) for i in range(12, min(s, 60))), key=lambda t: t[0]); _, j, i = b; T = []
     for a in range(k): t = (a + 1) / (k + 1); T.append(between(G[s + (j + a) % p], G[max(i - a, 0)], t * t * (3 - 2 * t)))
     return T + G[max(i - k, 0)::-1], j, dist(S[s + j], S[i])
+def skip(F, a, b, k=7):     # leave out a stretch where he fidgets: the best-matching pair near its ends, glided together
+    S = small(F[a - 5:a + 6]); T = small(F[b - 10:b + 11]); e, i, j = min((dist(x, y), i, j) for i, x in enumerate(S) for j, y in enumerate(T)); A, B = a - 5 + i, b - 10 + j
+    G = [between(F[A], F[B], (lambda t: t * t * (3 - 2 * t))((q + 1) / (k + 1))) for q in range(k)]; return F[:A + 1] + G + F[B:], A, B, e
 def unhurry(G, S):      # a turn so quick it looks like a glitch gets twice the frames
     out, idx = [], []
     for i in range(len(G)):
@@ -115,6 +139,7 @@ def make(n, c):
     for k, p in c['clips'].items():
         w = k in ('come', 'leave'); p, _, cut = p.partition('#'); src[k] = from_film(p[5:]) if p.startswith('film:') else from_sheet(p[6:], w) if p.startswith('sheet:') else depop(from_mp4(find(p, c['_dir'])), f'{n} {k}')
         if cut: a, b = map(int, cut.split('-')); src[k] = src[k][a:b]
+        if k in c.get('skip', {}): src[k], a, b, e = skip(src[k], *c['skip'][k]); info.append(f'{k}: {a} to {b} left out, join {e:.3f}')
     h0, w0 = next(iter(src.values()))[0].shape[:2]
     for k, G in src.items():
         if G[0].shape[:2] != (h0, w0): G = [cv2.resize(f, (w0, h0), interpolation=cv2.INTER_AREA) for f in G]
@@ -125,8 +150,11 @@ def make(n, c):
         S = small(G)
         if k == 'notice' and not isheet: C, n0 = calm(G, S); add('calm', C); info.append(f'calm from {n0} f')
         if k == 'come' and isheet: add('come', G); per['come'] = len(G)
-        elif k == 'come': q, s, p = stride(S, 24); add('come', loop(G, s, p)); T, j, e = settle(G, S, s, p); add('stop', T); per['come'] = p; info.append(f'come from {s}, stride {p} f, join {q:.3f}; halts from {j} in {len(T)} f, join {e:.3f}'); ext['exit'] = j
-        elif k == 'leave': q, s, p = stride(S, *(c.get('away') or [int(len(S) * .3)])); T, at = unhurry(G[:s], S); add('leave', T); add('away', loop(G, s, p)); per['away'] = p; ext['go'] = at(c.get('go', 40)); info.append(f'leave: turns for {s} f, stride {p} f, join {q:.3f}')
+        elif k == 'come': q, s, p = stride(S, *(c.get('walk') or [24])); add('come', loop(G, s, p)); T, j, e = settle(G, S, s, p); add('stop', T); per['come'] = p; info.append(f'come from {s}, stride {p} f, join {q:.3f}; halts from {j} in {len(T)} f, join {e:.3f}'); ext['exit'] = j
+        elif k == 'leave':
+            if c.get('mirror'): L, s, p, q = mirrored(G, *c['away'])
+            else: q, s, p = stride(S, *(c.get('away') or [int(len(S) * .3)])); L = loop(G, s, p)
+            T, at = unhurry(G[:s], S); add('leave', T); add('away', L); per['away'] = p; ext['go'] = at(c.get('go', 40)); info.append(f'leave: turns for {s} f, stride {p} f, join {q:.3f}')
         else:
             G, d, e = back(G, S, lim=-1 if part else c.get('home', .3)); info.append(f'{k} {len(G)} f, join {e:.3f}')
             if k == 'idle': ex = [i for i, v in enumerate(d) if i % 4 == 0 and v < max(.07, d[-1] * 1.3)]

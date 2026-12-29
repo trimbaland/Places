@@ -3,11 +3,11 @@
 // A film is cut into parts (seg): idle (loops), notice, come (a stride, loops), leave (turns round), away (a stride, loops). Every part starts on a keyframe, so jumping between them never seeks.
 // WebCodecs, no <video>: nothing drifts and nothing takes the sound from an audiobook. A browser without it shows the first pictures, standing still.
 // They are flat and shot from the front: a walker comes nearly straight at you, and is gone before you could see him side-on (vOff).
-// big: the bodybuilders, who should always be most of the lane. now: standing there when you sit down. first: seconds until he may turn up. once: he has no walking-up clip, so he strolls off for good.
-// A man with no 'come' or no 'leave' clip stays where he is once he is there; give him the clip and he takes turns like the rest. (Rafa's and Kai's walking-up clips march on the spot, so they aren't used.) stay: seconds he stays, for a man with nothing to do but breathe.
+// big: the bodybuilders, who should always be most of the lane. now: standing there when you sit down. first: seconds until he may turn up. stay: seconds before his first stroll.
+// Every man waits, notices you and strolls off. Rafa's and Kai's walking-up clips march on the spot, so those two come back only while you look elsewhere (bkSlipBack); give them a good clip as "come" in cast.json and they walk up like the rest.
 const BK_CAST = [
-  { n: 'tiger', big: 1, at: 'A', now: 1 }, { n: 'dex', big: 1, at: 'B', now: 1 }, { n: 'jett', big: 1, at: 'C', now: 1, stay: 40, once: 1 }, { n: 'viktor', big: 1, at: 'G', now: 1 }, { n: 'bruno', big: 1, at: 'F', now: 1 },
-  { n: 'rafa', big: 1, at: 'D', now: 1 }, { n: 'kai', big: 1, at: 'E', now: 1 }, { n: 'ryu', big: 1, at: 'C', first: 4, stay: 26 },
+  { n: 'tiger', big: 1, at: 'A', now: 1 }, { n: 'dex', big: 1, at: 'B', now: 1 }, { n: 'jett', big: 1, at: 'C', now: 1, stay: 30 }, { n: 'viktor', big: 1, at: 'G', now: 1 }, { n: 'bruno', big: 1, at: 'F', now: 1 },
+  { n: 'rafa', big: 1, at: 'D', now: 1, stay: 150 }, { n: 'kai', big: 1, at: 'E', now: 1, stay: 210 }, { n: 'ryu', big: 1, at: 'C', first: 4 },
   { n: 'krit', at: 'H', first: 30 }, { n: 'nat', at: 'H', now: 1, stay: 24 }, { n: 'dante', at: 'C', first: 50 }, { n: 'luca', at: 'H', first: 70 }, { n: 'win', at: 'C', first: 90 }, { n: 'rory', at: 'H', first: 110 }];
 // where a man can stand, seen from your table: left, middle and right, near and far, none in front of another. Never more than BK_OUT of them out at once (each one is a film being decoded).
 const BK_AT = { A: [0.7, -2.6], B: [2.0, -1.1], C: [4.7, -1.6], D: [0.9, 0.7], E: [5.6, 0.95], F: [3.4, 0.9], G: [0.3, 1.75], H: [3.9, 2.15] }, BK_OUT = 9, BK_IN = -0.7, BK_AWAY = -0.15;   // the lines they walk in and away on
@@ -54,12 +54,13 @@ function bkFilm(D, tex) { const F = { ok: false, dead: false, seg: null, want: n
   const start = () => { dec = new VideoDecoder({ output: f => { if (F.dead) return f.close(); F.q.push(f); }, error: e => { F.why = String(e); F.ok = false; drop(); F.err = (F.err || 0) + 1; if (F.err < 4 && !F.dead) setTimeout(() => { try { start(); F.fed0 = true; F.play(F.seg && D.seg[F.seg] ? F.seg : Object.keys(D.seg)[0]); F.ok = true; } catch (x) { } }, 500); } }); dec.configure(cfg); };
   if (typeof VideoDecoder === 'undefined') F.why = 'no WebCodecs'; else VideoDecoder.isConfigSupported(cfg).then(r => { if (F.dead) return; if (!r.supported) { F.why = 'VP9 not supported'; return; } const s = atob(D.data); bytes = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) bytes[i] = s.charCodeAt(i); D.data0 = 1; off = [0]; for (const l of D.len) off.push(off[off.length - 1] + l); start(); F.ok = true; }).catch(e => { F.why = String(e); });
   const S = D.seg, rest = S.calm ? 'calm' : 'idle'; let still = 1;       // between sips he just stands for a few breaths
-  const after = s => s === 'come' ? 'come' : s === 'leave' || s === 'away' ? 'away' : s === 'calm' && S.idle && --still <= 0 ? (S.idle2 && Math.random() < 0.5 ? 'idle2' : 'idle') : (s !== 'calm' && (still = 1 + Math.floor(Math.random() * 2)), rest);
+  const after = s => s === 'come' ? 'come' : s === 'leave' || s === 'away' ? 'away' : s === 'calm' && S.idle && --still <= 0 && !F.eyed ? (S.idle2 && Math.random() < 0.5 ? 'idle2' : 'idle') : (s !== 'calm' && (still = 2 + Math.floor(Math.random() * 2)), rest);
   F.waits = () => F.seg === 'idle' || F.seg === 'idle2' || F.seg === 'calm'; F.rest = rest;
   let fs = null, fi = 0;                               // the part and frame being fed
   F.step = dt => { if (F.ok && !F.dead && !dec && F.next) start(); if (!F.ok || F.dead || !dec || dec.state !== 'configured') return;
     if (F.next) { reset(); fs = F.next; fi = S[fs][0]; F.next = null; F.seg = fs; } if (!fs) return;
-    if (F.out >= F.clk - 3) { F.adv += dt * D.fps; F.clk += dt * D.fps; }       // a slow decoder holds him back rather than making him jump
+    F.hurry = clamp((F.hurry || 0) + (F.want && (F.seg === 'idle' || F.seg === 'idle2') ? dt : -dt) * 2, 0, 1); const df = dt * D.fps * (1 + 0.4 * F.hurry);      // you looked while he was busy: he finishes a little quicker
+    if (F.out >= F.clk - 3) { F.adv += df; F.clk += df; }       // a slow decoder holds him back rather than making him jump
     let last = null; while (F.q.length && Math.round(F.q[0].timestamp / 1e4) <= F.clk) { if (last) last.close(); last = F.q.shift(); }
     if (last) { const a = Math.round(last.timestamp / 1e4); F.out = a; up(last); last.close(); while (F.plan.length && F.plan[0][0] < a) F.plan.shift(); if (F.plan.length) { F.seg = F.plan[0][1]; F.i = F.plan[0][2]; } }
     let c = 0; while (F.fed <= F.clk + 5 && dec.decodeQueueSize < 8 && c++ < 6) {
@@ -76,15 +77,17 @@ function bkSetOff(M) { const D = M.D, v = D.v.come / D.fps, p = D.seg.come[1] - 
 function bkNotice(M) { if (M.cool > 0 || M.going || !M.D.seg.notice || !M.film.waits()) return false; M.film.want = 'notice'; M.cool = 13; return true; }
 function bkMenUpdate(dt) { if (!BKM.men.length) return; const e = camera.matrixWorld.elements, cx = e[12], cy = e[13], cz = e[14], fx = -e[8], fy = -e[9], fz = -e[10], o = new THREE.Object3D(); BKM.tick++; BKM.time = (BKM.time || 0) + dt; let best = null, bA = 0.985;
   const free = Object.keys(BK_AT).filter(k => !BKM.men.some(M => M.spot === k)), warm = BKM.tick < 6;
-  if ((BKM.due -= dt) < 0) { BKM.due = 1; const out = BKM.men.filter(M => M.st !== 'off').length, L = free.length && out < BK_OUT ? BKM.men.filter(M => M.st === 'off' && M.t < 0 && M.film && M.film.ok && M.D.seg.come) : [];
-    if (L.length) { const B = L.filter(M => M.c.big), P = B.length && Math.random() < 0.75 ? B : L, M = P.reduce((a, b) => b.t < a.t ? b : a); M.spot = free.includes(M.c.at) ? M.c.at : free[0]; bkSetOff(M); BKM.due = rnd(5, 12); } }
+  // no more than two on the move at once, and most of the lane is always the big men
+  const moving = () => BKM.men.filter(m => m.going || m.st === 'come' || (m.st === 'leave' && m.x < 15)).length, bigs = () => BKM.men.filter(m => m.c.big && (m.st === 'here' && !m.going || m.st === 'come')).length;
+  if ((BKM.due -= dt) < 0) { BKM.due = 1; const out = BKM.men.filter(M => M.st !== 'off').length, kept = BKM.men.filter(M => M.D && !M.D.seg.come).map(M => M.c.at), room = free.filter(k => !kept.includes(k)), few = BKM.men.filter(M => !M.c.big && M.st !== 'off').length < 2, L = room.length && out < BK_OUT ? BKM.men.filter(M => M.st === 'off' && M.t < 0 && (M.c.big || few) && M.film && M.film.ok && M.D.seg.come) : [];
+    if (L.length) { const B = L.filter(M => M.c.big), P = B.length && (bigs() < 7 || Math.random() < 0.75) ? B : L, M = P.reduce((a, b) => b.t < a.t ? b : a); M.spot = room.includes(M.c.at) ? M.c.at : room[0]; bkSetOff(M); BKM.due = rnd(5, 12); } }
   for (const M of BKM.men) { if (!M.D) { M.o.visible = warm; if (M.st === 'off') M.t -= dt; continue; } const S = M.D.seg, v = M.D.v, f = M.film; let kT = 1; M.cool -= dt;
     let dx = M.x - cx, dz = M.z - cz, l = Math.max(Math.hypot(dx, dz), 0.01), dy = 1.35 - cy, dot = (dx * fx + dy * fy + dz * fz) / Math.hypot(l, dy); const seen = dot > 0.35 || l < 1;
-    if (M.st === 'off') { kT = 0; M.k = 0; M.t -= dt; }
+    if (M.st === 'off') { kT = 0; M.k = 0; M.t -= dt; if (!S.come && M.t < 0 && f.ok && free.includes(M.c.at) && BKM.men.filter(m => m.st !== 'off').length < BK_OUT) bkSlipBack(M, cx, cz, fx, fz); }
     else if (M.st === 'come') { const v1 = v.come / M.D.fps; if (f.seg === 'come') M.s = Math.max(M.slow * 0.6, M.s - f.adv * v1); else if (f.seg === 'stop') { if (!M.halt) M.halt = Math.max(M.s, 1e-3); const n = S.stop[1] - S.stop[0], u = clamp(f.i / (n * 0.7), 0, 1); M.s = M.halt * (1 - u) * (1 - u); }
       const p = bkOnPath(M.P, M.s); bkStepAside(M, p, cx, cz, dt); M.x = p[0]; M.z = p[1] + M.oz; if (f.waits() && !f.next && (M.halt || !S.stop)) { M.st = 'here'; M.t = M.c.stay || rnd(45, 95); } }
-    else if (M.st === 'here') { if (!f.seg && f.ok) f.play(f.rest); if (S.leave && (S.come || M.c.once) && f.ok) { M.t -= dt; if (M.t < 0) { if (!M.going) { f.want = 'leave'; M.going = true; } if (f.seg === 'leave' || f.seg === 'away') { M.st = 'leave'; M.going = false; } } } }
-    else if (M.st === 'leave') { const go = M.D.go || 40, u = f.seg === 'away' ? 1 : clamp((f.i - go) / 14, 0, 1), ds = v.away / M.D.fps * f.adv * u, dz = clamp((BK_AWAY - M.z) * 0.35, -0.4, 0.4); M.x += ds * Math.sqrt(1 - dz * dz); M.z += ds * dz; const o0 = M.oz || 0; bkStepAside(M, [M.x, M.z - o0], cx, cz, dt); M.z += M.oz - o0; if (M.spot && Math.hypot(M.x - BK_AT[M.spot][0], M.z - BK_AT[M.spot][1]) > 2) M.spot = null; if (M.x > 34) kT = 0; if (M.x > 36) { M.st = 'off'; M.t = M.c.once ? 1e9 : rnd(30, 70); f.sleep(); } }
+    else if (M.st === 'here') { if (!f.seg && f.ok) f.play(f.rest); if (S.leave && f.ok) { M.t -= dt; if (M.t < 0 && (M.going || f.seg === 'leave' || (moving() < 2 && (!M.c.big || bigs() > 5)))) { if (!M.going) { f.want = 'leave'; M.going = true; } if (f.seg === 'leave' || f.seg === 'away') { M.st = 'leave'; M.going = false; } } } }
+    else if (M.st === 'leave') { const go = M.D.go || 40, u = f.seg === 'away' ? 1 : clamp((f.i - go) / 14, 0, 1), ds = v.away / M.D.fps * f.adv * u, dz = clamp((BK_AWAY - M.z) * 0.35, -0.4, 0.4); M.x += ds * Math.sqrt(1 - dz * dz); M.z += ds * dz; const o0 = M.oz || 0; bkStepAside(M, [M.x, M.z - o0], cx, cz, dt); M.z += M.oz - o0; if (M.spot && Math.hypot(M.x - BK_AT[M.spot][0], M.z - BK_AT[M.spot][1]) > 2) M.spot = null; if (M.x > 34) kT = 0; if (M.x > 36) { M.st = 'off'; M.t = rnd(30, 70); f.sleep(); } }
     f.adv = 0; { const T = BKM.time, q = T * 1.55 + M.i * 1.9, B = M.U.uBr.value; B.x = Math.sin(q) + 0.25 * Math.sin(2 * q + 0.6); B.y = Math.sin(T * 0.41 + M.i * 2.3) + 0.5 * Math.sin(T * 0.73 + M.i); B.z += clamp((f.waits() ? 1 : 0) - B.z, -dt * 2, dt * 0.8); }
     M.k += clamp(kT - M.k, -dt * 2.5, dt * 1.2); const near = M.st === 'here' ? sstep(0.9, 1.4, l) : sstep(0.6, 1.1, l); M.U.uK.value = f.pic ? M.k * near : 0; M.o.visible = M.U.uK.value > 0.01 || warm; M.o.position.set(M.x, 0, M.z);
     if (f.next || (M.st !== 'off' && (seen || M.st !== 'here'))) f.step(dt);
@@ -93,7 +96,10 @@ function bkMenUpdate(dt) { if (!BKM.men.length) return; const e = camera.matrixW
     if (M.o.visible && l < 11 && dot > bA) { bA = dot; best = M; } }
   BKM.sh.instanceMatrix.needsUpdate = true;
   // you look at him for a moment: he notices. And now and then one of them looks over first
-  if (best !== BKM.gaze) { BKM.gaze = best; BKM.gazeT = 0; } else if (best) { BKM.gazeT += dt; if (BKM.gazeT > 1.1 && bkNotice(best)) BKM.gazeT = -6; }
+  if (best !== BKM.gaze) { if (BKM.gaze && BKM.gaze.film) BKM.gaze.film.eyed = false; if (best && best.film) best.film.eyed = true;      // while you look at him he stays ready to answer
+    BKM.gaze = best; BKM.gazeT = 0; } else if (best) { BKM.gazeT += dt; if (BKM.gazeT > 1.1 && bkNotice(best)) BKM.gazeT = -6; }
   BKM.next -= dt; if (BKM.next < 0) { BKM.next = rnd(16, 34); const L = BKM.men.filter(M => M.st === 'here' && M.D && M.D.seg.notice && M.cool <= 0); if (L.length) bkNotice(L[Math.floor(Math.random() * L.length)]); } }
+// a man without a walking-up clip is simply back in his place when you next look that way
+function bkSlipBack(M, cx, cz, fx, fz) { const [x, z] = BK_AT[M.c.at], dx = x - cx, dz = z - cz, l = Math.hypot(dx, dz), h = Math.hypot(fx, fz) || 1; if (l < 1.5 || (dx * fx + dz * fz) / l / h > 0.1) return; M.spot = M.c.at; M.x = x; M.z = z; M.oz = 0; M.st = 'here'; M.t = rnd(120, 200); M.film.play(M.film.rest); bkManLight(M); }
 function bkStepAside(M, p, cx, cz, dt) { const dx = p[0] - cx, dz = p[1] + (M.oz || 0) - cz, near = Math.abs(dx) < 2.4 && Math.abs(dz) < 0.95; M.oz = near ? clamp((M.oz || 0) + (dz >= 0 ? 1 : -1) * dt * 0.7, -1, 1.6) : (M.oz || 0) * Math.max(0, 1 - dt * 0.5); }     // somebody is standing in his way
 function bkManTap(n) { const M = BKM.men.find(m => m.c.n === n); if (!M) return; M.cool = 0; bkNotice(M); }
