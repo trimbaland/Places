@@ -235,7 +235,7 @@ function planDraw() {
   g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#0B3C49'; g.fillRect(0, 0, W, H);
   const sx = x => W / 2 + (x - PLAN.cx) * s, sy = z => H / 2 + (z - PLAN.cz) * s;
   g.imageSmoothingEnabled = true; g.drawImage(PLAN.img, sx(PLAN.x0), sy(PLAN.z0), (PLAN.x1 - PLAN.x0) * s, (PLAN.z1 - PLAN.z0) * s);
-  const cp = camera.position; g.fillStyle = '#A6CE39'; g.strokeStyle = '#12343B'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(sx(cp.x), sy(cp.z), 6 * dpr, 0, TAU); g.fill(); g.stroke();
+  const cp = camera.position; g.fillStyle = '#ffb866'; g.strokeStyle = '#0c1418'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(sx(cp.x), sy(cp.z), 6 * dpr, 0, TAU); g.fill(); g.stroke();
   if (PLAN.pts.length) { g.strokeStyle = '#F2A541'; g.fillStyle = '#F2A541'; g.lineWidth = 3 * dpr; g.beginPath(); PLAN.pts.forEach((p, i) => { i ? g.lineTo(sx(p[0]), sy(p[1])) : g.moveTo(sx(p[0]), sy(p[1])); }); g.stroke(); PLAN.pts.forEach(p => { g.beginPath(); g.arc(sx(p[0]), sy(p[1]), 5 * dpr, 0, TAU); g.fill(); });
     if (PLAN.pts.length === 2) { const [a, b] = PLAN.pts, d = Math.hypot(b[0] - a[0], b[1] - a[1]); const t = d.toFixed(d < 10 ? 2 : 1) + ' m'; g.font = `700 ${15 * dpr}px system-ui,sans-serif`; const mx = (sx(a[0]) + sx(b[0])) / 2, my = (sy(a[1]) + sy(b[1])) / 2 - 12 * dpr; const tw = g.measureText(t).width; g.fillStyle = 'rgba(11,60,73,0.9)'; g.fillRect(mx - tw / 2 - 8 * dpr, my - 16 * dpr, tw + 16 * dpr, 24 * dpr); g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText(t, mx, my + 2 * dpr); } }
   let bar = 10; while (bar * s > W * 0.35) bar /= 2; while (bar * s < W * 0.12) bar *= 2; const bx = 16 * dpr, by = H - bottomUI() * dpr - 16 * dpr;
@@ -255,9 +255,9 @@ function minimapTick(dt) {
   const mm = document.getElementById('minimap'), show = MODE.cur === 'walk' && !VR.active && !WALK.seat; if (mm.style.display !== (show ? 'block' : 'none')) mm.style.display = show ? 'block' : 'none'; if (!show) return; MM_T -= dt; if (MM_T > 0) return; MM_T = 0.15;
   const cv = document.getElementById('minimap'), dpr = devicePixelRatio, S = 120 * dpr; if (cv.width !== S) { cv.width = S; cv.height = S; }
   const g = cv.getContext('2d'), s = 3 * dpr, cp = camera.position;
-  g.fillStyle = '#0B3C49'; g.fillRect(0, 0, S, S);
+  g.fillStyle = '#0c1418'; g.fillRect(0, 0, S, S);
   g.drawImage(PLAN.img, S / 2 + (PLAN.x0 - cp.x) * s, S / 2 + (PLAN.z0 - cp.z) * s, (PLAN.x1 - PLAN.x0) * s, (PLAN.z1 - PLAN.z0) * s);
-  const [yaw] = yawPitchOf(camera.quaternion); g.save(); g.translate(S / 2, S / 2); g.rotate(-yaw); g.fillStyle = '#A6CE39'; g.strokeStyle = '#12343B'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.moveTo(0, -9 * dpr); g.lineTo(6 * dpr, 6 * dpr); g.lineTo(0, 3 * dpr); g.lineTo(-6 * dpr, 6 * dpr); g.closePath(); g.fill(); g.stroke(); g.restore();
+  const [yaw] = yawPitchOf(camera.quaternion); g.save(); g.translate(S / 2, S / 2); g.rotate(-yaw); g.fillStyle = '#ffb866'; g.strokeStyle = '#0c1418'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.moveTo(0, -9 * dpr); g.lineTo(6 * dpr, 6 * dpr); g.lineTo(0, 3 * dpr); g.lineTo(-6 * dpr, 6 * dpr); g.closePath(); g.fill(); g.stroke(); g.restore();
   if (WALK.path) { g.strokeStyle = '#F2A541'; g.lineWidth = 2 * dpr; g.beginPath(); g.moveTo(S / 2, S / 2); for (let i = WALK.pi; i < WALK.path.length; i++) g.lineTo(S / 2 + (WALK.path[i][0] - cp.x) * s, S / 2 + (WALK.path[i][1] - cp.z) * s); g.stroke(); }
 }
 // ---------- spots, links, photo, full screen, wake lock ----------
@@ -302,17 +302,20 @@ const ICON = {
 };
 function uiPanel() {
   const m = MODE.cur, P = $('panel'); let h = '';
-  if (m === 'tour') { const s = SPOTS[TOUR.i]; h = `<div class="row"><div class="cap"><b>${TOUR.i + 1}. ${s.name}</b><span>${s.cap}</span></div></div><div class="row ctl"><button class="btn" id="tPrev" aria-label="Previous stop">‹</button><span class="dots">${TOUR.i + 1} of ${SPOTS.length}</span><button class="btn" id="tPlay">${TOUR.playing ? 'Pause' : 'Play tour'}</button><button class="btn" id="tNext" aria-label="Next stop">›</button></div>`; }
+  if (m === 'tour') { const s = SPOTS[TOUR.i]; h = `<div class="row"><div class="cap"><b>${s.name}</b><span>${s.cap}</span></div></div><div class="row ctl"><button class="btn" id="tPrev" aria-label="Previous stop">‹</button><span class="dots">${TOUR.i + 1} of ${SPOTS.length}</span><button class="btn" id="tPlay">${TOUR.playing ? 'Pause' : 'Play tour'}</button><button class="btn" id="tNext" aria-label="Next stop">›</button></div>`; }
   else if (m === 'stroll') h = `<div class="row"><div class="cap"><b>Stroll</b><span>${STROLL.playing ? 'A slow walk from the far end of the beach to the village and back, timed to end at sunset.' : 'The stroll has ended on the sand at sunset.'}</span></div></div><div class="row ctl"><button class="btn" id="sPause">${STROLL.playing ? (STROLL.hold ? 'Resume' : 'Pause') : 'Start again'}</button></div>`;
-  else if (m === 'walk') h = `<div class="row"><div class="cap"><span>${WALK.seat ? 'You’re seated. Look around, or walk to stand up.' : LOC.walkHint}</span></div><button class="btn accent" id="vrBtn">VR</button></div>`;
+  else if (m === 'walk') h = HINT.on ? `<div class="row"><div class="cap"><span>${WALK.seat ? 'You’re seated. Drag to look round. Tap the floor to stand up and walk.' : LOC.walkHint}</span></div><button class="x" id="hintX" aria-label="Hide this tip">×</button></div>` : '';
   else if (m === 'orbit') h = `<div class="row"><div class="cap"><span>Drag to spin. Pinch to zoom. Two fingers to move.</span></div></div>`;
   else if (m === 'plan') h = `<div class="row"><div class="cap"><span>${PLAN.pts.length === 2 ? 'Tap again to start a new measurement.' : PLAN.pts.length === 1 ? 'Tap a second point.' : 'Tap two points to measure the distance between them.'}</span></div><button class="btn" id="pClear">Clear</button></div>`;
   P.innerHTML = h;
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   on('tPrev', () => { TOUR.playing = false; tourGo(TOUR.i - 1); }); on('tNext', () => { TOUR.playing = false; tourGo(TOUR.i + 1); }); on('tPlay', () => { TOUR.playing = !TOUR.playing; TOUR.dwell = 0; uiPanel(); });
   on('sPause', () => { if (!STROLL.playing) { strollStart(); } else { STROLL.hold = !STROLL.hold; STROLL.playing = !STROLL.hold; if (STROLL.hold) { STROLL.savedRate = ENV.rate; ENV.rate = 0; } else { ENV.rate = STROLL.savedRate || 0; STROLL.playing = true; } } uiPanel(); });
-  on('vrBtn', vrOpen); on('pClear', () => { PLAN.pts = []; planDraw(); uiPanel(); });
+  on('hintX', () => hintShow(false)); on('pClear', () => { PLAN.pts = []; planDraw(); uiPanel(); });
 }
+// the tip about how to move: there when you arrive, gone after a while or with its ×; pressing Walk again brings it back (v124)
+const HINT = { on: true, t: 0 };
+function hintShow(on, ms) { HINT.on = on; clearTimeout(HINT.t); if (on) HINT.t = setTimeout(() => hintShow(false), ms || 12000); if (MODE.cur === 'walk') uiPanel(); }
 function openSheet(id) { closeSheets(); $(id).classList.add('open'); $('scrim').classList.add('open'); }
 function closeSheets() { document.querySelectorAll('.sheet').forEach(s => s.classList.remove('open')); $('scrim').classList.remove('open'); }
 function initUI() {
@@ -322,8 +325,8 @@ function initUI() {
   $('sitNow').onclick = sitDown;
   $('seatChips').innerHTML = LOC.seats().map((q, i) => `<button data-seat="${q.id}"${i ? '' : ' class="on"'}>${q.label}</button>`).join('');
   $('sunLede').innerHTML = 'The sun sets at <b id="sunsetAt"></b>. ' + LOC.sunsetLede;
-  $('placesBtn').onclick = openPlaces; $('morePlaces').onclick = openPlaces;
-  document.querySelectorAll('#modes button[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+  $('placesBtn').onclick = openPlaces; $('vrBtn').onclick = vrOpen; $('vrHow').onclick = () => { closeSheets(); vrCardShow(); }; hintShow(true, 16000);
+  document.querySelectorAll('#modes button[data-mode]').forEach(b => b.onclick = () => { const again = MODE.cur === b.dataset.mode; setMode(b.dataset.mode); if (again) hintShow(!HINT.on); });
   $('sunBtn').onclick = () => openSheet('sheetSunset'); $('sun20').onclick = () => startSunsetMode('20'); $('sun10').onclick = () => startSunsetMode('10'); $('sunStop').onclick = stopSunsetMode; document.querySelectorAll('[data-seat]').forEach(b => b.onclick = () => { SEAT_CHOICE = b.dataset.seat; document.querySelectorAll('[data-seat]').forEach(x => x.classList.toggle('on', x === b)); }); $('sunsetAt').textContent = fmtTime(SUNSET_H);
   $('vrSunset').onclick = () => { startSunsetMode('20'); XR.ok ? xrStart() : vrStart(); };
   $('clockBtn').onclick = () => openSheet('sheetTime'); $('menuBtn').onclick = () => openSheet('sheetMenu'); $('scrim').onclick = closeSheets;
@@ -360,8 +363,7 @@ function switchPlace(id) { if (!LOCS[id] || (LOC && id === LOC.id)) { closeSheet
 function pickLocation() {
   const h = location.hash.slice(1);
   if (h) for (const id in LOCS) { const L = LOCS[id]; if (h === id || h.startsWith(id + '-') || (L.spotIds && L.spotIds.includes(h))) return id; }
-  try { const s = localStorage.getItem('vr-place'); if (s && LOCS[s]) return s; } catch (e) { }
-  return null;
+  return null;   // v124: a fresh visit opens the front page, with the last place at the top (showPicker)
 }
 // draft places (PLACE_DRAFTS, set in build.py) stay out of the lists unless "Show draft places" is on
 function isDraft(id) { return typeof PLACE_DRAFTS !== 'undefined' && PLACE_DRAFTS.includes(id); }
@@ -392,7 +394,7 @@ function pickFilterSet(f) { PICK.f = f; try { localStorage.setItem('places-filte
 const escH = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function placeGridHTML(cur) {
   const F = placeFilters(cur); if (!F.some(x => x[0] === PICK.f)) PICK.f = 'all';
-  let h = '<div class="pfilt" role="tablist" aria-label="Collections">' + F.map(([k, n, c]) => `<button role="tab" data-pf="${k}" class="${PICK.f === k ? 'on' : ''}" aria-selected="${PICK.f === k}">${escH(n)}<small>${c}</small></button>`).join('') + '</div><div class="pgrid">';
+  let h = '<div class="pfilt" role="tablist" aria-label="Collections">' + F.map(([k, n, c]) => `<button role="tab" data-pf="${k}" class="${PICK.f === k ? 'on' : ''}" aria-selected="${PICK.f === k}">${escH(n)}</button>`).join('') + '</div><div class="pgrid">';
   let last = null;
   for (const l of placesIn(PICK.f, cur)) {
     const g = placeGroup(l), here = l.id === cur;
@@ -413,14 +415,29 @@ function openPlaces() {
   thumbsLoad(); wirePlaceGrid($('placeGrid'), LOC.id, id => { if (id === LOC.id) { closeSheets(); return; } toast('Going to ' + ((LOCS[id] && LOCS[id].name) || id) + '…'); switchPlace(id); });
   openSheet('sheetPlaces'); const sh = $('sheetPlaces'); sh.scrollTop = 0;
 }
+// ---------- posters (v124): a tall picture of each place, one file each (POSTER_FILES, build.py), for the front page, the loading screen and the headset ----------
+function placePoster(id, u) { (window.__posters = window.__posters || {})[id] = u; if (typeof XUI !== 'undefined') XUI.dirty = true; }
+function posterLoad(id) { const m = window.__posterP = window.__posterP || {}; if (!m[id]) m[id] = (typeof POSTER_FILES !== 'undefined' && POSTER_FILES[id] ? loadScript(POSTER_FILES[id]) : Promise.resolve()).catch(() => { m[id] = null; }); return m[id] || Promise.resolve(); }
+function posterOf(id) { return (window.__posters && window.__posters[id]) || ''; }
+// fill an element with a place's picture: the small one straight away if it is here, the poster as soon as it arrives
+function posterInto(el, id) { if (!el) return; const put = u => { if (u && el.dataset.pic === id) el.style.backgroundImage = `url(${u})`; }; el.dataset.pic = id; el.style.backgroundImage = ''; put(posterOf(id) || thumbOf({ id })); thumbsLoad().then(() => { if (!posterOf(id)) put(thumbOf({ id })); }); posterLoad(id).then(() => put(posterOf(id))); }
+// ---------- the front page (v124): every fresh visit starts here, with the last place one tap away ----------
+function lastPlace() { try { const s = localStorage.getItem('vr-place'); return s && LOCS[s] ? s : null; } catch (e) { return null; } }
 function showPicker() {
-  thumbsLoad(); return new Promise(res => { const P = $('places'); P.innerHTML = '<div class="pickWrap"><h2>Where would you like to go?</h2><div id="pickGrid"></div></div>'; P.style.display = 'block';
-    wirePlaceGrid(document.getElementById('pickGrid'), null, id => { P.style.display = 'none'; res(id); }); });
+  thumbsLoad(); return new Promise(res => { const P = $('places'), last = lastPlace(), L = placesIn('all', null), l = last ? LOCS[last] : L[Math.floor(Date.now() / 864e5) % L.length], go = id => { P.style.display = 'none'; res(id); };
+    P.innerHTML = `<section class="hero"><div class="pic" id="heroPic"></div><div class="app">Places</div><div class="heroIn"><h1>${escH(l.name)}</h1><p>${escH(l.short)}</p><button class="go" id="heroGo">${last ? 'Carry on here' : 'Go there'}</button></div></section><div class="pickWrap"><h2>${last ? 'Or go somewhere else' : 'Or choose for yourself'}</h2><p class="hands" id="pickHands" hidden>Pick a place, then press Enter VR. Your hands are all you need.</p><div id="pickGrid"></div></div>`; P.style.display = 'block';
+    posterInto($('heroPic'), l.id); $('heroGo').onclick = () => go(l.id);
+    try { if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { const h = $('pickHands'); if (h && ok) h.hidden = false; }).catch(() => { }); } catch (e) { }
+    wirePlaceGrid(document.getElementById('pickGrid'), null, go); });
 }
+// what the loading screens say: the place's own steps are written for people already, the engine's are not
+const LOAD_SAY = { 'Setting up the renderer': 'Opening the door', 'Merging geometry': 'Putting everything in its place', 'Baking shade and light': 'Letting the light in', 'Mapping the paths': 'Finding where you can walk', 'Compiling shaders': 'Nearly there' };
+function loadSay(t) { return LOAD_SAY[t] || t; }
+function loadScreen(l) { if (!l) return; $('loadBoard').textContent = l.name; $('loadWhere').textContent = l.short; posterInto($('loadPic'), l.id); }
 function applyLoc() {
   LAT = LOC.lat; LON = LOC.lon; TZ = LOC.tz; SEA_BEARING = LOC.bearing; ENV.doy = LOC.doy; ENV.hour = LOC.startHour; ENV.weather = LOC.weather;
   Object.assign(SITE, LOC.site); Object.assign(NAV, LOC.nav); Object.assign(PLAN, LOC.plan);
-  document.title = LOC.title; for (const [k, v] of [['brandTxt', LOC.brand], ['loadBoard', LOC.brand], ['loadWhere', LOC.short]]) { const e = $(k); if (e) e.textContent = v; } document.body.dataset.place = LOC.id;
+  document.title = LOC.title; $('brandTxt').textContent = LOC.brand; document.body.dataset.place = LOC.id;
 }
 
 let TIME_CHOICE = 'now';

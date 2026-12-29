@@ -1,3 +1,11 @@
+## The menu, by hand (v124: read before touching 14_xr_panel)
+- 0.56 x 0.42 m, 1120 x 840 px, so **2 px = 1 mm**. Buttons at least 64 px (32 mm), gaps at least 12 px, text at least 20 px. `tools/pickertest.py` prints any button that breaks this ("small or crowded" must be empty).
+- Layout functions fill `XUI.btns` and `XUI.txt`; ids are the actions (`xuiPress`). Views: `views` (Here), `places`, `time`, `wx` (weather and `xrOptions`), `book` (Sound), `settings` (`XUI.set`: comfort, picture, adv), `room`. `pl:<id>` opens a place's page (`XUI.confirm`), `go:<id>` goes there.
+- Never use a palm-facing pinch (the Quest's own gesture), never move things on hover. A pinch counts for what the hand pointed at when it began (`a.down`). A pinch at nothing does nothing.
+- After the menu moves (`needPlace`, `swing`) a finger must come out in front of the glass before it can press again (`XUI.moved`); without that one poke at a viewpoint pressed twice.
+- Turning goes about `xrHeadXZ`, not `camera.position` (3 cm behind the eyes: each turn crept backwards).
+- Hand lesson: `XUI.lesson` 1 to 4, remembered as `xr-lesson`, replayed from Settings > More. The fake headset (fakexr.py's INIT) marks it as seen; `python3 tools/xrhands.py [place] [to]` goes through it and then uses the menu by touch only.
+
 ## Headset VR (v28)
 - Seats: in XR every seat (a spot with `seat: true` and `y`, or a `LOC.seats()` pose) puts the eyes at that seat's `y` whatever the viewer's real chair, via `XR.lift` (worked out on each jump from the head height, kept for turns and glides). Elsewhere a seated viewer (head < 1.32 m, or posture "Sitting") is lifted to `XR_STAND` (1.61 m). Settings on the panel: posture, ±2 cm nudge (`XR.hAdj`, remembered), Recentre.
 - **Seat eye heights: seat cushion top + 0.78 m for a firm chair, + 0.72–0.75 for a soft sofa/armchair you sink into** (Ollie is 1.73 m). `tools/seatprobe.py places` measures every seat (eye above floor, seat, table, and where the table edge is). The table top should be ~0.45–0.55 below the eye and its edge 0.15–0.4 m ahead. v28 raised every place by 5–15 cm (they were all ~0.66 above the seat) and fixed the Lisbon desk eye (it sat behind the chair), Lisbon chair/sofa heights, and the Paris courtyard bench (it faced its own backrest).

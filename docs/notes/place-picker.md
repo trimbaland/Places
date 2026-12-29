@@ -1,3 +1,12 @@
+## Front page, loading screen and the flat page's look (v124)
+- One look for every screen (tokens at the top of `00_ui.html`): night ink, warm paper, one accent (`--sun`, apricot) kept for the main action and for time; "chosen" is always a paper fill with ink text. Names are set in Marcellus (`app/marcellus.woff2`, put in by build.py for `__MARCELLUS__`; the headset canvas uses it too), the rest in the system font. No per-place fonts or boards any more.
+- A visit without `#place` in the address always opens the front page (`showPicker`, 13): the last place big ("Carry on here"), or a pick of the day the first time, then all the others. Links and reloads with `#place` go straight in.
+- Posters: `posters/<id>.webp` (1000 x 1250, `python3 tools/posters.py <id>`; `OWN` there holds a view of its own for a place whose small picture doesn't stand up tall). build.py makes one `dist/places/p-<id>.<hash>.js` each (`placePoster`, `POSTER_FILES`), loaded only when shown: `posterLoad`, `posterOf`, `posterInto`. A place without one falls back to its small picture (the build prints a note).
+- `loadSay()` turns the engine's stage names into words for people, on the page and in the headset.
+- `#vrBtn` is always in the bottom bar; on a headset (`body.xrok`) it is one big Enter VR pill, also in the clean view. The card shows until the first session (`vr-card`), then the button goes straight in; More > How VR works brings it back.
+- The tip about moving hides itself (`hintShow`); pressing Walk again brings it back.
+- Below is v56; its tile sizes and the panel's 4 x 3 pages are out of date.
+
 ## Place picker (v56)
 - Ollie found the headset panel's Places tab ran off the bottom (two columns of fixed buttons, no paging): from the ninth place on (Lyngen, the library, the riad) they could not be reached in VR. The phone's first-run picker (a centred overlay) didn't scroll either.
 - Collections: `GROUP` in build.py puts each place in one ('sea' Sea & sun, 'winter' Winter, 'city' City life, 'grand' Grand rooms; labels and order in `PLACE_GROUPS`, 13). The stub carries `group`; `defineLoc` keeps it when the full definition replaces the stub (01).

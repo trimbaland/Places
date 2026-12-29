@@ -1,7 +1,7 @@
 // ===================== 14 HEADSET VR (WebXR, e.g. the Quest browser) =====================
 // Real head tracking at real scale. To move, point a hand or a controller and pinch (or pull the trigger):
-// at the floor to step there, at a glowing ring to jump to that viewpoint, at the sky to go to the next viewpoint.
-// Controllers also get a left-stick glide and right-stick turns in steps. The control panel (14_xr_panel) does the rest.
+// at the floor to step there, or at a glowing ring to jump to that viewpoint (a pinch at nothing does nothing, v124).
+// Everything works with hands alone. Controllers also get a left-stick glide and right-stick turns in steps. The control panel (14_xr_panel) does the rest.
 // The user is moved by offsetting the XR reference space, so `camera` keeps holding the head's world pose
 // and everything else that reads camera.position (sound, steam, shadows) carries on unchanged.
 //
@@ -21,14 +21,23 @@ function xrInit() {
   if (!navigator.xr || !navigator.xr.isSessionSupported) { XR.blocked = headset; return done(); }
   navigator.xr.isSessionSupported('immersive-vr').then(ok => { XR.ok = !!ok; XR.blocked = !ok && headset; done(); }).catch(() => { XR.blocked = headset; done(); });
 }
-// the VR card: headset instructions when WebXR is there; an explanation when a headset browser has it blocked here
+// the VR card (v124: hands only): headset instructions when WebXR is there, an explanation when a headset browser has it blocked
+// here, and phone-in-a-viewer instructions otherwise
+const VR_ART = {
+  touch: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect class="a" x="8" y="8" width="38" height="24" rx="8"/><path d="M30 24v19l-5-4c-3-2-6 1-4 4l9 12c1 2 3 3 5 3h8c5 0 8-3 8-8V40c0-4-5-5-6-1 0-5-6-5-6-1 0-4-5-4-5 0V24c0-4-4-4-4 0z"/></svg>',
+  pinch: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="f" cx="24" cy="24" r="4"/><path class="a" d="M20 20 6 8" stroke-dasharray="3 5"/><path d="M25 29c-2 6-1 12 3 17M29 24c6-5 13-6 17-2l8 9M28 46c4 6 9 9 16 10M38 32c5-1 8 1 10 4M36 39c5 0 7 2 8 4"/></svg>',
+  menu: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M22 58V42c-6-3-8-9-8-15v-7c0-4 5-4 5 0v7M19 22v-9c0-4 6-4 6 0v10M25 22V10c0-4 6-4 6 0v12M31 22v-9c0-4 6-4 6 0v18l5-6c3-3 7 0 5 4l-6 11c-1 2-2 3-4 4v14"/><circle class="a" cx="29.5" cy="50" r="7"/><path class="a" d="M26.5 48.5h6M26.5 51.5h6"/></svg>',
+  look: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 32s10-16 26-16 26 16 26 16-10 16-26 16S6 32 6 32z"/><circle class="a" cx="32" cy="32" r="7"/></svg>',
+  phone: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="18" width="48" height="28" rx="6"/><path class="a" d="M32 18v28"/></svg>' };
 function xrCard() {
-  const t = $('vrTitle'), l = $('vrSteps'); if (!t || !l) return;
-  if (XR.ok) { t.textContent = 'Headset VR'; document.body.classList.add('xrok');
-    l.innerHTML = '<li>Tap Start VR. Sit down first: each seat puts your eyes at the right height for its chair and table.</li><li>Look and lean around naturally.</li><li>To move, point a hand at the floor and pinch your thumb and finger together. Point at a glowing ring and pinch to jump to that viewpoint.</li><li>The control panel floats in front of you: tap its buttons with a fingertip, or point and pinch. It changes the place, the time of day, the weather and the viewpoint. Tap the small round button (or the one on your left wrist) to hide it or bring it back.</li><li>Controllers: point and pull the trigger; left stick to glide, right stick to turn.</li><li>Audiobook: tap Open ElevenReader, press play on your book, then come back to this tab and tap Start VR. It keeps playing in VR; the panel’s Audiobook tab turns the place down so the narrator stays clear.</li><li>To leave, press the Meta button, or choose Exit VR on the panel.</li>'; }
-  else if (XR.blocked) { t.textContent = 'Headset VR';
-    l.innerHTML = '<li>This headset can do VR, but the page it is showing in has VR switched off, so it can only show a flat window here.</li><li>Open the page on its own, full size, rather than inside another page, and try again.</li>';
+  const t = $('vrTitle'), l = $('vrSteps'), d = $('vrLead'), go = $('vrGo'); if (!t || !l) return;
+  const step = ([a, h, p]) => `<li>${VR_ART[a]}<div><b>${h}</b>${p}</div></li>`;
+  if (XR.ok) { document.body.classList.add('xrok'); $('vrBtnT').textContent = 'Enter VR'; t.textContent = 'All you need is your hands'; d.textContent = 'Sit down, put any controllers aside and go in. The first time, a short hand lesson starts by itself.';
+    l.innerHTML = [['touch', 'Touch the menu', 'Press its buttons with a fingertip, like a tablet floating in front of you.'], ['pinch', 'Point and pinch', 'Aim at the floor or a glowing ring, then tap thumb and finger together to go there.'], ['menu', 'Bring the menu back', 'Press the round Menu button in front of you, or the one on the back of your left wrist.']].map(step).join(''); }
+  else if (XR.blocked) { t.textContent = 'VR is switched off on this page'; d.textContent = 'Your headset can do it, but the page this is showing in only allows a flat window. Open Places on its own, full size, and try again.'; l.innerHTML = '';
     document.body.classList.add('xrBlocked'); }
+  else { t.textContent = 'VR with your phone'; d.textContent = 'For a viewer you slide your phone into.'; go.textContent = 'Start'; $('vrSunset').textContent = 'Start at sunset';
+    l.innerHTML = [['phone', 'Put the phone in', 'Press Start, then slide it in with the screen facing the lenses.'], ['look', 'Look to move', 'Look around freely. Look at one spot on the ground for two seconds to walk there.'], ['touch', 'To leave', 'Tap the × in the corner, or use your phone’s back gesture.']].map(step).join(''); }
 }
 function xrPatchFrame() {
   // three r128 can't swap its reference space, so hand it ours: every pose asked for in the base space is answered in the offset one
@@ -49,10 +58,12 @@ function xrBuildRig() {
     const line = new THREE.Mesh(lg, lineM.clone()); line.renderOrder = 1002; ctrl.add(line);
     const dot = new THREE.Mesh(new THREE.SphereGeometry(0.006, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, depthTest: false, depthWrite: false, toneMapped: false }));
     dot.renderOrder = 1003; dot.visible = false; rig.add(dot);
-    const ring = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: 0x9bd23c, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false })); ring.visible = false; ring.renderOrder = 997; rig.add(ring);
+    const ring = new THREE.Mesh(ringG, new THREE.MeshBasicMaterial({ color: 0xffb866, transparent: true, opacity: 0.85, depthWrite: false, toneMapped: false })); ring.visible = false; ring.renderOrder = 997; rig.add(ring);
     const a = { ctrl, hand, line, ring, dot, tgt: null, handed: i ? 'right' : 'left', isHand: false };
     XR.aims.push(a);
     ctrl.addEventListener('connected', e => { if (e.data) { a.handed = e.data.handedness || a.handed; a.isHand = !!e.data.hand; } });
+    // tapping thumb and finger together drags the aim off a little: a pinch counts for what the hand pointed at when it began
+    ctrl.addEventListener('selectstart', () => { a.down = a.tgt; });
     ctrl.addEventListener('select', () => xrSelect(a));
   }
   xrBuildMarks();
@@ -100,7 +111,9 @@ async function xrStart() {
   XR.pending = { x: sp ? sp.p[0] : camera.position.x, z: sp ? sp.p[1] : camera.position.z, yaw: sp && sp.look ? yawPitchOf(poseOf(sp).q)[0] : yaw, spot: sp };
   XR.si = Math.max(0, sp ? SPOTS.indexOf(sp) : 0);
   XR.resI = 1; XR.scale = XR_SCALE; XR.resFail = false; XR.cpuS = 0; XR.settle = { n: 0, t: 0 }; XR.fadeTo = 0; xrResArrive();
-  xlSession(s); s.addEventListener('end', xrEnd); document.body.classList.add('xrOn');
+  xlSession(s); XUI.lesson = 0; XUI.far = false; try { localStorage.setItem('vr-card', '1'); } catch (e) { }
+  if (!xuiLessonSeen() && !(typeof QA_STATE !== 'undefined' && /[?&]qa/.test(location.search))) xuiLessonStart();
+  s.addEventListener('end', xrEnd); document.body.classList.add('xrOn');
   renderer.setAnimationLoop(xrLoop);
 }
 function xrEnd() { shadowLite(0);
@@ -244,13 +257,12 @@ function xrSetPosture(v) { XR.posture = v; try { localStorage.setItem('xr-postur
 function xrSelect(a) {
   sndUnlock();                                    // a pinch is a user activation: wake the audio if the browser held it back
   if (XR.loading) return;
-  const t = a.tgt; if (!t) { xlPinch(); return; }
+  const t = a.down || a.tgt; a.down = null; if (!t) { xlPinch(); return; }
   if (t.ui) { if (typeof xrUiSelect === 'function') xrUiSelect(t.ui); return; }
   if (xlPinch()) return; if (XL.on && !t.act) return;
   if (t.spot) xrGoSpot(t.spot);
   else if (t.act) doAction(t.act);
   else if (t.ground) xrJump(t.ground.x, t.ground.z);
-  else if (t.next && SPOTS.length) xrGoSpot(SPOTS[(XR.si + 1) % SPOTS.length]);
 }
 const _xo = new THREE.Vector3(), _xd = new THREE.Vector3();
 function xrAim(a) {
@@ -270,8 +282,7 @@ function xrAim(a) {
     if (y > m.y - 0.3 && y < m.y + 2.1 && d < 0.42 + t * 0.015 && d / t < best) { best = d / t; tgt = { spot: m.spot, m }; len = t; } }
   if (!tgt) { const pk = pickRay(_xo, _xd);
     if (pk.hit) { tgt = { act: pk.hit.act }; len = 2; }
-    else if (XL.on) { } else if (pk.ground && pk.ground.t < 30 && navOK(pk.ground.x, pk.ground.z)) { tgt = { ground: pk.ground }; len = pk.ground.t; a.ring.visible = true; a.ring.position.set(pk.ground.x, surfaceY(pk.ground.x, pk.ground.z) + 0.03, pk.ground.z); }
-    else if (_xd.y > 0.05) tgt = { next: true }; }
+    else if (XL.on) { } else if (pk.ground && pk.ground.t < 30 && navOK(pk.ground.x, pk.ground.z)) { tgt = { ground: pk.ground }; len = pk.ground.t; a.ring.visible = true; a.ring.position.set(pk.ground.x, surfaceY(pk.ground.x, pk.ground.z) + 0.03, pk.ground.z); } }
   a.tgt = tgt; a.line.visible = true; a.line.scale.set(1, 1, len); a.line.material.opacity = tgt ? 0.6 : 0.22;
 }
 function xrUpdate(dt) {
@@ -299,4 +310,6 @@ function xrGlide(ax, ay, dt) { if (XL.on) return;
   const nx = camera.position.x + (fx * -ay + -fz * ax) * sp, nz = camera.position.z + (fz * -ay + fx * ax) * sp;
   if (navOK(nx, nz)) { XR.cur = null; xrPlace(nx, nz, undefined, p); }
 }
-function xrTurn(d) { if (XL.on) return; const p = xrBasePose(); if (!p) return; const [yaw] = yawPitchOf(camera.quaternion); xrPlace(camera.position.x, camera.position.z, yaw + d, p); if (typeof xrUiPlace === 'function') xrUiPlace(true); }
+// where the head itself is in the world: camera.position sits about 3 cm behind it, and turning about that crept backwards with every turn (v124)
+function xrHeadXZ(p) { const q = p.transform.position, W = XR.W; if (!W) return camera.position; const c = Math.cos(XR.yaw), s = Math.sin(XR.yaw); return { x: W.x + c * q.x + s * q.z, z: W.z - s * q.x + c * q.z }; }
+function xrTurn(d) { if (XL.on) return; const p = xrBasePose(); if (!p) return; const [yaw] = yawPitchOf(camera.quaternion), h = xrHeadXZ(p); xrPlace(h.x, h.z, yaw + d, p); if (typeof xrUiPlace === 'function') xrUiPlace(true); }

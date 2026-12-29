@@ -9,6 +9,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A, B = (sys.argv[1:3] + ['riad', 'newyork'])[:2]
 INIT = r"""
 (() => {
+  try { localStorage.setItem('xr-lesson', '1'); } catch (e) { }   // the first-time hand lesson has its own test (xrhands.py)
   const I = () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
   const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
   const fromPQ = (p, q) => { const x = q.x, y = q.y, z = q.z, w = q.w, m = I();
