@@ -70,7 +70,7 @@ for i in sorted({i for l in PHOTO_USE.values() for i in l}):
 ART_USE = {k: v for k, v in json.load(open('tools/art/places.json')).items() if k in PLACES}; afiles = {}
 for i in sorted({i for l in ART_USE.values() for i in l}):
     js = open(f'art/{i}.js', encoding='utf-8').read(); afiles[i] = fn = f'places/a-{i}.{hashlib.sha1(js.encode()).hexdigest()[:8]}.js'; open('dist/' + fn, 'w', encoding='utf-8').write(js)
-# posters (v124): posters/<id>.webp (tools/posters.py), a tall picture of each place for the front page, the loading screens and the headset menu;
+# posters (v125): posters/<id>.webp (tools/posters.py), a tall picture of each place for the front page, the loading screens and the headset menu;
 # one script each, loaded when that place is shown big
 qfiles = {}
 for k in place:
