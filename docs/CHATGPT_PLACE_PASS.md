@@ -17,7 +17,7 @@ There is **one stop for Ollie** (after step 3, on the looks) and **one handover 
 - Skip anything far, small, or already convincing.
 
 ## 2. Reference GLBs
-- For each piece, find its builder in the place's furniture module (the module list for each place is in `CLAUDE.md`). Run:
+- For each piece, find its builder in the place's furniture module (the module list for each place is in `docs/notes/module-map.md`). Run:
   `python3 tools/models/export_piece.py <id> <piece> '<builder>(B, 0, 0, Math.PI, ...)' rd/pass-<id>/ref`
   This gives the exact current geometry, its bounds, and its Places material names. Build at x = z = 0, front to -Z.
 - Pieces repeated with different options (fabric, size): export each variant you'll replace.
