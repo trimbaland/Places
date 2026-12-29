@@ -1,18 +1,17 @@
 // ===================== 49 COUNTRY HOUSE: THE FIRE, STEAM, CLOCKS, LIGHT THROUGH THE DAY, SOUND, MUSIC AND THE PLACE DEFINITION =====================
-function drFireInit() { const [fx, fy, fz] = DR.fireAt; DR.fire = kitFire([fx, fy + 0.08, fz], { light: { pos: [fx, 0.55, -3.05], range: 6.8, intensity: 1.5 }, sparkTop: DR.oT, sparkZ: -3.6 }); }
+function drFireInit() { const [fx, fy, fz] = DR.fireAt; DR.fire = kitFire([fx, fy + 0.08, fz], { flames: [], light: { pos: [fx, 0.55, -3.05], range: 6.8, intensity: 1.5 }, sparkTop: DR.oT, sparkZ: -3.6 }); drFlames(DR.fire); }
 function drSpark(n) { if (DR.fire) DR.fire.spark(n); }
 function drFlare(a, n) { if (DR.fire) DR.fire.kick(a, n); }
 function drSteamInit() { if (DR.steamAt) DR.steam = kitSteam(DR.steamAt); }
 function drSkyInit() { const S = kitSkyDome(); DR.sky = S.mesh; DR.skyU = S.U; }
-function drMirrorInit() { DR.mir = kitMirror(scene.getObjectByName('static:drMirror'), [4.42, 2.0, -1.3], { hide: [...(DR.snows || []).map(x => x.pts), DR.fire && DR.fire.pts] }); }
-function drMirrorUpdate(force) { if (DR.mir) DR.mir.update(force); }
+function drMirrorInit() { const m = scene.getObjectByName('static:drMirror'); if (m) { m.userData.noEnv = true; roomMirror(MATS.drMirror); } }
 function drPendulumInit() { if (!DR.pendAt) return; const [x, y, z] = DR.pendAt, g = new THREE.Group(); g.position.set(x, y, z);
   const rod = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.6, 0.004), MATS.drBrass); rod.position.y = -0.3; g.add(rod); const bg = new THREE.CylinderGeometry(0.06, 0.06, 0.012, 24); bg.rotateX(PI / 2); const bob = new THREE.Mesh(bg, MATS.drBrass); bob.position.y = -0.6; g.add(bob); scene.add(g); DR.pend = g; }
 // a soft winter overcast over the garden (fades away if the weather turns clear)
 function drAfterMerge() {
   DR.xg = new THREE.Group(); DR.cg = new THREE.Group(); XB.build(DR.xg, 'xmas'); CB.build(DR.cg, 'classic'); scene.add(DR.xg); scene.add(DR.cg);
   drFireInit(); drSteamInit(); drSnowInit(); drPendulumInit(); drSkyInit(); if (DR.record) scene.add(DR.record);
-  drGardenLife(); { const fm = scene.getObjectByName('static:drFrost'); if (fm) fm.renderOrder = 3; }
+  drGardenLife(); drCarolBuild(); { const fm = scene.getObjectByName('static:drFrost'); if (fm) fm.renderOrder = 3; }
   // v84: the tree's own point light is gone (headset budget: 6 lights); its bulbs and halos carry it
   DR.dayL = new THREE.PointLight(0xc8d8f0, 0, 10, 2); DR.dayL.position.set(-2.6, 2.5, 0.75); scene.add(DR.dayL);
   drSetXmas(drXmasDefault(), true); drUI(); drMirrorInit();
@@ -30,13 +29,14 @@ function drUI() {
   document.querySelectorAll('[data-w="snow"]').forEach(b => { b.style.display = 'inline-block'; b.textContent = 'Snow'; });
   document.querySelectorAll('[data-w="rain"],[data-w="shower"]').forEach(b => { b.style.display = 'none'; });
   const sh = document.getElementById('sheetTime'); if (sh && !document.getElementById('drDeco')) { const h = document.createElement('h3'); h.textContent = 'Decorations'; const d = document.createElement('div'); d.className = 'chips'; d.id = 'drDeco';
-    d.innerHTML = '<button data-deco="0">Classic</button><button data-deco="1">Christmas</button>'; sh.appendChild(h); sh.appendChild(d); d.querySelectorAll('[data-deco]').forEach(b => { b.onclick = () => drSetXmas(b.dataset.deco === '1'); }); }
+    d.innerHTML = '<button data-deco="0">Classic</button><button data-deco="1">Christmas</button>'; d.innerHTML += '<button data-drx="carols">Carol singers</button><button data-drx="piano">The piano</button>'; d.querySelectorAll('[data-drx]').forEach(b => { b.onclick = () => drDeepAction(b.dataset.drx); }); sh.appendChild(h); sh.appendChild(d); d.querySelectorAll('[data-deco]').forEach(b => { b.onclick = () => drSetXmas(b.dataset.deco === '1'); }); }
   drUIChips();
 }
 function drUIChips() { document.querySelectorAll('[data-deco]').forEach(b => b.classList.toggle('on', (b.dataset.deco === '1') === DR.xmas)); }
 function drAction(act) {
+  if (drDeepAction(act)) return true;
   if (act === 'xmas') { drSetXmas(!DR.xmas); return true; }
-  if (act === 'gramo') { DR.music = !DR.music; if (DR.music && SND.on) drMusicStart(); else drMusicStop(); toast(DR.music ? (SND.on ? 'The gramophone is playing' : 'Gramophone on. Turn sound on to hear it.') : 'Gramophone off'); return true; }
+  if (act === 'gramo') { drPianoStop(); DR.music = !DR.music; if (DR.music && SND.on) drMusicStart(); else drMusicStop(); toast(DR.music ? (SND.on ? 'The gramophone is playing' : 'Gramophone on. Turn sound on to hear it.') : 'Gramophone off'); return true; }
   if (act === 'fire') { drFlare(0.8, 8); if (SND.on && DRS.roar) drPop(SND.ctx.currentTime + 0.02); toast('You give the fire a poke'); return true; }
   if (act === 'window') { setWeather(ENV.weather === 'snow' ? 'partly' : 'snow'); toast(ENV.weather === 'snow' ? 'Snow falling' : 'The snow has stopped'); return true; }
   return false;
@@ -47,9 +47,10 @@ function drCornerSpot() { return DR.xmas ? { name: 'The Christmas tree', cap: 'T
 function drSeatPose(c, look) { const ry = Math.atan2(DR.fx - c[0], -3.0 - c[1]); return { p: [c[0] - Math.sin(ry) * 0.1, c[1] - Math.cos(ry) * 0.1], y: 1.28, look, walk: [c[0] + Math.sin(ry) * 0.78, c[1] + Math.cos(ry) * 0.78] }; }
 function drSpots() { return [
   Object.assign({ id: 'dr-chair', name: 'The fireside armchair', cap: 'The olive velvet wing chair, with tea, shortbread and a novel at your elbow and the fire in front of you.', seat: true }, drSeatPose(DR.chair, [0.62, 0.8, -3.2])),
-  { id: 'dr-fire', name: 'The fireplace', cap: 'Oak logs on a deep bed of embers, the carved marble chimneypiece, the mantel clock and the fire irons.', p: [DR.fx - 0.1, -2.05], look: [DR.fx, 0.85, -3.5] },
+  { id: 'dr-fire', name: 'The fireplace', cap: 'Oak logs on a deep bed of embers, the carved marble chimneypiece, the mantel clock and the fire irons.', p: [DR.fx + 0.42, -1.98], look: [DR.fx, 0.85, -3.5] },
   { id: 'dr-window', name: 'The winter window', cap: 'Snow falling over the terrace, the clipped yews and the park beyond. Turn round to see the warm room behind you.', p: [-3.85, -0.35], look: [-30, 0.9, -4] },
-  Object.assign({ id: 'dr-corner' }, drCornerSpot())]; }
+  Object.assign({ id: 'dr-corner' }, drCornerSpot()),
+  { id: 'dr-piano', name: 'The piano stool', cap: 'A mahogany grand that plays itself from a paper roll, the marvel of 1925. Tap it for a slow waltz.', seat: true, p: [DX.piano[0] + 1.33, DX.piano[1]], y: 1.26, look: [-1.4, 0.72, 1.25], walk: [1.75, 0.82] }]; }
 // ---------- light through the day ----------
 const DR_LOOK = [
   { el: 12, ex: 1.0, gain: [1.02, 1.0, 0.97], lift: [0.008, 0.006, 0.006], gam: [1, 1, 1], sat: 1.05, con: 1.03 },
@@ -92,7 +93,8 @@ function drEnvPost(el, sd, dt) {
   if (DR.park) DR.park.material.color.setRGB(O.hor[0] * 1.7, O.hor[1] * 1.65, O.hor[2] * 1.5);
   if (DR.steam) DR.steam.mat.uniforms.uL.value.setRGB(0.9 + 0.1 * D, 0.82 + 0.1 * D, 0.72 + 0.2 * D);
   const LK = drLookAt(el); U.uGrOn.value = 1; U.uGrLift.value.set(...LK.lift); U.uGrGain.value.set(...LK.gain); U.uGrGam.value.set(...LK.gam); U.uGrSat.value = LK.sat; U.uGrCon.value = LK.con; if (U.uGradeN) U.uGradeN.value = 0;
-  renderer.toneMappingExposure = lerp(0.84, 0.95, D) * LK.ex * (LOC.exposure || 1);
+  renderer.toneMappingExposure = lerp(1.22, 0.95, D) * LK.ex * (LOC.exposure || 1);
+  drSkyLook(el); drDeepLight(el, D);
   if (DR.skyU) { const a = sstep(0.35, 0.85, ENV.cloud); DR.skyU.uA.value = a; DR.skyU.uHor.value.setRGB(hz[0] * 1.15, hz[1] * 1.15, hz[2] * 1.15); DR.skyU.uZen.value.setRGB(...O.zen); }
 }
 // ---------- per-frame life ----------
@@ -107,7 +109,7 @@ function drUpdate(dt) {
   for (const sn of DR.snows || []) sn.update(dt, DR.gust, ENV.snow || 0); drGardenUpdate(dt);
   DR.draft.value = 0.2 + 0.8 * DR.gust;
   if (DR.auto && ENV.hour > 17.6) { ENV.rate = 0; DR.auto = false; }
-  drMirrorUpdate(false);
+  drDeepUpdate(dt);
 }
 // ---------- sound: the fire, the longcase clock, wind in the trees, the house beyond the doors ----------
 const DRS = {};
@@ -121,14 +123,15 @@ function drSoundInit(c, loop) {
   DRS.gramoP = sndPanner(DR.gramoAt[0], DR.gramoAt[1], DR.gramoAt[2], 2.5); DRS.gramoP.connect(SND.master);
   { const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 0.45; const g = c.createGain(); g.gain.value = 1.0; bp.connect(g); g.connect(DRS.gramoP); DRS.gramoIn = bp; }
   { const s = loop(SND.noise), hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2800; const g = c.createGain(); g.gain.value = 0; s.connect(hp); hp.connect(g); g.connect(DRS.gramoP); DRS.surface = g; }
+  drDeepSoundInit(c);
   DRS.next = { tick: 0, pop: c.currentTime + rnd(6, 14), house: c.currentTime + rnd(40, 90), half: null, hour: ENV.hour };
 }
-function drSoundUpdate(t) { if (!DRS.roar) return; const f = DR.fireFlick || 1, fla = DR.flare || 0;
+function drSoundUpdate(t) { if (!DRS.roar) return; drDeepSoundUpdate(t); const f = DR.fireFlick || 1, fla = DR.flare || 0;
   DRS.roar.g.gain.setTargetAtTime(0.2 * f + 0.12 * fla, t, 0.15); DRS.roar.lp.frequency.setTargetAtTime(240 + 150 * f + 300 * fla, t, 0.2); DRS.hiss.gain.setTargetAtTime(0.006 + 0.01 * fla, t, 0.3);
   const g = DR.gust || 0; DRS.wind.g.gain.setTargetAtTime((0.004 + 0.03 * g * g) * (0.6 + 0.4 * (ENV.snow || 0)), t, 0.6); DRS.wind.bp.frequency.setTargetAtTime(380 + 420 * g, t, 0.8);
   DRS.surface.gain.setTargetAtTime(DR.music ? 0.005 : 0, t, 0.2); if (DR.music && !DRS.mus) drMusicStart();
   SND.murmurBus.gain.setTargetAtTime(0, t, 0.1); SND.wind.g.gain.setTargetAtTime(0, t, 0.2); }
-function drSoundTick(t) { const N = DRS.next; if (!N || !DRS.roar) return;
+function drSoundTick(t) { const N = DRS.next; if (!N || !DRS.roar) return; drDeepSoundTick(t);
   if (N.tick < t) N.tick = Math.ceil(t); while (N.tick < t + 0.25) { drTick(N.tick, Math.round(N.tick) % 2); N.tick += 1; }
   const rate = 6 + 10 * (DR.flare || 0); let s = t; for (let k = 0; k < 6; k++) { s += -Math.log(1 - Math.random()) / rate; if (s > t + 0.1) break; drCrackle(s, Math.random() < 0.12 ? rnd(0.5, 1) : rnd(0.08, 0.4)); }
   if (t > N.pop) { drPop(t + 0.02); N.pop = t + rnd(9, 28); }
@@ -182,23 +185,23 @@ defineLoc({
     gamma: 0.75, lo: 0.34, hi: 1.8, ao: 0.42, aoR: 0.34, aoMin: 0.45, beamK: 1.8 }, autoAO: { str: 0.36, r: 0.2 },
   site: { x0: -6, z0: -5, x1: 6, z1: 5 }, nav: { x0: -4.5, z0: -3.5, res: 0.1, nx: 90, nz: 70 }, plan: { x0: -5, z0: -4, x1: 5, z1: 4 },
   // headset panel: Christmas on/off and the house's own weather (no rain here, snow instead)
-  xrOptionsLabel: 'Decorations', xrOptions: () => [{ id: 'classic', label: 'Classic', on: !DR.xmas }, { id: 'xmas', label: 'Christmas', on: !!DR.xmas }],
-  xrOption: (id) => { if ((id === 'xmas') !== !!DR.xmas) drSetXmas(id === 'xmas'); }, xrWeather: [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowing']],
-  spotIds: ['dr-chair', 'dr-fire', 'dr-window', 'dr-corner'], turnDown: { el0: -10.5, el1: -13, msg: 'Turn-down: the ceiling lights low, the lamps and the fire' }, surfaceY: () => 0, walkable: (x, z) => x > -4.28 && x < 4.3 && z > -3.28 && z < 3.28,
+  xrOptionsLabel: 'Decorations', xrOptions: () => [{ id: 'classic', label: 'Classic', on: !DR.xmas }, { id: 'xmas', label: 'Christmas', on: !!DR.xmas }, { id: 'carols', label: 'Carol singers', on: !!(DX.carol && DX.carol.on) }],
+  xrOption: (id) => { if (id === 'carols') drDeepAction('carols'); else if ((id === 'xmas') !== !!DR.xmas) drSetXmas(id === 'xmas'); }, xrWeather: [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowing']],
+  spotIds: ['dr-chair', 'dr-fire', 'dr-window', 'dr-corner', 'dr-piano'], turnDown: { el0: -10.5, el1: -13, msg: 'Turn-down: the ceiling lights low, the lamps and the fire' }, surfaceY: () => 0, walkable: (x, z) => x > -4.28 && x < 4.3 && z > -3.28 && z < 3.28,
   stages: [['Unpacking the photo textures', 6, () => drTexLoad()],
-    ['Mixing the paint', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); drCanvasTex(); drMats(); }],
+    ['Mixing the paint', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); physSkyInit(); drCanvasTex(); drMats(); drDeepMats(); }],
     ['Building the drawing room', 10, () => { drRoom(); drFireplace(); }],
     ['Bringing in the furniture', 10, () => { drFurniture(); drXmas(); }],
     ['Laying the snow', 6, () => { drGarden(); drParkBand(); }]],
   afterMerge: () => { SCENV.ok = true; SCENV.key = ''; drAfterMerge(); }, update: dt => drUpdate(dt), spots: () => drSpots(),
   seats: () => [{ id: 'main', label: 'The olive velvet armchair', spot: 'dr-chair' }, { id: 'second', label: 'The burgundy armchair', pose: () => drSeatPose(DR.chair2, [0.25, 0.72, -2.95]) }, { id: 'sofa', label: 'The sofa', pose: () => ({ p: [3.5, -1.3], y: 1.19, look: [-2, 1.05, -1.9], walk: [2.55, -0.15] }) }],
-  start: () => { camera.far = 3000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 0.5; WALK.z = 0.6; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; drUI();
+  start: () => { camera.far = 3000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 0.5; WALK.z = 0.6; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0; WALK.seat = null; TOUR.i = 0; drUI(); drOrder();
     if (!SCENV.QA) { sitAt(SPOTS[0]); ENV.sunset = null; ENV.hour = 15.5; ENV.rate = 0.0017; DR.auto = true; if (typeof uiTime === 'function') uiTime(); } },
   walkHint: 'Drag to look and tap the floor to walk. Tap a lamp or the chandelier to switch it, the fire to poke it, the gramophone for music and the doors to decorate for Christmas.',
   groupNames: { string: 'Chandelier', lanterns: 'Table lamps', barlamps: 'Desk lamp' }, sunsetLede: 'Settle by the fire and watch the snowy afternoon fade into a winter evening.', music: 'none', ambience: 'country', quiet: true,
   soundInit: (c, loop) => drSoundInit(c, loop), soundUpdate: t => drSoundUpdate(t), soundTick: t => drSoundTick(t), murmurPos: () => [8, 1.2, 1.6], clinkSpots: () => [[8, 1, 1.6]],
   action: act => drAction(act),
-  plights: [['drChand', 6.6, 0, 0.36, 0xffd29a], ['drLampT', 4.2, 1, 0.44, 0xffc080], ['drLampS', 4.2, 1, 0.4, 0xffc080], ['drLampD', 3.2, 3, 0.4, 0xffc888]],
+  plights: [['drChand', 7.6, 0, 0.5, 0xffcb8c, ['drChand', 'drSconA', 'drSconB']], ['drLampT', 5.0, 1, 0.55, 0xffb872], ['drLampS', 5.0, 1, 0.55, 0xffb872], ['drLampD', 4.4, 3, 0.55, 0xffc07c]],
   envPost: (el, sd, dt) => drEnvPost(el, sd, dt), qaKeys: [['by the fire', [0.5, -2.2]], ['window', [-3.85, -0.35]], ['desk', [-2.2, 1.85]], ['doors', [3.9, 1.6]]], qaWalk: [0.5, 0.6],
-  rainCover: () => [-4.5, -3.5, 4.5, 3.5, 3.8], planImage: () => drPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 0, sceneEnv: true, sceneEnvY: 1.3, shadowR: 7
+  rainCover: () => [-4.5, -3.5, 4.5, 3.5, 3.8], planImage: () => drPlanImage(), recenterYaw: 0, barAlways: false, lightsEl: 0, sceneEnv: true, sceneEnvRes: 512, sceneEnvX: -1.0, sceneEnvY: 1.55, sceneEnvZ: 0.3, shadowR: 7
 });

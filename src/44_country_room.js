@@ -17,7 +17,7 @@ function drTexLoad() {
   const R = phRough;
   return (async () => {
     if (typeof DR_TEXP !== 'undefined') await phLoad(DR_TEXP, {
-      damask: ['drDamaskT', { k: 0.8, rough: R(0.62, 0.2) }], parquet: ['drParqT', { k: 0.7, rough: (i, L, h) => clamp(0.3 - h * 0.1, 0.18, 0.5) }],
+      damask: ['drDamaskT', { k: 0.8, rough: R(0.62, 0.2) }], parquet: ['drParqT', { k: 0.3, rough: (i, L, h) => clamp(0.3 - h * 0.1, 0.18, 0.5) }],
       velvetO: ['drVelOT', { k: 0.9, fine: 2, gain: 1.2, con: 0.6, rough: () => 0.88 }], brocade: ['drBrocT', { k: 1.0, rough: R(0.6, 0.25) }],
       needle: ['drNeedT', { k: 1.6, rough: () => 0.92 }], tartan: ['drTartT', { k: 1.2, rough: () => 0.95 }], yew: ['drYewT', { k: 1.6, rough: () => 0.85 }],
       brick: ['drBrickT', { k: 1.4, rough: () => 0.9 }], charlog: ['drCharT', { k: 2.2, rough: () => 0.9 }],
@@ -29,7 +29,7 @@ function drTexLoad() {
       wrapR: ['drWrapRT', { k: 0.4, rough: () => 0.5 }], wrapH: ['drWrapHT', { k: 0.4, rough: () => 0.6 }]
     }, DRT);
     await phLoad(LIB_TEXP, {
-      mahog: ['drMahogT', { k: 0.6, fine: 2, rough: (i, L, h) => clamp(0.3 - h * 0.08, 0.2, 0.45) }], burl: ['drBurlT', { k: 0.5, fine: 2, rough: () => 0.28 }],
+      mahog: ['drMahogT', { draw: phFilter('saturate(0.6) hue-rotate(9deg) brightness(1.3)'), k: 0.35, fine: 2, rough: (i, L, h) => clamp(0.3 - h * 0.08, 0.2, 0.45) }], burl: ['drBurlT', { k: 0.5, fine: 2, rough: () => 0.28 }],
       velvet: ['drVelBT', { k: 0.9, fine: 2, gain: 1.12, con: 0.45, rough: () => 0.9 }], brass: ['drBrassT', { k: 0.6, fine: 2, rough: (i, L) => clamp(0.32 + (0.48 - L) * 0.6, 0.18, 0.55) }],
       leather: ['drLeathT', { k: 1.5, rough: R(0.5, 0.2) }], snow: ['drSnowT', { k: 1.2, rough: () => 0.9 }], bark: ['drBarkT', { k: 2.0, rough: () => 0.95 }]
     }, DRT2);
@@ -59,7 +59,7 @@ function drCanvasTex() {
     g.fillStyle = 'rgba(120,90,50,0.08)'; for (let k = 0; k < 400; k++) g.fillRect(rnd(W), rnd(H), 2, 2);
     return canvasTex(cv); };
   TEX.drDial = dial(256, 256, false); TEX.drDialL = dial(256, 352, true);
-  { const [cv, g] = drCv(256, 256); for (const [x, y, w, h, c] of [[8, 8, 118, 160, '#f6efdc'], [132, 14, 116, 154, '#f2ead6'], [10, 180, 236, 68, '#e8dcc0']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+  { const [cv, g] = drCv(256, 256); g.fillStyle = '#eee4cc'; g.fillRect(0, 0, 256, 256); for (const [x, y, w, h, c] of [[8, 8, 118, 160, '#f6efdc'], [132, 14, 116, 154, '#f2ead6'], [10, 180, 236, 68, '#e8dcc0']]) { g.fillStyle = c; g.fillRect(x, y, w, h); }
     g.strokeStyle = 'rgba(30,30,60,0.75)'; g.lineWidth = 1.1; for (const [x0, y0, w, n] of [[16, 28, 100, 12], [140, 32, 98, 11]]) for (let l = 0; l < n; l++) { g.beginPath(); let x = x0 + (l ? 0 : 20); g.moveTo(x, y0 + l * 11); while (x < x0 + w - rnd(0, l === n - 1 ? 50 : 6)) { x += rnd(3, 7); g.lineTo(x, y0 + l * 11 + rnd(-2.2, 2.2)); } g.stroke(); }
     g.font = 'italic 15px Georgia, serif'; g.fillStyle = 'rgba(30,30,60,0.8)'; g.fillText('Lady Harcourt', 60, 214); g.fillText('Bramley Hall', 70, 232); g.fillStyle = '#8a1a14'; g.beginPath(); g.arc(214, 214, 12, 0, TAU); g.fill(); g.fillStyle = '#b8a070'; g.fillRect(196, 186, 30, 20);
     TEX.drLetters = canvasTex(cv); }
@@ -97,7 +97,7 @@ function drMats() {
   drTM('drMarble', 'drMarbT', { tile: 1.0 }, { noWet: true, key: 'drmb' }, 0xe8e6e2);
   drTM('drMarbleG', 'drMarbT', { tile: 0.8, color: 0xb6b0a6, roughness: 1 }, { noWet: true, key: 'drsg' }, 0xb8b2a8);
   drTM('drFp', 'drFpT', { tile: 1 }, { noWet: true, key: 'drfp' }, 0xe8e6e2);
-  drTM('drBrick', 'drBrickT', { tile: 0.9 }, { noWet: true, key: 'drbk', fragPars: 'uniform float uFireI;\n', extraUniforms: { uFireI: DR.fireI }, afterEmissive: '{ vec3 d = vWPos - vec3(' + DR.fx.toFixed(2) + ', 0.35, -3.72); totalEmissiveRadiance += vec3(1.0, 0.32, 0.07) * uFireI * 0.32 * exp(-dot(d, d) * 5.0); }' }, 0x4a2a20);
+  drTM('drBrick', 'drBrickT', { tile: 0.42, color: 0xb8a498 }, { noWet: true, key: 'drbk', fragPars: 'uniform float uFireI;\n', extraUniforms: { uFireI: DR.fireI }, afterEmissive: '{ vec3 d = vWPos - vec3(' + DR.fx.toFixed(2) + ', 0.35, -3.72); totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.40, 0.12) * uFireI * 4.0 * exp(-dot(d, d) * 5.0); }' }, 0x4a2a20);
   drTM('drChar', 'drCharT', { tile: 0.32 }, { noWet: true, key: 'drch', fragPars: DR_FIREP, extraUniforms: { uFireI: DR.fireI }, afterEmissive: DR_GLOW(3.2) }, 0x2a2420);
   drTM('drEmb', 'drEmbT', { tile: 0.42 }, { noWet: true, key: 'drem', fragPars: DR_FIREP, extraUniforms: { uFireI: DR.fireI }, afterEmissive: DR_GLOW(4.5) }, 0x3a2018);
   drTM('drEmb2', 'drEmbT', { tile: 0.5, color: 0x5a5450 }, { noWet: true, key: 'dre2', fragPars: DR_FIREP, extraUniforms: { uFireI: DR.fireI }, afterEmissive: DR_GLOW(0.15) }, 0x3a3430);
