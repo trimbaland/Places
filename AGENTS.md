@@ -8,8 +8,8 @@ Madrid rooftop by Grok). It is permanent: add to "Mistakes that keep coming back
 ## Start here (every agent, every place)
 You do not have the context Claude has from earlier chats, so work from the repo, not from guesses.
 1. **Read `CLAUDE.md`'s headings, then these sections in full:** "What Ollie wants in every place", "Headset budget rules",
-   "Build and layout" (the module list and the New place recipe), "Gotchas that cost time before", "Testing". It is a
-   224 KB file: don't read it all and don't copy it; `grep -n '^## ' CLAUDE.md` lists the sections. Never read
+   "Build and layout" (the New place recipe; the module list is in `docs/notes/module-map.md`), "Gotchas that cost time before", "Testing". Notes on
+   single places and systems are in `docs/notes/` (listed at the top of `CLAUDE.md`): open only the ones you need. Never read
    `*_tex_data.js` or `*_photo_data.js` (megabytes of base64).
 2. **Open the place nearest to yours as your template, not a blank file.** Interiors/terraces: the Eiffel suite
    (`src/86-90`), the Midtown Penthouse (`src/110-115`, a terrace over a city: the closest match for a rooftop), the Grand
@@ -124,7 +124,7 @@ of Grok's Madrid lines survive, mostly in the lighting/grade/sound module and te
 - **Handover:** end `<ID>_HANDOVER.md` with a "Claude polish list": the views still weak and what reference would fix each.
   Do not claim a view is finished that you haven't compared against a reference.
 - **Landmarks:** a keyed photo elevation on one card (sky transparent, a normal map baked from its luminance, a window mask
-  for night) beats any tiled texture and costs one draw; see `tools/tex/md_extra.py` and the Madrid notes in `CLAUDE.md`.
+  for night) beats any tiled texture and costs one draw; see `tools/tex/md_extra.py` and `docs/notes/madrid-rooftop.md`.
   Trees: crossed cut-out cards from a photo, never spheres or icospheres.
 
 ## Done means all of these, with evidence (no exceptions)

@@ -1,0 +1,7 @@
+## Audiobook (v35)
+- Ollie listens to ElevenReader audiobooks while in a place. A page can't show another site inside VR, and the artifact frame refuses iframes of other sites anyway (ElevenReader also has no API for a user's library), so the book plays in **its own Quest Browser tab in the same window**; the browser keeps that tab's audio going while Places is in VR. Places uses only Web Audio (no media elements), which doesn't take audio focus, so it never pauses the book: keep it that way.
+- `DUCK_LV`, `sndDuck(k)`, `sndLevel()` (11): Full / Softer / Quiet / Faint (100/50/25/10 %) scale the master gain; remembered as `places-duck`. Anything that sets `SND.master` for "on" must use `sndLevel()`, not 0.9.
+- UI: More sheet → Audiobook (an `<a target=_blank>` to `BOOK_URL`; `window.open` fails in the artifact frame) and level chips (`uiDuck`); the headset VR card has an Open ElevenReader link (`#vrBook`, shown with `body.xrok`) and a step; the panel has an Audiobook tab (levels, how to pause from the Quest menu, Exit VR). `tools/booktest.py PREFIX` checks all of it.
+- Not verified on the device yet: that the book keeps playing once the WebXR session starts, and that the Quest menu's media controls drive it.
+- The sound engine now copes with a place that has no `murmurPos` (no crowd) or `clinkSpots` (no clinks). Lisbon had neither, so its sound threw in `sndInit` and was silent from v1 to v34.
+
