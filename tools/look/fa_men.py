@@ -1,4 +1,4 @@
-# Farme Beach in motion: python3 tools/look/fa_men.py PREFIX '{"name": {"spot": "fa-chair", "hour": 17.83, "t": 6, "pre": "js"}}'   t = seconds of the beach's life to run (the films really decoded) before the picture
+# Farme Beach in motion: python3 tools/look/fa_men.py PREFIX '{"name": {"spot": "fa-chair", "hour": 17.83, "t": 6, "pre": "js", "do": "js"}}'   pre runs before, do after; t = seconds of the beach's life to run (the films really decoded) before the picture
 # SEQ=n FPS=f: n more frames after it, f a second, as /tmp/PREFIX<name>_0001.jpg ... (for a preview film)
 import base64, os, sys, json
 from playwright.sync_api import sync_playwright
@@ -12,6 +12,7 @@ with sync_playwright() as p:
     pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript')); pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa#farme'); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=600000, polling=500); print('boot', pg.evaluate('window.__qaError || "ok"'), flush=True)
     for name, v in views.items():
         pg.evaluate('([v, s]) => { QUALITY.level = "high"; applyQuality(); __qa.view(v); if (s) (0, eval)(s); }', [v, v.get('pre', '')]); print(name, pg.evaluate(STEP, [v.get('t', 2), True]), flush=True)
+        if v.get('do'): pg.evaluate('s => { (0, eval)(s); }', v['do'])
         def shot(f, n): u = pg.evaluate(SHOT, n); open(f, 'wb').write(base64.b64decode(u.split(',')[1]))
         shot(f'/tmp/{pre}{name}.jpg', 3)
         for i in range(SEQ): pg.evaluate(STEP, [1 / FPS, False]); shot(f'/tmp/{pre}{name}_{i + 1:04d}.jpg', 1)

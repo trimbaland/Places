@@ -3,15 +3,16 @@
 // A film is cut into parts (seg), each starting on a keyframe: idle, idle2, calm (loops), notice, come and away (one stride, loops), stop, leave (turns round).
 // They are flat and filmed from the front, so they come nearly straight at the chair and go nearly straight away from it.
 // f: the film. now: there when you sit down. first: seconds until he may turn up. stay: seconds he stays. sea: he walks up out of the water instead of along the sand (for the clips that are wet).
+// A man without a 'come' film stays once he is there (nobody could take his place); give him one and he takes turns.
 // Ollie's Bangkok men stand in, dressed for the last evening of Carnival, until his own beach clips come: then list those films here first.
 const FA_CAST = [
   { n: 'rafa', f: 'bk-rafa', at: 'B', now: 1 }, { n: 'bruno', f: 'bk-bruno', at: 'D', now: 1 }, { n: 'kai', f: 'bk-kai', at: 'E', now: 1 }, { n: 'tiger', f: 'bk-tiger', at: 'F', now: 1 },
-  { n: 'rory', f: 'bk-rory', at: 'A', first: 5 }, { n: 'jett', f: 'bk-jett', at: 'A', first: 60 }];
+  { n: 'rory', f: 'bk-rory', at: 'A', first: 5 }, { n: 'dante', f: 'bk-dante', at: 'A', first: 30 }, { n: 'jett', f: 'bk-jett', at: 'C', now: 1 }];
 // where a man can stand: spread by angle from your chair so nobody hides behind anybody, and clear of the camp, the writing in the sand and the cloth at the water's edge
 const FA_AT = { A: [-1.55, -6.1], B: [1.35, -7.3], C: [-0.4, -11.2], D: [3.1, -6.3], E: [6.35, -8.0], F: [-4.5, -6.9] };
 const FAM = { men: [], gaze: null, gazeT: 0, tick: 0, time: 0, next: 14, due: 1, fill: { value: new THREE.Vector4(4.6, 2.0, -8.6, 0) } };
 // how many are out at once: the beach empties after the applause, and at the turn-down there is nobody but the two on the blanket
-function faMenOut() { const h = ENV.hour; return (ENV.tdn || 0) > 0.5 || h > 20.6 || h < 8.5 ? 0 : h < 10.5 ? 3 : h > 19.7 ? 3 : 5; }
+function faMenOut() { const h = ENV.hour; return (ENV.tdn || 0) > 0.5 || h > 20.6 || h < 8.5 ? 0 : h < 10.5 ? 3 : h > 19.7 ? 3 : 6; }
 const FAM_VS = `attribute vec2 aUv; attribute float aP; uniform vec3 uSunDir; uniform float uTime; uniform float uGy[14]; varying vec2 vUv; varying vec2 vA; varying vec2 vL; varying vec3 vF; varying vec3 vRt; varying vec3 vW; varying float vP;
 void main(){ vec3 c = modelMatrix[3].xyz; vec2 d = cameraPosition.xz - c.xz; float l = max(length(d), 1e-3); vF = vec3(d.x / l, 0.0, d.y / l); vRt = vec3(vF.z, 0.0, -vF.x); vUv = uv; vA = aUv; vL = position.xy; vP = aP; vec3 p;
   if (aP < 0.5) p = c + vRt * position.x + vec3(0.0, position.y, 0.0);
@@ -106,7 +107,7 @@ function faMenUpdate(dt) { const K = FAM; if (!K.men.length) return; const e = c
     if (M.st === 'off') { kT = 0; M.k = 0; M.t -= dt; }
     else if (M.st === 'come') { const v1 = v.come / M.D.fps; if (f.seg === 'come') M.s = Math.max(M.slow * 0.6, M.s - f.adv * v1); else if (f.seg === 'stop') { if (!M.halt) M.halt = Math.max(M.s, 1e-3); const n = S.stop[1] - S.stop[0], u = clamp(f.i / (n * 0.7), 0, 1); M.s = M.halt * (1 - u) * (1 - u); }
       const p = faOnPath(M.P, M.s); faStepAside(M, p, cx, cz, dt); M.x = p[0] + M.oz; M.z = p[1]; if (f.waits() && !f.next && (M.halt || !S.stop)) { M.st = 'here'; M.t = M.c.stay || rnd(50, 100); } }
-    else if (M.st === 'here') { if (!f.seg && f.ok && !f.next) f.play(f.rest); const over = out.length > max && out[out.length - 1] === M; if (f.ok) { M.t -= dt; if (over) M.t = Math.min(M.t, 3); if (M.t < 0) { if (S.leave) { if (!M.going) { f.want = 'leave'; M.going = true; } if (f.seg === 'leave' || f.seg === 'away') { M.st = 'leave'; M.going = false; M.P = faPath(FA_AT[M.spot]); M.s = 0; } } else if (over && !seen) { M.st = 'off'; M.spot = null; M.t = 60; f.sleep(); kT = 0; } } } }
+    else if (M.st === 'here') { if (!f.seg && f.ok && !f.next) f.play(f.rest); const over = out.length > max && out[out.length - 1] === M; if (f.ok) { M.t -= dt; if (over) M.t = Math.min(M.t, 3); if (M.t < 0) { if (S.leave && (S.come || over)) { if (!M.going) { f.want = 'leave'; M.going = true; } if (f.seg === 'leave' || f.seg === 'away') { M.st = 'leave'; M.going = false; M.P = faPath(FA_AT[M.spot]); M.s = 0; } } else if (over && !seen) { M.st = 'off'; M.spot = null; M.t = 60; f.sleep(); kT = 0; } } } }
     else if (M.st === 'leave') { const go = M.D.go || 40, u = f.seg === 'away' ? 1 : clamp((f.i - go) / 14, 0, 1); M.s += v.away / M.D.fps * f.adv * u; const p = faOnPath(M.P, M.s); faStepAside(M, p, cx, cz, dt); M.x = p[0] + M.oz; M.z = p[1]; if (M.spot && M.s > 2) M.spot = null; if (M.s > 34) kT = 0; if (M.s > 36.5) { M.st = 'off'; M.t = rnd(25, 60); f.sleep(); } }
     // his weight in the sand when he passes close
     if (FAS.c && l < 9 && (f.seg === 'come' || f.seg === 'away') && f.adv > 0) { const h = Math.floor(f.i / (S[f.seg][1] - S[f.seg][0]) * 2); if (h !== M.foot) { M.foot = h; faNoise(FAS.c.currentTime + 0.02, [M.x, 0.05, M.z], 0.05, 'bandpass', 900, 0.7, 0.03, 0.13, FAS.beach, 2); } }
@@ -119,4 +120,4 @@ function faMenUpdate(dt) { const K = FAM; if (!K.men.length) return; const e = c
     if (M.o.visible && l < 13 && dot > bA) { bA = dot; best = M; } }
   // you look at him for a moment: he notices. And now and then one of them looks over first
   if (best !== K.gaze) { K.gaze = best; K.gazeT = 0; } else if (best) { K.gazeT += dt; if (K.gazeT > 1.1 && faNotice(best)) K.gazeT = -6; }
-  K.next -= dt; if (K.next < 0) { K.next = rnd(16, 32); const L = K.men.filter(M => M.st === 'here' && M.D && M.D.seg.notice && M.cool <= 0); if (L.length) faNotice(L[Math.floor(Math.random() * L.length)]); } }
+  K.next -= dt; if (K.next < 0) { K.next = rnd(16, 32); const L = K.men.filter(M => M.st === 'here' && M.D && M.D.seg.notice && M.cool <= -22); if (L.length) faNotice(L[Math.floor(Math.random() * L.length)]); } }
