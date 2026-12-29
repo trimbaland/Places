@@ -10,4 +10,12 @@
 - Window: moulded glazing bars (`drBarG`) in `drSash` off-white gloss paint. Frost (`drFrostG`) is on the lower sash only, because on the upper panes it read as white trees against the sky. The glass reflects more as the garden darkens. Lamplight pools (`DR.spill`) stop short of the drift. Night outdoor ambient was lifted slightly in v36 so the garden reads in the headset.
 - Shader compile for the house on SwiftShader went from 16 s to about 39 s with the garden materials (swaptest); unmeasured on the Quest, whose browser caches programs.
 - v67: `drFlowers` is a 3-D bouquet (white roses, peonies, hydrangea; red roses at Christmas). Turn-down from -10.5. A fox, a tawny owl after dark, evensong bells from the village.
-
+- **v120 deep pass (29 Dec 2026, Ollie: "do a deep pass to improve the country house"; module 340, state `DX`)**. Not seen by him on the Quest yet, and nobody has listened to it.
+  - New: a grand piano with a stool to sit on (spot `dr-piano`; tap it and it plays "Snow on the Terrace", an original waltz, keys moving), a club fender, a sleeping dog (`drDog`: tap it), a bookcase of single books (`drBookRow`), pleated curtains under scalloped pelmets (`drCurtains`), nine-tongue fire (`drFlames`), a proper gramophone horn, four more pictures, a baize desk.
+  - Carol singers stand at the window under a lantern (`drCarol*`, `DX_CAR` in seconds; his `platform` picture sheet): by themselves at Christmas about 16.1 to 16.9 h, or from the Time sheet / the panel's Decorations row. `DX.qaCarol = 1` pins them for renders. The choir's notes are queued and sung under a second ahead (`DX.chq`).
+  - The clear sky needs `physSkyInit()` (without it `uArt*` does nothing); its colours are `DX_SKY`.
+  - `drLite` (one roughness number, fewer bump maps, no site map) and `drOrder` (near things drawn first, garden last) paid for the new furniture. `drSunBlock` is three boxes outside the blind walls that only the shadow map sees: without them a low sun drew a bright strip down the corners.
+  - The mirror is `roomMirror` now (no extra passes); the room capture stands at (-1.0, 1.55, 0.3), in the open.
+  - Budget: PASS, worst 0.94 at the tree, 0.74 at your chair (it was 1.03, a fail); the piano seat is at 345k triangles, near the 350k cap. 6 lights.
+  - Sound levels (`python3 tools/snd/drsnd.py`): room -33 dBFS, piano -28, carols -31.
+  - Checked: test.py checks (the piano seat sits inside its own stool, intended), zfight, xrsession (no late compiles), swaptest with Paraty and back, bake (88 surfaces), classic and Christmas, phone portrait. Not done: a real Quest, a headset Performance test.
