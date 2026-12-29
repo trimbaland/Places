@@ -15,3 +15,5 @@
 - Hooks in the builders: `PALMS.artT` (07), `VN.artRow` (94), `LS.artB` (58), `FA.artB` (187), `PC.artB` (55), pine photos in 51, the window glass in 20, `nyFacPics()` (113: replaces five of the seven façade slices, eight bays by six to eight storeys, so a tower repeats a quarter as often).
 - Not used: goreme (packed, no place), the ship's materials (Aurora's own are better, and teak, brass and moquette blur at the wrap), and of `soils` teak-like blur also in gravel and meadow.
 - Cards standing on a far crest against the light go nearly black: give them `c` about 1.5 to 1.9 (Santorini's village, Capri's rocks).
+- **Never hash an interpolated varying directly** in these shaders (`sin(dot(...))` of a per-front seed): tiny interpolation errors flip the result per pixel and the lit windows came out speckled. Round it first (`floor(v + 0.5)`).
+- `artFlats` has two ways to light windows: `wins` (measured rectangles, `ART_WINS`; Lisbon, the cleanest) or a mask from the blurred picture's darkness (`dark`, `top` keeps it off the roof; Exeter and the rest).
