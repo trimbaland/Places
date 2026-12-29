@@ -186,7 +186,7 @@ function nyCity() {
   // with its own bounds, so each eye draws only the cells in its view. One mesh per façade across the whole horizon (v77) sent
   // every one of the ~1M triangles to the GPU for each eye, behind the viewer too (the headset's logs: 16 fps on 14 Dec 2026).
   // The instances, their matrices and colours are exactly as before (the window shader's seeds come from the positions).
-  // v116: one mesh a cell for every façade kind, three faces a box (330)
+  // v118: one mesh a cell for every façade kind, three faces a box (330)
   nycCity(list);
   // water towers: a cedar tank with a conical roof on a steel stand (one merged geometry, coloured by vertex)
   // v84: none past 3 km (a few pixels at most) and no floor or round legs: about 40 % fewer triangles (headset budget)

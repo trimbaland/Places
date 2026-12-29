@@ -15,7 +15,7 @@ const nyLin = h => { const c = new THREE.Color(h); c.convertSRGBToLinear(); retu
 for (const L of NY_LOOK) for (const k of ['A', 'B', 'C', 'D']) if (typeof L[k] === 'string') L[k] = nyLin(L[k]);
 function nyLookAt(el) { const K = NY_LOOK; let i = 0; while (i < K.length - 2 && el < K[i + 1].el) i++; const a = K[i], b = K[i + 1], t = clamp((a.el - el) / (a.el - b.el), 0, 1), f = t * t * (3 - 2 * t);
   const mix = (x, y) => Array.isArray(x) ? x.map((v, j) => v + (y[j] - v) * f) : x + (y - x) * f, o = {}; for (const k in a) o[k] = mix(a[k], b[k]); return o; }
-// the engine's artSky (03), step for step: v116, so the far city and the rivers fade into exactly the colour the sky has at the horizon
+// the engine's artSky (03), step for step: v118, so the far city and the rivers fade into exactly the colour the sky has at the horizon
 function nyArtSkyJS(v, pc0, L, sd, ex0) { const pc = pc0.map(c => c * 1.15), vy = Math.max(v[1], 0), hl = Math.hypot(v[0], v[2]) || 1, sl = Math.hypot(sd.x, sd.z) || 1, tw = clamp(((v[0] * sd.x + v[2] * sd.z) / (hl * sl)) * 0.5 + 0.5, 0, 1), lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
   const h4 = Math.pow(tw, 4), m6 = Math.pow(tw, 6) * 0.3, s1 = sstep(0, L.Bw, vy), s2 = sstep(0.06, L.Zr, vy), tg = [0, 1, 2].map(c => { const hz = L.B[c] + (L.A[c] - L.B[c]) * h4, md = L.C[c] + (L.A[c] - L.C[c]) * m6, t = hz + (md - hz) * s1; return t + (L.D[c] - t) * s2; });
   let k = lum(pc) / Math.max(lum(tg), 1e-4) * (1 + 0.1 * Math.exp(-vy * 9) * tw * tw * tw) * (1 - L.Up * sstep(0.03, 0.3, vy) * tw * tw); const ang = Math.acos(clamp(v[0] * sd.x + v[1] * sd.y + v[2] * sd.z, -1, 1)); k *= 1 - L.Ti * (1 - Math.exp(-ang * ang / 0.022)) * Math.exp(-vy * 3) * tw * tw;
@@ -47,7 +47,7 @@ function nyEnvPost(el, sd, dt) {
   const hA = nyArtSkyJS([-hx * ch, sh, -hz * ch], physSkyJS([-hx * ch, sh, -hz * ch], s, turb), LK, sd, U.uArtEx.value), hT = nyArtSkyJS([hx * ch, sh, hz * ch], physSkyJS([hx * ch, sh, hz * ch], s, turb), LK, sd, U.uArtEx.value);
   for (let c = 0; c < 3; c++) { hA[c] += [0.021, 0.021, 0.031][c] * night; hT[c] += [0.034, 0.026, 0.029][c] * night; }   // the glow of its own lights
   U.uHazeCol.value.setRGB(hA[0], hA[1], hA[2]); U.uHazeSun.value.setRGB(hT[0], hT[1], hT[2]); U.uHazeSunAmt.value = 1;
-  U.uHazeDen.value = lerp(0.00017, 0.00024, wnH) * (1 + ENV.dark * 1.5); U.uHazeY0.value = NY.GY; U.uHazeK.value = 1 / lerp(700, 420, wnH); U.uHazeInt.value = 1;
+  NY.uHz.value = lerp(0.00012, 0.0006, sstep(0, -8, el)); U.uHazeDen.value = 0.00004; U.uHazeY0.value = NY.GY; U.uHazeK.value = 1 / lerp(700, 420, wnH); U.uHazeInt.value = 1;
   // few stars over a city, no Milky Way; the cloud's bases lit by the streets
   U.uMwK.value = 0; U.uCloudGlow.value.set(0.034, 0.026, 0.02).multiplyScalar(night);
   if (NY.dome) { const D = NY.dome.material.uniforms; D.uK.value = night; D.uMid.value.setRGB(...LK.C); D.uZen.value.setRGB(...LK.D); }
@@ -64,7 +64,7 @@ function nyEnvPost(el, sd, dt) {
   const L = U.uLightOn.value, M = MATS, fl = 0.85 + 0.15 * Math.sin(ENV.time * 11.3) * Math.sin(ENV.time * 6.1 + 1.0), td = ENV.tdn || 0, dark = clamp(1 - sstep(-3, 7, el), 0, 1);
   if (M.nyLED) M.nyLED.emissiveIntensity = 0.06 + 0.55 * L.x; if (M.nyLEDb) M.nyLEDb.emissiveIntensity = 0.1 + 0.22 * L.y; if (M.nyBulb) M.nyBulb.emissiveIntensity = 0.15 + 2.2 * Math.max(L.x, L.y * 0.8, L.w * 0.8); if (M.nyShade) M.nyShade.emissiveIntensity = 0.04 + 0.24 * Math.max(L.y, L.w);
   const cand = Math.max(sstep(0.05, 0.3, L.y), td, dark * 0.6); if (M.nyFlame) M.nyFlame.emissiveIntensity = 3.0 * fl * cand; if (M.nyWax) M.nyWax.emissiveIntensity = 0.06 + 0.3 * cand; if (M.nyLantG) M.nyLantG.emissiveIntensity = 0.4 * Math.max(cand, L.z) * fl;
-  if (M.nyGlassF) M.nyGlassF.emissiveIntensity = 0.05 + 0.8 * L.x; if (M.nyBarGlow) M.nyBarGlow.emissiveIntensity = 0.05 + 0.26 * Math.max(L.x, L.y); if (M.nyEmber) M.nyEmber.emissiveIntensity = lerp(0.9, 0.5, dark) * fl; if (M.nyBead) M.nyBead.emissiveIntensity = 0.03 + 0.05 * fl; if (M.nyDownL) M.nyDownL.emissiveIntensity = 2.2 * L.z;
+  if (M.nyGlassF) M.nyGlassF.emissiveIntensity = 0.05 + 0.8 * L.x; if (M.nyBarGlow) M.nyBarGlow.emissiveIntensity = 0.04 + 0.15 * Math.max(L.x, L.y); if (M.nyEmber) M.nyEmber.emissiveIntensity = lerp(0.9, 0.5, dark) * fl; if (M.nyBead) M.nyBead.emissiveIntensity = 0.03 + 0.05 * fl; if (M.nyDownL) M.nyDownL.emissiveIntensity = 2.2 * L.z;
   if (M.nyTv) M.nyTv.emissiveIntensity = NY.tvOn ? 0.9 : 0.16;   // never a black box: the welcome screen glows faintly on standby
   if (M.nyVoile) M.nyVoile.emissiveIntensity = 0.16 * sstep(-4, 6, el);
   if (NY.dayL) { const k = sstep(-5, 8, el) * (1 - 0.45 * NY.lowSun); NY.dayL.intensity = 0.85 * k; }
@@ -79,7 +79,7 @@ function nyEnvPost(el, sd, dt) {
   nycTick(el, sd, dt, snap);
 }
 // ---------- after loading: the day fills, the fires, the hit boxes ----------
-// v116: one mesh for a whole fire (27 flames were 27 draw calls); each flame turns to the eye about its own foot, in the vertex shader
+// v118: one mesh for a whole fire (27 flames were 27 draw calls); each flame turns to the eye about its own foot, in the vertex shader
 function nyGasFlames(list, light) { const F = { U: { value: 1 } }, P = [], A = [], Q = [], I = [], bb = new THREE.Box3();
   list.forEach(([x, y, z, w, h, sd], i) => { for (const [u, v] of [[0, 0], [1, 0], [1, 1], [0, 1]]) { P.push((u - 0.5) * w, v * h, 0); A.push(x, y, z, sd); Q.push(u, v); } I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3); bb.expandByPoint(new THREE.Vector3(x, y, z)); });
   { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('aF', new THREE.Float32BufferAttribute(A, 4)); g.setAttribute('uv', new THREE.Float32BufferAttribute(Q, 2)); g.setIndex(I); g.boundingSphere = bb.expandByScalar(0.6).getBoundingSphere(new THREE.Sphere());
@@ -119,7 +119,7 @@ function nyNewYear() {
       const P = [[1, 0.1, 0.08], [0.15, 0.3, 1], [1, 0.62, 0.2], [0.6, 0.2, 1], [0.1, 0.9, 0.5], [1, 0.9, 0.8]], b = t < 0 ? 5 : Math.floor(t / 0.8) % 6, k = t < 0 ? 0.5 + 0.5 * (1 - ((t + 20) % 1)) : 0.75 + 0.5 * (1 - ((t / 0.8) % 1)); NY.esbU.c1.value.setRGB(...P[b]); NY.esbU.c2.value.setRGB(...P[(b + (t > 113 ? 2 : 0)) % 6]); NY.esbU.k.value *= 1.15 * k; },
     bells: t => { const [x, z] = nyG(150, 1255); kitBell(NYS.c, NYS.out([x, NY.GY + 80, z], 90), t, 233, 12, 2.4, 0.9); }, horns: t => { for (const d of [0, 1.7, 3.8, 7]) nyFerryHorn(t + d); for (let k = 0; k < 22; k++) nyHonk(t + Math.random() * 14); },
     songT: 8, song: t => { const [x, z] = nyG(615, 860); nyeAuld(NYS.out([x * 0.3, -20, z * 0.3], 60), t, 0.11); } }); }
-// v116: the suite is merged one mesh per material, so each mesh's triangles are put in order of room (foyer, living, bedroom, west and south
+// v118: the suite is merged one mesh per material, so each mesh's triangles are put in order of room (foyer, living, bedroom, west and south
 // terrace, bathroom, and the foyer once more after it) and only the stretch that can be seen from where you are is drawn. Same calls, no pops:
 // the tests are the real sightlines through the doors. If something is missing from a new viewpoint, look here first.
 const NY_ZN = 7;

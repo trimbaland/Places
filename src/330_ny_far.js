@@ -1,4 +1,4 @@
-// ===================== 330 THE MIDTOWN PENTHOUSE: THE CITY'S OWN SHADERS (v116). Everything below the terrace used three's standard material (lamps,
+// ===================== 330 THE MIDTOWN PENTHOUSE: THE CITY'S OWN SHADERS (v118). Everything below the terrace used three's standard material (lamps,
 // shadow map, site maps, reflections, none of which reach the street), and it still looked flat: no building shaded another. Now the city has small
 // shaders of its own: one program and one draw call per cell for all the façades (a texture array holds the seven façades and the roofs), three faces a
 // box instead of five, and real shadows: the city's heights are kept as a picture, and a chain of passes works out how high the shade of everything
@@ -36,6 +36,7 @@ const NYC_OUT = `
   c = linearToOutputTexel(vec4(c, 1.0)).rgb; gl_FragColor = vec4(c + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0, 1.0);`;
 function nycMat(name, o) { const U = NY.cityU, u = { uGY: { value: NY.GY } };
   for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN', 'uHazeY0', 'uHazeK', 'uHazeCol', 'uHazeSun', 'uHazeDen', 'uHazeMul', 'uSunDir', 'uTime', 'uSoft', 'uSunCol', 'uLite']) if (SHU[k]) u[k] = SHU[k];
+  u.uHazeDen = NY.uHz;   // the city's own haze; the engine's is kept thin so that rooms and terrace skip its maths
   Object.assign(u, U, o.uniforms || {});
   const m = new THREE.ShaderMaterial({ name, uniforms: u, defines: o.defines || {}, vertexShader: o.vs, fragmentShader: o.fs, side: o.side || THREE.FrontSide }); m.extensions.derivatives = true;
   m.userData = { tile: 1, cast: false, receive: false }; MATS[name] = m; return m; }

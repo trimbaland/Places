@@ -11,7 +11,7 @@
 // Rooms: the living room x -10..0, z 0..7 (glass to the south and west round a curved corner); the bedroom x -7.3..0, z 7.2..12.6 (glass to
 // the west, open to the living room); the foyer x -10..-7.5, z 7.2..12.6; the bathroom x -16..-10.2, z 0..9 (glass to the south).
 // The terrace (y -0.15) wraps the south (z -5.5..0, x -9.6..5.5) and the west (x 0..5.5, z 0..12.6).
-const NY = { BEAR: 209, H: 3.5, TY: -0.15, GY: -280, WY: -293, RC: 1.6, X0: 290.5, Y0: 1059.9,
+const NY = { uHz: { value: 0.0002 }, BEAR: 209, H: 3.5, TY: -0.15, GY: -280, WY: -293, RC: 1.6, X0: 290.5, Y0: 1059.9,
   L: { x0: -10, x1: 0, z0: 0, z1: 7 }, B: { x0: -7.3, x1: 0, z0: 7.2, z1: 12.6 }, F: { x0: -10, x1: -7.5, z0: 7.2, z1: 12.6 },
   BA: { x0: -16, x1: -10.2, z0: 0, z1: 9.0, H: 3.2 }, WC: { x0: -13.7, x1: -11.6, z0: 7.3, z1: 9.0 },
   TER: { x0: -9.6, x1: 5.5, z0: -5.5, z1: 12.6 },
@@ -124,6 +124,17 @@ function nyMats() {
   // the blossom's cut-out, for the sprays among the 3-D flowers (alpha-to-coverage)
   if (NYI.blossom) { const t = kitImgTex(NYI.blossom, false), m = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.7, metalness: 0, envMapIntensity: 0.1, side: THREE.DoubleSide });
     m.name = 'nyBlossomC'; m.dithering = true; m.userData.tile = 1; m.userData.cast = true; patchStd(m, { noWet: true, key: 'nyblos', a2c: true }); MATS.nyBlossomC = m; }
+  nyLite();
+}
+// headset budget (v118), after Kyoto's: roughness is one number per material, the smooth materials lose their fine bumps, and the engine's site map
+// (rain cover, contact shade) is left out: the baked light already knows the shade. The floors, the rugs, the sofa and the velvet keep their relief
+function nyLite() {
+  const stub = 'vec2 sUV=vec2(0.0); float inSite=0.0; vec4 siteS=vec4(1.0,0.0,0.0,1.0); float hab=9.0; float aoK=0.0; float covK=0.0;';
+  for (const n in MATS) { const m = MATS[n]; if (!/^ny/.test(n) || !m || !m.isMeshStandardMaterial) continue;
+    if (m.roughnessMap) { const v = m.roughnessMap.userData && m.roughnessMap.userData.mean; m.roughness = Math.min(1, m.roughness * (v === undefined ? 0.8 : v)); m.roughnessMap = null; }
+    if (m.normalMap && /^ny(Silk|Bed|Linen|Drape|Voile|Wal|WalH|Port|PortS|Emp|Mos|Chan|Leath|Brass|BrzA|BrzH)$/.test(n)) m.normalMap = null;
+    if (/^ny(LimeF|BlossomC)$/.test(n)) continue;
+    const o = m.onBeforeCompile, ck = m.customProgramCacheKey.bind(m); m.onBeforeCompile = sh => { o(sh); sh.fragmentShader = sh.fragmentShader.replace(PATCH_SITE, () => stub); }; m.customProgramCacheKey = () => ck() + 'ns'; }
 }
 // ---------- helpers (world coordinates; after the Paris suite's) ----------
 function nyBox(x0, x1, y0, y1, z0, z1, mat, B) { (B || SB).add(boxG(Math.max(x1 - x0, 1e-3), Math.max(y1 - y0, 1e-3), Math.max(z1 - z0, 1e-3)), mat, mtx((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); }
@@ -172,6 +183,7 @@ function nyShell() {
   // the outer walls (tower core to the north and east), partitions
   nyWallRun('z', 12.6, 12.6 + T, -10, 0.0, [{ a: NY.entry[0], b: NY.entry[1], y0: 0, y1: 2.6 }], H, M.nyPaint);
   nyWallRun('x', Ba.x0 - T, Ba.x0, 0, 12.8, [], H); nyWallRun('z', 12.6, 12.8, Ba.x0, -10, [], H);
+  nyBox(-16, 0, H + 0.1, H + 0.36, 0.05, 12.8, M.nyPaint);   // inside the roof slab (which casts nothing): keeps the sun and moon off the top of the walls
   nyBox(-10.1, -7.3, -0.05, H + 0.1, 12.83, 12.86, M.nySlab);   // the hotel's corridor behind the foyer: no city light through the door's joints
   // bathroom | living room (with the bar on the living side) and bathroom | foyer (the bathroom's door)
   nyWallRun('x', -10.2, -10.0, 0, 12.6, [{ a: NY.bathDoor[0], b: NY.bathDoor[1], y0: 0, y1: 2.6 }], H);

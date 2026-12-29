@@ -186,7 +186,7 @@ function nyBath() {
   { const L = 1.8, W = 0.86, H = 0.6, sh = new THREE.Shape(); sh.absellipse(0, 0, L / 2, W / 2, 0, TAU, false, 0); const hole = new THREE.Path(); hole.absellipse(0, 0, L / 2 - 0.07, W / 2 - 0.07, 0, TAU, true, 0); sh.holes.push(hole);
     const g = new THREE.ExtrudeGeometry(sh, { depth: H, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 40 }); g.rotateX(-PI / 2); B.add(g, M.nyPorc, mtx(tx, 0, tz));
     const inner = new THREE.Shape(); inner.absellipse(0, 0, L / 2 - 0.07, W / 2 - 0.07, 0, TAU, false, 0); const gi = new THREE.ShapeGeometry(inner, 40); gi.rotateX(-PI / 2); B.add(gi, M.nyPorc, mtx(tx, 0.12, tz));
-    { const wg = new THREE.Shape(); wg.absellipse(0, 0, L / 2 - 0.072, W / 2 - 0.072, 0, TAU, false, 0); const g2 = new THREE.ShapeGeometry(wg, 40); g2.rotateX(-PI / 2); B.add(g2, M.nyBathW, mtx(tx, 0.46, tz));   // v116: the bath is drawn, with rose petals on it
+    { const wg = new THREE.Shape(); wg.absellipse(0, 0, L / 2 - 0.072, W / 2 - 0.072, 0, TAU, false, 0); const g2 = new THREE.ShapeGeometry(wg, 40); g2.rotateX(-PI / 2); B.add(g2, M.nyBathW, mtx(tx, 0.46, tz));   // v118: the bath is drawn, with rose petals on it
       const Rp = nyRng(52); for (let k = 0; k < 26; k++) { const a = Rp() * TAU, r = Math.sqrt(Rp()) * 0.92, px = tx + Math.cos(a) * r * (L / 2 - 0.12), pz = tz + Math.sin(a) * r * (W / 2 - 0.12), pg = new THREE.SphereGeometry(0.026 + Rp() * 0.012, 7, 3, 0, TAU, 0, 1.1); pg.scale(1, 0.35, 0.72); kitFlMats(); B.add(kitColG(pg, mtx(px, 0.457, pz, (Rp() - 0.5) * 0.3, Rp() * TAU, 0), [0.42, 0.05, 0.11], [0.72, 0.2, 0.28], 0.15), M.kitFlowerV, null); } }
     NY.tubWater = [tx, 0.46, tz, L / 2 - 0.08, W / 2 - 0.08]; { const a0 = tx - L / 2 - 0.05, a1 = tx + 0.1, b0 = tx + 0.62, b1 = tx + L / 2 + 0.05; colRect((a0 + a1) / 2, tz, (a1 - a0) / 2, W / 2 + 0.05); colRect((b0 + b1) / 2, tz, (b1 - b0) / 2, W / 2 + 0.05); }
     const fx = tx - L / 2 - 0.22; B.add(cylG(0.02, 0.02, 1.0, 12), M.nyBrassP, mtx(fx, 0.5, tz)); B.add(nyTubeG([[fx, 0.98, tz], [fx + 0.05, 1.08, tz], [fx + 0.2, 1.06, tz], [fx + 0.26, 0.95, tz]], 0.016, 16, 8), M.nyBrassP, mtx(0, 0, 0));
@@ -272,8 +272,8 @@ function nyTerrace() {
   { const [fx, fz] = NY.fireB; B.add(latheG([[0, 0], [0.46, 0], [0.46, 0.32], [0.5, 0.34], [0, 0.34]], 40), M.nyStone, mtx(fx, ty, fz));
     B.add(latheG([[0, 0.34], [0.3, 0.34], [0.52, 0.42], [0.58, 0.5], [0.6, 0.52], [0.56, 0.52], [0.5, 0.46], [0, 0.44]], 40), M.nyBrzO, mtx(fx, ty, fz)); B.add(cylG(0.46, 0.46, 0.02, 32), M.nyEmber, mtx(fx, ty + 0.44, fz));
     { const Rb = nyRng(71), bead = (x, y, z, r) => B.add(new THREE.OctahedronGeometry(r * 1.1, 0), M.nyBead, mtx(x, y, z, Rb() * 3, Rb() * 3, 0));   // fire glass: a bed of dark beads with the glow between them
-      for (let k = 0; k < 210; k++) { const a = k * 2.39996, r = 0.455 * Math.sqrt((k + 0.5) / 210); bead(fx + Math.cos(a) * r + (Rb() - 0.5) * 0.012, ty + 0.462 + Rb() * 0.016 + 0.02 * (1 - r / 0.46), fz + Math.sin(a) * r + (Rb() - 0.5) * 0.012, 0.017 + Rb() * 0.009); }
-      const [fa, , ] = [NY.fireAt]; if (fa) for (let k = 0; k < 230; k++) bead(fa[0] + (Rb() - 0.5) * 0.2, fa[1] - 0.002 + Rb() * 0.012, lerp(NY.fireZ[0] + 0.03, NY.fireZ[1] - 0.03, Rb()), 0.014 + Rb() * 0.009); }
+      for (let k = 0; k < 210; k++) { const a = k * 2.39996, r = 0.455 * Math.sqrt((k + 0.5) / 210); bead(fx + Math.cos(a) * r + (Rb() - 0.5) * 0.012, ty + 0.462 + Rb() * 0.016 + 0.02 * (1 - r / 0.46), fz + Math.sin(a) * r + (Rb() - 0.5) * 0.012, 0.012 + Rb() * 0.008); }
+      const [fa, , ] = [NY.fireAt]; if (fa) for (let k = 0; k < 230; k++) bead(fa[0] + (Rb() - 0.5) * 0.2, fa[1] - 0.002 + Rb() * 0.012, lerp(NY.fireZ[0] + 0.03, NY.fireZ[1] - 0.03, Rb()), 0.011 + Rb() * 0.007); }
     NY.bowlAt = [fx, ty + 0.46, fz]; colCirc(fx, fz, 0.62, 'fire'); aoBlob(fx, fz, 0.7, 0.7, 0.3);
     for (const s of [-1, 1]) nyTubChair(B, fx + s * 0.95, fz + 1.15, PI + s * 0.62, { uph: M.nyTaupeO, y: ty, back: 0.7 }); }
   // the dining table under the canopy by the fireplace wall: travertine-topped on bronze, six chairs in chenille, hurricanes
@@ -314,7 +314,7 @@ function nyBathNiche() { const M = MATS, B = SB, x = NY.BA.x1, z0 = 3.45, z1 = 5
   kitOrchid(B, x - 0.1, y0, (z0 + z1) / 2, 0.6, -PI / 2);
   B.add(latheG([[0, 0], [0.05, 0], [0.11, 0.04], [0.14, 0.09], [0.135, 0.095], [0.1, 0.05], [0, 0.03]], 24), M.nyBrassP, mtx(x - 0.1, 1.18, z0 + 0.45));
   nyCandle(B, x - 0.1, 1.78, z1 - 0.4, 0.1, 0.035); kitVase(B, x - 0.1, 1.78, z0 + 0.5, 0.9, 'silver');
-  PL.nyBarL = [-9.45, 1.95, 2.2]; PL.nyPicL = [-6.25, 2.62, 6.5]; PL.nyFoyL = [-8.75, 2.45, 10.4]; PL.nyPianoL = [NY.piano[0] + 0.1, 2.3, NY.piano[1] - 0.3];   // v116: the corners that went black after dark have a lamp in the baked light
+  PL.nyBarL = [-9.45, 1.95, 2.2]; PL.nyPicL = [-6.25, 2.62, 6.5]; PL.nyFoyL = [-8.75, 2.45, 10.4]; PL.nyPianoL = [NY.piano[0] + 0.1, 2.3, NY.piano[1] - 0.3];   // v118: the corners that went black after dark have a lamp in the baked light
   PL.nyNicheL = [x - 0.6, 1.6, (z0 + z1) / 2]; }
 function nyFurnish() { NY.fl = []; nyLiving(); nyBedroom(); nyFoyer(); nyBath(); nyBathNiche(); nyTerrace(); nyTurnDown();
   { const [bx, by, bz] = NY.bowlAt || [0, 0, 0], ty = NY.TY; PL.nyTerL = [bx, by + 0.45, bz]; PL.nyTerF = [NY.fireAt[0] + 0.55, NY.fireAt[1] + 0.35, NY.fireAt[2]]; NY.lant.forEach((p, i) => { PL['nyTerN' + i] = [p[0], p[1] + 0.3, p[2]]; }); }
