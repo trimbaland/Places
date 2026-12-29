@@ -175,7 +175,7 @@ function warmUp() {
   try { sceneEnvCompile(); } catch (e) { console.warn('warm capture compile', e); }
   const texs = new Set(); scene.traverse(o => { for (const m of (o.material ? [].concat(o.material) : [])) { for (const k in m) { const v = m[k]; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); }
     if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); } } });
-  for (const t of texs) { if (t.isDataTexture2DArray) continue; try { renderer.initTexture(t); } catch (e) { } }   // initTexture binds everything as a plain 2-D texture: an array texture (New York) uploads in the draw below
+  for (const t of texs) { if (t.isDataTexture2DArray || t.isDataTexture3D) continue; try { renderer.initTexture(t); } catch (e) { } }   // initTexture binds everything as a plain 2-D texture: an array texture (New York) uploads in the draw below
   const fc = [], hidden = []; scene.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false; } if (!o.visible && o !== scene && !(XR.rig && o === XR.rig) && !o.isLight) { hidden.push(o); o.visible = true; } });
   const rt = new THREE.WebGLRenderTarget(16, 16, { stencilBuffer: true }), prev = renderer.getRenderTarget(), sa = renderer.shadowMap.autoUpdate;
   try { renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(scene, camera); } catch (e) { console.warn('warm render', e); }

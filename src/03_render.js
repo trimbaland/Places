@@ -21,6 +21,11 @@
 (function () { const k = 'lights_fragment_begin', s = THREE.ShaderChunk[k], i0 = s.indexOf('NUM_POINT_LIGHTS > 0'), a = 'RE_Direct( directLight, geometry, material, reflectedLight );', i = s.indexOf(a, i0);
   if (i0 < 0 || i < 0) { console.warn('point light skip: chunk not found'); return; }
   THREE.ShaderChunk[k] = s.slice(0, i) + 'if ( directLight.visible ) ' + a + s.slice(i + a.length); })();
+// v125: the same for the sun: a surface that faces away from it doesn't read the shadow map, and one that is in shadow (or a sun that has set) doesn't work out a highlight
+// that would be multiplied by nothing. Same image.
+(function () { const k = 'lights_fragment_begin', s = THREE.ShaderChunk[k], i0 = s.indexOf('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );'), a = 'RE_Direct( directLight, geometry, material, reflectedLight );', i = s.indexOf(a, i0), e = s.indexOf(';', i0) + 1;
+  if (i0 < 0 || i < 0) { console.warn('sun skip: chunk not found'); return; }
+  THREE.ShaderChunk[k] = s.slice(0, e) + ' directLight.visible = dot( geometry.normal, directLight.direction ) > 0.0;' + s.slice(e, i) + 'if ( directLight.visible && directLight.color.r + directLight.color.g + directLight.color.b > 0.0 ) ' + a + s.slice(i + a.length); })();
 let renderer, scene, camera, sunLight, hemi, skyMesh, skyMat, skyScene, pmrem, envRT = null, GL2 = false;
 const MATS = {};
 const QUALITY = { level: IS_MOBILE ? 'standard' : 'high' };
@@ -539,7 +544,7 @@ function patchStd(mat, opt) {
       fs = 'uniform float uRMean;\n' + fs.replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness;\n#ifdef USE_ROUGHNESSMAP\nif (uLite < 0.5) { vec4 texelRoughness = texture2D( roughnessMap, vUv ); roughnessFactor *= texelRoughness.g; } else roughnessFactor *= uRMean;\n#endif'); }
     sh.fragmentShader = fs;
   };
-  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '') + (typeof LOC !== 'undefined' && LOC && LOC.rooms ? 'R' : '') + (rmBoxOn(mat) ? 'B' : '') + (pom ? 'P' : '') + (window.__pk || '');
+  mat.customProgramCacheKey = () => 'bp' + (opt.key || '') + (opt.wind || '') + (opt.noWet ? 'n' : '') + (opt.a2c ? 'a' : '') + (typeof LOC !== 'undefined' && LOC && LOC.rooms ? 'R' : '') + (rmBoxOn(mat) ? 'B' : '') + (pom ? 'P' : '') + (window.__pk || '') + (LEAN.on && mat.envMap ? 'e' : '');
   return mat;
 }
 function patchDepthWind(mat, kind) {
@@ -651,7 +656,7 @@ function initRenderer() {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance', alpha: false, stencil: true, preserveDrawingBuffer: false });   // stencil: true so the depth buffer is 24-bit, not 16 (v34)
   // in a headset session three swaps every camera for the headset's; passes into render targets (sky, reflections, light probes) must keep their own
   { const rr = renderer.render.bind(renderer); renderer.render = (sc, cam) => { if (renderer.xr.isPresenting && renderer.getRenderTarget() !== null) { const xe = renderer.xr.enabled; renderer.xr.enabled = false; try { rr(sc, cam); } finally { renderer.xr.enabled = xe; } } else rr(sc, cam); }; }
-  GL2 = renderer.capabilities.isWebGL2;
+  GL2 = renderer.capabilities.isWebGL2; leanInstall();   // the headset's own shaders (18_lean.js)
   MAXANISO = renderer.capabilities.getMaxAnisotropy();
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -697,7 +702,7 @@ function pmremKeep(kind, run) {
   P._allocateTargets = function (t) { if (!C.out) { C.out = alloc.call(this, t); C.ping = this._pingPongRenderTarget; C.ping.dispose = () => { }; } this._pingPongRenderTarget = C.ping; return C.out; };
   try { return run(); } finally { P._allocateTargets = alloc; }
 }
-function envSet(rt) { scene.environment = rt.texture; envRT = rt; }   // PMR owns the targets: never disposed between refreshes
+function envSet(rt) { scene.environment = rt.texture; envRT = rt; leanEnvStep(rt); }   // PMR owns the targets: never disposed between refreshes
 // The room capture (indoor places): six faces of a cube seen from LOC.sceneEnvY, then the PMREM filter. Always the same
 // path, so the shader variants it needs (linear output, no tone mapping) compile while the place loads. v41 and before
 // captured at load with pmrem.fromScene (other variants) and in the headset with this cube, so the first capture in VR
@@ -900,8 +905,8 @@ function uniCachePatch() {
   const P = renderer && renderer.info && renderer.info.programs; if (!P || P.length === UNIC.n || window.__noUniCache) return; UNIC.n = P.length;
   for (const p of P) uniCacheProg(p);
 }
-// v83: the headset's sky cache (see skyBg): 768 a face, half-float, one face every other frame in the headset (a full refresh
-// in 12 frames), all six on entering and at load (which compiles its shader). Only used in XR (SHU.uSkyB), so the phone's
+// v83: the headset's sky cache (see skyBg): 768 a face, half-float, a quarter of a face every other frame in the headset (a full refresh
+// in 48 frames; v125), all six on entering and at load (which compiles its shader). Only used in XR (SHU.uSkyB), so the phone's
 // sky is unchanged. The cost map measured the sky at 6-13 ms of the Quest's frame where much of it shows.
 const SKYB = { rt: null, cams: [], f: 0, ok: false, n: 0 };
 function skyBigInit() {
@@ -921,7 +926,14 @@ function skyBigStep(all) {
   const full = all === true || all === 'qa' || SKYB.n === 0; SKYB.n++;
   if (!full && (SKYB.n & 1)) { SHU.uSkyB.value = SKYB.ok ? 1 : 0; return; }
   const prevT = renderer.getRenderTarget(), xe = renderer.xr.enabled, tm = renderer.toneMapping; renderer.xr.enabled = false; renderer.toneMapping = THREE.NoToneMapping;
-  try { for (let k = 0; k < (full ? 6 : 1); k++) { const f = SKYB.f; SKYB.f = (f + 1) % 6; SKYB.cc.updateMatrixWorld(); renderer.setRenderTarget(SKYB.rt, f); renderer.render(SKYB.scene, SKYB.cams[f]); } SKYB.ok = true; }
+  // v125: a whole face at once was half a million pixels of cloud on every other frame, an uneven beat under everything else. Now a quarter of a face (scissored), so each step is a
+  // quarter of the work and the sky is renewed every two thirds of a second; a jump in the light (a time preset, clouds rolling in) takes whole faces for one round
+  const sd = SHU.uSunDir.value, L = SKYB.last || (SKYB.last = { x: 9, y: 9, z: 9, c: 9, d: 9, f: 0 });
+  if (Math.abs(sd.x - L.x) + Math.abs(sd.y - L.y) + Math.abs(sd.z - L.z) > 0.012 || Math.abs(SHU.uCloud.value - L.c) + Math.abs(SHU.uCloudDark.value - L.d) > 0.05) { if (!full) SKYB.hurry = 6; L.x = sd.x; L.y = sd.y; L.z = sd.z; L.c = SHU.uCloud.value; L.d = SHU.uCloudDark.value; }
+  const whole = full || SKYB.hurry > 0; if (SKYB.hurry > 0) SKYB.hurry--;
+  try { for (let k = 0; k < (full ? 6 : 1); k++) { const f = SKYB.f, q = SKYB.q || 0, R = SKYB.rt; SKYB.cc.updateMatrixWorld();
+      if (whole) { SKYB.f = (f + 1) % 6; SKYB.q = 0; R.scissorTest = false; } else { R.scissorTest = true; R.scissor.set((q & 1) * 384, (q >> 1) * 384, 384, 384); SKYB.q = (q + 1) % 4; if (q === 3) SKYB.f = (f + 1) % 6; }
+      renderer.setRenderTarget(R, f); renderer.render(SKYB.scene, SKYB.cams[f]); } SKYB.ok = true; }
   catch (e) { console.warn('sky cache step', e); SKYB.ok = false; }
   finally { renderer.setRenderTarget(prevT); renderer.xr.enabled = xe; renderer.toneMapping = tm; }
   SHU.tSkyB.value = SKYB.rt.texture; SHU.uSkyB.value = use && SKYB.ok ? 1 : 0;
