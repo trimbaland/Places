@@ -7,7 +7,7 @@
 const RO = { W: 3.4, D: 6.15, H: 3.0, WT: 0.52, FE: 8.2, BEAR: 65,
   win: { x0: 1.525, x1: 2.675, sill: 0.74, head: 2.62 },
   bath: { x1: 1.9, z0: 3.95, zi: 4.07, z1: 6.15, H: 2.4, d0: 4.5, d1: 5.25 }, entry: [2.25, 3.1],
-  bed: { x0: 1.42, x1: 3.34, z0: 0.86, z1: 2.36 }, sheer: 1, sheers: [], tvOn: false, ready: false };
+  bed: { x0: 1.42, x1: 3.34, z0: 0.86, z1: 2.36 }, sheer: 1, sheers: [], tvOn: true, ready: false };
 const ROT = { ok: false, n: 0 };
 // ---------- textures: Ollie's sheet (plus the library's linen and Lisbon's charcoal tile) ----------
 function roTexLoad() {

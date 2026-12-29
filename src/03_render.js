@@ -34,7 +34,7 @@ const SHU = {
   uHazeDen: { value: 0.0011 }, uHazeY0: { value: 0 }, uHazeK: { value: 0.01 }, uHazeInt: { value: 0 }, uHazeSunAmt: { value: 0 }, uSunDir: { value: new THREE.Vector3(0, 1, 0) }, uWind: { value: new THREE.Vector2(0.45, 0.89) }, uWindStr: { value: 1 },
   uPhys: { value: 0 }, tPhysSky: { value: null }, uSunCol: { value: new THREE.Color(1, 1, 1) }, uDayF: { value: 1 }, uSetF: { value: 0 }, uNightF: { value: 0 }, uCloud: { value: 0.15 }, uCloudGlow: { value: new THREE.Vector3(0, 0, 0) }, uCloudDark: { value: 0 },
   uMoonDir: { value: new THREE.Vector3(0, 0.5, -1).normalize() }, uCel: { value: new THREE.Matrix3() }, uStarTex: { value: null }, uStarK: { value: 1.8 }, uMoonSz: { value: 1 }, uGalPole: { value: new THREE.Vector3(0.5, 0.25, 0.83).normalize() }, uMwK: { value: 0.35 }, uFlash: { value: 0 }, uCloudOff: { value: new THREE.Vector2() }, uRain: { value: 0 }, uAmbCol: { value: new THREE.Color() }, uBounce: { value: new THREE.Color() }, uCloudSun: { value: new THREE.Color() }, uCloudStreak: { value: 0.5 }, tCloudN: { value: null }, uCirrus: { value: 1 }, uPlanet: { value: new THREE.Vector3(0, 0.3, -1).normalize() },
-  uGrOn: { value: 0 }, uGrLift: { value: new THREE.Vector3() }, uGrGain: { value: new THREE.Vector3(1, 1, 1) }, uGrGam: { value: new THREE.Vector3(1, 1, 1) }, uGrSat: { value: 1 }, uGrCon: { value: 1 },
+  uGrOn: { value: 0 }, uGrLift: { value: new THREE.Vector3() }, uGrGain: { value: new THREE.Vector3(1, 1, 1) }, uGrGam: { value: new THREE.Vector3(1, 1, 1) }, uGrSat: { value: 1 }, uGrCon: { value: 1 }, uGrTame: { value: 0 }, uGrSoft: { value: 0.34 }, uDuskK: { value: 0 }, uDuskH: { value: new THREE.Color(0.016, 0.026, 0.055) }, uDuskZ: { value: new THREE.Color(0.0045, 0.0095, 0.034) },
   uArtK: { value: 0 }, uArtA: { value: new THREE.Color() }, uArtB: { value: new THREE.Color() }, uArtC: { value: new THREE.Color() }, uArtD: { value: new THREE.Color() }, uArtLb: { value: 0 }, uArtGc: { value: 0 }, uArtEx: { value: 1 }, uArtBw: { value: 0.09 }, uArtZr: { value: 0.55 }, uArtUp: { value: 0 }, uSunR: { value: 0.0058 }, uSunGl: { value: 0 }, uArtTi: { value: 0 }, uArtKn: { value: 0.35 },
   // rooms (18_rooms_light, v50): boxes, windows, the reference vector form factor per room, daylight and AO parameters
   uRmA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uRmB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uRmFL: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uRmFH: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) },
@@ -302,9 +302,14 @@ vec3 skySun(vec3 c, vec3 v, float pfw, int mode){
   if(mode!=1) c+=vec3(1.0,0.96,0.88)*exp(-(1.0-dot(v,uPlanet))*3.0e5)*2.5*smoothstep(-0.03,-0.11,uSunDir.y)*step(0.0,v.y);
   return c;
 }
+// v120: a real night is deep blue, not black. The art skies only recolour the physical sky's light, which is nil once the sun is well down, so uDuskK (per place,
+// 18_finish.js) adds a gradient of its own behind the stars and clouds: lighter at the horizon, and in everything that reflects the sky. 0 = no change
+uniform float uDuskK; uniform vec3 uDuskH; uniform vec3 uDuskZ;
+vec3 skyDusk(vec3 v){ float h=max(v.y,0.0); return (mix(uDuskH,uDuskZ,smoothstep(0.0,0.5,h))+uDuskH*exp(-h*9.0)*0.7)*uDuskK*(v.y<0.0?mix(1.0,0.4,clamp(-v.y*5.0,0.0,1.0)):1.0); }
 vec3 skyFull(vec3 v, bool hq){
   vec3 c=skyBase(v);
   if(v.y<0.0) c=mix(c,skyBase(vec3(v.x,0.0,v.z))*0.55,clamp(-v.y*5.0,0.0,1.0));
+  c+=skyDusk(v);
   vec3 skyC=c;
 #ifdef SKY_D
   vec3 dvx=dFdx(v), dvy=dFdy(v);
@@ -324,6 +329,7 @@ vec3 skyFull(vec3 v, bool hq){
 vec4 skyBg(vec3 v){
   vec3 c=skyBase(v);
   if(v.y<0.0) c=mix(c,skyBase(vec3(v.x,0.0,v.z))*0.55,clamp(-v.y*5.0,0.0,1.0));
+  c+=skyDusk(v);
   vec3 skyC=c; c=skySun(c,v,0.0015,1); c=skyCirrus(v,c,true);
   vec4 cl=skyClouds(v,true,skyC); return vec4(mix(c,cl.rgb,cl.a),cl.a);
 }
@@ -556,21 +562,27 @@ function texMat(name, t, extra, popt) { const T = TEX[t]; if (!T) return null; r
 function installGrade() {
   if (!SHU.uGradeN) SHU.uGradeN = { value: 0 };
   const src = THREE.ShaderChunk.tonemapping_pars_fragment; if (src.indexOf('gradeP') >= 0) return;
-  const GR = `uniform float uGradeN; uniform float uGrOn; uniform vec3 uGrLift; uniform vec3 uGrGain; uniform vec3 uGrGam; uniform float uGrSat; uniform float uGrCon;
+  const GR = `uniform float uGradeN; uniform float uGrOn; uniform vec3 uGrLift; uniform vec3 uGrGain; uniform vec3 uGrGam; uniform float uGrSat; uniform float uGrCon; uniform float uGrTame; uniform float uGrSoft;
 // softer highlights (v93): light above 0.42 rolls off before ACES, and the graded picture meets white on a shoulder instead of a hard clip, so sunlit marble, linen and snow keep their texture. Two divisions a pixel. window.__tone = 1 gives the old curve
-vec3 toneIn( vec3 c ) { float e = toneMappingExposure / 0.6; c = max( c * e, 0.0 ); vec3 d = max( c - 0.42, 0.0 ); return ( min( c, 0.42 ) + d / ( 1.0 + 0.34 * d ) ) / e; }
+vec3 toneIn( vec3 c ) { float e = toneMappingExposure / 0.6; c = max( c * e, 0.0 ); vec3 d = max( c - 0.42, 0.0 ); return ( min( c, 0.42 ) + d / ( 1.0 + max( uGrSoft, 0.34 ) * d ) ) / e; }
 vec3 toneOut( vec3 g ) { vec3 d = max( g - 0.86, 0.0 ); return min( g, 0.86 ) + d / ( 1.0 + 5.0 * d ); }
+// v120: photographs of gilt, cedar, mahogany and plaster come out of the tiles far more orange than the real thing. uGrTame (per place, 18_finish.js) turns strong warm
+// mid-tones down and nudges orange towards gold; reds keep their hue, bright skies and flames are left alone. 0 = no change
+vec3 tameP( vec3 g ) { float mx = max( g.r, max( g.g, g.b ) ), mn = min( g.r, min( g.g, g.b ) ), l = dot( g, vec3( 0.2126, 0.7152, 0.0722 ) );
+  float w = uGrTame * smoothstep( 0.0, 0.12, g.r - max( g.g, g.b ) ) * smoothstep( 0.42, 0.92, ( mx - mn ) / max( mx, 0.001 ) ) * ( 1.0 - smoothstep( 0.52, 0.72, l ) );
+  vec3 r = mix( g, vec3( l ), 0.42 * w ); r.g += w * 0.16 * max( g.g - g.b, 0.0 ); return r; }
 vec3 gradeP( vec3 c ) {
   c = max( c, 0.0 );
   if ( uGrOn > 0.5 ) { vec3 g = pow( c, vec3( 0.4545 ) ); g = g * uGrGain + uGrLift * ( 1.0 - g ); g = pow( max( g, 0.0 ), uGrGam ); g = ( g - 0.42 ) * uGrCon + 0.42;
     float gl = dot( g, vec3( 0.2126, 0.7152, 0.0722 ) ); float sa = length( g - vec3( gl ) ); g = mix( vec3( gl ), g, mix( uGrSat, 1.0 + ( uGrSat - 1.0 ) * 0.4, smoothstep( 0.12, 0.4, sa ) ) );
-    if ( uGrOn > 1.5 ) g = toneOut( g );
+    if ( uGrTame > 0.0 ) g = tameP( g ); if ( uGrOn > 1.5 ) g = toneOut( g );
     return clamp( pow( max( g, 0.0 ), vec3( 2.2 ) ), 0.0, 1.0 ); }
   float l = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
   vec3 dayM = mix( vec3( 0.95, 0.99, 1.05 ), vec3( 1.05, 1.0, 0.92 ), smoothstep( 0.05, 0.6, l ) );
   vec3 nightM = mix( vec3( 0.7, 0.86, 1.28 ), vec3( 1.16, 0.97, 0.76 ), smoothstep( 0.03, 0.32, l ) );
   c *= mix( dayM, nightM, uGradeN );
   float l2 = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ); c = mix( vec3( l2 ), c, mix( 1.12, 1.2, uGradeN ) );
+  if ( uGrTame > 0.0 ) c = pow( tameP( pow( max( c, 0.0 ), vec3( 0.4545 ) ) ), vec3( 2.2 ) );
   c = c * 0.98 + 0.006; if ( uGrOn < - 1.5 ) c = pow( toneOut( pow( max( c, 0.0 ), vec3( 0.4545 ) ) ), vec3( 2.2 ) );
   return clamp( c, 0.0, 1.0 ); }
 `, r2 = src.replace('vec3 ACESFilmicToneMapping( vec3 color ) {', GR + 'vec3 ACESFilmicToneMapping0( vec3 color ) {');

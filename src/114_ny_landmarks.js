@@ -272,7 +272,7 @@ function nySteam() { const S = NY.steamAt || []; if (!S.length) return; const pe
 // haze's own colour at the horizon (so the far city melts into it with no line), charcoal-violet above, dark navy overhead. Tone-mapped and graded
 // like the haze, drawn only above the horizon ----------
 function nyNightDome() { const U = { uK: { value: 0 }, uHz: SHU.uHazeCol, uHzS: SHU.uHazeSun, uSunDir: SHU.uSunDir, uMid: { value: new THREE.Color() }, uZen: { value: new THREE.Color() } };
-  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN']) if (SHU[k]) U[k] = SHU[k];
+  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGrTame', 'uGrSoft', 'uGradeN']) if (SHU[k]) U[k] = SHU[k];
   const m = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform float uK; uniform vec3 uHz; uniform vec3 uHzS; uniform vec3 uSunDir; uniform vec3 uMid; uniform vec3 uZen; varying vec3 vD;

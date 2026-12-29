@@ -46,7 +46,7 @@ function seaReflAll(R) {
   for (const o of R.inc) o.traverse(c => { if (!c.visible && !c.isLight) { c.visible = true; shown.push(c); } });
   try { for (let i = 0; i < 6; i++) seaReflFace(R, i, R.rt); } finally { shown.forEach(c => c.visible = false); }
   if (shown.length) for (let i = 0; i < 6; i++) seaReflFace(R, i, R.rt);   // and again as it really looks
-  R.u.uLandO.value.copy(R.cam.position); R.at.copy(R.at2); R.u.uLandX.value = 0; R.job = -1; R.fadeT = 0;
+  R.elA = ENV.el || 0; R.u.uLandO.value.copy(R.cam.position); R.at.copy(R.at2); R.u.uLandX.value = 0; R.job = -1; R.fadeT = 0;
   R.key = seaReflKey(); R.t = performance.now(); R.u.uLandK.value = seaReflOn() ? 1 : 0;
 }
 function seaReflOn(v) {
@@ -58,11 +58,13 @@ function seaReflKey() { return [Math.round((ENV.el || 0) / 0.4), Math.round((ENV
 function seaReflStep(R) {
   if (!R) return; const on = seaReflOn(); R.u.uLandK.value = on ? 1 : 0; if (!on) { R.job = -1; return; }
   const now = performance.now(), U = R.u;
-  if (R.job >= 0) { if (XR.on && (R.n++ & 1)) return; seaReflFace(R, R.job, R.rt2); if (R.job < 5) { R.job++; return; } R.job = -1; U.uLandO2.value.copy(R.cam.position); R.at.copy(R.at2); R.fadeT = now; return; }
+  // v120: the hour was moved by hand: a picture taken in daylight glows white on a night sea. No land until the new one is in, then at once
+  const stale = Math.abs((ENV.el || 0) - (R.elA === undefined ? ENV.el || 0 : R.elA)) > 6; if (stale) { U.uLandK.value = 0; if (R.fadeT) R.fadeT = 1; }
+  if (R.job >= 0) { if (XR.on && (R.n++ & 1)) return; seaReflFace(R, R.job, R.rt2); if (R.job < 5) { R.job++; return; } R.job = -1; if (Math.abs((R.elJ || 0) - (ENV.el || 0)) < 6) R.elA = R.elJ; U.uLandO2.value.copy(R.cam.position); R.at.copy(R.at2); R.fadeT = stale ? 1 : now; return; }
   if (R.fadeT) { const x = (now - R.fadeT) / 1000 / R.fade; if (x < 1) { U.uLandX.value = Math.max(1e-3, x * x * (3 - 2 * x)); return; }
     const t = R.rt; R.rt = R.rt2; R.rt2 = t; U.tLand.value = R.rt.texture; U.tLand2.value = R.rt2.texture; U.uLandO.value.copy(U.uLandO2.value); U.uLandX.value = 0; R.fadeT = 0; }
   const k = seaReflKey(); camera.getWorldPosition(_srE);
-  if ((k !== R.key || _srE.distanceTo(R.at) > R.step) && now - R.t > (XR.on ? R.gap * 1000 : 700)) { R.key = k; R.t = now; R.job = 0; R.n = 0; }
+  if ((k !== R.key || _srE.distanceTo(R.at) > R.step) && now - R.t > (XR.on && !stale ? R.gap * 1000 : 700)) { R.key = k; R.t = now; R.job = 0; R.n = 0; R.elJ = ENV.el || 0; }
 }
 // GLSL: P the water point, V the view direction, R the rippled reflection. The land over the sky, uLandK fades it (0 = sky only);
 // the cube's alpha is the land's coverage (its colour is premultiplied by it in the blurred mips).

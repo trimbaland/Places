@@ -30,7 +30,7 @@ function vnTexLoad() {
       plaster: ['vnPlasT', { k: 0.14, rough: F(0.34) }], limestone: ['vnStoneT', { k: 0.4, rough: F(0.78), draw: phFilter('saturate(0.35) brightness(1.12)') }], lime: ['vnAshT', { k: 0.9, rough: F(0.8), draw: phFilter('saturate(0.4) brightness(1.1)') }],
       zinc: ['vnLeadT', { k: 0.5, rough: F(0.5), draw: phFilter('saturate(0.3) brightness(1.05)') }], stucco: ['vnStucT', { k: 0.5, rough: F(0.92) }], roof: ['vnRoofTT', { k: 1.2, rough: F(0.85) }], roofT: ['vnRoof2T', { k: 1.2, rough: F(0.85) }],
       rope: ['vnRopeT', { k: 0.8, rough: F(0.9) }], deck: ['vnDeckT', { k: 0.4, rough: R(0.3, 0.1) }], varnish: ['vnVarnT', { k: 0.25, rough: F(0.18) }],
-      grime: ['vnGrimeT', { k: 0.8, rough: F(0.93), draw: phFilter('saturate(0.15) brightness(1.18) contrast(1.05)') }], pink: ['vnPinkT', { k: 0.9, rough: F(0.93) }], limeS: ['vnLimeST', { k: 0.9, rough: F(0.86), draw: phFilter('saturate(0.3) brightness(1.06)') }],
+      grime: ['vnGrimeT', { k: 0.8, rough: F(0.93), draw: phFilter('saturate(0.15) contrast(0.45) brightness(1.42)') }], pink: ['vnPinkT', { k: 0.9, rough: F(0.93) }], limeS: ['vnLimeST', { k: 0.9, rough: F(0.86), draw: phFilter('saturate(0.3) brightness(1.06)') }],
       velvet: ['vnVelT', { k: 0.5, rough: F(0.78) }], marble: ['vnMarbT', { k: 0.3, rough: F(0.12) }], brass: ['vnBrassT', { k: 0.6, fine: 2, rough: (i, L) => clamp(0.3 + (0.48 - L) * 0.6, 0.18, 0.5) }],
       mahog: ['vnMahogT', { k: 0.5, rough: R(0.35, 0.1) }], burl: ['vnBurlT', { k: 0.4, rough: R(0.3, 0.1) }], linen: ['vnLinenT', { k: 0.4, rough: F(0.95) }]
     }, VNT);

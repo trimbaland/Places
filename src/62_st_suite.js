@@ -125,8 +125,8 @@ vec3 stT = vec3(1.0); float stD = max(${WL} - vWPos.y, 0.0);
     afterEmissive: `{ float sunUp = smoothstep(-0.02, 0.1, uSunDir.y); vec2 cp = vWPos.xz + vWPos.y * vec2(0.3, 0.2); float ca = stCaus(cp, uTime, length(fwidth(cp)) * uSoft) * smoothstep(0.02, 0.25, stD);
   totalEmissiveRadiance += diffuseColor.rgb * uSunCol * ca * 0.26 * sunUp * max(uSunDir.y, 0.15);
   vec3 sc = vec3(0.02, 0.36, 0.52) * (uAmbCol * 1.45 + uSunCol * max(uSunDir.y, 0.0) * 0.22); totalEmissiveRadiance += sc * (1.0 - stT.b * 0.6) * 1.1;
-  float lamp = exp(-dot(vWPos - vec3(2.9, -0.75, -1.8), vWPos - vec3(2.9, -0.75, -1.8)) / 1.6) * 0.9 + 0.35;
-  totalEmissiveRadiance += vec3(0.06, 0.5, 0.6) * uPoolN * lamp * (0.35 + 0.65 * stT.g) * smoothstep(0.0, 0.1, stD) * 0.55; }` }, 0xdfe8e8);
+  float lamp = exp(-dot(vWPos - vec3(2.9, -0.75, -1.8), vWPos - vec3(2.9, -0.75, -1.8)) / 1.6) * 0.95 + 0.1;
+  totalEmissiveRadiance += vec3(0.06, 0.5, 0.6) * uPoolN * lamp * (0.35 + 0.65 * stT.g) * (0.55 + 1.5 * ca) * smoothstep(0.0, 0.1, stD) * 0.7; }` }, 0xdfe8e8);
   MATS.stPoolIn.extensions = Object.assign(MATS.stPoolIn.extensions || {}, { derivatives: true });   // fwidth for the caustics (v60)
   ST.waterU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, uPoolN: ST.poolU.uPoolN });
   ST.waterMat = new THREE.ShaderMaterial({ uniforms: ST.waterU, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, extensions: { derivatives: true },
@@ -264,7 +264,11 @@ function buildStFacade() {
   // the roof: a whitewashed barrel over the cave, and the mass of the house it belongs to (its top just above the vault)
   B.add(stBarrelG(2.85, 2.3, 3.45, 0, 5.2, 28, 6, false), MATS.stWash, null);
   // (the side masses start 2 cm behind the façade plane: their front faces lay on it and z-fought beside the door, v58)
-  for (const s of [-1, 1]) B.add(boxF(1.48, 4.2, 6.86), W, mtx(s * 3.54, 1.0, 3.45));   // and 2 cm inside the copings' end caps at x = +-4.3 B.add(boxF(5.6, 4.2, 1.8), W, mtx(0, 1.0, 6.0)); ST.massTop = 3.1;
+  for (const s of [-1, 1]) { let g = boxF(1.48, 4.2, 6.86); if (g.index) g = g.toNonIndexed(); const p = g.attributes.position, keep = [];   // without its inner face: seen edge-on 2 cm behind the façade it drew a dark line down it (v120)
+    for (let i = 0; i < p.count; i += 3) if (!(p.getX(i) * s < -0.7 && p.getX(i + 1) * s < -0.7 && p.getX(i + 2) * s < -0.7)) keep.push(i, i + 1, i + 2);
+    const h = new THREE.BufferGeometry(); for (const k in g.attributes) { const A = g.attributes[k], n = A.itemSize, a = new Float32Array(keep.length * n); keep.forEach((v, j) => { for (let c = 0; c < n; c++) a[j * n + c] = A.array[v * n + c]; }); h.setAttribute(k, new THREE.BufferAttribute(a, n)); }
+    B.add(h, W, mtx(s * 3.54, 1.0, 3.45)); }   // and 2 cm inside the copings' end caps at x = +-4.3
+  B.add(boxF(5.6, 4.2, 1.8), W, mtx(0, 1.0, 6.0));   // the back of the house (this line sat inside the comment above from v58 to v119, so it was never built)
   // rounded copings along the façade's top beside the barrel
   stRoundWall(B, W, [[-4.3, 0.15, 2.36], [-3.4, 0.15, 2.34], [-2.75, 0.15, 2.32]], 0.32, 1.6);
   stRoundWall(B, W, [[2.75, 0.15, 2.3], [3.5, 0.15, 2.18], [4.3, 0.15, 2.0]], 0.32, 1.6);

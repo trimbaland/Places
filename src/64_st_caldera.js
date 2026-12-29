@@ -245,7 +245,7 @@ function buildStVillages() {
   { const [x, z] = stGeo(-6.6, -1.6); zone(x, z, 900, 700, 60, 150, 260, 10, 16, { gmax: 0.8 }); }
   for (const w of ST.winSpots) lights.push(w[0], w[2], w[1]);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(lights, 3));
-  ST.farLights = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffc888, size: 2.0, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false })); scene.add(ST.farLights); }
+  ST.farLights = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xff8c34, size: 1.5, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false })); scene.add(ST.farLights); }
 // ---------- the sea: deep caldera blue, sun glitter, swell, foam at the cliff foot and the boats' wakes (Capri's sea, adapted) ----------
 // distance from the water to the nearest shore (negative on land), from the outlines rather than the heights (quicker)
 function stCoastD(x, z) { let d = Math.min(-stPolySD(ST.thera, x, z), -stPolySD(ST.therasia, x, z)); for (const K of ST.kam) d = Math.min(d, Math.hypot(x - K.x, z - K.z) - K.R * 0.97); return d; }
@@ -379,7 +379,7 @@ function buildStClouds() {
     for (const [cx, cy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { pos.push(cx * c.w * 0.5, cy * c.h * 0.5, 0); uv.push(u0 + (cx + 1) * 0.25, 1 - (v0 + (1 - cy) * 0.25)); ctr.push(c.x, c.y, c.z); hz.push(hzA); }
     idx.push(n, n + 1, n + 2, n, n + 2, n + 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aC', new THREE.Float32BufferAttribute(ctr, 3)); g.setAttribute('aHz', new THREE.Float32BufferAttribute(hz, 1)); g.setIndex(idx);
-  ST.cloudU = { uGrOn: SHU.uGrOn, uGrLift: SHU.uGrLift, uGrGain: SHU.uGrGain, uGrGam: SHU.uGrGam, uGrSat: SHU.uGrSat, uGrCon: SHU.uGrCon, uGradeN: SHU.uGradeN, tC: { value: tex }, uCSun: { value: new THREE.Color(1, 1, 1) }, uCAmb: { value: new THREE.Color(0.5, 0.55, 0.65) }, uCHaze: { value: new THREE.Color(0.7, 0.75, 0.8) }, uCA: { value: 1 } };
+  ST.cloudU = { uGrOn: SHU.uGrOn, uGrLift: SHU.uGrLift, uGrGain: SHU.uGrGain, uGrGam: SHU.uGrGam, uGrSat: SHU.uGrSat, uGrCon: SHU.uGrCon, uGrTame: SHU.uGrTame, uGrSoft: SHU.uGrSoft, uGradeN: SHU.uGradeN, tC: { value: tex }, uCSun: { value: new THREE.Color(1, 1, 1) }, uCAmb: { value: new THREE.Color(0.5, 0.55, 0.65) }, uCHaze: { value: new THREE.Color(0.7, 0.75, 0.8) }, uCA: { value: 1 } };
   const m = new THREE.ShaderMaterial({ uniforms: ST.cloudU, transparent: true, depthWrite: false, depthTest: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     vertexShader: 'attribute vec3 aC; attribute float aHz; varying vec2 vUv; varying float vHz;\n' + GLSL_UPRIGHT + 'void main(){ vUv = uv; vHz = aHz; gl_Position = projectionMatrix * viewMatrix * vec4(uprightBB(aC, position.xy), 1.0); }',
     fragmentShader: 'uniform sampler2D tC; uniform vec3 uCSun, uCAmb, uCHaze; uniform float uCA; varying vec2 vUv; varying float vHz; void main(){ vec4 t = texture2D(tC, vUv); if (t.a < 0.01) discard; vec3 c = mix(uCAmb * 1.05, uCSun * 0.8 + uCAmb * 0.45, t.r); c = mix(c, uCHaze, vHz); gl_FragColor = vec4(c, t.a * uCA);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb *= gl_FragColor.a; }' });

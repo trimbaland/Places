@@ -46,7 +46,7 @@ function stEnvPost(el, sd, dt) {
   // the suite's own lights
   const S = ENV.sw, strF = sstep(5, 1.5, el), poolF = sstep(-0.5, -6, el);
   if (ST.poolU) ST.poolU.uPoolN.value = poolF * 0.7; if (ST.glowU) ST.glowU.uGlowN.value = (S.string ? 1 : 0) * strF;
-  if (ST.farLights) ST.farLights.material.opacity = ENV.villageF * 0.9;
+  if (ST.farLights) ST.farLights.material.opacity = ENV.villageF * 0.45;
 }
 // ---------- per-frame life ----------
 function stUpdate(dt) {

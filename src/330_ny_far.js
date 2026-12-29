@@ -35,7 +35,7 @@ const NYC_OUT = `
   #endif
   c = linearToOutputTexel(vec4(c, 1.0)).rgb; gl_FragColor = vec4(c + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0, 1.0);`;
 function nycMat(name, o) { const U = NY.cityU, u = { uGY: { value: NY.GY } };
-  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN', 'uHazeY0', 'uHazeK', 'uHazeCol', 'uHazeSun', 'uHazeDen', 'uHazeMul', 'uSunDir', 'uTime', 'uSoft', 'uSunCol', 'uLite']) if (SHU[k]) u[k] = SHU[k];
+  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGrTame', 'uGrSoft', 'uGradeN', 'uHazeY0', 'uHazeK', 'uHazeCol', 'uHazeSun', 'uHazeDen', 'uHazeMul', 'uSunDir', 'uTime', 'uSoft', 'uSunCol', 'uLite']) if (SHU[k]) u[k] = SHU[k];
   u.uHazeDen = NY.uHz;   // the city's own haze; the engine's is kept thin so that rooms and terrace skip its maths
   Object.assign(u, U, o.uniforms || {});
   const m = new THREE.ShaderMaterial({ name, uniforms: u, defines: o.defines || {}, vertexShader: o.vs, fragmentShader: o.fs, side: o.side || THREE.FrontSide }); m.extensions.derivatives = true;
