@@ -1,0 +1,6 @@
+{
+  "finn": {"h": 1.86, "clips": {"come": "sheet:w_finn"}},
+  "marcus": {"h": 1.90, "clips": {"come": "sheet:w_marcus"}},
+  "kwame": {"h": 1.93, "clips": {"notice": "sheet:kwame_v"}},
+  "barman": {"h": 1.83, "clips": {"idle": "film:barman"}}
+}

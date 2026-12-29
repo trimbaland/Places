@@ -25,11 +25,11 @@ function bkWorld() {
       fragmentShader: 'varying vec3 vD; void main(){ float h = clamp(vD.y, 0.0, 1.0); vec3 c = mix(vec3(0.36, 0.2, 0.24), vec3(0.03, 0.025, 0.05), smoothstep(0.0, 0.55, h)); gl_FragColor = vec4(c, 0.88); }' });
     const d = new THREE.Mesh(new THREE.SphereGeometry(380, 24, 12), dm); d.renderOrder = -5; d.position.set(10, 0, 0); scene.add(d); }
   BK.neonM.forEach((m, i) => { m.userData.base = m.emissiveIntensity; });
-  bkCrowdBuild();
+  bkCrowdBuild(); bkMenBuild();
 }
 function bkEnergy() { const h = ENV.hour; return h < 18 ? 0.25 : clamp(0.3 + (h - 21.5) * 1.2, 0.3, 1); }
 function bkUpdate(dt) {
-  BK.t += dt; const t = BK.t, E = bkEnergy(); bkCrowdUpdate(dt); if (VR.active) BKR.on.value = 0;
+  BK.t += dt; const t = BK.t, E = bkEnergy(); bkCrowdUpdate(dt); bkMenUpdate(dt); if (VR.active) BKR.on.value = 0;
   if (BK.mqM) { const ph = Math.floor(t / 0.45) % 2; if (ph !== BK.mqPh) { BK.mqPh = ph; BK.mqM.emissiveMap = BK.mq[ph]; } }
   BK.neonM.forEach((m, i) => { const b = m.userData.base || 1.8; let k = 1; if (i % 4 === 1) k = 0.93 + 0.07 * Math.sin(t * 1.6 + i); if (i === 5 && Math.sin(t * 0.37) > 0.995) k = 0.25; m.emissiveIntensity = b * k * (0.85 + 0.15 * E); });
   if (MATS.bkBulb) MATS.bkBulb.emissiveIntensity = 2.0 + 0.5 * E;
@@ -39,7 +39,7 @@ function bkUpdate(dt) {
   // the shower: around 22:30 a tropical downpour for two and a half minutes, then dripping awnings and a glossy street
   if (!SCENV.QA && BK.auto) { const h = ENV.hour; if (!BK.rainDone && BK.rainT === null && h >= 22.45 && h < 23.5 && ENV.weather !== 'rain') { setWeather('rain'); BK.rainT = 0; }
     if (BK.rainT !== null) { BK.rainT += dt; if (BK.rainT > 150) { setWeather('clear'); BK.rainDone = true; BK.rainT = null; } } if (h >= 23.0 && ENV.rate) ENV.rate = 0; }
-  if (ENV.weather !== 'rain' && ENV.rain < 0.3) { if (ENV.wet < 0.32) ENV.wet = 0.32; else ENV.wet += dt / 90 * 0.8; }
+  if (ENV.weather !== 'rain' && ENV.rain < 0.3) { if (ENV.wet < 0.62) ENV.wet = 0.62; else ENV.wet += dt / 90 * 0.8; }
   if (BK.rl) BK.rl.w.value = 0.1 + 1.1 * ENV.wet * ENV.wet;
   if (BK.dripU) BK.dripU.uK.value = Math.max(ENV.rain, (BK.rainDone || ENV.wet > 0.6) ? sstep(0.4, 0.75, ENV.wet) : 0);
   // Skytrain and traffic on Silom Road
@@ -95,3 +95,6 @@ function bkSoundTick(t) { const c = SND.ctx; if (!c || !BKS.pop) return; const E
   const dk = BK.dripU ? BK.dripU.uK.value : 0; if (dk > 0.2 && ENV.rain < 0.1 && Math.random() < 0.35 * dk) bkTone(c, BKS.edge, t + Math.random() * 0.1, [1300 + Math.random() * 900], 'sine', 0.001, 0.07, 0.03, 6000);
 }
 
+
+// warm bars, wet stone, neon as the accent: less of the purple that used to lie over everything (Ollie's target picture, 29 Dec 2026)
+function bkEnvPost(el) { const U = SHU, n = 1 - sstep(-6, 2, el); U.uGrOn.value = 1; U.uGrLift.value.set(0, 0, 0); U.uGrGain.value.set(1 + 0.03 * n, 1 + 0.02 * n, 1 - 0.1 * n); U.uGrGam.value.set(1, 1, 1); U.uGrSat.value = 1 - 0.1 * n; U.uGrCon.value = 1 + 0.06 * n; }

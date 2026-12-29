@@ -4,7 +4,7 @@
   - Paraty: 19, 34, 35, 59 (59: `PY_TEXP2`, Ollie's surroundings sheet; the Paraty builders live in engine modules 06–09).
   - Paris: 20, 32, 33, 135 (135: the curving street, shops, garden, cars; v110).
   - Orient Express: 21, 30, 31, 138 (the deep pass, prefix `oe`/`OED`), 139 (his trees, villages, the halt; `OEP`); 142 is the bake.
-  - Bangkok: 22–29.
+  - Bangkok: 22–29, 360 (the men), 361 (their films). See "Bangkok notes".
   - Capri: 38–43, 300 (the café side: bar, bench, doors, signs, v114):
     - 38: terrace, piers, plants, materials;
     - 39: rocks, sea, boats, headland;

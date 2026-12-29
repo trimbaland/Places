@@ -214,7 +214,7 @@ function bkChair(x, z, ry, noCol) { const c = Math.cos(ry), s = Math.sin(ry), P 
   SB.add(new THREE.TorusGeometry(0.15, 0.011, 5, 16, PI), MATS.bkChair, mtx(bx, 0.82, bz, 0, ry + PI / 2, 0)); if (!noCol) colRect(x, z, 0.2, 0.2, 0, 'chair'); }
 function buildBkTables() {
   for (const [x, z, d] of [[-4.6, -2.2, true], [-6.2, -2.35, false], [-0.4, -2.0, true]]) { bkTable(x, z, d); bkChair(x - 0.55, z, 0); bkChair(x + 0.55, z, PI); }
-  bkTable(-2.0, -2.15, false); bkChair(-1.45, -2.15, PI); bkChair(-2.58, -2.15, 0, true);
+  bkTable(-2.0, -2.15, false); bkChair(-2.58, -2.15, 0, true);
   for (const [x, z] of [[-1.6, 2.95], [0.4, 3.0], [2.3, 2.95]]) { bkTable(x, z, x !== 0.4); for (const dx of [-0.5, 0.5]) { SB.add(cylG(0.16, 0.16, 0.04, 12), MATS.bkChair, mtx(x + dx, 0.47, z + 0.22)); SB.add(cylG(0.018, 0.018, 0.45, 6), MATS.bkChair, mtx(x + dx, 0.235, z + 0.22)); } }
   // the main table: cold beer, a layered cocktail, peanuts, menu, napkin and a lamp
   const tx = -2.0, tz = -2.15, ty = 0.748;
@@ -226,10 +226,11 @@ function buildBkTables() {
   SB.add(cylG(0.03, 0.03, 0.006, 16), MATS.bkLime, mtx(tx + 0.06, ty + 0.15, tz + 0.14, PI / 2 - 0.3, 0, 0)); addRod(SB, MATS.bkBot4, [tx + 0.05, ty + 0.03, tz + 0.09], [tx + 0.01, ty + 0.21, tz + 0.05], 0.0035, 6);
   SB.add(latheG([[0, 0], [0.05, 0], [0.065, 0.025], [0.062, 0.027], [0.045, 0.006], [0, 0.006]], 18), MATS.bkCream, mtx(tx - 0.18, ty, tz + 0.02));
   for (let i = 0; i < 22; i++) { const a = i * 2.3, r = 0.008 + (i % 4) * 0.011; SB.add(ellG(0.007, 0.005, 0.005, 6, 4), MATS.plainVC, mtx(tx - 0.18 + Math.cos(a) * r, ty + 0.014 + (i % 3) * 0.004, tz + 0.02 + Math.sin(a) * r, 0, a, 0), { color: col(0xc89a5a) }); }
-  { const mt = stdMat('bkTent', { map: bkMenuTex(), roughness: 0.6, side: THREE.DoubleSide, tile: 1 }, { noWet: true }); for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.09, 0.13); g.rotateX(s * 0.28); g.translate(0, 0.063, s * 0.018); SB.add(g, mt, mtx(tx + 0.2, ty, tz + 0.17, 0, PI / 2, 0)); } }
+  { const mt = stdMat('bkTent', { map: bkMenuTex(), roughness: 0.6, side: THREE.DoubleSide, tile: 1 }, { noWet: true }); for (const s of [-1, 1]) { const g = new THREE.PlaneGeometry(0.09, 0.13); g.rotateX(s * 0.28); g.translate(0, 0.063, s * 0.018); SB.add(g, mt, mtx(tx + 0.2, ty, tz + 0.17, 0, -PI / 2, 0)); } }
   SB.add(new THREE.BoxGeometry(0.12, 0.003, 0.12), MATS.bkCream, mtx(tx + 0.06, ty + 0.0015, tz + 0.1, 0, 0.4, 0));
-  SB.add(latheG([[0, 0], [0.04, 0], [0.04, 0.01], [0.012, 0.02], [0.01, 0.14], [0, 0.14]], 12), MATS.bkChair, mtx(tx + 0.2, ty, tz - 0.2)); SB.add(new THREE.CylinderGeometry(0.045, 0.075, 0.09, 16, 1, true), MATS.bkShade, mtx(tx + 0.2, ty + 0.17, tz - 0.2));
-  halo(tx + 0.2, ty + 0.17, tz - 0.2, 0.4, [1, 0.75, 0.45], 0); pool(tx, tz, 1.1, 0.5, 0); aoBlob(tx, tz, 0.4, 0.4, 0.3);
+  { const x = tx + 0.12, z = tz - 0.24, wax = stdMat('bkWax', { color: 0xf2dcb4, emissive: col(0xff8a30), emissiveIntensity: 0.55, roughness: 0.6, tile: 1, cast: false }, { noWet: true }), fl = stdMat('bkFlame', { color: 0x000000, emissive: col(0xffc060), emissiveIntensity: 2.6, tile: 1, cast: false }, { noWet: true });
+    SB.add(latheG([[0, 0], [0.036, 0], [0.04, 0.012], [0.042, 0.095], [0.039, 0.095], [0.036, 0.014], [0, 0.012]], 14), MATS.bkGlass, mtx(x, ty, z)); SB.add(cylG(0.03, 0.03, 0.035, 14), wax, mtx(x, ty + 0.031, z)); SB.add(latheG([[0, 0], [0.005, 0.007], [0.0055, 0.013], [0.002, 0.026], [0, 0.031]], 8), fl, mtx(x, ty + 0.05, z));
+    halo(x, ty + 0.066, z, 0.13, [1, 0.72, 0.38], 0); } pool(tx, tz, 1.1, 0.5, 0); aoBlob(tx, tz, 0.4, 0.4, 0.3);
   BK.steamPos = null; hitBox('Drinks menu', tx + 0.2, ty + 0.07, tz + 0.17, 0.2, 0.18, 0.2, 'menu');
 }
 // ---------- the end of the soi: Silom Road and the Skytrain ----------
@@ -264,10 +265,10 @@ defineLoc({
   walkHint: 'Drag to look. Tap the lane to walk. Tap the drinks menu, or a light to switch it.', groupNames: { string: 'String lights', lanterns: 'Neon', barlamps: 'Bar lights' },
   sunsetLede: 'Sit outside the bar and watch the night begin.', music: 'none', ambience: 'city', planImage: () => bkPlanImage(),
   soundInit: (c, loop) => bkSoundInit(c, loop), soundUpdate: t => bkSoundUpdate(t), soundTick: t => bkSoundTick(t),
-  action: act => { if (act === 'menu') { bkMenuCard(); return true; } return false; },
+  action: act => { if (act === 'menu') { bkMenuCard(); return true; } if (act.startsWith('bkman:')) { bkManTap(act.slice(6)); return true; } return false; },
   qaKeys: [['lane middle', [0.6, 0.2]], ['bar counter', [-3.6, -3.9]], ['opposite frontage', [0.6, 2.4]], ['lane end', [6.8, 0]]],
-  plights: [['bkBlue', 7, 2, 1.1, 0x5a7aff], ['bkPink', 8, 1, 1.4, 0xff3aa8], ['bkRed', 6, 3, 1.2, 0xff2424], ['bkWarm', 2.5, 0, 0.25, 0xffb468]],
-  glow: { th: 0.74, str: 0.85, haze: 0.5, grade: 1 }, preRender: () => bkReflRender(),
+  plights: [['bkBlue', 9, 2, 1.25, 0xffa860], ['bkPink', 8, 1, 0.95, 0xff4aa8], ['bkRed', 6, 3, 1.0, 0xff2c24], ['bkWarm', 2.5, 0, 0.3, 0xffb468]],
+  glow: { th: 0.78, str: 0.6, haze: 0.3, grade: 1 }, envPost: el => bkEnvPost(el), preRender: () => bkReflRender(),
   rainCover: () => [-7.3, -3.4, -0.2, -1.45, 2.8], murmurPos: () => [-3.8, 1.3, -5.0], clinkSpots: () => [[-4.6, 0.8, -2.2], [-0.9, 0.8, -2.05], [0.3, 1.0, 5.4], [-3.8, 1.1, -5.2]],
   recenterYaw: -PI / 2, barAlways: true, lightsEl: 60, qaWalk: [0.6, 0.2], sceneEnv: true, sceneEnvY: 1.6, shadowR: 14
 });
