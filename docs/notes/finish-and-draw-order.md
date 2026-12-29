@@ -9,7 +9,7 @@ Ollie: "look through all places and do a good pass over it all ... also enhance 
 
 ## Near things first (`finishOrder`, `FORD`)
 - `order: 1` in the table: every solid mesh gets a `renderOrder` of 0.1 to 0.5 by its real (area-weighted) distance from the eye, worked out again after 1.2 m of movement. The far things behind them are then skipped by the depth test. Same picture. `window.__noOrder = 1` turns it off.
-- Measured in alternating frames on one page: Orient Express table -23 %, library hall -30 %, library window -15 %. New York, Capri and the Mosaic Pool order themselves by hand and don't use it.
+- Measured in alternating frames on one page: Orient Express table -23 %, library hall -30 %, library window -15 %. budget.py, v119 to v120 on one machine: Orient Express 1.32 to 0.87 (passes), Paris terrace 1.23 to 1.05, library hall 1.89 to 1.27 and overlook 2.51 to 2.08 (still over; Paris also over on triangles and calls). New York, Capri and the Mosaic Pool order themselves by hand and don't use it.
 
 ## Faults fixed on the way
 - Every place with `18_sea_refl.js`: jumping from day to night left the daylight picture of the land glowing white on the sea for some seconds. A picture taken more than 6 degrees of sun ago is now hidden until the new one is in.
