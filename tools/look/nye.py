@@ -2,7 +2,7 @@
 # env W, H (default 412x860, a phone held upright), N frames before each picture (default 7), LITE=1 for the headset's paths. Writes /tmp/PREFIX_<name>.jpg
 import base64, sys, json, os, time
 from playwright.sync_api import sync_playwright
-ROOT = '/home/claude/places'; place, pre, views = sys.argv[1], sys.argv[2], json.loads(sys.argv[3]); W, H = int(os.environ.get('W', 412)), int(os.environ.get('H', 860)); N = int(os.environ.get('N', 7)); errs = []
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); place, pre, views = sys.argv[1], sys.argv[2], json.loads(sys.argv[3]); W, H = int(os.environ.get('W', 412)), int(os.environ.get('H', 860)); N = int(os.environ.get('N', 7)); errs = []
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
     pg = b.new_context(viewport={'width': W, 'height': H}, device_scale_factor=float(os.environ.get('DPR', 1))).new_page(); pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append(m.text[:900]) if m.type == 'error' else None)
