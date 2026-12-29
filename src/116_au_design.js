@@ -167,7 +167,7 @@ function auMaterials() {
     M[n]=stdMat('au'+n,Object.assign({tile,color:tint,roughness,envMapIntensity:.48},
       tex ? {map:tex.map,normalMap:tex.normal,normalScale:new THREE.Vector2(.56,.56)} : {},extra),{noWet:true,key:'auFinish'});
   }
-  photo('wood','Wood',1.72,0xffe6ce,.29);
+  photo('wood','Wood',1.72,0xf2e8dc,.32);
   photo('rail','Teak',2.2,0xb9aa8c,.46,{envMapIntensity:.27});
   photo('throw','Linen',.52,0x68918a,.88,{side:THREE.DoubleSide});
   plain('rope',0xb69c76,.91);
@@ -204,12 +204,12 @@ function auMaterials() {
   photo('stone','Marble',1.2,0xfde6c9,.25);
   photo('cream','Linen',.65,0xfff3dc,.83);
   photo('ruby','Velvet',.9,0xf1a7a4,.79);
-  photo('teak','Teak',.884,0xe4e9d6,.52);
+  photo('teak','Teak',.884,0xd6e2de,.6);
   plain('jade',0x155257,.54); plain('ink',0x121e27,.29,{metalness:.26});
   plain('hull',0xfff2d7,.46); plain('red',0xbd3825,.45);
   plain('citrus',0xf78a19,.48); plain('drink',0xda5926,.19,{emissive:col(0xe46717),emissiveIntensity:.09});
   plain('trim',0xe3ae5d,.23,{metalness:.52,envMapIntensity:.87});
-  plain('glass',0xf2ede1,.09,{transparent:true,opacity:.32,depthWrite:false,cast:false,envMapIntensity:1.1});
+  plain('glass',0x8f9a9c,.06,{transparent:true,opacity:.1,depthWrite:false,cast:false,envMapIntensity:1.1});
   for(const n of ['port','ceiling','bar','deck','far'])
     plain(n,0xffecc3,.36,{emissive:col(n==='bar'?0xffa44a:0xffcb83),emissiveIntensity:0,cast:false});
   auPrints();

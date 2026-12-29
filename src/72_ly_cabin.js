@@ -121,12 +121,12 @@ void main(){
 function lyMatsWater() {
   LY.tubU = Object.assign({}, { uTime: SHU.uTime, uAmbCol: SHU.uAmbCol, tN: { value: TEX.waterN }, tRefl: { value: null }, uHasR: { value: 0 }, uFire: { value: new THREE.Color(0, 0, 0) }, uFireP: { value: new THREE.Vector3() },
     uLamp: { value: new THREE.Color(0, 0, 0) }, uLampP: { value: new THREE.Vector3() }, uTub: { value: new THREE.Vector3(LY.TUB[0], LY.TUB[1], LY.TRI) } });
-  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN']) if (SHU[k]) LY.tubU[k] = SHU[k];
+  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGrTame', 'uGrSoft', 'uGradeN']) if (SHU[k]) LY.tubU[k] = SHU[k];
   LY.tubMat = new THREE.ShaderMaterial({ uniforms: LY.tubU, vertexShader: 'varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: LY_TUBW_FRAG, extensions: { derivatives: true } });
   // steam: soft, slowly rolling vapour over the hot water, lit by the sky, the aurora and the fire
   LY.steamU = { uT: SHU.uTime, uL: { value: new THREE.Color(0.3, 0.3, 0.32) }, uF: { value: new THREE.Color(0, 0, 0) }, uFireP: LY.tubU.uFireP, uGust: LY.u.uGust, uA: { value: 1 } };
-  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN']) if (SHU[k]) LY.steamU[k] = SHU[k];
+  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGrTame', 'uGrSoft', 'uGradeN']) if (SHU[k]) LY.steamU[k] = SHU[k];
   // (v67, Ollie: the steam was very blocky) ~90 soft puffs instead of nine sheets: each a round camera-facing card that rises, swells, drifts
   // with the wind and fades, its density from the engine's smooth billow noise (SHU.tCloudN), so there are no edges and no blocks
   LY.steamU.tN = SHU.tCloudN; LY.steamU.uC = { value: new THREE.Vector3(LY.TUB[0], LY.WY, LY.TUB[1]) };

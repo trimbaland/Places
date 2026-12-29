@@ -76,7 +76,7 @@ function lyAurRot() {
 function buildLyAurora() {
   const [Rm, RmT] = lyAurRot(), A = [], B = []; for (let i = 0; i < LY_AN; i++) { A.push(new THREE.Vector4(0, 0, 100, 10)); B.push(new THREE.Vector4(0, 0, 0, i * 1.37 + 0.4)); }
   const U = LY.aurU = { uA: { value: A }, uB: { value: B }, uRot: { value: Rm }, uRotT: { value: RmT }, uRad: { value: 90000 }, uLen: { value: LY_AUR_LEN }, uI: { value: 0 }, uPink: { value: 0 }, uTime: SHU.uTime, uFlick: { value: 0 }, uPulse: { value: 0 }, uDiff: { value: 1 } };
-  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN']) if (SHU[k]) U[k] = SHU[k];
+  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGrTame', 'uGrSoft', 'uGradeN']) if (SHU[k]) U[k] = SHU[k];
   // the curtains: one mesh, six sheets of LY_ANS × LY_ANV quads
   { const pos = [], ac = [], idx = []; let base = 0;
     for (let c = 0; c < LY_AN; c++) { for (let i = 0; i <= LY_ANS; i++) for (let j = 0; j <= LY_ANV; j++) { pos.push(0, 0, 0); ac.push(-1 + 2 * i / LY_ANS, j / LY_ANV, c); }

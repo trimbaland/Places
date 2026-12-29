@@ -46,7 +46,7 @@ function lsCanvasTex() {
 function lsMats() {
   const nw = { noWet: true }, S = (n, c, r, x) => stdMat(n, Object.assign({ color: c, roughness: r === undefined ? 0.85 : r, metalness: 0, tile: 1 }, x || {}), nw);
   const TM = (n, t, tile, x, fb) => kitTM(n, t, Object.assign({ tile }, x || {}), nw, fb);
-  S('lsWall', 0xefede7, 0.93); MATS.lsWall.shadowSide = THREE.DoubleSide; /* (v67) the wall's near face goes into the sun's shadow map: no strip of sun at the foot of walls or under door jambs */ S('lsCeil', 0xffffff, 1, { envMapIntensity: 0.3, emissive: col(0x2a2926), emissiveIntensity: 0.5 }); S('lsSlab', 0x3b3d36, 0.9); S('lsCab', 0xf2f1ed, 0.45); S('lsFrame', 0xf6f6f3, 0.4); S('lsSkirt', 0xf1f0ec, 0.5);
+  S('lsWall', 0xefede7, 0.93); MATS.lsWall.shadowSide = THREE.DoubleSide; /* (v67) the wall's near face goes into the sun's shadow map: no strip of sun at the foot of walls or under door jambs */ S('lsCeil', 0xffffff, 1, { envMapIntensity: 0.3, emissive: col(0x2a2926), emissiveIntensity: 0.5 }); MATS.lsCeil.shadowSide = THREE.DoubleSide; /* v120: a bright line ran along the top of the walls */ S('lsSlab', 0x3b3d36, 0.9); S('lsCab', 0xf2f1ed, 0.45); S('lsFrame', 0xf6f6f3, 0.4); S('lsSkirt', 0xf1f0ec, 0.5);
   TM('lsPine', 'lsPineT', 2.25, { envMapIntensity: 0.7 }, 0xd4a060); TM('lsTile', 'lsFTileT', 1.2, { envMapIntensity: 0.8 }, 0x55595b); TM('lsZel', 'lsZelT', 0.5, { envMapIntensity: 0.9 }, 0xb8c4b4);
   S('lsOak', 0xc49866, 0.6); S('lsOakLight', 0xd4b182, 0.62); TM('lsCane', 'lsCaneT', 0.12, { side: THREE.DoubleSide }, 0xd8b878);
   TM('lsJute', 'lsSisalT', 0.4, {}, 0xb39c78); TM('lsMarble', 'lsMarbT', 0.6, { envMapIntensity: 0.9 }, 0xe8e8e4); TM('lsStone', 'lsStoneT', 0.6, {}, 0xd8c6a0);
@@ -187,8 +187,11 @@ function lsKitchen() {
   B(1.83, 2.37, 0.58, 0.6, 0.2, 0.82, M.lsSteel); B(1.86, 2.34, 0.6, 0.61, 0.3, 0.74, M.lsOven); lsRod([1.88, 0.64, 0.77], [2.32, 0.64, 0.77], 0.008, M.lsSteel); B(1.96, 2.14, 0.6, 0.615, 0.42, 0.775, M.lsLinen); B(1.96, 2.14, 0.6, 0.618, 0.47, 0.49, M.lsOrange);
   B(1.82, 2.38, 0.05, 0.56, 0.9, 0.906, M.lsHob); B(0.68, 1.12, 0.14, 0.52, 0.896, 0.902, M.lsHobSteel);
   lsCyl(0.9, 0.07, 0.9, 1.22, 0.012, 0.015, M.lsChrome); lsRod([0.9, 0.07, 1.22], [0.9, 0.24, 1.22], 0.009, M.lsChrome); lsCyl(0.62, 0.08, 0.9, 1.06, 0.025, 0.025, M.lsAmber); lsCyl(1.72, 0.45, 0.9, 1.21, 0.04, 0.04, M.lsBottle);
-  B(1.52, 1.66, 0.36, 0.52, 0.9, 1.08, M.lsBlack); lsBall(1.4, 0.45, 1.02, 0.085, 0.106, 0.085, M.lsBlack); B(1.33, 1.47, 0.36, 0.54, 0.9, 0.92, M.lsBlack);
-  lsCyl(1.25, 0.45, 0.9, 1.13, 0.07, 0.08, M.lsGloss); lsRod([1.33, 0.45, 1.0], [1.36, 0.45, 1.1], 0.01, M.lsGloss); B(1.12, 1.17, 0.47, 0.55, 0.9, 1.15, M.lsBlack);
+  // (v120: these were black lumps) an espresso machine in brushed steel, a chrome kettle on its base
+  B(1.46, 1.72, 0.2, 0.46, 1.14, 1.23, M.lsSteel); B(1.46, 1.72, 0.2, 0.3, 0.93, 1.14, M.lsSteel); B(1.46, 1.72, 0.2, 0.5, 0.9, 0.93, M.lsSteel); B(1.48, 1.7, 0.32, 0.49, 0.93, 0.934, M.lsBlack);
+  lsCyl(1.59, 0.39, 1.1, 1.14, 0.034, 0.034, M.lsChrome, 20); lsRod([1.59, 0.42, 1.105], [1.59, 0.56, 1.095], 0.013, M.lsOak); lsRod([1.7, 0.45, 1.16], [1.71, 0.47, 1.0], 0.005, M.lsChrome); lsCyl(1.52, 0.462, 1.17, 1.2, 0.012, 0.012, M.lsChrome, 12);
+  lsCyl(1.32, 0.33, 0.9, 0.92, 0.09, 0.09, M.lsBlack, 24); lsCyl(1.32, 0.33, 0.92, 1.09, 0.06, 0.084, M.lsChrome, 28); lsBall(1.32, 0.33, 1.09, 0.06, 0.018, 0.06, M.lsChrome); lsBall(1.32, 0.33, 1.115, 0.012, 0.012, 0.012, M.lsOak); lsRod([1.4, 0.33, 1.06], [1.45, 0.33, 1.03], 0.008, M.lsOak); lsRod([1.45, 0.33, 1.03], [1.44, 0.33, 0.95], 0.008, M.lsOak); lsRod([1.25, 0.33, 0.99], [1.2, 0.33, 1.07], 0.009, M.lsChrome);
+  lsCyl(1.25, 0.45, 0.9, 1.13, 0.07, 0.08, M.lsGloss); lsRod([1.33, 0.45, 1.0], [1.36, 0.45, 1.1], 0.01, M.lsGloss); B(1.13, 1.16, 0.3, 0.52, 0.9, 1.16, M.lsOak); B(1.17, 1.19, 0.32, 0.5, 0.9, 1.1, M.lsOakLight);   // chopping boards
   colRect(1.5, -0.3, 1.5, 0.32, 0, 'kitchen'); colRect(0.3, -0.3, 0.3, 0.32, 0, 'kitchen'); colRect(2.7, -0.3, 0.3, 0.32, 0, 'kitchen');
   PL.lsKit = [1.5, 1.4, -0.3]; LSW.lamps.push(['led']);
   // (v67, Ollie: the kitchen had no detail) green zellige between the worktop and the wall cupboards, steel bar handles, the sink's basin and
@@ -200,7 +203,7 @@ function lsKitchen() {
   B(0.72, 1.08, 0.17, 0.49, 0.9025, 0.9035, M.lsSinkIn); lsCyl(0.9, 0.33, 0.9036, 0.9042, 0.028, 0.028, M.lsChrome, 16);
   { const x0 = 0.62, y0 = 0.3; B(x0, x0 + 0.005, y0, y0 + 0.26, 0.9, 1.06, M.lsChrome); for (let k = 0; k < 3; k++) SB.add(cylG(0.11, 0.11, 0.012, 24).rotateX(PI / 2), M.lsGloss, mtx(x0 + 0.09, 1.01, -(y0 + 0.06 + k * 0.08))); }
   lsRod([1.15, 0.035, 1.42], [1.82, 0.035, 1.42], 0.006, M.lsSteel); for (const [x, L] of [[1.26, 0.28], [1.4, 0.32], [1.55, 0.26], [1.7, 0.3]]) { lsRod([x, 0.04, 1.42], [x, 0.045, 1.42 - L], 0.005, M.lsSteel); lsBall(x, 0.05, 1.42 - L - 0.03, 0.035, 0.03, 0.012, M.lsSteel); }
-  for (const dx of [-0.05, 0.05]) { lsCyl(1.59 + dx, 0.56, 0.9, 0.95, 0.024, 0.02, M.lsCup, 16); lsCyl(1.59 + dx, 0.56, 0.9, 0.903, 0.045, 0.045, M.lsCup, 20); }
+  for (const dx of [-0.05, 0.05]) { lsCyl(1.59 + dx, 0.4, 1.23, 1.28, 0.028, 0.022, M.lsCup, 16); }
   lsCyl(0.64, 0.46, 0.9, 1.0, 0.045, 0.036, M.lsCup, 16); if (typeof kitBouquet === 'function') kitBouquet(SB, 0.64, 1.0, -0.46, { R: 0.04, h: 0.03, n: 0, s: 0.02, th: 1.2, lv: 26, mix: [['rose', 'white', 1]] });
 }
 function lsDining() {

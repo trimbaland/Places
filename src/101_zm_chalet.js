@@ -82,7 +82,7 @@ function zmMats() {
   { const m = TM('zmFloor', 'zmFloorT', 0.8, { envMapIntensity: 0.85, color: 0xdccdb8 }, 0xb07a48); if (m && m.normalScale) m.normalScale.set(0.6, 0.6); }
   TM('zmGneiss', 'zmGneissT', 1.4, { envMapIntensity: 0.4 }, 0x7a7670); TM('zmGneissD', 'zmGneissT', 1.4, { envMapIntensity: 0.2, color: 0x6a645e }, 0x4a4642);
   // fabrics and leather
-  TM('zmLoden', 'zmLodenT', 0.4, { envMapIntensity: 0.4, color: 0xd8e8c0 }, 0x3e4a22); TM('zmCheck', 'zmCheckT', 0.36, { envMapIntensity: 0.4 }, 0xa02424); TM('zmCable', 'zmCableT', 0.3, { envMapIntensity: 0.4 }, 0xe8dcc4);
+  TM('zmLoden', 'zmLodenT', 0.4, { envMapIntensity: 0.4, color: 0xd8e8c0 }, 0x3e4a22); MATS.zmLoden.color.multiplyScalar(2.1); TM('zmCheck', 'zmCheckT', 0.36, { envMapIntensity: 0.4 }, 0xa02424); TM('zmCable', 'zmCableT', 0.3, { envMapIntensity: 0.4 }, 0xe8dcc4);
   TM('zmSheep', 'zmSheepT', 0.42, { envMapIntensity: 0.35 }, 0xece2cc); TM('zmTartan', 'zmTartanT', 0.5, { envMapIntensity: 0.4 }, 0x8a2020); TM('zmBoucle', 'zmBoucleT', 0.5, { envMapIntensity: 0.4, color: 0xfffaf2 }, 0xe8e0d0);
   TM('zmLeather', 'zmLeatherT', 0.5, { envMapIntensity: 0.6, color: 0xc89070 }, 0x6a3a1e); TM('zmLinen', 'zmLinenT', 0.4, { color: 0xfffcf6, envMapIntensity: 0.4 }, 0xf2ece0);
   TM('zmVel', 'zmVelT', 0.4, { envMapIntensity: 0.45 }, 0x7a1018); TM('zmChest', 'zmChestT', 1, { envMapIntensity: 0.35 }, 0x4a6a6a);
@@ -91,7 +91,7 @@ function zmMats() {
   TM('zmChar', 'zmCharT', 0.5, { envMapIntensity: 0.1 }, 0x2a2420); stdMat('zmEmber', { map: TEX.zmEmberT ? TEX.zmEmberT.map : null, color: col(0xffffff), emissive: col(0xff6a20), emissiveMap: TEX.zmEmberT ? TEX.zmEmberT.map : null, emissiveIntensity: 1.6, roughness: 0.9, tile: 0.5, cast: false }, nw);
   S('zmIron', 0x1c1b1a, 0.5, { metalness: 0.6, envMapIntensity: 0.6 }); S('zmBlack', 0x121110, 0.4); S('zmPewter', 0x9a9a96, 0.35, { metalness: 0.8, envMapIntensity: 0.8 }); S('zmCopper', 0xb86a40, 0.3, { metalness: 0.9, envMapIntensity: 0.9 });
   S('zmCeram', 0xb83224, 0.35, { envMapIntensity: 0.6 }); S('zmCeramW', 0xf2ece0, 0.25, { envMapIntensity: 0.7 }); S('zmPorc', 0xf8f6f2, 0.15, { envMapIntensity: 0.8 });
-  S('zmGlass', 0xdfe8ee, 0.03, { transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 1.4 });
+  S('zmGlass', 0xdfe8ee, 0.03, { transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, cast: false, receive: false, envMapIntensity: 0.55 });
   S('zmGlassC', 0xe8f0f2, 0.04, { transparent: true, opacity: 0.3, depthWrite: false, cast: false, envMapIntensity: 1.5 });
   S('zmWine', 0x5a0a14, 0.05, { transparent: true, opacity: 0.85, depthWrite: false, cast: false }); S('zmCocoa', 0x3a2214, 0.3); S('zmCream', 0xf4ecdc, 0.6); S('zmCheese', 0xf0d890, 0.35, { emissive: col(0x402800), emissiveIntensity: 0.05 });
   S('zmBread', 0xc8904c, 0.85); S('zmOrange', 0xf07a1a, 0.55); S('zmWineW', 0xf0e0a0, 0.05, { transparent: true, opacity: 0.7, depthWrite: false, cast: false }); S('zmWhisky', 0xc8701c, 0.05, { transparent: true, opacity: 0.75, depthWrite: false, cast: false }); S('zmPaperW', 0xf6f0e2, 0.9); S('zmRed', 0xa8181c, 0.6); S('zmGreen', 0x2a4a26, 0.7);

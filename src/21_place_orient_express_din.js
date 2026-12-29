@@ -575,7 +575,7 @@ defineLoc({
   // are cut into windows by the piers in the shadow map, and the trees passing outside flicker through them
   rooms: { boxes: [{ a: [-9.6, 0, -1.4], b: [9.6, 2.7, 1.4], walls: 'xXyzZ', ref: [0, 1.1, 0] }],
     windows: [-1, 1].flatMap(s => [0, 2, 4, 6].map(i => ({ room: 0, o: [BAYS[i] - 0.58, 0.9, s * 1.4], u: [BAYS[i + 1] - BAYS[i] + 1.16, 0, 0], v: [0, 0.96, 0], k: 0.71 }))),
-    beams: [-1, 1].map(s => ({ room: 0, o: [BAYS[0] - 0.58, 0.9, s * 1.4], u: [BAYS[7] - BAYS[0] + 1.16, 0, 0], v: [0, 0.96, 0] })),
+    beams: [],   // v120: none. Two boxes 16 m long drew their own edges as ghost diagonals across the seats and the aisle, whatever their strength
     gamma: 0.7, lo: 0.4, hi: 1.6, ao: 0.36, aoR: 0.3, aoMin: 0.5, beamK: 0.05, moteLen: 3 }, autoAO: { str: 0.34, r: 0.2 },
   site: { x0: -12, z0: -3.2, x1: 12, z1: 3.2 }, nav: { x0: -10, z0: -1.6, nx: 80, nz: 13 }, plan: { x0: -10.5, z0: -2.2, x1: 10.5, z1: 2.2 },
   spotIds: ['oe-table', 'oe-view', 'oe-aisle', 'oe-window', 'oe-end'],

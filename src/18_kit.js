@@ -116,7 +116,7 @@ function kitSnow(o) { const N = o.n || 2600, W = o.x1 - o.x0, D = o.z1 - o.z0, H
   return { pts, U, update(dt, gust, amount) { U.uDrift.value.y += dt * (0.15 + 1.4 * gust * gust); U.uDrift.value.x = Math.sin(ENV.time * 0.13) * 0.3; U.uAmt.value = clamp(amount, 0, 1); } }; }
 // ---------- an overcast sky dome over the engine sky: set uHor / uZen (linear colours, tone-mapped like the haze) and uA (0 = show the real sky) ----------
 function kitSkyDome() { const U = { uHor: { value: new THREE.Color(0.6, 0.62, 0.68) }, uZen: { value: new THREE.Color(0.5, 0.55, 0.65) }, uA: { value: 1 }, uTime: SHU.uTime };
-  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGradeN']) if (SHU[k]) U[k] = SHU[k];
+  for (const k of ['uGrOn', 'uGrLift', 'uGrGain', 'uGrGam', 'uGrSat', 'uGrCon', 'uGrTame', 'uGrSoft', 'uGradeN']) if (SHU[k]) U[k] = SHU[k];
   const m = new THREE.ShaderMaterial({ uniforms: U, side: THREE.BackSide, transparent: true, depthWrite: false,
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize((modelMatrix * vec4(position, 1.0)).xyz - cameraPosition); gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }',
     fragmentShader: 'uniform vec3 uHor; uniform vec3 uZen; uniform float uA; uniform float uTime; varying vec3 vD;\n' + GLSL_NOISE + 'void main(){ vec3 v = normalize(vD); float e = max(v.y, 0.0); vec3 c = mix(uHor, uZen, smoothstep(0.0, 0.5, e)); vec2 q = v.xz / (v.y + 0.12) * 1.6 + vec2(uTime * 0.004, 0.0); float n = fbm5(q); c *= 0.9 + 0.2 * n; c = mix(uHor, c, smoothstep(-0.02, 0.06, v.y)); gl_FragColor = vec4(c, uA);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n}' });

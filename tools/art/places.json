@@ -3,7 +3,7 @@
  "casuarina": ["fronts", "rooms", "clouds"],
  "eiffel": ["trees", "people", "clouds", "pictures"],
  "venice": ["people", "cafe", "rooms", "clouds"],
- "paris": ["people", "clouds"],
+ "paris": ["pictures", "people", "clouds"],
  "portocervo": ["people", "cafe"],
  "capri": ["climbers", "boats"],
  "lisbon": ["pictures", "rooms", "shops", "winter"],

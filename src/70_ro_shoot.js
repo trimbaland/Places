@@ -129,8 +129,8 @@ function psBuild() {
   psPrevBuild(); PS.on = psLoad(); PS.built = true; psApply(false);
 }
 function psLightInit() { PS.ringL = new THREE.PointLight(0xfff4e8, 0, 2.6, 2); PS.ringL.position.set(0, -50, 0); scene.add(PS.ringL); }
-function psLoad() { try { const s = localStorage.getItem('ro-shoot'); if (s && s.length === PS_SHOTS.length) return s.split('').map(c => c === '1'); } catch (e) { } return PS_SHOTS.map(() => true); }
-function psSave() { try { localStorage.setItem('ro-shoot', PS.on.map(b => b ? '1' : '0').join('')); } catch (e) { } }
+function psLoad() { try { const s = localStorage.getItem('ro-shoot2'); if (s && s.length === PS_SHOTS.length) return s.split('').map(c => c === '1'); } catch (e) { } return PS_SHOTS.map(() => false); }   // none until asked for (v120: seven mannequins stood in every view)
+function psSave() { try { localStorage.setItem('ro-shoot2', PS.on.map(b => b ? '1' : '0').join('')); } catch (e) { } }
 function psApply(refresh) { PS.groups.forEach((g, i) => { g.visible = !!PS.on[i]; const h = PS.hits[i]; if (h) { h.m.position.y = PS.on[i] ? h.y : -100; h.m.updateMatrixWorld(); } });
   const n = PS.on.filter(Boolean).length; PS.cur = n === 1 ? PS.on.indexOf(true) : -1; psSave(); psChips();
   const ca = PS.cur >= 0 && PS_SHOTS[PS.cur].chairAt; roChairAt(ca || RO.dchairHome); PS.ghosts.forEach(gg => { if (gg) gg.visible = PS.cur < 0; });

@@ -15,7 +15,7 @@ function pOpen(x, z) {
 function pPlaza(x, z) { return Math.hypot(x + 5, z - 4.2) < 3.0; }
 function pRoad(x, z) { if (pPlaza(x, z)) return false; return (Math.abs(x) < PC && z > -25.6 && z < 24.4) || (z > 19.6 && z < 24.4 && Math.abs(x) < 24) || (x < -PC && x > -31.6 && Math.abs(z - pzc(x)) < BC) || (x < -31.6 && x > -37.6 && z > -150 && z < 150) || (z < -25.6 && z > -32.4 && x > -37.6 && x < 44); }
 function parisSurf(x, z) { return pRoad(x, z) ? 0 : 0.14; }
-const PARIS = { lamps: [], trees: [], tables: [], fall: null, pig: null };
+const PARIS = { pics: [], lamps: [], trees: [], tables: [], fall: null, pig: null };
 let SIGN = {};
 // ---------- textures ----------
 function genParisTex() {
@@ -103,7 +103,7 @@ function makeParisMaterials() {
   stdMat('rail', { map: TEX.rail, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.4, tile: 1 }); stdMat('iron', { color: 0x1d2420, roughness: 0.5, metalness: 0.35, tile: 1 });
   stdMat('weaveA', { map: TEX.weaveA, roughness: 0.7, side: THREE.DoubleSide, tile: 0.2 }); stdMat('weaveB', { map: TEX.weaveB, roughness: 0.7, side: THREE.DoubleSide, tile: 0.2 });
   stdMat('marble', { map: TEX.marble, roughness: 0.22, tile: 0.7 }, { noWet: true }); stdMat('mosaic', { map: TEX.mosaic, roughness: 0.4, tile: 1.2 }, { noWet: true });
-  stdMat('interiorWarm', { color: 0xc9a46e, emissive: col(0xffc890), emissiveIntensity: 0.28, roughness: 0.9, side: THREE.DoubleSide, tile: 1 }, { noWet: true });
+  stdMat('interiorWarm', { color: 0xd6bd92, emissive: col(0xffc890), emissiveIntensity: 0.28, roughness: 0.9, side: THREE.DoubleSide, tile: 1 }, { noWet: true });
   stdMat('interiorDim', { color: 0xb8ab96, emissive: col(0xffd0a0), emissiveIntensity: 0.06, roughness: 0.9, side: THREE.DoubleSide, tile: 1 }, { noWet: true });
   stdMat('cafeBack', { color: 0x6a3a2a, emissive: col(0xffb070), emissiveIntensity: 0.22, roughness: 0.5, tile: 1 }, { noWet: true });
   stdMat('mirror', { color: 0xa89c90, metalness: 0.9, roughness: 0.3, envMapIntensity: 1.1, tile: 1 }, { noWet: true });
@@ -220,6 +220,10 @@ function cafeRoom(F, f, W, cu) {
   for (const [u, s] of [[u0 + 0.015, 1], [u1 - 0.015, -1]]) { const L = D - 0.12; SB.add(boxF(L, dado, 0.03), MATS.paintBurg, M(u, 0.14 + dado / 2, -0.06 - L / 2, 0, s * PI / 2));
     panels(L, (dw, pw) => SB.add(planeUV(pw - 0.08, dado - 0.3, [0, 0, 1, 1]), pm, M(u + s * 0.017, 0.14 + dado / 2, -0.06 - L / 2 + dw * s, 0, s * PI / 2)));
     SB.add(boxF(L, 0.05, 0.06), MATS.woodWarm, M(u + s * 0.015, 0.14 + dado + 0.02, -0.06 - L / 2, 0, s * PI / 2)); }
+  // framed pictures along both side walls (v120: they were bare plaster from the dado to the ceiling); the planes go up in ART_PUT.paris, when the sheet has loaded
+  for (const [u, s] of [[u0 + 0.02, 1], [u1 - 0.02, -1]]) [[-0.75, 1.95, 0.62, 0.78], [-1.55, 2.2, 0.5, 0.5], [-1.55, 1.58, 0.5, 0.4], [-2.4, 1.95, 0.72, 0.72], [-3.25, 1.95, 0.56, 0.7]].forEach(([w, y, pw, ph], i) => {
+    const m = (du, yy, dw) => M(u + s * dw, yy, w + du, 0, s * PI / 2), t = 0.045; for (const [a, b, c, d] of [[0, ph / 2 + t / 2, pw + 2 * t, t], [0, -ph / 2 - t / 2, pw + 2 * t, t], [pw / 2 + t / 2, 0, t, ph], [-pw / 2 - t / 2, 0, t, ph]]) SB.add(boxF(c, d, 0.03), i % 2 ? MATS.woodWarm : MATS.brass, m(a, y + b, 0.014));
+    PARIS.pics.push([(i * 2 + (s > 0 ? 0 : 3)) % 6, pw, ph, m(0, y, 0.01)]); });
   if (f.bar) return;
   // the banquette: a plinth, a buttoned seat and a channel-tufted back, in oxblood leather
   const bw = Wi - 0.1, by = 0.14, wb = -D + 0.03;

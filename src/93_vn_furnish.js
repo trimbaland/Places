@@ -188,7 +188,7 @@ function vnRoomTex() { const M = MATS, S = (n, t, r) => stdMat(n, { map: t, roug
     g.fillStyle = '#333'; g.font = 'italic 15px Georgia, serif'; g.textAlign = 'left'; ['Dear Mr Trimble,', '', 'The Salute is floodlit from', 'nightfall, and the bells ring', 'the Ave Maria at sunset.', 'The gondola at our poles is', 'yours whenever you like.', '', 'Buona permanenza.'].forEach((l, i) => g.fillText(l, 30, 90 + i * 22)); S('vnLetter', canvasTex(c)); }
   { const [c, g] = kitCv(256, 340); g.fillStyle = '#1d3a5a'; g.fillRect(0, 0, 256, 340); g.fillStyle = '#e8d090'; g.font = '700 34px Georgia, serif'; g.textAlign = 'center'; g.fillText('VENEZIA', 128, 150); g.font = '15px Georgia, serif'; g.fillText('a walker’s guide', 128, 180); S('vnGuide', canvasTex(c), 0.6); }
   stdMat('vnBread', { color: col(0xd8a868), roughness: 0.9, tile: 1 }, { noWet: true, key: 'vnp' }); stdMat('vnHam', { color: col(0xc86a6a), roughness: 0.6, tile: 1 }, { noWet: true, key: 'vnp' }); stdMat('vnBacc', { color: col(0xf2ead8), roughness: 0.7, tile: 1 }, { noWet: true, key: 'vnp' });
-  stdMat('vnTerraP', { color: col(0xb8643c), roughness: 0.85, tile: 1 }, { noWet: true, key: 'vnp' }); kitTM('vnVelC', 'vnVelT', 0.5, { side: THREE.DoubleSide, envMapIntensity: 0.35, color: 0xd8b0b0 }, { noWet: true, key: 'vnt' }, 0x7a1018); void M; }
+  stdMat('vnTerraP', { color: col(0xb8643c), roughness: 0.85, tile: 1 }, { noWet: true, key: 'vnp' }); kitTM('vnVelC', 'vnVelT', 0.5, { side: THREE.DoubleSide, envMapIntensity: 0.35, color: 0xd8b0b0 }, { noWet: true, key: 'vnt' }, 0x7a1018); MATS.vnVelC.color.multiplyScalar(1.7); void M; }
 // ---------- all of it ----------
 function vnFurnish() { const B = SB;
   vnChandelier(B, VN.chand[0], VN.chand[1]); vnCurtains(B);
