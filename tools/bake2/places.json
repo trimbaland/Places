@@ -10,7 +10,9 @@
  },
  "eiffel": {
   "nosplit": "geHF|geHB|geZinc|geMans|geLimeF",
-  "coarse": "geSlab"
+  "coarse": "geSlab",
+  "inDay": [2.3, 2.1, 1.75],
+  "inNight": 0.45
  },
  "paraty": {
   "coarse": "wood"
