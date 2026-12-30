@@ -39,7 +39,9 @@ function leanMark(mat, sh) {
   if (!LEAN.on || !sh || !sh.uniforms || !sh.fragmentShader || sh.fragmentShader.indexOf('//LEAN') >= 0 || sh.fragmentShader.indexOf('//NOLEAN') >= 0) return; const u = sh.uniforms; let k = '';
   if (mat.isMeshStandardMaterial && u.uHazeCol === SHU.uHazeCol && !mat.envMap) { k += 'E'; u.tLeanE = SHU.tLeanE; }
   if (u.uGrOn && LEAN_GR.every(n => !SHU[n] || u[n] === SHU[n])) { k += 'T'; u.tLeanT = SHU.tLeanT; }
-  sh.fragmentShader = '//LEAN' + k + '\n' + sh.fragmentShader;
+  const st = Object.prototype.hasOwnProperty.call(mat, 'leanSite') ? mat.leanSite : ''; let fs = sh.fragmentShader; if (st) fs = fs.replace(PATCH_SITE, () => st === 'o' ? PATCH_SITE_OUT : PATCH_SITE_IN(+st.slice(1) / 10));
+  fs = fs.replace('if(dist*uHazeDen*uHazeMul>0.0006)', 'if(dist*uHazeDen*uHazeMul>0.004)');   // haze under 0.4 % is less than one step of the screen
+  sh.fragmentShader = '//LEAN' + k + '\n' + fs;
 }
 // hooks: called from initRenderer (03)
 function leanInstall() {
@@ -92,15 +94,15 @@ function leanEnvStep(rt) {
 // ---------- near things first, inside each object too ----------
 // A place's static things are merged into a few big meshes (all the library's books are one), and a mesh draws its triangles in the order they were built, so along a bookcase
 // the far books were lit in full and then covered by the near ones (a third of that view). finishOrder (18) sorts whole meshes; this sorts inside them. Once per mesh its triangles
-// are put into clusters of neighbours (Morton order, 48 at a time); after a move of 0.8 m the clusters are laid out again near to far in the index buffer (a copy, no geometry
+// are put into clusters of neighbours (Morton order, 2 to 48 at a time: a stand of tree cards is sorted card by card); after a move of 0.8 m the clusters are laid out again near to far in the index buffer (a copy, no geometry
 // work), one mesh a frame. Same triangles, same picture: the depth test then skips what is hidden. window.__noSort = 1 before boot turns it off.
 const LSORT = { id: '', L: [], q: [], n: 0 }, _lsP = new THREE.Vector3(), _lsM = new THREE.Matrix4();
 function leanSortList() {
   LSORT.id = LOC.id; LSORT.L = []; LSORT.q = []; const use = new Map(), C = []; scene.updateMatrixWorld();
-  scene.traverse(o => { const g = o.geometry; if (!o.isMesh || !g) return; use.set(g, (use.get(g) || 0) + 1); if (o.userData.bkGeo) use.set(o.userData.bkGeo, 9);
+  scene.traverse(o => { if (o.userData.dfirst) o.userData.dfirst.geometry = o.geometry; if (/^depth:/.test(o.name)) return; const g = o.geometry; if (!o.isMesh || !g) return; use.set(g, (use.get(g) || 0) + 1); if (o.userData.bkGeo) use.set(o.userData.bkGeo, 9);
     if (o.isInstancedMesh || o.isSkinnedMesh || g.isInstancedBufferGeometry || o === skyMesh || Array.isArray(o.material) || !o.material || !g.attributes.position) return; const m = o.material, P = g.attributes.position, I = g.index;
     if (m.transparent || m.depthWrite === false || m.depthTest === false || g.groups.length || g.morphAttributes.position || g.userData.nyZ || (g.drawRange.count !== Infinity && g.drawRange.count !== 0) || g.drawRange.start) return;
-    if (P.usage !== THREE.StaticDrawUsage || (I && I.usage !== THREE.StaticDrawUsage)) return; if ((I ? I.count : P.count) / 3 >= 600) C.push(o); });
+    if (P.usage !== THREE.StaticDrawUsage || (I && I.usage !== THREE.StaticDrawUsage)) return; if ((I ? I.count : P.count) / 3 >= 300) C.push(o); });
   for (const o of C) if (use.get(o.geometry) === 1) LSORT.L.push({ o, g: o.geometry, C: null, at: null });
 }
 function leanClusters(e) {
@@ -108,19 +110,60 @@ function leanClusters(e) {
   const sp = v => { v = (v | v << 16) & 0x30000ff; v = (v | v << 8) & 0x300f00f; v = (v | v << 4) & 0x30c30c3; return (v | v << 2) & 0x9249249; }, K = new Float64Array(n), T = new Float32Array(n * 3);
   for (let t = 0; t < n; t++) { const a = src ? src[t * 3] : t * 3, c = src ? src[t * 3 + 1] : t * 3 + 1, d = src ? src[t * 3 + 2] : t * 3 + 2; const x = T[t * 3] = (P.getX(a) + P.getX(c) + P.getX(d)) / 3, y = T[t * 3 + 1] = (P.getY(a) + P.getY(c) + P.getY(d)) / 3, z = T[t * 3 + 2] = (P.getZ(a) + P.getZ(c) + P.getZ(d)) / 3;
     K[t] = (sp((x - b.min.x) * S | 0) + sp((y - b.min.y) * S | 0) * 2 + sp((z - b.min.z) * S | 0) * 4) * 4194304 + t; }
-  if (n >= 4194304) return false; K.sort(); const A = new (P.count > 65535 ? Uint32Array : Uint16Array)(n * 3), m = Math.ceil(n / 48), Q = new Float32Array(m * 3);
-  for (let i = 0; i < n; i++) { const t = K[i] % 4194304, j = i / 48 | 0; for (let c = 0; c < 3; c++) { A[i * 3 + c] = src ? src[t * 3 + c] : t * 3 + c; Q[j * 3 + c] += T[t * 3 + c]; } }
-  for (let j = 0; j < m; j++) { const k = Math.min(48, n - j * 48); Q[j * 3] /= k; Q[j * 3 + 1] /= k; Q[j * 3 + 2] /= k; }
-  const ni = new THREE.BufferAttribute(new A.constructor(A), 1); ni.setUsage(THREE.DynamicDrawUsage); g.setIndex(ni); e.src = A; e.C = Q; e.m = m; e.D = new Float64Array(m); return true;
+  if (n >= 4194304) return false; K.sort(); const A = new (P.count > 65535 ? Uint32Array : Uint16Array)(n * 3), ks = Math.max(2, Math.min(48, Math.round(n / 1600) * 2)), m = Math.ceil(n / ks), Q = new Float32Array(m * 3);
+  for (let i = 0; i < n; i++) { const t = K[i] % 4194304, j = Math.floor(i / ks); for (let c = 0; c < 3; c++) { A[i * 3 + c] = src ? src[t * 3 + c] : t * 3 + c; Q[j * 3 + c] += T[t * 3 + c]; } }
+  for (let j = 0; j < m; j++) { const k = Math.min(ks, n - j * ks); Q[j * 3] /= k; Q[j * 3 + 1] /= k; Q[j * 3 + 2] /= k; }
+  const ni = new THREE.BufferAttribute(new A.constructor(A), 1); ni.setUsage(THREE.DynamicDrawUsage); g.setIndex(ni); e.src = A; e.C = Q; e.m = m; e.k = ks * 3; e.D = new Float64Array(m); return true;
 }
 function leanSortOne(e, p) {
   e.at = p.clone(); if (!e.C && !leanClusters(e)) return; _lsP.copy(p).applyMatrix4(_lsM.copy(e.o.matrixWorld).invert()); const Q = e.C, D = e.D, m = e.m, x = _lsP.x, y = _lsP.y, z = _lsP.z;
   for (let j = 0; j < m; j++) { const a = Q[j * 3] - x, b = Q[j * 3 + 1] - y, c = Q[j * 3 + 2] - z; D[j] = Math.min(Math.round((a * a + b * b + c * c) * 64), 4e9) * 1048576 + j; }   // distance and cluster number in one number: a plain numeric sort
-  D.sort(); const out = e.g.index.array, A = e.src; let w = 0; for (let i = 0; i < m; i++) { const s = (D[i] % 1048576) * 144, k = A.subarray(s, s + 144); out.set(k, w); w += k.length; } e.g.index.needsUpdate = true; LSORT.n++;
+  D.sort(); const out = e.g.index.array, A = e.src; let w = 0; for (let i = 0; i < m; i++) { const s = (D[i] % 1048576) * e.k, k = A.subarray(s, s + e.k); out.set(k, w); w += k.length; } e.g.index.needsUpdate = true; LSORT.n++;
 }
 function leanSortTick(all) {
   if (!LEAN.on || window.__noSort || window.__skyLastN === undefined || !LOC || SW.busy) return; if (LSORT.id !== LOC.id) { leanSortList(); all = true; }
   const p = camera.position, qa = all || QA_STATE.freeze || /[?&]qa/.test(location.search); let one = null, best = 0.64;
   for (const e of LSORT.L) { if (e.g !== e.o.geometry) continue; const d = e.at ? e.at.distanceToSquared(p) : 1e9; if (qa ? d > 0.0025 : d > best) { if (qa) leanSortOne(e, p); else { best = d; one = e; } } }
   if (one) leanSortOne(one, p);
+}
+// ---------- two helpers for a place's afterMerge ----------
+// A ring-shaped ground or sea round the viewer was one mesh that is never culled: a hundred thousand triangles sent to each eye, half of them behind you. Cut into sectors round its
+// own centre, each with its own bounds, only the ones in view are drawn. The mesh stays as the parent (hide it and they all hide). up: metres of height the shader adds or takes away; r0: what lies
+// nearer the centre than this stays one piece (or every sector's box would reach the middle, and none would ever be out of view).
+function sectorCut(m, n, up, r0) {
+  const g = m.geometry, P = g.attributes.position, I = g.index; if (!I || !P || m.userData.cut) return []; m.userData.cut = true; if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), L = Array.from({ length: n + 1 }, () => []), out = [];
+  for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), d = I.getX(i + 2), x = (P.getX(a) + P.getX(b) + P.getX(d)) / 3 - c.x, z = (P.getZ(a) + P.getZ(b) + P.getZ(d)) / 3 - c.z; L[r0 && x * x + z * z < r0 * r0 ? n : Math.floor((Math.atan2(x, z) / TAU + 1) * n) % n].push(a, b, d); }
+  L.forEach((ix, k) => { if (!ix.length) return; const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new THREE.BufferAttribute(new (P.count > 65535 ? Uint32Array : Uint16Array)(ix), 1));
+    const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const i of ix) bb.expandByPoint(v.fromBufferAttribute(P, i)); bb.min.y -= up || 0; bb.max.y += up || 0; q.boundingBox = bb; q.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
+    const s = new THREE.Mesh(q, m.material); s.name = m.name + '#' + k; s.receiveShadow = m.receiveShadow; s.castShadow = m.castShadow; s.renderOrder = m.renderOrder; s.userData = Object.assign({}, m.userData); m.add(s); out.push(s); });
+  g.setDrawRange(0, 0); return out;
+}
+// Depth first for a few meshes that hide themselves (rows of books seen along the shelf): the same triangles once more without colour, a hair further back, before everything else,
+// so of each pixel only the front surface is lit. One plain draw per mesh; only the headset's build does it. Not for anything that sways or has holes.
+function depthFirst(names) {
+  if (!LEAN.on) return; const M = LEAN.dm || (LEAN.dm = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); M.name = 'leanDepth';
+  for (const n of names) { const o = scene.getObjectByName(n); if (!o || o.userData.dfirst) continue; const d = new THREE.Mesh(o.geometry, M); d.name = 'depth:' + n; d.renderOrder = 0.01; d.castShadow = d.receiveShadow = false; d.userData.noEnv = true; d.matrixAutoUpdate = false; o.userData.dfirst = d; o.add(d); }
+}
+
+// ---------- the ground map where it says nothing ----------
+// Every lit pixel reads the place's ground map (contact shade, what stands under cover, wet ground) and works out what it means: about a seventh of an interior's cost. For most
+// materials the answer is the same everywhere: far scenery lies outside the map, and a baked room is all under cover with its contact shade already in the bake. Before the shaders
+// compile, each material's meshes are sampled, and where the answer is one value it is written into the shader (k: 'o' = nothing applies, 'i' + cover in tenths = indoors).
+const PATCH_SITE_OUT = 'vec2 sUV=vec2(0.0); float inSite=0.0; vec4 siteS=vec4(1.0,0.0,0.0,1.0); float hab=9.0; float aoK=0.0; float covK=0.0;\n';
+const PATCH_SITE_IN = c => 'vec2 sUV=vec2(0.0); float inSite=1.0; vec4 siteS=vec4(1.0,' + c.toFixed(2) + ',0.0,4.0); float hab=9.0; float aoK=0.0; float covK=' + c.toFixed(2) + ';\n';
+function leanSites() {
+  if (!LEAN.on || window.__noLeanSite) return 0; const R = SHU.uSiteRect.value, x0 = R.x, z0 = R.y, x1 = x0 + 1 / R.z, z1 = z0 + 1 / R.w, by = new Map(), v = new THREE.Vector3(), mm = new THREE.Matrix4(); let done = 0; scene.updateMatrixWorld();
+  scene.traverse(o => { if (!o.isMesh || !o.material || !o.geometry || !o.geometry.attributes.position) return; for (const m of [].concat(o.material)) if (m && m.isMeshStandardMaterial) { const e = by.get(m.name + '|' + String(m.customProgramCacheKey())) || { ms: new Set(), os: [], n: m.name }; e.ms.add(m); e.os.push(o); by.set(m.name + '|' + String(m.customProgramCacheKey()), e); } });
+  for (const e of by.values()) { let out = true, ins = true, lo = 9, hi = -9, sum = 0, n = 0;
+    for (const o of e.os) { const g = o.geometry, P = g.attributes.position, still = /^(static|model):/.test(o.name), pad = still ? 0.05 : 6; if (!BAKE.live || o.material !== o.userData.bkMat || !still || POOLS.length) ins = false; if (!g.boundingSphere) g.computeBoundingSphere();
+      if (o.isInstancedMesh || g.isInstancedBufferGeometry) { ins = false; if (!o.isInstancedMesh) { out = false; continue; } const r = g.boundingSphere.radius + g.boundingSphere.center.length();
+        for (let i = 0; i < o.count && out; i++) { o.getMatrixAt(i, mm); mm.premultiply(o.matrixWorld); v.setFromMatrixPosition(mm); const q = r * mm.getMaxScaleOnAxis() + 0.5; if (v.x > x0 - q && v.x < x1 + q && v.z > z0 - q && v.z < z1 + q) out = false; } continue; }
+      if (g.isInstancedBufferGeometry || o.isSkinnedMesh) { out = ins = false; continue; }
+      { const b = g.boundingBox || (g.computeBoundingBox(), g.boundingBox), w = b.clone().applyMatrix4(o.matrixWorld); if (!(w.max.x < x0 - pad || w.min.x > x1 + pad || w.max.z < z0 - pad || w.min.z > z1 + pad)) out = false; if (!isFinite(w.min.x) || P.count < 3) out = ins = false; }
+      if (!ins) { if (!out) break; continue; }
+      const st = Math.max(1, Math.floor(P.count / 1500)); for (let i = 0; i < P.count; i += st) { v.fromBufferAttribute(P, i).applyMatrix4(o.matrixWorld); const c = siteCover(v.x, v.z), k = Math.floor((v.x - x0) * R.z * SITE.w) + Math.floor((v.z - z0) * R.w * SITE.h) * SITE.w; const a = c > 0 && v.y < (SITE.ru[k] || 0) + 0.2 ? c : 0; lo = Math.min(lo, a); hi = Math.max(hi, a); sum += a; n++; } }
+    const k = out ? 'o' : ins && n && hi - lo < 0.02 ? (hi < 0.02 ? 'o' : 'i' + Math.round(sum / n * 10)) : ins && n && lo > 0.45 ? 'i' + Math.round(sum / n * 10) : '';   // cover runs from 0.5 at a roof's edge to 1 inside; on a baked surface it only scales a faint warm fill
+    if (!k) continue; done++;
+    for (const m of e.ms) { const ck = m.customProgramCacheKey; Object.defineProperty(m, 'customProgramCacheKey', { value: function () { return ck.call(this) + '|' + k; }, writable: true, configurable: true, enumerable: false }); Object.defineProperty(m, 'leanSite', { value: k, writable: true, configurable: true, enumerable: false }); m.needsUpdate = true; } }
+  LEAN.sites = { done, of: by.size }; return done;
 }

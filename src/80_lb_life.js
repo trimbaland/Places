@@ -95,7 +95,7 @@ defineLoc({
     ['Gilding the boiserie', 6, () => { genWaterNormal(); genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); lbMats(); lbMatsO(); }],
     ['Shelving the books', 14, () => { lbShell(); lbWindowWall(); lbGalleries(); lbLibrary(); lbStair(); lbFurnish(); lbBuildBooks(); }],
     ['The garden and the lake', 12, () => { lbOutside(); }]],
-  afterMerge: () => { SCENV.ok = true; SCENV.key = ''; lbReflAll(); LB.ready = true; }, update: dt => lbUpdate(dt), spots: () => lbSpots(),
+  afterMerge: () => { SCENV.ok = true; SCENV.key = ''; for (const s of sectorCut(LBG.terrain, 12, 2, 60)) LBG.refl && LBG.refl.inc.add(s); sectorCut(LBG.lake, 12, 40, 800); depthFirst(['lbBooks', 'static:lbPaint']); lbReflAll(); LB.ready = true; }, update: dt => lbUpdate(dt), spots: () => lbSpots(),
   seats: () => [{ id: 'main', label: 'The blue bergère', spot: 'lb-window' }, { id: 'daybed', label: 'The daybed', spot: 'lb-daybed' }, { id: 'gallery', label: 'The gallery chair', spot: 'lb-gallery' }],
   start: () => { camera.far = 25000; camera.updateProjectionMatrix(); setMode('walk'); WALK.x = 0; WALK.z = 10.9; WALK.y = 1.6; WALK.yaw = 0; WALK.pitch = 0.04; WALK.seat = null; TOUR.i = 0; LB.auto = true;
     if (!SCENV.QA) { ENV.sunset = null; ENV.hour = 16.0; ENV.rate = 0.0055; if (typeof uiTime === 'function') uiTime(); } },
