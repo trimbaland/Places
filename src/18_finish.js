@@ -39,7 +39,8 @@ const FINISH = {
   keystone: { tame: 0.2, keys: [{ el: 0, ex: 1.08 }] },
   bangkok: { tame: 0.3, soft: 0.8, keys: [{ el: 0, ex: 1.1 }] },
   portocervo: { tame: 0.45, soft: 0.55, keys: [{ el: 35, soft: 0.9, sat: 0.82, ex: 0.96 }, { el: 18, sat: 0.86, ex: 1.03, gain: [1.04, 1, 0.94] }, { el: 1 }, { el: -8, dusk: 1.2, ex: 1.15, hemi: 1.3 }] },
-  crimson: { tame: 0.4, soft: 0.6 }
+  crimson: { tame: 0.4, soft: 0.6 },
+  mystery: { tame: 0.35, soft: 0.55 }
 };
 function finishLook(el) {
   const U = SHU, F = FINISH[LOC.id]; if (F && F.order) finishOrder(); U.uGrTame.value = 0; U.uGrSoft.value = 0.34; U.uDuskK.value = 0; if (!F || window.__noFinish) return;

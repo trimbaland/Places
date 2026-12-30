@@ -24,5 +24,6 @@
  "prague": ["clouds"],
  "versailles": ["clouds"],
  "farme": ["ipanema"],
- "orient": ["clouds", "conifers", "alpine", "platform"]
+ "orient": ["clouds", "conifers", "alpine", "platform"],
+ "mystery": ["lagoon"]
 }
