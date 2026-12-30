@@ -20,7 +20,7 @@ const FINISH = {
   lyngen: { order: 1, tame: 0.75, soft: 0.6, keys: [{ el: -4, ex: 1.15, con: 1.03 }, { el: -7, ex: 1.1 }, { el: -12, sat: 0.78, ex: 1.15 }] },
   exeter: { order: 1, tame: 0.3, soft: 1, keys: [{ el: 5, ex: 1.05, gain: [1.02, 1, 0.98] }, { el: -8, dusk: 0.8, ex: 1.1 }] },
   capri: { tame: 0.45, soft: 0.7, keys: [{ el: 30, ex: 1.06, con: 1.03 }, { el: 1 }, { el: -8, dusk: 1.4, ex: 1.3, hemi: 1.5 }] },
-  conservatory: { tame: 0.4, soft: 0.5, keys: [{ el: 5, ex: 1.08, sat: 0.92 }, { el: -2, ex: 1.1 }, { el: -8, dusk: 1.4, ex: 1.28, hemi: 1.5 }] },
+  conservatory: { order: 1, tame: 0.25, soft: 0.5, keys: [{ el: 5 }, { el: -8, dusk: 0.6 }] },
   paraty: { order: 1, tame: 0.55, soft: 0.95, keys: [{ el: 4 }, { el: -8, dusk: 1.4, ex: 1.12, hemi: 1.4 }] },
   farme: { soft: 1.1, tame: 0.2, keys: [{ el: 30, ex: 1.04 }, { el: 11, soft: 0.42, tame: 0 }, { el: -3, soft: 0.42, tame: 0 }, { el: -8, soft: 0.42, ex: 1.25, hemi: 1.2 }] },
   margutta: { tame: 0.35, soft: 0.5, keys: [{ el: 2 }, { el: -8, ex: 1.12, dusk: 0.25 }] },

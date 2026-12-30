@@ -44,7 +44,7 @@ with sync_playwright() as p:
     ctx = b.new_context(viewport={'width': 960, 'height': 540}); ctx.add_init_script(INIT); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)[:300])); pg.on('console', lambda m: errs.append('console: ' + m.text[:200]) if m.type in ('error',) else None)
     pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
-    pg.goto('file://' + os.environ.get('HTML', ROOT + '/dist/bar-da-praia.html') + '#' + A)
+    pg.goto('file://' + os.environ.get('HTML', ROOT + '/dist/bar-da-praia.html') + os.environ.get('QS', '') + '#' + A)
     pg.wait_for_function('typeof LOC !== "undefined" && LOC && LOC.id && typeof SPOTS !== "undefined" && SPOTS.length && typeof renderer !== "undefined" && renderer && !document.getElementById("loader") || window.__qaError', timeout=900000, polling=1000)
     pg.wait_for_timeout(5000)
     out = {}

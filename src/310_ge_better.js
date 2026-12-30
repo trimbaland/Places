@@ -40,7 +40,7 @@ function geTrim(o, ns) { const g = o.geometry; if (!g.index || !o.material || o.
     q.setIndex(new THREE.BufferAttribute(idx, 1)); const m = new THREE.Mesh(q, o.material); m.name = o.name.replace(':', k + ':'); if (m.name === o.name) m.name += k; m.castShadow = false; m.receiveShadow = o.receiveShadow; m.renderOrder = o.renderOrder; m.userData = Object.assign({}, o.userData); scene.add(m); out.push(m); });
   scene.remove(o); g.dispose(); return out; }
 function geTrimCity() { const L = []; scene.traverse(o => { if (o.isMesh && !o.isInstancedMesh && /^ge(City|Street|Out|Ground)\b/.test(o.name)) L.push(o); });
-  for (const o of L) geTrim(o, /^geCity:ge(Lime|Zinc)/.test(o.name) ? 5 : /^geCity:ge(HF|HB)/.test(o.name) ? 3 : /^geGround/.test(o.name) ? 3 : /^geCity:|LimeF/.test(o.name) ? 2 : 1); }
+  for (const o of L) geTrim(o, LEAN.on && !window.__noCut ? 1 : /^geCity:ge(Lime|Zinc)/.test(o.name) ? 5 : /^geCity:ge(HF|HB)/.test(o.name) ? 3 : /^geGround/.test(o.name) ? 3 : /^geCity:|LimeF/.test(o.name) ? 2 : 1); }
 // ---------- what can't be seen from where you are isn't drawn (it still casts its shadow: onBeforeRender runs in the picture's pass only) ----------
 function geCull() { const p = new THREE.Vector3(), L = GE.L;
   const terr = c => c.z < -0.1 || c.x > L.x1 + 0.1, bath = c => !terr(c) && c.x < GE.bath.x1 && c.z > GE.bath.z0 - 0.02, hall = c => !terr(c) && c.x < -0.15 && c.z > 4.5, bed = c => !terr(c) && c.x < -0.15 && c.z <= 4.5;

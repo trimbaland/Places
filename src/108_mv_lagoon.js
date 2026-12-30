@@ -110,11 +110,11 @@ function mvWaterMat(pool) {
     extensions: { derivatives: true, shaderTextureLOD: true } }), U }; }
 function mvWater() {
   MV.landR = seaReflInit(MV.WL, 512);
-  { const NA = 240, rs = [0]; let r = 0.5, s = 0.5; while (r < 20000) { rs.push(r); s *= 1.06; r += s; } rs.push(20000);
+  { const NA = 64, rs = [0]; let r = 4, s = 4; while (r < 20000) { rs.push(r); s *= 1.25; r += s; } rs.push(20000);
     const pos = [], idx = []; for (let j = 0; j < rs.length; j++) for (let i = 0; i <= NA; i++) { const a = i / NA * TAU; pos.push(Math.sin(a) * rs[j], 0, -Math.cos(a) * rs[j]); }
     for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-    const W = mvWaterMat(false); MV.seaU = W.U; const m = new THREE.Mesh(g, W.mat); m.frustumCulled = false; m.renderOrder = 1; m.name = 'mvWater'; scene.add(m); MV.sea = m; }
+    const W = mvWaterMat(false); MV.seaU = W.U; const m = new THREE.Mesh(g, W.mat); m.frustumCulled = false; m.renderOrder = 1; m.name = 'mvWater'; m.userData.cutSea = MV.WL; scene.add(m); MV.sea = m; }
   // the pool (over its lip, so the water runs to the edge) and the trough below the infinity edge
   { const P = MV.P, W = mvWaterMat(true); MV.poolU = W.U; const g = new THREE.PlaneGeometry(P.x1 - P.x0, P.z1 - (P.z0 - 0.07)); g.rotateX(-PI / 2);
     const m = new THREE.Mesh(g, W.mat); m.position.set((P.x0 + P.x1) / 2, P.y, (P.z1 + P.z0 - 0.07) / 2); m.renderOrder = 1; m.name = 'mvPool'; scene.add(m);
@@ -150,7 +150,7 @@ function mvSeabed() {
   diffuseColor.rgb = mix(diffuseColor.rgb, grassC, grass * uw); diffuseColor.rgb = mix(diffuseColor.rgb, coralC, coral * uw);
   diffuseColor.rgb *= 0.92 + 0.14 * n1; }` }, 0xece4d4);
   mvUW(m, MV.WL, false, true); m.userData.cast = false;
-  const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = false; mesh.name = 'mvBed'; scene.add(mesh); MV.bedMesh = mesh; }
+  const mesh = new THREE.Mesh(g, m); mesh.receiveShadow = true; mesh.castShadow = false; mesh.frustumCulled = false; mesh.name = 'mvBed'; mesh.userData.cutPad = 1; scene.add(mesh); MV.bedMesh = mesh; }
 // ---------- vegetation: a dome of bush and forest over each island, coconut palms round it, forest cut-outs breaking its edge ----------
 function mvPalmGeo(lod) { const H = 14, segs = lod ? 5 : 8, sides = lod ? 5 : 7, lean = 1.7, rng = mvRng(lod ? 77 : 33), C = t => [lean * Math.pow(t, 1.8), H * t, 0];
   const tp = [], tu = [], ti = []; for (let j = 0; j <= segs; j++) { const t = j / segs, c = C(t), r = 0.17 + 0.07 * Math.exp(-t * 14) - 0.035 * t; for (let i = 0; i <= sides; i++) { const a = i / sides * TAU; tp.push(c[0] + Math.cos(a) * r, c[1], c[2] + Math.sin(a) * r); tu.push(i / sides, t * H / 1.1); } }
