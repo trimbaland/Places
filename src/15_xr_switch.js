@@ -104,7 +104,7 @@ function swTeardown() {
   for (const k of Object.keys(SHU)) { if (!(k in S.shu)) { delete SHU[k]; continue; } const v = S.shu[k], u = SHU[k]; if (v && v.clone && u.value && u.value.copy && !v.isTexture) u.value.copy(v); else u.value = v && v.clone && !v.isTexture ? v.clone() : v; }
   // the SND object back to empty, keeping the live context
   const spare = SND.ctx || SND.spare, live = SND.live, tick = SND.tick, on = SND.on;   // the context waits as a spare until sndInit
-  for (const k of Object.keys(SND)) delete SND[k]; Object.assign(SND, { ctx: null, spare, live, tick, on: false, ready: false, waves: [], voices: [], next: {}, music: null });
+  for (const k of Object.keys(SND)) delete SND[k]; Object.assign(SND, { ctx: null, spare, live, tick, on: false, ready: false, waves: [], next: {}, music: null });
   swRestoreRenderer(); RNG = mulberry32(20270125); SPOTS = [];
   if (CNZ.rt) SHU.tCloudN.value = CNZ.rt.texture;   // the sky's cloud noise (made once in initRenderer, after the snapshot; v56)
   return Object.assign(freed, { wasOn: on });

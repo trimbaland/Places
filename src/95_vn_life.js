@@ -132,13 +132,8 @@ function vnSoundInit(c, loop) {
   if (VN.clockAt) VNS.tickP = out(VN.clockAt, 0.8);
   VNS.next = { gull: c.currentTime + rnd(4, 15), oe: c.currentTime + rnd(20, 50), coo: c.currentTime + rnd(10, 30), siren: c.currentTime + rnd(200, 500), dog: c.currentTime + rnd(60, 160), song: c.currentTime + rnd(90, 200), tick: c.currentTime + 0.5, splash: c.currentTime + 1, slap: c.currentTime + 0.5 };
   VNS.lastHr = Math.floor(ENV.hour); VNS.ave = false; }
-// a gondolier's call round a corner: "Oé!" (a sung vowel gliding from o to e)
-function vnOe(t, pos) { const c = VNS.c, p = VNS.out(pos, 14), o = c.createOscillator(); o.type = 'sawtooth'; const f0 = rnd(150, 190); o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 1.25, t + 0.35); o.frequency.linearRampToValueAtTime(f0 * 1.18, t + 1.1);
-  const vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = 5.5; vg.gain.value = f0 * 0.02; vib.connect(vg); vg.connect(o.frequency);
-  const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter(), g1 = c.createGain(), g2 = c.createGain(); f1.type = f2.type = 'bandpass'; f1.Q.value = 6; f2.Q.value = 8;
-  f1.frequency.setValueAtTime(480, t); f1.frequency.linearRampToValueAtTime(420, t + 0.4); f2.frequency.setValueAtTime(850, t); f2.frequency.linearRampToValueAtTime(1900, t + 0.45); g1.gain.value = 1; g2.gain.value = 0.55;
-  const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.08); g.gain.setValueAtTime(0.05, t + 0.8); g.gain.linearRampToValueAtTime(0, t + 1.25);
-  o.connect(f1); o.connect(f2); f1.connect(g1); f2.connect(g2); g1.connect(g); g2.connect(g); g.connect(p); o.start(t); o.stop(t + 1.3); vib.start(t); vib.stop(t + 1.3); }
+// a gondolier's call round a corner: "Oé!", "Oé, premi!"
+function vnOe(t, pos) { crowdSay(['oe1', 'oe2'], VNS.out(pos, 14), { at: t, v: 0.13, rate: 0.94 + Math.random() * 0.1 }); }
 // an oar's dip: a soft splash and a creak in the forcola
 function vnSplash(t, pos, v) { const c = VNS.c, p = VNS.out(pos, 4), b = c.createBufferSource(); b.buffer = SND.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(700, 1400); bp.Q.value = 0.7; const g = c.createGain(); env(g, t, 0.02, 0.05 * v, 0.35); b.connect(bp); bp.connect(g); g.connect(p); b.start(t, rnd(0, 2)); b.stop(t + 0.45);
   const o = c.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(rnd(260, 340), t + 0.2); o.frequency.linearRampToValueAtTime(rnd(200, 240), t + 0.42); const g2 = c.createGain(); env(g2, t + 0.2, 0.01, 0.008 * v, 0.22); o.connect(g2); g2.connect(p); o.start(t + 0.2); o.stop(t + 0.5); }

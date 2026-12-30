@@ -3,6 +3,15 @@
 //   voxSay(id, [x, y, z], { who, at, v, ref, wet })  says a line from a place in the room, after whatever is being said now; returns the seconds until it is over.
 //   With the sound off the words still come up as a caption and the time still passes, so a scene never waits for ever. voxDuck() is what music should be multiplied by.
 // The switch (menMode): 'over' they come over and start things themselves, 'look' only when you ask, 'alone' nobody comes and nobody speaks. One setting for every place.
+// ---------- the people you hear but never meet: chatter, vendors, laughter, cheers (36_crowd_voice_data.js, ElevenLabs takes; tools/snd/crowd.py) ----------
+// crowdSay(id or [ids], dst, { at (context time), v, rate, from, len, lp }) plays one into any node and returns its length. 'babble' and 'men' are loops of shuffled words.
+const CROWD = { c: null, b: {}, p: null, done: false };
+function crowdInit(c) { if (CROWD.c === c) return CROWD.p; CROWD.c = c; CROWD.b = {}; CROWD.done = false; return CROWD.p = Promise.all(Object.keys(CROWD_VOX).map(k => { const s = atob(CROWD_VOX[k].d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return c.decodeAudioData(u.buffer).then(b => { if (CROWD.c === c) CROWD.b[k] = b; }).catch(e => console.warn('crowd', k, e)); })).then(() => { if (CROWD.c === c) CROWD.done = true; }); }
+function crowdSay(id, dst, o) { o = o || {}; const c = CROWD.c, k = Array.isArray(id) ? id[Math.floor(Math.random() * id.length)] : id, b = CROWD.b[k]; if (!c || !b) return 0; const r = o.rate || 1, t = Math.max(o.at || 0, c.currentTime + 0.01), L = o.len || b.duration / r, s = c.createBufferSource(), g = c.createGain(), v = o.v === undefined ? 1 : o.v; s.buffer = b; s.playbackRate.value = r; let n = g;
+  if (o.lp) { n = c.createBiquadFilter(); n.type = 'lowpass'; n.frequency.value = o.lp; g.connect(n); } if (o.len) { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.05); g.gain.setValueAtTime(v, t + L - 0.12); g.gain.linearRampToValueAtTime(0, t + L); s.loop = true; } else g.gain.value = v;
+  s.connect(g); n.connect(dst); s.start(t, o.from || 0); s.stop(t + L + 0.05); return L; }
+function crowdLoop(id, dst) { const c = CROWD.c; return CROWD.p.then(() => { const b = CROWD.b[id]; if (CROWD.c !== c || !b) return; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + CROWD_VOX[id].s; s.connect(dst); s.start(0, 0.1 + Math.random() * (CROWD_VOX[id].s - 0.2)); }); }
+// ---------- people who speak to you ----------
 const VOX = { L: null, b: {}, until: 0, t0: 0, p: null, log: [] };
 const voxT = () => typeof ENV !== 'undefined' ? ENV.time : 0;
 function voxInit(c, L) { VOX.L = L; VOX.b = {}; VOX.until = VOX.t0 = 0; VOX.log = []; VOX.c = c; VOX.p = Promise.all(Object.keys(L).map(k => { const s = atob(L[k].d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return c.decodeAudioData(u.buffer).then(b => { if (VOX.c === c) VOX.b[k] = b; }).catch(e => console.warn('voice', k, e)); })); }

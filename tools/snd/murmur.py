@@ -2,7 +2,7 @@
 #   python3 tools/snd/murmur.py [p1,p2]   (dBFS over the last 14 of 20 s; "crowd" is the crowd alone)
 import sys
 from playwright.sync_api import sync_playwright
-ROOT = '/home/claude/places'
+import os; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 JS = r"""async ([solo, hour]) => {
   const sr = 22050, dur = 20, oc = new OfflineAudioContext(2, sr * dur, sr);
   if (hour !== null) __qa.view({ spot: SPOTS[0].id, hour });
