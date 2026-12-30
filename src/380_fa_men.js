@@ -29,13 +29,16 @@ void main(){ float fade = uK;
   // he breathes and shifts his weight (uBr = breath, drift, how much, his middle; uM = picture widths and heights a metre)
   float hy = vL.y, ch = smoothstep(0.95, 1.25, hy) * (1.0 - smoothstep(1.42, 1.62, hy)), up = smoothstep(1.0, 1.5, hy);
   vec2 w = vec2(-(vL.x - uBr.w) * ch * 0.022 * uBr.x - 0.012 * uBr.y * smoothstep(0.1, 1.1, hy) * (1.0 - 0.45 * smoothstep(1.2, 1.7, hy)), -0.0065 * uBr.x * up) * uBr.z, q = vec2(w.x * uM.x, -w.y * uM.y), tU = vUv + q, tA = vA + q * 0.5;
-  float m0 = texture2D(tMan, tA).g, a = clamp((m0 - 0.5) / max(fwidth(m0), 0.02) + 0.5, 0.0, 1.0) * fade; vec3 x = pow(texture2D(tMan, tU).rgb, vec3(2.2));
+  float m0 = texture2D(tMan, tA).g, a = clamp((m0 - 0.5) / max(fwidth(m0), 0.02) + 0.5, 0.0, 1.0) * fade; vec3 x = texture2D(tMan, tU).rgb;
+  // the clips are studio-lit, oiled and orange already: opened up in the shadows and calmed in colour, or the beach's own warm light and the film curve on top burn them (30 Dec 2026)
+  float gr = x.g / max(x.r, 0.04), sk = smoothstep(0.30, 0.45, gr) * (1.0 - smoothstep(0.74, 0.84, gr));      // skin, not trunks: those keep their colour
+  x = pow(x, vec3(1.80)) * mix(vec3(1.0), vec3(1.05, 0.98, 1.0), sk); x = mix(vec3(dot(x, vec3(0.30, 0.59, 0.11))), x, mix(1.0, 0.90, sk) * mix(1.0, 0.82, uNt));
   float aL = texture2D(tMan, tA - vec2(uPx.x, 0.0), 2.5).g, aR = texture2D(tMan, tA + vec2(uPx.x, 0.0), 2.5).g, aU = texture2D(tMan, tA - vec2(0.0, uPx.y), 2.5).g; if (a < 0.02) discard;
   // rounded off from his own outline: the sun lights the side it is on, the sky the front of him, the sand his legs from below
   float sd = aL - aR; vec3 N = normalize(vF * 0.8 + vRt * sd * 1.3 + vec3(0.0, 0.16 + 0.5 * (1.0 - aU), 0.0)); vec3 V = normalize(vW - cameraPosition); vec3 S = normalize(uSunDir); float bk = dot(normalize(V.xz), normalize(S.xz + 1e-4)), edge = 1.0 - smoothstep(0.42, 0.97, min(aL, aR));
   float side = 0.5 + 0.5 * dot(vRt * sign(sd + 1e-4), S), fr = max(dot(N, S), 0.0);
-  vec3 c = x * (uFaA * mix(1.14, 0.54, uNt) * (0.70 + 0.34 * N.y + 0.10 * smoothstep(1.2, 0.0, hy)) + uFaS * (0.13 + 0.60 * fr + 0.10 * (1.0 - smoothstep(0.0, 1.1, hy))));
-  c += uFaS * (x * 0.95 + 0.045) * edge * smoothstep(-0.1, 0.85, bk) * mix(0.25, 1.0, side) * 0.80;
+  vec3 li = (uFaA * mix(1.34, 0.98, uNt) * (0.70 + 0.34 * N.y + 0.10 * smoothstep(1.2, 0.0, hy)) + uFaS * (0.13 + 0.60 * fr + 0.10 * (1.0 - smoothstep(0.0, 1.1, hy)))); vec3 c = x * mix(vec3(dot(li, vec3(0.30, 0.59, 0.11))), li, mix(0.62, 0.85, uNt));
+  c += uFaS * (x * 0.80 + 0.045) * edge * smoothstep(-0.1, 0.85, bk) * mix(0.25, 1.0, side) * 0.80;
   // after dark: the seafront's lamps far behind you, and the bulbs over the camp
   { vec3 L = uFil.xyz - vW; float d2 = dot(L, L); c += x * vec3(1.0, 0.62, 0.32) * (uFaFr * 0.022 + uFil.w * (0.35 + 0.65 * max(dot(N, L) / sqrt(d2), 0.0)) / (1.0 + d2 * 0.16)); }
   gl_FragColor = vec4(c, a);
