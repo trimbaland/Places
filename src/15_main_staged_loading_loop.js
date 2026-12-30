@@ -49,8 +49,9 @@ async function boot() {
   if (typeof labInstall === 'function') labInstall(); // v75 lab log (18_lab_log.js): test reports and headset smoothness to the artifact's db
   swSnapshot();                                   // the engine as it is before any place runs (15_xr_switch)
   let pid = pickLocation(); if (!pid) pid = await showPicker();
+  loadScreen(LOCS[pid]);
   if (LOCS[pid] && LOCS[pid].stub && typeof PLACE_FILES !== 'undefined' && PLACE_FILES[pid]) {
-    txt.textContent = 'Fetching ' + LOCS[pid].name + '…'; bar.style.width = '2%';
+    txt.textContent = 'On the way…'; bar.style.width = '2%';
     try { await loadScript(PLACE_FILES[pid]); } catch (e) { }
     if (LOCS[pid].stub) { txt.textContent = 'This place could not be loaded. Check the connection and reload.'; window.__qaError = 'place file failed: ' + pid; return; } }
   await bakeLoad(pid);     // the baked light (18_bake.js)
@@ -65,7 +66,7 @@ async function boot() {
   try {
     let si = 0;
     for (const [label, w, fn] of stages) {
-      txt.textContent = label + '…'; await yieldFrame();
+      txt.textContent = loadSay(label) + '…'; await yieldFrame();
       bakeSeed(++si);   // the same flowers and sprigs every time, so the baked light fits them (18_bake.js)
       const t0 = performance.now(); const r = fn(); if (r && r.then) await r; STAGE_TIMES.push([label, Math.round(performance.now() - t0)]);
       done += w; bar.style.width = (done / total * 100).toFixed(1) + '%';

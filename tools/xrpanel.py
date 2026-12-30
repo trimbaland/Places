@@ -12,10 +12,10 @@ with sync_playwright() as p:
     pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
     pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
     print('boot', pg.evaluate('window.__qaError || "ok"'), flush=True)
-    for tab in (['room'] if pg.evaluate('typeof xlHas === "function" && xlHas()') else []) + ['time', 'places', 'views', 'book', 'settings']:
+    for tab in (['room'] if pg.evaluate('typeof xlHas === "function" && xlHas()') else []) + ['views', 'places', 'time', 'wx', 'book', 'settings']:
         u = pg.evaluate('(t) => { if (!XR.rig) xrBuildRig(); XUI.tab = t; xuiDraw(); return XUI.panel.cv.toDataURL("image/png"); }', tab)
         open(f'/tmp/{pre}tab_{tab}.png', 'wb').write(base64.b64decode(u.split(',')[1]))
-    r = pg.evaluate('''(s) => { __qa.view({ seat: s, hour: 17 }); XUI.tab = 'time'; xuiShow(true); XUI.needPlace = 0; xuiPlaceNow(); xuiDraw(); XR.rig.visible = true;
+    r = pg.evaluate('''(s) => { __qa.view({ seat: s, hour: 17 }); XUI.tab = 'wx'; xuiShow(true); XUI.needPlace = 0; xuiPlaceNow(); xuiDraw(); XR.rig.visible = true;
         for (const m of XR.marks) m.g.visible = false; XR.veil.visible = false;
         // a pinch ray from just below the eye at the centre of the panel, and a fingertip pushed through the "Clear" button
         const c = XUI.panel.m.getWorldPosition(new THREE.Vector3()), o = camera.position.clone().add(new THREE.Vector3(0.1, -0.15, 0)), d = c.clone().sub(o).normalize();

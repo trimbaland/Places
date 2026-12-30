@@ -129,8 +129,8 @@ function hdHandTick(H, dt) {
     if (T.kind === 'hinge') { const d = angWrap(Math.atan2(A.x - T.home.x, A.z - T.home.z) - T.h0), p = T.ang; T.ang = lerp(T.ang, T.a0 + d, 1 - Math.exp(-dt * 14)); hdHinge(T); hdCreak(T, T.ang - p); a.busy = true; return; }
     _hc.copy(H.rp).applyQuaternion(H.q).add(A); _hq.copy(H.q).multiply(H.rq); if (T.pull > 0) { T.pull = Math.max(0, T.pull - dt * 3.6); const k = T.pull * T.pull * (3 - 2 * T.pull); _hc.lerp(T.from, k); _hq.slerp(T.fq, k); }
     if (dt > 0) T.vel.lerp(_hb.copy(_hc).sub(T.pos).divideScalar(Math.max(dt, 0.004)), 0.4); T.pos.copy(_hc); T.q.copy(_hq); hdMat(T); a.busy = true; hdUse(T, dt); return; }
-  // the nearest thing within reach of the fingers (or of the palm)
-  let best = null, bd = 0.05, touch = false; if (!a.near) for (const T of HD.T) { if (!T.av) continue;
+  // the nearest thing within reach of the fingers (or of the palm); a hand that points at the menu means the menu, whatever stands beside it
+  let best = null, bd = 0.05, touch = false; if (!a.near && !(a.tgt && a.tgt.ui)) for (const T of HD.T) { if (!T.av) continue;
     if (T.kind === 'hold' || T.kind === 'book' || T.kind === 'hinge') { if (T.st === 'go') continue; const d = Math.min(hdDist(T, H.pin), hdDist(T, H.palm) * 1.15 + 0.004) + (T.by ? 0.012 : 0); if (d < bd) { bd = d; best = T; } }
     if (T.kind === 'book') touch = hdFinger(T, H, dt) || touch; else if (T.kind === 'stroke') touch = hdStroke(T, H, dt) || touch; else if (T.kind === 'keys') touch = hdKeys(T, H) || touch; }
   if (best && H.isHand && !best.by && best.kind === 'hold') hdTing(best, H);
