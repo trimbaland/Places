@@ -8,3 +8,6 @@
 - **Finds:** the bust in the gardener's hat, lily pool (its water reads `PCV.inn` and mirrors the floating candles), Wardian case, seed jars, a leaf being pressed, roll-top bath of ferns, gramophone, birdcage with a candle, plate camera, stepladder of pots, moths round the hoop, a leak over a bucket whose plink sounds when the drop lands.
 - **Spots:** entrance (first), tea (settee looking across the pool), bench, roof, read (the wiped pane), doors, garden.
 - **Checked:** budget.py PASS, worst 0.92 (entrance), tea 0.89, read 0.55; 318k triangles, 93 calls, 5 lights. test.py checks clean (two seated tourClips, intended). xrsession: nothing compiled mid-session. Swap to Lisbon and back without errors. **Not done:** a real Quest or phone, and nobody has listened to the drip.
+
+## Garden drawn last (v126)
+The misted glass is solid, but near-first drawing (by mean distance) shaded the garden's stone and trees before the glass that hides them: about 10 % of the frame at the tea seat. `pcvGardenLast()` gives every `pcvIsOut` mesh `renderOrder` 0.9. `budget.py` drifts here with the machine's speed (0.92, 1.02 and 1.32 for the same build), so measure it with SS Aurora's frames alternating in the same browser: two rounds gave 0.75-0.79 entrance, 0.79-0.82 tea, 0.52-0.54 reading.

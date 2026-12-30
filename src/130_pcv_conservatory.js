@@ -280,6 +280,8 @@ function pcvShell(){
 }
 // The two pictures the glass is made of. Same state as the engine's room capture (linear, no tone mapping, no shadow redraw), one cube face a frame.
 function pcvIsOut(o){const n=(o.material&&o.material.name)||'';return /^pcv(flags|lawn|ostone|hedge|lampO)$/.test(n)||/^art:(trees|manor|clouds)/.test(o.name)||/^art_(trees|manor|clouds)/.test(n);}
+// The garden is drawn after everything else: the misted glass is solid, so whatever of the garden is behind it is never shaded (near-first order, 18_finish, goes by mean distance and drew the stone and trees first).
+function pcvGardenLast(){if(!FORD.L||FORD.L===PCV.ford)return;PCV.ford=FORD.L=FORD.L.filter(e=>!pcvIsOut(e.o));scene.traverse(o=>{if(o.isMesh&&o!==skyMesh&&pcvIsOut(o)&&o.renderOrder>=0&&!o.material.transparent)o.renderOrder=.9;});}
 function pcvFace(which,face){
   const out=which==='out',rt=out?PCV.out:PCV.inn,hid=[],hide=o=>{if(o.visible){o.visible=false;hid.push(o);}};
   if(!PCV.cam)PCV.cam={};const cam=PCV.cam[which]||(PCV.cam[which]=new THREE.CubeCamera(.1,6000,rt));cam.position.set(0,out?1.6:1.55,out?.6:-1.2);cam.updateMatrixWorld(true);
@@ -440,6 +442,7 @@ function pcvLife(dt){const t=ENV.time;for(const s of PCV.steam||[])s.update(dt);
 // ---------- light, weather, sound ----------
 const PCV_FL=(t,s)=>1+.075*Math.sin(t*2.3+s*5)*Math.sin(t*1.1+s)+.05*Math.sin(t*7.9+s*11)+.035*Math.sin(t*13.7+s*3);
 function pcvEnv(el,sd,dt){
+  pcvGardenLast();
   const U=SHU,t=ENV.time,night=sstep(5,-7,el),dim=ENV.tdn||0,wet=clamp(ENV.rain,0,1),on=ENV.sw.lanterns?1:0,O=PCV.onv=PCV.onv===undefined||SCENV.QA?on:lerp(PCV.onv,on,Math.min(1,(dt||.016)*2.5));
   if(t>PCV.next&&wet>.6){PCV.strike=t;PCV.next=t+pcvRange(27,53);PCV.thunder=t+pcvRange(2.1,5.5);}
   const age=t-(PCV.strike===undefined?-100:PCV.strike),flash=age>=0&&age<.75?(Math.exp(-age*9)+.7*Math.exp(-Math.abs(age-.22)*16))*.55:0;
