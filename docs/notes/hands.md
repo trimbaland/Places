@@ -7,7 +7,7 @@ You can pick things up, sip, clink, bite, read, turn pages, stroke the dog, play
 - Hooks: `handsBuild()` after the halos at load and in the in-headset place change; `handsTick(dt)` in the main loop; `handsDown/Move/Up`, `handsTapAway` in 13; `handsSelStart/End`, `handsTook` in the headset's select events. `window.__noHands` turns it off.
 
 ## How a thing is lifted
-Furniture is merged into big meshes with baked light, so nothing is rebuilt. At load the triangles of the separate parts that lie wholly inside a thing's box are copied into a small hidden mesh (same material, same baked light). Picking it up collapses those triangles in the big mesh's index and shows the copy; putting it back restores them exactly. So: no cost while nothing is held, no new bake, no shader compiled late.
+Furniture is merged into big meshes with baked light, so nothing is rebuilt. At load the triangles of the separate parts that lie wholly inside a thing's box are copied into a small hidden mesh (same material, same baked light). Picking it up draws the corners of the original together to one point and shows the copy; putting it back restores them exactly. (It must be the corners, never the index: `18_lean.js` re-orders the index in the headset. The copies are marked DynamicDrawUsage so that it leaves them alone.) So: no cost while nothing is held, no new bake, no shader compiled late.
 
 ## Adding things to a place
 1. `python3 tools/handsurvey.py PLACE OUTDIR` prints the small parts within reach of each seat, with boxes and pictures.
@@ -19,7 +19,7 @@ Furniture is merged into big meshes with baked light, so nothing is rebuilt. At 
 - A pinch on a page turns it; the whole hand closed round the book picks it up.
 - A thing you can hold wins a tap over a bigger box round it (`pickRay`), and over a viewpoint's column in the headset.
 - What a thing can stand on comes from a 2.5 cm height map round the things (`hdZones`), plus wherever it stood at first (instanced surfaces are not in the map). Let go over nothing, it drops to the floor and comes home after two seconds.
-- Meshes that share one geometry get an index of their own before anything is lifted out.
+- Meshes that share one geometry get corners (positions) of their own before anything is lifted out.
 - Drunk glasses refill, and eaten food returns, after about 25 seconds back on the table.
 
 ## To try on the Quest

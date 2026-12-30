@@ -50,7 +50,7 @@ const XH_FS = 'uniform vec3 uC, uK, uS; varying vec3 vN, vP; varying float vA; v
 function xhBuild(rig) {
   if (XH.mesh.right && XH.mesh.right.parent === rig) return; const S = xhSculpt();
   for (const h of ['right', 'left']) { const s = h === 'right' ? 1 : -1, g = new THREE.BufferGeometry(), p = new Float32Array(S.pos), ix = S.idx.slice(); if (s < 0) { for (let i = 0; i < p.length; i += 3) p[i] = -p[i]; for (let i = 0; i < ix.length; i += 3) { const t = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = t; } }
-    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aB', new THREE.BufferAttribute(new Float32Array(S.bi), 4)); g.setIndex(ix); g.computeVertexNormals();
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('aB', new THREE.BufferAttribute(new Float32Array(S.bi), 4)); g.setIndex(ix); g.computeVertexNormals();
     const rest = xhFrames(XH_REST.map(q => new THREE.Vector3(q[0] * s, q[1], q[2])), [], 1).map(m => m.clone().invert()), J = XH_B.map(() => new THREE.Matrix4());
     const m = new THREE.ShaderMaterial({ uniforms: { uJ: { value: J }, uC: { value: new THREE.Color(0.55, 0.33, 0.225) }, uK: { value: new THREE.Color(1, 1, 1) }, uS: { value: new THREE.Color(1, 1, 1) } }, vertexShader: XH_VS, fragmentShader: XH_FS, transparent: true, toneMapped: false });
     const o = new THREE.Mesh(g, m); o.name = 'xrHand-' + h; o.frustumCulled = false; o.renderOrder = 1001; o.visible = false; o.userData.noEnv = true; rig.add(o); XH.mesh[h] = o; XH.rest[h] = rest; } }

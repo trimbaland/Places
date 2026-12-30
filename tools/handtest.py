@@ -8,11 +8,13 @@ from fastboot import fast, ROOT
 XRI = re.search(r'INIT = r"""(.*?)"""', open(ROOT + '/tools/fakexr.py').read(), re.S).group(1)
 HANDS = open(ROOT + '/tools/fakehands.js').read()
 XT = r"""async () => { const R = { bad: [] }, bad = (c, m) => { if (!c) R.bad.push(m); }; await xrStart(); await new Promise(r => setTimeout(r, 100)); renderer.render = () => { }; xuiShow(false); __xrTick(40, 13.9); XR.settle = null;
-  const snap = () => { const M = new Map(); for (const T of HD.T) for (const p of T.hid) if (!M.has(p.o)) M.set(p.o, p.o.geometry.index.array.slice()); return M; }, S0 = snap(); const same = () => { for (const [o, a] of S0) { const b = o.geometry.index.array; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; } return true; };
+  const snap = () => { const M = new Map(); for (const T of HD.T) for (const p of T.hid) if (!M.has(p.o)) M.set(p.o, p.o.geometry.attributes.position.array.slice()); return M; }, S0 = snap(); const same = () => { for (const [o, a] of S0) { const b = o.geometry.attributes.position.array; for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false; } return true; };
   const V = (x, y, z) => new THREE.Vector3(x, y, z), grip = T => V(...T.hb0).setY(T.hh * (T.grip || 0.6)).applyQuaternion(T.q).add(T.pos);
+  if (typeof LSORT !== 'undefined') { leanSortList(); for (const e of LSORT.L) leanSortOne(e, camera.position); R.lean = [LSORT.L.length, LSORT.n, LSORT.L.some(e => /^hd:|^xrHand/.test(e.o.name))]; bad(!R.lean[2], 'lean sorts a moving thing'); }
+  const gone = T => T.hid.every(p => { const g = p.o.geometry, I = g.index.array, A = g.attributes.position.array, S = new Set(p.V); let any = 0; for (let t = 0; t < I.length; t += 3) if (S.has(I[t])) { any++; for (const v of [I[t + 1], I[t + 2]]) for (let k = 0; k < 3; k++) if (A[v * 3 + k] !== A[I[t] * 3 + k]) return false; } return any > 0 && (typeof LSORT === 'undefined' || LSORT.L.every(e => e.g !== g || !e.cut || e.v === g.attributes.position.version)); });
   R.things = HD.T.map(T => T.id + ':' + T.kind + (T.parts ? ':' + T.parts.length : '') + (T.av ? '' : ' (away)')); const holds = HD.T.filter(T => (T.kind === 'hold' || T.kind === 'book') && T.av);
   for (const T of holds) { const g = grip(T); FH.set('right', { at: g.clone().add(V(0, 0.12, 0)), pinch: 0 }); FH.run(6); FH.move('right', g, 10); FH.run(3); const H = HD.H[1]; bad(H.near, T.id + ': hand beside it, nothing near'); const nr = H.near; if (nr && nr !== T) { R.note = (R.note || '') + T.id + ' reaches ' + nr.id + '; '; }
-    if (T.kind === 'book') FH.S.right.curl = 1.5; else FH.pinch('right', 1); FH.run(4); const X = H.T; bad(X, T.id + ': pinch did not pick it up' + (X ? '' : ' ' + JSON.stringify([H.pinch, H.took, H.pageing && H.pageing.id, T.st, H.near && H.near.id]))); if (!X) { FH.set('right', null); FH.run(3); continue; } FH.move('right', g.clone().add(V(0, 0.16, 0.03)), 14); FH.run(8); bad(X.pos.y - X.home.y > 0.12, T.id + ': did not rise ' + (X.pos.y - X.home.y).toFixed(3)); bad(X.kind === 'book' || X.g.visible, T.id + ': copy not shown');
+    if (T.kind === 'book') FH.S.right.curl = 1.5; else FH.pinch('right', 1); FH.run(4); const X = H.T; bad(X, T.id + ': pinch did not pick it up' + (X ? '' : ' ' + JSON.stringify([H.pinch, H.took, H.pageing && H.pageing.id, T.st, H.near && H.near.id]))); if (!X) { FH.set('right', null); FH.run(3); continue; } FH.move('right', g.clone().add(V(0, 0.16, 0.03)), 14); FH.run(8); bad(X.pos.y - X.home.y > 0.12, T.id + ': did not rise ' + (X.pos.y - X.home.y).toFixed(3)); bad(X.kind === 'book' || X.g.visible, T.id + ': copy not shown'); bad(gone(X), T.id + ': still in the furniture as well');
     FH.move('right', g.clone().add(V(0, 0.012, 0)), 14); FH.run(6); FH.pinch('right', 0); FH.S.right.curl = 0.2; FH.run(4); FH.set('right', null); FH.run(120); bad(X.st === 'home', T.id + ': not home but ' + X.st + ' ' + X.pos.clone().sub(X.home).toArray().map(v => v.toFixed(3))); if (X.st !== 'home') hdHome(X); }
   R.same = same(); bad(R.same, 'the furniture is not as it was');
   // from afar: point, pinch, it comes; let go in the air: home by itself
@@ -47,7 +49,7 @@ fail = 0
 for pl in sys.argv[1:]:
     for nm, js, x in [('headset', XT, XRI), ('phone', PT, '')]:
         if os.environ.get('ONLY', nm) != nm: continue
-        with fast(pl, extra=x) as pg:
+        with fast(pl, extra=x + (';window.__lean = 1;' if nm == 'headset' else '')) as pg:
             pg.evaluate(HANDS)
             if os.environ.get('HOUR'): pg.evaluate('h => { ENV.hour = h; ENV.auto = false; QA_STATE.noRender = true; for (let i = 0; i < 40; i++) step(1 / 30); }', float(os.environ['HOUR']))
             try: r = pg.evaluate(js)
