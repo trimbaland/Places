@@ -1,7 +1,7 @@
 # The things for your hands (18_hands), tried by make-believe hands in the fake headset and by touches on a phone. Nothing is drawn, so it is quick.
 # Every thing of the place: found, picked up by a pinch, lifted, let go over the table, back in the furniture bit for bit; fetched from afar by
 # pointing; glasses clinked and drunk; food bitten; pages turned; the dog stroked; keys played; windows swung. Then the same by touch.
-# usage: python3 tools/handtest.py place [place...]      (ONLY=headset or phone for one half; about 40 s a place; at most three at once)
+# usage: python3 tools/handtest.py place [place...]      (ONLY=headset or phone for one half, HOUR=h; about 40 s a place; at most three at once)
 import sys, os, re, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fastboot import fast, ROOT
@@ -49,6 +49,7 @@ for pl in sys.argv[1:]:
         if os.environ.get('ONLY', nm) != nm: continue
         with fast(pl, extra=x) as pg:
             pg.evaluate(HANDS)
+            if os.environ.get('HOUR'): pg.evaluate('h => { ENV.hour = h; ENV.auto = false; QA_STATE.noRender = true; for (let i = 0; i < 40; i++) step(1 / 30); }', float(os.environ['HOUR']))
             try: r = pg.evaluate(js)
             except Exception as e: r = {'bad': ['threw ' + str(e)[:700]]}
             e = [q for q in pg.errs if 'fonts' not in q and 'net::' not in q]; fail += bool(r['bad'] or e); print(pl, nm, 'PASS' if not r['bad'] else 'FAIL', json.dumps(r, ensure_ascii=False)[:2600], e[:4], flush=True)

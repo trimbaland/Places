@@ -33,7 +33,7 @@ function xhSculpt() {
     { const a = R[0], t = clamp((z - a[2]) / 0.062, 0, 1), q = Math.hypot((x - a[0]) / 1.28, (y - a[1] + 0.001) / 0.86) - lerp(0.0205, 0.0225, t); d = sm(d, Math.max(q, z - 0.062, -0.012 - z), 0.018); }     // the wrist and a little of the arm
     { const q = Math.hypot((x + 0.026) / 1, (y + 0.013) / 0.8, (z + 0.046) / 1.7) - 0.0165; d = sm(d, q * 0.85, 0.014); }                                          // the ball of the thumb
     let e = 9; for (const g of F) { let c = 9; for (const i of g) c = sm(c, cone(p, i), 0.004); e = Math.min(e, sm(d, c, 0.0085)); } return e; };
-  const c = 0.0034, x0 = -0.088, y0 = -0.052, z0 = -0.206, nx = 48, ny = 25, nz = 82, at = (i, j, k) => i + (nx + 1) * (j + (ny + 1) * k), V = new Float32Array((nx + 1) * (ny + 1) * (nz + 1)), id = new Int32Array(nx * ny * nz).fill(-1), pos = [], idx = [];
+  const c = 0.0050, x0 = -0.088, y0 = -0.052, z0 = -0.206, nx = 33, ny = 17, nz = 56, at = (i, j, k) => i + (nx + 1) * (j + (ny + 1) * k), V = new Float32Array((nx + 1) * (ny + 1) * (nz + 1)), id = new Int32Array(nx * ny * nz).fill(-1), pos = [], idx = [];
   for (let k = 0; k <= nz; k++) for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) V[at(i, j, k)] = f(x0 + i * c, y0 + j * c, z0 + k * c);
   for (let k = 0; k < nz; k++) for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { let n = 0, px = 0, py = 0, pz = 0; const v = q => V[at(i + (q & 1), j + (q >> 1 & 1), k + (q >> 2))];
     for (let a = 0; a < 8; a++) for (const m of [1, 2, 4]) { if (a & m) continue; const b = a | m, A = v(a), B = v(b); if ((A < 0) === (B < 0)) continue; const t = A / (A - B); px += (a & 1) + (m === 1 ? t : 0); py += (a >> 1 & 1) + (m === 2 ? t : 0); pz += (a >> 2) + (m === 4 ? t : 0); n++; }
