@@ -9,7 +9,9 @@ function vrOnOrient(e) {
   if (!VR.hasSensor) { const f = new THREE.Vector3(0, 0, -1).applyQuaternion(VR.sensorQ); VR.base = WALK.yaw - Math.atan2(-f.x, -f.z); VR.hasSensor = true; $('vrMsg').style.display = 'none'; }
   VR.lastEv = performance.now();
 }
-function vrOpen() { $('vrIntro').style.display = 'flex'; }
+// the first time, the card explains how it works; after that a headset goes straight in (More > How VR works brings the card back)
+function vrCardShow() { $('vrIntro').style.display = 'flex'; }
+function vrOpen() { let seen = false; try { seen = localStorage.getItem('vr-card') === '1'; } catch (e) { } if (XR.ok && seen) xrStart(); else vrCardShow(); }
 async function vrStart() {
   $('vrIntro').style.display = 'none';
   try { if (window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission(); } catch (e) { }

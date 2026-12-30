@@ -131,8 +131,7 @@ function rdPerfInstall() {
   wrap('xrEnd',(old,self,args)=>{if(S.run)finish('XR ended');const result=old.apply(self,args);if(S.report&&!XR.on)showReport();return result;});
   wrap('xuiLayout',(old,self,args)=>{
     old.apply(self,args);
-    if(XUI.tab==='settings'){const row=['drafts','edge','refl'].map(id=>XUI.btns.find(b=>b.id===id));if(row.every(Boolean)){const bk=XUI.btns.find(b=>b.id==='bake'),all=bk?row.concat([bk]):row,n=all.length+1,x0=row[0].x,last=all[all.length-1],x1=last.x+last.w,g=bk?8:12,fs=bk?17:20,bw=(x1-x0-(n-1)*g)/n;all.forEach((b,i)=>{b.x=x0+(i+(i>2?1:0))*(bw+g);b.w=bw;b.fs=fs;});if(bk){row[0].label=showDrafts()?'Drafts: shown':'Drafts: hidden';row[2].label=seaReflOn()?'Reflections: on':'Reflections: off';row[1].sub=xrPic()==='sharp'?'full resolution':'keeps frame rate';}XUI.btns.push({id:'rdperf',label:bk?'Speed test':'Performance test',sub:bk?'what costs what':'what each part costs',x:x0+3*(bw+g),y:row[0].y,w:bw,h:row[0].h,fs});}else XUI.btns.push({id:'rdperf',label:'Performance test',x:30,y:548,w:205,h:35,fs:18});} // v69: fourth button in the Options row
-    if(XUI.tab==='rdperf') XUI.btns.push({id:'rdperf:start',label:(S.run||XC)?'Cancel test':'Run test',x:30,y:594,w:250,h:52,fs:22},{id:'rdperf:copy',label:'Copy report',x:300,y:594,w:250,h:52,fs:22},{id:'rdperf:back',label:'Settings',x:570,y:594,w:210,h:52,fs:22});
+    if(XUI.tab==='rdperf'&&!XUI.lesson) XUI.btns.push({id:'rdperf:start',label:(S.run||XC)?'Cancel test':'Run test',x:30,y:614,w:330,h:86},{id:'rdperf:copy',label:'Copy report',x:380,y:614,w:330,h:86},{id:'rdperf:back',label:'Settings',x:730,y:614,w:360,h:86});
   });
   wrap('xuiPress',(old,self,args)=>{
     const b=args[0];if(!b)return old.apply(self,args);if(!b.id.startsWith('rdperf')){if(S.run)finish('panel interaction');return old.apply(self,args);}
@@ -140,14 +139,14 @@ function rdPerfInstall() {
     if(b.id==='rdperf'){XUI.tab='rdperf';if(XR.on&&!XC)start();} // v81b: in the headset the button starts the cost map at once
     else if(b.id==='rdperf:start'){XC?xrCostStop('cancelled'):S.run?finish('cancelled'):start();}
     else if(b.id==='rdperf:copy')copy();
-    else if(b.id==='rdperf:back'){if(S.run)finish('cancelled');if(XC)xrCostStop('cancelled');XUI.tab='settings';}
+    else if(b.id==='rdperf:back'){if(S.run)finish('cancelled');if(XC)xrCostStop('cancelled');XUI.tab='settings';XUI.set='adv';}
     dirty();
   });
   wrap('xuiDraw',(old,self,args)=>{
     old.apply(self,args);if(XUI.tab!=='rdperf')return;
     const c=XUI.panel.ctx;const lines=XC?xrCostLines():S.run?[status(),'Stay seated and look at the same view.','Each stage lasts 5 seconds.']:S.report?S.report.split('\n'):(XR.on?['Performance test: what each part of this place costs','About 75 s. Parts of the place blink off and on; look round normally.','The result is saved for Claude automatically.']:['Performance test','Keep the same view for the whole run.','Tap Run test; copy the report when it finishes.']);
     if(S.copied)lines.push(S.copied);else if(S.report&&!S.run)lines.push('To send it: take a screenshot of this panel, or exit VR and copy it on the page.');
-    lines.slice(0,21).forEach((s,i)=>xuiLabel(c,s.slice(0,111),30,177+i*19,16,'#f4efe4'));
+    const big=lines.length<6;lines.slice(0,21).forEach((s,i)=>xuiLabel(c,s.slice(0,111),34,big?150+i*42:128+i*23,big?26:19,'#f4efe4'));
     XUI.panel.tex.needsUpdate=true;
   });
   function copy(){

@@ -94,3 +94,5 @@ Models under CC0 need no credit; they are listed anyway. CC BY 4.0: https://crea
 | extinguisher | Poly Haven, korean_fire_extinguisher_01 | Poly Haven | CC0 |
 
 Terrain: the mountains round the Zermatt chalet come from the Copernicus DEM (GLO-30). Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
+
+Font: Marcellus, copyright (c) 2012 Brian J. Bonislawsky DBA Astigmatic, SIL Open Font License 1.1 (`app/marcellus.woff2`, Latin letters only).

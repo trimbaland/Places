@@ -12,7 +12,7 @@
 // into the new place. Outside the headset, switching still reloads the page.
 const SW = { snap: null, rnd: null, busy: false, switched: false, from: null };
 const SW_KEEP_LETS = new Set(['renderer', 'scene', 'camera', 'sunLight', 'hemi', 'skyMesh', 'skyMat', 'skyScene', 'pmrem', 'envRT', 'GL2', 'MAXANISO', 'LOC', 'LAST']);
-const SW_KEEP_CONSTS = new Set(['XR', 'NYK', 'SKYC', 'SKYB', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_EXTRAS', 'BAKE', 'MODELS', 'ART', 'ART_FILES', 'ART_USE', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC', 'XH']);
+const SW_KEEP_CONSTS = new Set(['XR', 'NYK', 'SKYC', 'SKYB', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_EXTRAS', 'BAKE', 'MODELS', 'ART', 'ART_FILES', 'ART_USE', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'XIMG', 'XPATH', 'HINT', 'EYES', 'UNIC', 'XH']);
 const swPlain = v => v && typeof v === 'object' && (Array.isArray(v) || v instanceof Map || v instanceof Set || Object.getPrototypeOf(v) === Object.prototype);
 function swCopy(v) {   // two levels: the object's own keys, and the contents of any plain array or object directly inside it
   if (Array.isArray(v)) return { t: 'a', ref: v, items: v.slice() };
@@ -192,11 +192,11 @@ async function placeSwap(id) {
   SW.busy = true; const name = LOCS[id].name || id, inXR = XR.on;
   // v79: the old place fades to black first (a quarter of a second) instead of cutting to the loading card
   if (inXR) { XR.fadeTo = 1; const t0 = performance.now(); while (XR.fade < 0.98 && performance.now() - t0 < 600) await new Promise(r => setTimeout(r, 16)); XR.fadeTo = 0; XR.fade = 1;
-    if (typeof xrLoadingShow === 'function') xrLoadingShow('Taking you to ' + name); for (let i = 0; i < 3; i++) await new Promise(r => setTimeout(r, 30)); }
+    if (typeof xrLoadingShow === 'function') xrLoadingShow(LOCS[id]); for (let i = 0; i < 3; i++) await new Promise(r => setTimeout(r, 30)); }
   const prog = (label, f) => { if (inXR && typeof xrLoadingProgress === 'function') xrLoadingProgress(label, f); };
   let ok = true, wasOn = false;
   try {
-    wasOn = swTeardown().wasOn; prog('Fetching ' + name, 0.02);
+    wasOn = swTeardown().wasOn; prog('On the way', 0.02);
     await swLoadPlace(id, prog);
     try { LOC.start(); } catch (e) { console.warn('start', e); }
     if (MODE.cur !== 'walk' && inXR) setMode('walk');
@@ -209,7 +209,7 @@ async function placeSwap(id) {
     SW.switched = true;
   } catch (e) {
     ok = false; console.error(e); window.__qaError = 'swap: ' + (e && e.stack || e);
-    if (inXR && typeof xrLoadingProgress === 'function') xrLoadingProgress('That place could not be loaded. Take the headset out of VR to reload.', 1);
+    if (inXR && typeof xrLoadingProgress === 'function') xrLoadingProgress('That place would not load. Leave VR with the Quest button and reload the page.', 1);
     SW.busy = false; return false;
   }
   // stay black until the new place's first heavy frames are over (XR.settle, 14), at the resolution it settled at last time
