@@ -1,4 +1,4 @@
-# Posters (v128): a tall picture of each place (1000 x 1250) for the front page, the loading screens and the headset's menu.
+# Posters (v129): a tall picture of each place (1000 x 1250) for the front page, the loading screens and the headset's menu.
 # Same views as the picker's small pictures (VIEWS and PICK in thumbs.py). build.py puts each in dist/places/p-<id>.<hash>.js,
 # loaded only when that place is shown big.   usage: python3 tools/posters.py all|id,id,...
 import ast, base64, io, os, re, sys

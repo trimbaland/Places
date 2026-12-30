@@ -1,4 +1,4 @@
-// ===================== 14 XR PANEL: the menu inside the headset (v128: made for bare hands) =====================
+// ===================== 14 XR PANEL: the menu inside the headset (v129: made for bare hands) =====================
 // A sheet of dark glass 56 x 42 cm, a little below eye level and tilted towards you, within arm's reach. Hands only:
 // press a button with an index fingertip, or point at it and pinch. Two pixels are one millimetre (XUI.W / XUI.PW), and
 // the sizes follow Meta's guidance for hands: targets at least 32 mm, the main ones 45 mm and more, 9 mm or more between
@@ -187,7 +187,7 @@ function xuiSettingsLayout(B, say, P, cw) {
     // how smoothly it is running: if "late" stays above a few per cent, turning your head shows black at the edges
     const st = XR.st; XUI.statTxt = st && st.ready ? Math.round(st.fps) + ' frames a second, ' + (st.latePct < 0.5 ? 'none' : Math.round(st.latePct) + '%') + ' late' : 'measuring…'; say('Running at', P + 4, ry(2) + 46, 23); say(XUI.statTxt, P + 4, ry(2) + 80, 27, { col: st && st.ready && st.latePct >= 3 ? '#ffa585' : XC_PAPER });
     if (XR.depthBits > 0) say('Edges ' + (['full', 'high', 'medium', 'low'][Math.round(XR.fov / 0.25)] || 'low') + ', depth ' + XR.depthBits + '-bit', P + 4, ry(2) + 114, 23);
-  } else xuiGrid(B, P, ry(0), cw, ry(0) + 252, 2, [{ id: 'lesson', label: 'Hand lesson', sub: 'show me again' }, { id: 'drafts', label: 'Unfinished places', sub: showDrafts() ? 'shown' : 'hidden', on: showDrafts() }, { id: 'rdperf', label: 'Performance test', sub: 'takes 75 seconds' }], 116);
+  } else xuiGrid(B, P, ry(0), cw, ry(0) + 252, 2, [{ id: 'lesson', label: 'Hand lesson', sub: 'show me again' }, { id: 'drafts', label: 'Unfinished places', sub: showDrafts() ? 'shown' : 'hidden', on: showDrafts() }, { id: 'skin', label: 'Your hands', sub: xhStyle() === 'hand' ? 'drawn as hands' : 'drawn as dots', on: xhStyle() === 'hand' }, { id: 'rdperf', label: 'Performance test', sub: 'takes 75 seconds' }], 116);
   B.push({ id: 'exit', label: 'Leave VR', x: W - P - 300, y: XY1 - 100, w: 300, h: 100 });
 }
 function xuiLessonLayout(B, say) {
@@ -249,6 +249,7 @@ function xuiPress(b) {
   else if (k === 'pom') pomOn(!pomOn());
   else if (k === 'bake') bakeSwitch(!!window.__bkOff);
   else if (k === 'marks') xrMarkMode(a);
+  else if (k === 'skin') xhStyle(xhStyle() === 'hand' ? 'dots' : 'hand');
   else if (k === 'duck') sndDuck(a); else if (k === 'surr') srSet(srMode() === 'off' ? 'auto' : 'off');
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }

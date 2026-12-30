@@ -1,4 +1,4 @@
-# The headset menu by bare hands (v128), in the fake headset of fakexr.py: a first session goes through the hand lesson with a fingertip,
+# The headset menu by bare hands (v129), in the fake headset of fakexr.py: a first session goes through the hand lesson with a fingertip,
 # a pinch, the x and the round Menu button; then the menu is used only by touch: a viewpoint, a turn (the menu must stay in front), settings,
 # and a place change through that place's page. Also: a pinch at the sky must do nothing, one poke must press once, and the Menu button follows.
 # usage: python3 tools/xrhands.py [place] [place to go to] [OUT prefix for pictures]
