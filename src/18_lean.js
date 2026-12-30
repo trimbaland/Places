@@ -1,4 +1,4 @@
-// ===================== 18 LEAN: THE HEADSET'S OWN BUILD OF EVERY SHADER (v125) =====================
+// ===================== 18 LEAN: THE HEADSET'S OWN BUILD OF EVERY SHADER (v127) =====================
 // The Quest is limited by the work per pixel, and most of that is the same in every place: three r128's standard material. Two parts of it can be had for a fraction of
 // the price with the same picture, and this swaps them in the last step before a shader compiles (so every place, and every special material, gets it):
 //  ENV   the room's or sky's reflection. r128 reads its blurred copy as a flat RGBE sheet and does the filtering by hand: 12 texture reads a pixel (4 for the shade, 8 for the

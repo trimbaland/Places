@@ -27,7 +27,7 @@ function frame(now) {
   try { step(dt); } catch (e) { if (!frame.warned) { frame.warned = true; console.warn('frame skipped:', e); } }
 }
 function step(dt) {
-  pollPad(); envUpdate(QA_STATE.freeze ? 0.016 : dt); boatsHammocks(dt); lifeUpdate(); if (LOC.update) LOC.update(dt); nyeTick(dt);
+  pollPad(); envUpdate(QA_STATE.freeze ? 0.016 : dt); boatsHammocks(dt); lifeUpdate(); if (LOC.update) LOC.update(dt); unfoldTick(dt); nyeTick(dt);
   if (VR.active) vrUpdate(dt);
   if (XR.on) xrUpdate(dt); else modeUpdate(dt); sndUpdate(dt); shadowFollow();
   skyMesh.position.copy(camera.position);
@@ -57,7 +57,7 @@ async function boot() {
   await modelsLoad(pid); await artLoad(pid);   // replacement furniture (18_models.js)
   LOC = LOCS[pid]; SW.from = pid; try { localStorage.setItem('vr-place', pid); } catch (e) { } applyLoc();
   const stages = [['Setting up the renderer', 2, () => { initRenderer(); swSnapRenderer(); }], ...LOC.stages,
-    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); artPlace(); bakeAttach(); buildHalos(); }],
+    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); unfoldInit(); artPlace(); bakeAttach(); buildHalos(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
     ['Compiling shaders', 6, () => { instColorFix(); leanSites(); initUI(); initInput(); initPlanInput(); initCaps(); const p = poseOf(SPOTS[0]); camera.position.copy(p.pos); camera.quaternion.copy(p.q); envUpdate(0.016); updateEnvMap(true); renderer.compile(scene, camera); if (!window.__noWarm) warmUp(); }]];

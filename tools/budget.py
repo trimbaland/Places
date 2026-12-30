@@ -13,7 +13,7 @@
 #   REF_HOUR=h       override reference hour (empty = reference's normal QA hour (16:00))
 #   ALL_SPOTS=1      measure every target viewpoint, not only the seats and first spot
 #   PRE='js'         run before measuring (A/B experiments)
-#   LEAN=0          the ordinary shaders instead of the headset's own (18_lean.js, v125); SS Aurora, the reference, is always timed with the ordinary ones, as when its cost was measured
+#   LEAN=0          the ordinary shaders instead of the headset's own (18_lean.js, v127); SS Aurora, the reference, is always timed with the ordinary ones, as when its cost was measured
 #   REF_MS=n        skip timing the reference (a number this machine printed a moment ago)
 #   QS='&bake=1'     extra query string for the measured places (not the reference)
 import os, sys, json

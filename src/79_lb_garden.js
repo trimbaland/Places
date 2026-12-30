@@ -216,7 +216,7 @@ function lbLake() {
   LBG.u = { uGust: { value: 0.5 } }; LBG.lakeU = Object.assign({}, SHU, { tN: { value: TEX.waterN }, tRefl: { value: LBG.refl.rt.texture }, uHasR: { value: 1 }, uGust: LBG.u.uGust, uSeaY: { value: LB.WL } });
   const mat = new THREE.ShaderMaterial({ uniforms: LBG.lakeU, vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); wp.y = uSeaY; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: GLSL_NOISE + GLSL_DITHER + LB_LAKE_FRAG, extensions: { derivatives: true } });
-  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 0.55; m.name = 'lbLake';   // after the room and the garden, so only the water that shows is worked out (v125)
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 0.55; m.name = 'lbLake';   // after the room and the garden, so only the water that shows is worked out (v127)
   scene.add(m); m.userData.cutSea = LB.WL; LBG.lake = m; STATS.draws++;
   // the hazy range beyond the far shore: Ollie's far-shore tile on a distant band, coloured by the haze
   if (LB.img.farShore) { const R = 9500, a0 = -1.25, a1 = 1.25, n = 60, h0 = LB.WL + 120, h1 = LB.WL + 1250, bp = [], bu = [], bi = [];

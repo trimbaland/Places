@@ -21,7 +21,7 @@
 (function () { const k = 'lights_fragment_begin', s = THREE.ShaderChunk[k], i0 = s.indexOf('NUM_POINT_LIGHTS > 0'), a = 'RE_Direct( directLight, geometry, material, reflectedLight );', i = s.indexOf(a, i0);
   if (i0 < 0 || i < 0) { console.warn('point light skip: chunk not found'); return; }
   THREE.ShaderChunk[k] = s.slice(0, i) + 'if ( directLight.visible ) ' + a + s.slice(i + a.length); })();
-// v125: the same for the sun: a surface that faces away from it doesn't read the shadow map, and one that is in shadow (or a sun that has set) doesn't work out a highlight
+// v127: the same for the sun: a surface that faces away from it doesn't read the shadow map, and one that is in shadow (or a sun that has set) doesn't work out a highlight
 // that would be multiplied by nothing. Same image.
 (function () { const k = 'lights_fragment_begin', s = THREE.ShaderChunk[k], i0 = s.indexOf('getDirectionalDirectLightIrradiance( directionalLight, geometry, directLight );'), a = 'RE_Direct( directLight, geometry, material, reflectedLight );', i = s.indexOf(a, i0), e = s.indexOf(';', i0) + 1;
   if (i0 < 0 || i < 0) { console.warn('sun skip: chunk not found'); return; }
@@ -906,7 +906,7 @@ function uniCachePatch() {
   for (const p of P) uniCacheProg(p);
 }
 // v83: the headset's sky cache (see skyBg): 768 a face, half-float, a quarter of a face every other frame in the headset (a full refresh
-// in 48 frames; v125), all six on entering and at load (which compiles its shader). Only used in XR (SHU.uSkyB), so the phone's
+// in 48 frames; v127), all six on entering and at load (which compiles its shader). Only used in XR (SHU.uSkyB), so the phone's
 // sky is unchanged. The cost map measured the sky at 6-13 ms of the Quest's frame where much of it shows.
 const SKYB = { rt: null, cams: [], f: 0, ok: false, n: 0 };
 function skyBigInit() {
@@ -926,7 +926,7 @@ function skyBigStep(all) {
   const full = all === true || all === 'qa' || SKYB.n === 0; SKYB.n++;
   if (!full && (SKYB.n & 1)) { SHU.uSkyB.value = SKYB.ok ? 1 : 0; return; }
   const prevT = renderer.getRenderTarget(), xe = renderer.xr.enabled, tm = renderer.toneMapping; renderer.xr.enabled = false; renderer.toneMapping = THREE.NoToneMapping;
-  // v125: a whole face at once was half a million pixels of cloud on every other frame, an uneven beat under everything else. Now a quarter of a face (scissored), so each step is a
+  // v127: a whole face at once was half a million pixels of cloud on every other frame, an uneven beat under everything else. Now a quarter of a face (scissored), so each step is a
   // quarter of the work and the sky is renewed every two thirds of a second; a jump in the light (a time preset, clouds rolling in) takes whole faces for one round
   const sd = SHU.uSunDir.value, L = SKYB.last || (SKYB.last = { x: 9, y: 9, z: 9, c: 9, d: 9, f: 0 });
   if (Math.abs(sd.x - L.x) + Math.abs(sd.y - L.y) + Math.abs(sd.z - L.z) > 0.012 || Math.abs(SHU.uCloud.value - L.c) + Math.abs(SHU.uCloudDark.value - L.d) > 0.05) { if (!full) SKYB.hurry = 6; L.x = sd.x; L.y = sd.y; L.z = sd.z; L.c = SHU.uCloud.value; L.d = SHU.uCloudDark.value; }
