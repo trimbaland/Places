@@ -1,6 +1,6 @@
 // ===================== 11 SOUND (all procedural) =====================
 const SND = { ctx: null, on: false, ready: false, waves: [], voices: [], next: {}, music: null };
-function sndPanner(x, y, z, ref) { const p = SND.ctx.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = ref || 3; p.maxDistance = 300; p.rolloffFactor = 1.1; sndSetPos(p, x, y, z); return p; }
+function sndPanner(x, y, z, ref) { const p = SND.ctx.createPanner(); p.panningModel = srModel(); p.channelCount = 1; p.distanceModel = 'inverse'; p.refDistance = ref || 3; p.maxDistance = 300; p.rolloffFactor = 1.1; sndSetPos(p, x, y, z); srTrack(p); return p; }   // srModel: surround (18_echo)
 function sndSetPos(p, x, y, z) { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z); }
 function sndInit() {
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -9,11 +9,14 @@ function sndInit() {
   const c = SND.ctx = SND.ctx || SND.spare || new AC(), sr = c.sampleRate; SND.spare = null;
   if (!SND.live) { SND.live = new Set(); for (const k of ['createBufferSource', 'createOscillator']) { const f = c[k].bind(c); c[k] = () => { const n = f(); SND.live.add(n); n.addEventListener('ended', () => SND.live.delete(n)); return n; }; } }
   SND.master = c.createGain(); SND.master.gain.value = 0;
-  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; SND.master.connect(comp); comp.connect(c.destination); SND.comp = comp;
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; SND.master.connect(comp); comp.connect(c.destination); SND.comp = comp; SND.sr = null; echoInit(c);
   SND.ambLP = c.createBiquadFilter(); SND.ambLP.type = 'lowpass'; SND.ambLP.frequency.value = 16000; SND.ambLP.connect(SND.master);
   SND.amb = c.createGain(); SND.amb.connect(SND.ambLP);
-  const len = sr * 4, nb = c.createBuffer(1, len, sr), pb = c.createBuffer(1, len, sr), nd = nb.getChannelData(0), pd = pb.getChannelData(0);
+  const len = sr * 4, nb = c.createBuffer(2, len, sr), pb = c.createBuffer(2, len, sr), nd = nb.getChannelData(0), pd = pb.getChannelData(0);
   let b0 = 0, b1 = 0, b2 = 0; for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; nd[i] = w; b0 = 0.99765 * b0 + w * 0.099; b1 = 0.963 * b1 + w * 0.2965; b2 = 0.57 * b2 + w * 1.0526; pd[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2; }
+  // each noise is two ears wide: the same middle in both (a panner folds it back to that), and a side part that is a far-off stretch of the same noise, opposite in
+  // each ear. Rain, wind and surf that have no place of their own open out round you instead of sitting in the middle of your head
+  for (const b of [nb, pb]) { const l = b.getChannelData(0), r = b.getChannelData(1), m = l.slice(), h = len >> 1; for (let i = 0; i < len; i++) { const s = m[(i + h) % len] * 0.63, k = m[i] * 0.9; l[i] = k + s; r[i] = k - s; } }
   SND.noise = nb; SND.pink = pb;
   const loop = (buf) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.start(0, Math.random() * 3); return s; };
   if (LOC.ambience === 'beach') {
@@ -85,6 +88,7 @@ function sndUpdate(dt) {
   SND.murmurBus.gain.setTargetAtTime(LOC.murmurPos ? 0.35 + 0.25 * ENV.lampF : 0, t, 1);
   SND.dayF = dayF; SND.night = night;
   if (LOC.soundUpdate) LOC.soundUpdate(t, p, under);
+  echoUpdate(t);
 }
 function sndStopAll() { if (!SND.ctx) return; for (const n of SND.live) { try { n.stop(); } catch (e) { } try { n.disconnect(); } catch (e) { } } SND.live.clear(); for (const k of ['master', 'comp']) try { SND[k] && SND[k].disconnect(); } catch (e) { } }
 function sndTick() {
@@ -128,7 +132,7 @@ function speakPhrase(v) {
   v.g.gain.setTargetAtTime(0, t, 0.05); v.next = t + rnd(0.5, 3.0);
 }
 function soundThunder(delay, k) {
-  if (!SND.on) return; const c = SND.ctx, t = c.currentTime + delay, s = c.createBufferSource(); s.buffer = SND.pink; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rnd(140, 260); const g = c.createGain(); s.connect(lp); lp.connect(g); g.connect(SND.amb);
+  if (!SND.on) return; const c = SND.ctx, t = c.currentTime + delay, s = c.createBufferSource(); s.buffer = SND.pink; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rnd(140, 260); const g = c.createGain(); s.connect(lp); lp.connect(g); const a = rnd(TAU), pn = sndPanner(camera.position.x + Math.cos(a) * 60, camera.position.y + 45, camera.position.z + Math.sin(a) * 60, 80); pn.connect(SND.amb); g.connect(pn); k *= 1.3;   // from one side of the sky; the panner gives each ear about 0.7
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9 * k, t + 0.3); for (let i = 1; i < 8; i++) g.gain.linearRampToValueAtTime(0.9 * k * (1 - i / 8) * rnd(0.5, 1), t + 0.3 + i * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + 6.5); s.start(t, Math.random() * 2); s.stop(t + 6.6);
 }
 // ---------- bossa nova radio ----------
