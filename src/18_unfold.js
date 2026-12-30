@@ -12,7 +12,8 @@
 // Rules: build every mesh here at load (warmUp compiles what is hidden, so nothing compiles mid-session), hide it with .visible, never add
 // lights, and keep a beat's look a function of u so that a render can show any moment of it: UNF.force(id, u).
 const UNF = { C: null, beats: [], last: null, skip: null, mains: 1, wxOff: false, late: null, U: { uUnfOn: { value: 1 }, uUnfH: { value: 12 } } };
-function unfoldInit() { if (LOC.unfold) { try { LOC.unfold(); } catch (e) { console.error('unfold', e); } } }
+function unfoldInit() { UNF.C = UNF.last = UNF.skip = UNF.forced = null; UNF.beats = []; UNF.mains = 1; UNF.wxOff = false; UNF.at = {}; UNF.told = 0; for (const id of ['unfHead', 'unfRow']) { const e = document.getElementById(id); if (e) e.remove(); }
+  if (LOC.unfold) { try { LOC.unfold(); } catch (e) { console.error('unfold', e); } } }
 function unfoldBuild(C) {
   UNF.C = C; UNF.last = null; UNF.skip = null; UNF.mains = 1; UNF.wxOff = false;
   UNF.beats = C.beats.map(b => Object.assign(b, { at: b.h + (QA ? 0 : (Math.random() * 2 - 1) * (b.vary || 0)), on: false, done: false, u: 0, cue: 0, out: !QA && b.odds !== undefined && Math.random() > b.odds })).sort((a, b) => a.at - b.at);
@@ -22,7 +23,9 @@ const unfHour = () => { const h0 = UNF.C.from || 6; return ENV.hour < h0 - 1 ? E
 function unfNext() { const h = unfHour(); return UNF.C && UNF.beats.find(b => !b.on && !b.done && !b.out && b.at > h - 0.001 && !(b.wx && UNF.wxOff)); }
 // after the clock has been moved by hand: what has passed is over, what is ahead can come again
 function unfSeat(h) { for (const b of UNF.beats) { if (b.on) { b.on = false; if (b.stop) b.stop(b); } const past = b.at < h - 0.02; if (past !== b.done && b.keep) b.keep(past, b); b.done = past; } }
-function unfBegin(b) { b.on = true; b.u = 0; b.cue = 0; if (b.start) b.start(b); }
+// one place for all the notes of a beat's music (a panner each would cost a head-model convolution per note); let go when the next beat starts
+function unfAt(k, make) { const P = UNF.at = UNF.at || {}; if (!P[k] || P[k].context !== SND.ctx) P[k] = make(); return P[k]; }
+function unfBegin(b) { if (b.cues && UNF.at) { for (const k in UNF.at) if (k.split(':')[0] !== b.id) { try { UNF.at[k].disconnect(); } catch (e) {} delete UNF.at[k]; } } b.on = true; b.u = 0; b.cue = 0; if (b.start) b.start(b); }
 function unfRun(b, dt) { b.u += dt; if (b.run) b.run(b.u, dt, b);
   const c = SND.ctx; while (b.cues && b.cue < b.cues.length && b.u >= b.cues[b.cue][0]) { const q = b.cues[b.cue++]; if (SND.on && SND.ready && c && b.u - q[0] < 1.5) { try { q[1](c.currentTime + 0.05); } catch (e) { console.warn('unfold sound', e); } } }
   if (b.u >= b.dur) { b.on = false; b.done = true; if (b.stop) b.stop(b); if (b.keep) b.keep(true, b); } }
