@@ -169,7 +169,7 @@ function zmTrainUpdate(dt) { const R = ZM.train; if (!R) return; const v = 4.5, 
 function zmTorches() {
   const N = 48, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 3), 3)); g.setAttribute('aA', new THREE.BufferAttribute(new Float32Array(N), 1));
   const m = new THREE.ShaderMaterial({ uniforms: { uScale: HALO_SCALE, uT: SHU.uTime }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: 'attribute float aA; uniform float uScale; uniform float uT; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(2.4 * uScale / max(-mv.z, 1.0), 1.5, 14.0) * step(0.001, aA); vA = aA * (0.8 + 0.2 * sin(uT * 13.0 + position.x)); }',
+    vertexShader: 'attribute float aA; uniform float uScale; uniform float uT; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(9.0 * uScale / max(-mv.z, 1.0), 3.0, 14.0) * step(0.001, aA); vA = aA * (0.8 + 0.2 * sin(uT * 13.0 + position.x)); }',
     fragmentShader: 'varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d) * 4.0; if (r > 1.0) discard; gl_FragColor = vec4(vec3(1.0, 0.5, 0.16) * vA * (1.0 - r) * (1.0 - r) * 1.8, 1.0); }' });
   const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 6; scene.add(pts);
   const path = ZM.pistes[0], L = []; let s = 0; for (let k = 0; k < path.length; k++) { if (k) s += Math.hypot(path[k][0] - path[k - 1][0], path[k][1] - path[k - 1][1]); L.push(s); }
@@ -179,6 +179,6 @@ function zmTorchUpdate(dt) { const T = ZM.torch; if (!T) return; const p = T.pts
   if (T.t < 0) { for (let i = 0; i < T.N; i++) a.setX(i, 0); a.needsUpdate = true; return; } T.t += dt;
   const head = T.t * 2.2; for (let i = 0; i < T.N; i++) { const s = head - i * 9 - (i % 2) * 2; if (s < 0 || s > T.len) { a.setX(i, 0); continue; } let k = 1; while (k < T.L.length - 1 && T.L[k] < s) k++;
     const t = (s - T.L[k - 1]) / (T.L[k] - T.L[k - 1]), A = T.path[k - 1], Bq = T.path[k], wig = Math.sin(s * 0.08 + i) * 6, dx = Bq[0] - A[0], dz = Bq[1] - A[1], L = Math.hypot(dx, dz) || 1, x = A[0] + dx * t - dz / L * wig, z = A[1] + dz * t + dx / L * wig;
-    p.setXYZ(i, x, zmHA(x, z) + 1.4, z); a.setX(i, 1); }
+    p.setXYZ(i, x, zmHA(x, z) + 8, z); a.setX(i, 1); }
   if (head - T.N * 10 > T.len) T.t = -1; p.needsUpdate = true; a.needsUpdate = true; }
 function zmOutside() { zmHeights(); zmVillagePlan(); zmRailPlan(); zmValleyMats(); zmStreets(); zmLots(); zmForestGrid(); zmBakeLand(); zmTerrain(); zmTrees(); zmHouses(); zmRiverMesh(); zmLamps(); zmChurch(SB); zmRail(); zmTorches(); }
