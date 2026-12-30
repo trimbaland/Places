@@ -1,5 +1,5 @@
-// ===================== 401 THE MYSTERY PLACE: constants, textures, materials, the shell and its shutters =====================
-// SPOILER: docs/notes/mystery.md says where this is. The picker must not. Metres, y 0 the floor, -Z ahead (the great window), +Z aft (the organ).
+// ===================== 401 THE NAUTILUS: constants, textures, materials, the shell and its shutters =====================
+// Notes: docs/notes/mystery.md. Metres, y 0 the floor, -Z ahead (the great window), +Z aft (the organ).
 // The room never moves. Everything outside the glass is one cheap underwater shader (403), so the budget goes on brass, wood and velvet.
 const MS = { xW: 3.5, zF: -6, zA: 6.2, yS: 2.9, yT: 4.5, win: { y: 2.3, R: 1.92 }, sw: { z: -3.2, y: 1.9, a: 1.08, b: 0.84 }, ribs: [-4.75, -1.65, 0.2, 2.05, 3.9, 5.75],
   chair: [0.98, -2.75], table: [0, -3.3], font: [0, 1.55], desk: [2.72, 4.82], k: 1, to: 1, sea: {}, U: { uMsT: { value: 0 }, uSeaL: { value: new THREE.Color(0, 0, 0) }, tCau: { value: null } } }, MST = {};

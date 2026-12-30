@@ -15,3 +15,5 @@
 - Phone: a Places button in the bottom bar (and More → Choose a place…) opens the Places sheet: collection chips, then a grid of picture tiles (name, one line) with headings per collection under All, the current place marked "You're here", Show draft places at the end. The first-run picker is the same grid, scrollable.
 - Headset panel (14_xr_panel): collection chips with counts, then pages of 12 picture tiles (4 × 3, `xuiTile`: the picture fills the tile, the name over a dark fade, a gold border and badge for where you are); ‹ › with "1 / 2" appear on the chip row when a collection has more than 12. First tap arms a tile ("Tap again to go", 3.5 s), the second goes. The page opens on the one holding the current place.
 
+
+- v135 (30 Dec 2026): Ollie wants no draft places. The draft list, the badge, "Show draft places" and the headset's "Unfinished places" are gone; every place shows. Older lines here that mention them are history.

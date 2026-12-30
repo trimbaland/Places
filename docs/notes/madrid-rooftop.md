@@ -1,4 +1,4 @@
-## Madrid Rooftop notes (`madrid`, prefix `md`, v116, 28 Dec 2026: rebuilt; still a hidden draft until Ollie approves it)
+## Madrid Rooftop notes (`madrid`, prefix `md`, v116, 28 Dec 2026: rebuilt)
 - Ollie: "give Madrid major overhaul tlc" (he had called earlier versions "still rubbish" and "a super big step down"). What was wrong: a grey, nearly empty terrace, a wall and railing across the hero view, a black palace at night, gold box buildings, nothing to do. **Live since v119 as a hidden draft; not seen by him on the Quest, and nobody has listened to it.**
 - San Isidro, Saturday 15 May 2027 (doy 135), a private roof facing the Palacio Real. Opens 20:35 at golden hour, sunset about 21:20, the clock stops at 22:45. -Z is bearing 267.
 - **Files:** 120, 124, 125 texture data; 121 constants and materials (the palace's own shader); 122 the city (palace and cathedral photo cards on solid bodies, near blocks, roofline, `mdVerbena` the street feast); 123 light, sky, sound, taps, spots, `defineLoc`; 320 texture data (`tools/tex/md_spec4.json`); 321 terrace, pool, pergola, taberna; 322 furniture and `mdBuild`; 326 the bake. 132 to 134 are gone.

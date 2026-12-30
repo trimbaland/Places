@@ -1,4 +1,4 @@
-// ===================== 404 THE MYSTERY PLACE: the shutters' cue, light, creatures, the organ's tune, sound, viewpoints, defineLoc =====================
+// ===================== 404 THE NAUTILUS: the shutters' cue, light, creatures, the organ's tune, sound, viewpoints, defineLoc =====================
 // 19 February (doy 50). You arrive at half past four with the shutters closed; they open by themselves after about twenty seconds. The day goes in the
 // water outside at about 17:20. The clock then runs the evening (unfold): rays, the whale, the organ, the lamp put out, and somebody at the glass.
 const msSnap = () => (typeof QA_STATE !== 'undefined' && QA_STATE.freeze) || !!SCENV.QA;
@@ -85,8 +85,8 @@ function msStart() { camera.far = 420; camera.updateProjectionMatrix(); setMode(
   if (SCENV.QA) { MS.to = 1; msShut(1); } else { sitAt(msSpots()[1]); MS.to = 0; msShut(0); MS.auto = 22; ENV.sunset = null; ENV.hour = 16.6; ENV.rate = 0.0044; if (typeof uiTime === 'function') uiTime(); if (typeof MS_VOX !== 'undefined') setTimeout(() => { if (LOC.id === 'mystery' && MS.auto > 0) voxSay('nemo1', MS.tube, { v: 0.9, ref: 2.2 }); }, 9000); } }
 function msAfter() { skyMesh.visible = false; SCENV.ok = true; SCENV.key = ''; MS.warm = 24; msShut(MS.k); msSquidSet(0); msWhale(-1); msRays(-1); msTurtles(0); MS.ready = true; }
 defineLoc({
-  id: 'mystery', name: 'The Mystery Location', short: 'No name, no map. Sit down and wait', brand: '???', title: 'The Mystery Location',
-  blurb: 'Nobody will tell you where this is until you are inside. There is a red velvet chair, a glass already poured, a card with one initial on it, and a round iron shutter as tall as a door. Sit down. It opens by itself.',
+  id: 'mystery', name: 'The Nautilus, 1868', short: 'Captain Nemo’s salon under the Atlantic, with Atlantis outside the glass', brand: 'The Nautilus', title: 'The Nautilus · 1868',
+  blurb: 'Captain Nemo’s grand salon aboard the Nautilus, from Jules Verne’s novel: teal silk and walnut, a wall of books, an organ, a fountain in a giant clam. Take the red velvet chair and the iron shutters open by themselves on drowned Atlantis, forty metres down. Stay as the daylight leaves the water: rays, a whale, the organ playing with nobody at it, and later something at the glass.',
   lat: 33.0, lon: -24.0, tz: -2, bearing: 0, doy: 50, startHour: 16.6, morningHour: 9.5, weather: 'clear', exposure: 1.0, starK: 0,
   autoAO: { str: 0.32, r: 0.2 },
   site: { x0: -3.8, z0: -6.4, x1: 3.8, z1: 6.6 }, nav: { x0: -3.7, z0: -6.3, res: 0.1, nx: 74, nz: 127, R: 0.2 }, plan: { x0: -4.2, z0: -6.8, x1: 4.2, z1: 6.9 },
@@ -96,7 +96,7 @@ defineLoc({
     ['Polishing the brass', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); msMats(); sunLight.castShadow = false; }],
     ['Closing the shutters', 10, () => { msShell(); msShutters(); }],
     ['Pouring a drink', 10, () => msFurnish()],
-    ['No peeking', 14, () => msSea()]],
+    ['Raising Atlantis', 14, () => msSea()]],
   afterMerge: () => msAfter(), update: dt => msUpdate(dt), spots: () => msSpots(), tourDwell: 20,
   seats: () => [{ id: 'main', label: 'The guest’s chair', spot: 'ms-chair' }, { id: 'side', label: 'The window seat', spot: 'ms-side' }, { id: 'organ', label: 'The organ bench', spot: 'ms-organ' }],
   start: msStart, walkHint: 'Drag to look and tap the floor to walk. Try the brass wheel, the organ, the speaking tube.',

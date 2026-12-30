@@ -42,14 +42,14 @@
   - The Midtown Penthouse, New York (`newyork`, prefix `ny`): 110–115: 110 texture data (`NY_TEXP`: Ollie's three sheets plus copies, spec `tools/tex/ny_spec.json`; the blossom cut-out by `tools/tex/ny_extra.py`: run sheet.py, then ny_extra.py in the same folder, then sheet.py again); 111 `NY` constants, `nyG`/`nyLL` (Manhattan grid / lat-lon to the scene), `nyTexLoad`, canvases, `nyMats`, helpers (`nyBox`, `nyUV`, `nyRB`, `nyFlat`, `nyArc` the curved corner, `nyWallRun`, `nyPanels`), the shell, the glazing (`run` with an optional pane count), curtains, the terrace's floor, glass rail, fireplace wall and the bathroom's planted ledge; 112 furniture (`nyCurveSofa` lathe-built curved sofa, `nyTubChair`, lamps, `nyRing` chandeliers, `nyPiano`, the living room, bedroom, foyer, bathroom, `nyBathNiche`, `nyBlossomTree`, `nyBoxBall`, the terrace, turn-down); 113 the city (shore polygons, `NY_FAC` façade table and its instanced-box shader with lit windows, the ground shader that draws the streets and parks, the water, `nyCity` blocks and towers, water towers, our tower, Bryant Park); 114 landmarks (`NY_LM`, the Empire State Building, One World Trade Center, Chrysler, Times Square's screens, traffic, boats, the helicopter, beacons); 115 look, `nyEnvPost`, the ESB's colours, sound, actions, spots, `defineLoc`. See "Midtown Penthouse notes".
   - SS Aurora (`aurora`, prefix `au`): 116–119 (no texture data: everything is canvases and shaders): 116 `AU`, `auFrame` (a local builder), canvases (posters, cards), materials; 117 the ocean shader (swell, sun and moon paths, the wake), the stern deck and rail (`auRim`, `auRail`), the hull, superstructure, funnel, cowls, lifeboats (`auLifeboat`), chairs, tables, the promenade; 118 the Meridian Room (piers, windows, salon, bar); 119 sky, light (`auLight`), sound, the bell, the saloon music, spots, walk area, `defineLoc`. See "SS Aurora notes".
   - Farme Beach, Ipanema (`farme`, prefix `fa`): 186–190, 380 (the men on film), 381 (beach life), 392–393 (voices, the ball). See "Farme notes".
-  - The Maple Villa, Kyoto (`kyoto`, prefix `ky`): 160–165, a draft. See "Kyoto notes".
+  - The Maple Villa, Kyoto (`kyoto`, prefix `ky`): 160–165. See "Kyoto notes".
   - The Painter's Terrace, Rome (`margutta`, prefix `mg`): 196–201. See "Rome notes".
-  - The Mosaic Pool, Miami Beach (`casuarina`, prefix `vc`): 176–182, a draft. See "Mosaic Pool notes".
+  - The Mosaic Pool, Miami Beach (`casuarina`, prefix `vc`): 176–182. See "Mosaic Pool notes".
   - The Crimson Room, Bangkok (`crimson`, prefix `cr`): 210–214. See "Crimson notes".
-  - Versailles, 1689 (`versailles`, prefix `vg`): 250–254, a draft. See "Versailles notes".
-  - The Vineyard Villa, Tuscany (`tuscany`, prefix `tu`): 260–265, a draft. See "Tuscany notes".
-  - Star's Dressing Room (`dressing`, prefix `vy`): 220–226, a draft built to fit Ollie's own office. See "Dressing room notes" and "Room lock".
-  - The Mystery Location (`mystery`, prefix `ms`): 400–406, a draft and a surprise. See `mystery.md` only if you must.
+  - Versailles, 1689 (`versailles`, prefix `vg`): 250–254. See "Versailles notes".
+  - The Vineyard Villa, Tuscany (`tuscany`, prefix `tu`): 260–265. See "Tuscany notes".
+  - Star's Dressing Room (`dressing`, prefix `vy`): 220–226, built to fit Ollie's own office. See "Dressing room notes" and "Room lock".
+  - The Nautilus, 1868 (`mystery`, prefix `ms`): 400–406. See `mystery.md`.
   - Old Town Square, Prague (`prague`, prefix `ot`): 240–245 (245 is the bake). See "Prague notes".
-  - Keystone Gym, Vauxhall (`keystone`, prefix `kg`): 230–239, 390–391 (voices, "Spot me"), a draft. See "Keystone notes".
+  - Keystone Gym, Vauxhall (`keystone`, prefix `kg`): 230–239, 390–391 (voices, "Spot me"). See "Keystone notes".
   - Lisbon flat (`lisbon`, prefix `ls`): 56–58: 56 texture data (`LS_TEXP`, Ollie's 3×3 sheet: pine, grey linen, zellige, charcoal tile, limestone, marble, cane, sisal, olive waffle); 57 materials, shell, windows, balcony, rooms, furniture, people; 58 street and facades, light through the day, spots, `defineLoc`.

@@ -1,4 +1,4 @@
-## Kyoto notes (`kyoto`, prefix `ky`, modules 160-165; v97, live as a hidden draft: it stays in DRAFTS until Ollie approves it)
+## Kyoto notes (`kyoto`, prefix `ky`, modules 160-165; v97, live)
 - The Maple Villa: a walled garden villa in the Kyoto foothills, 22 November (doy 326), minutes after the rain. Built whole by Claude (23 Dec 2026) on `lab-place-kyoto` from the brief (Claude Doc "Kyoto", artifact K5w2dG5Q1o1sdvpLWFj2n5) and Ollie's seven Grok images. **Not seen by Ollie on the Quest yet.** To see it he turns on Places → Show draft places.
 - Opens in the low chair at 17:05: blue outside, gold inside. The paper lamp warms up at 20 s, the candle at 40 s, a gust at 47 s. The clock crawls until 17:17, then runs, and stops at 21:45.
 - World: floor y 0, garden `KY.GY` -0.55, -Z faces bearing 230 over the garden. Living room x +-2.39, z 0..3.82; sleeping room behind (z 3.82..6.69) through plain gold sliding panels; veranda z -1.3..0; two maples (`KY.T1`, `KY.T2`); stone lantern `KY.lamp`; basin `KY.basin`; the bath pavilion at the right (`KY.pav`, `KY.tub`). The only painting is the folding screen, left of the seat.

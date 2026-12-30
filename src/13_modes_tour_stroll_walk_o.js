@@ -372,10 +372,7 @@ function pickLocation() {
   if (h) for (const id in LOCS) { const L = LOCS[id]; if (h === id || h.startsWith(id + '-') || (L.spotIds && L.spotIds.includes(h))) return id; }
   return null;   // v126: a fresh visit opens the front page, with the last place at the top (showPicker)
 }
-// draft places (PLACE_DRAFTS, set in build.py) stay out of the lists unless "Show draft places" is on
-function isDraft(id) { return typeof PLACE_DRAFTS !== 'undefined' && PLACE_DRAFTS.includes(id); }
-function showDrafts(v) { try { if (v !== undefined) localStorage.setItem('places-drafts', v ? '1' : '0'); return localStorage.getItem('places-drafts') === '1'; } catch (e) { return !!v; } }
-function placesShown(cur) { const d = showDrafts(); return Object.values(LOCS).filter(l => d || !isDraft(l.id) || l.id === cur); }
+function placesShown() { return Object.values(LOCS); }
 // ---------- the place picker (v56) ----------
 // Places come in collections (GROUP in build.py), each with a picture (thumbs/<id>.webp, embedded by build.py). The phone shows
 // them as a grid of picture tiles in the Places sheet (the Places button in the bottom bar, or More → Choose a place) and in the
@@ -407,15 +404,14 @@ function placeGridHTML(cur) {
     const g = placeGroup(l), here = l.id === cur;
     if (PICK.f === 'all' && g !== last) { h += `<div class="pgh">${escH(placeGroupName(g))}</div>`; last = g; }
     const th = thumbOf(l);
-    h += `<button class="ptile${here ? ' here' : ''}" data-place="${l.id}" data-g="${g}"${here ? ' aria-current="true"' : ''}><span class="ph"${th ? ` style="background-image:url(${th})"` : ''}>${th ? '' : `<i>${escH(l.brand || l.name)}</i>`}${here ? '<em>You’re here</em>' : isDraft(l.id) ? '<em class="dr">Draft</em>' : ''}</span><b>${escH(l.name)}</b><span class="sub">${escH(l.short)}</span></button>`;
+    h += `<button class="ptile${here ? ' here' : ''}" data-place="${l.id}" data-g="${g}"${here ? ' aria-current="true"' : ''}><span class="ph"${th ? ` style="background-image:url(${th})"` : ''}>${th ? '' : `<i>${escH(l.brand || l.name)}</i>`}${here ? '<em>You’re here</em>' : ''}</span><b>${escH(l.name)}</b><span class="sub">${escH(l.short)}</span></button>`;
   }
-  return h + `</div><button class="plink" data-drafts="1">${showDrafts() ? 'Hide draft places' : 'Show draft places'}</button>`;
+  return h + '</div>';
 }
 function wirePlaceGrid(root, cur, onPick) {
   const draw = () => { root.innerHTML = placeGridHTML(cur);
     root.querySelectorAll('[data-pf]').forEach(b => b.onclick = () => { pickFilterSet(b.dataset.pf); draw(); });
-    root.querySelectorAll('[data-place]').forEach(b => b.onclick = () => onPick(b.dataset.place));
-    root.querySelector('[data-drafts]').onclick = () => { showDrafts(!showDrafts()); draw(); }; };
+    root.querySelectorAll('[data-place]').forEach(b => b.onclick = () => onPick(b.dataset.place)); };
   draw();
 }
 function openPlaces() {
