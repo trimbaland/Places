@@ -20,7 +20,7 @@ const ECHO_K = {
   steam: { size: [2.6, 3, 2.5], rt: 1.5, hf: 0.4, wet: 0.42 },        // wet tiles and thick air
   cabin: { size: [2.4, 2.4, 2.2], rt: 0.2, hf: 0.5, wet: 0.2 },       // a pine sauna, a sofa in a cupboard
   car: { size: [19, 2.8, 2.7], rt: 0.32, hf: 0.5, wet: 0.24 },        // the dining car
-  glass: { size: [11, 14, 8], rt: 1.5, hf: 0.75, wet: 0.3 },          // the conservatory
+  glass: { size: [7.4, 11.2, 4.4], rt: 0.95, hf: 0.65, wet: 0.27 },   // the Palm Court: glass and tiles, softened by leaves
   club: { size: [12, 13, 6.4], rt: 0.7, hf: 0.45, wet: 0.24 },        // velvet and smoke
   vault: { size: [8.4, 20, 5.6], rt: 1.25, hf: 0.5, wet: 0.08 },      // the gym's arch: its own echo (kgSound) does most of the work
   porch: { size: [6, 4, 3], rt: 0.3, hf: 0.6, wet: 0.16, open: 1 },   // a veranda, a loggia: a roof and a wall or two
@@ -39,7 +39,7 @@ const ECHO = {
   venice: [['salon', -20, 20, 0, 20], 'canal'], zermatt: [['timber', -20, 20, 0, 20], 'hills'], maldives: [['tile', -4.6, 4.6, 8.4, 12.3, 0, 6.5, 0.6], ['timber', -4.6, 4.6, 0, 8.4, 0, 6.5], 'open'],
   newyork: [['tile', -16, -10.1, 0, 9], ['soft', -10, 0, 0, 12.6], 'high'], aurora: [['salon', -6, 6, 0, 8.8, 0, 3.6, 0.7], 'open'], madrid: [['timber', -5.2, 5.2, 3.75, 7.5], 'high'],
   trombeta: [['steam', 11.6, 14.2, 7.6, 14], ['cabin', 14.2, 17.1, 7.6, 14], ['cabin', 17.1, 30, -5, 14], ['tile', 6.4, 11.6, 7.6, 14], ['cabin', -5, 6.4, 5, 14], ['tile', -5, 30, -5, 14, -9, 9, 0.7]],
-  conservatory: [['glass', -30, 30, -8, 8.2], 'terrace'], beverly: ['terrace'], kyoto: [['tile', 3.4, 9, -3.5, 3, -2, 5, 0.5], ['soft', -2.5, 2.6, -0.1, 7, -2, 5, 0.8], 'terrace'],
+  conservatory: [['glass', -30, 30, -5.8, 5.8], 'terrace'], beverly: ['terrace'], kyoto: [['tile', 3.4, 9, -3.5, 3, -2, 5, 0.5], ['soft', -2.5, 2.6, -0.1, 7, -2, 5, 0.8], 'terrace'],
   margutta: [['timber', -3, 5.5, 0.1, 9, -1, 3.2], 'high'], farme: ['open'], casuarina: [['tile', -13.6, -9.2, -8.4, -4, -2, 6, 0.7], ['cave', 13.2, 17.8, 19.2, 23.8, 9, 20, 0.7], 'terrace'], crimson: ['club'], prague: [['high', 25, 45, -10, 10, 20, 90], 'square'],
   keystone: ['vault'], dressing: ['cabin'], versailles: [['gallery', -40, 40, -0.95, 12], 'terrace'], tuscany: [['timber', -4.3, 4.3, 3.2, 9], ['porch', -4.5, 4.5, 0.4, 3.2], 'open'],
   cappadocia: [['cave', -4.7, 4.7, 0.3, 6.3, 0, 4.2], 'hills']

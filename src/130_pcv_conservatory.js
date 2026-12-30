@@ -353,8 +353,8 @@ function pcvFurniture(){const M=PCV.m;kitFlMats();
    photoPut('bucket',2.66,0,-1.62,.6,.62);colCirc(2.66,-1.62,.15,'bucket');}
   // ---- a roll-top bath, too cracked to use, planted with ferns ----
   {const X=-2.72,Z=2.35,g=latheG([[0,0],[.20,.01],[.29,.08],[.335,.24],[.355,.42],[.385,.445],[.40,.47],[.385,.495],[.35,.485],[.325,.44],[0,.40]],30);g.scale(1,1,2.05);g.computeVertexNormals();SB.add(g,M.bath,mtx(X,.13,Z));{const s=new THREE.CircleGeometry(.33,26);s.rotateX(-PI/2);s.scale(1,1,2.05);SB.add(s,M.soil,mtx(X,.565,Z));}
-   for(const a of [-1,1])for(const b of [-1,1]){pcvRod('bronze',[X+a*.19,.17,Z+b*.44],[X+a*.27,.05,Z+b*.50],.022,7);SB.add(new THREE.SphereGeometry(.032,8,6),M.bronze,mtx(X+a*.275,.032,Z+b*.505));}
-   for(const [dz,s,id] of [[-.42,.62,'fernwild'],[.05,.75,'fernwild'],[.46,.6,'fernwild'],[-.18,.62,'anth2'],[.30,.7,'calathea']])photoPut(id,X+.03*Math.sin(dz*9),.57,Z+dz,dz*7,s,{color:0xd4d8c4});pcvMoss(X+.1,.565,Z-.1,.16,.5,.05);
+   for(const a of [-1,1])for(const b of [-1,1]){pcvRod('bronze',[X+a*.16,.23,Z+b*.34],[X+a*.25,.05,Z+b*.46],.022,7);SB.add(new THREE.SphereGeometry(.032,8,6),M.bronze,mtx(X+a*.255,.032,Z+b*.468));}
+   for(const [dz,s,id] of [[-.42,.62,'fernwild'],[.05,.75,'fernwild'],[.46,.6,'fernwild'],[-.18,.62,'anth2'],[.30,.7,'calathea']])photoPut(id,X+.03*Math.sin(dz*9),.57,Z+dz,dz*7,s,{color:0xd4d8c4});pcvMoss(X+.05,.565,Z-.1,.18,.18,.05);
    pcvRod('bronze',[X,.52,Z+.83],[X,.80,Z+.83],.014);pcvRod('bronze',[X,.80,Z+.83],[X,.80,Z+.66],.014);pcvRod('bronze',[X,.80,Z+.66],[X,.75,Z+.64],.016);for(const a of [-1,1])pcvRod('bronze',[X-.09*a,.72,Z+.83],[X,.72,Z+.83],.009);
    pcvCandle(X+.375,.62,Z-.30,.07,.026);pcvCandle(X+.37,.62,Z+.12,.045,.03);colRect(X,Z,.42,.84,0,'planted bath');lamp('pcvBath',-2.15,1.15,2.3);}
   // ---- the reading chair, turned to the one pane somebody wiped ----
@@ -466,7 +466,7 @@ function pcvSound(c,loop){
     loop(buffer).connect(f);f.connect(g);g.connect(SND.amb);return g.gain;
   }
   // a drip has a place: the bucket by the pool
-  const pan=c.createPanner();pan.panningModel='HRTF';pan.refDistance=1;pan.rolloffFactor=1.2;if(pan.positionX){pan.positionX.value=1.56;pan.positionY.value=.3;pan.positionZ.value=-1.05;}else pan.setPosition(1.56,.3,-1.05);pan.connect(SND.amb);
+  const pan=sndPanner(1.56,.3,-1.05,1);pan.connect(SND.amb);
   PCV.audio={c,pan,roof:layer(SND.noise,'bandpass',1900,.65),rain:layer(SND.pink,'lowpass',720,.65),wind:layer(SND.pink,'bandpass',230,.9),rumble:layer(SND.pink,'lowpass',100,.8),hiss:layer(SND.noise,'highpass',5200,.4)};
 }
 function pcvPlink(a,t){const o=a.c.createOscillator(),g=a.c.createGain(),f=880+Math.random()*420;o.type='sine';o.frequency.setValueAtTime(f*.72,t);o.frequency.exponentialRampToValueAtTime(f*1.5,t+.045);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.004);g.gain.exponentialRampToValueAtTime(.0004,t+.32);o.connect(g);g.connect(a.pan);o.start(t);o.stop(t+.36);}
