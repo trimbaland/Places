@@ -31,3 +31,6 @@ Furniture is merged into big meshes with baked light, so nothing is rebuilt. At 
 6. Venice, a side window: take hold of its edge and swing it shut.
 7. Anywhere: point at a glass out of reach and pinch; it should come to you.
 8. Do the hands look right in size and colour, or are the dots better?
+
+## Cost (30 Dec 2026)
+Country house by `budget.py`: PASS, 0.76 at the chair, 0.77 at the piano (344,721 triangles). The two hands are drawn on top of that: 11.8k triangles in 2 calls, so the piano seat with both hands up is about 356k, a little over the 350k cap; the balls they replace were about 7k triangles in 50 calls. `xrsession.py` found nothing compiled late in the country house or Venice.
