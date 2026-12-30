@@ -58,6 +58,7 @@ This file holds only what every job needs. Everything else is in `docs/notes/`, 
 - `room-lock.md`: Room lock
 - `hands.md`: things to pick up, stroke, play and turn (`18_hands.js`, `HAND_PLACES`); run `tools/handtest.py PLACE` after moving furniture in a place that has some
 - `sound.md`: Surround sound and each room's echo (v124); where sounds come from
+- `music.md`: the recorded music in every place (`18_score.js`, `music/`); a new place needs a line in `music/places.json`
 - `voices.md`: short spoken lines, scenes where a man makes the first move, and the "The men" switch (`18_voices.js`)
 - `unfolding.md`: places that change while you sit there (Venice, Paris, Santorini, Zermatt) and how to give another place a story
 - `dressing-room.md`: Dressing room notes
@@ -136,6 +137,7 @@ Ollie (15 Dec 2026): "There should be a hard cap... the creative development sho
   - 04 build helpers: `SB` (static batcher), `mtx`, `cylG`, `colRect` colliders. `mergeGeos` keeps position, normal, uv, color, aWind/aPhase and the names in `MERGE_ATTRS` (v59: `aTip`); any other attribute is dropped when a mesh is batched.
   - 18 echo (`18_echo.js`, v124): surround sound and each space's echo; a new place needs a line in `ECHO`; see `sound.md`.
   - 18 lean (`18_lean.js`, v127): the headset's own cheaper shaders and draw lists (nothing behind you is sent, near first inside each mesh, lighter copies far off); `?lean=1` on a desktop; `userData.cutPad` / `cutSea` for custom-shader terrain and seas; see `headset-performance.md`.
+  - 18 score (`18_score.js`): recorded music for every place, `scoreAt` for one piece on request; see `music.md`.
   - 18 unfold (`18_unfold.js`): a place's evening as timed beats (`LOC.unfold`); see `unfolding.md`.
   - 18 finish (`18_finish.js`, v120): `FINISH`, one line of light and colour per place, applied after `LOC.envPost`; see `finish-and-draw-order.md`.
   - 18 sea reflections (`18_sea_refl.js`, v59): see "Sea reflections and specular AA".

@@ -90,8 +90,9 @@ function sndUpdate(dt) {
   if (LOC.soundUpdate) LOC.soundUpdate(t, p, under);
   echoUpdate(t);
 }
-function sndStopAll() { if (!SND.ctx) return; for (const n of SND.live) { try { n.stop(); } catch (e) { } try { n.disconnect(); } catch (e) { } } SND.live.clear(); for (const k of ['master', 'comp']) try { SND[k] && SND[k].disconnect(); } catch (e) { } }
+function sndStopAll() { if (!SND.ctx) return; scoreReset(); for (const n of SND.live) { try { n.stop(); } catch (e) { } try { n.disconnect(); } catch (e) { } } SND.live.clear(); for (const k of ['master', 'comp']) try { SND[k] && SND[k].disconnect(); } catch (e) { } }
 function sndTick() {
+  scoreTick();   // recorded music (18_score): first, because it also has to fall silent when the sound goes off
   if (!SND.on || !SND.ready) return; const c = SND.ctx, t = c.currentTime, p = camera.position;
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 0.7 * SND.dayF * (1 - ENV.rain) * (1 + 2.2 * sstep(14, 3, ENV.el) * sstep(-5, 0, ENV.el))) { const a = rnd(TAU), r = rnd(8, 35); birdCall(t + 0.05, p.x + Math.cos(a) * r, rnd(4, 11), Math.max(p.z + Math.sin(a) * r, -10)); }
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 1.4 * SND.night) { const a = rnd(TAU), r = rnd(6, 30); frogCroak(t + 0.05, p.x + Math.cos(a) * r, 0.3, Math.max(p.z + Math.sin(a) * r, 4)); }
@@ -161,7 +162,7 @@ function musicInit() {
   return M;
 }
 function musicStart() {
-  if (LOC && LOC.music === 'none') return; const M = SND.music; if (!M) return; if (!M.playing) { M.playing = true; M.t = SND.ctx.currentTime + 0.1; M.step = 0; M.bar = 0; } M.out.gain.setTargetAtTime(0.55, SND.ctx.currentTime, 0.3); }
+  if (LOC && LOC.music === 'none' || scoreHas()) return; const M = SND.music; if (!M) return; if (!M.playing) { M.playing = true; M.t = SND.ctx.currentTime + 0.1; M.step = 0; M.bar = 0; } M.out.gain.setTargetAtTime(0.55, SND.ctx.currentTime, 0.3); }
 function musicStop() { const M = SND.music; if (!M) return; M.playing = false; M.out.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.2); }
 function musicSchedule() {
   const M = SND.music, c = SND.ctx, sd = 60 / 128 / 4;
