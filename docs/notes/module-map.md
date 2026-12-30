@@ -4,14 +4,14 @@
   - Paraty: 19, 34, 35, 59 (59: `PY_TEXP2`, Ollie's surroundings sheet; the Paraty builders live in engine modules 06–09).
   - Paris: 20, 32, 33, 135 (135: the curving street, shops, garden, cars; v110). 351: its unfolding story.
   - Orient Express: 21, 30, 31, 138 (the deep pass, prefix `oe`/`OED`), 139 (his trees, villages, the halt; `OEP`); 142 is the bake.
-  - Bangkok: 22–29.
+  - Bangkok: 22–29, 360 (the men; their films are in `films/`, not a module), 361 (signs, open bars, plants, street things). See "Bangkok notes".
   - Capri: 38–43, 300 (the café side: bar, bench, doors, signs, v114):
     - 38: terrace, piers, plants, materials;
     - 39: rocks, sea, boats, headland;
     - 40: `defineLoc`, look keyframes, env, UI, sound;
     - 41 and 43: texture data;
     - 42: clouds, village, sails.
-  - Country house (`country`, prefix `dr`): 44–49, 60 and 340 (the v119b deep pass, state in `DX`):
+  - Country house (`country`, prefix `dr`): 44–49, 60, 340 (the v119b deep pass, state in `DX`) and 341 (things for your hands: dog, piano keys, visitors' book):
     - 44: texture loading (own sheets plus tiles borrowed from OE, Paris, Capri, Paraty and the extra sheet), canvas textures, materials, wall/frame helpers;
     - 45: texture data;
     - 46: walls, windows, curtains, doors, ceiling, the chimneypiece and firebox, chandelier, sconces;
