@@ -1,7 +1,8 @@
-## The menu, by hand (v126: read before touching 14_xr_panel)
+## The menu, by hand (v131: read before touching 14_xr_panel)
 - 0.56 x 0.42 m, 1120 x 840 px, so **2 px = 1 mm**. Buttons at least 64 px (32 mm), gaps at least 12 px, text at least 20 px. `tools/pickertest.py` prints any button that breaks this ("small or crowded" must be empty).
 - Layout functions fill `XUI.btns` and `XUI.txt`; ids are the actions (`xuiPress`). Views: `views` (Here), `places`, `time`, `wx` (weather and `xrOptions`), `book` (Sound), `settings` (`XUI.set`: comfort, picture, adv), `room`. `pl:<id>` opens a place's page (`XUI.confirm`), `go:<id>` goes there.
 - Never use a palm-facing pinch (the Quest's own gesture), never move things on hover. A pinch counts for what the hand pointed at when it began (`a.down`). A pinch at nothing does nothing.
+- The same pinch also picks things up (`18_hands.js`). A hand pointing at the menu (`a.tgt.ui`) or close to it (`a.near`) means the menu, even with a glass beside it; `handsTook(a)` is asked before the pinch does anything else. handtest.py checks it. "Your hands" (skin or dots) is in Settings, More.
 - After the menu moves (`needPlace`, `swing`) a finger must come out in front of the glass before it can press again (`XUI.moved`); without that one poke at a viewpoint pressed twice.
 - Turning goes about `xrHeadXZ`, not `camera.position` (3 cm behind the eyes: each turn crept backwards).
 - Hand lesson: `XUI.lesson` 1 to 4, remembered as `xr-lesson`, replayed from Settings > More. The fake headset (fakexr.py's INIT) marks it as seen; `python3 tools/xrhands.py [place] [to]` goes through it and then uses the menu by touch only.

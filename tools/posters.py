@@ -7,7 +7,9 @@ from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); DIST = os.environ.get('DIST', ROOT + '/dist')
 T = open(ROOT + '/tools/thumbs.py').read(); VIEWS = ast.literal_eval(re.search(r'^VIEWS = (\{.*?^\})', T, re.S | re.M).group(1)); PICK = ast.literal_eval(re.search(r"'(\{\"paris\".*?\})'", T).group(1))
 # places whose small picture's view doesn't stand up tall
-OWN = {'lyngen': {'spot': 'ly-tub', 'hour': 16.2, 'pre': "lyAurMode('corona'); camera.rotateX(0.15); camera.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -0.25)"}}
+OWN = {'lyngen': {'spot': 'ly-tub', 'hour': 16.2, 'pre': "lyAurMode('corona'); camera.rotateX(0.15); camera.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), -0.25)"},
+    # people on film: `settle` seconds go by first, so that their films are in and nobody is caught half faded in
+    'bangkok': {'spot': 'bk-lane', 'hour': 22, 'settle': 14}, 'farme': {'spot': 'fa-edge', 'hour': 18.42, 'settle': 14}}
 ids = list(VIEWS) if sys.argv[1] == 'all' else sys.argv[1].split(',')
 os.makedirs(ROOT + '/posters', exist_ok=True)
 with sync_playwright() as p:
@@ -19,7 +21,9 @@ with sync_playwright() as p:
             pg.goto('file://' + DIST + '/bar-da-praia.html?qa#' + pid); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
             err = pg.evaluate('window.__qaError || null')
             if err: print(pid, 'BOOT ERROR', err[:200], flush=True); continue
-            u = pg.evaluate("v => { QUALITY.level = 'high'; applyQuality(); __qa.view(v); if (v.pre) (0, eval)(v.pre); __qa.render(4); return __qa.render(2); }", OWN.get(pid) or VIEWS[pid][PICK.get(pid, list(VIEWS[pid])[0])])
+            v = OWN.get(pid) or VIEWS[pid][PICK.get(pid, list(VIEWS[pid])[0])]
+            if v.get('settle'): pg.evaluate("async v => { __qa.view(v); __qa.render(1); QA_STATE.noRender = true; for (let i = 0; i < v.settle * 10; i++) { step(1 / 10); if (i % 5 === 0) await new Promise(r => setTimeout(r, 150)); } QA_STATE.noRender = false; }", v)
+            u = pg.evaluate("v => { QUALITY.level = 'high'; applyQuality(); if (!v.settle) __qa.view(v); if (v.pre) (0, eval)(v.pre); __qa.render(4); return __qa.render(2); }", v)
             Image.open(io.BytesIO(base64.b64decode(u.split(',')[1]))).convert('RGB').resize((1000, 1250), Image.LANCZOS).save(f'{ROOT}/posters/{pid}.webp', 'WEBP', quality=74, method=6)
             print(pid, os.path.getsize(f'{ROOT}/posters/{pid}.webp') // 1024, 'KB', flush=True)
         except Exception as e: print(pid, 'FAILED', str(e)[:200], flush=True)

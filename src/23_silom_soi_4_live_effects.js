@@ -25,11 +25,11 @@ function bkWorld() {
       fragmentShader: 'varying vec3 vD; void main(){ float h = clamp(vD.y, 0.0, 1.0); vec3 c = mix(vec3(0.36, 0.2, 0.24), vec3(0.03, 0.025, 0.05), smoothstep(0.0, 0.55, h)); gl_FragColor = vec4(c, 0.88); }' });
     const d = new THREE.Mesh(new THREE.SphereGeometry(380, 24, 12), dm); d.renderOrder = -5; d.position.set(10, 0, 0); scene.add(d); }
   BK.neonM.forEach((m, i) => { m.userData.base = m.emissiveIntensity; });
-  bkCrowdBuild();
+  bkGlowFlush(); bkStreetFlush(); bkCrowdBuild(); bkMenBuild();
 }
 function bkEnergy() { const h = ENV.hour; return h < 18 ? 0.25 : clamp(0.3 + (h - 21.5) * 1.2, 0.3, 1); }
 function bkUpdate(dt) {
-  BK.t += dt; const t = BK.t, E = bkEnergy(); bkCrowdUpdate(dt); if (VR.active) BKR.on.value = 0;
+  BK.t += dt; const t = BK.t, E = bkEnergy(); bkCrowdUpdate(dt); bkMenUpdate(dt); bkStreetUpdate(t); if (VR.active) BKR.on.value = 0;
   if (BK.mqM) { const ph = Math.floor(t / 0.45) % 2; if (ph !== BK.mqPh) { BK.mqPh = ph; BK.mqM.emissiveMap = BK.mq[ph]; } }
   BK.neonM.forEach((m, i) => { const b = m.userData.base || 1.8; let k = 1; if (i % 4 === 1) k = 0.93 + 0.07 * Math.sin(t * 1.6 + i); if (i === 5 && Math.sin(t * 0.37) > 0.995) k = 0.25; m.emissiveIntensity = b * k * (0.85 + 0.15 * E); });
   if (MATS.bkBulb) MATS.bkBulb.emissiveIntensity = 2.0 + 0.5 * E;
@@ -39,7 +39,7 @@ function bkUpdate(dt) {
   // the shower: around 22:30 a tropical downpour for two and a half minutes, then dripping awnings and a glossy street
   if (!SCENV.QA && BK.auto) { const h = ENV.hour; if (!BK.rainDone && BK.rainT === null && h >= 22.45 && h < 23.5 && ENV.weather !== 'rain') { setWeather('rain'); BK.rainT = 0; }
     if (BK.rainT !== null) { BK.rainT += dt; if (BK.rainT > 150) { setWeather('clear'); BK.rainDone = true; BK.rainT = null; } } if (h >= 23.0 && ENV.rate) ENV.rate = 0; }
-  if (ENV.weather !== 'rain' && ENV.rain < 0.3) { if (ENV.wet < 0.32) ENV.wet = 0.32; else ENV.wet += dt / 90 * 0.8; }
+  if (ENV.weather !== 'rain' && ENV.rain < 0.3) { if (ENV.wet < 0.62) ENV.wet = 0.62; else ENV.wet += dt / 90 * 0.8; }
   if (BK.rl) BK.rl.w.value = 0.1 + 1.1 * ENV.wet * ENV.wet;
   if (BK.dripU) BK.dripU.uK.value = Math.max(ENV.rain, (BK.rainDone || ENV.wet > 0.6) ? sstep(0.4, 0.75, ENV.wet) : 0);
   // Skytrain and traffic on Silom Road
@@ -75,7 +75,10 @@ function bkDeep(c, V, t, st, E, thumpOnly) { const s = st % 16, bar = Math.floor
 function bkSoundInit(c, loop) { const mk = (buf, type, f, q, gain, pos, ref) => { const s = loop(buf), fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; const g = c.createGain(); g.gain.value = gain; s.connect(fl); fl.connect(g); if (pos) { const p = sndPanner(pos[0], pos[1], pos[2], ref || 3); g.connect(p); p.connect(SND.amb); } else g.connect(SND.amb); return { s, f: fl, g }; };
   BKS.pop = bkVenue(c, [-3.8, 1.6, -5.6], 0.24, 3200); BKS.deep = bkVenue(c, [0.3, 1.6, 5.4], 0.19, 2600); BKS.club = bkVenue(c, [5.0, 1.4, 4.8], 0.06, 320);
   BKS.traffic = mk(SND.pink, 'lowpass', 260, 0.7, 0.08, [78, 1, 0], 25); BKS.fan1 = mk(SND.noise, 'bandpass', 130, 3, 0.012, [-7.0, 2.5, -4.5], 1.5); BKS.fan2 = mk(SND.noise, 'bandpass', 140, 3, 0.01, [2.9, 2.5, 4.3], 1.5);
-  BKS.awn = sndPanner(-3.7, 3.0, -2.4, 2); BKS.awn.connect(SND.amb); BKS.edge = sndPanner(-3.0, 2.0, -1.4, 2); BKS.edge.connect(SND.amb); BKS.next = {}; }
+  BKS.awn = sndPanner(-3.7, 3.0, -2.4, 2); BKS.awn.connect(SND.amb); BKS.edge = sndPanner(-3.0, 2.0, -1.4, 2); BKS.edge.connect(SND.amb); BKS.next = {};
+  // things you can see: the satay cart's fat spitting, the transformers of the nearest tubes humming, two bars' glasses
+  BKS.siz = mk(SND.noise, 'highpass', 4200, 0.6, 0.02, [12.4, 1.1, -2.35], 2.5); BKS.brew = mk(SND.pink, 'lowpass', 420, 1, 0.02, [12.9, 1.1, -2.35], 1.5);
+  for (const [x, y, z, v] of [[-0.45, 1.95, -4.3, 0.006], [3.4, 2.95, -3.0, 0.004], [3.2, 3.05, 2.9, 0.004]]) { const p = sndPanner(x, y, z, 1.2), g = c.createGain(), f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 300; f.Q.value = 0.7; g.gain.value = v; for (const [hz, a] of [[100, 1], [200.4, 0.5], [300, 0.35], [600.7, 0.12]]) { const o = c.createOscillator(), h = c.createGain(); o.type = 'sawtooth'; o.frequency.value = hz; h.gain.value = a; o.connect(h); h.connect(f); o.start(); } f.connect(g); g.connect(p); p.connect(SND.amb); } }
 function bkSoundUpdate(t) { if (!BKS.pop) return; const E = bkEnergy(), dk = BK.doorK || 0;
   BKS.pop.g.gain.setTargetAtTime(0.18 + 0.1 * E, t, 0.5); BKS.deep.g.gain.setTargetAtTime(0.14 + 0.08 * E, t, 0.5); BKS.club.g.gain.setTargetAtTime(0.05 + 0.24 * dk, t, 0.25); BKS.club.f.frequency.setTargetAtTime(320 + 2600 * dk, t, 0.25); }
 function bkApplause(t0, pos, dur, vol) { const c = SND.ctx, p = sndPanner(pos[0], pos[1], pos[2], 3); p.connect(SND.amb); const n = Math.floor(dur * 45);
@@ -88,6 +91,11 @@ function bkSoundTick(t) { const c = SND.ctx; if (!c || !BKS.pop) return; const E
   if (N.moto === undefined || t > N.moto) { if (N.moto !== undefined) { const o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = bkEnv(c, t, 1.2, 1.8, 0.09), p = sndPanner(76, 0.8, -30, 18), dir = Math.random() < 0.5 ? 1 : -1;
       o.type = o2.type = 'sawtooth'; o.frequency.setValueAtTime(85, t); o.frequency.linearRampToValueAtTime(115, t + 1.4); o.frequency.linearRampToValueAtTime(95, t + 3); o2.frequency.setValueAtTime(171, t); o2.frequency.linearRampToValueAtTime(228, t + 1.4); f.type = 'lowpass'; f.frequency.value = 800;
       if (p.positionZ) { p.positionZ.setValueAtTime(-30 * dir, t); p.positionZ.linearRampToValueAtTime(30 * dir, t + 3); } o.connect(f); o2.connect(f); f.connect(g); g.connect(p); p.connect(SND.amb); o.start(t); o2.start(t); o.stop(t + 3.1); o2.stop(t + 3.1); } N.moto = t + rnd(6, 16); }
+  // the cart: the fat flares up now and then, and the ladle rings on the wok; a tube that stutters crackles; crates and glasses at the bars
+  if (BKS.siz && (N.siz === undefined || t > N.siz)) { const g = BKS.siz.g.gain; g.setTargetAtTime(0.05 + Math.random() * 0.03, t, 0.08); g.setTargetAtTime(0.014, t + 0.5 + Math.random() * 1.2, 0.6); N.siz = t + rnd(3, 8); }
+  if (N.wok === undefined || t > N.wok) { if (N.wok !== undefined) { const p = sndPanner(12.6, 1.0, -2.3, 2.5), n = 2 + Math.floor(Math.random() * 4); p.connect(SND.amb); for (let k = 0; k < n; k++) for (const [f, a] of [[1240, 1], [2210, 0.6], [3470, 0.35]]) bkTone(c, p, t + k * (0.16 + Math.random() * 0.06), [f * (1 + Math.random() * 0.02)], 'sine', 0.001, 0.12, 0.05 * a, 9000); } N.wok = t + rnd(7, 18); }
+  if (BKN.zap !== undefined && Math.random() < 0.5) { const p = sndPanner(11.0, 3.3, -2.6, 2.5); p.connect(SND.amb); bkNz(c, p, t + Math.random() * 0.1, 'bandpass', 2400 + Math.random() * 1500, 3, 0.001, 0.015, 0.05); }
+  if (N.crate === undefined || t > N.crate) { if (N.crate !== undefined) { const at = Math.random() < 0.5 ? [5.8, 0.8, 3.0] : [2.0, 1.1, -4.0], p = sndPanner(at[0], at[1], at[2], 2); p.connect(SND.amb); for (let k = 0; k < 5; k++) bkTone(c, p, t + k * 0.05 + Math.random() * 0.05, [2300 + Math.random() * 2600], 'sine', 0.001, 0.14, 0.02, 9000); } N.crate = t + rnd(16, 40); }
   if (N.horn === undefined || t > N.horn) { if (N.horn !== undefined) { const p = sndPanner(78, 1, rnd(-25, 25), 15); p.connect(SND.amb); for (const [d, fr] of [[0, 520], [0.2, 650]]) bkTone(c, p, t + d, [fr], 'square', 0.005, 0.13, 0.03, 2000); } N.horn = t + rnd(25, 60); }
   if (N.step === undefined || t > N.step) { if (N.step !== undefined) { const x = rnd(-6, 7), z = rnd(-2.5, 2.5), p = sndPanner(x, 0, z, 2); p.connect(SND.amb); for (let k = 0; k < 6; k++) bkNz(c, p, t + k * 0.45 + Math.random() * 0.05, 'bandpass', 1100, 1.2, 0.001, 0.05, 0.05); } N.step = t + rnd(12, 30); }
   if (ENV.rain > 0.2) for (let k = 0; k < 9; k++) bkNz(c, BKS.awn, t + Math.random() * 0.1, 'highpass', 2600 + Math.random() * 2600, 0.8, 0.001, 0.02 + Math.random() * 0.02, 0.025 * ENV.rain);
@@ -95,3 +103,6 @@ function bkSoundTick(t) { const c = SND.ctx; if (!c || !BKS.pop) return; const E
   const dk = BK.dripU ? BK.dripU.uK.value : 0; if (dk > 0.2 && ENV.rain < 0.1 && Math.random() < 0.35 * dk) bkTone(c, BKS.edge, t + Math.random() * 0.1, [1300 + Math.random() * 900], 'sine', 0.001, 0.07, 0.03, 6000);
 }
 
+
+// warm bars, wet stone, neon as the accent: less of the purple that used to lie over everything (Ollie's target picture, 29 Dec 2026)
+function bkEnvPost(el) { const U = SHU, n = 1 - sstep(-6, 2, el); U.uGrOn.value = 1; U.uGrLift.value.set(0, 0, 0); U.uGrGain.value.set(1 + 0.03 * n, 1 + 0.02 * n, 1 - 0.1 * n); U.uGrGam.value.set(1, 1, 1); U.uGrSat.value = 1 - 0.1 * n; U.uGrCon.value = 1 + 0.06 * n; }
