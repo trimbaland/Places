@@ -1,4 +1,6 @@
 ## Country house notes
+
+- **Hands (30 Dec 2026):** the tea table, Biscuit, the piano keys and the visitors' book (which replaces the open novel) can be used by hand; module 341, see `hands.md`.
 - Christmas: `drSetXmas(on)`. It's on by default from 1 Dec to 6 Jan, remembers the choice, and `#country-xmas` / `#country-classic` force it. There's a Decorations chip in the Time sheet; in VR, tap the doors. Spot 4 (`dr-corner`) switches between the tree and the desk. In the headset: Time & weather tab → Decorations (Classic / Christmas).
 - Taps: the fire flares and throws sparks, the window toggles snow, the gramophone plays (Silent Night and Deck the Halls at Christmas, otherwise Greensleeves).
 - Time runs from 15:30 and holds at 17:36. Outdoor colour comes from `DR_OUT` keyframes; the room grade from `DR_LOOK`.

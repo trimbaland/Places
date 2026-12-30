@@ -16,7 +16,7 @@ const BKP_FS = `uniform sampler2D uMap; uniform vec3 uFogC; uniform float uBrigh
 void main(){ if (vHide > 0.5) discard; vec4 a = texture2D(uMap, vUvA), b = texture2D(uMap, vUvB); vec4 c = mix(vec4(a.rgb * a.a, a.a), vec4(b.rgb * b.a, b.a), vMix);
   float n = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))), th = mix(0.5, n, 4.0 * vMix * (1.0 - vMix)); if (c.a < th) discard;
   vec3 base = c.rgb / max(c.a, 0.001); vec2 uvD = vMix < 0.5 ? vUvA : vUvB; float eR = 1.0 - texture2D(uMap, uvD + vec2(vDu, 0.0)).a, eL = 1.0 - texture2D(uMap, uvD - vec2(vDu, 0.0)).a, eT = 1.0 - texture2D(uMap, uvD + vec2(0.0, vDv)).a;
-  vec3 rim = min(eR * vRimR + eL * vRimL + eT * vTop, vec3(1.1)); vec3 lit = base * (vTint * uBright * 0.75 + vFill * 0.4) + rim * (base * 0.85 + 0.012);
+  vec3 rim = min(eR * vRimR + eL * vRimL + eT * vTop, vec3(0.8)); rim = mix(vec3(dot(rim, vec3(0.3, 0.55, 0.15))), rim, 0.6); vec3 fl = mix(vec3(dot(vFill, vec3(0.3, 0.55, 0.15))), vFill, 0.5); vec3 lit = base * (vTint * uBright * 0.62 + fl * 0.5) + rim * base * 0.5;
   gl_FragColor = vec4(mix(lit, uFogC, vFog * 0.7), 1.0); }`;
 // pose pairs from the second sheet: [first pose, second pose, kind]
 const BK_PAIRS = { q00: ['q01', 'sip'], q02: ['q03', 'talk'], q04: ['q05', 'shift'], q06: ['q07', 'sip'], q10: ['q11', 'glance'], q12: ['q13', 'glance'], q14: ['q15', 'glance'], q16: ['q17', 'glance'],
@@ -32,7 +32,7 @@ function bkPhotoCrowd() { const F = BK_PHOTO.figs, byId = Object.fromEntries(F.m
   const warm = [1.08, 0.94, 0.86], pink = [1.08, 0.82, 1.04], red = [1.1, 0.72, 0.72], blue = [0.9, 0.92, 1.1], lane = [1.0, 0.92, 1.04];
   // your bar: seated drinkers at the left-hand tables, a toast and a sip on the terrace, regulars leaning on the counter, the bartender
   add('q02', -5.03, -2.2, { yaw: PI / 2, tint: warm, flip: true }); add('q06', -6.63, -2.35, { yaw: PI / 2, tint: warm, flip: true });
-  add('q30', -4.2, -1.62, { tint: warm }); add('q34', 0.55, -2.65, { tint: warm, rain: 1 }); add(next(), -6.3, -1.85, { tint: warm });
+  add('q30', -4.2, -1.62, { tint: warm }); if (typeof BK_CAST === 'undefined') add('q34', 0.55, -2.65, { tint: warm, rain: 1 }); add(next(), -6.3, -1.85, { tint: warm });
   for (const [x, z] of [[-1.55, -3.7], [-2.35, -3.95]]) add(next(), x, z, { tint: blue });
   add('q10', -5.22, -4.6, { yaw: 0, tint: blue }); add('q14', -2.92, -4.6, { yaw: 0, tint: blue });
   add('p05', -3.2, -5.85, { yaw: 0, tint: [1.1, 0.96, 0.88] });
@@ -44,7 +44,7 @@ function bkPhotoCrowd() { const F = BK_PHOTO.figs, byId = Object.fromEntries(F.m
   add('p17', 0.6, 6.05, { yaw: PI, tint: pink });
   // Red Room: the doorman, a man leaning on the wall shelf, the queue
   add('p14', 6.0, 2.95, { yaw: PI * 1.1, tint: red }); add('q12', 3.75, 3.02, { yaw: PI, tint: red, flip: true });
-  for (const [x, z] of [[4.75, 2.3], [5.35, 2.15], [6.75, 2.3]]) add(next(), x, z, { tint: red, rain: 1, yaw: face(x, z, 5.0, 4.0) });
+  for (const [x, z] of [[7.6, 2.4]]) add(next(), x, z, { tint: red, rain: 1, yaw: face(x, z, 5.0, 4.0) });
   // inside every glowing bar front: patrons in from the street, someone behind the counter, lit by the room's own colour
   const inPool = pool.concat(['q30', 'q34', 'q36', 'q32', 'q44']); let ii = 0; const inNext = () => inPool[(ii++ * 7 + 3) % inPool.length];
   for (const [xc, zb, w, sd, g] of BK.imps) { const c = new THREE.Color(g), tn = [0.42 + 0.5 * c.r, 0.42 + 0.5 * c.g, 0.42 + 0.5 * c.b].map(v => v * 0.78), zf = sd * 3.4, half = Math.max(0.3, (w - 0.6) / 2), n = w > 4 ? 3 + Math.floor(R() * 2) : 2;
@@ -56,23 +56,24 @@ function bkPhotoCrowd() { const F = BK_PHOTO.figs, byId = Object.fromEntries(F.m
   const balc = [[-6.55, 4.03, -1, 'q42', 0], [-0.95, 4.03, -1, 'q44', 0], [-1.4, 7.13, 1, 'q40', 0], [1.9, 7.13, 1, 'q46', 0], [sB[0] + 1.2, 7.13, 1, 'q44', 1], [sB[1] - 1.3, 7.13, 1, 'q42', 1], [nB[0] + 1.3, 7.13, -1, 'q40', 1], [nB[1] - 1.2, 7.13, -1, 'q46', 1]];
   balc.forEach(([x, y, sd, id, fl], k) => { const s = 0.97 + R() * 0.06; add(id, x, sd * 2.6, { y: y + (1.78 - byId[id].h) * s, s, yaw: sd < 0 ? 0 : PI, tint: k < 2 ? warm : [0.95, 0.85, 1.0], rain: 1, noShadow: true, flip: !!fl }); });
   // the lane: a few groups, then clusters all the way down the soi, kept clear of the walkers' path
-  for (const [x, z] of [[3.7, 1.7], [4.3, 1.62], [6.2, -1.9], [6.8, -2.15], [7.3, -1.6]]) add(next(), x, z, { tint: lane, rain: 1 });
-  for (let q = 0; q < 26; q++) { const cx = 9 + q * 2 + R() * 1.6, sd = R() < 0.5 ? -1 : 1, edge = R() < 0.7, cz = edge ? sd * (2.0 + R() * 0.8) : sd * (1.4 + R() * 0.4), n = 1 + Math.floor(R() * 3.6), far = clamp((cx - 9) / 50, 0, 1), sh = 0.98 - 0.3 * far;
+  // (nobody painted nearer than 10 m: that is where the men on film stand)
+  for (let q = 0; q < 26; q++) { const cx = 11 + q * 2 + R() * 1.6, sd = R() < 0.5 ? -1 : 1, edge = R() < 0.7, cz = edge ? sd * (2.0 + R() * 0.8) : sd * (1.4 + R() * 0.4), n = 1 + Math.floor(R() * 3.6), far = clamp((cx - 9) / 50, 0, 1), sh = 0.98 - 0.3 * far;
     for (let k = 0; k < n; k++) { const a = R() * TAU, r = n > 1 ? 0.38 + R() * 0.32 : 0, x = cx + Math.cos(a) * r, z = clamp(cz + Math.sin(a) * r * 0.8, -2.9, 2.9); add(next(), x, z, { tint: [sh * (1 + 0.08 * sd), sh * 0.9, sh * (1.04 - 0.08 * sd)], rain: 1, yaw: n > 1 ? face(x, z, cx, cz) + (R() - 0.5) * 0.6 : face(x, z, -2.6, 0), bob: R() < 0.2 ? 0.015 : 0 }); } }
   // eight men strolling the lane, always seen facing the way they walk
-  BKC.pw = []; for (let i = 0; i < 8; i++) { const dir = i % 2 ? -1 : 1; BKC.pw.push({ i: items.length, x: 3.5 + R() * 56, z: (R() - 0.5) * 1.5, v: dir * (1.1 + R() * 0.3), zo: 0 }); add('q2' + i, 0, 0, { tint: lane, rain: 1, yaw: dir > 0 ? 0 : PI, bob: 0.022, two: true, flip: false }); }
+  BKC.pw = []; for (let i = 0; i < 8; i++) { const dir = i % 2 ? -1 : 1; BKC.pw.push({ i: items.length, x: 17 + R() * 43, z: (R() - 0.5) * 1.5, v: dir * (1.1 + R() * 0.3), zo: 0 }); add('q2' + i, 0, 0, { tint: lane, rain: 1, yaw: dir > 0 ? 0 : PI, bob: 0.022, two: true, flip: false }); }
   // one instanced mesh for everyone
   const n = items.length, g = bkSpriteGeo(false), A = (k, sz) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * sz), sz); g.setAttribute(k, a); return a; };
   const pos = A('iPos', 3), ra = A('iRectA', 4), rb = A('iRectB', 4), size = A('iSize', 2), tint = A('iTint', 3), misc = A('iMisc', 4), anim = A('iAnim', 4), LA = ['iLpx', 'iLnx', 'iLpz', 'iLnz', 'iLtop'].map(k => A(k, 3));
   const setL = (i, x, y, z) => bkLightAt(x, y, z).forEach((v, k) => LA[k].setXYZ(i, v[0], v[1], v[2]));
   const setR = (att, i, r, flip) => { if (flip) att.setXYZW(i, r[2], r[1], r[0], r[3]); else att.setXYZW(i, r[0], r[1], r[2], r[3]); };
   items.forEach((it, i) => { pos.setXYZ(i, it.x, it.y, it.z); setR(ra, i, it.f.r, it.flip); setR(rb, i, it.fb.r, it.flip); size.setXY(i, it.f.w * it.s, it.f.h * it.s); tint.setXYZ(i, ...it.tint); misc.setXYZW(i, it.yaw, it.rain, it.bob, R() * 6.28); anim.setXYZW(i, it.anim[0], it.anim[1], it.anim[2], it.two); setL(i, it.x, it.y + 1.3, it.z); });
-  g.instanceCount = n; const m = new THREE.ShaderMaterial({ uniforms: { uMap: { value: tex }, uT: SHU.uTime, uRain: BKC.rainU, uFogC: { value: new THREE.Color(0.1, 0.06, 0.13) }, uBright: { value: 1.0 } }, vertexShader: BKP_VS, fragmentShader: BKP_FS, side: THREE.DoubleSide, transparent: true });
+  g.instanceCount = n; const m = new THREE.ShaderMaterial({ uniforms: { uMap: { value: tex }, uT: SHU.uTime, uRain: BKC.rainU, uFogC: { value: new THREE.Color(0.045, 0.026, 0.045) }, uBright: { value: 1.0 } }, vertexShader: BKP_VS, fragmentShader: BKP_FS, side: THREE.DoubleSide, transparent: true });
   const mesh = new THREE.Mesh(g, m); mesh.frustumCulled = false; scene.add(mesh); BKC.photo = { mesh, pos, LA, setL }; BKC.bill = BKC.photo; BKC.items = items;
   const im = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: bkShadowTex(), transparent: true, depthWrite: false }), n), o = new THREE.Object3D();
   items.forEach((it, i) => { o.position.set(it.x, it.y + 0.015, it.z); const w = it.noShadow ? 1e-4 : clamp(it.f.w * 0.75, 0.45, 0.8); o.scale.set(w, 1, w * 0.7); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.frustumCulled = false; im.renderOrder = 1; scene.add(im); BKC.shadows = im; }
 function bkPhotoUpdate(dt) { BKC.rainU.value = ENV.rain > 0.4 ? 1 : 0; const pos = BKC.photo.pos, sm = BKC.shadows, o = new THREE.Object3D(), cx = camera.position.x, cz = camera.position.z;
-  for (const w of BKC.pw) { w.x += w.v * dt; if (w.x > 60) w.x = 3.5; if (w.x < 3.5) w.x = 60;
+  for (const w of BKC.pw) { w.x += w.v * dt; if (w.x > 60) w.x = 17; if (w.x < 17) w.x = 60;   // painted walkers only far off: near you they slide
+   
     const near = Math.abs(w.x - cx) < 2.2 && Math.abs(w.z + w.zo - cz) < 1.0, want = near ? (w.z + w.zo >= cz ? cz + 1.05 - w.z : cz - 1.05 - w.z) : 0; w.zo += (want - w.zo) * Math.min(1, dt * 2.5); const zz = clamp(w.z + w.zo, -1.3, 1.3);
     pos.setXYZ(w.i, w.x, 0, zz); if (((BK.lf = (BK.lf || 0) + 1) + w.i) % 6 === 0) BKC.photo.setL(w.i, w.x, 1.3, zz); o.position.set(w.x, 0.015, zz); const s = BKC.rainU.value ? 1e-4 : 0.6; o.scale.set(s, 1, s * 0.7); o.updateMatrix(); sm.setMatrixAt(w.i, o.matrix); }
   pos.needsUpdate = true; sm.instanceMatrix.needsUpdate = true; for (const a of BKC.photo.LA) a.needsUpdate = true; }

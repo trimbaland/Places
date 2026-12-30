@@ -10,7 +10,7 @@ with sync_playwright() as p:
     pg = b.new_context(viewport={'width': W, 'height': H}).new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e)[:300])); pg.on('console', lambda m: errs.append(m.type + ': ' + m.text[:300]) if m.type in ('error', 'warning') and 'GL_' not in m.text and 'WebGL' not in m.text else None)
     pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
-    pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa#' + first); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
+    pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa' + os.environ.get('QS', '') + '#' + first); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
     print('boot', first, pg.evaluate('window.__qaError || "ok"'), pg.evaluate('JSON.stringify(renderer.info.memory)'), flush=True)
     shot = lambda name: open(f'/tmp/{pre}{name}.jpg', 'wb').write(base64.b64decode(pg.evaluate('(v) => { __qa.view(v); __qa.render(3); return __qa.render(2); }', VIEW).split(',')[1]))
     shot('0_' + first)

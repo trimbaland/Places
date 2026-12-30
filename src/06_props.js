@@ -272,12 +272,12 @@ function beachDetails() {
   geos.forEach((g, gi) => {
     const n = 60, im = new THREE.InstancedMesh(g, shellMat, n); let k = 0;
     while (k < n) { const x = rnd(-66, 66), s = rnd(2.5, 16), z = shoreZ(x) + s; if (Math.abs(x) < 3 && z > -9) continue; if (x < -6 && x > -19 && z < -12 && z > -22) continue; dummy.position.set(x, terrainH(x, z) - 0.004, z); dummy.rotation.set(gi === 0 ? PI / 2 + rnd(-0.2, 0.2) : rnd(-0.15, 0.15), rnd(TAU), rnd(-0.15, 0.15)); dummy.scale.setScalar(rnd(0.7, 1.3)); dummy.updateMatrix(); im.setMatrixAt(k, dummy.matrix); im.setColorAt(k, col(pick(cols))); k++; }
-    im.castShadow = false; im.receiveShadow = true; scene.add(im); STATS.draws++;
+    im.castShadow = false; im.receiveShadow = true; scene.add(im); STATS.draws++; instLod(im, null, 25);
   });
   const pg = lumpy(new THREE.IcosahedronGeometry(0.03, 1), 0.25, 30, 4); pg.scale(1, 0.55, 0.8);
   const pm = new THREE.InstancedMesh(pg, pebMat, 90);
   for (let k = 0; k < 90; k++) { const x = rnd(-66, 66), s = rnd(0.5, 9), z = shoreZ(x) + s; dummy.position.set(x, terrainH(x, z) - 0.006, z); dummy.rotation.set(0, rnd(TAU), 0); dummy.scale.setScalar(rnd(0.5, 1.6)); dummy.updateMatrix(); pm.setMatrixAt(k, dummy.matrix); pm.setColorAt(k, col(pick([0x8a8278, 0x6e665e, 0xa89a88, 0x5a524c]))); }
-  pm.receiveShadow = true; scene.add(pm); STATS.draws++;
+  pm.receiveShadow = true; scene.add(pm); STATS.draws++; instLod(pm, null, 25);
   for (const [x0, s0, len, ry] of [[-30, 15, 2.6, 0.4], [22, 13, 1.9, -0.9], [-52, 12, 3.2, 1.2]]) {
     const z0 = shoreZ(x0) + s0, pts = [];
     for (let i = 0; i <= 5; i++) { const t = i / 5, x = x0 + Math.cos(ry) * len * (t - 0.5) + Math.sin(t * 5) * 0.08, z = z0 - Math.sin(ry) * len * (t - 0.5); pts.push(new THREE.Vector3(x, terrainH(x, z) + 0.05 - t * 0.02, z)); }

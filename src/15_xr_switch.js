@@ -12,7 +12,7 @@
 // into the new place. Outside the headset, switching still reloads the page.
 const SW = { snap: null, rnd: null, busy: false, switched: false, from: null };
 const SW_KEEP_LETS = new Set(['renderer', 'scene', 'camera', 'sunLight', 'hemi', 'skyMesh', 'skyMat', 'skyScene', 'pmrem', 'envRT', 'GL2', 'MAXANISO', 'LOC', 'LAST']);
-const SW_KEEP_CONSTS = new Set(['XR', 'NYK', 'SKYC', 'SKYB', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_EXTRAS', 'BAKE', 'MODELS', 'ART', 'ART_FILES', 'ART_USE', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC']);
+const SW_KEEP_CONSTS = new Set(['XR', 'NYK', 'SKYC', 'SKYB', 'XUI', 'SW', 'VR', 'PAD', 'SND', 'QUALITY', 'RES', 'QA_STATE', 'STAGE_TIMES', 'LOCS', 'PLACE_FILES', 'PLACE_EXTRAS', 'BAKE', 'MODELS', 'ART', 'ART_FILES', 'ART_USE', 'PLACE_VARS', '__ENG', 'ICON', 'BLOOM', 'SW_KEEP_LETS', 'SW_KEEP_CONSTS', 'PMR', 'CNZ', 'PICK', 'EYES', 'UNIC', 'XH']);
 const swPlain = v => v && typeof v === 'object' && (Array.isArray(v) || v instanceof Map || v instanceof Set || Object.getPrototypeOf(v) === Object.prototype);
 function swCopy(v) {   // two levels: the object's own keys, and the contents of any plain array or object directly inside it
   if (Array.isArray(v)) return { t: 'a', ref: v, items: v.slice() };
@@ -122,11 +122,11 @@ async function swLoadPlace(id, progress) {
   LOC = LOCS[id]; SW.from = id; try { localStorage.setItem('vr-place', id); history.replaceState(null, '', '#' + id); } catch (e) { }
   applyLoc();
   const stages = [...LOC.stages,
-    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); unfoldInit(); artPlace(); bakeAttach(); buildHalos(); }],
+    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); unfoldInit(); artPlace(); bakeAttach(); buildHalos(); handsBuild(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
     // shaders first, in batches (the sky lights the scene meanwhile), then the room capture, which then compiles nothing
-    ['Compiling shaders', 10, (sub) => { instColorFix(); const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); envPrime(); return swCompile(sub).then(() => { updateEnvMap(true); warmUp(); }); }]];
+    ['Compiling shaders', 10, (sub) => { instColorFix(); leanSites(); const p = poseOf(SPOTS[0]); if (!XR.on) { camera.position.copy(p.pos); camera.quaternion.copy(p.q); } envUpdate(0.016); envPrime(); return swCompile(sub).then(() => { updateEnvMap(true); warmUp(); }); }]];
   const total = stages.reduce((a, s) => a + s[1], 0); let done = 0; SW.times = [];
   let si = 0; try { for (const [label, w, fn] of stages) { progress(label, done / total); await swYield(); bakeSeed(++si); const t0 = performance.now(); const r = fn(f => progress(label, (done + w * f) / total)); if (r && r.then) await r; SW.times.push([label, Math.round(performance.now() - t0)]); done += w; } } finally { bakeSeed(false); }
   progress('Ready', 1);
@@ -175,7 +175,7 @@ function warmUp() {
   try { sceneEnvCompile(); } catch (e) { console.warn('warm capture compile', e); }
   const texs = new Set(); scene.traverse(o => { for (const m of (o.material ? [].concat(o.material) : [])) { for (const k in m) { const v = m[k]; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); }
     if (m.uniforms) for (const k in m.uniforms) { const v = m.uniforms[k] && m.uniforms[k].value; if (v && v.isTexture && v.image && !v.isCubeTexture) texs.add(v); } } });
-  for (const t of texs) { if (t.isDataTexture2DArray) continue; try { renderer.initTexture(t); } catch (e) { } }   // initTexture binds everything as a plain 2-D texture: an array texture (New York) uploads in the draw below
+  for (const t of texs) { if (t.isDataTexture2DArray || t.isDataTexture3D) continue; try { renderer.initTexture(t); } catch (e) { } }   // initTexture binds everything as a plain 2-D texture: an array texture (New York) uploads in the draw below
   const fc = [], hidden = []; scene.traverse(o => { if (o.frustumCulled) { fc.push(o); o.frustumCulled = false; } if (!o.visible && o !== scene && !(XR.rig && o === XR.rig) && !o.isLight) { hidden.push(o); o.visible = true; } });
   const rt = new THREE.WebGLRenderTarget(16, 16, { stencilBuffer: true }), prev = renderer.getRenderTarget(), sa = renderer.shadowMap.autoUpdate;
   try { renderer.shadowMap.needsUpdate = true; renderer.setRenderTarget(rt); renderer.render(scene, camera); } catch (e) { console.warn('warm render', e); }

@@ -14,6 +14,6 @@
 - It happened again on 25 Dec: v105 and v106 went out while v107 was being tested. Check `main` and the live version again just before publishing, not only at the start.
 - Two chats published within a minute of each other on 24 Dec: `publish_files` refused the stale `base_version`. Fetch main and compare `list_files`' index.html sha256 with a build of `origin/main` right before every publish.
 
-- **The lost ball** (30 Dec 2026, `363_fa_ball.js`, `362_fa_voice_data.js`; see `voices.md`)
+- **The lost ball** (30 Dec 2026, `393_fa_ball.js`, `392_fa_voice_data.js`; see `voices.md`)
   - Between the afternoon and 18:57 a footvolley ball comes over and stops by the chair; Caio shouts for it from 34 m. Tap it and you throw it back. Three times, then "Keep it. Then I have to come back." At sunset he asks you to watch it with him, and he says goodbye later (only if you two have played). "Just look": the ball lies there and he only plays if you throw.
   - He is a voice only: the figure down the beach stays put. Once he is filmed, bring him in at the third ball's `rest`. QA: `FA.qaBall = 'rest'` or seconds of flight.

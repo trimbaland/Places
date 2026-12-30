@@ -5,7 +5,7 @@
 import base64, json, os, re, subprocess, sys, wave
 import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); RAW = sys.argv[1] if len(sys.argv) > 1 else '/mnt/project-files/voices/raw'
-OUT = {'360_kg_voice_data.js': ('KG_VOX', ['kwame', 'dre', 'jake', 'mateo', 'kai', 'marcus', 'finn', 'arjun', 'tane', 'isaac']), '362_fa_voice_data.js': ('FA_VOX', ['caio']), '364_tb_voice_data.js': ('TB_VOX', ['duarte', 'barman'])}
+OUT = {'390_kg_voice_data.js': ('KG_VOX', ['kwame', 'dre', 'jake', 'mateo', 'kai', 'marcus', 'finn', 'arjun', 'tane', 'isaac']), '392_fa_voice_data.js': ('FA_VOX', ['caio']), '394_tb_voice_data.js': ('TB_VOX', ['duarte', 'barman'])}
 SR = 44100
 for fn, (var, men) in OUT.items():
     D = {}

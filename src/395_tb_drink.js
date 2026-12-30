@@ -1,4 +1,4 @@
-// ===================== 365 TROMBETA BATH: A DRINK FROM HIM (30 Dec 2026, Ollie: "more fun, sexy, proactive") =====================
+// ===================== 395 TROMBETA BATH: A DRINK FROM HIM (30 Dec 2026, Ollie: "more fun, sexy, proactive") =====================
 // From the jacuzzi, hold the eye of Duarte (the man with the drink) for a moment and a half and he has noticed. The barman shakes something and puts it on the rim: "From the gentleman with the glass."
 // Then the lights take him where he stood and he is at the edge of your tub. He has opinions about the duck, dares you to press the red button, and goes back when he has had one more song.
 // Look at nobody and, after a while, he sends the drink anyway (only with "Come over"). He is flat film like the others: he fades out there and in here, never slides, and stands 2.7 m off.

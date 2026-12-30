@@ -78,7 +78,7 @@ function vnWater() {
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_DITHER + GLSL_SEAREFL + GLSL_NYE + VN_WATER_FRAG,
     depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
-  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; m.name = 'vnWater'; scene.add(m); VN.sea = m; }
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 0.55; m.name = 'vnWater'; m.userData.cutSea = mat.uniforms.uSeaY.value; scene.add(m); VN.sea = m; }
 // ---------- geometry helpers ----------
 function vnBoxG(x0, x1, y0, y1, z0, z1) { const g = new THREE.BoxGeometry(Math.max(x1 - x0, 1e-3), Math.max(y1 - y0, 1e-3), Math.max(z1 - z0, 1e-3)); g.translate((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); return vnUV(g); }
 // a frame for a façade at o = [x, z] facing n = [nx, nz] (unit, towards the water): local x along it (left to right seen from the water), y up, z = n

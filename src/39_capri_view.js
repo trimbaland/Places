@@ -210,7 +210,7 @@ function buildCpSea() {
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = vec3(wp.x, uSeaY, wp.z); vW.y = wp.y; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10]; uniform float uLite;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_SEAREFL + CP_SEA_FRAG,
     depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
-  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 3; scene.add(m); CP.sea = m;   // after everything solid (it was drawn first, then covered by the terrace and the cliffs)
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 3; m.userData.cutSea = CP.seaU.uSeaY.value; scene.add(m); CP.sea = m;   // after everything solid (it was drawn first, then covered by the terrace and the cliffs)
   for (const f of [CP.land, CP.west, CP.stacks, CP.far]) if (f) f.renderOrder = 2; }
 const CP_SEA_FRAG = `
 // travelling swell: deep-water waves move at c = sqrt(g L / 2 pi), so a 40 m swell rolls in at ~8 m/s and 7 m chop at ~3 m/s.

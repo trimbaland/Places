@@ -29,12 +29,13 @@ function frame(now) {
 function step(dt) {
   pollPad(); envUpdate(QA_STATE.freeze ? 0.016 : dt); boatsHammocks(dt); lifeUpdate(); if (LOC.update) LOC.update(dt); unfoldTick(dt); nyeTick(dt);
   if (VR.active) vrUpdate(dt);
-  if (XR.on) xrUpdate(dt); else modeUpdate(dt); sndUpdate(dt); shadowFollow();
+  if (XR.on) xrUpdate(dt); else modeUpdate(dt); handsTick(dt); sndUpdate(dt); shadowFollow();
   skyMesh.position.copy(camera.position);
   if (QA_STATE.noRender) return;
   SHU.uSoft.value = XR.on ? 1.9 : (window.__soft || 1);
   SHU.uLite.value = XR.on || window.__lite ? 1 : 0;   // v84: the headset's cheaper shading paths (budget rules)   // v60: water detail fades sooner in the headset (its pixels are ~3x finer than a test render's and move with the head)
   if (BAKE.live) bakeTick();
+  leanSortTick();   // 18_lean.js
   if (MODELS.clusters.length) modelsTick();
   if (VR.active) vrRender(); else { HALO_SCALE.value = XR.on ? 1900 * (XR.scale || XR_SCALE) / (2 * Math.tan(48 * DEG)) : renderer.domElement.height / (2 * Math.tan(camera.fov * DEG / 2)); renderFrame(); }
   if (!QA && !XR.on) resTick(dt); minimapTick(dt);
@@ -56,10 +57,10 @@ async function boot() {
   await modelsLoad(pid); await artLoad(pid);   // replacement furniture (18_models.js)
   LOC = LOCS[pid]; SW.from = pid; try { localStorage.setItem('vr-place', pid); } catch (e) { } applyLoc();
   const stages = [['Setting up the renderer', 2, () => { initRenderer(); swSnapRenderer(); }], ...LOC.stages,
-    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); unfoldInit(); artPlace(); bakeAttach(); buildHalos(); }],
+    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); unfoldInit(); artPlace(); bakeAttach(); buildHalos(); handsBuild(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
-    ['Compiling shaders', 6, () => { instColorFix(); initUI(); initInput(); initPlanInput(); initCaps(); const p = poseOf(SPOTS[0]); camera.position.copy(p.pos); camera.quaternion.copy(p.q); envUpdate(0.016); updateEnvMap(true); renderer.compile(scene, camera); if (!window.__noWarm) warmUp(); }]];
+    ['Compiling shaders', 6, () => { instColorFix(); leanSites(); initUI(); initInput(); initPlanInput(); initCaps(); const p = poseOf(SPOTS[0]); camera.position.copy(p.pos); camera.quaternion.copy(p.q); envUpdate(0.016); updateEnvMap(true); renderer.compile(scene, camera); if (!window.__noWarm) warmUp(); }]];
   const total = stages.reduce((a, s) => a + s[1], 0); let done = 0;
   try {
     let si = 0;

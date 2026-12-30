@@ -17,8 +17,10 @@ function bkTexLoad() {
     shutter: ['bkPhShutter', { k: 2.6, fine: 2, rows: 0.8, clampT: true, draw: bkGraffiti, rough: (i, L, h, r, g, b) => clamp(0.42 + Math.max(0, r - b - 0.04) * 2.2, 0.35, 0.9) }],
     rail: ['bkPhRail', { k: 5.0, alpha: true, clampT: true, rough: (i, L, h, r, g, b) => clamp(0.48 + Math.max(0, r - b - 0.04) * 2.0, 0.4, 0.9) }],
     sign: ['bkPhSign', { k: 1.6, rough: rough(0.62, 0.3) }],
-    pave: ['bkRoadT', { k: 1.0, fine: 2, rough: (i, L, h, r, g, b, u, v, col, hf) => { const wet = sstep(0.6, 0.66, pfbm(u, v, 2, 2, 3, 714)); if (wet > 0) { const d = 1 - 0.35 * wet; col[i * 4] *= d; col[i * 4 + 1] *= d; col[i * 4 + 2] *= d; hf[i] *= 1 - wet; }
-      return lerp(clamp(0.8 - h * 0.35, 0.55, 0.95), 0.04, wet); } }] };
+    // dark stone slabs laid across the lane in broken bond, their joints sunk, each stone its own shade; the low ones hold water
+    pave: ['bkRoadT', { k: 1.0, fine: 2, rough: (i, L, h, r, g, b, u, v, col, hf) => { const nr = 10, nc = 5, V = v * nr, R = Math.floor(V), U = u * nc + (R % 2) * 0.5, C = ((Math.floor(U) % nc) + nc) % nc, fu = Math.abs(U - Math.floor(U) - 0.5) * 2, fv = Math.abs(V - R - 0.5) * 2, j = Math.max(sstep(0.972, 0.99, fu), sstep(0.945, 0.98, fv)), t = hashI(C, R, 717);
+      const wet = Math.max(sstep(0.56, 0.64, pfbm(u, v, 2, 2, 3, 714)), t > 0.8 ? 0.35 : 0) * (1 - 0.7 * j), l = (0.17 + 0.62 * (L - 0.35)) * (0.82 + 0.3 * t) * (1 - 0.35 * wet) * (1 - 0.6 * j), q = clamp(l, 0.015, 0.6) * 255; col[i * 4] = q * 0.98; col[i * 4 + 1] = q; col[i * 4 + 2] = q * 1.06; hf[i] = hf[i] * 0.35 * (1 - wet) + (t - 0.5) * 0.25 - j * 1.5;
+      return lerp(clamp(0.55 - h * 0.25, 0.42, 0.75), 0.07, wet) + 0.3 * j; } }] };
   return (async () => {
     for (const key in spec) { const url = BK_TEXP[key]; if (!url) continue; const im = await bkImg(url); if (!im) continue; const [name, o] = spec[key]; bkTile(name, im, o);
       BKT.n++; await yieldFrame(); }
@@ -31,10 +33,10 @@ function bkPhotoMats() {
   if (!BKT.ok) { BK.wallN = 5; return; }
   // seven façade finishes: a desaturated tile tinted to a faded pastel reads as old paint over plaster
   const ds = { key: 'bkds', afterMap: '{ vec3 tx = diffuseColor.rgb / max(diffuse, vec3(0.02)); float gl = dot(tx, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(gl), tx, 0.3) * diffuse; }' };
-  const WV = [['bkPhPlaster', 'ffffff', 3.2], ['bkPhCracked', 'f6f2ec', 3], ['bkPhPink', 'ffffff', 3], ['bkPhPlaster', 'c4dcf0', 3.2, ds], ['bkPhMould', 'f6f6ee', 3.4], ['bkPhPink', 'cceedc', 3, ds], ['bkPhPlaster', 'fae6ac', 3.2, ds]];
+  const WV = [['bkPhPlaster', 'a09a98', 3.2], ['bkPhCracked', '9a9898', 3], ['bkPhPink', 'a08c90', 3], ['bkPhPlaster', '7c90a4', 3.2, ds], ['bkPhMould', '9a9c98', 3.4], ['bkPhPink', '80a094', 3, ds], ['bkPhPlaster', 'a89870', 3.2, ds]];
   WV.forEach(([t, h, s, p], i) => texMat('bkWall' + i, t, { tile: s, color: parseInt(h, 16) }, p)); BK.wallN = WV.length;
-  texMat('bkTiles', 'bkPhTiles', { tile: 1.1 });
-  if (BKX.ok) { phSwap('bkCounter', 'bkPhTeak', { tile: 1.0, color: 0xd8c8c0 }); phSwap('bkWood', 'bkPhTeak', { tile: 0.7, color: 0xe0d0c4 }); texMat('bkFloorT', 'bkPhTerr', { tile: 1.3, color: 0xd6d0c8 }); }
+  texMat('bkTiles', 'bkPhTiles', { tile: 1.1, color: 0x8a8280 });
+  stdMat('bkStone', { color: 0x4a4644, roughness: 0.3, tile: 1 }); if (BKX.ok) { texMat('bkStone', 'bkPhTerr', { tile: 0.8, color: 0x6a6462 }); phSwap('bkCounter', 'bkPhTeak', { tile: 1.0, color: 0x86968a }); if (MATS.bkCounter.normalScale) MATS.bkCounter.normalScale.set(0.2, 0.2); phSwap('bkWood', 'bkPhTeak', { tile: 0.7, color: 0xe0d0c4 }); texMat('bkFloorT', 'bkPhTerr', { tile: 1.3, color: 0xd6d0c8 }); }
   texMat('bkShutter', 'bkPhShutter', { metalness: 0.3, tile: 1 });
   texMat('bkRail', 'bkPhRail', { alphaTest: 0.5, side: THREE.DoubleSide, metalness: 0.3, tile: 1, cast: false });
   texMat('bkSignP', 'bkPhSign', { emissive: col(0xffd8a8), emissiveMap: TEX.bkPhSign.map, emissiveIntensity: 0.32, tile: 1 }, { noWet: true }); }
