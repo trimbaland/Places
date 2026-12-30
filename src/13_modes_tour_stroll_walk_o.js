@@ -146,12 +146,14 @@ const RAY = new THREE.Raycaster();
 function pickAt(nx, ny, cam) { RAY.setFromCamera({ x: nx, y: ny }, cam || camera); return pickRay(RAY.ray.origin.clone(), RAY.ray.direction.clone()); }
 function pickRay(o, d) {   // what a ray points at: an interactive thing ({hit}) or a spot on the ground ({ground})
   RAY.set(o, d);
-  const hit = RAY.intersectObjects(HITS, false)[0]; let ground = null, last = 0;
+  const hs = RAY.intersectObjects(HITS, false); let hit = hs[0]; if (hit && !/^h:/.test(hit.object.userData.act)) hit = hs.find(h => h.distance < hit.distance + 0.4 && /^h:/.test(h.object.userData.act)) || hit;      // a thing you can pick up wins over the big box round its table
+  let ground = null, last = 0;
   for (let t = 0.3; t < 120; t += 0.06 + t * 0.02) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t; if (y < surfaceY(x, z)) { let a = last, b = t; for (let k = 0; k < 10; k++) { const m = (a + b) / 2; if (o.y + d.y * m < surfaceY(o.x + d.x * m, o.z + d.z * m)) b = m; else a = m; } ground = { x: o.x + d.x * b, z: o.z + d.z * b, t: b }; break; } last = t; }
   if (hit && (!ground || hit.distance < ground.t + 0.3)) return { hit: hit.object.userData };
   return { ground };
 }
 function doAction(act) {
+  if (act && act.slice(0, 2) === 'h:') { handsAct(act.slice(2)); return; }      // things to hold (18_hands)
   if (LOC.action && LOC.action(act)) return;
   const S = ENV.sw, dark = ENV.lampF > 0.05;
   if (act === 'radio') { S.radio = !S.radio; if (SND.on) { S.radio ? musicStart() : musicStop(); } toast(S.radio ? (SND.on ? 'Radio on' : 'Radio on. Turn sound on to hear it.') : 'Radio off'); }
@@ -161,6 +163,7 @@ function doAction(act) {
 function handleTap(cx, cy) {
   const r = renderer.domElement.getBoundingClientRect(), nx = (cx - r.left) / r.width * 2 - 1, ny = -((cy - r.top) / r.height * 2 - 1);
   const p = pickAt(nx, ny);
+  if (handsTapAway(p)) return;
   if (p.hit) { doAction(p.hit.act); return; }
   if (p.ground && MODE.cur === 'walk') walkTo(p.ground.x, p.ground.z);
 }
@@ -171,6 +174,7 @@ function initInput() {
   cv.addEventListener('pointerdown', e => {
     cv.setPointerCapture(e.pointerId); wakeLock(); const W = innerWidth, H = innerHeight;
     if (VR.active) { vrButtonA(); return; }
+    if (handsDown(e)) return;
     const info = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: performance.now(), moved: 0 };
     if (MODE.cur === 'walk' && !WALK.stick && e.clientX < W * 0.45 && e.clientY > H * 0.45 && e.clientY < H - bottomUI()) {
       WALK.stick = { id: e.pointerId, cx: e.clientX, cy: e.clientY, dx: 0, dy: 0 }; info.stick = true; const st = document.getElementById('stick'); st.style.left = (e.clientX - 60) + 'px'; st.style.top = (e.clientY - 60) + 'px'; st.style.display = 'block'; document.getElementById('knob').style.transform = 'translate(0px,0px)';
@@ -178,6 +182,7 @@ function initInput() {
     PTR.set(e.pointerId, info);
   });
   cv.addEventListener('pointermove', e => {
+    if (handsMove(e)) return;
     const info = PTR.get(e.pointerId); if (!info) return; const dx = e.clientX - info.x, dy = e.clientY - info.y; info.x = e.clientX; info.y = e.clientY; info.moved += Math.abs(dx) + Math.abs(dy);
     if (info.stick) { let sx = e.clientX - WALK.stick.cx, sy = e.clientY - WALK.stick.cy; const l = Math.hypot(sx, sy); if (l > 50) { sx *= 50 / l; sy *= 50 / l; } WALK.stick.dx = sx / 50; WALK.stick.dy = sy / 50; document.getElementById('knob').style.transform = `translate(${sx}px,${sy}px)`; return; }
     if (MODE.cur === 'orbit') {
@@ -189,11 +194,12 @@ function initInput() {
     else if (MODE.cur === 'tour' || MODE.cur === 'stroll') { TOUR.oy = clamp(TOUR.oy + dx * 0.004, -1.5, 1.5); TOUR.op = clamp(TOUR.op + dy * 0.003, -0.8, 0.8); }
   });
   const up = e => {
+    if (handsUp(e)) return;
     const info = PTR.get(e.pointerId); PTR.delete(e.pointerId); if (!info) return;
     if (info.stick) { WALK.stick = null; document.getElementById('stick').style.display = 'none'; if (info.moved < 10 && performance.now() - info.t0 < 350) handleTap(e.clientX, e.clientY); return; }
     if (info.moved < 10 && performance.now() - info.t0 < 400 && (MODE.cur === 'walk' || MODE.cur === 'orbit' || MODE.cur === 'tour')) handleTap(e.clientX, e.clientY);
   };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { PTR.delete(e.pointerId); if (WALK.stick && WALK.stick.id === e.pointerId) { WALK.stick = null; document.getElementById('stick').style.display = 'none'; } });
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', e => { handsUp(e, true); PTR.delete(e.pointerId); if (WALK.stick && WALK.stick.id === e.pointerId) { WALK.stick = null; document.getElementById('stick').style.display = 'none'; } });
   cv.addEventListener('wheel', e => { if (MODE.cur === 'orbit') { ORB.dist = clamp(ORB.dist * Math.exp(e.deltaY * 0.001), 6, 420); e.preventDefault(); } }, { passive: false });
   addEventListener('keydown', e => {
     if (e.target && e.target.tagName === 'INPUT') return;

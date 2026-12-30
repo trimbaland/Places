@@ -11,7 +11,7 @@
     - 40: `defineLoc`, look keyframes, env, UI, sound;
     - 41 and 43: texture data;
     - 42: clouds, village, sails.
-  - Country house (`country`, prefix `dr`): 44–49, 60 and 340 (the v119b deep pass, state in `DX`):
+  - Country house (`country`, prefix `dr`): 44–49, 60, 340 (the v119b deep pass, state in `DX`) and 341 (things for your hands: dog, piano keys, visitors' book):
     - 44: texture loading (own sheets plus tiles borrowed from OE, Paris, Capri, Paraty and the extra sheet), canvas textures, materials, wall/frame helpers;
     - 45: texture data;
     - 46: walls, windows, curtains, doors, ceiling, the chimneypiece and firebox, chandelier, sconces;
