@@ -65,6 +65,7 @@ This file holds only what every job needs. Everything else is in `docs/notes/`, 
 - `trombeta.md`: Trombeta Bath notes, v103 rework; Trombeta Bath patrons; Trombeta Bath notes
 - `mosaic-pool.md`: Mosaic Pool notes
 - `cappadocia.md`: First Light, Göreme notes
+- `mystery.md`: The Mystery Location notes. **It is a surprise for Ollie: say nowhere (chat, pull requests, publish notes, picker) what it is until he has been inside**
 
 ## Working with Ollie
 - He views on an **Android phone (portrait)** and a **Quest 3S with hand tracking only** (he has no controllers, so never assume them).

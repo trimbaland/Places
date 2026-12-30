@@ -260,5 +260,13 @@
   "lemon",
   "w_bordeaux",
   "brassvase"
+ ],
+ "mystery": [
+  "bust",
+  "horse",
+  "shell",
+  "candelabra",
+  "binocular",
+  "brassvase"
  ]
 }

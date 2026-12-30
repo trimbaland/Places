@@ -42,7 +42,7 @@ const ECHO = {
   conservatory: [['glass', -30, 30, -5.8, 5.8], 'terrace'], beverly: ['terrace'], kyoto: [['tile', 3.4, 9, -3.5, 3, -2, 5, 0.5], ['soft', -2.5, 2.6, -0.1, 7, -2, 5, 0.8], 'terrace'],
   margutta: [['timber', -3, 5.5, 0.1, 9, -1, 3.2], 'high'], farme: ['open'], casuarina: [['tile', -13.6, -9.2, -8.4, -4, -2, 6, 0.7], ['cave', 13.2, 17.8, 19.2, 23.8, 9, 20, 0.7], 'terrace'], crimson: ['club'], prague: [['high', 25, 45, -10, 10, 20, 90], 'square'],
   keystone: ['vault'], dressing: ['cabin'], versailles: [['gallery', -40, 40, -0.95, 12], 'terrace'], tuscany: [['timber', -4.3, 4.3, 3.2, 9], ['porch', -4.5, 4.5, 0.4, 3.2], 'open'],
-  cappadocia: [['cave', -4.7, 4.7, 0.3, 6.3, 0, 4.2], 'hills']
+  cappadocia: [['cave', -4.7, 4.7, 0.3, 6.3, 0, 4.2], 'hills'], mystery: ['salon']
 };
 // ---------- surround ----------
 function srMode() { let v = 'auto'; try { v = localStorage.getItem('places-surround') || 'auto'; } catch (e) { } return v === 'on' || v === 'off' ? v : 'auto'; }
