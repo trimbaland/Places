@@ -18,6 +18,8 @@
 //   1. the lookup follows the live eye (each eye in the headset): the calm mirrored ray, carried to a box round the scenery (opt.box
 //      [[x0,y0,z0],[x1,y1,z1]]; none = far away) and seen from the capture point, so the reflection slides with you between captures;
 //   2. a new capture is drawn into a second cube, and the water only fades over to it (opt.fade s) once all six faces are in.
+// v136 (Ollie: the Beverly Hills water fades in and out). While the hour runs, the light on the walls and the palms' shadows move all the time, but the water stood still for five seconds and then faded
+// to the next picture in about one: it pulsed. When only the light has moved, the fade now takes as long as the wait for the next picture (even, no pulse); a viewer who has moved still gets the short one.
 // opt: { box, fade (0.9), step (metres moved before a new capture, 2), gap (least seconds between captures in the headset, 15) }.
 function seaReflInit(seaY, size, opt) {
   const hf = renderer.capabilities.isWebGL2 || renderer.extensions.has('OES_texture_half_float'), cb = renderer.extensions.has('EXT_color_buffer_half_float') || renderer.extensions.has('EXT_color_buffer_float');
@@ -46,7 +48,7 @@ function seaReflAll(R) {
   for (const o of R.inc) o.traverse(c => { if (!c.visible && !c.isLight) { c.visible = true; shown.push(c); } });
   try { for (let i = 0; i < 6; i++) seaReflFace(R, i, R.rt); } finally { shown.forEach(c => c.visible = false); }
   if (shown.length) for (let i = 0; i < 6; i++) seaReflFace(R, i, R.rt);   // and again as it really looks
-  R.elA = ENV.el || 0; R.u.uLandO.value.copy(R.cam.position); R.at.copy(R.at2); R.u.uLandX.value = 0; R.job = -1; R.fadeT = 0;
+  R.elA = ENV.el || 0; R.u.uLandO.value.copy(R.cam.position); R.at.copy(R.at2); R.u.uLandX.value = 0; R.job = -1; R.fadeT = 0; R.fadeX = 0; R.fadeN = 0; R.elJ = R.elA;
   R.key = seaReflKey(); R.t = performance.now(); R.u.uLandK.value = seaReflOn() ? 1 : 0;
 }
 function seaReflOn(v) {
@@ -61,10 +63,12 @@ function seaReflStep(R) {
   // v120: the hour was moved by hand: a picture taken in daylight glows white on a night sea. No land until the new one is in, then at once
   const stale = Math.abs((ENV.el || 0) - (R.elA === undefined ? ENV.el || 0 : R.elA)) > 6; if (stale) { U.uLandK.value = 0; if (R.fadeT) R.fadeT = 1; }
   if (R.job >= 0) { if (XR.on && (R.n++ & 1)) return; seaReflFace(R, R.job, R.rt2); if (R.job < 5) { R.job++; return; } R.job = -1; if (Math.abs((R.elJ || 0) - (ENV.el || 0)) < 6) R.elA = R.elJ; U.uLandO2.value.copy(R.cam.position); R.at.copy(R.at2); R.fadeT = stale ? 1 : now; return; }
-  if (R.fadeT) { const x = (now - R.fadeT) / 1000 / R.fade; if (x < 1) { U.uLandX.value = Math.max(1e-3, x * x * (3 - 2 * x)); return; }
+  const slow = XR.on ? R.gap : Math.min(R.gap, 5);
+  if (R.fadeT) { camera.getWorldPosition(_srE); const far = U.uLandO.value.distanceTo(U.uLandO2.value) > R.step * 0.5 || _srE.distanceTo(R.at) > R.step, dx = Math.min(0.1, (now - (R.fadeN || now)) / 1000) / (far ? R.fade : Math.max(slow, R.fade)); R.fadeN = now;
+    R.fadeX = R.fadeT === 1 ? 1 : (R.fadeX || 0) + dx; if (R.fadeX < 1) { U.uLandX.value = Math.max(1e-3, R.fadeX); return; } R.fadeX = 0; R.fadeN = 0;
     const t = R.rt; R.rt = R.rt2; R.rt2 = t; U.tLand.value = R.rt.texture; U.tLand2.value = R.rt2.texture; U.uLandO.value.copy(U.uLandO2.value); U.uLandX.value = 0; R.fadeT = 0; }
-  const k = seaReflKey(); camera.getWorldPosition(_srE);
-  if ((k !== R.key || _srE.distanceTo(R.at) > R.step) && now - R.t > (XR.on && !stale ? R.gap * 1000 : 700)) { R.key = k; R.t = now; R.job = 0; R.n = 0; R.elJ = ENV.el || 0; }
+  const k = seaReflKey(), drift = Math.abs((ENV.el || 0) - (R.elJ === undefined ? ENV.el || 0 : R.elJ)) > 0.1; camera.getWorldPosition(_srE);
+  if ((k !== R.key || drift || _srE.distanceTo(R.at) > R.step) && now - R.t > (stale ? 700 : _srE.distanceTo(R.at) > R.step && !XR.on ? 700 : slow * 1000)) { R.key = k; R.t = now; R.job = 0; R.n = 0; R.elJ = ENV.el || 0; }
 }
 // GLSL: P the water point, V the view direction, R the rippled reflection. The land over the sky, uLandK fades it (0 = sky only);
 // the cube's alpha is the land's coverage (its colour is premultiplied by it in the blurred mips).
