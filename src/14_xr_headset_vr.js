@@ -63,9 +63,10 @@ function xrBuildRig() {
     XR.aims.push(a);
     ctrl.addEventListener('connected', e => { if (e.data) { a.handed = e.data.handedness || a.handed; a.isHand = !!e.data.hand; } });
     // tapping thumb and finger together drags the aim off a little: a pinch counts for what the hand pointed at when it began
-    ctrl.addEventListener('selectstart', () => { a.down = a.tgt; });
+    ctrl.addEventListener('selectstart', () => { a.down = a.tgt; handsSelStart(a); }); ctrl.addEventListener('selectend', () => handsSelEnd(a));
     ctrl.addEventListener('select', () => xrSelect(a));
   }
+  xhBuild(rig);
   xrBuildMarks();
   // the black veil that hides each jump (and the place while it loads)
   XR.veil = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 1, side: THREE.BackSide, depthTest: false, depthWrite: false }));
@@ -256,8 +257,9 @@ function xrNudge(cm) { XR.hAdj = clamp(XR.hAdj + cm, -30, 30); XR.lift += cm / 1
 function xrSetPosture(v) { XR.posture = v; try { localStorage.setItem('xr-posture', v); } catch (e) { } xrRecentre(); }
 function xrSelect(a) {
   sndUnlock();                                    // a pinch is a user activation: wake the audio if the browser held it back
-  if (XR.loading) return;
-  const t = a.down || a.tgt; a.down = null; if (!t) { xlPinch(); return; }
+  if (XR.loading) return; const t = a.down || a.tgt; a.down = null;
+  if (handsTook(a)) return;      // this pinch picked something up
+  if (!t) { xlPinch(); return; }
   if (t.ui) { if (typeof xrUiSelect === 'function') xrUiSelect(t.ui); return; }
   if (xlPinch()) return; if (XL.on && !t.act) return;
   if (t.spot) xrGoSpot(t.spot);
@@ -274,12 +276,13 @@ function xrAim(a) {
   const ui = typeof xrUiRay === 'function' ? xrUiRay(_xo, _xd, a) : null;
   if (ui) { a.tgt = { ui }; a.line.visible = true; a.line.scale.set(1, 1, ui.d); a.line.material.opacity = 0.75; a.dot.visible = true; a.dot.position.copy(_xo).addScaledVector(_xd, ui.d); return; }
   // a hand that is poking the panel, or held close to it, doesn't also aim at the world
-  if (a.near) { a.line.visible = false; a.tgt = null; return; }
+  if (a.near || a.busy) { a.line.visible = false; a.tgt = null; return; }
   if (!XL.on) for (const m of XR.marks) {                       // the viewpoint columns, judged by how close the ray passes
     const hx = _xd.x, hz = _xd.z, hh = hx * hx + hz * hz; if (hh < 1e-4) continue;
     const t = ((m.x - _xo.x) * hx + (m.z - _xo.z) * hz) / hh; if (t < 0.4 || t > 40) continue;
     const y = _xo.y + _xd.y * t, dx = _xo.x + hx * t - m.x, dz = _xo.z + hz * t - m.z, d = Math.hypot(dx, dz);
     if (y > m.y - 0.3 && y < m.y + 2.1 && d < 0.42 + t * 0.015 && d / t < best) { best = d / t; tgt = { spot: m.spot, m }; len = t; } }
+  { const T = tgt && HD.on ? pickRay(_xo, _xd) : null; if (T && T.hit && /^h:/.test(T.hit.act)) { tgt = { act: T.hit.act }; len = 2; } }      // a glass in front of a viewpoint's column wins
   if (!tgt) { const pk = pickRay(_xo, _xd);
     if (pk.hit) { tgt = { act: pk.hit.act }; len = 2; }
     else if (XL.on) { } else if (pk.ground && pk.ground.t < 30 && navOK(pk.ground.x, pk.ground.z)) { tgt = { ground: pk.ground }; len = pk.ground.t; a.ring.visible = true; a.ring.position.set(pk.ground.x, surfaceY(pk.ground.x, pk.ground.z) + 0.03, pk.ground.z); } }
@@ -292,7 +295,7 @@ function xrUpdate(dt) {
     else { if (Math.abs(ax) > 0.7 && XR.snapArmed) { xrTurn(-Math.sign(ax) * PI / 6); XR.snapArmed = false; } if (Math.abs(ax) < 0.3) XR.snapArmed = true; } }
   // tracked hands: a small pale ball on every joint so you can see them (drawn after the panel, so fingers show over it)
   const jm = XR.jointM, jg = XR.jointG;
-  for (const a of XR.aims) { const J = a.hand.joints; if (!J) continue; for (const k in J) { const j = J[k]; if (!j.userData.ball) { const b = new THREE.Mesh(jg, jm); b.renderOrder = 1001; j.add(b); j.userData.ball = b; } j.userData.ball.scale.setScalar(j.jointRadius || 0.008); } }
+  for (const a of XR.aims) { const J = a.hand.joints, skin = xhPose(a); if (!skin && XH.mesh[a.handed]) XH.mesh[a.handed].visible = false; if (!J) continue; for (const k in J) { const j = J[k]; if (!j.userData.ball) { const b = new THREE.Mesh(jg, jm); b.renderOrder = 1001; j.add(b); j.userData.ball = b; } j.userData.ball.visible = !skin; j.userData.ball.scale.setScalar(j.jointRadius || 0.008); } }
   if (typeof xrUiUpdate === 'function') xrUiUpdate(dt);
   for (const m of XR.marks) m.hi = 0;
   for (const a of XR.aims) { xrAim(a); if (a.tgt && a.tgt.m) a.tgt.m.hi = 1; }
