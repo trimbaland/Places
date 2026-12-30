@@ -84,5 +84,10 @@
    "not": "gvGlow|gvCoals|gvGlass|gvTea$|gvValley|gvFood|gvSky",
    "nosplit": "gvBrass|gvCopper|kitLeafV|kitFlowerV|gvCream",
    "clear": 0.17
+ },
+ "mystery": {
+   "not": "msBulb|msSconce|msClamIn|msPort|msPilot|msFlame|msDeskG|msDial|msNote|msMusic",
+   "nosplit": "msBrass$|msGold|msIron",
+   "clear": 0.3
  }
 }

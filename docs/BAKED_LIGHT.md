@@ -26,6 +26,7 @@ Every live place has its light worked out offline: real shadows and bounces from
 - `tools/xrsession.py PLACE`: still no shader compiled mid-session (all 19 checked).
 
 ## Faults it showed, and what they were
+- A matt fabric gone flat and saturated: matt surfaces lose the lamps' highlights. Set `userData.bkSheen = true` on that material to keep them.
 - Black railing posts, dark stains at wall feet: vertices buried in the floor or the rail. The fit and the filling handle these now.
 - A windowless room gone gloomy, with bright cracks: no sky there at all, so stray leaks were scaled up. Rooms without daylight now get an even fill shaped by how enclosed each point is.
 - A black band under the riad's iwan ceiling: a strip of carving that faced the wall, invisible but casting shade. **A strange dark patch usually means a face turned the wrong way.**

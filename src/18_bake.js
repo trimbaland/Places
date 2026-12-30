@@ -104,7 +104,7 @@ function bakeMat(m0, tex) {
   const m = Object.create(m0), id = new THREE.Material(); Object.defineProperty(m, 'id', { value: id.id, writable: true, configurable: true });
   const own = (n, v) => Object.defineProperty(m, n, { value: v, writable: true, configurable: true, enumerable: false });
   own('uuid', id.uuid); own('_listeners', undefined);
-  const gloss = !m0.roughnessMap && m0.roughness < 0.5 || m0.metalness > 0.3 || (m0.roughnessMap && m0.roughnessMap.userData && m0.roughnessMap.userData.mean * m0.roughness < 0.45);   // a sheen worth keeping: the lamps' highlights stay dynamic
+  const gloss = m0.userData.bkSheen || !m0.roughnessMap && m0.roughness < 0.5 || m0.metalness > 0.3 || (m0.roughnessMap && m0.roughnessMap.userData && m0.roughnessMap.userData.mean * m0.roughness < 0.45);   // a sheen worth keeping: the lamps' highlights stay dynamic
   own('onBeforeCompile', (sh, r) => { m0.onBeforeCompile(sh, r); bakePatch(sh, tex, gloss, softSheen(m0)); });
   own('customProgramCacheKey', () => m0.customProgramCacheKey() + (tex ? 'T' : 'V') + (gloss ? 'g' : '') + (softSheen(m0) ? 's' : '') + '4');
   m0.userData[k] = m; return m;
