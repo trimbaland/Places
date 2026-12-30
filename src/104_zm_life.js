@@ -115,9 +115,9 @@ function zmSoundInit(c, loop) {
 // a crackle from the fire
 function zmPop(t, k) { const c = ZMS.c, b = c.createBufferSource(); b.buffer = SND.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(900, 3200); bp.Q.value = 1.4; const g = c.createGain(); env(g, t, 0.002, 0.07 * k, rnd(0.04, 0.12)); b.connect(bp); bp.connect(g); g.connect(ZMS.fireP); b.start(t, rnd(0, 2)); b.stop(t + 0.2); }
 // alpine choughs wheeling round the chalet: thin rolling whistles
-function zmChough(t, pos) { const c = ZMS.c, p = ZMS.out(pos, 18), n = 1 + Math.floor(Math.random() * 3);
+function zmChough(t, pos, k0) { const c = ZMS.c, p = ZMS.out(pos, 18), n = 1 + Math.floor(Math.random() * 3);
   for (let k = 0; k < n; k++) { const t0 = t + k * rnd(0.3, 0.7), o = c.createOscillator(); o.type = 'sawtooth'; const f0 = rnd(2600, 3300); o.frequency.setValueAtTime(f0 * 0.8, t0); o.frequency.exponentialRampToValueAtTime(f0, t0 + 0.08); o.frequency.exponentialRampToValueAtTime(f0 * 0.9, t0 + 0.32);
-    const v = c.createOscillator(), vg = c.createGain(); v.frequency.value = 38; vg.gain.value = f0 * 0.03; v.connect(vg); vg.connect(o.frequency); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f0; bp.Q.value = 3; const g = c.createGain(); env(g, t0, 0.02, 0.016, 0.34);
+    const v = c.createOscillator(), vg = c.createGain(); v.frequency.value = 38; vg.gain.value = f0 * 0.03; v.connect(vg); vg.connect(o.frequency); const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f0; bp.Q.value = 3; const g = c.createGain(); env(g, t0, 0.02, 0.016 * (k0 || 1), 0.34);
     o.connect(bp); bp.connect(g); g.connect(p); o.start(t0); o.stop(t0 + 0.4); v.start(t0); v.stop(t0 + 0.4); } }
 // a raven's croak from the larches
 function zmRaven(t, pos) { const c = ZMS.c, p = ZMS.out(pos, 25); for (let k = 0; k < 2 + Math.floor(Math.random() * 2); k++) { const t0 = t + k * 0.55, o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(rnd(320, 380), t0); o.frequency.linearRampToValueAtTime(rnd(260, 300), t0 + 0.28);
