@@ -13,12 +13,14 @@
 #   REF_HOUR=h       override reference hour (empty = reference's normal QA hour (16:00))
 #   ALL_SPOTS=1      measure every target viewpoint, not only the seats and first spot
 #   PRE='js'         run before measuring (A/B experiments)
+#   LEAN=0          the ordinary shaders instead of the headset's own (18_lean.js, v127); SS Aurora, the reference, is always timed with the ordinary ones, as when its cost was measured
+#   REF_MS=n        skip timing the reference (a number this machine printed a moment ago)
 #   QS='&bake=1'     extra query string for the measured places (not the reference)
 import os, sys, json
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REF = os.environ.get('REF', 'aurora'); N = int(os.environ.get('N', 5)); BRK = os.environ.get('BREAK', '')
-HOUR = os.environ.get('HOUR', ''); PRE = os.environ.get('PRE', ''); QS = os.environ.get('QS', '')   # QS='&bake=1': extra query (R9 round 5)
+HOUR = os.environ.get('HOUR', ''); PRE = os.environ.get('PRE', ''); QS = os.environ.get('QS', '') + ('' if os.environ.get('LEAN') == '0' else '&lean=1')   # QS='&bake=1': extra query (R9 round 5)
 REF_HOUR = os.environ.get('REF_HOUR', HOUR); ALL_SPOTS = os.environ.get('ALL_SPOTS') == '1'
 REF_X = 1.35          # Aurora's measured cost on the Quest at full resolution, in budgets
 CAP = dict(tris=350000, calls=150, lights=6)
@@ -65,7 +67,7 @@ def run(b, place, brk='', qs='', hour=HOUR, all_spots=ALL_SPOTS):
     return r
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
-    ref = run(b, REF, hour=REF_HOUR, all_spots=False); rms = max(v['ms'] for v in ref['views'])
+    rms = float(os.environ.get('REF_MS', 0)) or max(v['ms'] for v in run(b, REF, hour=REF_HOUR, all_spots=False)['views'])
     print(f'reference {REF}: {rms:.0f} ms SwiftShader = {REF_X} budgets (its heaviest view)', flush=True)
     summary = []
     for place in sys.argv[1:]:
