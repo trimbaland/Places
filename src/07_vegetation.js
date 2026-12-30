@@ -119,13 +119,14 @@ function bushGeo(u0, u1, tall) {
   const n = g.attributes.normal; for (let i = 0; i < n.count; i++) { const y = g.attributes.position.getY(i), x = g.attributes.position.getX(i), z = g.attributes.position.getZ(i); const l = Math.hypot(x, y - 0.3, z) || 1; n.setXYZ(i, x / l * 0.6 + n.getX(i) * 0.2, (y - 0.3) / l * 0.6 + 0.4, z / l * 0.6 + n.getZ(i) * 0.2); }
   return g;
 }
-function flowerGeo(cf) {
+function flowerGeo(cf, far) {   // far: one flat quad a petal and no stamen, for blossoms a few pixels wide (18_lean's instLod)
   cf = cf || { out: [1, 1, 1], inn: [0.55, 0.3, 0.35], st: [1, 0.85, 0.45], tip: [1, 0.9, 0.3] };
   const pos = [], colr = [], idx = []; let v = 0; const R = [0.004, 0.038, 0.068], Wd = [0.006, 0.028, 0.026], Z = [0.004, 0.02, 0.042];
   for (let k = 0; k < 5; k++) { const a = k * TAU / 5 + 0.1, ca = Math.cos(a), sa = Math.sin(a), b = v;
     for (let r = 0; r < 3; r++) { const cx = ca * R[r], cy = sa * R[r]; for (const s of [-1, 0, 1]) { pos.push(cx - sa * Wd[r] * s, cy + ca * Wd[r] * s, Z[r] + (s ? 0.004 : 0) + (r === 2 ? 0.006 * Math.sin(k * 2.3) : 0)); colr.push(...(r === 0 ? cf.inn : r === 1 ? cf.inn.map((c, q) => lerp(c, cf.out[q], 0.6)) : cf.out)); v++; } }
+    if (far) { idx.push(b, b + 6, b + 2, b + 2, b + 6, b + 8); continue; }
     for (let r = 0; r < 2; r++) for (let s = 0; s < 2; s++) { const p = b + r * 3 + s; idx.push(p, p + 3, p + 1, p + 1, p + 3, p + 4); } }
-  for (const s of [0, PI / 2]) { const cx = Math.cos(s) * 0.003, cy = Math.sin(s) * 0.003; pos.push(-cx, -cy, 0.005, cx, cy, 0.005, cx, cy, 0.075, -cx, -cy, 0.075); colr.push(...cf.st, ...cf.st, ...cf.tip, ...cf.tip); idx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; }
+  if (!far) for (const s of [0, PI / 2]) { const cx = Math.cos(s) * 0.003, cy = Math.sin(s) * 0.003; pos.push(-cx, -cy, 0.005, cx, cy, 0.005, cx, cy, 0.075, -cx, -cy, 0.075); colr.push(...cf.st, ...cf.st, ...cf.tip, ...cf.tip); idx.push(v, v + 1, v + 2, v, v + 2, v + 3); v += 4; }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 // the hibiscus you sit next to: five broad overlapping petals with ruffled rims and dark throats, the long stamen column with its pollen, five red stigmas
@@ -177,7 +178,7 @@ function buildBushInstances() {
   mk(bushGeo(0.52, 0.98, 1.25), MATS.foliage, INST.fol, [0xffffff, 0xd8e8c0, 0xc8dcb0, 0xe8f0d0]);
   const fg = flowerGeo(), fm = new THREE.InstancedMesh(fg, MATS.flowers, INST.flw.length), up = new THREE.Vector3(), tgt = new THREE.Vector3();
   INST.flw.forEach((f, i) => { dummy.position.set(f[0], f[1], f[2]); tgt.set(f[0] + f[3][0], f[1] + f[3][1], f[2] + f[3][2]); dummy.up.set(0, 1, 0); dummy.lookAt(tgt); dummy.scale.setScalar(f[4]); dummy.updateMatrix(); fm.setMatrixAt(i, dummy.matrix); fm.setColorAt(i, col(f[5])); });
-  fm.castShadow = false; scene.add(fm); STATS.draws++;
+  fm.castShadow = false; scene.add(fm); STATS.draws++; instLod(fm, flowerGeo(null, true), 7);
 }
 // ---------- forest canopy (near & far) ----------
 function canopyGeo(ws, hs, seed, lobes) {
