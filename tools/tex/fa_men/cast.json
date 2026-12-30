@@ -1,0 +1,13 @@
+{
+  "thiago": {"h": 1.84, "clips": {"idle": "pqK5b.mp4", "notice": "4T2BC.mp4", "leave": "IDv8L.mp4", "come": "TNB18.mp4", "idle2": "5rT7g.mp4"}, "go": 46, "away": [52, 130], "walk": [24, 130]},
+  "caio": {"h": 1.88, "clips": {"idle": "ChdjO.mp4", "notice": "2SrnX.mp4", "leave": "mVmFn.mp4", "come": "GVaDF.mp4"}, "go": 50, "away": [50, 86], "walk": [24, 200], "mirror": 1},
+  "rodrigo": {"h": 1.86, "clips": {"idle": "lrtQ2.mp4", "notice": "P6NNy.mp4", "leave": "I2lBh.mp4", "come": "oNbeR.mp4"}, "go": 58, "away": [62, 130], "walk": [84, 220]},
+  "bento": {"h": 1.83, "clips": {"idle": "cXzw6.mp4", "notice": "4eDVx.mp4", "leave": "gKhWx.mp4", "come": "Up78P.mp4"}, "go": 80, "away": [84, 144], "walk": [48, 125]},
+  "joao": {"h": 1.82, "clips": {"idle": "zMEYN.mp4", "notice": "0zUwf.mp4", "leave": "TIyFu.mp4", "come": "bsEV2.mp4"}, "go": 50, "skip": {"leave": [58, 202]}, "away": [62, 100], "walk": [36, 200], "even": 1, "mirror": 1},
+  "enzo": {"h": 1.8, "clips": {"idle": "hrMjk.mp4", "notice": "agvi4.mp4", "leave": "fdVJR.mp4", "come": "G66sd.mp4"}, "go": 60, "away": [62, 140], "walk": [42, 92]},
+  "marcelao": {"h": 1.96, "clips": {"idle": "8NRn1.mp4", "notice": "LabZS.mp4", "leave": "E13mS.mp4", "come": "jsm9p.mp4"}, "go": 50, "away": [52, 82], "mirror": 1, "walk": [24, 150]},
+  "danilo": {"h": 1.81, "clips": {"idle": "v8e2P.mp4", "notice": "2ZYaF.mp4", "leave": "OKGns.mp4", "come": "TVaug.mp4"}, "go": 48, "away": [60, 92], "walk": [30, 98], "mirror": 1},
+  "towel": {"h": 0.9, "key": "grass", "home": 9, "clips": {"notice": "7ui8w.mp4"}},
+  "cream": {"h": 1.35, "key": "grass", "clips": {"idle": "JsLqU.mp4"}},
+  "pair": {"h": 1.88, "clips": {"come": "U2qhU.mp4"}, "walk": [24, 230]}
+}
