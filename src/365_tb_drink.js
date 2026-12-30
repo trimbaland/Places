@@ -1,0 +1,25 @@
+// ===================== 365 TROMBETA BATH: A DRINK FROM HIM (30 Dec 2026, Ollie: "more fun, sexy, proactive") =====================
+// From the jacuzzi, hold the eye of Duarte (the man with the drink) for a moment and a half and he has noticed. The barman shakes something and puts it on the rim: "From the gentleman with the glass."
+// Then the lights take him where he stood and he is at the edge of your tub. He has opinions about the duck, dares you to press the red button, and goes back when he has had one more song.
+// Look at nobody and, after a while, he sends the drink anyway (only with "Come over"). He is flat film like the others: he fades out there and in here, never slides, and stands 2.7 m off.
+// Not filmed yet: him sitting on the edge ("Move up a little", duarte3, waits for that).
+const TB_DU = { home: [11.5, 0.6, 4.88], by: [12.56, 0.6, 2.12], i: 4, gaze: 1.5, auto: 40, stay: 46, cool: 100 };
+TB.du = { ph: 'idle', t: 0, look: 0, at: 0, n: 0, v: 1, k: 1 };
+function tbDuGeo(p, v) { const o = TB.pat; if (!o) return; const c = o.geometry.attributes.aC, a = o.geometry.attributes.aV, D = TB.du; for (let j = 0; j < 4; j++) { c.setXYZ(TB_DU.i * 4 + j, ...p); a.setX(TB_DU.i * 4 + j, v); } c.needsUpdate = a.needsUpdate = true;
+  const s = TB.patSh; if (s) { const q = s.geometry.attributes.position, n = q.count / TB_PATRONS.length; if (!D.s0) D.s0 = Array.from(q.array.slice(TB_DU.i * n * 3, (TB_DU.i + 1) * n * 3)); for (let j = 0; j < n; j++) q.setXYZ(TB_DU.i * n + j, D.s0[j * 3] + p[0] - TB_DU.home[0], v > 0.5 ? D.s0[j * 3 + 1] : -5, D.s0[j * 3 + 2] + p[2] - TB_DU.home[2]); q.needsUpdate = true; } }
+function tbDuPlace(by) { const D = TB.du, p = by ? TB_DU.by : TB_DU.home; D.at = by; D.p = p; const h = TB.patHit && TB.patHit[0][0]; if (h) { h.position.x = p[0]; h.position.z = p[2]; h.updateMatrixWorld(); } }
+const tbDuSay = (n, o) => { const p = TB.du.p || TB_DU.home; return voxSay('duarte' + n, [p[0], p[1] + 1.62, p[2]], Object.assign({ who: 'Duarte', ref: 2.2, v: 1.6 }, o)); };
+function tbDuTo(ph) { const D = TB.du; D.ph = ph; D.t = 0; D.said = 0; }
+const tbDuIn = () => { const c = camera.position, T = TB.tub; return Math.hypot(c.x - T.x, c.z - T.z) < T.ri + 0.1 && c.y < 1.5; };
+function tbDuTap() { const D = TB.du, p = D.p || TB_DU.home; tbClink(p[0], p[1] + 1.3, p[2], 0.05); if (D.at) { if (D.tap) toast('Saúde!'); else { D.tap = true; if (!tbDuSay(1)) toast('Saúde!'); } } else if (D.ph === 'idle' && tbDuIn() && menMode() !== 'alone' && TB.patOn) { D.look = 9; } else toast('Saúde!'); return true; }
+function tbDuDuck() { const D = TB.du; if (D.at && !D.duck && !voxBusy()) { D.duck = true; tbDuSay(4, { at: 0.5 }); } }
+function tbDuStep(dt) { const D = TB.du, K = TB_DU, o = TB.pat; if (!o || !o.geometry.attributes.aV) return; const mode = menMode();
+  if (typeof QA_STATE !== 'undefined' && QA_STATE.freeze || SCENV.QA) { const by = TB.qaDu ? 1 : 0; tbDuPlace(by); tbDuGeo(D.p, 1); return; }
+  D.t += dt; const inT = tbDuIn(), ok = TB.patOn && mode !== 'alone', go = d => { D.v = clamp(D.v + d * dt / 0.7, 0, 1); };
+  if (D.ph === 'idle') { go(1); if (ok && inT && D.t > (D.n ? K.cool : 5)) { const g = gazeAt(K.home[0], K.home[1] + 1.5, K.home[2]); D.look = g > 0.991 ? D.look + dt : Math.max(0, D.look - dt * 0.7); if (D.look > K.gaze) { D.caught = true; tbDuTo('noticed'); tbDuSay(1, { v: 1.9 }); tbClink(K.home[0], 1.9, K.home[2], 0.04); } else if (mode === 'over' && D.t > (D.n ? K.cool : 0) + K.auto) { D.caught = false; tbDuTo('noticed'); } } else D.look = 0; }
+  // the barman shakes it, and it is there on the rim
+  else if (D.ph === 'noticed') { if (D.said < 1 && D.t > (D.caught ? 2.9 : 0.3)) { D.said = 1; for (let i = 0; i < 12; i++) tbHissAt(8.9, 1.2, 1.3, 0.06, 0.05, i % 2 ? 2600 : 3400, i * 0.13); } if (D.said < 2 && D.t > (D.caught ? 5.0 : 2.4)) { D.said = 2; TB.sip = 0; TB.refT = 0; TB.drinkN = ((TB.drinkN || 0) + 1) % 3; if (MATS.tbLiquid) MATS.tbLiquid.emissive.copy(col(TB_DRKN[TB.drinkN][1])); tbClink(TB_DRK.x, TB_DRK.y + 0.1, TB_DRK.z, 0.05); D.d = voxSay('barman1', [TB_DRK.x - 0.35, 1.75, TB_DRK.z + 0.55], { who: 'The barman', at: 0.25, ref: 1.8, v: 1.2 }); D.e = D.t + (D.d || 0) + 0.8; } if (D.said === 2 && D.t > D.e) tbDuTo('cross'); }
+  else if (D.ph === 'cross') { if (!D.at) { go(-1); if (D.v <= 0) { tbDuPlace(1); TB.jets = 1; } } else { go(1); if (D.v >= 1) { tbDuTo('here'); D.n++; D.duck = D.dare = false; D.tap = D.caught; tbDuSay(2, { at: 0.2, v: 2 }); } } }
+  else if (D.ph === 'here') { if (!D.dare && D.t > 15 && !voxBusy()) { D.dare = true; tbDuSay(5); } if (D.said < 1 && D.t > K.stay - 9 && !voxBusy()) { D.said = 1; tbDuSay(6, { v: 2 }); } if (D.t > K.stay || !inT || !ok) { if (inT && ok) tbDuSay(7, { v: 2 }); tbDuTo('leave'); } }
+  else if (D.ph === 'leave') { if (voxBusy() && inT && ok) return; if (D.at) { go(-1); if (D.v <= 0) tbDuPlace(0); } else { go(1); if (D.v >= 1) { D.look = 0; tbDuTo('idle'); } } }
+  if (!ok && (D.ph === 'noticed')) tbDuTo('idle'); if (D.v !== D.vL || D.p !== D.pL) { D.vL = D.v; D.pL = D.p; tbDuGeo(D.p || K.home, D.v); } }
