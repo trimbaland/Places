@@ -24,7 +24,7 @@ const SCORE_AS = {
   trombeta: () => TBS.off || !(TB.audio && TB.audio.M) ? null : { l: TBS.mode === 'full' ? 'list' : 'slow', out: TB.audio.M.lim, k: 1.6 },
   dressing: () => VY.W && VY.W.show ? { l: 'list', out: VYS.pit && VYS.pit.in, k: 1.4 } : { l: 'quiet', k: 0.6 },
   prague: () => OT.mass > 0.5 ? { l: 'mass', out: OTS.ch, k: 12 } : OT.music === false ? null : { l: 'list' },
-  country: () => DX.play ? { l: 'piano', out: DRS.pianoIn, k: 1.8 } : DR.music ? { l: DR.xmas ? 'xmas' : 'gramo', out: DRS.gramoIn, k: 18 } : { l: DR.xmas ? 'xmas' : 'list', k: 0.8 },
+  country: () => DX.play ? { l: 'piano', out: DRS.pianoIn, k: 1.8 } : DR.music ? { l: DR.xmas ? 'xmas' : 'gramo', out: DRS.gramoIn, k: 5 } : { l: DR.xmas ? 'xmas' : 'list', k: 0.8 },
 };
 function scoreWant() { if (SCORE.here) return SCORE.here; const f = SCORE_AS[LOC.id]; try { return f ? f() : { l: 'list' }; } catch (e) { return { l: 'list' }; } }
 const scoreLv = w => { const v = SCORE_LV.find(l => l[0] === scoreVol())[2]; return w && w.tap ? Math.max(1, v) : v; };

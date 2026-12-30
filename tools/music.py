@@ -1,5 +1,5 @@
 # Recorded music: turns the recordings named in music/tracks.json into music/<id>.js for 18_score.js.   usage: python3 tools/music.py [id ...] (default: every track without a file)
-# tracks.json: id -> { t: title, by, lic, url: where it lives, src: the recording (a direct link, or a file path), and optionally from / to: seconds to keep, max: longest length (default 180) }.
+# tracks.json: id -> { t: title, by, lic, url: where it lives, src: the recording (a direct link, or a file path), and optionally from / to: seconds to keep, max: longest length (default 180), even: true for a piece that swells a lot (its quiet opening is brought up, slowly, so it works as background) }.
 # A track is cut to its music (silence off both ends), levelled to -20 LUFS with its peaks under -1.5 dB, and faded if it is cut short. It is then stored as 20 s Opus pieces that overlap by LAP seconds.
 # Only put in recordings whose licence allows changes and sharing (CC BY, CC BY-SA, CC0, public domain): never NC-ND, never "download only".
 import json, os, re, subprocess, sys, tempfile, base64, hashlib, urllib.request, concurrent.futures as cf
@@ -14,7 +14,7 @@ def fetch(s):
 def one(i):
     x = T[i]; f = fetch(x['src']); mx = x.get('max', 180)
     with tempfile.TemporaryDirectory() as d:
-        w = d + '/a.wav'; r = run('-i', f, '-vn', '-af', f"atrim={x.get('from', 0)}:{x.get('to', 99999)},asetpts=PTS-STARTPTS,silenceremove=start_periods=1:start_threshold=-52dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-58dB:start_silence=0.3,areverse", '-ac', '2', '-ar', '48000', '-c:a', 'pcm_f32le', w); assert os.path.exists(w), r.stderr[-400:]
+        w = d + '/a.wav'; r = run('-i', f, '-vn', '-af', f"atrim={x.get('from', 0)}:{x.get('to', 99999)},asetpts=PTS-STARTPTS,silenceremove=start_periods=1:start_threshold=-52dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-58dB:start_silence=0.3,areverse{',dynaudnorm=f=2000:g=21:p=0.95:r=0.07:m=5' if x.get('even') else ''}", '-ac', '2', '-ar', '48000', '-c:a', 'pcm_f32le', w); assert os.path.exists(w), r.stderr[-400:]
         n = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', w], capture_output=True, text=True).stdout); cut = n > mx + 8; L = mx if cut else n
         e = run('-t', str(L), '-i', w, '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-').stderr; I, P = float(re.findall(r'I:\s+(-?[\d.]+) LUFS', e)[-1]), float(re.findall(r'Peak:\s+(-?[\d.]+) dBFS', e)[-1]); g = min(-20 - I, -1.5 - P)
         fx = f'volume={g:.2f}dB,afade=t=in:d=0.02' + (f',afade=t=out:st={L - 9:.2f}:d=9' if cut else f',afade=t=out:st={L - 0.4:.2f}:d=0.4'); m = d + '/m.wav'; run('-t', str(L), '-i', w, '-af', fx, '-c:a', 'pcm_f32le', m)

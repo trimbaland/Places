@@ -109,7 +109,8 @@
 "by": "Kevin MacLeod",
 "lic": "CC BY 4.0",
 "url": "incompetech.com",
-"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Court%20of%20the%20Queen.mp3"
+"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Court%20of%20the%20Queen.mp3",
+"even": true
 },
 "ultralounge": {
 "t": "Ultralounge",
@@ -179,14 +180,16 @@
 "by": "Kevin MacLeod",
 "lic": "CC BY 4.0",
 "url": "incompetech.com",
-"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deck%20the%20Halls%20A.mp3"
+"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Deck%20the%20Halls%20A.mp3",
+"even": true
 },
 "silent-night": {
 "t": "Silent Night",
 "by": "Kevin MacLeod",
 "lic": "CC BY 4.0",
 "url": "incompetech.com",
-"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3"
+"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Silent%20Night.mp3",
+"even": true
 },
 "it-came-upon-a-midnight-clea": {
 "t": "It Came Upon a Midnight Clear",
@@ -249,14 +252,16 @@
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/01/Meanwhile.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/01/Meanwhile.mp3",
+"even": true
 },
 "cirrus": {
 "t": "Cirrus",
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2023/03/Cirrus.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2023/03/Cirrus.mp3",
+"even": true
 },
 "reverie": {
 "t": "Reverie",
@@ -298,7 +303,8 @@
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/09/sb_borealis.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/09/sb_borealis.mp3",
+"even": true
 },
 "permafrost": {
 "t": "Permafrost",
@@ -312,7 +318,8 @@
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2021/10/Aurora.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2021/10/Aurora.mp3",
+"even": true
 },
 "almost-new": {
 "t": "Almost New",
@@ -326,7 +333,8 @@
 "by": "Kevin MacLeod",
 "lic": "CC BY 4.0",
 "url": "incompetech.com",
-"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Water%20Lily.mp3"
+"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Water%20Lily.mp3",
+"even": true
 },
 "calmant": {
 "t": "Calmant",
@@ -354,14 +362,16 @@
 "by": "Kevin MacLeod",
 "lic": "CC BY 4.0",
 "url": "incompetech.com",
-"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eastern%20Thought.mp3"
+"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Eastern%20Thought.mp3",
+"even": true
 },
 "hymn-to-the-dawn": {
 "t": "Hymn to the Dawn",
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/11/HymnToTheDawn.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/11/HymnToTheDawn.mp3",
+"even": true
 },
 "canon-in-d-major": {
 "t": "Canon in D Major",
@@ -375,7 +385,8 @@
 "by": "Kevin MacLeod",
 "lic": "CC BY 4.0",
 "url": "incompetech.com",
-"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Canon%20in%20D%20for%20Two%20Harps.mp3"
+"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Canon%20in%20D%20for%20Two%20Harps.mp3",
+"even": true
 },
 "string-impromptu-number-1": {
 "t": "String Impromptu Number 1",
@@ -403,28 +414,32 @@
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2020/12/sb_jul.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2020/12/sb_jul.mp3",
+"even": true
 },
 "snowfall": {
 "t": "Snowfall",
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/12/sb_snowfall.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2018/12/sb_snowfall.mp3",
+"even": true
 },
 "first-snow": {
 "t": "First Snow",
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/12/FirstSnow.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2022/12/FirstSnow.mp3",
+"even": true
 },
 "cicadas": {
 "t": "Cicadas",
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2023/12/Cicadas.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2023/12/Cicadas.mp3",
+"even": true
 },
 "vibing-over-venus": {
 "t": "Vibing Over Venus",
@@ -459,7 +474,8 @@
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/07/Penumbra.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2025/07/Penumbra.mp3",
+"even": true
 },
 "cool-vibes": {
 "t": "Cool Vibes",
@@ -557,7 +573,8 @@
 "by": "Kevin MacLeod",
 "lic": "CC BY 4.0",
 "url": "incompetech.com",
-"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Oh%20Holy%20Night.mp3"
+"src": "https://incompetech.com/music/royalty-free/mp3-royaltyfree/Oh%20Holy%20Night.mp3",
+"even": true
 },
 "raving-energy": {
 "t": "Raving Energy",
@@ -598,7 +615,8 @@
 "by": "Scott Buckley",
 "lic": "CC BY 4.0",
 "url": "www.scottbuckley.com.au",
-"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/12/sb_undertow.mp3"
+"src": "https://www.scottbuckley.com.au/library/wp-content/uploads/2019/12/sb_undertow.mp3",
+"even": true
 },
 "ephemera": {
 "t": "Ephemera",
