@@ -1,4 +1,4 @@
-// ===================== 14 XR PANEL: the menu inside the headset (v129: made for bare hands) =====================
+// ===================== 14 XR PANEL: the menu inside the headset (v130: made for bare hands) =====================
 // A sheet of dark glass 56 x 42 cm, a little below eye level and tilted towards you, within arm's reach. Hands only:
 // press a button with an index fingertip, or point at it and pinch. Two pixels are one millimetre (XUI.W / XUI.PW), and
 // the sizes follow Meta's guidance for hands: targets at least 32 mm, the main ones 45 mm and more, 9 mm or more between

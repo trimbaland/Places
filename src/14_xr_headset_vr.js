@@ -1,6 +1,6 @@
 // ===================== 14 HEADSET VR (WebXR, e.g. the Quest browser) =====================
 // Real head tracking at real scale. To move, point a hand or a controller and pinch (or pull the trigger):
-// at the floor to step there, or at a glowing ring to jump to that viewpoint (a pinch at nothing does nothing, v129).
+// at the floor to step there, or at a glowing ring to jump to that viewpoint (a pinch at nothing does nothing, v130).
 // Everything works with hands alone. Controllers also get a left-stick glide and right-stick turns in steps. The control panel (14_xr_panel) does the rest.
 // The user is moved by offsetting the XR reference space, so `camera` keeps holding the head's world pose
 // and everything else that reads camera.position (sound, steam, shadows) carries on unchanged.
@@ -21,7 +21,7 @@ function xrInit() {
   if (!navigator.xr || !navigator.xr.isSessionSupported) { XR.blocked = headset; return done(); }
   navigator.xr.isSessionSupported('immersive-vr').then(ok => { XR.ok = !!ok; XR.blocked = !ok && headset; done(); }).catch(() => { XR.blocked = headset; done(); });
 }
-// the VR card (v129: hands only): headset instructions when WebXR is there, an explanation when a headset browser has it blocked
+// the VR card (v130: hands only): headset instructions when WebXR is there, an explanation when a headset browser has it blocked
 // here, and phone-in-a-viewer instructions otherwise
 const VR_ART = {
   touch: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect class="a" x="8" y="8" width="38" height="24" rx="8"/><path d="M30 24v19l-5-4c-3-2-6 1-4 4l9 12c1 2 3 3 5 3h8c5 0 8-3 8-8V40c0-4-5-5-6-1 0-5-6-5-6-1 0-4-5-4-5 0V24c0-4-4-4-4 0z"/></svg>',
@@ -312,6 +312,6 @@ function xrGlide(ax, ay, dt) { if (XL.on) return;
   const nx = camera.position.x + (fx * -ay + -fz * ax) * sp, nz = camera.position.z + (fz * -ay + fx * ax) * sp;
   if (navOK(nx, nz)) { XR.cur = null; xrPlace(nx, nz, undefined, p); }
 }
-// where the head itself is in the world: camera.position sits about 3 cm behind it, and turning about that crept backwards with every turn (v129)
+// where the head itself is in the world: camera.position sits about 3 cm behind it, and turning about that crept backwards with every turn (v130)
 function xrHeadXZ(p) { const q = p.transform.position, W = XR.W; if (!W) return camera.position; const c = Math.cos(XR.yaw), s = Math.sin(XR.yaw); return { x: W.x + c * q.x + s * q.z, z: W.z - s * q.x + c * q.z }; }
 function xrTurn(d) { if (XL.on) return; const p = xrBasePose(); if (!p) return; const [yaw] = yawPitchOf(camera.quaternion), h = xrHeadXZ(p); xrPlace(h.x, h.z, yaw + d, p); if (typeof xrUiPlace === 'function') xrUiPlace(true); }

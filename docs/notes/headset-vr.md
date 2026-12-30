@@ -1,4 +1,4 @@
-## The menu, by hand (v129: read before touching 14_xr_panel)
+## The menu, by hand (v130: read before touching 14_xr_panel)
 - 0.56 x 0.42 m, 1120 x 840 px, so **2 px = 1 mm**. Buttons at least 64 px (32 mm), gaps at least 12 px, text at least 20 px. `tools/pickertest.py` prints any button that breaks this ("small or crowded" must be empty).
 - Layout functions fill `XUI.btns` and `XUI.txt`; ids are the actions (`xuiPress`). Views: `views` (Here), `places`, `time`, `wx` (weather and `xrOptions`), `book` (Sound), `settings` (`XUI.set`: comfort, picture, adv), `room`. `pl:<id>` opens a place's page (`XUI.confirm`), `go:<id>` goes there.
 - Never use a palm-facing pinch (the Quest's own gesture), never move things on hover. A pinch counts for what the hand pointed at when it began (`a.down`). A pinch at nothing does nothing.
