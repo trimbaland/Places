@@ -58,6 +58,7 @@ This file holds only what every job needs. Everything else is in `docs/notes/`, 
 - `room-lock.md`: Room lock
 - `hands.md`: things to pick up, stroke, play and turn (`18_hands.js`, `HAND_PLACES`); run `tools/handtest.py PLACE` after moving furniture in a place that has some
 - `sound.md`: Surround sound and each room's echo (v124); where sounds come from
+- `voices.md`: short spoken lines, scenes where a man makes the first move, and the "The men" switch (`18_voices.js`)
 - `unfolding.md`: places that change while you sit there (Venice, Paris, Santorini, Zermatt) and how to give another place a story
 - `dressing-room.md`: Dressing room notes
 - `keystone.md`: Keystone notes

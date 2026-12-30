@@ -26,5 +26,6 @@
 - Light groups: string = ceiling lights, lanterns = lamps (locker pendant, sauna, cabin cages), barlamps = neon/LEDs. Turn-down = "Late session" (auto from about 22:30; time doesn't run, chips Evening 21:00 / Late 01:00). In the sauna the exposure and saturation drop (`TB.inN`).
 - Taps: tub = jets, stove = löyly (hiss + steam), screen = next film. Checks run: test.py checks clean, zfight (only 16-bit pairs left), xrsession (no mid-session compiles).
 
-
-
+- **A drink from him** (30 Dec 2026, `395_tb_drink.js`, `394_tb_voice_data.js`; see `voices.md`)
+  - In the tub, look at Duarte (the patron `glass`) for a moment and a half, or tap him, or wait 40 s: the barman shakes a drink onto the rim, then Duarte fades out where he was and in at the tub's edge. He talks about the duck, dares you to press the red button, and leaves after 46 s. Next one after 100 s.
+  - He moves by rewriting his four vertices (`aC`, and `aV` for the fade) and his foot shadow, so it costs no draw call. `duarte3` ("Move up a little.") is recorded and waits for a clip of him sitting on the edge. QA: `TB.qaDu = 1`.
