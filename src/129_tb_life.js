@@ -20,7 +20,7 @@ function tbUpdate(dt) { if (!TB.ready) return; const t = ENV.time, T = TB.tub;
     const op = k === 'steam' ? o.op * (0.6 + 1.4 * TB.burst) : k === 'tub' ? o.op * (0.4 + 0.6 * TB.jets) : k === 'loyly' ? 0.45 * TB.loyly : o.op;
     o.y += dt * (k === 'loyly' ? 0.25 : 0.05); if (o.y > o.y1) o.y = o.y0; sp.position.set(o.x + Math.sin(w * 1.3) * 0.25, o.y, o.z + Math.cos(w) * 0.25);
     sp.material.opacity = op * sstep(o.y0, o.y0 + 0.3, o.y) * (1 - sstep(o.y1 - 0.4, o.y1, o.y)); sp.material.rotation = w * 0.4; sp.visible = sp.material.opacity > 0.004 && (TB.warm > 0 || near(o)); }
-  tbFunUpdate(dt); tbCrowdStep(dt); }
+  tbFunUpdate(dt); tbCrowdStep(dt); tbDuStep(dt); }
 // ---------- light: no sun underground; the light groups are the ceiling lights (string), the lamps (lanterns) and the neon (barlamps) ----------
 function tbEnvPost(el, sd, dt) {
   const S = ENV.sw, td = ENV.tdn || 0, U = SHU, M = MATS, t = ENV.time;
@@ -49,7 +49,7 @@ function tbAction(act) {
   return false; }
 // ---------- sound: the vent hum, the bar's music (muffled through the walls), the tub, the showers, the stove, the steam, the film ----------
 function tbRoom(x, z) { if (x < 6.4 && z < 5.0) return 'L'; if (x < 6.4) return 'M'; if (z > 7.6 && x < 11.6) return 'S'; if (z > 7.6 && x < 14.2) return 'T'; if (z > 7.6 && x < 17.1) return 'N'; if (x > 17.1) return 'C'; return 'H'; }
-function tbSound(c, loop) {
+function tbSound(c, loop) { voxInit(c, TB_VOX);
   const src = (buf, type, hz, q, pos, ref) => { const f = c.createBiquadFilter(), g = c.createGain(); f.type = type; f.frequency.value = hz; f.Q.value = q; g.gain.value = 0; loop(buf).connect(f); f.connect(g);
     if (pos) { const p = sndPanner(pos[0], pos[1], pos[2], ref || 2.5); g.connect(p); p.connect(SND.amb); } else g.connect(SND.amb); return { g: g.gain, f: f.frequency }; };
   const T = TB.tub, sh = TB.showers || [];
@@ -106,7 +106,7 @@ function tbPlan() { const W = (PLAN.x1 - PLAN.x0) * PLAN.ppm, H = (PLAN.z1 - PLA
   R(6.5, 7.7, 11.5, 10.4, '#b8ae9e'); R(11.7, 7.7, 14.1, 10.4, '#3a3e46'); R(14.3, 7.7, 17, 10.4, '#c98a4a'); R(17.2, 5.5, 23.6, 6.7, '#3a3040'); R(0, 5.1, 6.3, 11.3, '#1c2236');
   for (const a of TB.cab.n) { R(a, 2.5, a + 1.9, 5.3, '#5a4248'); R(a, 6.9, a + 1.9, 9.7, '#5a4248'); }
   const [cx, cz] = T(TB.tub.x, TB.tub.z); g.fillStyle = '#3ab8d8'; g.beginPath(); g.arc(cx, cz, TB.tub.ro * PLAN.ppm, 0, TAU); g.fill(); PLAN.img = cv; return cv; }
-function tbStart() { if (typeof skyMesh !== 'undefined' && skyMesh) skyMesh.visible = false; camera.far = 200; camera.updateProjectionMatrix(); setMode('walk'); const s = tbSpots()[0]; WALK.x = s.p[0]; WALK.z = s.p[1]; WALK.y = 1.6; [WALK.yaw, WALK.pitch] = yawPitchOf(poseOf(s).q); WALK.seat = null; TOUR.i = 0;
+function tbStart() { voxLines(TB_VOX); menUI(); if (typeof skyMesh !== 'undefined' && skyMesh) skyMesh.visible = false; camera.far = 200; camera.updateProjectionMatrix(); setMode('walk'); const s = tbSpots()[0]; WALK.x = s.p[0]; WALK.z = s.p[1]; WALK.y = 1.6; [WALK.yaw, WALK.pitch] = yawPitchOf(poseOf(s).q); WALK.seat = null; TOUR.i = 0;
   if (!SCENV.QA) { sitAt(tbSpots().find(p => p.id === 'tb-tub')); ENV.sunset = null; ENV.hour = 21.0; ENV.rate = 0; if (typeof uiTime === 'function') uiTime(); tbNightUI(); } }
 defineLoc({
   id: 'trombeta', name: 'Trombeta Bath, Lisbon', short: 'A steel-and-mosaic bath house under Bairro Alto', brand: 'Trombeta Bath', title: 'Trombeta Bath · Bairro Alto, Lisbon',
@@ -125,7 +125,7 @@ defineLoc({
   seats: () => [{ id: 'main', label: 'The jacuzzi', spot: 'tb-tub' }, { id: 'sauna', label: 'The sauna', spot: 'tb-sauna' }, { id: 'cinema', label: 'The cinema', spot: 'tb-cinema' }],
   start: tbStart,
   walkHint: 'Drag to look and tap the floor to walk. Press the red button by the jacuzzi. Tap the ducks, your drink, the water, the decks, the showers, the sauna stove, the bowl in the steam room, the cinema screen.',
-  xrOptionsLabel: 'The night', xrOptions: () => [{ id: 'full', label: 'Full show', on: !TBS.off && TBS.mode === 'full' }, { id: 'slow', label: 'Slow and low', on: !TBS.off && TBS.mode === 'slow' }, { id: 'off', label: 'No music', on: TBS.off }, { id: 'pat', label: 'Patrons', on: !!TB.patOn }], xrOption: id => { if (id === 'pat') { tbCrowdSet(!TB.patOn); return; } TBS.off = id === 'off'; if (id !== 'off') tbMode(id); tbNightChips(); if (typeof xrPanelDirty === 'function') xrPanelDirty(); },
+  xrOptionsLabel: 'The night', xrOptions: () => [{ id: 'full', label: 'Full show', on: !TBS.off && TBS.mode === 'full' }, { id: 'slow', label: 'Slow and low', on: !TBS.off && TBS.mode === 'slow' }, { id: 'off', label: 'No music', on: TBS.off }, { id: 'pat', label: 'Patrons', on: !!TB.patOn }, ...menOpts()], xrOption: id => { if (menOpt(id)) return; if (id === 'pat') { tbCrowdSet(!TB.patOn); return; } TBS.off = id === 'off'; if (id !== 'off') tbMode(id); tbNightChips(); if (typeof xrPanelDirty === 'function') xrPanelDirty(); },
   groupNames: { string: 'Ceiling lights', lanterns: 'Lamps', barlamps: 'Neon' }, sunsetLede: 'Late in the evening the ceiling lights go down and the neon takes over.', music: 'none', ambience: 'city', quiet: true,
   soundInit: (c, loop) => tbSound(c, loop), soundUpdate: t => tbSoundUpdate(t), soundTick: t => tbSoundTick(t), action: act => tbAction(act),
   plights: [['tbJac', 6.2, 0, 1.25, 0xc898ff], ['tbLock', 4.2, 1, 2.5, 0xffc48a], ['tbShower', 2.9, 0, 0.9, 0xe8f0ff], ['tbSauna', 3.6, 1, 1.15, 0xffe2c4], ['tbCabin', 2.6, 1, 1.7, 0xffb878], ['tbCine', 4.2, 0, 0.35, 0xffb0a0]],

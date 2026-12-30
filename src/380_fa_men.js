@@ -96,7 +96,7 @@ function faOnPath(P, s) { let a = 0, b = P.length - 1; while (b - a > 1) { const
 function faSetOff(M) { const D = M.D, v = D.v.come / D.fps, p = D.seg.come[1] - D.seg.come[0], ex = D.exit || 0, st = D.seg.stop ? D.seg.stop[1] - D.seg.stop[0] : 1; M.P = faPath(FA_AT[M.spot], M.c.sea); M.slow = v * st * 0.34; const L = Math.min(M.P[M.P.length - 1][2], M.c.sea ? 99 : 34), n = Math.max(1, Math.floor((L - M.slow - ex * v) / (p * v))); M.s = M.slow + (n * p + ex) * v; M.st = 'come'; M.oz = 0; M.halt = 0; [M.x, M.z] = faOnPath(M.P, M.s); M.film.play('come', n); }
 function faNotice(M, tap) { if (M.cool > 0 || M.going || !M.film || !M.film.waits()) return false; if (!M.D.seg.notice) { if (tap) { M.film.want = 'idle'; faPsiu(M); } return false; } M.film.want = 'notice'; M.cool = 13; if (tap || Math.random() < 0.4) faPsiu(M); return true; }
 // "psiu": how you get somebody's attention in Rio
-function faPsiu(M) { const c = FAS.c; if (!c) return; const t = c.currentTime + 0.7, p = [M.x, 1.65, M.z]; faNoise(t, p, 0.05, 'bandpass', 5200, 1.6, 0.012, 0.16, FAS.beach, 3); faVoice(t + 0.13, p, 0.035, [[165, 0.07, 300, 2100], [128, 0.13, 330, 850]]); }
+function faPsiu(M) { const c = FAS.c; if (!c || menMode() === 'alone') return; const t = c.currentTime + 0.7, p = [M.x, 1.65, M.z]; faNoise(t, p, 0.05, 'bandpass', 5200, 1.6, 0.012, 0.16, FAS.beach, 3); faVoice(t + 0.13, p, 0.035, [[165, 0.07, 300, 2100], [128, 0.13, 330, 850]]); }
 // the couple hand in hand: filmed from the side, so they go round you on a wide bend, out of the wash and off between the umbrellas; next time the other way
 const FA_BEND = (() => { const P = [], K = [[-104, 13.6], [-60, 13], [-20, 13], [5, 13.2], [20, 15.6], [32, 19.5], [40, 23], [50, 32]]; let l = 0; for (let i = 0; i < K.length - 1; i++) for (let j = 0; j < 12; j++) { const t = j / 12, a = lerp(K[i][0], K[i + 1][0], t) * Math.PI / 180, r = lerp(K[i][1], K[i + 1][1], t), x = Math.sin(a) * r, z = -Math.cos(a) * r; if (P.length) l += Math.hypot(x - P[P.length - 1][0], z - P[P.length - 1][1]); P.push([x, z, l]); } return P; })();
 function faManTap(n) { const M = FAM.men.find(m => m.c.n === n); if (!M || !M.D) return; M.cool = 0; faNotice(M, true); }
@@ -130,5 +130,5 @@ function faMenUpdate(dt) { const K = FAM; if (!K.men.length) return; const e = c
     M.hit.position.set(M.x, M.o.visible ? (M.c.lie ? 0.5 : 1.0) : -100, M.z); M.hit.updateMatrixWorld();
     if (M.o.visible && l < 13 && dot > bA) { bA = dot; best = M; } }
   // you look at him for a moment: he notices. And now and then one of them looks over first
-  if (best !== K.gaze) { K.gaze = best; K.gazeT = 0; } else if (best) { K.gazeT += dt; if (K.gazeT > 1.1 && faNotice(best)) K.gazeT = -6; }
-  K.next -= dt; if (K.next < 0) { K.next = rnd(16, 32); const L = K.men.filter(M => (M.st === 'here' || M.st === 'lie') && M.D && M.D.seg.notice && M.cool <= -22); if (L.length) faNotice(L[Math.floor(Math.random() * L.length)]); } }
+  if (best !== K.gaze) { K.gaze = best; K.gazeT = 0; } else if (best) { K.gazeT += dt; if (K.gazeT > 1.1 && menMode() !== 'alone' && faNotice(best)) K.gazeT = -6; }
+  K.next -= dt; if (K.next < 0) { K.next = rnd(16, 32); const L = menMode() !== 'over' ? [] : K.men.filter(M => (M.st === 'here' || M.st === 'lie') && M.D && M.D.seg.notice && M.cool <= -22); if (L.length) faNotice(L[Math.floor(Math.random() * L.length)]); } }
