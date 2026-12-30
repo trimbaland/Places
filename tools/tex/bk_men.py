@@ -25,6 +25,7 @@ def grass(im):      # a clip shot on lawn green (Ollie's beach towels): what cou
     P = im.astype(np.float32) / 255; B = cv2.GaussianBlur(P, (0, 0), 1.1); b, g, r = cv2.split(B); q = (2 * g - r - b) / np.maximum(g, .08); H, W = g.shape; A = 1 - np.clip((q - .16) / .34, 0, 1)
     n, lb, st, _ = cv2.connectedComponentsWithStats((A > .5).astype(np.uint8)); A = A * cv2.dilate((np.isin(lb, 1 + np.flatnonzero(st[1:, 4] > H * W * .004))).astype(np.uint8), np.ones((5, 5), np.uint8))
     n, lb, st, _ = cv2.connectedComponentsWithStats((A < .5).astype(np.uint8)); A = np.where(np.isin(lb, 1 + np.flatnonzero(st[1:, 4] < 40)), 1, A)      # pinholes
+    ys = np.where((A > .5).any(1))[0]; top = ys[0] + .35 * (ys[-1] - ys[0]); A = np.where(np.isin(lb, [i for i in range(1, n) if st[i, 4] < 300 and st[i, 1] + st[i, 3] < top]), 1, A)      # lawn mirrored in his sunglasses
     C = P.copy(); C[..., 1] = np.minimum(P[..., 1], np.maximum((P[..., 0] + P[..., 2]) * .5, np.maximum(P[..., 0], P[..., 2]) * .9) * 1.03 + .004); sol = cv2.erode((A > .97).astype(np.uint8), np.ones((3, 3), np.uint8))
     _, lab = cv2.distanceTransformWithLabels(1 - sol, cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); mp = np.zeros(lab.max() + 1, np.int64); yy, xx = np.where(sol); mp[lab[yy, xx]] = yy * W + xx
     return np.where(sol[..., None] > 0, C, C.reshape(-1, 3)[mp[lab]]), np.clip((A - .25) / .6, 0, 1)

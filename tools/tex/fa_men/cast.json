@@ -7,7 +7,7 @@
   "enzo": {"h": 1.8, "clips": {"idle": "hrMjk.mp4", "notice": "agvi4.mp4", "leave": "fdVJR.mp4", "come": "G66sd.mp4"}, "go": 60, "away": [62, 140], "walk": [42, 92]},
   "marcelao": {"h": 1.96, "clips": {"idle": "8NRn1.mp4", "notice": "LabZS.mp4", "leave": "E13mS.mp4", "come": "jsm9p.mp4"}, "go": 50, "away": [52, 82], "mirror": 1, "walk": [24, 150]},
   "danilo": {"h": 1.81, "clips": {"idle": "v8e2P.mp4", "notice": "2ZYaF.mp4", "leave": "OKGns.mp4", "come": "TVaug.mp4"}, "go": 48, "away": [60, 92], "walk": [30, 98], "mirror": 1},
-  "towel": {"h": 0.9, "key": "grass", "home": 9, "clips": {"notice": "7ui8w.mp4"}},
+  "towel": {"h": 0.9, "key": "grass", "clips": {"notice": "7ui8w.mp4"}},
   "cream": {"h": 1.35, "key": "grass", "clips": {"idle": "JsLqU.mp4"}},
   "pair": {"h": 1.88, "clips": {"come": "U2qhU.mp4"}, "walk": [24, 230]}
 }
