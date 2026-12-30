@@ -9,6 +9,7 @@ This file holds only what every job needs. Everything else is in `docs/notes/`, 
 - `feedback-backlog-by-place.md`: Feedback backlog by place
 - `headset-performance.md`: Headset budget; Sharpness; Headset speed
 - `headset-vr.md`: Headset VR
+- `bangkok.md`: Bangkok notes (the men on film)
 - `capri.md`: Capri notes
 - `country-house.md`: Country house notes
 - `porto-cervo.md`: Porto Cervo notes
