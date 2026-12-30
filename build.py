@@ -45,7 +45,13 @@ def varify(src, where):
     return ''.join(out), names
 files, stubs, pvars, thumbs = {}, [], {}, {}
 for k, parts in place.items():
-    conv = [varify(x, k) for x in parts]; pvars[k] = sorted({n for _, nm in conv for n in nm})
+    conv = [varify(x, k) for x in parts]
+    # the same name declared in two of a place's files builds and loads, and the later one silently wins (the gym's KG_WT: two men stopped appearing)
+    where = {}
+    for i, (_, nm) in enumerate(conv):
+        for n in set(nm): where.setdefault(n, []).append(i)
+    twice = [n for n, l in where.items() if len(l) > 1]; assert not twice, (k, 'top-level names declared in more than one of its files', twice)
+    pvars[k] = sorted({n for _, nm in conv for n in nm})
     js = "'use strict';\n" + ''.join(c for c, _ in conv); h = hashlib.sha1(js.encode()).hexdigest()[:8]; fn = f'places/{k}.{h}.js'
     open('dist/' + fn, 'w', encoding='utf-8').write(js); files[k] = fn
     head = re.search(r"defineLoc\(\{(.{0,1600})", js, re.S).group(1)
