@@ -118,7 +118,7 @@ function buildStTerrain() {
       const lap = (hh[jm * NA + i] + hh[jp * NA + i] + hh[j * NA + im] + hh[j * NA + ip]) / 4 - hh[k], sc = Math.max(1, rs[j] * 0.03), ao = clamp(1 - lap / (sc * 2.2), 0.6, 1.12); cl[k * 3] = ao; cl[k * 3 + 1] = ao; cl[k * 3 + 2] = ao * 0.99; }
     g.setAttribute('color', new THREE.BufferAttribute(cl, 3)); }
   g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2), 2));
-  const m = new THREE.Mesh(g, stRockMat()); m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false; scene.add(m); ST.land = m;
+  const m = new THREE.Mesh(g, stRockMat()); m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false; m.userData.cutPad = 1; scene.add(m); ST.land = m;
   // the skyline's height in every direction, so the sun can drop behind land (the open sea's horizon dips 0.56° from up here)
   const T = new Float32Array(360), ey = 1.25; for (let a = 0; a < 360; a++) { const dx = Math.sin(a * DEG), dz = -Math.cos(a * DEG); let best = -0.56; for (let d = 20; d < 12000; d *= 1.04) { const h = stH(dx * d, dz * d) - d * d / 12.72e6; best = Math.max(best, Math.atan2(h - ey, d) / DEG); } T[a] = best; } ST.hz = T; }
 function stSkyline(sd) { if (!ST.hz) return -0.56; let a = Math.atan2(sd.x, -sd.z) / DEG; a = (a + 360) % 360; const i = Math.floor(a), f = a - i; return ST.hz[i % 360] * (1 - f) + ST.hz[(i + 1) % 360] * f; }
@@ -266,7 +266,7 @@ function buildStSea() {
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.72e6; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: 'uniform float uTime; uniform vec3 uHazeCol, uHazeSun, uAmbCol; uniform float uHazeDen, uHazeSunAmt; uniform sampler2D tN, tCoast; uniform vec4 uCoastR; uniform float uSeaY; uniform vec4 uBP[10]; uniform vec4 uBQ[10]; uniform float uLite;\nvarying vec3 vW;\n' + GLSL_NOISE + GLSL_SKY + GLSL_SKYR + GLSL_SPECAA + GLSL_DITHER + GLSL_SEAREFL + ST_SEA_FRAG,
     depthWrite: true, extensions: { derivatives: true, shaderTextureLOD: true } });
-  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); ST.sea = m; }
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 0.55; m.userData.cutSea = ST.seaU.uSeaY.value; scene.add(m); ST.sea = m; }
 const ST_SEA_FRAG = `
 vec2 stSwell(vec2 p, float t, float L, vec2 d, float s, float fw){ float k = 6.2832 / L, w = sqrt(9.81 * k), ph = k * dot(d, p) - w * t; return -d * (s * cos(ph) * (1.0 - smoothstep(L / 12.0, L / 4.0, fw))); }
 float stWake(vec2 p, out float trail){ float w = 0.0; trail = 0.0;

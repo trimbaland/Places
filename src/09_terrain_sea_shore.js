@@ -213,7 +213,7 @@ void main(){
   gl_FragColor.rgb=ditherOut(gl_FragColor.rgb);
 }`
   });
-  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 1; m.name = 'sea'; scene.add(m); WATER.mesh = m; STATS.draws++; STATS.tris += idx.length / 3;
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 1; m.name = 'sea'; m.userData.cutPad = 1.5; scene.add(m); WATER.mesh = m; STATS.draws++; STATS.tris += idx.length / 3;
 }
 // v67 (Ollie: waves and surf breaking on the shore, even gently): the sea's own wave train (waveH: 16.5 m apart, 2.2 m/s, in step with the
 // swash) now breaks in the last few metres. A fine strip over the shallows, displaced with the same waveH, draws only white water: the crest's
@@ -241,7 +241,7 @@ void main(){
   #include <encodings_fragment>
   gl_FragColor.rgb = ditherOut(gl_FragColor.rgb);
 }` });
-  const m = new THREE.Mesh(g, mat); m.renderOrder = 2; m.frustumCulled = false; m.name = 'breakers'; scene.add(m); STATS.draws++;
+  const m = new THREE.Mesh(g, mat); m.renderOrder = 2; m.frustumCulled = false; m.name = 'breakers'; m.userData.cutPad = 1.5; scene.add(m); STATS.draws++;
 }
 function buildSwash() {
   // the run-up edge is where the swash level crosses the interpolated sand, so the mesh must be fine (it was 0.5 m, and
@@ -273,6 +273,6 @@ void main(){
   gl_FragColor.rgb=ditherOut(gl_FragColor.rgb);
 }`
   });
-  const m = new THREE.Mesh(g, mat); m.renderOrder = 3; m.name = 'swash'; scene.add(m); STATS.draws++;
+  const m = new THREE.Mesh(g, mat); m.renderOrder = 3; m.name = 'swash'; m.userData.cutPad = 0.5; scene.add(m); STATS.draws++;
 }
 

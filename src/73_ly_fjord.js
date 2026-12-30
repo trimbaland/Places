@@ -96,7 +96,7 @@ function buildLyTerrain() {
       const lap = (hh[jm * NA + i] + hh[jp * NA + i] + hh[j * NA + im] + hh[j * NA + ip]) / 4 - hh[k], sc = Math.max(0.6, rs[j] * 0.03), ao = clamp(1 - lap / (sc * 2.4), 0.62, 1.1); cl[k * 3] = ao; cl[k * 3 + 1] = ao; cl[k * 3 + 2] = ao; }
     g.setAttribute('color', new THREE.BufferAttribute(cl, 3)); }
   g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(N * 2), 2));
-  const m = new THREE.Mesh(g, lyLandMat()); m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false; scene.add(m); LY.land = m;
+  const m = new THREE.Mesh(g, lyLandMat()); m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false; m.userData.cutPad = 1; scene.add(m); LY.land = m;
 }
 // ---------- the fjord: still, dark water mirroring the mountains, the sky and the aurora from a capture taken just above it ----------
 // The capture (LY.refl) is a cube taken from a point over the water in front of the deck, of the far scene only (land, trees, far lights, the
@@ -156,7 +156,7 @@ function buildLySea() {
   const mat = new THREE.ShaderMaterial({ uniforms: LY.seaU,
     vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); float d2 = dot(wp.xz, wp.xz); wp.y = uSeaY - d2 / 12.74e6; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: GLSL_NOISE + GLSL_DITHER + LY_SEA_FRAG, extensions: { derivatives: true } });
-  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = -1; scene.add(m); LY.sea = m;
+  const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 0.55; m.userData.cutSea = LY.WL; scene.add(m); LY.sea = m;
   LY.tubU.tRefl.value = LY.refl.rt.texture; LY.tubU.uHasR.value = 1;
 }
 // ---------- birches and a few spruces: upright cut-out cards that turn about their own trunk to face you ----------
