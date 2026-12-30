@@ -14,7 +14,7 @@
 - It happened again on 25 Dec: v105 and v106 went out while v107 was being tested. Check `main` and the live version again just before publishing, not only at the start.
 - Two chats published within a minute of each other on 24 Dec: `publish_files` refused the stale `base_version`. Fetch main and compare `list_files`' index.html sha256 with a build of `origin/main` right before every publish.
 
-### Men on film and a beach that lives (30 Dec 2026, modules 380 and 381)
+### Men on film and a beach that lives (30 Dec 2026, modules 380 and 381; live since v130)
 - **What Ollie asked for** (29 Dec): people-watching in a sexy gay place; huge, ripped, tanned men who really move, stylish and not explicit, adults, invented people.
 - **His own beach clips** (Grok): eight men (Thiago, João, Marcelão, Danilo, Enzo, Bento, Caio, Rodrigo), each hanging out, noticing you, walking up, strolling off; and three scenes: the man on the towel, the sun cream couple, the pair hand in hand. Clips and stills: `/mnt/project-files/farme/clips/`. Prompts: `/mnt/project-files/farme/prompts/grok-prompts.md`. **Still missing**: the runner, the ball game, the dancers, the iced tea seller, the applause from behind.
 - **Cutting**: `BK_PRE=fa CLIPS=/mnt/project-files/farme/clips/videos python3 tools/tex/bk_men.py tools/tex/fa_men/cast.json [name]` writes `films/fa-<name>.js` (1 to 3 minutes a man; `BK_ONLY=leave BK_OUT=/tmp/x` for a quick trial of one clip). The tool is shared with Bangkok. New here: `"key": "grass"` for clips shot on lawn green, `"even"` (hold his size before a `skip`), scenes with a single clip. Grok painted sand under the feet in some walks: those men use a clean stretch, mirrored.
