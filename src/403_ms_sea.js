@@ -1,4 +1,4 @@
-// ===================== 403 THE MYSTERY PLACE: everything outside the glass =====================
+// ===================== 403 THE NAUTILUS: everything outside the glass =====================
 // One underwater shader for the lot (msSeaMat): distance eats red first, then everything melts into the water's own colour, which knows where the surface,
 // the deep and the volcano are. No engine sky, no engine haze, no shadows: two or three texture reads a pixel.
 const MSU = { uUp: { value: new THREE.Color(0.4, 0.9, 0.9) }, uMid: { value: new THREE.Color(0.05, 0.36, 0.46) }, uDeep: { value: new THREE.Color(0.01, 0.1, 0.16) }, uVolc: { value: new THREE.Color(0, 0, 0) }, uSunS: { value: new THREE.Color(1, 1, 1) }, uLampC: { value: new THREE.Color(0, 0, 0) },

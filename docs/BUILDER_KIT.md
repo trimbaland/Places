@@ -40,8 +40,8 @@ numbers 99 and below are taken, 99 is boot). Names must match `NNN_name.js`, or 
 Rules that keep the build working:
 - Pick a **two-letter prefix** (`ny`, `au`, `md`) and put it on every top-level name. Place files are separate scripts, so
   they cannot call each other's code: only the engine, the kit and the shared texture library are shared.
-- Register the place in `build.py`: `PLACES['id'] = [module numbers]`, `GROUP['id'] = 'sea'|'winter'|'city'|'grand'`, and in
-  `DRAFTS` while it is unfinished.
+- Register the place in `build.py`: `PLACES['id'] = [module numbers]`, `GROUP['id'] = 'sea'|'winter'|'city'|'grand'`. It shows
+  in the picker as soon as it is on `main` and published, so keep unfinished places on their own branch.
 - `tools/build.sh` builds and syntax-checks every bundle. A top-level name that clashes with a browser global is refused.
 - A place must not keep state outside the scene, its own variables and the engine's globals (no `setInterval`, no listeners
   that matter): the in-headset place swap tears down the scene and restores the engine.

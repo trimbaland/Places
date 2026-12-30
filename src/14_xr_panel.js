@@ -85,7 +85,7 @@ function xuiTile(c, b) {
   if (fl) { c.fillStyle = 'rgba(255,184,102,0.45)'; c.fillRect(b.x, b.y, b.w, ph); } c.restore();
   if (hov || b.here) { xuiRR(c, b.x + 3, b.y + 3, b.w - 6, ph - 6, r - 3); c.lineWidth = 6; c.strokeStyle = b.here ? XC_SUN : XC_PAPER; c.stroke(); }
   c.fillStyle = XC_PAPER; c.textAlign = 'left'; c.textBaseline = 'middle'; const nm = xuiFit(c, l.name || l.brand || '', b.w - 12, 27, 600, XF_UI, 23); c.fillText(nm, b.x + 6, b.y + b.h - 20);
-  if (b.here || isDraft(l.id)) { const t = b.here ? 'You are here' : 'Draft'; c.font = '600 22px ' + XF_UI; const tw = c.measureText(t).width + 28; xuiRR(c, b.x + 14, b.y + 14, tw, 38, 19); c.fillStyle = b.here ? XC_SUN : 'rgba(12,20,24,0.8)'; c.fill(); c.fillStyle = b.here ? XC_INK : XC_PAPER; c.textAlign = 'center'; c.fillText(t, b.x + 14 + tw / 2, b.y + 34); }
+  if (b.here) { const t = 'You are here'; c.font = '600 22px ' + XF_UI; const tw = c.measureText(t).width + 28; xuiRR(c, b.x + 14, b.y + 14, tw, 38, 19); c.fillStyle = b.here ? XC_SUN : 'rgba(12,20,24,0.8)'; c.fill(); c.fillStyle = b.here ? XC_INK : XC_PAPER; c.textAlign = 'center'; c.fillText(t, b.x + 14 + tw / 2, b.y + 34); }
 }
 // a button: pri = the main thing to do (apricot), on = chosen (paper), nav = the bar along the bottom, icon alone or over/beside its label
 function xuiBtn(c, b) {
@@ -187,7 +187,7 @@ function xuiSettingsLayout(B, say, P, cw) {
     // how smoothly it is running: if "late" stays above a few per cent, turning your head shows black at the edges
     const st = XR.st; XUI.statTxt = st && st.ready ? Math.round(st.fps) + ' frames a second, ' + (st.latePct < 0.5 ? 'none' : Math.round(st.latePct) + '%') + ' late' : 'measuring…'; say('Running at', P + 4, ry(2) + 46, 23); say(XUI.statTxt, P + 4, ry(2) + 80, 27, { col: st && st.ready && st.latePct >= 3 ? '#ffa585' : XC_PAPER });
     if (XR.depthBits > 0) say('Edges ' + (['full', 'high', 'medium', 'low'][Math.round(XR.fov / 0.25)] || 'low') + ', depth ' + XR.depthBits + '-bit', P + 4, ry(2) + 114, 23);
-  } else xuiGrid(B, P, ry(0), cw, ry(0) + 252, 2, [{ id: 'lesson', label: 'Hand lesson', sub: 'show me again' }, { id: 'drafts', label: 'Unfinished places', sub: showDrafts() ? 'shown' : 'hidden', on: showDrafts() }, { id: 'skin', label: 'Your hands', sub: xhStyle() === 'hand' ? 'shown as hands' : 'shown as dots', on: xhStyle() === 'hand' }, { id: 'rdperf', label: 'Performance test', sub: 'takes 75 seconds' }], 116);
+  } else xuiGrid(B, P, ry(0), cw, ry(0) + 252, 2, [{ id: 'lesson', label: 'Hand lesson', sub: 'show me again' }, { id: 'skin', label: 'Your hands', sub: xhStyle() === 'hand' ? 'shown as hands' : 'shown as dots', on: xhStyle() === 'hand' }, { id: 'rdperf', label: 'Performance test', sub: 'takes 75 seconds' }], 116);
   B.push({ id: 'exit', label: 'Leave VR', x: W - P - 300, y: XY1 - 100, w: 300, h: 100 });
 }
 function xuiLessonLayout(B, say) {
@@ -243,7 +243,6 @@ function xuiPress(b) {
   else if (k === 'recentre') xrRecentre();
   else if (k === 'rm') xlPress(a);
   else if (k === 'snd') { try { if (SND.on && SND.ctx && SND.ctx.state !== 'running') sndUnlock(); else soundToggle(); } catch (e) { } }
-  else if (k === 'drafts') showDrafts(!showDrafts());
   else if (k === 'edge') { xrPicApply(xrPic() === 'sharp' ? 'smooth' : 'sharp'); }
   else if (k === 'refl') seaReflOn(!seaReflOn());
   else if (k === 'pom') pomOn(!pomOn());

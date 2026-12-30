@@ -1,7 +1,7 @@
-# The Mystery Location (`mystery`, modules 400-406, draft, 30 Dec 2026)
-**SPOILER. Ollie asked for a mystery location and has not been told what it is. If you are talking to him, stop reading here unless he has been inside or asks.**
+# The Nautilus, 1868 (`mystery`, modules 400-406, 30 Dec 2026)
+It began as "The Mystery Location", a surprise for Ollie; he has seen it, so since v135 it has its own name, blurb and picture. The id stays `mystery`, because links and saved choices use it.
 
-Captain Nemo's grand salon in the *Nautilus* (Verne, 1870, public domain), 19 February 1868, hovering 40 m down over drowned Atlantis. You sit behind closed iron shutters; after 22 s (`MS.auto`) they open. The name, blurb, thumbnail (shutters closed) and stage names give nothing away; the toast says it 5 s after the shutters first open.
+Captain Nemo's grand salon in the *Nautilus* (Verne, 1870, public domain), 19 February 1868, hovering 40 m down over drowned Atlantis. You sit behind closed iron shutters; after 22 s (`MS.auto`) they open. A toast names it 5 s after the shutters first open.
 
 ## Modules
 - 400 textures copied from other places (damask, marquetry, gilt, books, paintings, tray, sand). 401 constants `MS`, helpers (`msGrid`, `msOval`, `msHoop`), interior materials, the shell, the shutters (`msShut(k)`, 0 closed, 1 open). 402 furniture, clam fountain, books, cases, desk, organ, gauges, lamps. 403 everything outside. 404 light, evening, sound, spots, `defineLoc`. 405 the one spoken line.

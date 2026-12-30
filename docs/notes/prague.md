@@ -1,4 +1,4 @@
-## Prague notes (`prague`, prefix `ot`, modules 240-245; v105, 25 Dec 2026, live as a hidden draft: it stays in DRAFTS until Ollie approves it)
+## Prague notes (`prague`, prefix `ot`, modules 240-245; v105, 25 Dec 2026, live)
 - Old Town Square on Christmas Eve 2026 (doy 358), the stalls shut, one table under bare lindens. Built whole by Claude from the brief (Claude Doc "Places brief: Old Town Square, Prague") and Ollie's eight images. **Not seen by Ollie on the Quest yet.**
 - World: you sit at the origin facing bearing 76; `otDir(b)`, `otRy(b)` turn bearings into scene directions, `otM(px, py)` turns a pixel of the traced OpenStreetMap picture into scene metres. Real positions and heights for the Tyn, the tower, the column, Hus and the tree; the house fronts are Ollie's pictures, so they are not the real houses.
 - Files: 240 textures (`tools/tex/ot_extra.py`, then `sheet.py` with `ot_spec.json`, both run in /tmp/pg), 241 constants, the far-shader family, snow, houses, Tyn, lindens, monuments, lanterns, 242 table, fire, stall, huts, tree, nativity, 243 the tower and the Astronomical Clock, 244 look, moon, people, taps, sound, spots, `defineLoc`.
