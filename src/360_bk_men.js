@@ -13,21 +13,23 @@ const BK_CAST = [
 const BK_AT = { A: [0.7, -2.6], B: [2.0, -1.1], C: [4.7, -1.6], D: [0.9, 0.7], E: [5.6, 0.95], F: [3.4, 0.9], G: [0.3, 1.75], H: [3.9, 2.15] }, BK_OUT = 9, BK_IN = -0.7, BK_AWAY = -0.15;   // the lines they walk in and away on
 const BKM = { men: [], gaze: null, gazeT: 0, tick: 0, sh: null, next: 18, due: 1 };
 function bkMenBuild() { const cast = BK_CAST.filter(c => FILM_FILES['bk-' + c.n]), K = BKM; if (!cast.length) return;
-  const sh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: bkShadowTex(), transparent: true, depthWrite: false }), cast.length); sh.frustumCulled = false; sh.renderOrder = 1; scene.add(sh); K.sh = sh; const nil = new THREE.Matrix4().makeScale(1e-4, 1e-4, 1e-4);
+  const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1], 3)); fg.setIndex([0, 2, 1, 0, 3, 2]);
   cast.forEach((c, i) => { const g = new THREE.BufferGeometry(), A = (n, a, k) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, k)); A('position', [-.5, 0, 0, .5, 0, 0, .5, 1.8, 0, -.5, 1.8, 0], 3); A('uv', [0, 1, 1, 1, 1, 0, 0, 0], 2); A('aUv', [0, 1, 1, 1, 1, 0, 0, 0], 2); g.setIndex([0, 1, 2, 0, 2, 3]); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 0), 1.5);
     const tex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1, THREE.RGBAFormat); tex.minFilter = THREE.LinearMipmapLinearFilter; tex.magFilter = THREE.LinearFilter; tex.generateMipmaps = true; tex.anisotropy = Math.min(4, MAXANISO); tex.needsUpdate = true;
-    const U = { tMan: { value: tex }, uK: { value: 0 }, uL: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector3()) }, uPx: { value: new THREE.Vector2() }, uBr: { value: new THREE.Vector4(0, 0, 1, 0) }, uM: { value: new THREE.Vector2() }, uSw: { value: i * 1.7 }, uT: SHU.uTime };
-    const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, side: THREE.DoubleSide, vertexShader: BKM_VS, fragmentShader: BKM_FS, extensions: { derivatives: true } }), o = new THREE.Mesh(g, mat); o.name = 'bkman:' + c.n; scene.add(o); sh.setMatrixAt(i, nil);
-    const M = { c, D: null, film: null, o, U, g, tex, i, spot: c.now ? c.at : null, x: 27, z: 0, st: c.now ? 'here' : 'off', t: c.now ? c.stay || 40 + i * 9 : c.first, k: 0, cool: 4 + i * 1.5 }; if (c.now) { [M.x, M.z] = BK_AT[c.at]; bkManLight(M); }
+    const U = { tMan: { value: tex }, uK: { value: 0 }, uL: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector3()) }, uPx: { value: new THREE.Vector2() }, uBr: { value: new THREE.Vector4(0, 0, 1, 0) }, uM: { value: new THREE.Vector2() }, uSw: { value: i * 1.7 }, uT: SHU.uTime, uBn: { value: new THREE.Vector3() } }, V = { tMan: U.tMan, uK: { value: 0 }, uRf: { value: 0 }, uM4: { value: new THREE.Vector4(-.5, 0, .5, 1.8) }, uAu: { value: new THREE.Vector4(0, 0, 1, 1) }, uCu: { value: new THREE.Vector4(0, 0, 1, 1) }, uTint: { value: new THREE.Vector3() }, uSh: { value: new THREE.Vector2(0, -0.5) }, uBox: { value: new THREE.Vector4(-1, 1, -1, 0.4) } };
+    const mat = new THREE.ShaderMaterial({ uniforms: U, transparent: true, side: THREE.DoubleSide, vertexShader: BKM_VS, fragmentShader: BKM_FS, extensions: { derivatives: true } }), o = new THREE.Mesh(g, mat), fl = new THREE.Mesh(fg, new THREE.ShaderMaterial({ uniforms: V, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, vertexShader: BKG_VS, fragmentShader: BKG_FS })); o.name = 'bkman:' + c.n; scene.add(o); fl.name = 'bkfeet:' + c.n; fl.frustumCulled = false; fl.renderOrder = 1; fl.raycast = () => { }; scene.add(fl);
+    fl.onBeforeRender = (R, S, cam) => { V.uRf.value = BKR.on.value > 0.5 ? 0 : 1; };
+    const M = { c, D: null, film: null, o, U, V, fl, g, tex, i, spot: c.now ? c.at : null, x: 27, z: 0, st: c.now ? 'here' : 'off', t: c.now ? c.stay || 40 + i * 9 : c.first, k: 0, cool: 4 + i * 1.5 }; if (c.now) { [M.x, M.z] = BK_AT[c.at]; bkManLight(M); }
     M.hit = hitBox('Say hello', M.x, -100, M.z, 0.7, 1.9, 0.5, 'bkman:' + c.n); mat.addEventListener('dispose', () => { M.dead = true; if (M.film) M.film.close(); }); K.men.push(M); });
   // the films come after the place has opened: the men already standing there first, then the rest one by one
   const get = async M => { const D = await filmLoad('bk-' + M.c.n); if (!D || M.dead) return; const m = D.m, S = (n, a) => { M.g.attributes[n].array.set(a); M.g.attributes[n].needsUpdate = true; };
-    S('position', [m[0], m[1], 0, m[2], m[1], 0, m[2], m[3], 0, m[0], m[3], 0]); S('uv', [D.uv[0], D.uv[3], D.uv[2], D.uv[3], D.uv[2], D.uv[1], D.uv[0], D.uv[1]]); S('aUv', [D.a[0], D.a[3], D.a[2], D.a[3], D.a[2], D.a[1], D.a[0], D.a[1]]); M.U.uPx.value.set(14 / D.w, 14 / D.h); M.U.uM.value.set((D.uv[2] - D.uv[0]) / (m[2] - m[0]), 1 / (m[3] - m[1])); M.U.uBr.value.w = (m[0] + m[2]) / 2; M.film = bkFilm(D, M.tex); M.D = D; };
+    S('position', [m[0], m[1], 0, m[2], m[1], 0, m[2], m[3], 0, m[0], m[3], 0]); S('uv', [D.uv[0], D.uv[3], D.uv[2], D.uv[3], D.uv[2], D.uv[1], D.uv[0], D.uv[1]]); S('aUv', [D.a[0], D.a[3], D.a[2], D.a[3], D.a[2], D.a[1], D.a[0], D.a[1]]); M.U.uPx.value.set(14 / D.w, 14 / D.h); M.V.uM4.value.set(...m); M.V.uAu.value.set(...D.a); M.V.uCu.value.set(...D.uv); M.U.uM.value.set((D.uv[2] - D.uv[0]) / (m[2] - m[0]), 1 / (m[3] - m[1])); M.U.uBr.value.w = (m[0] + m[2]) / 2; M.film = bkFilm(D, M.tex); M.D = D; };
   (async () => { const now = K.men.filter(M => M.c.now), rest = K.men.filter(M => !M.c.now); await Promise.all(now.map(get)); for (const M of rest) { if (M.dead) return; await get(M); } K.all = true; })(); }
 const BKM_VS = `attribute vec2 aUv; uniform float uSw; uniform float uT; varying vec2 vUv; varying vec2 vA; varying float vH; varying float vX; varying vec3 vF; varying vec3 vRt; varying float vDist;
 void main(){ vec3 c = modelMatrix[3].xyz; vec2 d = cameraPosition.xz - c.xz; float l = max(length(d), 1e-3); vF = vec3(d.x / l, 0.0, d.y / l); vRt = vec3(vF.z, 0.0, -vF.x); vUv = uv; vA = aUv; vX = position.x; vH = position.y; vDist = l;
-  float sw = sin(uT * 0.9 + uSw) * 0.006 * position.y; gl_Position = projectionMatrix * viewMatrix * vec4(c + vRt * (position.x + sw) + vec3(0.0, position.y, 0.0), 1.0); }`;
-const BKM_FS = `uniform sampler2D tMan; uniform float uK; uniform vec3 uL[5]; uniform vec2 uPx; varying vec2 vUv; varying vec2 vA; varying float vH; varying float vX; varying vec3 vF; varying vec3 vRt; varying float vDist; uniform vec4 uBr; uniform vec2 uM;
+  float sw = sin(uT * 0.9 + uSw) * 0.006 * position.y; vec3 p = c + vRt * (position.x + sw) + vec3(0.0, position.y, 0.0); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+  vec4 nr = projectionMatrix * viewMatrix * vec4(p + vF * 0.25 * (1.0 - smoothstep(0.0, 0.3, position.y)), 1.0); gl_Position.z = nr.z / nr.w * gl_Position.w; }`   /* a toe nearer you than his heel hangs below the floor line in the picture: it still shows */;
+const BKM_FS = `uniform sampler2D tMan; uniform float uK; uniform vec3 uL[5]; uniform vec2 uPx; varying vec2 vUv; varying vec2 vA; varying float vH; varying float vX; varying vec3 vF; varying vec3 vRt; varying float vDist; uniform vec4 uBr; uniform vec2 uM; uniform vec3 uBn;
 vec3 lf(vec3 n){ return uL[0] * max(n.x, 0.0) + uL[1] * max(-n.x, 0.0) + uL[2] * max(n.z, 0.0) + uL[3] * max(-n.z, 0.0); }
 void main(){
   // he breathes: the ribs widen, the shoulders rise a little, and the weight drifts from foot to foot. uBr = breath, drift, how much, middle; uM = picture widths and heights per metre
@@ -35,12 +37,39 @@ void main(){
   vec2 w = vec2(-(vX - uBr.w) * ch * 0.022 * uBr.x - 0.012 * uBr.y * smoothstep(0.1, 1.1, hy) * (1.0 - 0.45 * smoothstep(1.2, 1.7, hy)), -0.0065 * uBr.x * up) * uBr.z, q = vec2(w.x * uM.x, -w.y * uM.y), tU = vUv + q, tA = vA + q * 0.5;
   float m0 = texture2D(tMan, tA).g, a = clamp((m0 - 0.5) / max(fwidth(m0), 0.02) + 0.5, 0.0, 1.0) * uK; vec3 al = pow(texture2D(tMan, tU).rgb, vec3(2.2));
   float aL = texture2D(tMan, tA - vec2(uPx.x, 0.0), 2.5).g, aR = texture2D(tMan, tA + vec2(uPx.x, 0.0), 2.5).g, aU = texture2D(tMan, tA - vec2(0.0, uPx.y), 2.5).g; if (a < 0.02) discard;
-  // rounded off from his own outline: the signs on his left light his left, the street behind only just catches the edge
-  vec3 N = normalize(vF * 0.8 + vRt * (aL - aR) * 1.2); float edge = smoothstep(0.95, 0.35, min(aL, aR)); vec3 D = lf(N) * 0.62 + lf(vF) * 0.3 + uL[4] * (0.22 + 0.5 * (1.0 - aU));
-  float g = dot(D, vec3(0.3, 0.55, 0.15)); D = mix(vec3(g), D, 0.72);                                  // neon colours him, it doesn't dye him
-  vec3 c = al * (D * 0.95 + vec3(0.17, 0.125, 0.10)) * mix(0.6, 1.0, smoothstep(0.0, 0.7, vH)) + lf(-vF * 0.5 + vRt * sign(aL - aR) * 0.8) * edge * (al * 0.35 + 0.006);
-  c = 1.0 - exp(-max(c - 0.0025, 0.0) * 1.5); c = mix(c, vec3(0.012, 0.008, 0.012), 1.0 - exp(-vDist * 0.022)); gl_FragColor = vec4(pow(c, vec3(1.0 / 2.2)), a); }`;
-function bkManLight(M) { bkLightAt(M.x, 1.3, M.z).forEach((v, k) => M.U.uL.value[k].set(v[0], v[1], v[2])); }
+  // He was filmed in a bright studio. Flatten that light (roll off the sheen, a little less orange), then light him again from where the lamps really are:
+  // rounded off from his own outline, so each side takes the colour of the signs it faces and the side away from them falls dark
+  al = al * 1.18 / (1.0 + 0.55 * max(al.r, max(al.g, al.b))); al = mix(vec3(dot(al, vec3(0.3, 0.55, 0.15))), al, 0.9);
+  float sd = clamp((aL - aR) * 1.5, -1.0, 1.0); vec3 N = normalize(vF * (1.0 - 0.45 * abs(sd)) + vRt * sd); float edge = smoothstep(0.95, 0.35, min(aL, aR)), top = 0.35 + 0.65 * smoothstep(0.15, 1.75, vH);
+  vec3 D = lf(N) * 1.05 + lf(vF) * 0.08 + uL[4] * (0.34 * top + 0.55 * (1.0 - aU)); float g = dot(D, vec3(0.3, 0.55, 0.15)); D = mix(vec3(g), D, 0.8);      // neon colours him, it doesn't dye him
+  float low = smoothstep(-0.05, 0.95, vH); vec3 amb = vec3(0.085, 0.062, 0.058) + uBn * (1.0 - low) * 0.5;                                  // his legs stand in the dark of the lane, with a little of the wet stones' glow
+  vec3 c = al * (D * 0.76 * mix(0.5, 1.0, low) + amb) + lf(-vF * 0.5 + vRt * sign(aL - aR) * 0.8) * edge * (al * 0.35 + 0.006);
+  c = 1.0 - exp(-max(c - 0.002, 0.0) * 1.5); c = mix(c, vec3(0.012, 0.008, 0.012), 1.0 - exp(-vDist * 0.022)); gl_FragColor = vec4(pow(c, vec3(1.0 / 2.2)), a); }`;
+// ---------- what ties him to the ground ----------
+// One flat piece of floor per man, drawn from his own film, so it moves as his feet do. Dark: the stones just under each shoe, and a soft shadow thrown away from the strongest lamp.
+// Bright: his reflection in the wet stones, found by following the eye's ray off the floor to him; only where the lane has no mirror pass (the headset), which draws him itself.
+const BKG_VS = `uniform vec4 uBox; uniform float uRf; varying vec2 vP; varying vec3 vE; varying vec3 vW;
+void main(){ vec3 c = modelMatrix[3].xyz; vec2 d = cameraPosition.xz - c.xz; float l = max(length(d), 1e-3); vec2 f = d / l, r = vec2(f.y, -f.x); vP = vec2(mix(uBox.x, uBox.y, position.x), mix(uBox.z, max(uBox.w, uRf * l * 0.52), position.z)); vE = vec3(l, cameraPosition.y, 0.0);
+  vW = vec3(c.x + r.x * vP.x + f.x * vP.y, 0.015, c.z + r.y * vP.x + f.y * vP.y); gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }`;
+const BKG_FS = `uniform sampler2D tMan; uniform float uK, uRf; uniform vec4 uM4, uAu, uCu; uniform vec3 uTint; uniform vec2 uSh; varying vec2 vP; varying vec3 vE; varying vec3 vW;
+vec2 tx(vec2 q){ return (q - uM4.xy) / (uM4.zw - uM4.xy); }
+float man(vec2 q, float lod){ vec2 t = tx(q), i = smoothstep(vec2(-0.02), vec2(0.03), t) * (1.0 - smoothstep(vec2(0.97), vec2(1.02), t)); return texture2DLodEXT(tMan, vec2(mix(uAu.x, uAu.z, clamp(t.x, 0.02, 0.98)), mix(uAu.w, uAu.y, clamp(t.y, 0.01, 0.99))), lod).g * i.x * i.y; }
+float hs(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){ float r = vP.x, f = vP.y, ct = 0.0, wide = 0.0;      // every look-up names its own blur level, so skipping one inside an if is safe
+  // under the shoes: what of him is within a few centimetres of the floor, just here
+  if (abs(f - 0.03) < 0.36) { ct = (man(vec2(r, 0.035), 3.5) + man(vec2(r - 0.035, 0.07), 4.0) + man(vec2(r + 0.035, 0.07), 4.0)) * 0.42; ct = min(ct, 1.0) * exp(-(f - 0.03) * (f - 0.03) * (f > 0.03 ? 60.0 : 34.0)); }
+  if (abs(f) < 0.7 && abs(r) < 0.7) wide = (man(vec2(r - 0.08, 0.3), 5.0) + man(vec2(r + 0.08, 0.38), 5.0)) * 0.5 * exp(-f * f * 7.0) * (1.0 - smoothstep(0.45, 0.7, abs(f)));
+  // the shadow he throws: this bit of floor is hidden from the lamp by the part of him h metres up
+  float h = f / uSh.y, sh = 0.0; if (h > 0.0 && h < 1.9) { float w = 0.02 + 0.10 * h; vec2 q = vec2(r - uSh.x * h, h); if (abs(q.x) < 0.75) sh = (man(q, 3.5) + man(q + vec2(w, w * 0.4), 4.0) + man(q - vec2(w, w * 0.4), 4.0)) * 0.333 * exp(-h * 1.15); }
+  float dk = 1.0 - (1.0 - 0.88 * ct) * (1.0 - 0.34 * wide) * (1.0 - 0.7 * sh);
+  // the light that falls on him falls on the stones round him too: without it there is nothing for a shadow to show on
+  float gr = 0.75 + 0.5 * hs(floor(vW.xz * 110.0)); vec2 pq = vec2(r / 1.05, f / 1.0); vec3 pool = uTint * vec3(0.05, 0.043, 0.038) * pow(max(1.0 - dot(pq, pq), 0.0), 1.6) * gr * (1.0 - dk), c = vec3(0.0);
+  float k = vE.x / max(vE.x - f, 0.05), H = vE.y * (k - 1.0); if (uRf > 0.0 && f > 0.0 && H < 1.5 && abs(r * k) < 0.62) { float end = 1.0 - smoothstep(0.8, 1.5, H), jt = hs(gl_FragCoord.xy) - 0.5; vec2 st = floor(vW.xz * vec2(1.6, 3.2)); float wet = 0.45 + 0.55 * hs(st); vec2 q = vec2(r * k + (hs(st + 3.0) - 0.5) * 0.05 * H, H);
+    float sp = 0.03 + 0.16 * H, A = 0.0; for (int i = -1; i <= 1; i++) { vec2 p = q + vec2(0.0, (float(i) + jt * 0.8) * sp), t = tx(p); float a = man(p, 2.0 + H * 1.5); vec3 x = texture2DLodEXT(tMan, vec2(mix(uCu.x, uCu.z, clamp(t.x, 0.02, 0.98)), mix(uCu.w, uCu.y, clamp(t.y, 0.01, 0.99))), 2.0 + H * 1.5).rgb; c += x * x * a; A += a; }
+    float cs = vE.y / sqrt(vE.y * vE.y + (vE.x - f) * (vE.x - f)), fr = 0.10 + 0.9 * pow(1.0 - cs, 3.0); c *= uTint * wet * fr * exp(-H * 0.6) * 0.333 * end; dk = max(dk, A * 0.333 * 0.35 * end * exp(-H)); }
+  c += pool; dk *= uK; c = pow(max(c * uK, 0.0), vec3(1.0 / 2.2)) * smoothstep(0.0, 0.02, c.r + c.g + c.b); if (dk < 0.004 && c.r < 0.004) discard; gl_FragColor = vec4(c, dk + (1.0 - dk) * min(max(c.r, max(c.g, c.b)), 1.0)); }`;
+function bkManLight(M) { const L = bkLightAt(M.x, 1.3, M.z); L.forEach((v, k) => M.U.uL.value[k].set(v[0], v[1], v[2])); const q = v => v[0] * 0.3 + v[1] * 0.55 + v[2] * 0.15;
+  M.sx = q(L[1]) - q(L[0]); M.sz = q(L[3]) - q(L[2]); { const k = 0.75 / Math.max(q(L[4]) * 1.4 + Math.hypot(M.sx, M.sz), 0.05); M.sx *= k; M.sz *= k; } for (let c = 0; c < 3; c++) { const a = (L[0][c] + L[1][c] + L[2][c] + L[3][c]) * 0.25; M.U.uBn.value.setComponent(c, a * 0.5); M.V.uTint.value.setComponent(c, a * 0.9 + L[4][c] * 0.3 + 0.06); } }
 // one man's film. Frames are fed a few ahead in the order he will need them; what comes out goes straight to his texture
 function bkFilm(D, tex) { const F = { ok: false, dead: false, seg: null, want: null, n: 0, adv: 0, i: -1, clk: 0, fed: 0, out: -1, plan: [], q: [] }; let dec = null, bytes = null, off = null; const cfg = { codec: 'vp09.00.31.08', codedWidth: D.w, codedHeight: D.h, optimizeForLatency: true };
   const up = src => { const gl = renderer.getContext(), p = renderer.properties.get(tex); if (!p.__webglTexture) renderer.initTexture(tex); if (!p.__webglTexture) return; renderer.state.activeTexture(gl.TEXTURE0); renderer.state.bindTexture(gl.TEXTURE_2D, p.__webglTexture);
@@ -75,7 +104,7 @@ function bkOnPath(P, s) { let a = 0, b = P.length - 1; while (b - a > 1) { const
 // he sets off so that his last whole stride ends where he starts to slow down, and moves only as fast as his film runs: the feet stay on the stones
 function bkSetOff(M) { const D = M.D, v = D.v.come / D.fps, p = D.seg.come[1] - D.seg.come[0], ex = D.exit || 0, st = D.seg.stop ? D.seg.stop[1] - D.seg.stop[0] : 1; M.P = bkPath(BK_AT[M.spot]); M.slow = v * st * 0.34; const L = M.P[M.P.length - 1][2], n = Math.max(1, Math.floor((L - M.slow - ex * v) / (p * v))); M.s = M.slow + (n * p + ex) * v; M.st = 'come'; M.oz = 0; M.halt = 0; [M.x, M.z] = bkOnPath(M.P, M.s); M.film.play('come', n); }
 function bkNotice(M) { if (M.cool > 0 || M.going || !M.D.seg.notice || !M.film.waits()) return false; M.film.want = 'notice'; M.cool = 13; return true; }
-function bkMenUpdate(dt) { if (!BKM.men.length) return; const e = camera.matrixWorld.elements, cx = e[12], cy = e[13], cz = e[14], fx = -e[8], fy = -e[9], fz = -e[10], o = new THREE.Object3D(); BKM.tick++; BKM.time = (BKM.time || 0) + dt; let best = null, bA = 0.985;
+function bkMenUpdate(dt) { if (!BKM.men.length) return; const e = camera.matrixWorld.elements, cx = e[12], cy = e[13], cz = e[14], fx = -e[8], fy = -e[9], fz = -e[10]; BKM.tick++; BKM.time = (BKM.time || 0) + dt; let best = null, bA = 0.985;
   const free = Object.keys(BK_AT).filter(k => !BKM.men.some(M => M.spot === k)), warm = BKM.tick < 6;
   // no more than two on the move at once, and most of the lane is always the big men
   const moving = () => BKM.men.filter(m => m.going || m.st === 'come' || (m.st === 'leave' && m.x < 15)).length, bigs = () => BKM.men.filter(m => m.c.big && (m.st === 'here' && !m.going || m.st === 'come')).length;
@@ -92,9 +121,9 @@ function bkMenUpdate(dt) { if (!BKM.men.length) return; const e = camera.matrixW
     M.k += clamp(kT - M.k, -dt * 2.5, dt * 1.2); const near = M.st === 'here' ? sstep(0.9, 1.4, l) : sstep(0.6, 1.1, l); M.U.uK.value = f.pic ? M.k * near : 0; M.o.visible = M.U.uK.value > 0.01 || warm; M.o.position.set(M.x, 0, M.z);
     if (f.next || (M.st !== 'off' && (seen || M.st !== 'here'))) f.step(dt);
     if (M.st !== 'here' && (BKM.tick + M.i) % 6 === 0) bkManLight(M); M.hit.position.set(M.x, M.o.visible ? 1.0 : -100, M.z); M.hit.updateMatrixWorld();
-    const s = M.o.visible && !(BKC.rainU && BKC.rainU.value) ? 0.95 * M.k : 1e-4; o.position.set(M.x, 0.016, M.z); o.scale.set(s, 1, s * 0.6); o.rotation.y = Math.atan2(cx - M.x, cz - M.z); o.updateMatrix(); BKM.sh.setMatrixAt(M.i, o.matrix);
+    // his patch of floor: the shadow's lean seen from where you are, never quite edge-on (he is a picture)
+    M.fl.visible = M.o.visible; if (M.fl.visible) { M.fl.position.set(M.x, 0, M.z); M.V.uK.value = M.U.uK.value; const rx = -dz / l, rz = dx / l, sr = M.sx * rx + M.sz * rz; let sf = -(M.sx * dx + M.sz * dz) / l; if (Math.abs(sf) < 0.28) sf = sf < 0 ? -0.28 : 0.28; M.V.uSh.value.set(sr, sf); M.V.uBox.value.set(-1.05 + Math.min(0, sr * 1.2), 1.05 + Math.max(0, sr * 1.2), Math.min(-1, sf * 1.7), Math.max(1, sf * 1.7)); }
     if (M.o.visible && l < 11 && dot > bA) { bA = dot; best = M; } }
-  BKM.sh.instanceMatrix.needsUpdate = true;
   // you look at him for a moment: he notices. And now and then one of them looks over first
   if (best !== BKM.gaze) { if (BKM.gaze && BKM.gaze.film) BKM.gaze.film.eyed = false; if (best && best.film) best.film.eyed = true;      // while you look at him he stays ready to answer
     BKM.gaze = best; BKM.gazeT = 0; } else if (best) { BKM.gazeT += dt; if (BKM.gazeT > 1.1 && bkNotice(best)) BKM.gazeT = -6; }

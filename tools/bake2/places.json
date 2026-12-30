@@ -28,8 +28,8 @@
   "coarse": "lbGloss|lbPaint"
  },
  "conservatory": {
-  "not": "lawn|lamppost",
-  "clear": 0.8
+  "not": "lawn|hedge|flags|ostone|pcvWater|pcvGlass|pcvFlames",
+  "clear": 0.3
  },
  "trombeta": {
   "clear": 0.42

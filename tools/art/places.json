@@ -9,7 +9,7 @@
  "lisbon": ["pictures", "rooms", "shops", "winter", "lisbonfronts"],
  "exeter": ["shops", "winter", "rooms", "central"],
  "margutta": ["people", "climbers", "pictures", "leaves"],
- "conservatory": ["trees", "clouds", "manor", "soils"],
+ "conservatory": ["trees", "clouds", "manor", "soils", "leaves", "climbers"],
  "library": ["trees", "leaves", "ceiling"],
  "bangkok": ["soi", "backbar"],
  "tuscany": ["pictures", "climbers", "leaves", "clouds", "soils"],

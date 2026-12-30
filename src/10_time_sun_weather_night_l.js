@@ -151,7 +151,7 @@ function envUpdate(dt) {
   SHU.uHazeDen.value = 0.0009 * (1 + ENV.dark * 2.5 + ENV.rain * 2);
   // night lights
   if (SHU.uGradeN) SHU.uGradeN.value = 1 - clamp((el + 6) / 10, 0, 1);
-  const lo = LOC.lightsEl || 0, strF = sstep(4 + lo, 1 + lo, el) * (1 - 0.78 * tdn), lampF = sstep(2.5 + lo, -0.5 + lo, el) * (1 - 0.22 * tdn), barF = (LOC.barAlways ? 1 : sstep(1 + lo, -2 + lo, el)) * (1 - 0.45 * tdn), villageF = sstep(lo, -6 + lo, el), boatF = sstep(-1, -5, el); ENV.lampF = lampF; ENV.villageF = villageF;
+  const lo = LOC.lightsEl || 0, strF = UNF.mains * sstep(4 + lo, 1 + lo, el) * (1 - 0.78 * tdn), lampF = UNF.mains * sstep(2.5 + lo, -0.5 + lo, el) * (1 - 0.22 * tdn), barF = UNF.mains * (LOC.barAlways ? 1 : sstep(1 + lo, -2 + lo, el)) * (1 - 0.45 * tdn), villageF = UNF.mains * sstep(lo, -6 + lo, el), boatF = sstep(-1, -5, el); ENV.lampF = lampF; ENV.villageF = villageF;
   const S = ENV.sw;
   SHU.uLightOn.value.set((S.string ? 1 : 0) * strF * 0.85, (S.lanterns ? 1 : 0) * lampF * 0.85, villageF * 0.75, (S.barlamps ? 1 : 0) * barF * 0.9);
   const fl = 0.85 + 0.15 * Math.sin(ENV.time * 13.1) * Math.sin(ENV.time * 7.7 + 1);
@@ -174,7 +174,7 @@ function envUpdate(dt) {
   if (RAIN) { RAIN.visible = ENV.rain > 0.02 && !VR.active; RAIN.material.uniforms.uCam.value.copy(camera.position); }
   SHU.uGrOn.value = 0; SHU.uArtK.value = 0; SHU.uArtLb.value = 0; SHU.uSunR.value = 0.0058; SHU.uSunGl.value = 0; SHU.uArtTi.value = 0; SHU.uArtKn.value = 0.35;
   roomsTick(el);
-  if (LOC.envPost) LOC.envPost(el, sd, dt);
+  if (LOC.envPost) LOC.envPost(el, sd, dt); unfoldLight(dt);
   finishLook(el);
   artTick();   // the shared pictures (18_shared_art.js)
   { const tv = window.__tone || 2; if (tv > 1) SHU.uGrOn.value = SHU.uGrOn.value > 0.5 ? tv : -tv; }
