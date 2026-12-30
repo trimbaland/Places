@@ -1,4 +1,4 @@
-// ===================== 14 XR PANEL: the menu inside the headset (v125: made for bare hands) =====================
+// ===================== 14 XR PANEL: the menu inside the headset (v126: made for bare hands) =====================
 // A sheet of dark glass 56 x 42 cm, a little below eye level and tilted towards you, within arm's reach. Hands only:
 // press a button with an index fingertip, or point at it and pinch. Two pixels are one millimetre (XUI.W / XUI.PW), and
 // the sizes follow Meta's guidance for hands: targets at least 32 mm, the main ones 45 mm and more, 9 mm or more between
@@ -137,7 +137,7 @@ function xuiLayout() {
     const sh = SUNSET_H, pre = LOC.xrTimes ? LOC.xrTimes() : [['Morning', LOC.morningHour || 7.5], ['Midday', 12.5], ['Afternoon', Math.min(LOC.startHour >= 13 ? LOC.startHour : 15.5, sh - 1.6)], ['Golden hour', sh - 0.7], ['Sunset', sh - 0.08], ['Dusk', sh + 0.4], ['Night', Math.max(22, sh + 1.6)]];
     const near = h => Math.abs(((ENV.hour - h) % 24 + 36) % 24 - 12) < 0.12 && !ENV.rate && !ENV.sunset;
     xuiGrid(B, P, y0 + 134, cw, XY1 - 134, 4, pre.map(([l, h]) => ({ id: 'p:' + h.toFixed(3), label: l, sub: fmtTime(h), on: near(h) })), 130);
-    xuiRow(B, P, XY1 - 100, cw, 100, [{ id: 'flow:0', label: 'Hold the time', on: !ENV.rate && !ENV.sunset }, { id: 'flow:1', label: 'Let time pass', on: !!ENV.rate && !ENV.sunset }, { id: 'flow:sun', label: LOC.duskLabel || 'Watch the sunset', sub: LOC.duskLabel ? '' : '10 minutes', on: !!ENV.sunset }]);
+    xuiRow(B, P, XY1 - 100, cw, 100, [{ id: 'flow:0', label: 'Hold the time', on: !ENV.rate && !ENV.sunset }, { id: 'flow:1', label: UNF.C ? 'Let it unfold' : 'Let time pass', on: !!ENV.rate && !ENV.sunset }].concat(UNF.C ? [{ id: 'flow:next', label: 'What happens next', dim: !unfNext() }] : [], [{ id: 'flow:sun', label: LOC.duskLabel || 'Watch the sunset', sub: LOC.duskLabel ? '' : '10 minutes', on: !!ENV.sunset }]));
   } else if (tab === 'wx') {
     const wx = LOC.xrWeather || (LOC.id === 'orient' ? [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowstorm']] : [['clear', 'Clear'], ['partly', 'Cloudy'], ['shower', 'Passing shower'], ['rain', 'Rain']]);
     say('Weather', P + 4, y0 + 16, 27); let y = xuiGrid(B, P, y0 + 44, cw, y0 + 290, Math.min(4, wx.length), wx.map(([k, l]) => ({ id: 'w:' + k, label: l, on: ENV.weather === k })), 116);
@@ -227,9 +227,9 @@ function xuiPress(b) {
   else if (k === 'turn') xuiTurn(+a * PI / 4);
   else if (k === 'tab') { XUI.tab = a; XUI.page = 0; XUI.confirm = null; try { localStorage.setItem('xr-tab', a); } catch (e) { } }
   else if (k === 'h') xuiSetHour(ENV.hour + (+a) / 60);
-  else if (k === 'p') { ENV.rate = 0; xuiSetHour(+a); }
-  else if (k === 'flow') { if (a === 'sun') { runSunset(10); if (ENV.weather === 'shower') setWeather('partly'); } else { ENV.sunset = null; ENV.sunMode = null; ENV.rate = a === '1' ? 1 / 240 : 0; } }
-  else if (k === 'w') setWeather(a);
+  else if (k === 'p') { if (!UNF.C || !ENV.rate) ENV.rate = 0; xuiSetHour(+a); }
+  else if (k === 'flow') { if (a === 'next') unfoldGo(); else if (UNF.C && a !== 'sun') unfoldFlow(a === '1'); else if (a === 'sun') { runSunset(10); if (ENV.weather === 'shower') setWeather('partly'); } else { ENV.sunset = null; ENV.sunMode = null; ENV.rate = a === '1' ? 1 / 240 : 0; } }
+  else if (k === 'w') { UNF.wxOff = true; setWeather(a); }
   else if (k === 'opt') { try { if (a === 'td' && LOC._td && !(typeof LOC.xrOptions === 'function' && LOC.xrOptions().some(o => o.id === 'td'))) LOC._td.toggle(); else if (typeof LOC.xrOption === 'function') LOC.xrOption(a); } catch (e) { console.warn(e); } }
   else if (k === 'pl') { XUI.confirm = a; posterLoad(a); }
   else if (k === 'pback') XUI.confirm = null;

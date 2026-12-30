@@ -47,7 +47,7 @@ with sync_playwright() as p:
     for f, pgno, ids, url in R['pages']:
         open(f'/tmp/{pre}panel_{f}_{pgno}.png', 'wb').write(base64.b64decode(url.split(',')[1])); print('panel', f, 'page', pgno + 1, ids)
     print('shown', R['shown'], 'missing from the panel:', R['missing'], 'outside the panel:', R['outside'])
-    # a press on a tile opens that place's own page, and its big button goes there (v125)
+    # a press on a tile opens that place's own page, and its big button goes there (v126)
     u = pg.evaluate("""async () => { const png = () => { XUI.flash = null; xuiDraw(); return XUI.panel.cv.toDataURL('image/png'); }, tick = () => new Promise(r => setTimeout(r, 400)), out = {}, press = id => { XUI.t += 1; xuiPress(XUI.btns.find(q => q.id === id)); };
       XUI.tab = 'places'; XUI.ppage = 0; XUI.pplace = 'all'; xuiDraw(); const b = XUI.btns.find(q => q.tile && q.tile.id !== LOC.id); press(b.id); await posterLoad(b.tile.id); xuiDraw(); await tick(); out.place = png(); out.go = (XUI.btns.find(q => q.id.startsWith('go:')) || {}).id; press('pback'); out.back = XUI.confirm;
       for (const t of ['views', 'time', 'wx', 'book']) { XUI.tab = t; out[t] = png(); }

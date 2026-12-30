@@ -313,7 +313,7 @@ function uiPanel() {
   on('sPause', () => { if (!STROLL.playing) { strollStart(); } else { STROLL.hold = !STROLL.hold; STROLL.playing = !STROLL.hold; if (STROLL.hold) { STROLL.savedRate = ENV.rate; ENV.rate = 0; } else { ENV.rate = STROLL.savedRate || 0; STROLL.playing = true; } } uiPanel(); });
   on('hintX', () => hintShow(false)); on('pClear', () => { PLAN.pts = []; planDraw(); uiPanel(); });
 }
-// the tip about how to move: there when you arrive, gone after a while or with its ×; pressing Walk again brings it back (v125)
+// the tip about how to move: there when you arrive, gone after a while or with its ×; pressing Walk again brings it back (v126)
 const HINT = { on: true, t: 0 };
 function hintShow(on, ms) { HINT.on = on; clearTimeout(HINT.t); if (on) HINT.t = setTimeout(() => hintShow(false), ms || 12000); if (MODE.cur === 'walk') uiPanel(); }
 function openSheet(id) { closeSheets(); $(id).classList.add('open'); $('scrim').classList.add('open'); }
@@ -337,7 +337,7 @@ function initUI() {
   document.querySelectorAll('[data-surround]').forEach(b => b.onclick = () => srSet(b.dataset.surround)); srUI();
   document.querySelectorAll('[data-book]').forEach(a => { a.href = BOOK_URL; });
   $('tSlider').oninput = e => { ENV.hour = +e.target.value; ENV.rate = 0; ENV.sunset = null; ENV.sunMode = null; uiTime(); };
-  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => setWeather(b.dataset.w));
+  document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { UNF.wxOff = true; setWeather(b.dataset.w); });
   document.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { QUALITY.level = b.dataset.q; RES.scale = 1; applyQuality(); document.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === QUALITY.level)); });
   document.querySelectorAll('[data-q]').forEach(x => x.classList.toggle('on', x.dataset.q === QUALITY.level));
   { const rc = document.getElementById('reflChk'); if (rc) { rc.checked = seaReflOn(); rc.onchange = () => seaReflOn(rc.checked); } }
@@ -364,7 +364,7 @@ function switchPlace(id) { if (!LOCS[id] || (LOC && id === LOC.id)) { closeSheet
 function pickLocation() {
   const h = location.hash.slice(1);
   if (h) for (const id in LOCS) { const L = LOCS[id]; if (h === id || h.startsWith(id + '-') || (L.spotIds && L.spotIds.includes(h))) return id; }
-  return null;   // v125: a fresh visit opens the front page, with the last place at the top (showPicker)
+  return null;   // v126: a fresh visit opens the front page, with the last place at the top (showPicker)
 }
 // draft places (PLACE_DRAFTS, set in build.py) stay out of the lists unless "Show draft places" is on
 function isDraft(id) { return typeof PLACE_DRAFTS !== 'undefined' && PLACE_DRAFTS.includes(id); }
@@ -416,13 +416,13 @@ function openPlaces() {
   thumbsLoad(); wirePlaceGrid($('placeGrid'), LOC.id, id => { if (id === LOC.id) { closeSheets(); return; } toast('Going to ' + ((LOCS[id] && LOCS[id].name) || id) + '…'); switchPlace(id); });
   openSheet('sheetPlaces'); const sh = $('sheetPlaces'); sh.scrollTop = 0;
 }
-// ---------- posters (v125): a tall picture of each place, one file each (POSTER_FILES, build.py), for the front page, the loading screen and the headset ----------
+// ---------- posters (v126): a tall picture of each place, one file each (POSTER_FILES, build.py), for the front page, the loading screen and the headset ----------
 function placePoster(id, u) { (window.__posters = window.__posters || {})[id] = u; if (typeof XUI !== 'undefined') XUI.dirty = true; }
 function posterLoad(id) { const m = window.__posterP = window.__posterP || {}; if (!m[id]) m[id] = (typeof POSTER_FILES !== 'undefined' && POSTER_FILES[id] ? loadScript(POSTER_FILES[id]) : Promise.resolve()).catch(() => { m[id] = null; }); return m[id] || Promise.resolve(); }
 function posterOf(id) { return (window.__posters && window.__posters[id]) || ''; }
 // fill an element with a place's picture: the small one straight away if it is here, the poster as soon as it arrives
 function posterInto(el, id) { if (!el) return; const put = u => { if (u && el.dataset.pic === id) el.style.backgroundImage = `url(${u})`; }; el.dataset.pic = id; el.style.backgroundImage = ''; put(posterOf(id) || thumbOf({ id })); thumbsLoad().then(() => { if (!posterOf(id)) put(thumbOf({ id })); }); posterLoad(id).then(() => put(posterOf(id))); }
-// ---------- the front page (v125): every fresh visit starts here, with the last place one tap away ----------
+// ---------- the front page (v126): every fresh visit starts here, with the last place one tap away ----------
 function lastPlace() { try { const s = localStorage.getItem('vr-place'); return s && LOCS[s] ? s : null; } catch (e) { return null; } }
 function showPicker() {
   thumbsLoad(); return new Promise(res => { const P = $('places'), last = lastPlace(), L = placesIn('all', null), l = last ? LOCS[last] : L[Math.floor(Date.now() / 864e5) % L.length], go = id => { P.style.display = 'none'; res(id); };
@@ -445,7 +445,7 @@ let TIME_CHOICE = 'now';
 function sitDown() {
   const st = LOC.seats().find(q => q.id === SEAT_CHOICE) || LOC.seats()[0]; closeSheets();
   if (st.spot) goSpot(st.spot, true); else sitAt(st.pose());
-  ENV.sunset = null; ENV.rate = 0; ENV.sunMode = null;
+  ENV.sunset = null; ENV.rate = UNF.C ? UNF.C.rate : 0; ENV.sunMode = null;   // a place that unfolds goes on from there (18_unfold.js)
   const tp = Object.assign({ morning: LOC.morningHour || 7.5, afternoon: LOC.startHour, golden: SUNSET_H - 0.7, dusk: SUNSET_H + 0.35, night: 22.0 }, LOC.timeMap || {})[TIME_CHOICE]; if (tp !== undefined) ENV.hour = tp;
   uiTime(); uiPanel(); if (TIME_CHOICE === 'nye' && nyeStart({ stay: true })) return; toast('Take your time. Walk to stand up.');
 }

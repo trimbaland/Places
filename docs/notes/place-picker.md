@@ -1,4 +1,4 @@
-## Front page, loading screen and the flat page's look (v125)
+## Front page, loading screen and the flat page's look (v126)
 - One look for every screen (tokens at the top of `00_ui.html`): night ink, warm paper, one accent (`--sun`, apricot) kept for the main action and for time; "chosen" is always a paper fill with ink text. Names are set in Marcellus (`app/marcellus.woff2`, put in by build.py for `__MARCELLUS__`; the headset canvas uses it too), the rest in the system font. No per-place fonts or boards any more.
 - A visit without `#place` in the address always opens the front page (`showPicker`, 13): the last place big ("Carry on here"), or a pick of the day the first time, then all the others. Links and reloads with `#place` go straight in.
 - Posters: `posters/<id>.webp` (1000 x 1250, `python3 tools/posters.py <id>`; `OWN` there holds a view of its own for a place whose small picture doesn't stand up tall). build.py makes one `dist/places/p-<id>.<hash>.js` each (`placePoster`, `POSTER_FILES`), loaded only when shown: `posterLoad`, `posterOf`, `posterInto`. A place without one falls back to its small picture (the build prints a note).
