@@ -1,5 +1,5 @@
 # Pictures of the things for your hands: make-believe hands holding, turning, stroking (as from the headset), and the phone's held views.
-# usage: python3 tools/handshots.py PLACE PREFIX [shot,shot]    -> /tmp/PREFIX<shot>.jpg      env HOUR=h
+# usage: python3 tools/handshots.py PLACE PREFIX [shot,shot]    -> /tmp/PREFIX<shot>.jpg      env HOUR=h, QS='&lean=1' (the headset's own shaders)
 import base64, os, sys, json
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,7 +25,7 @@ P = {'country': ['tea', 'visitors'], 'orient': ['coffee', 'menu'], 'paris': ['ca
 def go(p, wh, L):
     b = p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); pg = b.new_context(viewport={'width': wh[0], 'height': wh[1]}).new_page(); er = []
     pg.on('pageerror', lambda e: er.append(str(e)[:300])); pg.on('console', lambda m: er.append(m.text[:300]) if m.type == 'error' else None); pg.route('**/three.min.js', lambda r: r.fulfill(path=ROOT + '/vendor/three.min.js', content_type='application/javascript'))
-    pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=600000, polling=500); pg.evaluate(open(ROOT + '/tools/fakehands.js').read()); pg.evaluate(SETUP); print(place, 'ready', pg.evaluate("window.__qaError||'ok'"), flush=True)
+    pg.goto('file://' + ROOT + '/dist/bar-da-praia.html?qa' + os.environ.get('QS', '') + '#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=600000, polling=500); pg.evaluate(open(ROOT + '/tools/fakehands.js').read()); pg.evaluate(SETUP); print(place, 'ready', pg.evaluate("window.__qaError||'ok'"), flush=True)
     if os.environ.get('HOUR'): pg.evaluate("h => { ENV.hour = h; step(1/60); }", float(os.environ['HOUR']))
     for n, js in L:
         u = pg.evaluate("([js]) => { off(); for (const T of HD.T) if (T.st !== 'home' && T.kind === 'hold') hdHome(T); (0, eval)('(() => {' + js + '})()'); scene.updateMatrixWorld(true); __qa.render(1); return __qa.render(1); }", [SEAT + js]); open(f'/tmp/{pre}{n}.jpg', 'wb').write(base64.b64decode(u.split(',')[1])); print('shot', n, flush=True)
