@@ -13,7 +13,7 @@ function msSeats() { const M = MATS, C = MS; kitChair(SB, C.chair[0], C.chair[1]
   { const g = cylG(0.0065, 0.0075, 0.12, 8); SB.add(g, M.msDark, mtx(x - 0.13, Y + 0.013, z - 0.11, 0, 0.5, PI / 2)); }
   // the seats under the side windows, buttoned leather
   for (const s of [-1, 1]) { const P = kitP(SB, s * 3.14, 0, C.sw.z, -s * PI / 2); P(boxG(2.6, 0.34, 0.6), M.msMahog, 0, 0.17, 0); P(boxG(2.62, 0.02, 0.62), M.msBrass, 0, 0.345, 0); for (let i = 0; i < 4; i++) P(roundBoxG(0.63, 0.16, 0.6, 0.06, 2), M.msLeather, -0.966 + i * 0.644, 0.425, 0.01); for (let i = 0; i < 4; i++) for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) P(ellG(0.012, 0.006, 0.012, 8, 5), M.msGold, -0.966 + i * 0.644 + (k - 0.5) * 0.26, 0.505, 0.01 + (j - 0.5) * 0.24); for (let i = 0; i < 3; i++) kitBeadRect(SB, s < 0 ? kitWall('x', -2.84, 1) : kitWall('x', 2.84, -1), C.sw.z - 1.2 + i * 0.82, C.sw.z - 0.44 + i * 0.82, 0.06, 0.29, 0.02, M.msGilt, 2.72, 0.004);
-    P(roundBoxG(0.46, 0.4, 0.13, 0.065, 2), s < 0 ? M.msVelvet : M.msRed, s * 1.0, 0.68, -0.1, -0.35, 0, 0.1); colRect(s * 3.16, C.sw.z, 0.33, 1.32, 0, 'bench'); aoBlob(s * 3.14, C.sw.z, 0.45, 1.45, 0.5); }
+    P(roundBoxG(0.46, 0.4, 0.13, 0.065, 2), s < 0 ? M.msVelvet : M.msRed, s * 1.0, 0.68, -0.1, -0.35, 0, 0.1); colRect(s * 3.28, C.sw.z, 0.21, 1.32, 0, 'bench'); aoBlob(s * 3.14, C.sw.z, 0.45, 1.45, 0.5); }
   if (photoPut('binocular', -3.0, 0.505, -2.35, 0.7, 1)) C.bino = 1; }
 // a scallop half: a fan of ribs, cupped upwards; radius r
 function msScallop(r, ribs, deep) { const n = ribs || 11; return msGrid(n * 4, 8, (u, v) => { const a = lerp(-1.25, 1.25, u), q = v, e = r * q * (1 + 0.035 * Math.cos(u * n * TAU)); return [Math.sin(a) * e, r * (deep || 0.32) * (q * q) + 0.05 * r * Math.cos(u * n * TAU) * q, Math.cos(a) * e]; }); }
@@ -90,7 +90,7 @@ function msOrgan() { const M = MATS, z0 = MS.zA, P = kitP(SB, 0, 0, z0, PI); P(b
   // a small frame lying on its face
   P(boxG(0.15, 0.014, 0.2), M.msGold, 1.28, 1.068, 0.44, 0, 0.3); P(boxG(0.12, 0.008, 0.17), M.msDark, 1.28, 1.078, 0.44, 0, 0.3); hitBox('A picture lying on its face', -1.28, 1.1, z0 - 0.44, 0.22, 0.1, 0.26, 'msFrame');
   const c1 = photoCandles('candelabra', -0.93 * -1, 1.06, z0 - 0.5, 0.3, 0.62, SB, M.msFlame, 1, 0.3), c2 = photoCandles('candelabra', -0.93, 1.06, z0 - 0.5, -0.3, 0.62, SB, M.msFlame, 1, 0.3); PL.msCand = [0, 2.2, z0 - 1.5]; hitBox('The organ', 0, 1.1, z0 - 0.8, 1.5, 0.7, 0.5, 'msOrgan'); hitBox('The pipes', 0, 2.6, z0 - 0.35, 3.2, 1.6, 0.5, 'msOrgan');
-  colRect(0, z0 - 0.33, 1.7, 0.36, 0, 'organ'); colRect(0, z0 - 0.98, 0.95, 0.55, 0, 'organ'); aoBlob(0, z0 - 0.5, 1.8, 0.65, 0.5); aoBlob(0, z0 - 1.3, 0.62, 0.22, 0.45); }
+  colRect(0, z0 - 0.33, 1.7, 0.36, 0, 'organ'); colRect(0, z0 - 0.86, 0.95, 0.4, 0, 'organ'); aoBlob(0, z0 - 0.5, 1.8, 0.65, 0.5); aoBlob(0, z0 - 1.3, 0.62, 0.22, 0.45); }
 // press the keys for these notes (midi) on the middle manual
 function msKeys(notes) { const S = new Set(notes), key = [...S].join(); if (MS.kLast === key) return; MS.kLast = key; for (const I of [MS.kW, MS.kB]) { I.userData.L.forEach(([x, y, z, m, n], i) => { const dn = m === 1 && S.has(n) || m === 0 && S.has(n + 12); I.setMatrixAt(i, MS.kM.clone().multiply(mtx(x, y + (I === MS.kB ? 0.014 : 0), z, dn ? 0.09 : 0, 0, 0))); }); I.instanceMatrix.needsUpdate = true; } }
 // ---------- dials, wheel and speaking tube on the forward bulkhead ----------
