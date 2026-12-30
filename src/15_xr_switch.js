@@ -122,7 +122,7 @@ async function swLoadPlace(id, progress) {
   LOC = LOCS[id]; SW.from = id; try { localStorage.setItem('vr-place', id); history.replaceState(null, '', '#' + id); } catch (e) { }
   applyLoc();
   const stages = [...LOC.stages,
-    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); artPlace(); bakeAttach(); buildHalos(); handsBuild(); }],
+    ['Merging geometry', 4, () => { SPOTS = LOC.spots(); SUNSET_H = sunsetHour(ENV.doy); SB.build(scene, 'static'); modelsBuild(); if (LOC.afterMerge) LOC.afterMerge(); unfoldInit(); artPlace(); bakeAttach(); buildHalos(); handsBuild(); }],
     ['Baking shade and light', 5, () => buildSiteMaps()],
     ['Mapping the paths', 6, () => { buildNav(); LOC.planImage(); }],
     // shaders first, in batches (the sky lights the scene meanwhile), then the room capture, which then compiles nothing

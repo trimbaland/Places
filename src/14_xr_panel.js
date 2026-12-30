@@ -108,7 +108,7 @@ function xuiLayout() {
     const sh = SUNSET_H, pre = LOC.xrTimes ? LOC.xrTimes() : [['Morning', LOC.morningHour || 7.5], ['Midday', 12.5], ['Afternoon', Math.min(LOC.startHour || 15.5, sh - 1.6)], ['Golden hour', sh - 0.7], ['Sunset', sh - 0.08], ['Dusk', sh + 0.4], ['Night', Math.max(22, sh + 1.6)]];
     const near = h => Math.abs(((ENV.hour - h) % 24 + 36) % 24 - 12) < 0.12 && !ENV.rate && !ENV.sunset;
     xuiRow(B, P, y0 + 104, cw, 76, pre.map(([l, h]) => ({ id: 'p:' + h.toFixed(3), label: l, sub: fmtTime(h), on: near(h), fs: 22 })), 9);
-    xuiRow(B, P, y0 + 206, cw, 70, [{ id: 'flow:0', label: 'Hold the time', on: !ENV.rate && !ENV.sunset }, { id: 'flow:1', label: 'Let time pass', on: !!ENV.rate && !ENV.sunset }, { id: 'flow:sun', label: LOC.duskLabel || 'Watch the sunset (10 min)', on: !!ENV.sunset }]);
+    xuiRow(B, P, y0 + 206, cw, 70, [{ id: 'flow:0', label: 'Hold the time', on: !ENV.rate && !ENV.sunset }, { id: 'flow:1', label: UNF.C ? 'Let it unfold' : 'Let time pass', on: !!ENV.rate && !ENV.sunset }].concat(UNF.C ? [{ id: 'flow:next', label: 'What happens next' }] : []).concat([{ id: 'flow:sun', label: LOC.duskLabel || 'Watch the sunset (10 min)', on: !!ENV.sunset }]));
     const wx = LOC.xrWeather || (LOC.id === 'orient' ? [['clear', 'Clear'], ['partly', 'Cloudy'], ['snow', 'Snowstorm']] : [['clear', 'Clear'], ['partly', 'Cloudy'], ['shower', 'Passing shower'], ['rain', 'Rain']]);
     xuiRow(B, P + 150, y0 + 300, cw - 150, 70, wx.map(([k, l]) => ({ id: 'w:' + k, label: l, on: ENV.weather === k })));
     // a place's own switches (the country house's Christmas decorations): LOC.xrOptions() -> [{id, label, on}], LOC.xrOption(id)
@@ -182,9 +182,9 @@ function xuiPress(b) {
   if (k === 'hide') xuiShow(false);
   else if (k === 'tab') { XUI.tab = a; XUI.page = 0; XUI.confirm = null; try { localStorage.setItem('xr-tab', a); } catch (e) { } }
   else if (k === 'h') xuiSetHour(ENV.hour + (+a) / 60);
-  else if (k === 'p') { ENV.rate = 0; xuiSetHour(+a); }
-  else if (k === 'flow') { if (a === 'sun') { runSunset(10); if (ENV.weather === 'shower') setWeather('partly'); } else { ENV.sunset = null; ENV.sunMode = null; ENV.rate = a === '1' ? 1 / 240 : 0; } }
-  else if (k === 'w') setWeather(a);
+  else if (k === 'p') { if (!UNF.C || !ENV.rate) ENV.rate = 0; xuiSetHour(+a); }
+  else if (k === 'flow') { if (a === 'next') unfoldGo(); else if (UNF.C && a !== 'sun') unfoldFlow(a === '1'); else if (a === 'sun') { runSunset(10); if (ENV.weather === 'shower') setWeather('partly'); } else { ENV.sunset = null; ENV.sunMode = null; ENV.rate = a === '1' ? 1 / 240 : 0; } }
+  else if (k === 'w') { UNF.wxOff = true; setWeather(a); }
   else if (k === 'opt') { try { if (a === 'td' && LOC._td && !(typeof LOC.xrOptions === 'function' && LOC.xrOptions().some(o => o.id === 'td'))) LOC._td.toggle(); else if (typeof LOC.xrOption === 'function') LOC.xrOption(a); } catch (e) { console.warn(e); } }
   else if (k === 'pl') { if (a === LOC.id) return; if (XUI.confirm === a && XUI.t < XUI.confirmT) { XUI.confirm = null; placeSwap(a); } else { XUI.confirm = a; XUI.confirmT = XUI.t + 3.5; } }
   else if (k === 'pf') { pickFilterSet(a); XUI.pplace = null; XUI.confirm = null; }

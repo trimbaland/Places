@@ -1,7 +1,7 @@
 # A headset session without a headset: after loading, pretend XR is on and run the place frame by frame from the
 # afternoon through sunset into the night (lights coming on, room captures, mirror, weather), and report every shader
 # that had to compile mid-session (each one is a stall in the headset) and the slowest frames' JS time.
-# usage: python3 tools/xrsession.py place1,place2   (HTML=... for another build; FRAMES=240)
+# usage: python3 tools/xrsession.py place1,place2   (HTML=... for another build; FRAMES=240; BEATS=1: go through the place's unfolding story instead, each moment played fast)
 import os, sys, json
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +20,7 @@ JS = r"""
   XR.on = true; renderer.shadowMap.autoUpdate = false; XR.fc = 0;
   const h0 = ENV.hour, span = (SUNSET_H + 2.5) - h0; ENV.rate = 0;
   for (let f = 0; f < o.n; f++) {
+    if (o.beats && UNF.beats.length) { const k = Math.floor(f / o.n * UNF.beats.length), b = UNF.beats[k]; ENV.hour = b.at; if (b.on && !o['s' + k]) { o['s' + k] = 1; events.push(b.id + ' on@' + f); } if (b.on) b.u += b.dur * UNF.beats.length / o.n * 0.8; if (!b.on && b.done) events.push(b.id + ' over@' + f); } else
     ENV.hour = h0 + span * f / o.n;                                   // the afternoon to the night in o.n frames
     if (f === Math.floor(o.n * 0.45)) { setWeather('partly'); events.push('partly@' + f); }
     if (f === Math.floor(o.n * 0.7)) { setWeather('clear'); events.push('clear@' + f); }
@@ -53,7 +54,7 @@ with sync_playwright() as p:
         pg.goto('file://' + os.environ.get('HTML', ROOT + '/dist/bar-da-praia.html') + '?qa' + os.environ.get('QS', '') + '#' + place); pg.wait_for_function('window.__qa && window.__qa.ready || window.__qaError', timeout=900000, polling=1000)
         e = pg.evaluate('window.__qaError || null')
         if e: print(place, 'BOOT ERROR', e[:300], flush=True); pg.close(); continue
-        print(json.dumps(pg.evaluate(JS, {'n': FR, 'diag': []})), flush=True)
+        print(json.dumps(pg.evaluate(JS, {'n': FR, 'diag': [], 'beats': bool(os.environ.get('BEATS'))})), flush=True)
         if errs: print(' errors', errs[:4], flush=True)
         pg.close()
     b.close()
