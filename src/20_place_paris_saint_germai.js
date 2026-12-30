@@ -899,8 +899,10 @@ function carMats() {
 }
 function makeCar(style, pi) {
   carMats(); const C = carParts(style), g = new THREE.Group(), wheels = [];
-  for (const [geo, mk, x, y, z, fl] of C.P) { const me = new THREE.Mesh(geo, mk === 'paint' ? MATS['carPaint' + pi] : MATS[mk]); me.position.set(x || 0, y || 0, z || 0); me.castShadow = fl !== 'noRecv'; me.receiveShadow = fl !== 'noRecv'; g.add(me); }
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const w = new THREE.Group(); w.position.set(sx * C.wx, 0.31, sz * (C.W / 2 - 0.12)); const t = new THREE.Mesh(C.tyre, MATS.carTyre), h = new THREE.Mesh(C.hub, MATS.carChrome); t.castShadow = true; w.add(t); w.add(h); g.add(w); wheels.push(w); }
+  if (!C.M) { const by = {}; for (const [geo, mk, x, y, z, fl] of C.P) (by[mk + '|' + (fl || '')] = by[mk + '|' + (fl || '')] || []).push(geo.clone().translate(x || 0, y || 0, z || 0)); C.M = Object.keys(by).map(k => [mergeGeos(by[k]), k.split('|')[0], k.split('|')[1]]);   // one mesh per material, and the two wheels of an axle as one (v125: a car was 35 draws)
+    const two = q => mergeGeos([-1, 1].map(sz => q.clone().translate(0, 0, sz * (C.W / 2 - 0.12)))); C.tyre2 = two(C.tyre); C.hub2 = two(C.hub); }
+  for (const [geo, mk, fl] of C.M) { const me = new THREE.Mesh(geo, mk === 'paint' ? MATS['carPaint' + pi] : MATS[mk]); me.castShadow = fl !== 'noRecv'; me.receiveShadow = fl !== 'noRecv'; g.add(me); }
+  for (const sx of [-1, 1]) { const w = new THREE.Group(); w.position.set(sx * C.wx, 0.31, 0); const t = new THREE.Mesh(C.tyre2, MATS.carTyre), h = new THREE.Mesh(C.hub2, MATS.carChrome); t.castShadow = true; w.add(t); w.add(h); g.add(w); wheels.push(w); }
   const sh = new THREE.Mesh(C.sh, CARS.shadowMat); sh.rotation.x = -PI / 2; sh.position.y = 0.015; sh.renderOrder = 1; g.add(sh);
   g.userData.noEnv = true; g.userData.wheels = wheels; return g;
 }

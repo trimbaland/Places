@@ -94,55 +94,116 @@ function leanEnvStep(rt) {
 // ---------- near things first, inside each object too ----------
 // A place's static things are merged into a few big meshes (all the library's books are one), and a mesh draws its triangles in the order they were built, so along a bookcase
 // the far books were lit in full and then covered by the near ones (a third of that view). finishOrder (18) sorts whole meshes; this sorts inside them. Once per mesh its triangles
-// are put into clusters of neighbours (Morton order, 2 to 48 at a time: a stand of tree cards is sorted card by card); after a move of 0.8 m the clusters are laid out again near to far in the index buffer (a copy, no geometry
+// are put into clusters of neighbours (2 to 48 at a time: a stand of tree cards is sorted card by card); after a move of 0.8 m (up to 8 m for hills and a sea) the clusters are laid out again near to far in the index buffer (a copy, no geometry
 // work), one mesh a frame. Same triangles, same picture: the depth test then skips what is hidden. window.__noSort = 1 before boot turns it off.
 const LSORT = { id: '', L: [], q: [], n: 0 }, _lsP = new THREE.Vector3(), _lsM = new THREE.Matrix4();
 function leanSortList() {
-  LSORT.id = LOC.id; LSORT.L = []; LSORT.q = []; const use = new Map(), C = []; scene.updateMatrixWorld();
+  LSORT.id = LOC.id; LSORT.L = []; LSORT.q = []; for (let i = ILOD.length - 1; i >= 0; i--) if (ILOD[i].id !== LOC.id) ILOD.splice(i, 1); const use = new Map(), C = []; scene.updateMatrixWorld();
   scene.traverse(o => { if (o.userData.dfirst) o.userData.dfirst.geometry = o.geometry; if (/^depth:/.test(o.name)) return; const g = o.geometry; if (!o.isMesh || !g) return; use.set(g, (use.get(g) || 0) + 1); if (o.userData.bkGeo) use.set(o.userData.bkGeo, 9);
     if (o.isInstancedMesh || o.isSkinnedMesh || g.isInstancedBufferGeometry || o === skyMesh || Array.isArray(o.material) || !o.material || !g.attributes.position) return; const m = o.material, P = g.attributes.position, I = g.index;
-    if (m.transparent || m.depthWrite === false || m.depthTest === false || g.groups.length || g.morphAttributes.position || g.userData.nyZ || (g.drawRange.count !== Infinity && g.drawRange.count !== 0) || g.drawRange.start) return;
-    if (P.usage !== THREE.StaticDrawUsage || (I && I.usage !== THREE.StaticDrawUsage)) return; if ((I ? I.count : P.count) / 3 >= 300) C.push(o); });
-  for (const o of C) if (use.get(o.geometry) === 1) LSORT.L.push({ o, g: o.geometry, C: null, at: null });
+    if ((o.userData.cutPad === undefined && o.userData.cutSea === undefined && (m.transparent || m.depthWrite === false || m.depthTest === false)) || g.groups.length || g.morphAttributes.position || g.userData.nyZ || (g.drawRange.count !== Infinity && g.drawRange.count !== 0) || g.drawRange.start) return;
+    if (P.usage !== THREE.StaticDrawUsage || (I && I.usage !== THREE.StaticDrawUsage)) return; if ((I ? I.count : P.count) / 3 >= (window.__noCut ? 300 : 24)) C.push(o); });
+  for (const o of C) if (use.get(o.geometry) === 1) { const e = { o, g: o.geometry, C: null, at: null }; if (!e.g.boundingSphere) e.g.computeBoundingSphere(); e.far = Math.pow(Math.max(1, Math.min(10, e.g.boundingSphere.radius / 50)), 2); LSORT.L.push(e); const pad = o.userData.cutSea !== undefined ? 2 : o.userData.cutPad; if (pad !== undefined || (o.frustumCulled && !o.material.isShaderMaterial)) leanCull(e, pad); }
 }
 function leanClusters(e) {
-  const g = e.g, P = g.attributes.position, I = g.index, n = Math.floor((I ? I.count : P.count) / 3), src = I ? I.array : null; if (!g.boundingBox) g.computeBoundingBox(); const b = g.boundingBox, S = 1023 / Math.max(b.max.x - b.min.x, b.max.y - b.min.y, b.max.z - b.min.z, 1e-6);
-  const sp = v => { v = (v | v << 16) & 0x30000ff; v = (v | v << 8) & 0x300f00f; v = (v | v << 4) & 0x30c30c3; return (v | v << 2) & 0x9249249; }, K = new Float64Array(n), T = new Float32Array(n * 3);
-  for (let t = 0; t < n; t++) { const a = src ? src[t * 3] : t * 3, c = src ? src[t * 3 + 1] : t * 3 + 1, d = src ? src[t * 3 + 2] : t * 3 + 2; const x = T[t * 3] = (P.getX(a) + P.getX(c) + P.getX(d)) / 3, y = T[t * 3 + 1] = (P.getY(a) + P.getY(c) + P.getY(d)) / 3, z = T[t * 3 + 2] = (P.getZ(a) + P.getZ(c) + P.getZ(d)) / 3;
-    K[t] = (sp((x - b.min.x) * S | 0) + sp((y - b.min.y) * S | 0) * 2 + sp((z - b.min.z) * S | 0) * 4) * 4194304 + t; }
-  if (n >= 4194304) return false; K.sort(); const A = new (P.count > 65535 ? Uint32Array : Uint16Array)(n * 3), ks = Math.max(2, Math.min(48, Math.round(n / 1600) * 2)), m = Math.ceil(n / ks), Q = new Float32Array(m * 3);
-  for (let i = 0; i < n; i++) { const t = K[i] % 4194304, j = Math.floor(i / ks); for (let c = 0; c < 3; c++) { A[i * 3 + c] = src ? src[t * 3 + c] : t * 3 + c; Q[j * 3 + c] += T[t * 3 + c]; } }
+  const g = e.g, P = g.attributes.position, I = g.index, n = Math.floor((I ? I.count : P.count) / 3), src = I ? I.array : null; if (n >= 4194304) return false; const T = new Float32Array(n * 3), K = new Uint32Array(n);
+  for (let t = 0; t < n; t++) { const a = src ? src[t * 3] : t * 3, c = src ? src[t * 3 + 1] : t * 3 + 1, d = src ? src[t * 3 + 2] : t * 3 + 2; K[t] = t; T[t * 3] = (P.getX(a) + P.getX(c) + P.getX(d)) / 3; T[t * 3 + 1] = (P.getY(a) + P.getY(c) + P.getY(d)) / 3; T[t * 3 + 2] = (P.getZ(a) + P.getZ(c) + P.getZ(d)) / 3; }
+  const A = new (P.count > 65535 ? Uint32Array : Uint16Array)(n * 3), ks = Math.max(2, Math.min(48, Math.round(n / 1600) * 2)), m = Math.ceil(n / ks), Q = new Float32Array(m * 3), st = [0, n];
+  // halve the triangles along their longest side until a cluster is left (a k-d tree's leaves: tight boxes, where a Morton curve's jumps made a few that reached across the room)
+  while (st.length) { const hi = st.pop(), lo = st.pop(); if (hi - lo <= ks) continue; let x0 = 1e30, y0 = 1e30, z0 = 1e30, x1 = -1e30, y1 = -1e30, z1 = -1e30;
+    for (let i = lo; i < hi; i++) { const t = K[i] * 3, x = T[t], y = T[t + 1], z = T[t + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    const c = x1 - x0 >= y1 - y0 && x1 - x0 >= z1 - z0 ? 0 : z1 - z0 >= y1 - y0 ? 2 : 1, mid = lo + Math.max(1, Math.round((hi - lo) / ks / 2)) * ks; let l = lo, r = hi - 1;
+    while (l < r) { const pv = T[K[(l + r) >> 1] * 3 + c]; let i = l, j = r; while (i <= j) { while (T[K[i] * 3 + c] < pv) i++; while (T[K[j] * 3 + c] > pv) j--; if (i <= j) { const q = K[i]; K[i] = K[j]; K[j] = q; i++; j--; } } if (mid <= j) r = j; else if (mid >= i) l = i; else break; }
+    st.push(lo, mid, mid, hi); }
+  for (let i = 0; i < n; i++) { const t = K[i], j = Math.floor(i / ks); for (let c = 0; c < 3; c++) { A[i * 3 + c] = src ? src[t * 3 + c] : t * 3 + c; Q[j * 3 + c] += T[t * 3 + c]; } }
   for (let j = 0; j < m; j++) { const k = Math.min(ks, n - j * ks); Q[j * 3] /= k; Q[j * 3 + 1] /= k; Q[j * 3 + 2] /= k; }
-  const ni = new THREE.BufferAttribute(new A.constructor(A), 1); ni.setUsage(THREE.DynamicDrawUsage); g.setIndex(ni); e.src = A; e.C = Q; e.m = m; e.k = ks * 3; e.D = new Float64Array(m); return true;
+  if (e.cut) { leanBoxes(e, A, ks, m, n); if (n >= 2000 && LLOD_IN.test(LOC.id) && !window.__noLod) leanLods(e, A, ks, m, n); }
+  g.userData.ic0 = g.userData.ic0 || n * 3; const ni = new THREE.BufferAttribute(new A.constructor(e.cut ? n * 6 : A), 1); e.n = e.tot = n * 3; if (e.cut) g.setDrawRange(0, e.n); ni.setUsage(THREE.DynamicDrawUsage); g.setIndex(ni); e.src = A; e.C = Q; e.m = m; e.k = ks * 3; e.D = new Float64Array(m); return true;
 }
 function leanSortOne(e, p) {
   e.at = p.clone(); if (!e.C && !leanClusters(e)) return; _lsP.copy(p).applyMatrix4(_lsM.copy(e.o.matrixWorld).invert()); const Q = e.C, D = e.D, m = e.m, x = _lsP.x, y = _lsP.y, z = _lsP.z;
-  for (let j = 0; j < m; j++) { const a = Q[j * 3] - x, b = Q[j * 3 + 1] - y, c = Q[j * 3 + 2] - z; D[j] = Math.min(Math.round((a * a + b * b + c * c) * 64), 4e9) * 1048576 + j; }   // distance and cluster number in one number: a plain numeric sort
-  D.sort(); const out = e.g.index.array, A = e.src; let w = 0; for (let i = 0; i < m; i++) { const s = (D[i] % 1048576) * e.k, k = A.subarray(s, s + e.k); out.set(k, w); w += k.length; } e.g.index.needsUpdate = true; LSORT.n++;
+  if (!e.cut) { for (let j = 0; j < m; j++) { const a = Q[j * 3] - x, b = Q[j * 3 + 1] - y, c = Q[j * 3 + 2] - z; D[j] = Math.min(Math.round((a * a + b * b + c * c) * 64), 4e9) * 1048576 + j; } }   // distance and cluster number in one number: a plain numeric sort
+  else { const S = e.s, B = e.B, H = e.H; H.fill(-1e30); e.pos.fill(0);   // by direction from the eye first, near to far within each: two directions never hide one another
+    for (let j = 0; j < m; j++) { const a = Q[j * 3] - x, b = Q[j * 3 + 1] - y, c = Q[j * 3 + 2] - z, q = S < 2 ? 0 : Math.floor((Math.atan2(a, c) / TAU + 1) * S) % S; D[j] = (q * 1073741824 + Math.min(Math.round(Math.sqrt(a * a + b * b + c * c) * 256), 1073741823)) * 65536 + j;
+      const r = j * 6, sp = Math.hypot(Math.max(0, Math.abs(B[r] - x) - B[r + 3]), Math.max(0, Math.abs(B[r + 1] - z) - B[r + 4])), h = (q * 3 + (sp < 4 / e.sc ? 0 : sp < 40 / e.sc ? 1 : 2)) * LCUT_H; for (let k = 0; k < 16; k++) { const v = B[r] * LCUT_D[k * 2] + B[r + 1] * LCUT_D[k * 2 + 1] + B[r + 3] * Math.abs(LCUT_D[k * 2]) + B[r + 4] * Math.abs(LCUT_D[k * 2 + 1]); if (v > H[h + k]) H[h + k] = v; }
+      H[h + 16] = Math.max(H[h + 16], B[r + 2] + B[r + 5]); H[h + 17] = Math.max(H[h + 17], B[r + 5] - B[r + 2]);
+      let l = 0; if (e.lod) { const dy = Math.max(0, Math.abs(B[r + 2] - y) - B[r + 5]), far = Math.sqrt(sp * sp + dy * dy) * e.sc * LLOD_K; while (l < e.lod.length && e.lod[l].h <= far) l++; e.lv[j] = l; } e.pos[q + 1] += l ? e.lod[l - 1].off[j + 1] - e.lod[l - 1].off[j] : j === m - 1 ? e.n - j * e.k : e.k; }
+    for (let q = 0; q < S; q++) e.pos[q + 1] += e.pos[q]; }
+  D.sort(); const out = e.g.index.array, A = e.src, mod = e.cut ? 65536 : 1048576; let w = 0; for (let i = 0; i < m; i++) { const j = D[i] % mod, l = e.lod ? e.lv[j] : 0, L = l && e.lod[l - 1], k = l ? L.A.subarray(L.off[j], L.off[j + 1]) : A.subarray(j * e.k, j * e.k + e.k); out.set(k, w); w += k.length; }
+  if (e.cut) { out.copyWithin(w, 0, w); e.tot = w; e.g.setDrawRange(0, w); } e.g.index.needsUpdate = true; LSORT.n++;
+}
+// ---------- what is behind you is not sent ----------
+// three leaves out a mesh only when its whole bounding sphere is out of view, and a merged room or a town round the viewer never is: half its triangles went to each eye for nothing.
+// The clusters above are kept in 16 directions round the eye, each with three outlines (near, middle, far: how far it reaches in 16 compass directions, and up and down; one for all would stand as a tall block round the eye); before a mesh is drawn the directions
+// out of view are dropped from its draw range (the index buffer holds the list twice, so a run may pass the seam). Exact for the camera that draws, so eyes, mirrors and captures each get
+// their own; shadows see the whole mesh, for the range is put back after every draw. Meshes that move their own vertices: 0.35 m to spare (1.2 m for what sways), or userData.cutPad = metres;
+// a sea whose shader sets its own level and the earth's curve: userData.cutSea = the level.
+const LCUT_H = 18, LCUT_D = new Float64Array(32), _lcM = new THREE.Matrix4(); for (let k = 0; k < 16; k++) { LCUT_D[k * 2] = Math.cos(k * Math.PI / 8); LCUT_D[k * 2 + 1] = Math.sin(k * Math.PI / 8); }
+function leanCull(e, pad) {
+  if (window.__noCut) return; const o = e.o, g = e.g, G = g.attributes, n = (g.index ? g.index.count : G.position.count) / 3; e.cut = true; e.s = n < 1000 ? 1 : 16; e.pad = pad !== undefined ? pad : G.aWind || G.aSw || G.aPh || G.aPhase ? 1.2 : 0.35; e.H = new Float64Array(e.s * 3 * LCUT_H); { const w = o.matrixWorld.elements; e.sc = Math.hypot(w[0], w[1], w[2]) || 1; } e.pos = new Float64Array(e.s + 1); e.v = G.position.version;
+  const b = o.onBeforeRender, a = o.onAfterRender; let sv = false, s0 = 0, c0 = 0;
+  o.onBeforeRender = function (r, sc, cam, ...z) { b.call(this, r, sc, cam, ...z); const R = g.drawRange; sv = false; if (!e.C || o.geometry !== g || R.count !== e.tot || R.start || G.position.version !== e.v || window.__noCutNow) return; leanRun(e, cam); sv = true; s0 = R.start; c0 = R.count; R.start = LCUT.s; R.count = LCUT.c; };
+  o.onAfterRender = function (...z) { if (sv) { g.drawRange.start = s0; g.drawRange.count = c0; sv = false; } a.apply(this, z); };
+}
+// ---------- lighter copies of small distant things ----------
+// A lime on the bar is 160 triangles whether it is at your elbow or in a shop window thirty metres down the street, where it is five pixels wide. For each big mesh the engine makes up to five
+// lighter lists of the same vertices: those closer together than h are drawn as one (only where normal, picture, colour and baked light agree, and never a corner of a triangle longer
+// than 8 h, so walls and edges stay put), and what collapses is left out. A cluster takes the list whose h is under about 1.4 of the headset's pixels at its distance. window.__noLod = 1 turns it off.
+// It costs a second or so of loading, so only the places over the triangle cap without it have it.
+const LLOD_IN = /^(paris|paraty|library)$/, LLOD_K = 0.0012, LLOD_H = [0.01, 0.02, 0.04, 0.08, 0.2, 0.5, 1.2];
+function leanLods(e, A, ks, m, n) {
+  const g = e.g, G = g.attributes, P = G.position, nv = P.count, N = G.normal, mt = e.o.material, U = mt.map || mt.normalMap || mt.roughnessMap || !mt.isMeshStandardMaterial ? G.uv : null, C = mt.vertexColors ? G.color : null, B2 = G.uv2b, sc = e.sc; if (!N || G.aWind || G.aSw || G.aPh || G.aPhase) return; const R = g.boundingSphere ? g.boundingSphere.radius * sc : 50, S = 1 << Math.ceil(Math.log2(nv * 1.5)), H0 = new Int32Array(S), nx = new Int32Array(nv), rep = new Uint32Array(nv), lock = new Uint8Array(nv); let last = n * 3; e.lod = [];
+  const px = new Float32Array(nv), py = new Float32Array(nv), pz = new Float32Array(nv), L = new Float32Array(n); for (let i = 0; i < nv; i++) { px[i] = P.getX(i); py[i] = P.getY(i); pz[i] = P.getZ(i); }
+  for (let t = 0; t < n; t++) { const a = A[t * 3], b = A[t * 3 + 1], c = A[t * 3 + 2], d = (i, j) => (px[i] - px[j]) ** 2 + (py[i] - py[j]) ** 2 + (pz[i] - pz[j]) ** 2; L[t] = Math.max(d(a, b), d(b, c), d(c, a)); }
+  for (const hw of LLOD_H) { if (hw / LLOD_K > R * 2 + 20 || e.lod.length > 4) break; const h = hw / sc, h8 = 64 * h * h; H0.fill(-1); lock.fill(0); let small = 0;
+    for (let t = 0; t < n; t++) if (L[t] > h8) { lock[A[t * 3]] = lock[A[t * 3 + 1]] = lock[A[t * 3 + 2]] = 1; } else small++; if (small < n * 0.1) continue;
+    for (let i = 0; i < nv; i++) { rep[i] = i; if (lock[i]) continue; const k = (Math.imul(Math.round(px[i] / h), 73856093) ^ Math.imul(Math.round(py[i] / h), 19349663) ^ Math.imul(Math.round(pz[i] / h), 83492791)) & (S - 1); let j = H0[k], f = 0;
+      for (let c = 0; j >= 0 && c < 24; j = nx[j], c++) { if (Math.abs(px[i] - px[j]) > h || Math.abs(py[i] - py[j]) > h || Math.abs(pz[i] - pz[j]) > h || N.getX(i) * N.getX(j) + N.getY(i) * N.getY(j) + N.getZ(i) * N.getZ(j) < 0.35) continue;
+        if (U && (Math.abs(U.getX(i) - U.getX(j)) > 0.3 || Math.abs(U.getY(i) - U.getY(j)) > 0.3)) continue; if (C && Math.abs(C.getX(i) - C.getX(j)) + Math.abs(C.getY(i) - C.getY(j)) + Math.abs(C.getZ(i) - C.getZ(j)) > 0.2) continue; if (B2 && (Math.abs(B2.getX(i) - B2.getX(j)) > 0.004 || Math.abs(B2.getY(i) - B2.getY(j)) > 0.004)) continue; rep[i] = j; f = 1; break; }
+      if (!f) { nx[i] = H0[k]; H0[k] = i; } }
+    const O = new A.constructor(n * 3), off = new Uint32Array(m + 1); let w = 0; for (let j = 0; j < m; j++) { off[j] = w; for (let t = j * ks, z = Math.min(n, t + ks); t < z; t++) { const a = rep[A[t * 3]], b = rep[A[t * 3 + 1]], c = rep[A[t * 3 + 2]]; if (a === b || b === c || c === a) continue; O[w++] = a; O[w++] = b; O[w++] = c; } } off[m] = w;
+    if (w > last * 0.85) continue; last = w; e.lod.push({ h: hw, A: O.slice(0, w), off }); }
+  if (!e.lod.length) e.lod = null; else e.lv = new Uint8Array(m);
+}
+const LCUT = { s: 0, c: 0, vis: new Uint8Array(16), out: new Uint8Array(48) };
+function leanBoxes(e, A, ks, m, n) { const P = e.g.attributes.position, sea = e.o.userData.cutSea, B = e.B = new Float32Array(m * 6);   // each cluster's box: middle x, z, y and half sizes x, z, y
+  for (let j = 0; j < m; j++) { let x0 = 1e30, y0 = 1e30, z0 = 1e30, x1 = -1e30, y1 = -1e30, z1 = -1e30; for (let i = j * ks * 3, t = Math.min(n, (j + 1) * ks) * 3; i < t; i++) { const x = P.getX(A[i]), y = sea === undefined ? P.getY(A[i]) : sea - (P.getX(A[i]) ** 2 + P.getZ(A[i]) ** 2) / 12.72e6, z = P.getZ(A[i]); if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    B.set([(x0 + x1) / 2, (z0 + z1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (z1 - z0) / 2, (y1 - y0) / 2], j * 6); } }
+function leanRun(e, cam) {
+  const w = _lcM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(e.o.matrixWorld).elements, S = e.s, H = e.H, V = LCUT.vis, O = LCUT.out, N = S * 3, pad = e.pad / e.sc; for (let q = 0; q < N; q++) O[q] = H[q * LCUT_H] > -1e29 ? 1 : 0;
+  for (let p = 0; p < 5; p++) { const r = p >> 1, g = p & 1 ? -1 : 1, nx = w[3] + g * w[r], ny = w[7] + g * w[4 + r], nz = w[11] + g * w[8 + r], d = w[15] + g * w[12 + r];   // left, right, bottom, top, near
+    const l = Math.sqrt(nx * nx + nz * nz), t = (Math.atan2(nz, nx) / TAU + 1) * 16 % 16, k = Math.floor(t) % 16, f = (t - Math.floor(t)) * Math.PI / 8, k2 = (k + 1) % 16, u = l * Math.sin(Math.PI / 8 - f) / Math.sin(Math.PI / 8), v = l * Math.sin(f) / Math.sin(Math.PI / 8), lim = -d - pad * Math.sqrt(l * l + ny * ny);
+    for (let q = 0; q < N; q++) if (O[q]) { const h = q * LCUT_H; if (u * H[h + k] + v * H[h + k2] + (ny > 0 ? ny * H[h + 16] : -ny * H[h + 17]) < lim) O[q] = 0; } }
+  for (let q = 0; q < S; q++) V[q] = O[q * 3] | O[q * 3 + 1] | O[q * 3 + 2];
+  if (S < 2) { LCUT.s = 0; LCUT.c = V[0] ? e.tot : 0; return; }
+  let any = 0; for (let q = 0; q < S; q++) any += V[q]; if (!any) { LCUT.s = LCUT.c = 0; return; } if (any === S) { LCUT.s = 0; LCUT.c = e.tot; return; }
+  let best = 0, end = 0, run = 0; for (let q = 0; q < S * 2; q++) { if (V[q % S]) run = 0; else if (++run > best && run <= S) { best = run; end = q; } }   // the longest gap; what is left is one run from the end of it
+  const a = (end + 1) % S, c = S - best, b = a + c; LCUT.s = e.pos[a]; LCUT.c = (b > S ? e.tot + e.pos[b - S] : e.pos[b]) - e.pos[a];
 }
 function leanSortTick(all) {
-  if (!LEAN.on || window.__noSort || window.__skyLastN === undefined || !LOC || SW.busy) return; if (LSORT.id !== LOC.id) { leanSortList(); all = true; }
-  const p = camera.position, qa = all || QA_STATE.freeze || /[?&]qa/.test(location.search); let one = null, best = 0.64;
-  for (const e of LSORT.L) { if (e.g !== e.o.geometry) continue; const d = e.at ? e.at.distanceToSquared(p) : 1e9; if (qa ? d > 0.0025 : d > best) { if (qa) leanSortOne(e, p); else { best = d; one = e; } } }
-  if (one) leanSortOne(one, p);
+  if (!LEAN.on || window.__noSort || window.__skyLastN === undefined || !LOC || SW.busy) return; if (LSORT.id !== LOC.id) { LSORT.t0 = performance.now(); leanSortList(); all = true; }
+  const p = camera.position; if (ILOD.length) instLodTick(p); const qa = all || QA_STATE.freeze || /[?&]qa/.test(location.search); let one = null, best = 0.64;
+  for (const e of LSORT.L) { if (e.g !== e.o.geometry || (e.at && e.n < 900)) continue; const d = e.at ? e.at.distanceToSquared(p) / e.far : 1e9; if (qa ? d > 0.0025 : d > best) { if (qa) leanSortOne(e, p); else { best = d; one = e; } } }
+  if (one) leanSortOne(one, p); if (LSORT.t0) { LSORT.ms = Math.round(performance.now() - LSORT.t0); LSORT.t0 = 0; }
 }
-// ---------- two helpers for a place's afterMerge ----------
-// A ring-shaped ground or sea round the viewer was one mesh that is never culled: a hundred thousand triangles sent to each eye, half of them behind you. Cut into sectors round its
-// own centre, each with its own bounds, only the ones in view are drawn. The mesh stays as the parent (hide it and they all hide). up: metres of height the shader adds or takes away; r0: what lies
-// nearer the centre than this stays one piece (or every sector's box would reach the middle, and none would ever be out of view).
-function sectorCut(m, n, up, r0) {
-  const g = m.geometry, P = g.attributes.position, I = g.index; if (!I || !P || m.userData.cut) return []; m.userData.cut = true; if (!g.boundingBox) g.computeBoundingBox(); const c = g.boundingBox.getCenter(new THREE.Vector3()), L = Array.from({ length: n + 1 }, () => []), out = [];
-  for (let i = 0; i < I.count; i += 3) { const a = I.getX(i), b = I.getX(i + 1), d = I.getX(i + 2), x = (P.getX(a) + P.getX(b) + P.getX(d)) / 3 - c.x, z = (P.getZ(a) + P.getZ(b) + P.getZ(d)) / 3 - c.z; L[r0 && x * x + z * z < r0 * r0 ? n : Math.floor((Math.atan2(x, z) / TAU + 1) * n) % n].push(a, b, d); }
-  L.forEach((ix, k) => { if (!ix.length) return; const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new THREE.BufferAttribute(new (P.count > 65535 ? Uint32Array : Uint16Array)(ix), 1));
-    const bb = new THREE.Box3(), v = new THREE.Vector3(); for (const i of ix) bb.expandByPoint(v.fromBufferAttribute(P, i)); bb.min.y -= up || 0; bb.max.y += up || 0; q.boundingBox = bb; q.boundingSphere = bb.getBoundingSphere(new THREE.Sphere());
-    const s = new THREE.Mesh(q, m.material); s.name = m.name + '#' + k; s.receiveShadow = m.receiveShadow; s.castShadow = m.castShadow; s.renderOrder = m.renderOrder; s.userData = Object.assign({}, m.userData); m.add(s); out.push(s); });
-  g.setDrawRange(0, 0); return out;
+// Small instanced things strewn wide (blossoms, shells): beyond d metres a simpler shape stands in, or nothing at all (low = null, for what would be a pixel or two). Dealt out again after 2 m of walking.
+const ILOD = [];
+function instLod(im, low, d) {
+  if (!LEAN.on || window.__noLod || !im) return; const N = im.count, C = im.instanceColor, e = { id: LOC && LOC.id, im, lo: null, d2: d * d, N, M: im.instanceMatrix.array.slice(), C: C ? C.array.slice() : null, at: null };
+  if (low) { const q = e.lo = new THREE.InstancedMesh(low, im.material, N); if (C) q.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3); q.name = im.name; q.castShadow = false; q.receiveShadow = im.receiveShadow; q.frustumCulled = false; q.renderOrder = im.renderOrder; q.userData = Object.assign({}, im.userData); im.parent.add(q); }
+  im.frustumCulled = false; ILOD.push(e);
 }
+function instLodTick(p) {
+  for (const e of ILOD) { if (e.id !== LOC.id || (e.at && e.at.distanceToSquared(p) < 4)) continue; e.at = p.clone(); let a = 0, b = 0; const put = (m, k, i) => { m.instanceMatrix.array.set(e.M.subarray(i * 16, i * 16 + 16), k * 16); if (e.C) m.instanceColor.array.set(e.C.subarray(i * 3, i * 3 + 3), k * 3); };
+    for (let i = 0; i < e.N; i++) { const x = e.M[i * 16 + 12] - p.x, y = e.M[i * 16 + 13] - p.y, z = e.M[i * 16 + 14] - p.z; if (x * x + y * y + z * z < e.d2) put(e.im, a++, i); else if (e.lo) put(e.lo, b++, i); }
+    for (const [m, n] of [[e.im, a], [e.lo, b]]) if (m) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; } }
+}
+// ---------- a helper for a place's afterMerge ----------
 // Depth first for a few meshes that hide themselves (rows of books seen along the shelf): the same triangles once more without colour, a hair further back, before everything else,
 // so of each pixel only the front surface is lit. One plain draw per mesh; only the headset's build does it. Not for anything that sways or has holes.
 function depthFirst(names) {
   if (!LEAN.on) return; const M = LEAN.dm || (LEAN.dm = new THREE.MeshBasicMaterial({ colorWrite: false, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 })); M.name = 'leanDepth';
-  for (const n of names) { const o = scene.getObjectByName(n); if (!o || o.userData.dfirst) continue; const d = new THREE.Mesh(o.geometry, M); d.name = 'depth:' + n; d.renderOrder = 0.01; d.castShadow = d.receiveShadow = false; d.userData.noEnv = true; d.matrixAutoUpdate = false; o.userData.dfirst = d; o.add(d); }
+  for (const n of names) { const o = scene.getObjectByName(n); if (!o || o.userData.dfirst) continue; const d = new THREE.Mesh(o.geometry, M); d.name = 'depth:' + n; d.renderOrder = 0.01; d.castShadow = d.receiveShadow = false; d.userData.noEnv = true; d.matrixAutoUpdate = false; d.onBeforeRender = (...z) => o.onBeforeRender(...z); d.onAfterRender = (...z) => o.onAfterRender(...z); o.userData.dfirst = d; o.add(d); }
 }
 
 // ---------- the ground map where it says nothing ----------

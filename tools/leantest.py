@@ -2,7 +2,7 @@
 # SwiftShader). Prints each viewpoint's time in budgets (REF_MS = SS Aurora's heaviest view on this machine from budget.py, 1.35 budgets), how far the two pictures differ
 # (mean and 99.9th percentile, 8-bit steps), and writes /tmp/lean_<place>.jpg: ordinary, lean, difference x 8.
 # usage: REF_MS=1728 python3 tools/leantest.py PLACE[:spot,spot2] [PLACE2 ...]     (the places load side by side, three at a time, then are timed one after the other)
-#   env HOUR=h  N=3 (the fastest counts)  A='js' / B='js' run before the first / second round (any other A/B; DIST=folder of another build; LEANA=1 keeps lean on in both, INIT='js' runs before boot)
+#   env HOUR=h  N=3 (the fastest counts)  A='js' / B='js' run before the first / second round (any other A/B; DIST=folder of another build; LEANA=1 keeps lean on in both, LEANA=2 times the lean shaders alone, INIT='js' runs before boot)
 import os, sys, io, base64
 import asyncio, time
 from playwright.async_api import async_playwright
@@ -19,6 +19,7 @@ JS = r"""async ([want, HOUR, N, LEANA, A, B]) => { QUALITY.level = 'standard'; a
   const round = (js, key) => { if (js) (0, eval)(js); [spots[0]].concat(spots).forEach((s, j) => { const i = Math.max(0, j - 1), v = { spot: s.id }; if (HOUR) v.hour = +HOUR; __qa.view(v); cam(); __qa.render(1); cam(); skyBigStep('qa'); renderer.shadowMap.needsUpdate = true; frame(); frame(); renderer.shadowMap.autoUpdate = false;
       const t = []; for (let k = 0; k < N; k++) { const t0 = performance.now(); frame(); t.push(performance.now() - t0); } t.sort((a, b) => a - b); const I = renderer.info; I.autoReset = false; I.reset(); renderFrameQA(); const c = [I.render.triangles, I.render.calls]; I.autoReset = true;
       renderFrameQA(); (out[i] = out[i] || { id: s.id })[key] = { ms: t[0], c, img: renderer.domElement.toDataURL('image/png') }; renderer.shadowMap.autoUpdate = true; }); };
+  if (LEANA === 2) { round(B, 'b'); for (const v of out) v.a = v.b; return { out, n: LEAN.n, sites: LEAN.sites }; }
   if (!LEANA) flip(false); round(A, 'a'); if (!LEANA) flip(true); round(B, 'b'); return { out, n: LEAN.n, sites: LEAN.sites }; }"""
 async def load(p, place, sem):
     b = await p.chromium.launch(args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])

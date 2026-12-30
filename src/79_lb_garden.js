@@ -69,7 +69,7 @@ function lbTerrain() {
   for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aMix', new THREE.Float32BufferAttribute(mix, 2)); g.setIndex(idx); g.computeVertexNormals();
   g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
-  const m = new THREE.Mesh(g, MATS.lbTerrain); m.name = 'lbTerrain'; m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false; scene.add(m); LBG.terrain = m; STATS.draws++; STATS.tris += idx.length / 3;
+  const m = new THREE.Mesh(g, MATS.lbTerrain); m.name = 'lbTerrain'; m.receiveShadow = true; m.castShadow = false; m.frustumCulled = false; scene.add(m); m.userData.cutPad = 2; LBG.terrain = m; STATS.draws++; STATS.tris += idx.length / 3;
 }
 // ---------- the terrace: York-stone flags, the retaining wall, the balustrade with piers and urns, the steps down to the lawn ----------
 function lbBaluster() { return latheG([[0, 0], [0.085, 0], [0.085, 0.04], [0.06, 0.06], [0.05, 0.1], [0.075, 0.2], [0.085, 0.28], [0.07, 0.36], [0.04, 0.44], [0.032, 0.48], [0.05, 0.51], [0.05, 0.54], [0.075, 0.56], [0.075, 0.6], [0, 0.6]], 12); }
@@ -209,7 +209,7 @@ void main(){
   gl_FragColor.rgb = ditherOut(gl_FragColor.rgb);
 }`;
 function lbLake() {
-  lbReflInit(); const NA = 200, rs = [0]; let r = 6, s = 1.5; while (r < 9000) { rs.push(r); s *= 1.05; r += s; } rs.push(9000); const cx = 0, cz = -700;
+  lbReflInit(); const NA = 64, rs = [0]; let r = 6, s = 4; while (r < 9000) { rs.push(r); s *= 1.25; r += s; } rs.push(9000); const cx = 0, cz = -700;
   const pos = [], idx = []; for (let j = 0; j < rs.length; j++) for (let i = 0; i <= NA; i++) { const a = i / NA * TAU; pos.push(cx + Math.sin(a) * rs[j], 0, cz - Math.cos(a) * rs[j]); }
   for (let j = 0; j < rs.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
@@ -217,7 +217,7 @@ function lbLake() {
   const mat = new THREE.ShaderMaterial({ uniforms: LBG.lakeU, vertexShader: 'uniform float uSeaY; varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position, 1.0); wp.y = uSeaY; vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }',
     fragmentShader: GLSL_NOISE + GLSL_DITHER + LB_LAKE_FRAG, extensions: { derivatives: true } });
   const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = 0.55; m.name = 'lbLake';   // after the room and the garden, so only the water that shows is worked out (v125)
-  scene.add(m); LBG.lake = m; STATS.draws++;
+  scene.add(m); m.userData.cutSea = LB.WL; LBG.lake = m; STATS.draws++;
   // the hazy range beyond the far shore: Ollie's far-shore tile on a distant band, coloured by the haze
   if (LB.img.farShore) { const R = 9500, a0 = -1.25, a1 = 1.25, n = 60, h0 = LB.WL + 120, h1 = LB.WL + 1250, bp = [], bu = [], bi = [];
     for (let i = 0; i <= n; i++) { const a = lerp(a0, a1, i / n), x = Math.sin(a) * R, z = -30 - Math.cos(a) * R; bp.push(x, h0, z, x, h1, z); bu.push(i / n * 3, 0, i / n * 3, 1); if (i < n) { const q = i * 2; bi.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
