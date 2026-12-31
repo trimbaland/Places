@@ -6,7 +6,7 @@ import os; ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspat
 JS = r"""async ([solo, hour]) => {
   const sr = 22050, dur = 20, oc = new OfflineAudioContext(2, sr * dur, sr);
   if (hour !== null) __qa.view({ spot: SPOTS[0].id, hour });
-  SND.ctx = oc; SND.spare = null; SND.ready = false; SND.live = null; SND.voices.length = 0; SND.waves.length = 0; sndInit(); SND.on = true; SND.ready = true; SND.master.gain.value = sndLevel();
+  SND.ctx = oc; SND.spare = null; SND.ready = false; SND.live = null; SND.waves.length = 0; sndInit(); SND.on = true; SND.ready = true; SND.master.gain.value = sndLevel();
   if (solo === 'crowd') { SND.murmurPan.disconnect(); const g = oc.createGain(); g.gain.value = sndLevel(); SND.murmurPan.connect(g); SND.master.disconnect(); g.connect(oc.destination); }
   if (solo === 'rest') SND.murmurPan.disconnect();
   const errs = [];
