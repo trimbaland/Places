@@ -19,7 +19,7 @@ const SCORE_AS = {
   paraty: () => ENV.sw.radio === false ? null : { l: 'list' },
   farme: () => FA.music === 'on' ? { l: 'list' } : null, casuarina: () => VC.music === false ? null : { l: 'list' }, madrid: () => MD.music === false ? null : { l: 'list' }, versailles: () => VG.music === 'off' ? null : { l: 'list' },
   beverly: () => { const h = ENV.hour; return BH.music === 'off' ? null : BH.music === 'radio' ? { l: 'radio', out: BHS.radio, k: 2 } : BH.music === 'band' && h > 16.9 && h < 24 && !BH.setDone ? { l: 'band', out: BHS.band, k: 2 } : { l: 'list' }; },
-  crimson: () => { const m = crPlaying(); return m ? { l: m === 'trio' ? 'list' : 'solo', at: [CR.piano[0], 1.3, CR.piano[1], 7, 12000], k: 1.8 } : CR.music === 'off' || crOnStage() || (CR.W && CR.W.late) ? null : { l: 'quiet', k: 0.4 }; },
+  crimson: () => crScore(),
   keystone: () => { const m = kgPlaying(); return m ? { l: m === 'slow' ? 'slow' : 'list', out: KGS.box && KGS.box.in, k: 2 } : null; },
   trombeta: () => TBS.off || !(TB.audio && TB.audio.M) ? null : { l: TBS.mode === 'full' ? 'list' : 'slow', out: TB.audio.M.lim, k: 1.6 },
   dressing: () => VY.W && VY.W.show ? { l: 'list', out: VYS.pit && VYS.pit.in, k: 1.4 } : { l: 'quiet', k: 0.6 },
