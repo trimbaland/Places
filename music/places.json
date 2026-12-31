@@ -1,0 +1,384 @@
+{
+"paraty": {
+"list": [
+"bossa-antigua",
+"samba-isobel"
+],
+"late": [
+"bossa-antigua",
+"moonlight"
+],
+"k": 0.7
+},
+"farme": {
+"list": [
+"casa-bossa-nova",
+"bossabossa",
+"modern-jazz-samba"
+],
+"k": 0.4
+},
+"paris": {
+"list": [
+"gymnopedie-no-1",
+"backbay-lounge",
+"duet-musette"
+],
+"late": [
+"gymnopedie-no-3",
+"night-on-the-docks-piano"
+],
+"k": 0.73
+},
+"orient": {
+"list": [
+"crinoline-dreams",
+"rains-will-fall",
+"long-stroll"
+],
+"k": 0.87
+},
+"aurora": {
+"list": [
+"in-your-arms",
+"long-stroll",
+"court-of-the-queen"
+],
+"k": 0.67
+},
+"bangkok": {
+"list": [
+"ultralounge",
+"miami-viceroy",
+"disco-lounge"
+],
+"k": 0.55
+},
+"capri": {
+"list": [
+"evening",
+"morning",
+"almost-bliss"
+],
+"late": [
+"evening",
+"moonlight"
+],
+"k": 0.82
+},
+"country": {
+"list": [
+"prelude-in-c-bwv-846",
+"facile",
+"avec-soin"
+],
+"xmas": [
+"deck-the-halls-a",
+"silent-night",
+"it-came-upon-a-midnight-clea"
+],
+"piano": [
+"avec-soin",
+"facile"
+],
+"gramo": [
+"crinoline-dreams",
+"rains-will-fall"
+],
+"k": 0.55
+},
+"portocervo": {
+"list": [
+"summer-day",
+"smooth-lovin",
+"apero-hour"
+],
+"late": [
+"smooth-lovin",
+"cobalt"
+],
+"k": 0.38
+},
+"lisbon": {
+"list": [
+"sardana",
+"teller-of-the-tales",
+"windswept"
+],
+"k": 0.51
+},
+"santorini": {
+"list": [
+"meanwhile",
+"cirrus",
+"windswept"
+],
+"late": [
+"reverie",
+"moonlight"
+],
+"k": 0.68
+},
+"exeter": {
+"list": [
+"childhood",
+"growing-up",
+"fresh-air"
+],
+"late": [
+"sleep"
+],
+"k": 0.45
+},
+"lyngen": {
+"list": [
+"borealis",
+"permafrost"
+],
+"late": [
+"aurora",
+"borealis"
+],
+"k": 0.62
+},
+"library": {
+"list": [
+"prelude-in-c-bwv-846",
+"almost-new",
+"water-lily"
+],
+"late": [
+"calmant",
+"gymnopedie-no-3"
+],
+"k": 0.38
+},
+"riad": {
+"list": [
+"mystery-bazaar",
+"hidden-wonders"
+],
+"late": [
+"mystery-bazaar",
+"eastern-thought"
+],
+"k": 0.34
+},
+"cappadocia": {
+"list": [
+"hymn-to-the-dawn",
+"eastern-thought"
+],
+"k": 0.95
+},
+"eiffel": {
+"list": [
+"gymnopedie-no-1",
+"water-lily",
+"calmant"
+],
+"late": [
+"gymnopedie-no-3",
+"moonlight"
+],
+"k": 0.42
+},
+"venice": {
+"list": [
+"canon-in-d-major",
+"canon-in-d-for-two-harps",
+"string-impromptu-number-1"
+],
+"k": 0.6
+},
+"versailles": {
+"list": [
+"brandenburg-concerto-no-4-in",
+"canon-in-d-major",
+"sinfonia-number-5"
+],
+"k": 0.5
+},
+"zermatt": {
+"list": [
+"jul",
+"it-came-upon-a-midnight-clea",
+"snowfall"
+],
+"late": [
+"silent-night",
+"first-snow"
+],
+"k": 0.63
+},
+"maldives": {
+"list": [
+"cicadas",
+"reverie"
+],
+"late": [
+"cobalt",
+"sleep"
+],
+"k": 0.75
+},
+"newyork": {
+"list": [
+"backbay-lounge",
+"vibing-over-venus"
+],
+"late": [
+"night-on-the-docks-sax",
+"night-on-the-docks-piano"
+],
+"k": 0.48
+},
+"madrid": {
+"list": [
+"sardana",
+"as-i-figure"
+],
+"late": [
+"teller-of-the-tales",
+"midnight-tale"
+],
+"k": 0.58
+},
+"conservatory": {
+"list": [
+"penumbra",
+"rains-will-fall",
+"calmant"
+],
+"k": 0.75
+},
+"beverly": {
+"list": [
+"cool-vibes",
+"george-street-shuffle",
+"lobby-time"
+],
+"radio": [
+"cool-vibes",
+"lobby-time"
+],
+"band": [
+"cool-vibes",
+"george-street-shuffle"
+],
+"k": 0.83
+},
+"kyoto": {
+"list": [
+"ripples",
+"ishikari-lore",
+"senbazuru"
+],
+"k": 0.42
+},
+"margutta": {
+"list": [
+"evening",
+"night-in-venice",
+"windswept"
+],
+"k": 0.53
+},
+"casuarina": {
+"list": [
+"airport-lounge",
+"vibing-over-venus"
+],
+"late": [
+"night-on-the-docks-sax",
+"i-knew-a-guy"
+],
+"k": 0.45
+},
+"crimson": {
+"list": [
+"hard-boiled",
+"just-as-soon",
+"i-knew-a-guy"
+],
+"solo": [
+"night-on-the-docks-piano",
+"i-knew-a-guy"
+],
+"quiet": [
+"just-as-soon",
+"night-on-the-docks-piano"
+]
+},
+"prague": {
+"list": [
+"virtutes-vocis",
+"angels-we-have-heard-on-high",
+"oh-holy-night"
+],
+"mass": [
+"virtutes-vocis"
+],
+"k": 0.5
+},
+"dressing": {
+"list": [
+"court-of-the-queen",
+"in-your-arms"
+],
+"quiet": [
+"night-on-the-docks-piano",
+"just-as-soon"
+],
+"k": 0.65
+},
+"tuscany": {
+"list": [
+"morning",
+"midnight-tale",
+"almost-bliss"
+],
+"late": [
+"midnight-tale",
+"cicadas"
+],
+"k": 0.47
+},
+"keystone": {
+"list": [
+"raving-energy",
+"rising-tide-faster"
+],
+"slow": [
+"chill"
+],
+"gap": [
+1,
+2
+]
+},
+"trombeta": {
+"list": [
+"edm-detection-mode"
+],
+"slow": [
+"ethernight-club"
+],
+"from": 15,
+"gap": [
+0,
+0
+],
+"k": 0.52
+},
+"mystery": {
+"list": [
+"undertow",
+"ephemera"
+],
+"play": [
+"toccata-and-fugue-in-d-minor"
+],
+"k": 0.83
+}
+}

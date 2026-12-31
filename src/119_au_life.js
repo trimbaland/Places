@@ -124,7 +124,7 @@ function auStrike(t,bell,remote=false){
     o.connect(g);g.connect(p);o.start(t);o.stop(t+d+.01);
   }
 }
-function auSaloonMusic(t) {
+function auSaloonMusic(t) { if (scoreHas()) return;
   // Eight bars for the salon trio. The room softens the high end as you step outside.
   const a=AU.audio,c=a.c,bar=a.musicBar||0;
   const chords=[[53,57,60,64],[50,53,57,60],[55,58,62,65],[48,52,55,58],

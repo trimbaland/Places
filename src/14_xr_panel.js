@@ -154,7 +154,8 @@ function xuiLayout() {
     say('Listening to an audiobook', P + 4, y0 + 218, 34, { name: 1, col: XC_PAPER });
     say('Your book plays in ElevenReader, in another tab of the browser, and carries on while you are in here. To pause or skip, open the Quest’s own menu and use its media controls.', P + 4, y0 + 268, 27, { wrap: cw - 8, lh: 38 });
     say('Not playing yet? Leave VR, start your book, then come back in.', P + 4, y0 + 410, 27, { wrap: cw - 8, lh: 38 });
-    B.push({ id: 'surr', label: 'Surround sound', sub: srMode() === 'off' ? 'off' : 'on, all round you', on: srMode() !== 'off', x: P, y: XY1 - 100, w: 400, h: 100 });
+    if (scoreHas()) { const mv = scoreVol(); B.push({ id: 'score', label: 'Music: ' + SCORE_LV.find(l => l[0] === mv)[1].toLowerCase(), sub: scoreNow().split(', ')[0] || 'tap to change', on: mv !== 'off', x: P + 235, y: XY1 - 100, w: 310, h: 100 }); B.push({ id: 'scnext', label: 'Next piece', x: P + 560, y: XY1 - 100, w: 185, h: 100 }); }
+    B.push({ id: 'surr', label: 'Surround', sub: srMode() === 'off' ? 'off' : 'on, all round you', on: srMode() !== 'off', x: P, y: XY1 - 100, w: 220, h: 100 });
     B.push({ id: 'exit', label: 'Leave VR', x: W - P - 300, y: XY1 - 100, w: 300, h: 100 });
   } else if (tab === 'settings') xuiSettingsLayout(B, say, P, cw);
 }
@@ -249,7 +250,7 @@ function xuiPress(b) {
   else if (k === 'bake') bakeSwitch(!!window.__bkOff);
   else if (k === 'marks') xrMarkMode(a);
   else if (k === 'skin') xhStyle(xhStyle() === 'hand' ? 'dots' : 'hand');
-  else if (k === 'duck') sndDuck(a); else if (k === 'surr') srSet(srMode() === 'off' ? 'auto' : 'off');
+  else if (k === 'duck') sndDuck(a); else if (k === 'score') scoreVol(SCORE_LV[(SCORE_LV.findIndex(l => l[0] === scoreVol()) + 1) % SCORE_LV.length][0]); else if (k === 'scnext') scoreSkip(); else if (k === 'surr') srSet(srMode() === 'off' ? 'auto' : 'off');
   else if (k === 'exit') { try { XR.session.end(); } catch (e) { } }
 }
 // ---------- input: rays (pinch) and fingertips (poke) ----------

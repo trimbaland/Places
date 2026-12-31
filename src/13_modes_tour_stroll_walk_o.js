@@ -340,7 +340,7 @@ function initUI() {
   $('soundBtn').onclick = soundToggle; uiSound();
   $('duckChips').innerHTML = DUCK_LV.map(([k, n]) => `<button data-duck="${k}">${n}</button>`).join('');
   document.querySelectorAll('[data-duck]').forEach(b => b.onclick = () => { sndDuck(b.dataset.duck); if (!SND.on) toast('Sound is off: turn it on to hear the place'); }); uiDuck();
-  document.querySelectorAll('[data-surround]').forEach(b => b.onclick = () => srSet(b.dataset.surround)); srUI();
+  document.querySelectorAll('[data-surround]').forEach(b => b.onclick = () => srSet(b.dataset.surround)); srUI(); scoreInit();
   document.querySelectorAll('[data-book]').forEach(a => { a.href = BOOK_URL; });
   $('tSlider').oninput = e => { ENV.hour = +e.target.value; ENV.rate = 0; ENV.sunset = null; ENV.sunMode = null; uiTime(); };
   document.querySelectorAll('[data-w]').forEach(b => b.onclick = () => { UNF.wxOff = true; setWeather(b.dataset.w); });
