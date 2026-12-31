@@ -1,5 +1,5 @@
 // ===================== 11 SOUND (all procedural) =====================
-const SND = { ctx: null, on: false, ready: false, waves: [], voices: [], next: {}, music: null };
+const SND = { ctx: null, on: false, ready: false, waves: [], next: {}, music: null };
 function sndPanner(x, y, z, ref) { const p = SND.ctx.createPanner(); p.panningModel = srModel(); p.channelCount = 1; p.distanceModel = 'inverse'; p.refDistance = ref || 3; p.maxDistance = 300; p.rolloffFactor = 1.1; sndSetPos(p, x, y, z); srTrack(p); return p; }   // srModel: surround (18_echo)
 function sndSetPos(p, x, y, z) { if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z); }
 function sndInit() {
@@ -9,7 +9,7 @@ function sndInit() {
   const c = SND.ctx = SND.ctx || SND.spare || new AC(), sr = c.sampleRate; SND.spare = null;
   if (!SND.live) { SND.live = new Set(); for (const k of ['createBufferSource', 'createOscillator']) { const f = c[k].bind(c); c[k] = () => { const n = f(); SND.live.add(n); n.addEventListener('ended', () => SND.live.delete(n)); return n; }; } }
   SND.master = c.createGain(); SND.master.gain.value = 0;
-  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; SND.master.connect(comp); comp.connect(c.destination); SND.comp = comp; SND.sr = null; echoInit(c);
+  const comp = c.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; SND.master.connect(comp); comp.connect(c.destination); SND.comp = comp; SND.sr = null; echoInit(c); crowdInit(c);
   SND.ambLP = c.createBiquadFilter(); SND.ambLP.type = 'lowpass'; SND.ambLP.frequency.value = 16000; SND.ambLP.connect(SND.master);
   SND.amb = c.createGain(); SND.amb.connect(SND.ambLP);
   const len = sr * 4, nb = c.createBuffer(2, len, sr), pb = c.createBuffer(2, len, sr), nd = nb.getChannelData(0), pd = pb.getChannelData(0);
@@ -31,13 +31,7 @@ function sndInit() {
   SND.murmurBus = c.createGain(); SND.murmurBus.gain.value = 0; const mlp = c.createBiquadFilter(); mlp.type = 'lowpass'; mlp.frequency.value = 1700; SND.murmurBus.connect(mlp);
   SND.murmurPan = sndPanner(...(LOC.murmurPos ? LOC.murmurPos() : [0, 1.2, 0]), 4);   // a place without murmurPos (the Lisbon flat) has no crowd: see sndUpdate
   const mk = c.createGain(); mk.gain.value = LOC.murmurK || 1; mlp.connect(mk); mk.connect(SND.murmurPan); SND.murmurPan.connect(SND.master);   // murmurK: the crowd's own level in this place (tools/snd/murmur.py)
-  const seats = [[-2.6, -1.8], [2.6, -1.8], [-1.8, -0.15], [0.4, 1.85]];
-  for (let v = 0; v < 4; v++) {
-    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.value = v % 2 ? 190 : 120;
-    const f1 = c.createBiquadFilter(); f1.type = 'bandpass'; f1.Q.value = 5; const f2 = c.createBiquadFilter(); f2.type = 'bandpass'; f2.Q.value = 7;
-    const g = c.createGain(); g.gain.value = 0; o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(SND.murmurBus); o.start();
-    SND.voices.push({ o, f1, f2, g, base: v % 2 ? rnd(180, 230) : rnd(105, 140), next: c.currentTime + rnd(0.2, 3) });
-  }
+  const mt = c.createGain(); mt.gain.value = MURMUR_V; mt.connect(SND.murmurBus); if (LOC.murmurPos) crowdLoop('babble', mt);   // real voices (ElevenLabs), words shuffled
   SND.music = musicInit();
   SND.ready = true; if (!SND.tick) SND.tick = setInterval(sndTick, 100);
   return true;
@@ -90,14 +84,14 @@ function sndUpdate(dt) {
   if (LOC.soundUpdate) LOC.soundUpdate(t, p, under);
   echoUpdate(t);
 }
-function sndStopAll() { if (!SND.ctx) return; for (const n of SND.live) { try { n.stop(); } catch (e) { } try { n.disconnect(); } catch (e) { } } SND.live.clear(); for (const k of ['master', 'comp']) try { SND[k] && SND[k].disconnect(); } catch (e) { } }
+function sndStopAll() { if (!SND.ctx) return; scoreReset(); for (const n of SND.live) { try { n.stop(); } catch (e) { } try { n.disconnect(); } catch (e) { } } SND.live.clear(); for (const k of ['master', 'comp']) try { SND[k] && SND[k].disconnect(); } catch (e) { } }
 function sndTick() {
+  scoreTick();   // recorded music (18_score): first, because it also has to fall silent when the sound goes off
   if (!SND.on || !SND.ready) return; const c = SND.ctx, t = c.currentTime, p = camera.position;
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 0.7 * SND.dayF * (1 - ENV.rain) * (1 + 2.2 * sstep(14, 3, ENV.el) * sstep(-5, 0, ENV.el))) { const a = rnd(TAU), r = rnd(8, 35); birdCall(t + 0.05, p.x + Math.cos(a) * r, rnd(4, 11), Math.max(p.z + Math.sin(a) * r, -10)); }
   if (LOC.ambience === 'beach' && Math.random() < 0.1 * 1.4 * SND.night) { const a = rnd(TAU), r = rnd(6, 30); frogCroak(t + 0.05, p.x + Math.cos(a) * r, 0.3, Math.max(p.z + Math.sin(a) * r, 4)); }
   if (!LOC.quiet && LOC.clinkSpots && Math.random() < 0.1 * 0.12) clink(t + 0.05);
   if (LOC.soundTick) LOC.soundTick(t, p);
-  for (const v of SND.voices) if (v.next < t + 0.6) speakPhrase(v);
   if (SND.music && SND.music.playing) (LOC.music === 'musette' ? musetteSchedule : musicSchedule)();
 }
 function env(g, t, a, peak, dur) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); }
@@ -118,19 +112,7 @@ function clink(t) {
   if (Math.random() < 0.6) { const k = rnd(0.9, 1.15); for (const [f, v] of [[2750, 0.05], [4130, 0.03], [6320, 0.02]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * k; o.connect(g); g.connect(pn); env(g, t, 0.002, v, rnd(0.3, 0.6)); o.start(t); o.stop(t + 0.7); } }
   else for (let i = 0; i < 4; i++) { const sN = c.createBufferSource(); sN.buffer = SND.noise; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = rnd(3000, 5000); bp.Q.value = 3; const g = c.createGain(); sN.connect(bp); bp.connect(g); g.connect(pn); const t0 = t + i * rnd(0.04, 0.09); env(g, t0, 0.002, 0.06, 0.04); sN.start(t0, Math.random() * 3, 0.06); }
 }
-const VOWELS = [[800, 1300], [500, 1900], [320, 2300], [520, 900], [340, 800], [650, 1150], [430, 1650]];
-function speakPhrase(v) {
-  const t0 = Math.max(v.next, SND.ctx.currentTime + 0.02); let t = t0;
-  const laugh = Math.random() < 0.06, n = laugh ? 4 + Math.floor(Math.random() * 3) : 5 + Math.floor(Math.random() * 11), q = Math.random() < 0.25;
-  for (let i = 0; i < n; i++) {
-    const d = laugh ? rnd(0.1, 0.14) : rnd(0.11, 0.24), pr = i / n, vw = laugh ? VOWELS[0] : pick(VOWELS);
-    const pitch = v.base * (laugh ? 1.5 : 1) * (1 + 0.14 * (1 - pr) + (q && i > n - 3 ? 0.25 : 0) - (!q && i === n - 1 ? 0.12 : 0) + rnd(-0.05, 0.05));
-    v.o.frequency.setTargetAtTime(pitch, t, 0.03); v.f1.frequency.setTargetAtTime(vw[0], t, 0.025); v.f2.frequency.setTargetAtTime(vw[1], t, 0.025);
-    const a = laugh ? 0.11 : rnd(0.06, 0.12); v.g.gain.setTargetAtTime(a, t, 0.02); v.g.gain.setTargetAtTime(a * 0.25, t + d * 0.7, 0.02);
-    t += d;
-  }
-  v.g.gain.setTargetAtTime(0, t, 0.05); v.next = t + rnd(0.5, 3.0);
-}
+const MURMUR_V = 0.14;   // the chatter at the level the old synthetic crowd had
 function soundThunder(delay, k) {
   if (!SND.on) return; const c = SND.ctx, t = c.currentTime + delay, s = c.createBufferSource(); s.buffer = SND.pink; const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = rnd(140, 260); const g = c.createGain(); s.connect(lp); lp.connect(g); const a = rnd(TAU), pn = sndPanner(camera.position.x + Math.cos(a) * 60, camera.position.y + 45, camera.position.z + Math.sin(a) * 60, 80); pn.connect(SND.amb); g.connect(pn); k *= 1.3;   // from one side of the sky; the panner gives each ear about 0.7
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9 * k, t + 0.3); for (let i = 1; i < 8; i++) g.gain.linearRampToValueAtTime(0.9 * k * (1 - i / 8) * rnd(0.5, 1), t + 0.3 + i * 0.7); g.gain.linearRampToValueAtTime(0.0001, t + 6.5); s.start(t, Math.random() * 2); s.stop(t + 6.6);
@@ -161,7 +143,7 @@ function musicInit() {
   return M;
 }
 function musicStart() {
-  if (LOC && LOC.music === 'none') return; const M = SND.music; if (!M) return; if (!M.playing) { M.playing = true; M.t = SND.ctx.currentTime + 0.1; M.step = 0; M.bar = 0; } M.out.gain.setTargetAtTime(0.55, SND.ctx.currentTime, 0.3); }
+  if (LOC && LOC.music === 'none' || scoreHas()) return; const M = SND.music; if (!M) return; if (!M.playing) { M.playing = true; M.t = SND.ctx.currentTime + 0.1; M.step = 0; M.bar = 0; } M.out.gain.setTargetAtTime(0.55, SND.ctx.currentTime, 0.3); }
 function musicStop() { const M = SND.music; if (!M) return; M.playing = false; M.out.gain.setTargetAtTime(0, SND.ctx.currentTime, 0.2); }
 function musicSchedule() {
   const M = SND.music, c = SND.ctx, sd = 60 / 128 / 4;

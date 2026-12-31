@@ -9,7 +9,7 @@ JS = r"""async ([hour]) => {
   const sr = 22050, dur = 40, oc = new OfflineAudioContext(2, sr * dur, sr); let now = 0; const P = [], errs = [];
   const mk = oc.createPanner.bind(oc);
   oc.createPanner = () => { const p = mk(); const st = (new Error().stack || '').split('\n').slice(2, 6).map(s => (s.match(/at (?:Object\.|Array\.|LOC\.)?([\w.$<>]+)/) || [])[1]).filter(n => n && !/sndPanner|sndAt/.test(n)); P.push({ p, t: now, by: st[0] || '?' }); return p; };
-  SND.ctx = oc; SND.spare = null; SND.ready = false; SND.live = null; SND.voices.length = 0; SND.waves.length = 0; sndInit(); SND.on = true; SND.ready = true; SND.master.gain.value = 0.9;
+  SND.ctx = oc; SND.spare = null; SND.ready = false; SND.live = null; SND.waves.length = 0; sndInit(); SND.on = true; SND.ready = true; SND.master.gain.value = 0.9;
   for (let s = 0.1; s < dur - 0.05; s += 0.1) oc.suspend(Math.round(s * 1000) / 1000).then(() => { now = s; try { sndUpdate(0.1); sndTick(); } catch (e) { errs.push(String(e).slice(0, 200)); } oc.resume(); });
   await oc.startRendering();
   const c = camera.position, f = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion), yaw = Math.atan2(f.x, -f.z);

@@ -93,18 +93,23 @@ function tbFogOn(m) { if (!m || m.userData.tbFog) return m; m.userData.tbFog = t
 const TB_SECT = [[0, 'groove', 0], [16, 'groove', 1], [24, 'break', 0], [32, 'build', 0], [40, 'drop', 0], [56, 'groove', 0]];   // [first bar, section, more parts]
 const TBS = { b: 0, J: { b: 0, p: 0 }, N: null, mode: 'full', off: false, kick: 0, sec: 'groove', aim: [0, 0, 0, 0], E: 0, foam: 0, bub: 0, ball: 0, las: 0, beam: 0, pal: 0, big: 0 };
 const TB_LEN = 256;
-function tbSongAt(b) { const J = TBS.N && b >= TBS.N.b ? TBS.N : TBS.J; return ((J.p + (b - J.b)) % TB_LEN + TB_LEN) % TB_LEN; }
-function tbSecAt(p) { const bar = p / 4; let s = TB_SECT[0]; for (const q of TB_SECT) if (bar >= q[0]) s = q; const i = TB_SECT.indexOf(s), end = i + 1 < TB_SECT.length ? TB_SECT[i + 1][0] : 64; return { name: s[1], more: s[2], k: (bar - s[0]) / (end - s[0]), bar }; }
+// the recording the hall plays instead (18_score: "EDM Detection Mode", 128 bpm exactly): its own 128 bars, measured, so the lights still break, build and drop with the music
+const TB_REC = 'edm-detection-mode', TB_RSECT = [[0, 'break', 0], [8, 'groove', 0], [24, 'groove', 1], [56, 'break', 0], [64, 'build', 0], [72, 'drop', 0], [96, 'groove', 1], [112, 'groove', 0], [124, 'break', 0]];
+const tbBpm = () => scoreHas() ? TRACKS[TB_REC].bpm : TB_BPM;
+// line the show's clock up with the recording: M.t0 is where beat 0 of the show falls in audio time
+function tbRecSync(M) { const T = SCORE.cur, R = TRACKS[TB_REC], c = TB.audio.c; if (!T || T.id !== TB_REC || !T.t0) return; if (T.tbK === undefined) { T.tbK = Math.ceil((TBS.b - (c.currentTime - T.t0 - R.beat) / M.sp) / 4) * 4; TBS.J = { b: T.tbK, p: 0 }; TBS.N = null; } M.t0 = T.t0 + R.beat - T.tbK * M.sp; }
+function tbSongAt(b) { const L = scoreHas() ? 512 : TB_LEN, J = TBS.N && b >= TBS.N.b ? TBS.N : TBS.J; return ((J.p + (b - J.b)) % L + L) % L; }
+function tbSecAt(p) { const bar = p / 4, L = scoreHas() ? TB_RSECT : TB_SECT; let s = L[0]; for (const q of L) if (bar >= q[0]) s = q; const i = L.indexOf(s), end = i + 1 < L.length ? L[i + 1][0] : scoreHas() ? 128 : 64; return { name: s[1], more: s[2], k: (bar - s[0]) / (end - s[0]), bar }; }
 function tbBeatNow() { return TB.qaBeat !== undefined ? TB.qaBeat : TBS.b; }
 // the big red button: the last four bars of the build, from the next bar line, then the drop
-function tbDrop() { const b = Math.ceil((TBS.b + 0.6) / 4) * 4, s = tbSecAt(tbSongAt(TBS.b)); if (TBS.mode !== 'full') tbMode('full'); if (s.name === 'drop' && s.k < 0.7) { TBS.big = 1; toast('It is already going off'); return false; } if (TBS.N) TBS.J = TBS.N; TBS.N = { b, p: 144 }; TBS.big = 1; return true; }
+function tbDrop() { const b = Math.ceil((TBS.b + 0.6) / 4) * 4, s = tbSecAt(tbSongAt(TBS.b)); if (TBS.mode !== 'full') tbMode('full'); if (s.name === 'drop' && s.k < 0.7) { TBS.big = 1; toast('It is already going off'); return false; } if (TBS.N) TBS.J = TBS.N; TBS.N = { b, p: scoreHas() ? 272 : 144 }; if (scoreHas()) { const M = TB.audio && TB.audio.M, T = SCORE.cur; if (M && T && T.id === TB_REC && scoreSeek(272 * M.sp + TRACKS[TB_REC].beat, M.t0 + b * M.sp)) T.tbK = b - 272; } TBS.big = 1; return true; }
 function tbMode(m) { TBS.mode = m; if (typeof tbMusicMode === 'function') tbMusicMode(); }
 // palettes: [bars A, bars B, ring and water, beams]; linear colours
 const TB_PAL = [[[0.42, 0.12, 1.0], [1.0, 0.09, 0.42], [0.1, 0.62, 1.0], [0.75, 0.35, 1.0]], [[0.02, 0.22, 1.0], [1.0, 0.04, 0.5], [0.0, 0.75, 0.95], [0.25, 0.55, 1.0]], [[1.0, 0.05, 0.12], [1.0, 0.34, 0.03], [1.0, 0.1, 0.45], [1.0, 0.5, 0.2]], [[0.9, 0.05, 0.75], [0.12, 0.2, 1.0], [0.0, 0.8, 0.55], [1.0, 0.3, 0.75]]];
 const tbMix3 = (o, a, b, k, s) => o.set((a[0] + (b[0] - a[0]) * k) * s, (a[1] + (b[1] - a[1]) * k) * s, (a[2] + (b[2] - a[2]) * k) * s);
 function tbShowStep(dt) { const S = TBS, snap = TB.qaBeat !== undefined || (typeof QA_STATE !== 'undefined' && QA_STATE.freeze), A = TB.audio, on = A && A.M && A.M.run;
   if (S.N && S.b >= S.N.b) { S.J = S.N; S.N = null; }
-  if (TB.qaBeat === undefined) { if (on) { const n = (A.c.currentTime - A.M.t0) / A.M.sp; if (n > S.b - 2) S.b = Math.max(n, 0); } else S.b += dt * TB_BPM / 60; } else S.b = TB.qaBeat;
+  if (TB.qaBeat === undefined) { if (on) { const n = (A.c.currentTime - A.M.t0) / A.M.sp; if (n > S.b - 2) S.b = Math.max(n, 0); } else S.b += dt * tbBpm() / 60; } else S.b = TB.qaBeat;
   const b = S.b, p = tbSongAt(b), sec = tbSecAt(p), fr = b - Math.floor(b), bt = Math.floor(p), slow = S.mode !== 'full', neon = ENV.sw.barlamps ? 1 : 0, late = ENV.tdn || 0;
   S.sec = slow ? 'slow' : sec.name; S.p = p; const kickOn = !slow && (sec.name === 'groove' || sec.name === 'drop' || (sec.name === 'build' && sec.k < 0.94)); S.kick = kickOn ? Math.exp(-fr * 3.4) : 0;
   const nm = S.sec, tgt = (k, v, r) => { S[k] = snap ? v : S[k] + (v - S[k]) * Math.min(1, dt * r); };

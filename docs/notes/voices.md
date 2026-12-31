@@ -6,3 +6,11 @@ Ollie: "more fun sexy proactive"; "I really like the short spoken lines"; "just 
 - **The switch "The men":** Come over (they start it) / Just look (they wait until you tap or ask) / Leave me alone (no approach, no voice). `menMode()`; saved on the device. Phone: the Time sheet. Headset: one button that goes round the three. Anything new that approaches or speaks must respect it.
 - Hands and eyes: `handLift()` (a hand raised past shoulder height, once per lift), `handsOut()`, `gazeAt(x, y, z)` (cosine; 0.991 is about 8 degrees).
 - **Mouths don't move** while they speak: the films have no speech. Hide it with distance, a drink, effort or a turned head, or film a talking clip.
+
+## The people you hear but never meet (30 Dec 2026)
+Ollie: "I think you need to use ... 11 Labs for voices". Every voice that was made of oscillators and vowel filters is now an ElevenLabs recording: the shared café chatter (Paraty, Paris, Orient Express, Bangkok, Capri, Farme, Porto Cervo, the dressing room), Rio's vendors, goals and laughs, Venice's gondolier, Versailles's boats, the gym's low talk and whoops, the Mosaic Pool's cheer, and the New Year crowds. **Nobody has listened yet.** Don't write a new oscillator voice.
+- `tools/snd/crowd.py` cuts the takes in `/mnt/project-files/voices/raw/crowd/` into `src/36_crowd_voice_data.js` (`CROWD_VOX`, 300 KB, in the page). `babble` (24 s, three men and two women) and `men` (12 s) are loops of single words, shuffled, so there is no sentence to follow; the rest are single calls.
+- `crowdSay(id or [ids], node, { at, v, rate, from, len, lp })` plays one into any node; `crowdLoop(id, node)` loops one. `LOC.murmurPos` / `LOC.murmurK` work as before.
+- Levels were matched to the old synthetic voices within a few dB (offline renders), except the "psiu", which is louder on purpose.
+- **Still synthetic, because they are sung or are only noise:** the tenor in Venice (350), the carol singers (340), Prague's choir (244), and the far crowd hiss in Venice, New York, Paris, the Eiffel suite. A sung recording means ElevenLabs music, not speech.
+- Speech costs one credit a character, stage directions included.

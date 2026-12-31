@@ -167,7 +167,7 @@ const DR_TUNES = (() => { const C3 = 48, G2 = 43, F2 = 41, A2 = 45, E2 = 40, D3 
     green: { u: 0.42, mel: gv, bass: [[0, 1], ...bars([A2, C3, G2, E2, A2, F2, E2, E2, A2, C3, G2, E2, A2, E2, A2, A2, C3, C3, G2, E2, A2, F2, E2, E2, C3, C3, G2, E2, A2, E2, A2], 3)] } }; })();
 function drMusicStart() { if (!SND.ctx || !DRS.gramoIn) return; const t0 = SND.ctx.currentTime + 0.4; DRS.mus = { list: DR.xmas ? ['silent', 'deck'] : ['green'], k: 0, i: 0, b: 0, t: t0, tb: t0 }; }
 function drMusicStop() { DRS.mus = null; }
-function drMusicTick(t) { const M = DRS.mus; if (!M) return; const T = DR_TUNES[M.list[M.k % M.list.length]];
+function drMusicTick(t) { if (scoreHas()) return; const M = DRS.mus; if (!M) return; const T = DR_TUNES[M.list[M.k % M.list.length]];
   while (M.t < t + 0.35) { if (M.i >= T.mel.length) { M.k++; M.i = 0; M.b = 0; M.t += 2.5; M.tb = M.t; return; } const [n, d] = T.mel[M.i++]; drNote(M.t, n, d * T.u, 0.05); M.t += d * T.u; }
   while (M.b < T.bass.length && M.tb < t + 0.35) { const [n, d] = T.bass[M.b++]; if (n) drNote(M.tb, n, d * T.u, 0.03, true); M.tb += d * T.u; } }
 function drNote(t, n, dur, v, bass) { const c = SND.ctx, f = 440 * Math.pow(2, (n - 69) / 12), dd = Math.min(2.4, dur + 0.7);

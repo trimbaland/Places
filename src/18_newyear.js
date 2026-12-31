@@ -254,16 +254,16 @@ function* nyeSynth(c) {
     norm(x, 0.9); B['boom' + v] = b; }
   { const [b, x] = mk(2.4); for (let k = 0; k < 150; k++) { const s = Math.floor((0.05 + 2.1 * Math.pow(Math.random(), 1.3)) * sr), a = 0.2 + Math.random() * 0.8, d = 260 + Math.random() * 500; let p = 0; for (let i = 0; i < 900 && s + i < x.length; i++) { const w = W(); x[s + i] += (w - p) * a * Math.exp(-i / sr * d * 3); p = w * 0.6; } if (k % 40 === 0) yield; } norm(x, 0.8); B.crackle = b; }
   { const [b, x] = mk(1.6); let l = 0, h = 0; for (let i = 0; i < x.length; i++) { const t = i / sr, w = W(); l += (w - l) * 0.03; h += (w - h) * (0.12 + 0.1 * t); x[i] = l * 5 * Math.exp(-t * 13) + Math.sin(TAU * 62 * t) * Math.exp(-t * 16) * 0.9 + (w - h) * 0.05 * Math.min(1, t * 4) * Math.exp(-t * 1.6); } norm(x, 0.8); B.lift = b; yield; }
-  // voices: a buzzing throat through two formants, each person starting and gliding their own way
-  const crowd = function* (dur, nv, f, clap) { const [b, x] = mk(dur); for (let k = 0; k < nv; k++) { const s0 = Math.floor(f.on(k) * sr), L = Math.floor(f.len(k) * sr), p0 = f.p0(k), gl = f.gl(k), vow = f.vow(k), amp = 0.4 + Math.random() * 0.6; let ph = Math.random(), z = [0, 0, 0, 0]; const co = [[vow[0], 90], [vow[1], 140]].map(([fr, bw]) => { const r = Math.exp(-PI * bw / sr); return [2 * r * Math.cos(TAU * fr / sr), -r * r, (1 - r) * 1.6]; });
-      for (let i = 0; i < L && s0 + i < x.length; i++) { const u = i / L, fq = p0 * (1 + gl * Math.sin(u * PI * 0.8)) * (1 + 0.012 * Math.sin(i / sr * 34 + k)); ph += fq / sr; ph -= Math.floor(ph); const s = (ph * 2 - 1) * 0.8 + W() * 0.4, a = co[0], c2 = co[1], y1 = a[0] * z[0] + a[1] * z[1] + a[2] * s; z[1] = z[0]; z[0] = y1; const y2 = c2[0] * z[2] + c2[1] * z[3] + c2[2] * s; z[3] = z[2]; z[2] = y2; x[s0 + i] += (y1 + y2 * 0.6) * amp * Math.min(1, i / 1600) * Math.min(1, (L - i) / 3000); } if (k % 3 === 0) yield; }
+  // voices: four people's cheers (18_voices.js, CROWD), each copy at its own pitch and moment, until they are a crowd
+  while (CROWD.c === c && !CROWD.done) yield;
+  const crowd = function* (dur, nv, f, clap) { const [b, x] = mk(dur); for (let k = 0; k < nv; k++) { const vb = CROWD.b[f.ids[k % f.ids.length]]; if (!vb) continue; const V = vb.getChannelData(0), r = f.rate(k) * vb.sampleRate / sr, s0 = Math.floor(f.on(k) * sr), L = Math.min(Math.floor((V.length - 1) / r), x.length - s0), amp = 0.4 + Math.random() * 0.6; for (let i = 0; i < L; i++) { const p = i * r, j = p | 0; x[s0 + i] += (V[j] + (V[j + 1] - V[j]) * (p - j)) * amp * Math.min(1, (L - i) / 1500); } if (k % 3 === 0) yield; }
     for (let k = 0; k < clap; k++) { const s = Math.floor((0.3 + Math.random() * (dur - 0.6)) * sr), a = 0.02 + Math.random() * 0.05; let p = 0; for (let i = 0; i < 260 && s + i < x.length; i++) { const w = W(); p += (w - p) * 0.45; x[s + i] += p * a * Math.exp(-i / 60); } if (k % 200 === 0) yield; } 
     let l = 0; for (let i = 0; i < x.length; i++) { l += (x[i] - l) * 0.3; x[i] = l * Math.min(1, i / 4000) * Math.min(1, (x.length - i) / 14000); } norm(x, 0.8); return b; };
-  const V = [[730, 1190], [640, 1250], [420, 1050], [560, 1700], [360, 880]], R = (a, b2) => a + Math.random() * (b2 - a);
-  B.cheer0 = yield* crowd(6, 36, { on: () => Math.pow(Math.random(), 1.6) * 3.2, len: () => R(0.8, 2.6), p0: () => R(170, 480), gl: () => R(0.15, 0.7), vow: k => V[k % 5] }, 900);
-  B.cheer1 = yield* crowd(5, 24, { on: () => Math.random() * 2.6, len: () => R(0.7, 2.1), p0: () => R(150, 430), gl: () => R(-0.25, 0.5), vow: k => V[(k * 2) % 5] }, 500);
-  B.hey = yield* crowd(0.9, 26, { on: () => Math.random() * 0.12, len: () => R(0.28, 0.5), p0: () => R(130, 360), gl: () => R(0.02, 0.18), vow: k => V[(k * 3) % 5] }, 0);
-  B.ooh = yield* crowd(3, 20, { on: () => Math.random() * 0.5, len: () => R(1.2, 2.2), p0: () => R(150, 380), gl: () => R(0.2, 0.5), vow: k => V[4 - (k % 2) * 2] }, 0);
+  const R = (a, b2) => a + Math.random() * (b2 - a), WOO = ['wooV', 'wooP', 'wooK', 'gol', 'wooV', 'heyK'];
+  B.cheer0 = yield* crowd(6, 40, { ids: WOO, on: () => Math.pow(Math.random(), 1.6) * 4.2, rate: () => R(0.72, 1.25) }, 900);
+  B.cheer1 = yield* crowd(5, 26, { ids: WOO, on: () => Math.random() * 3.4, rate: () => R(0.72, 1.2) }, 500);
+  B.hey = yield* crowd(0.9, 26, { ids: ['heyV', 'heyP', 'heyK', 'heyV'], on: () => Math.random() * 0.12, rate: () => R(0.85, 1.2) }, 0);
+  B.ooh = yield* crowd(3, 22, { ids: ['oohV', 'oohP'], on: () => Math.random() * 0.6, rate: () => R(0.62, 1.1) }, 0);
   return B; }
 function nyeSoundReady() {
   const c = SND.ctx, C = NYE.C; if (!c || !SND.on || c.state !== 'running' && !QA || !C.out) return false;
