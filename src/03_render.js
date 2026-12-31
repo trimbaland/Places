@@ -32,7 +32,7 @@ const QUALITY = { level: IS_MOBILE ? 'standard' : 'high' };
 const RES = { scale: 1, cap: 1, lastChange: 0, frames: 0, acc: 0, slow: 0, fast: 0 };
 // shared uniforms (same objects referenced by every patched material)
 const SHU = {
-  tSkyC: { value: null }, uSkyC: { value: 0 }, tSkyB: { value: null }, uSkyB: { value: 0 },
+  tSkyC: { value: null }, uSkyC: { value: 0 }, tSkyB: { value: null }, tSkyB2: { value: null }, uSkyB: { value: 0 }, uSkyBX: { value: 0 }, uSkyBD: { value: new THREE.Vector4() },
   uTime: { value: 0 }, uSoft: { value: 1 }, uLite: { value: 0 }, uSite: { value: null }, uSiteRect: { value: new THREE.Vector4(0, 0, 1, 1) }, uLightMap: { value: null },
   uLightOn: { value: new THREE.Vector4() }, uCoverAmb: { value: 0.42 }, uCoverSpec: { value: 0.35 }, uWet: { value: 0 },
   uPoolCol: { value: new THREE.Color(1.0, 0.55, 0.24) }, uPT0: { value: new THREE.Color(1, 1, 1) }, uPT1: { value: new THREE.Color(1, 1, 1) }, uPT2: { value: new THREE.Color(1, 1, 1) }, uPT3: { value: new THREE.Color(1, 1, 1) }, uHazeCol: { value: new THREE.Color(0.5, 0.6, 0.7) }, uHazeSun: { value: new THREE.Color(0.8, 0.6, 0.4) },
@@ -199,7 +199,7 @@ vec4 skyClouds(vec3 v, bool hq, vec3 skyC){
 vec3 skyCirrus(vec3 v, vec3 c, bool hq){
   float amt = uCirrus * clamp(0.38 + uCloud * 0.5, 0.0, 0.8) * (1.0 - uCloudDark) * (1.0 - smoothstep(0.55, 0.9, uCloud));
   float vy = max(v.y, 0.0);
-  vec2 pc = v.xz / (vy + 0.05) * 0.16 + uCloudOff * vec2(1.4, 0.4);
+  vec2 pc = v.xz / (vy + 0.05) * 0.16 + uCloudOff * 0.4;   // v136: at the pace of the cloud below (it ran 3.5 times as fast), so one wind moves the headset's whole cached sky
   vec2 uvW = pc * 0.06 + 0.23;
 #ifdef SKY_D
   vec2 wx = dFdx(uvW), wy = dFdy(uvW);
@@ -339,6 +339,8 @@ vec4 skyBg(vec3 v){
   vec4 cl=skyClouds(v,true,skyC); return vec4(mix(c,cl.rgb,cl.a),cl.a);
 }
 `;
+// v136: where in a cached sky (SKYB) the cloud now seen along v was: d is the drift on skyClouds' plane, v.xz / (v.y + 0.12). None at the horizon and below
+const GLSL_SKYWARP = 'vec3 skyWarp(vec3 v, vec2 d){ if(v.y<=0.0) return v; vec2 q=v.xz/(v.y+0.12)+d*smoothstep(0.0,0.1,v.y); float n=dot(q,q), y=(sqrt(1.0+0.9856*n)-0.12*n)/(1.0+n); return vec3(q.x*(y+0.12),y,q.y*(y+0.12)); }\n';
 // v82: water reflects the sky from a small cube (SKYC: 256 a face, half-float, one face redrawn per frame) instead of
 // working out the whole sky (sun, moon, stars, cirrus, clouds) again in every water pixel: the cost map put each sea at
 // about the sky's own cost. uSkyC 0 (no WebGL2 / half-float targets) keeps the old per-pixel sky.
@@ -677,7 +679,7 @@ function initRenderer() {
   skyMat = new THREE.ShaderMaterial({
     uniforms: SHU, side: THREE.BackSide, depthWrite: false, extensions: { derivatives: true },
     vertexShader: 'varying vec3 vDir; void main(){ vDir=(modelMatrix*vec4(position,1.0)).xyz-cameraPosition; vec4 p=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.0); gl_Position=p.xyww; }',
-    fragmentShader: 'uniform float uTime; uniform samplerCube tSkyB; uniform float uSkyB;\n' + GLSL_NOISE + GLSL_SKY + GLSL_DITHER + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); vec3 dvx=dFdx(v), dvy=dFdy(v); float pfw=max(length(abs(dvx)+abs(dvy)),1e-5); vec3 c; if(uSkyB>0.5){ vec4 b=textureCube(tSkyB,v); c=b.rgb+skySun(skyNight(vec3(0.0),v,dvx,dvy,pfw),v,pfw,2)*(1.0-b.a)+uFlash*vec3(0.5,0.55,0.7)*0.4; } else c=skyFull(v,true); gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb = ditherOut(gl_FragColor.rgb); }'
+    fragmentShader: 'uniform float uTime; uniform samplerCube tSkyB, tSkyB2; uniform float uSkyB, uSkyBX; uniform vec4 uSkyBD;\n' + GLSL_NOISE + GLSL_SKY + GLSL_DITHER + GLSL_SKYWARP + 'varying vec3 vDir; void main(){ vec3 v=normalize(vDir); vec3 dvx=dFdx(v), dvy=dFdy(v); float pfw=max(length(abs(dvx)+abs(dvy)),1e-5); vec3 c; if(uSkyB>0.5){ vec4 b=mix(textureCube(tSkyB,skyWarp(v,uSkyBD.xy)),textureCube(tSkyB2,skyWarp(v,uSkyBD.zw)),uSkyBX); c=b.rgb+skySun(skyNight(vec3(0.0),v,dvx,dvy,pfw),v,pfw,2)*(1.0-b.a)+uFlash*(vec3(0.5,0.55,0.7)*0.4+vec3(0.9,0.92,1.0)*1.5*b.a); } else c=skyFull(v,true); gl_FragColor=vec4(c,1.0);\n#include <tonemapping_fragment>\n#include <encodings_fragment>\n gl_FragColor.rgb = ditherOut(gl_FragColor.rgb); }'
   });
   skyMesh = new THREE.Mesh(new THREE.SphereGeometry(4500, 40, 20), skyMat); skyMesh.frustumCulled = false; skyMesh.renderOrder = -10; scene.add(skyMesh);
   const envMatSky = new THREE.ShaderMaterial({
@@ -803,9 +805,10 @@ function resTick(dt) {
   RES.frames++; RES.acc += dt;
   if (RES.acc < 1.0) return;
   const fps = RES.frames / RES.acc; RES.frames = 0; RES.acc = 0;
+  // v136: a step up that had to be taken back within 10 s isn't tried again for a minute, then two, four...: a phone that holds 60 at 88 % and falls to 30 at 100 % went up and down for ever, a hitch every few seconds
   const now = performance.now(); if (now - RES.lastChange < 2000) return;
-  if (fps < 38 && RES.scale > 0.55) { RES.scale = Math.max(0.55, RES.scale * 0.88); RES.lastChange = now; renderer.setPixelRatio(RES.cap * RES.scale); onResize(); }
-  else if (fps > 56) { RES.fast++; if (RES.fast > 2 && RES.scale < 1) { RES.scale = Math.min(1, RES.scale * 1.08); RES.lastChange = now; RES.fast = 0; renderer.setPixelRatio(RES.cap * RES.scale); onResize(); } }
+  if (fps < 38 && RES.scale > 0.55) { if (RES.upT && now - RES.upT < 10000) { RES.wait = Math.min(960000, (RES.wait || 30000) * 2); RES.noUp = now + RES.wait; } RES.scale = Math.max(0.55, RES.scale * 0.88); RES.lastChange = now; renderer.setPixelRatio(RES.cap * RES.scale); onResize(); }
+  else if (fps > 56) { RES.fast++; if (RES.fast > 2 && RES.scale < 1 && now > (RES.noUp || 0)) { RES.upT = now; RES.scale = Math.min(1, RES.scale * 1.08); RES.lastChange = now; RES.fast = 0; renderer.setPixelRatio(RES.cap * RES.scale); onResize(); } }
   else RES.fast = 0;
   const el = document.getElementById('resInfo'); if (el) el.textContent = Math.round(fps) + ' fps · ' + Math.round(RES.scale * 100) + '% resolution';
   const hud = document.getElementById('fpsHud'); if (hud && hud.style.display === 'block') hud.textContent = Math.round(fps) + ' fps · ' + Math.round(RES.scale * 100) + '% res · ' + (QUALITY.level === 'high' ? 'High' : 'Standard');
@@ -905,38 +908,57 @@ function uniCachePatch() {
   const P = renderer && renderer.info && renderer.info.programs; if (!P || P.length === UNIC.n || window.__noUniCache) return; UNIC.n = P.length;
   for (const p of P) uniCacheProg(p);
 }
-// v83: the headset's sky cache (see skyBg): 768 a face, half-float, a quarter of a face every other frame in the headset (a full refresh
-// in 48 frames; v127), all six on entering and at load (which compiles its shader). Only used in XR (SHU.uSkyB), so the phone's
-// sky is unchanged. The cost map measured the sky at 6-13 ms of the Quest's frame where much of it shows.
-const SKYB = { rt: null, cams: [], f: 0, ok: false, n: 0 };
+// v83: the headset's sky cache (see skyBg): 768 a face, half-float, a quarter of a face every other frame (v127), so the whole sky is renewed in 48 frames. Only used in XR
+// (SHU.uSkyB): the phone works its sky out per pixel. The cost map measured the sky at 6-13 ms of the Quest's frame where much of it shows.
+// v136 (Ollie: the clouds stagger and stutter). A patch of sky stood still for 48 frames and then jumped, each patch at its own moment. Now there are three cubes: two finished ones are shown, one
+// fading into the other over the same 48 frames in which the third is drawn, and each is read along the wind (skyWarp in the sky's shader), so its clouds stand where they are at this very frame.
+// A cube is drawn as of one moment (O: the wind's offset, taken two rounds ahead, the middle of the time it will be on show). A sudden change of light (a time preset, not the sun's own drift)
+// draws six whole faces, one a frame, and shows them at once.
+const SKYB = { R: [], O: [], a: 0, b: 0, w: 1, c: 0, hurry: 0, ok: false, n: 0 };
+function skyBigCube(i) {
+  if (!SKYB.R[i]) { SKYB.R[i] = new THREE.WebGLCubeRenderTarget(768, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); SKYB.O[i] = new THREE.Vector2(); }
+  return SKYB.R[i];
+}
 function skyBigInit() {
-  if (SKYB.rt || !GL2) return; try {
-    SKYB.rt = new THREE.WebGLCubeRenderTarget(768, { type: THREE.HalfFloatType, format: THREE.RGBAFormat, generateMipmaps: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+  if (SKYB.cams || !GL2) return; try {
+    const rt = skyBigCube(0);   // the other two only once a headset session needs them
     SKYB.mat = new THREE.ShaderMaterial({ uniforms: SHU, side: THREE.BackSide, depthWrite: false, depthTest: false, extensions: { derivatives: true },
       vertexShader: 'varying vec3 vDir; void main(){ vDir=normalize(position); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
       fragmentShader: 'uniform float uTime;\n' + GLSL_NOISE + GLSL_SKY + 'varying vec3 vDir; void main(){ gl_FragColor=skyBg(normalize(vDir)); }' });
     SKYB.scene = new THREE.Scene(); SKYB.scene.add(new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), SKYB.mat));
-    const cc = new THREE.CubeCamera(0.1, 500, SKYB.rt); SKYB.cams = cc.children.slice(); SKYB.cc = cc; SKYB.scene.add(cc);
-  } catch (e) { console.warn('sky cache', e); SKYB.rt = null; } }
+    const cc = new THREE.CubeCamera(0.1, 500, rt); SKYB.cams = cc.children.slice(); SKYB.cc = cc; SKYB.scene.add(cc); cc.updateMatrixWorld(true);
+  } catch (e) { console.warn('sky cache', e); SKYB.cams = null; } }
+// draws face f (q: only that quarter of it) of cube i, as of the wind offset SKYB.O[i] and without lightning (the sky's shader adds that live)
+function skyBigDraw(i, f, q) {
+  const R = skyBigCube(i), off = SHU.uCloudOff.value, ox = off.x, oy = off.y, fl = SHU.uFlash.value, prevT = renderer.getRenderTarget(), xe = renderer.xr.enabled, tm = renderer.toneMapping;
+  renderer.xr.enabled = false; renderer.toneMapping = THREE.NoToneMapping; off.copy(SKYB.O[i]); SHU.uFlash.value = 0;
+  if (q === undefined) R.scissorTest = false; else { R.scissorTest = true; R.scissor.set((q & 1) * 384, (q >> 1) * 384, 384, 384); }
+  try { renderer.setRenderTarget(R, f); renderer.render(SKYB.scene, SKYB.cams[f]); SKYB.ok = true; } catch (e) { console.warn('sky cache step', e); SKYB.ok = false; }
+  finally { off.set(ox, oy); SHU.uFlash.value = fl; renderer.setRenderTarget(prevT); renderer.xr.enabled = xe; renderer.toneMapping = tm; }
+}
 function skyBigStep(all) {
   if (LOC && LOC.noSky && all !== true) return;   // a room with no windows: no sky to keep up to date
-  if (!SKYB.rt) skyBigInit(); if (!SKYB.rt || window.__noSkyB) { SHU.uSkyB.value = 0; return; }
-  const use = XR.on || all === 'qa';
-  if (!use && all !== true) { SHU.uSkyB.value = 0; SKYB.n = 0; return; }
-  const full = all === true || all === 'qa' || SKYB.n === 0; SKYB.n++;
-  if (!full && (SKYB.n & 1)) { SHU.uSkyB.value = SKYB.ok ? 1 : 0; return; }
-  const prevT = renderer.getRenderTarget(), xe = renderer.xr.enabled, tm = renderer.toneMapping; renderer.xr.enabled = false; renderer.toneMapping = THREE.NoToneMapping;
-  // v127: a whole face at once was half a million pixels of cloud on every other frame, an uneven beat under everything else. Now a quarter of a face (scissored), so each step is a
-  // quarter of the work and the sky is renewed every two thirds of a second; a jump in the light (a time preset, clouds rolling in) takes whole faces for one round
-  const sd = SHU.uSunDir.value, L = SKYB.last || (SKYB.last = { x: 9, y: 9, z: 9, c: 9, d: 9, f: 0 });
-  if (Math.abs(sd.x - L.x) + Math.abs(sd.y - L.y) + Math.abs(sd.z - L.z) > 0.012 || Math.abs(SHU.uCloud.value - L.c) + Math.abs(SHU.uCloudDark.value - L.d) > 0.05) { if (!full) SKYB.hurry = 6; L.x = sd.x; L.y = sd.y; L.z = sd.z; L.c = SHU.uCloud.value; L.d = SHU.uCloudDark.value; }
-  const whole = full || SKYB.hurry > 0; if (SKYB.hurry > 0) SKYB.hurry--;
-  try { for (let k = 0; k < (full ? 6 : 1); k++) { const f = SKYB.f, q = SKYB.q || 0, R = SKYB.rt; SKYB.cc.updateMatrixWorld();
-      if (whole) { SKYB.f = (f + 1) % 6; SKYB.q = 0; R.scissorTest = false; } else { R.scissorTest = true; R.scissor.set((q & 1) * 384, (q >> 1) * 384, 384, 384); SKYB.q = (q + 1) % 4; if (q === 3) SKYB.f = (f + 1) % 6; }
-      renderer.setRenderTarget(R, f); renderer.render(SKYB.scene, SKYB.cams[f]); } SKYB.ok = true; }
-  catch (e) { console.warn('sky cache step', e); SKYB.ok = false; }
-  finally { renderer.setRenderTarget(prevT); renderer.xr.enabled = xe; renderer.toneMapping = tm; }
-  SHU.tSkyB.value = SKYB.rt.texture; SHU.uSkyB.value = use && SKYB.ok ? 1 : 0;
+  if (!SKYB.cams) skyBigInit(); if (!SKYB.cams || window.__noSkyB) { SHU.uSkyB.value = 0; return; }
+  const B = SKYB, use = XR.on || all === 'qa', off = SHU.uCloudOff.value, sd = SHU.uSunDir.value, L = B.last || (B.last = { x: 9, y: 9, z: 9, c: 9, d: 9 });
+  if (!use && all !== true) { SHU.uSkyB.value = 0; B.n = 0; return; }
+  const jump = Math.abs(sd.x - L.x) + Math.abs(sd.y - L.y) + Math.abs(sd.z - L.z) > 0.02 || Math.abs(SHU.uCloud.value - L.c) + Math.abs(SHU.uCloudDark.value - L.d) > 0.03;   // since the last frame
+  L.x = sd.x; L.y = sd.y; L.z = sd.z; L.c = SHU.uCloud.value; L.d = SHU.uCloudDark.value;
+  const full = all === true || all === 'qa' || B.n === 0; B.n++;
+  const show = i => { B.a = B.b = i; B.w = (i + 1) % 3; B.c = 0; B.p = null; };
+  if (full) { skyBigCube(0); B.O[0].copy(off); for (let f = 0; f < 6; f++) skyBigDraw(0, f); show(0); B.hurry = 0; B.again = false; }
+  else {
+    if (jump) { if (B.hurry) B.again = true; else B.hurry = 6; }
+    if (B.hurry) {   // the old sky stays up, still drifting, until the new one is whole
+      if (B.hurry === 6) { skyBigCube(B.w); B.O[B.w].copy(off); } skyBigDraw(B.w, 6 - B.hurry); if (!--B.hurry) { show(B.w); if (B.again) { B.again = false; B.hurry = 6; } } }
+    else {
+      if (B.c === 48) { const a = B.a; B.a = B.b; B.b = B.w; B.w = a === B.a ? 3 - B.a - B.b : a; B.c = 0; }
+      if (B.c === 0) { skyBigCube(B.w); const p = B.p || off; B.O[B.w].set(off.x + (off.x - p.x) * 2, off.y + (off.y - p.y) * 2); B.p = off.clone(); }
+      if (!(B.c & 1)) { const k = B.c >> 1; skyBigDraw(B.w, k >> 2, k & 3); }
+      B.c++; } }
+  // how far the wind has carried the clouds since (or before) each cube's moment, in skyClouds' own measure: uvA = v.xz / (vy + 0.12) * 0.5 * 0.3 * streak + offset * 0.33
+  const st = SHU.uCloudStreak.value, kx = 2.2 * (1 + 0.8 * st), ky = 2.2 / (1 + 0.25 * st), oa = B.O[B.a], ob = B.O[B.b];
+  SHU.uSkyBD.value.set((off.x - oa.x) * kx, (off.y - oa.y) * ky, (off.x - ob.x) * kx, (off.y - ob.y) * ky); SHU.uSkyBX.value = B.a === B.b ? 0 : Math.max(0, B.c - 1) / 48;
+  SHU.tSkyB.value = B.R[B.a].texture; SHU.tSkyB2.value = B.R[B.b].texture; SHU.uSkyB.value = use && B.ok ? 1 : 0;
 }
 const SKYC = { rt: null, cams: [], f: 0, ok: false };
 function skyCubeInit() {
