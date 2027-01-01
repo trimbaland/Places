@@ -45,7 +45,7 @@
   - The Maple Villa, Kyoto (`kyoto`, prefix `ky`): 160–165. See "Kyoto notes".
   - The Painter's Terrace, Rome (`margutta`, prefix `mg`): 196–201. See "Rome notes".
   - The Mosaic Pool, Miami Beach (`casuarina`, prefix `vc`): 176–182. See "Mosaic Pool notes".
-  - The Crimson Room, Bangkok (`crimson`, prefix `cr`): 210–215, 216 (215 = tonight's bill: the acts). See "Crimson notes".
+  - The Crimson Room, Bangkok (`crimson`, prefix `cr`): 210–215, 216, 217 (215 = tonight's bill: the acts). See "Crimson notes".
   - Versailles, 1689 (`versailles`, prefix `vg`): 250–254. See "Versailles notes".
   - The Vineyard Villa, Tuscany (`tuscany`, prefix `tu`): 260–265. See "Tuscany notes".
   - Star's Dressing Room (`dressing`, prefix `vy`): 220–226, built to fit Ollie's own office. See "Dressing room notes" and "Room lock".

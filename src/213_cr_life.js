@@ -25,7 +25,7 @@ function crEnvPost(el, sd, dt) { crStep(dt); const warm = CR.warmN > 0 && !crSna
   const lv = { crCeil: L.ceil, crStrip: L.band, crBarL: L.shelf, crLampsL: L.lamp * fl, crStage: Math.max(L.stage, 0.2 * L.ghost), crMine: L.mine }; for (const P of PLIGHTS) P.L.intensity = P.mult * (lv[P.k] || 0) * dip;
   U.uLightOn.value.set(L.lamp, L.mine, 0, L.stage); HALO_GRP.value.set(L.lamp * 0.5 * dip, L.mine * 0.55 * dip, L.ghost * 1.5, L.stage * 0.8 * dip);
   const e = (k, v) => { if (M[k]) M[k].emissiveIntensity = v * dip; }; e('crAmber', 0.012 + 1.35 * L.ceil); e('crBand', 0.02 + 0.85 * L.band); CR.bandU.value = L.band * dip; CR.shelfU.value = 0.03 + 0.97 * L.shelf * dip; e('crLed', 0.05 + 1.9 * L.band); e('crBack', 0.004 + 0.72 * L.shelf); e('crGlobe', 0.03 + 1.05 * L.lamp * fl); e('crLampIn', 0.05 + 2.4 * L.lamp); e('crLampInM', 0.05 + 2.6 * L.mine); e('crGhostBulb', 6 * L.ghost * (0.97 + 0.03 * Math.sin(t * 7.3) * Math.sin(t * 2.9))); CR.ledU.value = (0.05 + 0.95 * L.band) * dip;
-  for (const n of ['pianist', 'bassist', 'drummer']) e('crPl_' + n, 0.55 * L.stage); crActLook(dt, dip); crGuestsStep(dt, dip);
+  for (const n of ['pianist', 'bassist', 'drummer']) e('crPl_' + n, 0.55 * L.stage); crActLook(dt, dip); 
   U.uGrOn.value = 1; U.uGrLift.value.set(0.006, 0.0025, 0.002); U.uGrGain.value.set(1.02, 0.99, 0.95); U.uGrGam.value.set(1, 1, 1); U.uGrSat.value = 1.04; U.uGrCon.value = 1.03; if (U.uGradeN) U.uGradeN.value = 0;
   const xt = CR.W.late ? 2.05 : lerp(1.65, 1.3, L.ceil); CR.ex = crSnap() || CR.ex === undefined ? xt : CR.ex + (xt - CR.ex) * Math.min(1, (dt || 0) * 0.5); renderer.toneMappingExposure = CR.ex * (LOC.exposure || 1);
   // the chandelier's globes, each in its turn, from the middle out
@@ -33,7 +33,7 @@ function crEnvPost(el, sd, dt) { crStep(dt); const warm = CR.warmN > 0 && !crSna
   const solo = camera.position.z < -4.03, who = solo ? 'none' : CR.who, P = CR.pl; if (P) { for (const n in P) P[n].visible = warm || who === 'trio' || (who === 'solo' && n === 'pianist'); } if (CR.bassG) CR.bassG.visible = warm || who !== 'trio'; if (CR.tieG) CR.tieG.visible = warm || (crHour() >= 24 && CR.who !== 'trio'); if (CR.ghostG) CR.ghostG.visible = warm || L.ghost > 0.02 || CR.W.late;
   // the drink: three sips, and it is filled again a minute later
   if (CR.drinkM) { const g = CR.sipA = crSnap() || CR.sipA === undefined ? CR.sip : CR.sipA + (CR.sip - CR.sipA) * Math.min(1, (dt || 0) * 3), s = Math.max(0.001, 1 - g / 3); CR.drinkM.visible = s > 0.02 || warm; CR.drinkM.scale.setScalar(s); CR.drinkM.position.y = CR.yU + 0.72 + 0.097 * (1 - s); CR.pickG.position.y = CR.yU + 0.72 - 0.024 * (1 - s); } }
-function crUpdate(dt) { if (!CR.ready) return; { const L = CR.L, W = CR.W, sg = W ? [W.late, CR.cur.to, W.who === 'trio'].join() : ''; if (sg !== CR.sg) { CR.sg = sg; CR.sgT = 0; } else if (CR.sgT >= 0 && Math.abs(L.ceil - W.ceil * (ENV.sw.barlamps ? 1 : 0)) < 0.02 && CR.cur.k === CR.cur.to && (CR.sgT += dt) > 1.5) { CR.sgT = -1; SCENV.key = ''; } } if (CR.warmN === undefined) CR.warmN = 30; CR.warmN--; const h = crHour();
+function crUpdate(dt) { if (!CR.ready) return; crGuestsStep(dt, 1); crBandStep(dt, 1); { const L = CR.L, W = CR.W, sg = W ? [W.late, CR.cur.to, W.who === 'trio'].join() : ''; if (sg !== CR.sg) { CR.sg = sg; CR.sgT = 0; } else if (CR.sgT >= 0 && Math.abs(L.ceil - W.ceil * (ENV.sw.barlamps ? 1 : 0)) < 0.02 && CR.cur.k === CR.cur.to && (CR.sgT += dt) > 1.5) { CR.sgT = -1; SCENV.key = ''; } } if (CR.warmN === undefined) CR.warmN = 30; CR.warmN--; const h = crHour();
   if (!crSnap()) { if (!ENV.rate && !ENV.sunset && Math.abs(h - 20.985) < 0.002) CR.auto = true, ENV.rate = 0.0028; if (CR.auto && ENV.rate > 0) { ENV.rate = h < 21 ? 0.0028 : h < 23 ? 0.0025 : 0.0074; if (h > 26.333 && h < 30) { ENV.rate = 0; CR.auto = false; if (typeof uiTime === 'function') uiTime(); } } }
   if (CR.sip >= 1 && !CR.W.late) { CR.refT = (CR.refT || 0) + dt; if (CR.refT > 60) { CR.refT = 0; CR.sip = 0; crTick2(0.02); } } else CR.refT = 0;
   // the players turn to face you, and sway with the tune
@@ -122,7 +122,7 @@ defineLoc({
   stages: [['Brushing the velvet', 8, () => crTexLoad()],
     ['Polishing the brass', 6, () => { genWoodFine(); genStucco(); genFabric(); genFoliage(); genBark(); genLabels(); makeMaterials(); crCanvases(); crMats(); sunLight.castShadow = false; }],
     ['Hanging the ceiling', 10, () => crShell()],
-    ['Setting the tables', 10, () => { crSeats(); crBar(); crStage(); crDress(); crLights(); }]],
+    ['Setting the tables', 10, () => { crSeats(); crBar(); crStage(); crDress(); crBandBuild(); crLights(); }]],
   afterMerge: () => crAfter(), update: dt => crUpdate(dt), spots: () => crSpots(), tourDwell: 20,
   seats: () => [{ id: 'main', label: 'Your booth', spot: 'cr-booth' }, { id: 'bar', label: 'The bar', spot: 'cr-bar' }],
   start: crStart, walkHint: 'Drag to look and tap the floor to walk. Tap the bill by the stage for the next act, your lamp, your drink, the curtain or the piano.',

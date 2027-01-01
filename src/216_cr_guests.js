@@ -8,7 +8,7 @@ const CR_FOLK = [
   ['greyL', 0.48, -2.05, 0, [1, 0], 0.95], ['creamR', 1.38, -2.09, 0, [-1, 0], 0.8],
   ['creamL', -2.99, -1.9, 0, [1, 0], 0.8], ['navyR', -2.09, -1.94, 0, [-1, 0], 1.1],
   ['silverL', -2.5, 4.84, 1, [0, -1], 0.9], ['rustR', -2.9, 1.42, 0, [0, -1], 0.85],             // a booth each, watching the stage
-  ['couple', 3.0, -2.75, 0, 0, 0.8], ['fur', 3.95, -2.45, 0, 0, 0.85], ['dinner', 1.55, 6.78, 2, 0, 1.15, 2.6]];
+  ['couple', -3.55, -3.05, 0, 0, 0.8], ['fur', 4.12, -2.1, 0, 0, 0.85], ['dinner', 1.55, 6.78, 2, 0, 1.15, 2.6]];
 CR.gstU = { value: new THREE.Vector3() };
 const CRG = { on: true, k: { value: 1 }, t: { value: 0 }, m: null, last: null, n: 0 };
 function crGuests() { if (!artHas('crguests')) return; const D = ART.data.crguests, N = CR_FOLK.length, g = new THREE.PlaneGeometry(1, 1, 1, 10); g.translate(0, 0.5, 0);
