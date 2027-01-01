@@ -4,18 +4,19 @@
 // "Guests" on the act list turns them off: the room is yours alone again. They go home at closing time. Filmed people (the Grok / Gemini clips) should replace them one by one.
 // [picture, x, z, floor, way they face [dx, dz] (0 = no side), tint, near]
 const CR_FOLK = [
-  ['rustL', -1.36, -2.05, 0, [1, 0], 0.9], ['navyL2', -0.46, -2.09, 0, [-1, 0], 1.1],            // two men on a date at the front table
-  ['greyL', 0.48, -2.05, 0, [1, 0], 0.95], ['creamR', 1.38, -2.09, 0, [-1, 0], 0.8],
+  ['rustL', 2.9, 1.42, 0, [0, -1], 0.9], ['navyL2', 3.35, -1.03, 0, [1, 0], 1.1],
+  ['greyL', 2.15, 1.45, 0, [1, 0], 0.95], ['creamR', -2.2, 1.45, 0, [-1, 0], 0.8],
   ['creamL', -2.99, -1.9, 0, [1, 0], 0.8], ['navyR', -2.09, -1.94, 0, [-1, 0], 1.1],
   ['silverL', -2.5, 4.84, 1, [0, -1], 0.9], ['rustR', -2.9, 1.42, 0, [0, -1], 0.85],             // a booth each, watching the stage
-  ['couple', -3.55, -3.05, 0, 0, 0.8], ['fur', 4.12, -2.1, 0, 0, 0.85], ['dinner', 1.55, 6.78, 2, 0, 1.15, 2.6]];
+  ['fur', 4.12, -2.1, 0, 0, 0.85]];
 CR.gstU = { value: new THREE.Vector3() };
 const CRG = { on: true, k: { value: 1 }, t: { value: 0 }, m: null, last: null, n: 0 };
 function crGuests() { if (!artHas('crguests')) return; const D = ART.data.crguests, N = CR_FOLK.length, g = new THREE.PlaneGeometry(1, 1, 1, 10); g.translate(0, 0.5, 0);
   const m = artMat('crguests', 'crguests', 'crgst', { roughness: 0.85, emissive: 0x000000 }, { extraUniforms: { uGk: CRG.k, uGt: CRG.t, uCrG: CR.gstU },
     vertPars: 'attribute vec4 aR, aS, aW; uniform float uGt; varying float vGa; varying float vGh;\n',
     vertMain: `{ vec3 ip = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz; vec3 tc = cameraPosition - ip; float a = atan(tc.x, tc.z); vec3 rt = vec3(cos(a), 0.0, -sin(a));
-      float sg = aS.w == 0.0 ? 1.0 : (dot(vec3(aW.x, 0.0, aW.y), rt) * aS.w < 0.0 ? -1.0 : 1.0), y = transformed.y, u = position.x + 0.5;
+      float sg = aS.w == 0.0 ? 1.0 : (dot(vec3(aW.x, 0.0, aW.y), rt) * aS.w < 0.0 ? -1.0 : 1.0), y = transformed.y, u = sg > 0.0 ? position.x + 0.5 : 0.5 - position.x;      // mirrored by swapping the picture's sides, so the face still points at you
+
       float up = smoothstep(0.3, 1.0, y), br = sin(uGt * 1.35 + aW.z * 6.28), ln = 0.011 * sin(uGt * 0.31 + aW.z * 17.0) + 0.006 * sin(uGt * 0.83 + aW.z * 29.0);
       float x = (u - aS.z) * aS.x + up * up * aS.y * ln; transformed = rt * x * sg + vec3(0.0, y * aS.y + up * 0.0035 * br, 0.0); vUv = aR.xy + vec2(u, uv.y) * (aR.zw - aR.xy); vGh = y; vGa = smoothstep(aW.w * 0.86, aW.w, length(tc.xz)); }`,
     fragPars: 'uniform float uGk; uniform vec3 uCrG; varying float vGa; varying float vGh;\n', mapFrag: ART_ALPHA + ' texelColor.a *= vGa * uGk; diffuseColor *= texelColor;',
@@ -31,5 +32,5 @@ function crGuestsStep(dt, dip) { const late = CR.W && CR.W.late, to = CRG.on && 
   const T = SCORE.cur, id = crPlaying() && T ? T.id : null; if (CRG.last && id !== CRG.last) { if (ENV.time - CRG.t0 > 25 && CRG.k.value > 0.5) crClap(); CRG.last = null; } if (id && id !== CRG.last) { CRG.last = id; CRG.t0 = ENV.time; } }
 function crGuestsSet() { CRG.on = !CRG.on; toast(CRG.on ? 'The tables fill up' : 'The room is yours alone'); crActChips(); if (typeof XUI !== 'undefined') XUI.dirty = true; }
 // a small house clapping: each guest keeps their own time and place, starts a little late and tails off alone
-function crClap() { const c = CRS.c; if (!c || !SND.on) return; const now = c.currentTime + 0.25; CR_FOLK.forEach(p => { const pan = sndPanner(p[1], [0, CR.yU, CR.yB][p[3]] + 1.1, p[2], 3.2), n = p[0] === 'couple' ? 2 : 1; pan.connect(SND.amb); for (let j = 0; j < n; j++) { const rate = 3.4 + Math.random() * 1.3, t0 = Math.random() * 0.7, d = 3.2 + Math.random() * 2.6, f = 900 + Math.random() * 900, lv = 0.2 + Math.random() * 0.14;
+function crClap() { CRG.clapT = ENV.time; const c = CRS.c; if (!c || !SND.on) return; const now = c.currentTime + 0.25; CR_FOLK.forEach(p => { const pan = sndPanner(p[1], [0, CR.yU, CR.yB][p[3]] + 1.1, p[2], 3.2), n = p[0] === 'couple' ? 2 : 1; pan.connect(SND.amb); for (let j = 0; j < n; j++) { const rate = 3.4 + Math.random() * 1.3, t0 = Math.random() * 0.7, d = 3.2 + Math.random() * 2.6, f = 900 + Math.random() * 900, lv = 0.2 + Math.random() * 0.14;
     for (let t = t0; t < d; t += (1 + (Math.random() - 0.5) * 0.16) / rate) { const b = c.createBufferSource(), q = c.createBiquadFilter(), g = c.createGain(), at = now + t; b.buffer = SND.noise; q.type = 'bandpass'; q.frequency.value = f * (0.94 + Math.random() * 0.12); q.Q.value = 1.3; kitEnv(g, at, 0.0015, lv * Math.min(1, (d - t) / 1.4 + 0.15) * (0.8 + 0.4 * Math.random()), 0.03); b.connect(q); q.connect(g); g.connect(pan); b.start(at, Math.random()); b.stop(at + 0.08); } } }); }
