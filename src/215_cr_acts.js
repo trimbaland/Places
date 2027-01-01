@@ -15,14 +15,14 @@ const crActOf = id => CR_ACTS.find(a => a.id === id) || CR_ACTS[0];
 CR.pick = null; CR.act = 'trio'; CR.stg = { c: [1, 0.578, 0.279], w: [0.75, 0.24, 0.05], wk: 0.5, b: 0.35, g: 1, at: [0.55, -5.0] };
 // which act the clock wants, or yours if you have picked one (it lasts while the clock is within the set)
 function crActWant(W, h) { if (CR.pick && (W.late || h < 21 || h >= 23)) CR.pick = null; const a = CR.pick || (W.who === 'none' ? null : W.who === 'solo' ? 'piano' : h < 21.7 ? 'trio' : h < 22.4 ? 'sing' : 'sax'); W.act = a; if (CR.pick) { W.who = crActOf(a).who; W.stage = W.who === 'solo' ? 0.8 : 1; } return W; }
-function crActSet(id) {
+function crActSet(id) { if (id === 'guests') return crGuestsSet();
   if (id === 'off') { CR.music = 'off'; toast('No music'); } else { if (CR.music === 'off') CR.music = 'on'; const h = crHour(), inSet = h >= 21 && h < 23;
     if (id === 'auto') { CR.pick = null; if (!inSet) ENV.hour = 21; CR.auto = true; ENV.rate = 0.0025; toast('The whole evening, one act after another'); }
     else { CR.pick = id; CR.curMan = undefined; ENV.sunset = null; CR.auto = false; ENV.rate = 0; if (ENV.tdn > 0 && LOC._td && LOC._td.on) LOC._td.toggle(); if (!inSet) ENV.hour = 21.5; toast(crActOf(id).name + ': ' + crActOf(id).sub); } if (typeof uiTime === 'function') uiTime(); }
   crActChips(); if (typeof XUI !== 'undefined') XUI.dirty = true; }
 // a tap on the bill: the next act on it
 function crActNext() { const A = crActs(), i = A.findIndex(a => a.id === (CR.pick || CR.act)); crActSet(A[(i + 1) % A.length].id); }
-const crActOpts = () => [{ id: 'auto', label: 'Whole evening', on: CR.music !== 'off' && !CR.pick }].concat(crActs().map(a => ({ id: a.id, label: a.short, on: CR.music !== 'off' && CR.pick === a.id })), [{ id: 'off', label: 'No music', on: CR.music === 'off' }]);
+const crActOpts = () => [{ id: 'auto', label: 'Whole evening', on: CR.music !== 'off' && !CR.pick }].concat(crActs().map(a => ({ id: a.id, label: a.short, on: CR.music !== 'off' && CR.pick === a.id })), [{ id: 'off', label: 'No music', on: CR.music === 'off' }, { id: 'guests', label: 'Guests', on: CRG.on }]);
 function crActUI() { const sh = document.getElementById('sheetTime'); if (!sh || document.getElementById('crActRow')) return; const h = document.createElement('h3'), d = document.createElement('div'); h.textContent = 'On stage'; d.className = 'chips'; d.id = 'crActRow'; sh.appendChild(h); sh.appendChild(d); crActChips(); }
 function crActChips() { const d = document.getElementById('crActRow'); if (!d) return; d.innerHTML = crActOpts().map(o => `<button data-cract="${o.id}" class="${o.on ? 'on' : ''}">${o.label}</button>`).join(''); d.querySelectorAll('[data-cract]').forEach(b => { b.onclick = () => crActSet(b.dataset.cract); }); }
 // what the music player should do (SCORE_AS, 18): the act's own list from the stage; silence while the lights are down between two acts; the quiet tune only while nobody is due on stage
