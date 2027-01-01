@@ -1,22 +1,23 @@
 // ===================== 215 THE CRIMSON ROOM: TONIGHT'S BILL (31 Dec 2026, Ollie: "use it as a stage for different playlists of like jazz or live singing") =====================
 // An act = a playlist (`l`: a list under "crimson" in music/places.json), who is on stage (`who`: trio, solo or none) and a light of its own: c the stage lamp, w the glow behind the lattice (and how strong),
-// b how strong the follow spot is, at where it points [x, z], g the chandelier's level. An act whose playlist does not exist yet is not offered: add "sing" to places.json and the singer appears on the bill.
-// Left alone, the evening runs itself (crWant, 213): the trio, the saxophone hour, the piano after midnight. Picking an act holds the clock there until you pick "The whole evening" or another time.
+// b how strong the follow spot is, at where it points [x, z], g the chandelier's level. An act without a playlist is not offered.
+// Left alone, the evening runs itself (crWant, 213): the trio, Vivienne, the saxophone hour, the piano after midnight. Picking an act holds the clock there until you pick "The whole evening" or another time.
 const CR_ACTS = [
   { id: 'trio', l: 'list', name: 'The Low Lamps Trio', short: 'Trio', sub: 'smoky jazz for one table', who: 'trio', c: [1, 0.578, 0.279], w: [0.75, 0.24, 0.05], wk: 0.5, b: 0.35, at: [0.55, -5.0], g: 1 },
   { id: 'sax', l: 'sax', name: 'The Blue Hour', short: 'Blue hour', sub: 'slow and late, with a saxophone', who: 'trio', c: [0.5, 0.52, 0.95], w: [0.08, 0.2, 0.95], wk: 1, b: 0.8, at: [0.55, -5.0], g: 0.1 },
   { id: 'rio', l: 'rio', name: 'Rio After Dark', short: 'Rio', sub: 'bossa nova and samba', who: 'trio', c: [1, 0.56, 0.3], w: [0.02, 0.5, 0.33], wk: 0.85, b: 0.45, at: [-0.2, -5.0], g: 0.7 },
   { id: 'swing', l: 'swing', name: 'Swing Till Late', short: 'Swing', sub: 'the band lets its hair down', who: 'trio', c: [1, 0.5, 0.2], w: [1, 0.3, 0.03], wk: 1.1, b: 0.5, at: [0, -5.0], g: 1.15 },
   { id: 'piano', l: 'solo', name: 'One Piano, One Lamp', short: 'Piano', sub: 'after everyone has gone home', who: 'solo', c: [1, 0.6, 0.32], w: [0.5, 0.05, 0.07], wk: 0.45, b: 1, at: [1.5, -5.5], g: 0.12 },
-  { id: 'sing', l: 'sing', name: 'The Singer', short: 'Singer', sub: 'songs written for this room', who: 'trio', c: [1, 0.5, 0.36], w: [0.85, 0.03, 0.12], wk: 0.9, b: 1.15, at: [-0.3, -4.55], g: 0.5 }];
+  { id: 'sing', l: 'sing', name: 'Vivienne at the Microphone', short: 'Vivienne', sub: 'torch songs, sung close', who: 'trio', c: [1, 0.5, 0.36], w: [0.85, 0.03, 0.12], wk: 0.9, b: 1.1, at: [-0.36, -4.6], g: 0.3 },
+  { id: 'croon', l: 'croon', name: 'Theo Sings', short: 'Theo', sub: 'a crooner and a muted trumpet', who: 'trio', c: [1, 0.6, 0.34], w: [0.34, 0.07, 0.5], wk: 0.9, b: 1, at: [-0.36, -4.6], g: 0.6 }];
 const crActs = () => { const U = SCORE_USE.crimson || {}; return CR_ACTS.filter(a => U[a.l] && U[a.l].length); };
 const crActOf = id => CR_ACTS.find(a => a.id === id) || CR_ACTS[0];
 CR.pick = null; CR.act = 'trio'; CR.stg = { c: [1, 0.578, 0.279], w: [0.75, 0.24, 0.05], wk: 0.5, b: 0.35, g: 1, at: [0.55, -5.0] };
 // which act the clock wants, or yours if you have picked one (it lasts while the clock is within the set)
-function crActWant(W, h) { if (CR.pick && (W.late || h < 21 || h >= 23)) CR.pick = null; const a = CR.pick || (W.who === 'none' ? null : W.who === 'solo' ? 'piano' : h < 22 || !crActs().some(q => q.id === 'sax') ? 'trio' : 'sax'); W.act = a; if (CR.pick) { W.who = crActOf(a).who; W.stage = W.who === 'solo' ? 0.8 : 1; } return W; }
+function crActWant(W, h) { if (CR.pick && (W.late || h < 21 || h >= 23)) CR.pick = null; const a = CR.pick || (W.who === 'none' ? null : W.who === 'solo' ? 'piano' : h < 21.7 ? 'trio' : h < 22.4 ? 'sing' : 'sax'); W.act = a; if (CR.pick) { W.who = crActOf(a).who; W.stage = W.who === 'solo' ? 0.8 : 1; } return W; }
 function crActSet(id) {
   if (id === 'off') { CR.music = 'off'; toast('No music'); } else { if (CR.music === 'off') CR.music = 'on'; const h = crHour(), inSet = h >= 21 && h < 23;
-    if (id === 'auto') { CR.pick = null; if (!inSet) ENV.hour = 21; CR.auto = true; ENV.rate = 0.0037; toast('The whole evening, one act after another'); }
+    if (id === 'auto') { CR.pick = null; if (!inSet) ENV.hour = 21; CR.auto = true; ENV.rate = 0.0025; toast('The whole evening, one act after another'); }
     else { CR.pick = id; CR.curMan = undefined; ENV.sunset = null; CR.auto = false; ENV.rate = 0; if (ENV.tdn > 0 && LOC._td && LOC._td.on) LOC._td.toggle(); if (!inSet) ENV.hour = 21.5; toast(crActOf(id).name + ': ' + crActOf(id).sub); } if (typeof uiTime === 'function') uiTime(); }
   crActChips(); if (typeof XUI !== 'undefined') XUI.dirty = true; }
 // a tap on the bill: the next act on it
@@ -25,7 +26,7 @@ const crActOpts = () => [{ id: 'auto', label: 'Whole evening', on: CR.music !== 
 function crActUI() { const sh = document.getElementById('sheetTime'); if (!sh || document.getElementById('crActRow')) return; const h = document.createElement('h3'), d = document.createElement('div'); h.textContent = 'On stage'; d.className = 'chips'; d.id = 'crActRow'; sh.appendChild(h); sh.appendChild(d); crActChips(); }
 function crActChips() { const d = document.getElementById('crActRow'); if (!d) return; d.innerHTML = crActOpts().map(o => `<button data-cract="${o.id}" class="${o.on ? 'on' : ''}">${o.label}</button>`).join(''); d.querySelectorAll('[data-cract]').forEach(b => { b.onclick = () => crActSet(b.dataset.cract); }); }
 // what the music player should do (SCORE_AS, 18): the act's own list from the stage; silence while the lights are down between two acts; the quiet tune only while nobody is due on stage
-function crScore() { const m = crPlaying(), W = CR.W; if (m) return { l: crActOf(CR.act).l, at: [CR.piano[0] * 0.5, 1.4, CR.piano[1] + 0.6, 7, 12000], k: 1.8, gap: [5, 11] }; if (CR.music === 'off' || crOnStage() || !W || W.late || (W.act && CR.cur && CR.cur.to)) return null; return { l: 'quiet', k: 0.4 }; }
+function crScore() { const m = crPlaying(), W = CR.W; if (m) return { l: crActOf(CR.act).l, at: CR.act === 'sing' || CR.act === 'croon' ? [CR.mic[0], 1.85, CR.mic[1], 7, 14000] : [CR.piano[0] * 0.5, 1.4, CR.piano[1] + 0.6, 7, 12000], k: CR.act === 'sing' || CR.act === 'croon' ? 1.1 : 1.8, gap: [5, 11] }; if (CR.music === 'off' || crOnStage() || !W || W.late || (W.act && CR.cur && CR.cur.to)) return null; return { l: 'quiet', k: 0.4 }; }
 // ---------- light that follows the act ----------
 const crGlowMat = (vs, fs, u) => new THREE.ShaderMaterial({ uniforms: Object.assign({}, SHU, u), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, vertexShader: vs, fragmentShader: 'varying vec2 vU; uniform vec3 uC;\n#include <common>\n#include <dithering_pars_fragment>\n' + fs });
 function crDress() { const y = CR.yS, B0 = new Builder(), F = CR.footG = new THREE.Group(), out = '\n#include <tonemapping_fragment>\n#include <dithering_fragment>\n}', add = (g, m, n, o) => { const q = new THREE.Mesh(g, m); q.name = n; q.userData.noEnv = true; q.castShadow = false; q.renderOrder = o || 3; q.frustumCulled = false; scene.add(q); return q; };

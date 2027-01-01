@@ -642,5 +642,77 @@
 "max": 240,
 "bpm": 122,
 "beat": 0.169
+},
+"ophelias-song": {
+"t": "Ophelia's Song",
+"by": "Klaus Neumaier, sung by musetta",
+"lic": "CC BY 2.5",
+"url": "ccmixter.org/files/Klaus_Neumaier/6647",
+"src": "https://ccmixter.org/content/Klaus_Neumaier/Klaus_Neumaier_-_Ophelia_s_Song.mp3",
+"max": 300
+},
+"falling-for-you": {
+"t": "Falling for You",
+"by": "Rewob, sung by Zutsuri",
+"lic": "CC BY 3.0",
+"url": "ccmixter.org/files/rewob/57539",
+"src": "https://ccmixter.org/content/rewob/rewob_-_Falling_for_You.mp3",
+"max": 300
+},
+"its-a-blessing": {
+"t": "It's a Blessing",
+"by": "unreal_dm, sung by libraryowl",
+"lic": "CC BY 3.0",
+"url": "ccmixter.org/files/unreal_dm/27669",
+"src": "https://ccmixter.org/content/unreal_dm/unreal_dm_-_It_s_a_Blessing.mp3",
+"max": 300
+},
+"i-wonder-what-ill-do-today": {
+"t": "I wonder what I'll do today",
+"by": "oldDog, sung by narva9",
+"lic": "CC BY 2.5",
+"url": "ccmixter.org/files/oldDog/9212",
+"src": "https://ccmixter.org/content/oldDog/oldDog_-_I_wonder_what_I_ll_do_today.mp3",
+"max": 300
+},
+"kind-of-girl": {
+"t": "Kind of Girl",
+"by": "Jeris, with spinningmerkaba",
+"lic": "CC BY 3.0",
+"url": "ccmixter.org/files/VJ_Memes/35656",
+"src": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_Kind_of_Girl_2.mp3",
+"max": 300
+},
+"because-i-know-youre-there": {
+"t": "Because I Know You're There",
+"by": "Jeris, sung by KungFu (Joel Frijters), words by Stellarartwars, trumpet by spinningmerkaba",
+"lic": "CC BY 3.0",
+"url": "ccmixter.org/files/VJ_Memes/36085",
+"src": "https://ccmixter.org/content/VJ_Memes/VJ_Memes_-_Because_I_Know_You_re_There_(Feat._KungFu).mp3",
+"max": 300
+},
+"chances": {
+"t": "Chances",
+"by": "Stefan Kartenberg, words and voice by Mr. Yesterday, with Silke Schmiemann",
+"lic": "CC BY 3.0",
+"url": "ccmixter.org/files/JeffSpeed68/56468",
+"src": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Chances.mp3",
+"max": 300
+},
+"my-misspent-youth": {
+"t": "My Misspent Youth",
+"by": "Stefan Kartenberg, sung by Mr. Yesterday",
+"lic": "CC BY 3.0",
+"url": "ccmixter.org/files/JeffSpeed68/70585",
+"src": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_My_Misspent_Youth.mp3",
+"max": 300
+},
+"last-call": {
+"t": "Last Call",
+"by": "Stefan Kartenberg, sung by Mr. Yesterday",
+"lic": "CC BY 3.0",
+"url": "ccmixter.org/files/JeffSpeed68/57243",
+"src": "https://ccmixter.org/content/JeffSpeed68/JeffSpeed68_-_Last_Call.mp3",
+"max": 300
 }
 }
