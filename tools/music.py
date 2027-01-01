@@ -5,14 +5,14 @@
 import json, os, re, subprocess, sys, tempfile, base64, hashlib, urllib.request, concurrent.futures as cf
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); STEP, LAP, RATE = 20.0, 0.25, os.environ.get('RATE', '64k'); CACHE = os.environ.get('MUSIC_CACHE', '/tmp/places-music'); os.makedirs(CACHE, exist_ok=True)
 T = json.load(open(ROOT + '/music/tracks.json')); run = lambda *a: subprocess.run(['ffmpeg', '-hide_banner', '-nostdin', '-y', *a], capture_output=True, text=True)
-def fetch(s):
+def fetch(s, ref=None):   # ref: the page the recording is linked from (ccMixter serves its files only to visitors from there)
     if os.path.exists(s): return s
     f = f"{CACHE}/{hashlib.sha1(s.encode()).hexdigest()[:16]}"
     if not os.path.exists(f):
-        d = urllib.request.urlopen(urllib.request.Request(s, headers={'User-Agent': 'Mozilla/5.0 PlacesMusic/1.0'}), timeout=90).read(); assert len(d) > 200000, (s, 'too small to be music'); open(f + '.part', 'wb').write(d); os.rename(f + '.part', f)
+        d = urllib.request.urlopen(urllib.request.Request(s, headers={'User-Agent': 'Mozilla/5.0 PlacesMusic/1.0', **({'Referer': ref} if ref else {})}), timeout=90).read(); assert len(d) > 200000, (s, 'too small to be music'); open(f + '.part', 'wb').write(d); os.rename(f + '.part', f)
     return f
 def one(i):
-    x = T[i]; f = fetch(x['src']); mx = x.get('max', 180)
+    x = T[i]; f = fetch(x['src'], 'https://' + x['url'] if 'ccmixter.org/' in x['src'] else None); mx = x.get('max', 180)
     with tempfile.TemporaryDirectory() as d:
         w = d + '/a.wav'; r = run('-i', f, '-vn', '-af', f"atrim={x.get('from', 0)}:{x.get('to', 99999)},asetpts=PTS-STARTPTS,silenceremove=start_periods=1:start_threshold=-52dB:start_silence=0.05,areverse,silenceremove=start_periods=1:start_threshold=-58dB:start_silence=0.3,areverse{',dynaudnorm=f=2000:g=21:p=0.95:r=0.07:m=5' if x.get('even') else ''}", '-ac', '2', '-ar', '48000', '-c:a', 'pcm_f32le', w); assert os.path.exists(w), r.stderr[-400:]
         n = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', w], capture_output=True, text=True).stdout); cut = n > mx + 8; L = mx if cut else n
